@@ -83,9 +83,9 @@ describe('SessionsPage', () => {
     it('positions sessions by time and marks the participant\'s own', async () => {
       const page = await answer(render({ date: monday }), week);
       const [early, evening] = [...page.querySelectorAll<HTMLElement>('pta-week-view .column')[1].querySelectorAll<HTMLElement>('.block')];
-      // 56 px per hour from 07:00
+      // 84 px per hour from 07:00
       expect(early.style.top).toBe('0px');
-      expect(evening.style.top).toBe(`${11 * 56}px`);
+      expect(evening.style.top).toBe(`${11 * 84}px`);
       expect(evening.classList).toContain('is-mine');
       expect(early.classList).toContain('is-full');
       expect(evening.getAttribute('aria-label')).toContain("You're booked");

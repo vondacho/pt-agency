@@ -5,7 +5,7 @@ import { Axis, hasStarted, hoursOf, layoutDay, Placed } from './schedule';
 import { availabilityLabel, availabilityOf, participantBookingLabel, Session, shortTime } from './session.model';
 
 /** Height of one hour on the week grid, in pixels. */
-const HOUR_HEIGHT = 56;
+const HOUR_HEIGHT = 84;
 /** Minimum visual duration of a block, in minutes, so its time and title stay readable. */
 const MIN_BLOCK_MINUTES = 45;
 

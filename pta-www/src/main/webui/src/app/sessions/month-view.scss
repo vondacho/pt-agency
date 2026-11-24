@@ -24,7 +24,7 @@ th {
 }
 
 td {
-  height: 7.5rem;
+  height: 10.5rem;
   padding: 0.3rem;
   vertical-align: top;
   border-top: 1px solid var(--border);
@@ -103,17 +103,18 @@ tbody tr:first-child td {
 .sessions {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  margin: 0.2rem 0 0;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
 }
 
 .session {
   display: flex;
-  gap: 0.3rem;
+  flex-direction: column;
+  gap: 0.05rem;
   width: 100%;
-  padding: 0.1rem 0.3rem;
+  padding: 0.3rem 0.4rem;
   border: 0;
   border-left: 3px solid var(--status-color);
   border-radius: 0.3rem;
@@ -152,11 +153,15 @@ tbody tr:first-child td {
 
   .time {
     flex-shrink: 0;
+    font-size: 0.7rem;
+    line-height: 1.2;
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
   }
 
   .title {
+    font-size: 0.8rem;
+    line-height: 1.25;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;

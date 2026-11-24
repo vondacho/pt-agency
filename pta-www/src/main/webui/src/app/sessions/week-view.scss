@@ -123,7 +123,7 @@
   flex-direction: column;
   gap: 0.05rem;
   overflow: hidden;
-  padding: 0.25rem 0.4rem;
+  padding: 0.35rem 0.45rem;
   border: 1px solid var(--border);
   border-left: 3px solid var(--status-color);
   border-radius: 0.4rem;
@@ -186,11 +186,15 @@
 
   .title {
     flex-shrink: 0;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 600;
     line-height: 1.25;
-    white-space: nowrap;
+    /* up to two lines in the taller blocks */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
 }
