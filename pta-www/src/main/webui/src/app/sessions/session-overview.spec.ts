@@ -52,8 +52,14 @@ describe('SessionOverviewDialog', () => {
     return { fixture, dialog: fixture.nativeElement.querySelector('dialog') as HTMLDialogElement };
   }
 
-  const sectionText = (dialog: HTMLElement, heading: string) =>
-    [...dialog.querySelectorAll('section')].find(s => s.querySelector('h3')?.textContent === heading)?.textContent ?? '';
+  /** Selects the tab and returns its panel's text. */
+  function panel(fixture: ComponentFixture<SessionOverviewDialog>, label: string): string {
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const tab = [...dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(t => t.textContent?.trim() === label)!;
+    tab.click();
+    fixture.detectChanges();
+    return dialog.querySelector('[role="tabpanel"]')?.textContent ?? '';
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
@@ -70,41 +76,82 @@ describe('SessionOverviewDialog', () => {
     expect(dialog.querySelector('.when')?.textContent).toContain('10:00–11:00');
   });
 
-  it('presents the objectives, the instructor and the venue', async () => {
+  it('sums up the key facts above the tabs', async () => {
     const { dialog } = await render(overview());
+    const facts = dialog.querySelector('.facts')?.textContent ?? '';
+    expect(facts).toContain('Needs 1 more to take place');
+    expect(facts).toContain('Parc de Milan');
+    expect(facts).toContain('with Marco Rossi');
+    expect([...dialog.querySelectorAll('[role="tab"]')].map(t => t.textContent?.trim())).toEqual(['About', 'Where & who', 'How to join']);
+  });
+
+  it('opens on what the course is about', async () => {
+    const { dialog } = await render(overview());
+    expect(dialog.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim()).toBe('About');
     expect([...dialog.querySelectorAll('.objectives li')].map(li => li.textContent)).toEqual(['Outdoor circuits', 'Team spirit']);
-    expect(sectionText(dialog, "What you'll work on")).toContain('All levels');
-    expect(sectionText(dialog, 'Instructor')).toContain('Marco Rossi');
-    expect(sectionText(dialog, 'Instructor')).toContain('Group coach.');
-    expect(sectionText(dialog, 'Venue')).toContain('Avenue de Milan, 1007 Lausanne');
-    expect(sectionText(dialog, 'Venue')).toContain('At the fountain.');
+    expect(dialog.querySelector('.chip')?.textContent).toBe('All levels');
+    expect(dialog.querySelector('.note')?.textContent).toBe('Partner challenge');
+    // the other tabs' content is not on the page meanwhile
+    expect(dialog.textContent).not.toContain('Avenue de Milan');
+  });
+
+  it('tells where and with whom', async () => {
+    const { fixture, dialog } = await render(overview());
+    const text = panel(fixture, 'Where & who');
+    expect(text).toContain('Avenue de Milan, 1007 Lausanne');
+    expect(text).toContain('At the fountain.');
+    expect(text).toContain('Marco Rossi');
+    expect(text).toContain('Group coach.');
     const map = dialog.querySelector<HTMLAnchorElement>('a[href="https://map.example/milan"]')!;
     expect(map.target).toBe('_blank');
     expect(map.rel).toContain('noopener');
-    expect(dialog.querySelector('.note')?.textContent).toBe('Partner challenge');
   });
 
-  it('tells the conditions to take part', async () => {
-    const { dialog } = await render(overview());
-    const conditions = sectionText(dialog, 'To take part');
-    expect(conditions).toContain('Included in: Unlimited pass, 10-session group card.');
-    expect(conditions).toContain("You don't hold one yet.");
+  it('tells how to join', async () => {
+    const { fixture, dialog } = await render(overview());
+    const text = panel(fixture, 'How to join');
+    expect(text).toContain('Included in Unlimited pass, 10-session group card.');
+    expect(text).toContain("You don't hold one yet.");
     expect(dialog.querySelector('a[href="/shop"]')?.textContent).toContain('See the shop');
-    expect(conditions).toContain('20 seats, 2 taken.');
-    expect(conditions).toContain('at least 3 participants');
-    expect(conditions).toContain('waiting list');
-    expect(conditions).toMatch(/Free cancellation until .*12 h before the start/);
-    expect(conditions).toContain('From 14 years.');
-    expect(conditions).toContain('Water and a mat.');
+    expect(text).toContain('20 seats, 2 taken.');
+    expect(text).toContain('at least 3 participants');
+    expect(text).toContain('waiting list');
+    expect(text).toMatch(/Free cancellation until .*12 h before the start/);
+    expect(text).toContain('From 14 years.');
+    expect(text).toContain('Water and a mat.');
   });
 
   it('tells a participant which subscription they hold', async () => {
-    const { dialog } = await render(overview({
+    const { fixture, dialog } = await render(overview({
       youHoldOne: true,
       access: [{ id: 's', name: 'Summer pass', onSale: false, held: true }],
     }));
-    expect(sectionText(dialog, 'To take part')).toContain('You have one: Summer pass.');
+    expect(panel(fixture, 'How to join')).toContain('You have one: Summer pass.');
     expect(dialog.querySelector('a[href="/shop"]')).toBeNull();
+  });
+
+  it('moves between tabs with the keyboard, only the selected tab being focusable', async () => {
+    const { fixture, dialog } = await render(overview());
+    const tabs = () => [...dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    expect(tabs().map(t => t.tabIndex)).toEqual([0, -1, -1]);
+    const panelEl = dialog.querySelector('[role="tabpanel"]')!;
+    expect(panelEl.getAttribute('aria-labelledby')).toBe(tabs()[0].id);
+
+    const key = (k: string) => {
+      dialog.querySelector('[role="tablist"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+      fixture.detectChanges();
+    };
+    key('ArrowRight');
+    expect(tabs()[1].getAttribute('aria-selected')).toBe('true');
+    expect(tabs().map(t => t.tabIndex)).toEqual([-1, 0, -1]);
+    key('End');
+    expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
+    key('ArrowRight');
+    expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+    key('ArrowLeft');
+    expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
+    key('Home');
+    expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
   });
 
   it('offers the booking actions, and closes the cancellation of a booked seat past the deadline', async () => {
@@ -115,19 +162,19 @@ describe('SessionOverviewDialog', () => {
     const closed = await render(overview({ session: { ...session, participantBooking: 'DONE' }, cancellationOpen: false }));
     expect(closed.dialog.querySelector('pta-session-actions button')).toBeNull();
     expect(closed.dialog.querySelector('pta-session-actions .hint')?.textContent).toContain('Cancellation closed');
-    expect(sectionText(closed.dialog, 'To take part')).toContain('Cancellations closed');
+    expect(panel(closed.fixture, 'How to join')).toContain('Cancellations closed');
   });
 
   it('invites to sign in when nobody is signed in', async () => {
-    const { dialog } = await render(overview({ youHoldOne: undefined }), { authenticated: false, linked: false });
+    const { fixture, dialog } = await render(overview({ youHoldOne: undefined }), { authenticated: false, linked: false });
     expect(dialog.querySelector('pta-session-actions a[href="/login"]')?.textContent).toContain('Sign in to book');
-    expect(sectionText(dialog, 'To take part')).not.toContain("You don't hold one");
+    expect(panel(fixture, 'How to join')).not.toContain("You don't hold one");
   });
 
   it('says when details are missing, and offers to retry on error', async () => {
     const { dialog } = await render(overview({ course: undefined, access: [], youHoldOne: undefined, incomplete: true }));
     expect(dialog.querySelector('.incomplete')?.textContent).toContain('temporarily unavailable');
-    expect(sectionText(dialog, "What you'll work on")).toBe('');
+    expect(dialog.querySelector('.objectives')).toBeNull();
 
     const failed = await render('error');
     expect(failed.dialog.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');

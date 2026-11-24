@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { hasStarted } from './schedule';
@@ -7,9 +7,11 @@ import { availabilityLabel, availabilityOf, Me, shortTime } from './session.mode
 import { cancellationLabel, seatsRules, SessionOverviewService } from './session-overview.model';
 import { longDay } from './calendar';
 
+export type OverviewTab = 'about' | 'place' | 'join';
+
 /**
- * A session's overview in a modal dialog: what the course works on, the instructor, the venue and the conditions to
- * take part, with the booking actions. Esc, the close button or a click outside closes it; focus then returns to
+ * A session's overview in a modal dialog: the key facts at the top, then tabs for what the course works on, where and
+ * with whom, and how to join; the booking actions stay at hand below. Esc, the close button or a click outside closes it; focus then returns to
  * the element that opened it.
  */
 @Component({
@@ -31,6 +33,12 @@ export class SessionOverviewDialog {
   readonly changed = output<void>();
 
   protected readonly overview = inject(SessionOverviewService).overviewOf(this.sessionId);
+  protected readonly tabs: { id: OverviewTab; label: string }[] = [
+    { id: 'about', label: 'About' },
+    { id: 'place', label: 'Where & who' },
+    { id: 'join', label: 'How to join' },
+  ];
+  protected readonly tab = signal<OverviewTab>('about');
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly opener = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
 
@@ -71,6 +79,23 @@ export class SessionOverviewDialog {
     inject(DestroyRef).onDestroy(() => {
       if (this.opener?.isConnected) this.opener.focus();
     });
+  }
+
+  /** Tabs pattern: arrows move between tabs (wrapping), Home and End go to the first and last one. */
+  protected onTabKey(event: KeyboardEvent) {
+    const ids = this.tabs.map(t => t.id);
+    const current = ids.indexOf(this.tab());
+    const target = {
+      ArrowRight: (current + 1) % ids.length,
+      ArrowLeft: (current - 1 + ids.length) % ids.length,
+      Home: 0,
+      End: ids.length - 1,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    this.tab.set(ids[target]);
+    const host = this.dialog().nativeElement;
+    queueMicrotask(() => host.querySelector<HTMLElement>(`#ov-tab-${ids[target]}`)?.focus());
   }
 
   /** Esc: let the page remove the dialog (and the URL parameter) rather than the browser closing it. */
