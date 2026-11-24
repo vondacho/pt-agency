@@ -67,7 +67,7 @@ describe('HomePage', () => {
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
 
-    expect(page.querySelector('h1')?.textContent).toBe('Hello, Alice');
+    expect(page.querySelector('h1')?.textContent).toBe('My space');
     const booking = page.querySelector('.booking') as HTMLElement;
     expect(booking.querySelector('.title')?.textContent).toBe('Bootcamp');
     expect(booking.querySelector('.mine')?.textContent).toBe("You're booked");

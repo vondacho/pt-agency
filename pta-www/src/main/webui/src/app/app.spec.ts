@@ -1,0 +1,71 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { App } from './app';
+import { Me } from './sessions/session.model';
+
+describe('App', () => {
+  let http: HttpTestingController;
+
+  async function render(me: Me) {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http.expectOne('/api/me').flush(me);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('lays the page out as a header, the content and a footer', async () => {
+    const page = await render({ authenticated: false, linked: false });
+    const canvas = page.querySelector('.canvas')!;
+    expect([...canvas.children].map(zone => zone.tagName.toLowerCase())).toEqual(['header', 'main', 'footer']);
+    expect(page.querySelector('header .tagline')?.textContent).toBeTruthy();
+  });
+
+  it('offers Sessions and Shop, no more Home, in the main menu', async () => {
+    const page = await render({ authenticated: true, name: 'Alice Martin', linked: true });
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Sessions', 'Shop']);
+  });
+
+  it("leads to the participant's space from their name", async () => {
+    const page = await render({ authenticated: true, name: 'Alice Martin', linked: true });
+    const me = page.querySelector<HTMLAnchorElement>('.account .me')!;
+    expect(me.getAttribute('href')).toBe('/');
+    expect(me.querySelector('.initials')?.textContent).toBe('AM');
+    expect(me.querySelector('.name')?.textContent).toBe('Alice Martin');
+    expect(me.getAttribute('aria-label')).toBe('Alice Martin, my space');
+    expect(page.textContent).not.toContain('Hello');
+  });
+
+  it('invites visitors to sign in', async () => {
+    const page = await render({ authenticated: false, linked: false });
+    expect(page.querySelector('.account .me')).toBeNull();
+    expect(page.querySelector('.account a[href="/login"]')?.textContent).toContain('Sign in');
+  });
+
+  it('has the usual links in the footer', async () => {
+    const page = await render({ authenticated: true, name: 'Alice', linked: true });
+    const links = [...page.querySelectorAll('footer a')].map(a => [a.textContent?.trim(), a.getAttribute('href')]);
+    expect(links).toEqual([
+      ['Sessions', '/sessions'],
+      ['Subscriptions and passes', '/shop'],
+      ['My space', '/'],
+      ['Profile', '/me/profile'],
+      ['Sign out', '/logout'],
+      ['Contact', '/contact'],
+      ['Terms of use', '/terms'],
+      ['Privacy policy', '/privacy'],
+    ]);
+    expect(page.querySelector('footer .copyright')?.textContent).toContain(`© ${new Date().getFullYear()} PT Agency`);
+  });
+});

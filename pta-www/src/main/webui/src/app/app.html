@@ -1,29 +1,76 @@
-<header class="site-header">
-  <div class="container">
-    <a class="brand" routerLink="/">
-      <span class="logo" aria-hidden="true">PT</span>
-      <span class="brand-name">PT Agency</span>
-    </a>
+<div class="canvas">
+  <header class="site-header">
+    <div class="bar container">
+      <a class="brand" routerLink="/" aria-label="PT Agency, home">
+        <span class="logo" aria-hidden="true">PT</span>
+        <span class="brand-name">PT Agency</span>
+      </a>
 
-    <nav class="main-nav" aria-label="Main">
-      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Home</a>
-      <a routerLink="/sessions" routerLinkActive="is-active" ariaCurrentWhenActive="page">Sessions</a>
-      <a routerLink="/shop" routerLinkActive="is-active" ariaCurrentWhenActive="page">Shop</a>
-    </nav>
-
-    @if (auth.loaded()) {
-      <nav class="account" aria-label="Account">
-        @if (auth.me().authenticated) {
-          <span class="who">{{ auth.me().name }}</span>
-          <a class="sign" href="/logout">Sign out</a>
-        } @else {
-          <a class="sign is-primary" href="/login">Sign in</a>
-        }
+      <nav class="main-nav" aria-label="Main">
+        <a routerLink="/sessions" routerLinkActive="is-active" ariaCurrentWhenActive="page">Sessions</a>
+        <a routerLink="/shop" routerLinkActive="is-active" ariaCurrentWhenActive="page">Shop</a>
       </nav>
-    }
-  </div>
-</header>
 
-<main class="container">
-  <router-outlet />
-</main>
+      @if (auth.loaded()) {
+        <nav class="account" aria-label="Account">
+          @if (auth.me().authenticated) {
+            <a class="me" routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
+               ariaCurrentWhenActive="page" [attr.aria-label]="auth.me().name + ', my space'">
+              <span class="initials" aria-hidden="true">{{ initials() }}</span>
+              <span class="name">{{ auth.me().name }}</span>
+            </a>
+            <a class="sign" href="/logout">Sign out</a>
+          } @else {
+            <a class="sign is-primary" href="/login">Sign in</a>
+          }
+        </nav>
+      }
+    </div>
+
+    <div class="hero container">
+      <p class="tagline">Move better. Feel stronger.</p>
+      <p class="subline">Personal training and group courses, every day of the week.</p>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="container">
+      <router-outlet />
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="columns">
+        <nav aria-labelledby="footer-training">
+          <h2 id="footer-training">Training</h2>
+          <ul>
+            <li><a routerLink="/sessions">Sessions</a></li>
+            <li><a routerLink="/shop">Subscriptions and passes</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-account">
+          <h2 id="footer-account">Your account</h2>
+          <ul>
+            @if (auth.me().authenticated) {
+              <li><a routerLink="/">My space</a></li>
+              <li><a routerLink="/me/profile">Profile</a></li>
+              <li><a href="/logout">Sign out</a></li>
+            } @else {
+              <li><a href="/login">Sign in</a></li>
+            }
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-agency">
+          <h2 id="footer-agency">The agency</h2>
+          <ul>
+            <li><a routerLink="/contact">Contact</a></li>
+            <li><a routerLink="/terms">Terms of use</a></li>
+            <li><a routerLink="/privacy">Privacy policy</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="copyright">© {{ year }} PT Agency</p>
+    </div>
+  </footer>
+</div>

@@ -21,7 +21,7 @@ describe('routes', () => {
     expect(run({})).toBe(true);
   });
 
-  it('offer home, sessions, shop and profile', () => {
-    expect(routes.map(r => r.path)).toEqual(['', 'sessions', 'shop', 'me/profile', '**']);
+  it('offer home, sessions, shop, profile and the agency pages', () => {
+    expect(routes.map(r => r.path)).toEqual(['', 'sessions', 'shop', 'me/profile', 'contact', 'terms', 'privacy', '**']);
   });
 });
