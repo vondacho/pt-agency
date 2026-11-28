@@ -15,3 +15,12 @@ databaseChangeLog:
             collectionName: customer
             keys: '{ "email": 1 }'
             options: '{ "name": "customer_email" }'
+  - changeSet:
+      id: 1.1.0-requests
+      author: pt-agency
+      changes:
+        # the requests waiting for the desk, across customers (back office)
+        - createIndex:
+            collectionName: customer
+            keys: '{ "requests.status": 1 }'
+            options: '{ "name": "customer_request_status" }'

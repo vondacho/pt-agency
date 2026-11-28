@@ -134,4 +134,23 @@ class SubscriptionRequestFlowTest {
         given().when().get("/customers/{id}/subscription-requests", UUID.randomUUID())
                 .then().statusCode(404);
     }
+
+    @Test
+    void the_desk_lists_the_pending_requests_of_every_customer_until_confirmed() {
+        var monthly = article("ONE_MONTH", null);
+        var request = request(monthly);
+
+        given().when().get("/subscription-requests")
+                .then().statusCode(200)
+                .body("find { it.id == '%s' }.customerId".formatted(request), equalTo(BOB),
+                        "find { it.id == '%s' }.lastName".formatted(request), equalTo("Keller"),
+                        "find { it.id == '%s' }.status".formatted(request), equalTo("PENDING"));
+
+        given().when().post("/customers/{id}/subscription-requests/{r}/confirmation", BOB, request).then().statusCode(200);
+
+        given().when().get("/subscription-requests").then().statusCode(200).body("id", not(hasItem(request)));
+        given().queryParam("status", "CONFIRMED").when().get("/subscription-requests")
+                .then().statusCode(200).body("id", hasItem(request));
+        given().queryParam("status", "LOST").when().get("/subscription-requests").then().statusCode(400);
+    }
 }

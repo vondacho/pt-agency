@@ -38,6 +38,12 @@ public class MongoCustomerRepositoryAdapter implements CustomerRepository {
                 .map(l -> l.stream().map(MongoCustomerEntity::toDomain).toList());
     }
 
+    @Override
+    public Uni<List<Customer>> findWithRequestsIn(ch.obya.pta.customer.domain.entity.SubscriptionRequest.Status status) {
+        return MongoCustomerEntity.<MongoCustomerEntity>find(Filters.eq("requests.status", status.name())).list()
+                .map(l -> l.stream().map(MongoCustomerEntity::toDomain).toList());
+    }
+
     /**
      * Creates or updates a customer together with its subscriptions, which are not part of {@link Customer.State}.
      */
