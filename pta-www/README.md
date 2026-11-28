@@ -8,7 +8,7 @@ for training sessions and their seats.
 ## Run locally
 
 ```sh
-# 1. pta-booking on :8080 (starts a PostgreSQL container with seeded sessions)
+# 1. pta-booking on :8080 (starts a MongoDB container with seeded sessions)
 mvn -f pta-booking quarkus:dev
 
 # 2. pta-www on :8081 (starts ng serve behind Quarkus, with live reload)

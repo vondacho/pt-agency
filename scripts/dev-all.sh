@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts the participant booking stack in dev mode, each service with its own Dev Services database:
+# Starts the participant booking stack in dev mode, each service with its own MongoDB database (Dev Services):
 #   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-www :8081 (+ Keycloak :8180)
 # Logs go to <module>/target/dev.log; Ctrl-C stops everything.
 #

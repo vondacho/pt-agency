@@ -41,7 +41,10 @@ Then open http://localhost:8081 and sign in with one of the development users of
 | bob | holds no subscription: bookings are refused |
 | carol | account not linked to a participant |
 
-Seed data (sessions, articles, customers) lives in each module's `src/main/resources/db/dev`, dated from today.
+Each service stores its data in MongoDB (one database per service, started by Dev Services in dev and test; one
+document per aggregate). Collections and indexes are versioned Liquibase MongoDB changesets in each module's
+`src/main/resources/db/changelog.yaml`. Seed data (sessions, articles, customers), dated from today, is written again
+at each start in dev and test by each module's `infrastructure/data/DevSeed.java`.
 
 ## Configuration in production
 
@@ -50,7 +53,7 @@ Seed data (sessions, articles, customers) lives in each module's `src/main/resou
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | www | OpenID Connect provider (realm URL) and client secret of `pta-www` |
 | `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | booking | base URLs of pta-customer and pta-shopping |
-| `PTA_<MODULE>_DB_USERNAME`, `_PASSWORD`, `_REACTIVE_URL`, `_JDBC_URL` | booking, customer, shopping | PostgreSQL datasource |
+| `PTA_<MODULE>_MONGODB_URL` | booking, customer, shopping | MongoDB connection string (`mongodb://…` or `mongodb+srv://…`); the databases are `pta-booking`, `pta-customer` and `pta-shopping` |
 
 The `pta-www` client and the `customer_id` user attribute and claim of the production identity provider must match
-the development realm. pta-customer can also run against the managed DigitalOcean database with the opt-in `do` profile.
+the development realm.
