@@ -238,4 +238,18 @@ public class SessionTest {
         session.cancel(participant, session.startsAt().minusMinutes(1), null);
         assertThat(session.findBooking(participant)).isEmpty();
     }
+
+    @Test
+    void the_quota_cannot_go_below_the_booked_seats() {
+        var session = Samples.session(1, 3, java.util.Set.of());
+        session.book(Samples.oneParticipant.get(), Samples.oneYearlySubscription.get().id());
+        session.book(Samples.oneParticipant.get(), Samples.oneYearlySubscription.get().id());
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> session.modify().resize(new Quota(0, 1)).done())
+                .hasMessageContaining("2 seats are booked");
+        assertThat(session.state().quota()).isEqualTo(new Quota(1, 3));
+
+        session.modify().resize(new Quota(0, 2)).done();
+        assertThat(session.state().quota()).isEqualTo(new Quota(0, 2));
+    }
 }

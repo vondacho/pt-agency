@@ -218,8 +218,13 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
             return this;
         }
 
+        /** Applies the changes; the quota cannot go below the seats already booked. */
         public void done() {
-            state = stateBuilder.build();
+            var changed = stateBuilder.build();
+            var booked = (int) changed.bookings().stream().filter(b -> b.status() != WAITING).count();
+            ifThrow(() -> changed.quota().moreThanMaxQuota(booked),
+                    BookingProblem.QuotaBelowBookings.toException(id.id(), booked, changed.quota().max()));
+            state = changed;
         }
     }
 

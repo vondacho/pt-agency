@@ -23,7 +23,7 @@ public class ProblemExceptionMapper {
         var status = switch (problem.code()) {
             case "EntityNotFound", "NoSession", "NoBooking", "NoSessionForBooking" -> 404;
             case "NoActiveSubscription", "SubscriptionStillNotActive", "SubscriptionNoMoreActive", "CancellationClosed" -> 422;
-            case "SessionQuotaReached", "SubscriptionQuotaReached", "ConcurrentModification" -> 409;
+            case "SessionQuotaReached", "SubscriptionQuotaReached", "ConcurrentModification", "QuotaBelowBookings" -> 409;
             case "ServiceUnavailable" -> 502;
             default -> 400;
         };

@@ -18,7 +18,7 @@ import ch.obya.pta.booking.domain.vo.VenueId;
 import ch.obya.pta.common.domain.util.CommonProblem;
 
 /**
- * Instructors and venues (read-only).
+ * Instructors and venues (read-only), alphabetically.
  */
 @Produces({"application/json", "application/problem+json"})
 @Path("/")
@@ -29,6 +29,20 @@ public class RegistryResource {
 
     @Inject
     VenueRepository venues;
+
+    @GET
+    @Path("instructors")
+    public Uni<java.util.List<SessionDetailsDto.InstructorDto>> instructors() {
+        return instructors.findAll().map(l -> l.stream().map(SessionDetailsDto.InstructorDto::from)
+                .sorted(java.util.Comparator.comparing(SessionDetailsDto.InstructorDto::name)).toList());
+    }
+
+    @GET
+    @Path("venues")
+    public Uni<java.util.List<SessionDetailsDto.VenueDto>> venues() {
+        return venues.findAllVenues().map(l -> l.stream().map(SessionDetailsDto.VenueDto::from)
+                .sorted(java.util.Comparator.comparing(SessionDetailsDto.VenueDto::name)).toList());
+    }
 
     @GET
     @Path("instructors/{id}")

@@ -67,6 +67,33 @@ public class BookingService {
         return bookedSeat ? articleStore.cancellationHoursOf(session.articleId()) : Uni.createFrom().nullItem();
     }
 
+    /** Schedules a new session of the article. */
+    public Uni<Session> create(ArticleId article, String title, Session.TimeSlot slot, Location location, ch.obya.pta.common.domain.vo.Quota quota,
+                               InstructorId instructor, VenueId venue, String note) {
+        return Uni.createFrom().item(() -> {
+                    var session = new Session(article, title, slot, location, quota);
+                    session.modify().assign(instructor).host(venue).annotate(note).done();
+                    return session;
+                })
+                .call(sessionRepository::save)
+                .call(session -> notify(Set.of(new ch.obya.pta.booking.domain.event.SessionCreated(session.id()))));
+    }
+
+    /**
+     * Changes a session: its title, time slot, location, quota, instructor, venue or note. The quota cannot go below
+     * the seats already booked; a session changed concurrently fails with {@code ConcurrentModification}.
+     */
+    public Uni<Session> modify(SessionId id, java.util.function.Consumer<Session.Modifier> changes) {
+        return findOne(id)
+                .invoke(session -> {
+                    var modifier = session.modify();
+                    changes.accept(modifier);
+                    modifier.done();
+                })
+                .call(sessionRepository::save)
+                .call(session -> notify(Set.of(new ch.obya.pta.booking.domain.event.SessionModified(session.id()))));
+    }
+
     public Uni<Session> findOne(SessionId id) {
         return EntityFinder.find(Session.class, id, sessionRepository::findOne, CommonProblem.EntityNotFound);
     }

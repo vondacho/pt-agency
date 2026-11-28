@@ -113,23 +113,67 @@ public class SessionResource {
         return bookingService.findOne(id).map(SessionDto::from);
     }
 
-    @ResponseStatus(201)
-    @InjectRestLinks(RestLinkType.INSTANCE)
-    @RestLink(rel = "self")
-    @POST
-    @Path("{id}")
-    public Uni<SessionId> create() {
-        //TODO
-        return Uni.createFrom().nothing();
+    /**
+     * A session to schedule or the new values of a session; {@code articleId} is only read on creation.
+     * Without {@code minSeats} and {@code maxSeats} the session is unlimited.
+     */
+    public record SessionInput(UUID articleId, String title, LocalDate day, java.time.LocalTime start, java.time.LocalTime stop,
+                               String location, Integer minSeats, Integer maxSeats, UUID instructorId, UUID venueId, String note) {
+
+        Session.TimeSlot slot() {
+            if (day == null || start == null || stop == null) {
+                throw Problem.valueOf(Status.BAD_REQUEST, "day, start and stop are required");
+            }
+            return new Session.TimeSlot(day, start, stop, java.time.Duration.between(start, stop));
+        }
+
+        ch.obya.pta.common.domain.vo.Quota quota() {
+            return minSeats == null && maxSeats == null ? ch.obya.pta.common.domain.vo.Quota.unlimited()
+                    : ch.obya.pta.common.domain.vo.Quota.of(minSeats == null ? 0 : minSeats, maxSeats);
+        }
+
+        ch.obya.pta.booking.domain.vo.Location place() {
+            return location == null || location.isBlank() ? null : new ch.obya.pta.booking.domain.vo.Location(location);
+        }
+
+        InstructorId instructor() {
+            return instructorId == null ? null : new InstructorId(instructorId);
+        }
+
+        ch.obya.pta.booking.domain.vo.VenueId venue() {
+            return venueId == null ? null : new ch.obya.pta.booking.domain.vo.VenueId(venueId);
+        }
     }
 
-    @InjectRestLinks(RestLinkType.INSTANCE)
-    @RestLink(rel = "self")
+    /** Schedules a session. */
+    @ResponseStatus(201)
+    @POST
+    @Consumes("application/json")
+    public Uni<SessionDto> create(SessionInput input) {
+        if (input == null || input.articleId() == null) {
+            return Uni.createFrom().failure(Problem.valueOf(Status.BAD_REQUEST, "articleId is required"));
+        }
+        return Uni.createFrom().deferred(() -> bookingService.create(new ch.obya.pta.booking.domain.vo.ArticleId(input.articleId()),
+                        input.title(), input.slot(), input.place(), input.quota(), input.instructor(), input.venue(), input.note()))
+                .map(SessionDto::from);
+    }
+
+    /** Changes a session: every value of the input replaces the session's. */
     @PUT
     @Path("{id}")
-    public Uni<SessionId> update(SessionId id) {
-        //TODO
-        return Uni.createFrom().nothing();
+    @Consumes("application/json")
+    public Uni<SessionDto> update(SessionId id, SessionInput input) {
+        if (input == null) {
+            return Uni.createFrom().failure(Problem.valueOf(Status.BAD_REQUEST, "the session's values are required"));
+        }
+        return Uni.createFrom().deferred(() -> {
+                    var slot = input.slot();
+                    var quota = input.quota();
+                    var place = input.place();
+                    return bookingService.modify(id, m -> m.rename(input.title()).reschedule(slot).relocate(place).resize(quota)
+                            .assign(input.instructor()).host(input.venue()).annotate(input.note()));
+                })
+                .map(SessionDto::from);
     }
 
     @DELETE

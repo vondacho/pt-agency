@@ -21,6 +21,7 @@ public enum BookingProblem implements Problem {
     NoSessionForBooking("Session with booking %s does not exist."),
     TimeSlotInvalid("Week time slot (%s, %s, %s, %s) is not valid."),
     ServiceUnavailable("Service %s is unavailable: %s"),
+    QuotaBelowBookings("Session %s: %d seats are booked, the quota (%d) cannot go below."),
     ConcurrentModification("Session %s was changed by another booking, please retry."),
     CancellationClosed("Session %s: bookings can no longer be cancelled (%s hours before the start).");
 

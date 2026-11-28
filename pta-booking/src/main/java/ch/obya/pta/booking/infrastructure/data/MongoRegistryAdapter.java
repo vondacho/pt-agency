@@ -32,6 +32,12 @@ public class MongoRegistryAdapter implements InstructorRepository, VenueReposito
     }
 
     @Override
+    public Uni<List<Venue>> findAllVenues() {
+        return MongoVenueEntity.<MongoVenueEntity>listAll()
+                .map(l -> l.stream().map(MongoVenueEntity::toDomain).toList());
+    }
+
+    @Override
     public Uni<Venue> findOne(VenueId id) {
         return MongoVenueEntity.<MongoVenueEntity>findById(id.id().toString())
                 .onItem().ifNotNull().transform(MongoVenueEntity::toDomain);
