@@ -9,7 +9,6 @@ import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.common.application.EventPublisher;
@@ -41,7 +40,6 @@ public class ArticleService {
     @Inject
     EventPublisher eventPublisher;
 
-    @WithTransaction
     public Uni<ArticleId> create(Name name,
                                  Text description,
                                  Validity validity,
@@ -61,7 +59,6 @@ public class ArticleService {
                         .map(Article::id));
     }
 
-    @WithTransaction
     public Uni<Void> modify(ArticleId articleId, Consumer<Article.Modifier> patches) {
         return findOne(articleId)
                 .map(a -> {
@@ -90,14 +87,12 @@ public class ArticleService {
                                 .toException(standardized.content(), validity.from(), validity.to()).get()));
     }
 
-    @WithTransaction
     public Uni<Void> remove(ArticleId articleId, Boolean force) {
         return findOne(articleId)
                 .flatMap(a -> (force ? repository.remove(articleId) : repository.save(a.close()).replaceWithVoid()).replaceWith(a))
                 .flatMap(a -> eventPublisher.publish(force ? Set.of(new ArticleRemoved(articleId)) : a.domainEvents()));
     }
 
-    @WithTransaction
     public Uni<Article> findOne(ArticleId id) {
         return EntityFinder.find(Article.class, id, repository::findOne, CommonProblem.EntityNotFound);
     }
@@ -105,7 +100,6 @@ public class ArticleService {
     /**
      * Subscriptions and passes that give access to the given article: their grants cover the article's profile.
      */
-    @WithTransaction
     public Uni<List<ArticleId>> eligibleSubscriptionsFor(ArticleId article) {
         return findOne(article)
                 .map(a -> a.state().profile() == null ? Set.<Tag>of() : a.state().profile())

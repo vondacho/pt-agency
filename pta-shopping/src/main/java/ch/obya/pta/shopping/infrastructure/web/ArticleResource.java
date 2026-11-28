@@ -10,7 +10,6 @@ import jakarta.ws.rs.*;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestQuery;
 
-import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.resteasy.reactive.links.InjectRestLinks;
 import io.quarkus.resteasy.reactive.links.RestLink;
 import io.quarkus.resteasy.reactive.links.RestLinkType;
@@ -45,7 +44,6 @@ public class ArticleResource {
      * </ul>
      */
     @GET
-    @WithSession // filters may run several queries: one reactive session for all of them
     public Uni<List<ArticleDto>> list(@RestQuery List<String> name, @RestQuery List<String> tag, @RestQuery boolean onSale) {
         Uni<List<Article>> byName = name.isEmpty() ? null
                 : repository.findByCriteria(Map.of("name", AttributeFilter.from(name, Name::new)));

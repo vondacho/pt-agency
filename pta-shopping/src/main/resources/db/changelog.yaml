@@ -1,0 +1,17 @@
+# Collections and indexes of pta-shopping, applied at start by Liquibase MongoDB. Never edit an applied changeset:
+# add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 1.0.0-article
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: article
+        - createIndex:
+            collectionName: article
+            keys: '{ "name": 1 }'
+            options: '{ "name": "article_name" }'
+        - createIndex:
+            collectionName: article
+            keys: '{ "profile": 1 }'
+            options: '{ "name": "article_profile" }'

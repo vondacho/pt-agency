@@ -26,13 +26,13 @@ import static ch.obya.pta.common.util.search.AttributeFilter.equal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @QuarkusTest
-class PanacheArticleRepositoryAdapterTest {
+class MongoArticleRepositoryAdapterTest {
 
     static final ArticleId UNLIMITED_PASS = new ArticleId(java.util.UUID.fromString("50000000-0000-0000-0000-000000000001"));
     static final ArticleId PT_10X = new ArticleId(java.util.UUID.fromString("50000000-0000-0000-0000-000000000002"));
 
     @Inject
-    PanacheArticleRepositoryAdapter repository;
+    MongoArticleRepositoryAdapter repository;
 
     private static Article article(String name, Set<Tag> profile, Set<Tag> grants, Quota quota) {
         return new Article(new Name(name), new Text("description of " + name),
@@ -85,6 +85,27 @@ class PanacheArticleRepositoryAdapterTest {
         asserter.assertThat(
                 () -> repository.findByCriteria(Map.of("name", List.of(equal(new Name("Unlimited pass"))))),
                 found -> assertThat(found).extracting(Article::id).containsExactly(UNLIMITED_PASS));
+    }
+
+    @RunOnVertxContext
+    @Test
+    void articles_should_be_found_by_a_like_pattern_and_a_validity_range(UniAsserter asserter) {
+        asserter.assertThat(
+                () -> repository.findByCriteria(Map.of(
+                        "name", List.of(ch.obya.pta.common.util.search.AttributeFilter.like(new Name("%pass"))),
+                        "validFrom", List.of(ch.obya.pta.common.util.search.AttributeFilter.lessThanOrEqual(LocalDate.now())))),
+                found -> assertThat(found).extracting(a -> a.state().name().content())
+                        .contains("Unlimited pass", "Monthly group pass", "Summer pass")
+                        .doesNotContain("Personal training 10x"));
+    }
+
+    @RunOnVertxContext
+    @Test
+    void removed_article_should_not_be_found(UniAsserter asserter) {
+        var article = article("Boxing " + System.nanoTime(), Set.of(Tag.Default.SESSION.toTag()), Set.of(), null);
+        asserter.execute(() -> repository.save(article));
+        asserter.execute(() -> repository.remove(article.id()));
+        asserter.assertThat(() -> repository.findOne(article.id()), found -> assertThat(found).isNull());
     }
 
     @RunOnVertxContext
