@@ -1,0 +1,152 @@
+package ch.obya.pta.booking.infrastructure.data;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.enterprise.event.Observes;
+import jakarta.inject.Singleton;
+
+import com.mongodb.client.model.Filters;
+
+import io.quarkus.arc.profile.IfBuildProfile;
+import io.quarkus.runtime.StartupEvent;
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.booking.domain.entity.Booking;
+
+/**
+ * Development and test data only, written again at each start: sessions over the coming two weeks, relative to
+ * today. Article ids match pta-shopping's seeded articles, participant and subscription ids pta-customer's.
+ */
+@Singleton
+@IfBuildProfile(anyOf = {"dev", "test"})
+public class DevSeed {
+
+    static final String LEA = "60000000-0000-0000-0000-000000000001";
+    static final String MARCO = "60000000-0000-0000-0000-000000000002";
+    static final String STUDIO = "70000000-0000-0000-0000-000000000001";
+    static final String PARC = "70000000-0000-0000-0000-000000000002";
+
+    static final String PERSONAL = "10000000-0000-0000-0000-000000000001";
+    static final String HIIT = "10000000-0000-0000-0000-000000000002";
+    static final String BOOTCAMP = "10000000-0000-0000-0000-000000000003";
+    static final String MOBILITY = "10000000-0000-0000-0000-000000000004";
+
+    void onStart(@Observes StartupEvent event) {
+        var today = LocalDate.now();
+        replace(instructors(), venues(), sessions(today)).await().indefinitely();
+    }
+
+    /** Deletes the seeded documents, then writes them again. */
+    public static Uni<Void> replace(List<MongoInstructorEntity> instructors, List<MongoVenueEntity> venues, List<MongoSessionEntity> sessions) {
+        return MongoInstructorEntity.delete(Filters.in("_id", instructors.stream().map(i -> i.id).toList()))
+                .flatMap(n -> MongoInstructorEntity.persist(instructors))
+                .flatMap(n -> MongoVenueEntity.delete(Filters.in("_id", venues.stream().map(v -> v.id).toList())))
+                .flatMap(n -> MongoVenueEntity.persist(venues))
+                .flatMap(n -> MongoSessionEntity.delete(Filters.in("_id", sessions.stream().map(s -> s.id).toList())))
+                .flatMap(n -> MongoSessionEntity.persist(sessions));
+    }
+
+    static List<MongoInstructorEntity> instructors() {
+        return List.of(
+                instructor(LEA, "Léa Dubois",
+                        "Certified personal trainer for ten years, Léa builds programmes around your goals, from strength to return after an injury."),
+                instructor(MARCO, "Marco Rossi",
+                        "Group coach and former athlete, Marco brings energy and precision to HIIT and bootcamp sessions."));
+    }
+
+    static List<MongoVenueEntity> venues() {
+        return List.of(
+                venue(STUDIO, "PT Agency studio", "Rue du Lac 12, 1003 Lausanne",
+                        "Ground floor, entrance on the courtyard. Studio A on the left, Studio B at the end of the corridor. Changing rooms and showers on site.",
+                        "https://www.openstreetmap.org/search?query=Rue%20du%20Lac%2012%2C%201003%20Lausanne"),
+                venue(PARC, "Parc de Milan", "Avenue de Milan, 1007 Lausanne",
+                        "Meeting point at the fountain near the main entrance. In case of storm, the session moves to the studio.",
+                        "https://www.openstreetmap.org/search?query=Parc%20de%20Milan%2C%20Lausanne"));
+    }
+
+    static List<MongoSessionEntity> sessions(LocalDate today) {
+        var all = new ArrayList<MongoSessionEntity>();
+        // personal training on day +1: full
+        all.add(book(session(1, PERSONAL, "Personal training", today.plusDays(1), "07:00", "08:00", 60, "Studio A", 1, 1),
+                1, Booking.Status.DONE));
+        // small group on day +1: full, one participant waiting
+        all.add(book(session(2, HIIT, "Small group HIIT", today.plusDays(1), "18:00", "19:00", 60, "Studio B", 2, 5),
+                1, Booking.Status.DONE, 2, Booking.Status.DONE, 3, Booking.Status.DONE, 4, Booking.Status.DONE,
+                5, Booking.Status.DONE, 6, Booking.Status.WAITING));
+        // bootcamp on day +2: minimum not reached yet
+        all.add(book(session(3, BOOTCAMP, "Bootcamp", today.plusDays(2), "12:15", "13:00", 45, "Parc de Milan", 3, 20),
+                2, Booking.Status.PREBOOKED, 3, Booking.Status.PREBOOKED));
+        all.getLast().note = "New playlist and a partner challenge at the end.";
+        // small group on day +3: confirmed, seats left
+        all.add(book(session(4, HIIT, "Small group HIIT", today.plusDays(3), "18:00", "19:00", 60, "Studio B", 2, 5),
+                4, Booking.Status.DONE, 5, Booking.Status.DONE, 6, Booking.Status.DONE));
+        all.getLast().note = "Focus on core strength this week.";
+        all.add(session(5, MOBILITY, "Mobility & stretching", today.plusDays(4), "09:00", "10:00", 60, "Studio A", 3, 12));
+        all.add(session(6, PERSONAL, "Personal training", today.plusDays(5), "07:00", "08:00", 60, "Studio A", 1, 1));
+        all.add(session(7, BOOTCAMP, "Bootcamp", today.plusDays(6), "10:00", "11:00", 60, "Parc de Milan", 3, 20));
+        all.add(session(8, HIIT, "Small group HIIT", today.plusDays(8), "18:00", "19:00", 60, "Studio B", 2, 5));
+        all.add(session(9, MOBILITY, "Mobility & stretching", today.plusDays(11), "09:00", "10:00", 60, "Studio A", 3, 12));
+        all.add(session(10, BOOTCAMP, "Bootcamp", today.plusDays(13), "10:00", "11:00", 60, "Parc de Milan", 3, 20));
+        // who leads each session and where: personal training with Léa at the studio, group courses with Marco
+        all.forEach(s -> {
+            s.instructorId = PERSONAL.equals(s.articleId) ? LEA : MARCO;
+            s.venueId = BOOTCAMP.equals(s.articleId) ? PARC : STUDIO;
+        });
+        return all;
+    }
+
+    /** A seeded session, its id ending with {@code number}. */
+    static MongoSessionEntity session(int number, String article, String title, LocalDate day, String start, String stop,
+                                      int minutes, String location, int quotaMin, int quotaMax) {
+        return session("00000000-0000-0000-0000-%012d".formatted(number), article, title, day, start, stop, minutes, location, quotaMin, quotaMax);
+    }
+
+    public static MongoSessionEntity session(String id, String article, String title, LocalDate day, String start, String stop,
+                                             int minutes, String location, int quotaMin, int quotaMax) {
+        var s = new MongoSessionEntity();
+        s.id = id;
+        s.articleId = article;
+        s.title = title;
+        s.day = day;
+        s.startTime = LocalTime.parse(start);
+        s.stopTime = LocalTime.parse(stop);
+        s.durationMinutes = minutes;
+        s.location = location;
+        s.quotaMin = quotaMin;
+        s.quotaMax = quotaMax;
+        return s;
+    }
+
+    /** Books seeded participants {@code 2000…000n}, with their subscription {@code 3000…000n}: (n, status) pairs. */
+    private static MongoSessionEntity book(MongoSessionEntity session, Object... participants) {
+        for (int i = 0; i < participants.length; i += 2) {
+            var b = new MongoSessionEntity.BookingDocument();
+            b.participantId = "20000000-0000-0000-0000-%012d".formatted((int) participants[i]);
+            b.subscriptionId = "30000000-0000-0000-0000-%012d".formatted((int) participants[i]);
+            b.status = (Booking.Status) participants[i + 1];
+            session.bookings.add(b);
+        }
+        return session;
+    }
+
+    private static MongoInstructorEntity instructor(String id, String name, String bio) {
+        var i = new MongoInstructorEntity();
+        i.id = id;
+        i.name = name;
+        i.bio = bio;
+        return i;
+    }
+
+    private static MongoVenueEntity venue(String id, String name, String address, String accessNotes, String mapUrl) {
+        var v = new MongoVenueEntity();
+        v.id = id;
+        v.name = name;
+        v.address = address;
+        v.accessNotes = accessNotes;
+        v.mapUrl = mapUrl;
+        return v;
+    }
+}

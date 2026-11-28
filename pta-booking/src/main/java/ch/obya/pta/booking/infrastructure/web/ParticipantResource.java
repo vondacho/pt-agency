@@ -13,7 +13,6 @@ import jakarta.ws.rs.Produces;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
 
-import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.booking.domain.repository.SessionRepository;
@@ -35,7 +34,6 @@ public class ParticipantResource {
      */
     @GET
     @Path("/{id}/bookings")
-    @WithSession
     public Uni<List<SessionDto>> bookings(@RestPath UUID id, @RestQuery LocalDate from) {
         var participant = new ParticipantId(id);
         return sessionRepository.findBookedBy(participant, Optional.ofNullable(from).orElseGet(LocalDate::now))

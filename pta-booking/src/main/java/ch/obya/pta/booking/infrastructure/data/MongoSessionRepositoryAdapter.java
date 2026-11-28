@@ -1,0 +1,121 @@
+package ch.obya.pta.booking.infrastructure.data;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+import jakarta.enterprise.context.ApplicationScoped;
+
+import com.mongodb.ErrorCategory;
+import com.mongodb.MongoWriteException;
+import com.mongodb.client.model.Filters;
+
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.booking.domain.aggregate.Session;
+import ch.obya.pta.booking.domain.repository.SessionRepository;
+import ch.obya.pta.booking.domain.util.BookingProblem;
+import ch.obya.pta.booking.domain.vo.ArticleId;
+import ch.obya.pta.booking.domain.vo.ParticipantId;
+import ch.obya.pta.booking.domain.vo.SessionId;
+import ch.obya.pta.common.domain.entity.Entity;
+import ch.obya.pta.common.domain.util.CommonProblem;
+import ch.obya.pta.common.util.search.AttributeFilter;
+
+/**
+ * Sessions in MongoDB. A session and its bookings are one document: a save replaces it only if its version is still
+ * the one read (optimistic locking), so a session changed by a concurrent booking is never silently overwritten;
+ * such a save fails with {@link BookingProblem#ConcurrentModification}.
+ */
+@ApplicationScoped
+public class MongoSessionRepositoryAdapter implements SessionRepository {
+
+    @Override
+    public Uni<Session> findOne(SessionId id) {
+        return MongoSessionEntity.<MongoSessionEntity>findById(id.id().toString())
+                .onItem().ifNotNull().transform(MongoSessionEntity::toDomain);
+    }
+
+    @Override
+    public Uni<List<Session>> findByCriteria(Map<String, List<AttributeFilter>> criteria) {
+        return MongoSessionEntity.<MongoSessionEntity>find(MongoSessionEntity.byCriteria(criteria), MongoSessionEntity.CHRONOLOGICAL)
+                .list().map(MongoSessionRepositoryAdapter::toDomain);
+    }
+
+    @Override
+    public Uni<List<Session>> findAll() {
+        return MongoSessionEntity.<MongoSessionEntity>find(Filters.empty(), MongoSessionEntity.CHRONOLOGICAL)
+                .list().map(MongoSessionRepositoryAdapter::toDomain);
+    }
+
+    @Override
+    public Uni<List<Session>> findBookedBy(ParticipantId participant, LocalDate from) {
+        return MongoSessionEntity.<MongoSessionEntity>find(MongoSessionEntity.bookedBy(participant.id(), from), MongoSessionEntity.CHRONOLOGICAL)
+                .list().map(MongoSessionRepositoryAdapter::toDomain);
+    }
+
+    /**
+     * Creates or updates a session. The article reference is not part of {@link Session.State},
+     * hence the whole aggregate is required to create a new session.
+     */
+    @Override
+    public Uni<SessionId> save(Entity<Session, SessionId, Session.State> entity) {
+        var session = (Session) entity;
+        var document = new MongoSessionEntity().set(session.id(), session.articleId(), session.state());
+        Uni<Long> read = session instanceof MongoSessionEntity.Loaded loaded
+                ? Uni.createFrom().item(loaded.version)
+                : MongoSessionEntity.<MongoSessionEntity>findById(document.id).map(e -> e == null ? null : e.version);
+        return read
+                .flatMap(version -> version == null ? insert(document) : replace(document, version))
+                .invoke(version -> {
+                    if (session instanceof MongoSessionEntity.Loaded loaded) loaded.version = version;
+                })
+                .replaceWith(session.id());
+    }
+
+    /**
+     * Updates the state of an existing session.
+     */
+    @Override
+    public Uni<SessionId> save(SessionId id, Session.State state) {
+        return MongoSessionEntity.<MongoSessionEntity>findById(id.id().toString())
+                .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("Session", id.id()))
+                .flatMap(e -> replace(new MongoSessionEntity().set(id, new ArticleId(java.util.UUID.fromString(e.articleId)), state), e.version))
+                .replaceWith(id);
+    }
+
+    @Override
+    public Uni<Void> remove(SessionId id) {
+        return MongoSessionEntity.delete(Filters.eq("_id", id.id().toString())).replaceWithVoid();
+    }
+
+    private static Uni<Long> insert(MongoSessionEntity document) {
+        document.version = 0;
+        return MongoSessionEntity.<MongoSessionEntity>mongoCollection().insertOne(document)
+                .onFailure(MongoSessionRepositoryAdapter::duplicate).transform(f -> conflict(document))
+                .replaceWith(document.version);
+    }
+
+    /** Replaces the session read at {@code version}; fails if it changed since. */
+    private static Uni<Long> replace(MongoSessionEntity document, long version) {
+        document.version = version + 1;
+        return MongoSessionEntity.<MongoSessionEntity>mongoCollection()
+                .replaceOne(Filters.and(Filters.eq("_id", document.id), Filters.eq("version", version)), document)
+                .map(result -> {
+                    if (result.getMatchedCount() == 0) throw conflict(document);
+                    return document.version;
+                });
+    }
+
+    private static boolean duplicate(Throwable f) {
+        return f instanceof MongoWriteException e && e.getError().getCategory() == ErrorCategory.DUPLICATE_KEY;
+    }
+
+    private static RuntimeException conflict(MongoSessionEntity document) {
+        return (RuntimeException) BookingProblem.ConcurrentModification.toException(document.id).get();
+    }
+
+    private static List<Session> toDomain(List<MongoSessionEntity> entities) {
+        return entities.stream().map(MongoSessionEntity::toDomain).toList();
+    }
+}

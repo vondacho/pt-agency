@@ -8,7 +8,6 @@ import java.util.Set;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.tuples.Tuple2;
@@ -26,8 +25,9 @@ import ch.obya.pta.common.domain.util.EntityFinder;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Booking use cases. Each one runs in a single transaction, so that a session changed concurrently between
- * its load and its save is detected (optimistic locking) instead of being silently overwritten.
+ * Booking use cases. A session and its bookings are saved as a whole: a session changed concurrently between its load
+ * and its save is detected by the repository (optimistic locking, {@code ConcurrentModification}) instead of being
+ * silently overwritten.
  */
 @ApplicationScoped
 @RequiredArgsConstructor
@@ -45,7 +45,6 @@ public class BookingService {
      * Books a seat for the participant, or puts them on the waiting list when the session is full.
      * Requires an active subscription of the participant which gives access to the session's article.
      */
-    @WithTransaction
     public Uni<Booking> book(SessionId session, ParticipantId participant) {
         return findOne(session)
                 .flatMap(it -> findOneSubscription(it, participant).map(su -> Tuple2.of(it, su)))
@@ -56,7 +55,6 @@ public class BookingService {
     /**
      * Cancels the participant's booking; a booked seat only until the course's cancellation deadline.
      */
-    @WithTransaction
     public Uni<Void> cancel(SessionId session, ParticipantId participant) {
         return findOne(session)
                 .flatMap(it -> deadlineFor(it, participant).flatMap(hours -> cancelBooking(it, participant, hours)).replaceWith(it))
@@ -69,12 +67,10 @@ public class BookingService {
         return bookedSeat ? articleStore.cancellationHoursOf(session.articleId()) : Uni.createFrom().nullItem();
     }
 
-    @WithTransaction
     public Uni<Session> findOne(SessionId id) {
         return EntityFinder.find(Session.class, id, sessionRepository::findOne, CommonProblem.EntityNotFound);
     }
 
-    @WithTransaction
     public Uni<Void> remove(SessionId session) {
         return findOne(session)
                 .flatMap(c -> sessionRepository.remove(session))

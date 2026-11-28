@@ -5,12 +5,9 @@ import java.util.List;
 import java.util.Map;
 
 import jakarta.inject.Inject;
-import jakarta.persistence.OptimisticLockException;
 
-import org.hibernate.StaleStateException;
 import org.junit.jupiter.api.Test;
 
-import io.quarkus.hibernate.reactive.panache.Panache;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.vertx.RunOnVertxContext;
 import io.quarkus.test.vertx.UniAsserter;
@@ -26,10 +23,10 @@ import static ch.obya.pta.common.util.search.AttributeFilter.lessThanOrEqual;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @QuarkusTest
-class PanacheSessionRepositoryAdapterTest {
+class MongoSessionRepositoryAdapterTest {
 
     @Inject
-    PanacheSessionRepositoryAdapter repository;
+    MongoSessionRepositoryAdapter repository;
 
     @RunOnVertxContext
     @Test
@@ -117,14 +114,37 @@ class PanacheSessionRepositoryAdapterTest {
         var session = Samples.oneSmallGroupSession.get();
         asserter.execute(() -> repository.save(session));
         asserter.assertFailedWith(
-                () -> Panache.withTransaction(() -> PanacheSessionEntity.findByLogicalId(session.id()).firstResult()
-                        // another transaction commits a change of the same session meanwhile
-                        .call(e -> Panache.getSession().flatMap(s -> s
-                                .createNativeQuery("update training_session set version = version + 1 where logicalId = :id")
-                                .setParameter("id", session.id().id())
-                                .executeUpdate()))
-                        .invoke(e -> e.title = "changed")),
-                failure -> assertThat(failure).isInstanceOfAny(OptimisticLockException.class, StaleStateException.class));
+                () -> repository.findOne(session.id())
+                        // another booking saves the same session meanwhile
+                        .call(read -> repository.findOne(session.id()).flatMap(repository::save))
+                        .invoke(read -> read.book(Samples.oneParticipant.get(), Samples.oneYearlySubscription.get().id()))
+                        .flatMap(repository::save),
+                failure -> assertThat(failure).hasMessageContaining("was changed by another booking"));
+    }
+
+    @RunOnVertxContext
+    @Test
+    void a_session_read_again_after_its_save_can_be_saved_again(UniAsserter asserter) {
+        var session = Samples.oneSmallGroupSession.get();
+        asserter.execute(() -> repository.save(session));
+        asserter.assertThat(
+                () -> repository.findOne(session.id())
+                        .call(read -> repository.save(read))
+                        .invoke(read -> read.book(Samples.oneParticipant.get(), Samples.oneYearlySubscription.get().id()))
+                        .call(read -> repository.save(read))
+                        .flatMap(read -> repository.findOne(session.id())),
+                found -> assertThat(found.bookings()).hasSize(1));
+    }
+
+    @RunOnVertxContext
+    @Test
+    void sessions_booked_by_a_participant_should_be_found_in_chronological_order(UniAsserter asserter) {
+        var participant = new ch.obya.pta.booking.domain.vo.ParticipantId(java.util.UUID.fromString("20000000-0000-0000-0000-000000000004"));
+        asserter.assertThat(
+                () -> repository.findBookedBy(participant, LocalDate.now()),
+                found -> assertThat(found).extracting(Session::id).containsExactly(
+                        SessionId.parse("00000000-0000-0000-0000-000000000002"),
+                        SessionId.parse("00000000-0000-0000-0000-000000000004")));
     }
 
     @RunOnVertxContext

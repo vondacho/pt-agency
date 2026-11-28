@@ -185,7 +185,7 @@ public class SessionResourceTest {
         var session = onePrivateSession.get();
         var participant = Samples.oneParticipant.get();
         when(bookingService.book(session.id(), participant)).thenReturn(
-                Uni.createFrom().failure(new org.hibernate.StaleObjectStateException("training_session", 1L)));
+                Uni.createFrom().failure(ch.obya.pta.booking.domain.util.BookingProblem.ConcurrentModification.toException(session.id().id()).get()));
 
         given()
                 .when()

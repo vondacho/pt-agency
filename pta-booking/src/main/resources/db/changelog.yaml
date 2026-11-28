@@ -1,0 +1,26 @@
+# Collections and indexes of pta-booking, applied at start by Liquibase MongoDB. Never edit an applied changeset:
+# add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 1.0.0-session
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: session
+        - createIndex:
+            collectionName: session
+            keys: '{ "day": 1, "startTime": 1 }'
+            options: '{ "name": "session_day" }'
+        # a participant's bookings
+        - createIndex:
+            collectionName: session
+            keys: '{ "bookings.participantId": 1, "day": 1 }'
+            options: '{ "name": "session_participant" }'
+  - changeSet:
+      id: 1.0.0-registry
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: instructor
+        - createCollection:
+            collectionName: venue

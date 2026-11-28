@@ -7,10 +7,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
-import jakarta.persistence.OptimisticLockException;
 import jakarta.ws.rs.*;
 
-import org.hibernate.StaleStateException;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestQuery;
 import org.zalando.problem.Problem;
@@ -19,7 +17,6 @@ import org.zalando.problem.Status;
 import io.quarkus.resteasy.reactive.links.InjectRestLinks;
 import io.quarkus.resteasy.reactive.links.RestLink;
 import io.quarkus.resteasy.reactive.links.RestLinkType;
-import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.booking.application.ArticleStore;
@@ -31,7 +28,6 @@ import ch.obya.pta.booking.domain.vo.Instructor;
 import ch.obya.pta.booking.domain.vo.InstructorId;
 import ch.obya.pta.booking.domain.vo.Venue;
 import ch.obya.pta.booking.domain.repository.SessionRepository;
-import ch.obya.pta.booking.domain.util.BookingProblem;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
 import ch.obya.pta.booking.domain.vo.SessionId;
 
@@ -61,7 +57,6 @@ public class SessionResource {
      * With {@code participant}, each session tells the status of that participant's booking, if any.
      */
     @GET
-    @WithSession // sessions and instructors: one reactive session for both queries
     public Uni<List<SessionDto>> list(@RestQuery LocalDate from, @RestQuery LocalDate to, @RestQuery UUID participant) {
         var start = Optional.ofNullable(from).orElseGet(LocalDate::now);
         var end = Optional.ofNullable(to).orElseGet(() -> start.plusDays(DEFAULT_PERIOD_DAYS));
@@ -83,7 +78,6 @@ public class SessionResource {
      */
     @GET
     @Path("{id}/details")
-    @WithSession
     public Uni<SessionDetailsDto> details(SessionId id, @RestQuery UUID participant) {
         var participantId = participant == null ? null : new ParticipantId(participant);
         return bookingService.findOne(id).flatMap(session -> {
@@ -148,14 +142,14 @@ public class SessionResource {
     @POST
     @Path("{id}/bookings/{participant}")
     public Uni<BookingDto> book(SessionId id, ParticipantId participant) {
-        return conflictOnConcurrentChange(id, bookingService.book(id, participant)).map(BookingDto::from);
+        return bookingService.book(id, participant).map(BookingDto::from);
     }
 
     @ResponseStatus(204)
     @DELETE
     @Path("{id}/bookings/{participant}")
     public Uni<Void> cancel(SessionId id, ParticipantId participant) {
-        return conflictOnConcurrentChange(id, bookingService.cancel(id, participant));
+        return bookingService.cancel(id, participant);
     }
 
     @GET
@@ -163,15 +157,5 @@ public class SessionResource {
     public Uni<List<BookingDto>> listBookings(SessionId id) {
         return bookingService.findOne(id)
                 .map(s -> s.bookings().stream().map(BookingDto::from).toList());
-    }
-
-    /**
-     * A session saved by another booking since it was read fails at commit (optimistic locking), after the
-     * service's own pipeline: translate it here, where the committed result is observed.
-     */
-    private static <T> Uni<T> conflictOnConcurrentChange(SessionId id, Uni<T> booking) {
-        return booking
-                .onFailure(f -> f instanceof OptimisticLockException || f instanceof StaleStateException)
-                .transform(f -> BookingProblem.ConcurrentModification.toException(id.id()).get());
     }
 }
