@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the participant booking stack in dev mode, each service with its own MongoDB database (Dev Services):
-#   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-www :8081 (+ Keycloak :8180)
+#   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-www :8081 (+ Keycloak :8180)   pta-backoffice :8085
 # Logs go to <module>/target/dev.log; Ctrl-C stops everything.
 #
 # Needs Docker (Dev Services). With Rancher Desktop, if /var/run/docker.sock is not available:
@@ -42,14 +42,19 @@ start pta-customer 5006
 start pta-shopping 5007
 start pta-booking 5005
 start pta-www 5008
+# after pta-www: it shares the Keycloak that pta-www starts (and the realm it imports)
+start pta-backoffice 5009
 
 # readiness probed on seeded records (health endpoints live on the management ports)
 wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00000000000a
 wait_for pta-shopping http://localhost:8083/articles/50000000-0000-0000-0000-000000000001
 wait_for pta-booking http://localhost:8080/sessions
 wait_for pta-www http://localhost:8081/api/me
+# anonymous: redirected to the sign-in (302), which counts as up
+wait_for pta-backoffice http://localhost:8085/api/me
 
 echo
 echo "Open http://localhost:8081 and sign in as alice (has a pass), bob (no subscription) or carol (account not linked)."
+echo "Back office: http://localhost:8085, sign in as dana (staff)."
 echo "Test credentials: pta-www/src/main/resources/keycloak/pta-realm.json"
 wait
