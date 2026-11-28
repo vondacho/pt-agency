@@ -19,8 +19,8 @@ the `X-PTA-Request: 1` header, which the SPA sends (protection from CSRF, with t
 
 ## Run locally
 
-`scripts/dev-all.sh` at the repository's root starts it on :8085 after pta-www, whose Keycloak (:8180) it shares;
-sign in as `dana` (credentials in `pta-www/src/main/resources/keycloak/pta-realm.json`, test only). Alone:
+`scripts/dev-all.sh` at the repository's root starts it on :8085 after pta-www, whose Keycloak (:8180, realm and theme of pta-auth) it shares;
+sign in as `dana` (credentials in `pta-auth/realm/dev/pta-realm.json`, test only). Alone:
 
 ```sh
 mvn -f pta-backoffice quarkus:dev

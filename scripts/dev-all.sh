@@ -57,5 +57,5 @@ wait_for pta-backoffice http://localhost:8085/api/me
 echo
 echo "Open http://localhost:8081 and sign in as alice (has a pass), bob (no subscription) or carol (account not linked)."
 echo "Back office: http://localhost:8085, sign in as dana (staff)."
-echo "Test credentials: pta-www/src/main/resources/keycloak/pta-realm.json"
+echo "Test credentials: pta-auth/realm/dev/pta-realm.json"
 wait

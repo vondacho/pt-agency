@@ -1,0 +1,26 @@
+# PT Agency's Keycloak for production: Keycloak with the agency's sign-in pages (theme pta) and the realm pta,
+# imported at the first start. The same Keycloak version as the Dev Services of pta-www and pta-backoffice.
+#
+# Runtime configuration (environment), see README.md:
+#   KC_DB_URL, KC_DB_USERNAME, KC_DB_PASSWORD     Keycloak's PostgreSQL database
+#   KC_HOSTNAME                                   public URL of Keycloak, e.g. https://auth.ptagency.ch
+#   KC_BOOTSTRAP_ADMIN_USERNAME, ..._PASSWORD     first admin, at the first start only
+#   PTA_WWW_URL, PTA_WWW_CLIENT_SECRET            pta-www's public URL and client secret (realm import)
+#   PTA_BACKOFFICE_URL, PTA_BACKOFFICE_CLIENT_SECRET
+ARG KEYCLOAK_VERSION=26.7.4
+
+FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS builder
+# build-time options: the database vendor, health and metrics (on the management port 9000)
+ENV KC_DB=postgres
+ENV KC_HEALTH_ENABLED=true
+ENV KC_METRICS_ENABLED=true
+COPY --chown=keycloak:keycloak themes/pta /opt/keycloak/themes/pta
+RUN /opt/keycloak/bin/kc.sh build
+
+FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION}
+COPY --from=builder /opt/keycloak/ /opt/keycloak/
+# imported by --import-realm when the realm does not exist yet (an existing realm is left as it is)
+COPY --chown=keycloak:keycloak realm/prod/pta-realm.json /opt/keycloak/data/import/pta-realm.json
+EXPOSE 8443 9000
+ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
+CMD ["start", "--optimized", "--import-realm"]
