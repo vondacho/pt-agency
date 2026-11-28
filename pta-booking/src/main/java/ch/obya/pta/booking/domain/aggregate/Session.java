@@ -16,7 +16,9 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
 
@@ -59,7 +61,13 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
     }
 
     public Session(SessionId id, ArticleId articleId, String title, TimeSlot slot, Location location, Quota quota, Set<Booking> bookings) {
-        super(id, new State(title, slot, location, quota, new HashSet<>(bookings), null, null, null));
+        this(id, articleId, title, slot, location, quota, bookings, null, null, null);
+    }
+
+    /** A session as it was saved (rehydration): no rule runs, the values are taken as they are. */
+    public Session(SessionId id, ArticleId articleId, String title, TimeSlot slot, Location location, Quota quota, Set<Booking> bookings,
+                   InstructorId instructor, VenueId venue, String note) {
+        super(id, new State(title, slot, location, quota, new LinkedHashSet<>(bookings), instructor, venue, note));
         ifNullThrow(articleId, CommonProblem.AttributeNotNull.toException("Session.articleId"));
         this.articleId = articleId;
     }
@@ -159,17 +167,51 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
 
         // only a cancelled seat can go to the waiting list; leaving the waiting list frees none
         if (booking.get().status() != WAITING) {
-            promoteOneWaitingParticipant();
+            seatWaitingParticipants();
         }
     }
 
-    private void promoteOneWaitingParticipant() {
-        state.bookings.stream().filter(it -> WAITING == it.status()).findFirst().ifPresent(booking -> {
-            state.bookings.removeIf(b -> b.id().equals(booking.id()));
-            state.bookings.add(Booking.done(this.id, booking.id().participant(), booking.subscription()));
-            andEvent(new SessionBooked(this.id, booking.id().participant()),
-                    new SubscriptionCharged(booking.subscription(), booking.id().participant()));
-        });
+    /** The participants on the waiting list, first in first. */
+    public java.util.List<Booking> waitingList() {
+        return state.bookings.stream().filter(b -> b.status() == WAITING)
+                .sorted(Comparator.comparing(Booking::bookedAt))
+                .toList();
+    }
+
+    private int seated() {
+        return (int) state.bookings.stream().filter(b -> b.status() != WAITING).count();
+    }
+
+    private boolean minimumReached(int seated) {
+        return state.quota.min() == null || seated >= state.quota.min();
+    }
+
+    /**
+     * Gives the free seats to the waiting list, first in first out: a seat is booked once the session's minimum is
+     * reached, pre-booked below it. Then, if the minimum is reached, the pre-booked seats are booked.
+     */
+    private void seatWaitingParticipants() {
+        for (var waiting : waitingList()) {
+            var seated = seated();
+            if (state.quota.moreThanMaxQuota(seated + 1)) break;
+            var participant = waiting.id().participant();
+            state.bookings.removeIf(b -> b.id().equals(waiting.id()));
+            if (minimumReached(seated + 1)) {
+                state.bookings.add(waiting.confirmed());
+                andEvent(new SessionBooked(this.id, participant), new SubscriptionCharged(waiting.subscription(), participant));
+            } else {
+                state.bookings.add(waiting.prebooked());
+                andEvent(new SessionPrebooked(this.id, participant));
+            }
+        }
+        if (minimumReached(seated())) {
+            state.bookings.stream().filter(b -> b.status() == Booking.Status.PREBOOKED).toList().forEach(prebooked -> {
+                state.bookings.removeIf(b -> b.id().equals(prebooked.id()));
+                state.bookings.add(prebooked.confirmed());
+                andEvent(new SessionBooked(this.id, prebooked.id().participant()),
+                        new SubscriptionCharged(prebooked.subscription(), prebooked.id().participant()));
+            });
+        }
     }
 
     public Optional<Booking> findBooking(ParticipantId participant) {
@@ -218,13 +260,17 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
             return this;
         }
 
-        /** Applies the changes; the quota cannot go below the seats already booked. */
+        /**
+         * Applies the changes. The quota cannot go below the seats already booked; seats it frees (a higher maximum)
+         * go to the waiting list, first in first out, and a lower minimum confirms the pre-booked seats once reached.
+         */
         public void done() {
             var changed = stateBuilder.build();
             var booked = (int) changed.bookings().stream().filter(b -> b.status() != WAITING).count();
             ifThrow(() -> changed.quota().moreThanMaxQuota(booked),
                     BookingProblem.QuotaBelowBookings.toException(id.id(), booked, changed.quota().max()));
             state = changed;
+            seatWaitingParticipants();
         }
     }
 

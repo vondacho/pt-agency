@@ -120,13 +120,18 @@ public class DevSeed {
         return s;
     }
 
-    /** Books seeded participants {@code 2000…000n}, with their subscription {@code 3000…000n}: (n, status) pairs. */
+    /**
+     * Books seeded participants {@code 2000…000n}, with their subscription {@code 3000…000n}: (n, status) pairs, in the
+     * order they booked (a minute apart, a day before the session).
+     */
     private static MongoSessionEntity book(MongoSessionEntity session, Object... participants) {
+        var first = session.day.minusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
         for (int i = 0; i < participants.length; i += 2) {
             var b = new MongoSessionEntity.BookingDocument();
             b.participantId = "20000000-0000-0000-0000-%012d".formatted((int) participants[i]);
             b.subscriptionId = "30000000-0000-0000-0000-%012d".formatted((int) participants[i]);
             b.status = (Booking.Status) participants[i + 1];
+            b.bookedAt = first.plusSeconds(60L * (i / 2));
             session.bookings.add(b);
         }
         return session;

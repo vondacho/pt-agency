@@ -81,7 +81,8 @@ public class BookingService {
 
     /**
      * Changes a session: its title, time slot, location, quota, instructor, venue or note. The quota cannot go below
-     * the seats already booked; a session changed concurrently fails with {@code ConcurrentModification}.
+     * the seats already booked; seats freed by a higher maximum go to the waiting list, first in first out. A session
+     * changed concurrently fails with {@code ConcurrentModification}.
      */
     public Uni<Session> modify(SessionId id, java.util.function.Consumer<Session.Modifier> changes) {
         return findOne(id)
@@ -91,7 +92,10 @@ public class BookingService {
                     modifier.done();
                 })
                 .call(sessionRepository::save)
-                .call(session -> notify(Set.of(new ch.obya.pta.booking.domain.event.SessionModified(session.id()))));
+                // the change itself, then what it did to the bookings (e.g. waiting participants given a seat)
+                .call(session -> notify(java.util.stream.Stream.concat(
+                        java.util.stream.Stream.<Event>of(new ch.obya.pta.booking.domain.event.SessionModified(session.id())),
+                        session.domainEvents().stream()).toList()));
     }
 
     public Uni<Session> findOne(SessionId id) {

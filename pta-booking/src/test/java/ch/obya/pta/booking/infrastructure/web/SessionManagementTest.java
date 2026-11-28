@@ -18,6 +18,9 @@ import static org.hamcrest.Matchers.nullValue;
 @QuarkusTest
 class SessionManagementTest {
 
+    @jakarta.inject.Inject
+    ch.obya.pta.booking.domain.repository.SessionRepository sessions;
+
     static final String MOBILITY = "10000000-0000-0000-0000-000000000004";
     static final String MARCO = "60000000-0000-0000-0000-000000000002";
     static final String STUDIO = "70000000-0000-0000-0000-000000000001";
@@ -101,5 +104,41 @@ class SessionManagementTest {
                 .body("name", hasItems("Léa Dubois", "Marco Rossi"), "[0].id", notNullValue());
         given().when().get("/venues").then().statusCode(200)
                 .body("name", hasItems("Parc de Milan", "PT Agency studio"));
+    }
+
+    @Test
+    void a_higher_maximum_gives_seats_to_the_waiting_list_first_in_first_out() {
+        // a full session (one seat) with two participants waiting, the first having booked first
+        var day = LocalDate.now().plusDays(43);
+        var id = ch.obya.pta.booking.domain.vo.SessionId.create();
+        var at = java.time.Instant.parse("2026-11-01T08:00:00Z");
+        java.util.function.BiFunction<String, Object[], ch.obya.pta.booking.domain.entity.Booking> booking = (participant, statusAndMinute) ->
+                ch.obya.pta.booking.domain.entity.Booking.of(
+                        new ch.obya.pta.booking.domain.vo.BookingId(id, new ch.obya.pta.booking.domain.vo.ParticipantId(java.util.UUID.fromString(participant))),
+                        new ch.obya.pta.booking.domain.vo.SubscriptionId(java.util.UUID.randomUUID()),
+                        (ch.obya.pta.booking.domain.entity.Booking.Status) statusAndMinute[0], at.plusSeconds(60L * (int) statusAndMinute[1]));
+        var seated = "a0000000-0000-0000-0000-000000000001";
+        var first = "a0000000-0000-0000-0000-000000000002";
+        var second = "a0000000-0000-0000-0000-000000000003";
+        var bookings = new java.util.LinkedHashSet<ch.obya.pta.booking.domain.entity.Booking>();
+        bookings.add(booking.apply(seated, new Object[]{ch.obya.pta.booking.domain.entity.Booking.Status.DONE, 0}));
+        bookings.add(booking.apply(second, new Object[]{ch.obya.pta.booking.domain.entity.Booking.Status.WAITING, 30}));
+        bookings.add(booking.apply(first, new Object[]{ch.obya.pta.booking.domain.entity.Booking.Status.WAITING, 20}));
+        var session = new ch.obya.pta.booking.domain.aggregate.Session(id, new ch.obya.pta.booking.domain.vo.ArticleId(java.util.UUID.fromString(MOBILITY)),
+                "Mobility & stretching", new ch.obya.pta.booking.domain.aggregate.Session.TimeSlot(day, java.time.LocalTime.of(17, 0),
+                java.time.LocalTime.of(18, 0), java.time.Duration.ofHours(1)), new ch.obya.pta.booking.domain.vo.Location("Studio A"),
+                ch.obya.pta.common.domain.vo.Quota.of(1, 1), bookings);
+        sessions.save(session).await().indefinitely();
+
+        given().contentType(ContentType.JSON).body(session(day, 1, 2))
+                .when().put("/sessions/{id}", id.id())
+                .then().statusCode(200)
+                .body("bookedSeats", equalTo(2), "waitlisted", equalTo(1));
+
+        given().when().get("/sessions/{id}/bookings", id.id())
+                .then().statusCode(200)
+                .body("find { it.participant.id == '%s' }.status".formatted(first), equalTo("DONE"),
+                        "find { it.participant.id == '%s' }.status".formatted(second), equalTo("WAITING"),
+                        "find { it.participant.id == '%s' }.bookedAt".formatted(second), equalTo("2026-11-01T08:30:00Z"));
     }
 }

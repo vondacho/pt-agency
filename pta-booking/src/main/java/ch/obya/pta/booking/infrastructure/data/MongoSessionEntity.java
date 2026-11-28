@@ -57,11 +57,12 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
     public long version;
     public List<BookingDocument> bookings = new ArrayList<>();
 
-    /** A participant's booking of the session. */
+    /** A participant's booking of the session; {@code bookedAt} orders the waiting list (first in, first out). */
     public static class BookingDocument {
         public String participantId;
         public String subscriptionId;
         public Booking.Status status;
+        public java.time.Instant bookedAt;
     }
 
     /** A session read from the database: it remembers the version it was read at. */
@@ -69,8 +70,8 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
         long version;
 
         Loaded(SessionId id, ArticleId articleId, String title, TimeSlot slot, Location location, Quota quota,
-               java.util.Set<Booking> bookings, long version) {
-            super(id, articleId, title, slot, location, quota, bookings);
+               java.util.Set<Booking> bookings, InstructorId instructor, VenueId venue, String note, long version) {
+            super(id, articleId, title, slot, location, quota, bookings, instructor, venue, note);
             this.version = version;
         }
     }
@@ -113,16 +114,13 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
                 bookings.stream().map(b -> Booking.of(
                                 new BookingId(sessionId, new ParticipantId(UUID.fromString(b.participantId))),
                                 new SubscriptionId(UUID.fromString(b.subscriptionId)),
-                                b.status))
-                        .collect(Collectors.toSet()),
+                                b.status, b.bookedAt))
+                        .sorted(java.util.Comparator.comparing(Booking::bookedAt))
+                        .collect(Collectors.toCollection(java.util.LinkedHashSet::new)),
+                instructorId == null ? null : new InstructorId(UUID.fromString(instructorId)),
+                venueId == null ? null : new VenueId(UUID.fromString(venueId)),
+                note,
                 version);
-        if (instructorId != null || venueId != null || note != null) {
-            session.modify()
-                    .assign(instructorId == null ? null : new InstructorId(UUID.fromString(instructorId)))
-                    .host(venueId == null ? null : new VenueId(UUID.fromString(venueId)))
-                    .annotate(note)
-                    .done();
-        }
         return session;
     }
 
@@ -140,11 +138,12 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
         this.instructorId = state.instructor() == null ? null : state.instructor().id().toString();
         this.venueId = state.venue() == null ? null : state.venue().id().toString();
         this.note = state.note();
-        this.bookings = state.bookings().stream().map(b -> {
+        this.bookings = state.bookings().stream().sorted(java.util.Comparator.comparing(Booking::bookedAt)).map(b -> {
             var document = new BookingDocument();
             document.participantId = b.id().participant().id().toString();
             document.subscriptionId = b.subscription().id().toString();
             document.status = b.status();
+            document.bookedAt = b.bookedAt();
             return document;
         }).collect(Collectors.toCollection(ArrayList::new));
         return this;
