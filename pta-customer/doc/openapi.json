@@ -64,6 +64,38 @@
           }
         }
       },
+      "DeskRequestDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "articleId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "requestedAt" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "subscription" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "customerId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          }
+        }
+      },
       "EmailAddress" : {
         "type" : "object",
         "properties" : {
@@ -882,6 +914,42 @@
         },
         "summary" : "Valid Subscriptions Of",
         "tags" : [ "Customer Resource" ]
+      }
+    },
+    "/subscription-requests" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DeskRequestDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DeskRequestDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Desk Request Resource" ]
       }
     }
   },

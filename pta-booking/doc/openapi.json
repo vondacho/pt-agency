@@ -221,6 +221,46 @@
           }
         }
       },
+      "SessionInput" : {
+        "type" : "object",
+        "properties" : {
+          "articleId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "day" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "start" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          },
+          "stop" : {
+            "$ref" : "#/components/schemas/LocalTime"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "minSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxSeats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "instructorId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "venueId" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "note" : {
+            "type" : "string"
+          }
+        }
+      },
       "Status" : {
         "type" : "string",
         "enum" : [ "DONE", "WAITING", "PREBOOKED" ]
@@ -274,6 +314,35 @@
     }
   },
   "paths" : {
+    "/instructors" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InstructorDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InstructorDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Instructors",
+        "tags" : [ "Registry Resource" ]
+      }
+    },
     "/instructors/{id}" : {
       "get" : {
         "parameters" : [ {
@@ -394,6 +463,40 @@
         },
         "summary" : "List",
         "tags" : [ "Session Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SessionInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create",
+        "tags" : [ "Session Resource" ]
       }
     },
     "/sessions/{id}" : {
@@ -406,21 +509,34 @@
             "$ref" : "#/components/schemas/SessionId"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SessionInput"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessionId"
+                  "$ref" : "#/components/schemas/SessionDto"
                 }
               },
               "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SessionId"
+                  "$ref" : "#/components/schemas/SessionDto"
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Bad Request"
           }
         },
         "summary" : "Update",
@@ -470,27 +586,6 @@
           }
         },
         "summary" : "Get",
-        "tags" : [ "Session Resource" ]
-      },
-      "post" : {
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SessionId"
-                }
-              },
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SessionId"
-                }
-              }
-            }
-          }
-        },
-        "summary" : "Create",
         "tags" : [ "Session Resource" ]
       }
     },
@@ -628,6 +723,35 @@
         },
         "summary" : "Details",
         "tags" : [ "Session Resource" ]
+      }
+    },
+    "/venues" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VenueDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VenueDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Venues",
+        "tags" : [ "Registry Resource" ]
       }
     },
     "/venues/{id}" : {
