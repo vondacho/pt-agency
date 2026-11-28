@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-import { day, plusDays, problemDetail, time, today } from '../api';
+import { day, moment, plusDays, problemDetail, time, today } from '../api';
 import { BookingRow, SessionInput, SessionsService } from './sessions.service';
 
 /**
@@ -44,6 +44,7 @@ export class SessionFormPage {
   });
 
   protected day = day;
+  protected moment = moment;
   protected readonly statusLabel: Record<BookingRow['status'], string> = { DONE: 'Booked', PREBOOKED: 'Pre-booked', WAITING: 'Waiting list' };
 
   constructor() {
@@ -94,6 +95,8 @@ export class SessionFormPage {
       const session = await this.service.save(this.id(), input);
       this.saved.set(`${session.title} on ${day(session.day)} is saved.`);
       if (this.isNew()) await this.router.navigate(['/sessions', session.id]);
+      // a higher maximum gives seats to the waiting list: show who got one
+      else this.bookings.set((await this.service.get(session.id)).bookings);
     });
   }
 

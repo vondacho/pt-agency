@@ -39,8 +39,13 @@ public class SessionResource {
                               List<BookingRow> bookings) {
     }
 
-    /** @param status DONE (seat booked), PREBOOKED (until the minimum is reached), WAITING (waiting list) */
-    public record BookingRow(UUID participantId, String participantName, String status) {
+    /**
+     * @param status   DONE (seat booked), PREBOOKED (until the minimum is reached), WAITING (waiting list)
+     * @param bookedAt when the participant booked
+     * @param position on the waiting list, 1 being the next to get a seat; null for a seat
+     */
+    public record BookingRow(UUID participantId, String participantName, String status, java.time.Instant bookedAt,
+                             Integer position) {
     }
 
     @RestClient
@@ -140,17 +145,24 @@ public class SessionResource {
     }
 
     private static SessionView view(BookingClient.SessionDetails details, List<BookingClient.Booking> bookings, Map<UUID, String> names) {
-        var rows = bookings.stream()
-                .map(b -> {
-                    var participant = b.participant() == null ? null : b.participant().id();
-                    return new BookingRow(participant, names.get(participant), b.status());
-                })
+        // seats by name, then the waiting list in its order (first in, first out)
+        var seats = bookings.stream().filter(b -> !"WAITING".equals(b.status()))
+                .map(b -> row(b, names, null))
                 .sorted(Comparator.comparing((BookingRow b) -> order(b.status()))
-                        .thenComparing(b -> b.participantName() == null ? "" : b.participantName()))
+                        .thenComparing(b -> b.participantName() == null ? "" : b.participantName()));
+        var waiting = bookings.stream().filter(b -> "WAITING".equals(b.status()))
+                .sorted(Comparator.comparing(BookingClient.Booking::bookedAt, Comparator.nullsFirst(Comparator.naturalOrder())))
                 .toList();
+        var queue = java.util.stream.IntStream.range(0, waiting.size()).mapToObj(i -> row(waiting.get(i), names, i + 1));
+        var rows = java.util.stream.Stream.concat(seats, queue).toList();
         return new SessionView(details.session(), details.articleId(),
                 details.instructor() == null ? null : details.instructor().id(),
                 details.venue() == null ? null : details.venue().id(), details.note(), rows);
+    }
+
+    private static BookingRow row(BookingClient.Booking b, Map<UUID, String> names, Integer position) {
+        var participant = b.participant() == null ? null : b.participant().id();
+        return new BookingRow(participant, names.get(participant), b.status(), b.bookedAt(), position);
     }
 
     private static int order(String status) {

@@ -38,7 +38,8 @@ public interface BookingClient {
     record Venue(UUID id, String name, String address, String accessNotes, String mapUrl) {
     }
 
-    record Booking(Ref session, Ref participant, String status) {
+    /** @param bookedAt when the participant booked: the waiting list is served in that order */
+    record Booking(Ref session, Ref participant, String status, java.time.Instant bookedAt) {
     }
 
     record Ref(UUID id) {

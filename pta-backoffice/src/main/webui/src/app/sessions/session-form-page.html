@@ -58,18 +58,20 @@
 
   @if (!isNew()) {
     <h2>Bookings</h2>
+    <p class="muted">A higher maximum gives the new seats to the waiting list, first in first out.</p>
     @if (bookings().length === 0) {
       <p class="empty">Nobody is booked yet.</p>
     } @else {
       <table class="list">
-        <thead><tr><th>Participant</th><th>Status</th></tr></thead>
+        <thead><tr><th>Participant</th><th>Status</th><th>Booked</th></tr></thead>
         <tbody>
           @for (b of bookings(); track b.participantId) {
             <tr>
               <td><a [routerLink]="['/customers', b.participantId]">{{ b.participantName || b.participantId }}</a></td>
               <td>
-                <span class="badge" [class.is-ok]="b.status === 'DONE'" [class.is-caution]="b.status === 'WAITING'">{{ statusLabel[b.status] }}</span>
+                <span class="badge" [class.is-ok]="b.status === 'DONE'" [class.is-caution]="b.status === 'WAITING'">{{ statusLabel[b.status] }}@if (b.position) { #{{ b.position }}}</span>
               </td>
+              <td>{{ moment(b.bookedAt) }}</td>
             </tr>
           }
         </tbody>

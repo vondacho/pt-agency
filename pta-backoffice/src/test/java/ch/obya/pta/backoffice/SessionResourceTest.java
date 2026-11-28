@@ -34,6 +34,7 @@ class SessionResourceTest {
     static final String STUDIO = "70000000-0000-0000-0000-000000000001";
     static final String ALICE = "20000000-0000-0000-0000-00000000000a";
     static final String BOB = "20000000-0000-0000-0000-00000000000b";
+    static final String CAROL = "20000000-0000-0000-0000-00000000000c";
 
     WireMock wiremock;
 
@@ -57,17 +58,22 @@ class SessionResourceTest {
                 {"session":%s,"articleId":"%s","instructor":{"id":"%s","name":"Marco Rossi"},"venue":{"id":"%s","name":"PT Agency studio"},
                  "note":"Core strength"}""".formatted(session(day), HIIT, MARCO, STUDIO))));
         wiremock.register(get(urlPathEqualTo("/sessions/%s/bookings".formatted(SESSION))).willReturn(okJson("""
-                [{"session":{"id":"%s"},"participant":{"id":"%s"},"status":"WAITING"},
-                 {"session":{"id":"%s"},"participant":{"id":"%s"},"status":"DONE"}]""".formatted(SESSION, BOB, SESSION, ALICE))));
+                [{"session":{"id":"%s"},"participant":{"id":"%s"},"status":"WAITING","bookedAt":"2026-11-02T08:00:00Z"},
+                 {"session":{"id":"%s"},"participant":{"id":"%s"},"status":"DONE","bookedAt":"2026-11-01T08:00:00Z"},
+                 {"session":{"id":"%s"},"participant":{"id":"%s"},"status":"WAITING","bookedAt":"2026-11-01T09:00:00Z"}]"""
+                .formatted(SESSION, BOB, SESSION, ALICE, SESSION, CAROL))));
         wiremock.register(get(urlPathEqualTo("/customers")).willReturn(okJson("""
                 [{"id":{"id":"%s"},"firstName":{"content":"Alice"},"lastName":{"content":"Martin"}},
-                 {"id":{"id":"%s"},"firstName":{"content":"Bob"},"lastName":{"content":"Keller"}}]""".formatted(ALICE, BOB))));
+                 {"id":{"id":"%s"},"firstName":{"content":"Bob"},"lastName":{"content":"Keller"}},
+                 {"id":{"id":"%s"},"firstName":{"content":"Carol"},"lastName":{"content":"Weiss"}}]""".formatted(ALICE, BOB, CAROL))));
 
         given().when().get("/api/sessions/{id}", SESSION).then().statusCode(200)
                 .body("session.title", equalTo("Small group HIIT"), "articleId", equalTo(HIIT), "instructorId", equalTo(MARCO),
                         "venueId", equalTo(STUDIO), "note", equalTo("Core strength"),
-                        "bookings.participantName", contains("Alice Martin", "Bob Keller"),
-                        "bookings.status", contains("DONE", "WAITING"));
+                        // the seats, then the waiting list first in first: Carol booked before Bob
+                        "bookings.participantName", contains("Alice Martin", "Carol Weiss", "Bob Keller"),
+                        "bookings.status", contains("DONE", "WAITING", "WAITING"),
+                        "bookings.position", contains(null, 1, 2));
     }
 
     @Test

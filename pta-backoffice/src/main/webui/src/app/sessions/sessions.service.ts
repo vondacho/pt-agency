@@ -24,6 +24,10 @@ export interface BookingRow {
   participantId: string;
   participantName?: string;
   status: 'DONE' | 'PREBOOKED' | 'WAITING';
+  /** When the participant booked: the waiting list is served in that order. */
+  bookedAt?: string;
+  /** On the waiting list: 1 is the next to get a seat. */
+  position?: number;
 }
 
 export interface SessionView {
