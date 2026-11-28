@@ -68,4 +68,19 @@ describe('App', () => {
     ]);
     expect(page.querySelector('footer .copyright')?.textContent).toContain(`© ${new Date().getFullYear()} PT Agency`);
   });
+
+  it('switches between daylight and night mode from the header', async () => {
+    localStorage.removeItem('pta-theme');
+    const page = await render({ authenticated: false, linked: false });
+    const button = page.querySelector<HTMLButtonElement>('header button.theme')!;
+    const before = button.getAttribute('aria-label');
+    expect(before).toMatch(/^Switch to (daylight|night) mode$/);
+
+    button.click();
+    const after = document.documentElement.dataset['theme'];
+    expect(after).toBe(before === 'Switch to night mode' ? 'dark' : 'light');
+    expect(localStorage.getItem('pta-theme')).toBe(after);
+    localStorage.removeItem('pta-theme');
+    delete document.documentElement.dataset['theme'];
+  });
 });

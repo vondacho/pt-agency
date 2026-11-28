@@ -79,11 +79,50 @@
   }
 }
 
+/* Daylight or night: a round button on the banner, left of the account. */
+.theme {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon-moon {
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
 .account {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  margin-left: auto;
   font-size: 0.9rem;
 }
 
