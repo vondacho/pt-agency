@@ -1,0 +1,17 @@
+# Collections and indexes of pta-customer, applied at start by Liquibase MongoDB. Never edit an applied changeset:
+# add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 1.0.0-customer
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: customer
+        - createIndex:
+            collectionName: customer
+            keys: '{ "lastName": 1, "firstName": 1 }'
+            options: '{ "name": "customer_name" }'
+        - createIndex:
+            collectionName: customer
+            keys: '{ "email": 1 }'
+            options: '{ "name": "customer_email" }'

@@ -8,7 +8,6 @@ import ch.obya.pta.customer.domain.event.CustomerRemoved;
 import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import ch.obya.pta.customer.domain.util.CustomerProblem;
 import ch.obya.pta.customer.domain.vo.*;
-import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -36,7 +35,6 @@ public class CustomerService {
     @Inject
     EventPublisher eventPublisher;
 
-    @WithTransaction
     public Uni<CustomerId> create(Person person,
                                   PhysicalAddress deliveryAddress,
                                   PhysicalAddress billingAddress,
@@ -60,7 +58,6 @@ public class CustomerService {
         );
     }
 
-    @WithTransaction
     public Uni<Void> modify(CustomerId customerId, Consumer<Customer.Modifier> patches) {
         return findOne(customerId)
                 .map(c -> {
@@ -97,14 +94,12 @@ public class CustomerService {
                                 .toException(person.firstName(), person.lastName(), person.birth(), emailAddress).get()));
     }
 
-    @WithTransaction
     public Uni<Void> remove(CustomerId customerId, Boolean force) {
         return findOne(customerId)
                 .flatMap(c -> (force ? repository.remove(customerId) : repository.save(c.close())).replaceWith(c))
                 .flatMap(c -> eventPublisher.publish(force ? Set.of(new CustomerRemoved(customerId)) : c.domainEvents()));
     }
 
-    @WithTransaction
     public Uni<Customer> findOne(CustomerId id) {
         return EntityFinder.find(Customer.class, id, repository::findOne, CommonProblem.EntityNotFound);
     }
@@ -113,7 +108,6 @@ public class CustomerService {
     ArticleCatalogue catalogue;
 
     /** A customer requests a subscription article, to be confirmed by the agency. */
-    @WithTransaction
     public Uni<SubscriptionRequest> requestSubscription(CustomerId customerId, ArticleId article) {
         return catalogue.termsOf(article) // the article must exist
                 .flatMap(terms -> findOne(customerId))
@@ -123,7 +117,6 @@ public class CustomerService {
                 });
     }
 
-    @WithTransaction
     public Uni<SubscriptionRequest> cancelSubscriptionRequest(CustomerId customerId, SubscriptionRequestId request) {
         return findOne(customerId)
                 .flatMap(c -> {
@@ -136,7 +129,6 @@ public class CustomerService {
      * The agency confirms a request (paid at the desk): the subscription starts on {@code from} (default today)
      * for the article's duration, with the sessions the article includes.
      */
-    @WithTransaction
     public Uni<SubscriptionRequest> confirmSubscriptionRequest(CustomerId customerId, SubscriptionRequestId request, LocalDate from) {
         var start = from != null ? from : LocalDate.now();
         return findOne(customerId)

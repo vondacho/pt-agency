@@ -2,7 +2,6 @@ package ch.obya.pta.customer.application;
 
 import ch.obya.pta.common.application.EventPublisher;
 import ch.obya.pta.customer.domain.util.Samples;
-import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.vertx.RunOnVertxContext;

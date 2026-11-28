@@ -1,5 +1,4 @@
-# Local development: PostgreSQL from Dev Services (a container started automatically) with seeded customers.
-# For the managed database, add the `do` profile (see application-do.yaml).
+# Local development: MongoDB from Dev Services (a container started automatically) with seeded customers.
 quarkus:
   http:
     port: 8082
@@ -8,5 +7,3 @@ quarkus:
     port: 9002
   smallrye-openapi:
     info-title: Customer API (development)
-  flyway:
-    locations: db/migration,db/dev

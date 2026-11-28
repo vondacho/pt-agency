@@ -19,12 +19,12 @@ import ch.obya.pta.customer.domain.vo.EmailAddress;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @QuarkusTest
-class PanacheCustomerRepositoryAdapterTest {
+class MongoCustomerRepositoryAdapterTest {
 
     static final CustomerId ALICE = new CustomerId(UUID.fromString("20000000-0000-0000-0000-00000000000a"));
 
     @Inject
-    PanacheCustomerRepositoryAdapter repository;
+    MongoCustomerRepositoryAdapter repository;
 
     /** Samples share one e-mail address; make each saved customer distinct. */
     private static Customer distinct(Customer customer) {
@@ -101,6 +101,19 @@ class PanacheCustomerRepositoryAdapterTest {
                     assertThat(alice.subscriptions()).singleElement()
                             .satisfies(s -> assertThat(s.articleId().id()).hasToString("50000000-0000-0000-0000-000000000001"));
                 });
+    }
+
+    @RunOnVertxContext
+    @Test
+    void customers_should_be_found_by_their_attributes(UniAsserter asserter) {
+        asserter.assertThat(
+                () -> repository.findByCriteria(java.util.Map.of(
+                        "lastName", java.util.List.of(ch.obya.pta.common.util.search.AttributeFilter.like(new ch.obya.pta.common.domain.vo.Name("Mart%"))),
+                        "birth", java.util.List.of(ch.obya.pta.common.util.search.AttributeFilter.equal(
+                                new ch.obya.pta.customer.domain.vo.Person.Birth(java.time.LocalDate.of(1990, 4, 12)))),
+                        "gender", java.util.List.of(ch.obya.pta.common.util.search.AttributeFilter.equal(
+                                ch.obya.pta.customer.domain.vo.Person.Gender.FEMALE)))),
+                found -> assertThat(found).extracting(Customer::id).containsExactly(ALICE));
     }
 
     @RunOnVertxContext
