@@ -13,6 +13,9 @@
           },
           "status" : {
             "$ref" : "#/components/schemas/Status"
+          },
+          "bookedAt" : {
+            "$ref" : "#/components/schemas/Instant"
           }
         }
       },
@@ -92,6 +95,11 @@
             "description" : "List of validation constraint violations that occurred"
           }
         }
+      },
+      "Instant" : {
+        "type" : "string",
+        "format" : "date-time",
+        "examples" : [ "2022-03-10T16:15:50Z" ]
       },
       "InstructorDto" : {
         "type" : "object",

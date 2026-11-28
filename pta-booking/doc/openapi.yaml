@@ -11,6 +11,8 @@ components:
           $ref: "#/components/schemas/ParticipantId"
         status:
           $ref: "#/components/schemas/Status"
+        bookedAt:
+          $ref: "#/components/schemas/Instant"
     HttpProblem:
       description: HTTP Problem Response according to RFC9457 and RFC7807
       additionalProperties: true
@@ -86,6 +88,11 @@ components:
           items:
             $ref: "#/components/schemas/Violation"
           description: List of validation constraint violations that occurred
+    Instant:
+      type: string
+      format: date-time
+      examples:
+      - 2022-03-10T16:15:50Z
     InstructorDto:
       type: object
       properties:
