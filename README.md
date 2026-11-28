@@ -46,6 +46,10 @@ document per aggregate). Collections and indexes are versioned Liquibase MongoDB
 `src/main/resources/db/changelog.yaml`. Seed data (sessions, articles, customers), dated from today, is written again
 at each start in dev and test by each module's `infrastructure/data/DevSeed.java`.
 
+`mvn verify` runs the unit and component tests (surefire, `*Test`), then the integration tests (failsafe, `*IT`): a
+`@QuarkusIntegrationTest` runs against the packaged application with its `prod` profile and MongoDB from Dev Services.
+`-DskipITs` skips them.
+
 ## Configuration in production
 
 | Variable | Module | Purpose |

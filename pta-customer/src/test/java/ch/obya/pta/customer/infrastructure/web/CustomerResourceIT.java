@@ -2,8 +2,7 @@ package ch.obya.pta.customer.infrastructure.web;
 
 import ch.obya.pta.customer.domain.vo.CustomerId;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
-import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.vertx.RunOnVertxContext;
+import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.*;
 
@@ -17,8 +16,12 @@ import static org.assertj.core.api.Assertions.tuple;
 
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+/**
+ * The customer API of the packaged application (a black box over HTTP), against MongoDB from Dev Services: the
+ * jar starts, applies its Liquibase changelog and serves the whole lifecycle of a customer.
+ */
 @TestHTTPEndpoint(CustomerResource.class)
-@QuarkusTest
+@QuarkusIntegrationTest
 class CustomerResourceIT {
 
     final CustomerDto johnDoe = CustomerDto.from(johnDoe()).toBuilder().id(null).build();
@@ -27,7 +30,6 @@ class CustomerResourceIT {
     static CustomerId id;
 
     @Order(1)
-    @RunOnVertxContext
     @Test
     void should_create_customer() {
         assertThat(id = given()
@@ -43,7 +45,6 @@ class CustomerResourceIT {
     }
 
     @Order(2)
-    @RunOnVertxContext
     @Test
     void should_get_customer() {
         assertThat(id).isNotNull();
@@ -60,7 +61,6 @@ class CustomerResourceIT {
     }
 
     @Order(3)
-    @RunOnVertxContext
     @Test
     void should_list_customers() {
         assertThat(
@@ -76,7 +76,6 @@ class CustomerResourceIT {
     }
 
     @Order(4)
-    @RunOnVertxContext
     @Test
     void should_search_customers() {
         assertThat(
@@ -96,7 +95,6 @@ class CustomerResourceIT {
     }
 
     @Order(5)
-    @RunOnVertxContext
     @Test
     void should_replace_customer() {
         given()
@@ -130,7 +128,6 @@ class CustomerResourceIT {
     }
 
     @Order(6)
-    @RunOnVertxContext
     @Test
     void should_update_customer() {
         given()
@@ -207,7 +204,6 @@ class CustomerResourceIT {
     }
 
     @Order(7)
-    @RunOnVertxContext
     @Test
     void should_remove_customer() {
         //remove

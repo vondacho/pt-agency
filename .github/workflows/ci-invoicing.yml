@@ -39,7 +39,7 @@ jobs:
           cache: 'maven'
 
       - name: Build with Maven
-        run: mvn -B package --file ${{ env.MODULE_NAME }}/pom.xml
+        run: mvn -B verify --file ${{ env.MODULE_NAME }}/pom.xml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
