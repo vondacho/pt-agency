@@ -4,6 +4,14 @@
   "sslRequired": "none",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "staff",
+        "description": "Agency staff: may use the back office"
+      }
+    ]
+  },
   "components": {
     "org.keycloak.userprofile.UserProfileProvider": [
       {
@@ -56,6 +64,28 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "pta-backoffice",
+      "name": "PT Agency back office",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "PDYt8y7GZyLcfWExsLixytSBtwmpJ8Ny",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8085/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8085/*",
+        "pkce.code.challenge.method": "S256"
+      }
     }
   ],
   "users": [
@@ -112,6 +142,24 @@
           "value": "carol-Xgz0FyYlNwFp",
           "temporary": false
         }
+      ]
+    },
+    {
+      "username": "dana",
+      "enabled": true,
+      "email": "dana@example.ch",
+      "emailVerified": true,
+      "firstName": "Dana",
+      "lastName": "Weber",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dana-Z87EVW1eIAa5",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "staff"
       ]
     }
   ]

@@ -1,0 +1,71 @@
+<div class="page-head">
+  <h1>{{ isNew() ? 'New article' : (form.controls.name.value || 'Article') }}</h1>
+  @if (onSale() === true) { <span class="badge is-ok">On sale</span> }
+  @if (onSale() === false) { <span class="badge">Closed</span> }
+  <a class="button" routerLink="/articles">Back to the articles</a>
+</div>
+
+@if (error()) {
+  <p class="message" role="alert">{{ error() }}</p>
+}
+@if (saved()) {
+  <p class="message is-ok" role="status">{{ saved() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else {
+  <form class="panel" [formGroup]="form" (ngSubmit)="save()">
+    <div class="form">
+      <label class="field"><span>Name</span><input formControlName="name" required></label>
+      <label class="field"><span>Price (CHF)</span><input type="number" min="0" step="0.05" formControlName="price" required></label>
+      <label class="field wide"><span>Description</span><textarea formControlName="description" required></textarea></label>
+      <label class="field"><span>On sale from</span><input type="date" formControlName="validFrom" required></label>
+      <label class="field"><span>On sale until (optional)</span><input type="date" formControlName="validTo"></label>
+      <label class="field"><span>Minimum sessions (optional)</span><input type="number" min="0" formControlName="quotaMin"></label>
+      <label class="field"><span>Number of sessions (optional)</span><input type="number" min="0" formControlName="quotaMax"></label>
+    </div>
+
+    <h2>What it is</h2>
+    <div class="tags" role="group" aria-label="Profile tags">
+      @for (tag of tags.value(); track tag) {
+        <label class="tag"><input type="checkbox" [checked]="hasTag('profile', tag)" (change)="toggleTag('profile', tag)"> {{ tag }}</label>
+      }
+    </div>
+
+    <h2>What it gives access to <span class="muted">(subscriptions and passes)</span></h2>
+    <div class="tags" role="group" aria-label="Grant tags">
+      @for (tag of tags.value(); track tag) {
+        <label class="tag"><input type="checkbox" [checked]="hasTag('grants', tag)" (change)="toggleTag('grants', tag)"> {{ tag }}</label>
+      }
+    </div>
+
+    @if (isSession()) {
+      <h2>Course details</h2>
+      <div class="form">
+        <label class="field"><span>Level</span><input formControlName="level" placeholder="All levels"></label>
+        <label class="field"><span>Cancellation up to (hours before)</span><input type="number" min="0" formControlName="cancellationHours"></label>
+        <label class="field wide"><span>Prerequisites</span><textarea formControlName="prerequisites"></textarea></label>
+        <label class="field wide"><span>What to bring</span><textarea formControlName="whatToBring"></textarea></label>
+      </div>
+      <div class="field wide objectives" formArrayName="objectives">
+        <span>Objectives, in order</span>
+        @for (objective of objectives.controls; track $index) {
+          <div class="objective">
+            <input [formControlName]="$index" [attr.aria-label]="'Objective ' + ($index + 1)">
+            <button type="button" class="button" (click)="removeObjective($index)" [attr.aria-label]="'Remove objective ' + ($index + 1)">Remove</button>
+          </div>
+        }
+        <div><button type="button" class="button" (click)="addObjective()">Add an objective</button></div>
+      </div>
+    }
+
+    <div class="actions">
+      <button type="submit" class="button is-primary" [disabled]="busy()">{{ isNew() ? 'Create' : 'Save' }}</button>
+      @if (!isNew()) {
+        <button type="button" class="button" [disabled]="busy() || onSale() === false" (click)="close()">Close (stop selling)</button>
+        <button type="button" class="button is-danger" [disabled]="busy()" (click)="remove()">Remove</button>
+      }
+    </div>
+  </form>
+}

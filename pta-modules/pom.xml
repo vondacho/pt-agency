@@ -15,5 +15,6 @@
         <module>../pta-customer</module>
         <module>../pta-common</module>
         <module>../pta-www</module>
+        <module>../pta-backoffice</module>
     </modules>
 </project>

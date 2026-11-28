@@ -1,0 +1,39 @@
+# pta-backoffice
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-backoffice.yml/badge.svg)
+
+The agency staff's back office. It hosts the staff SPA (Angular, in `src/main/webui`, served by Quinoa) and relays
+its API calls (`/api/**`) to pta-shopping, pta-customer and pta-booking. It stores no data.
+
+- **Articles**: the shop's sessions, subscriptions and passes; create, change, close (no longer on sale) or remove.
+- **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription
+  starts on the chosen day) or turn down. The menu shows how many are waiting.
+- **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.
+- **Sessions**: a week's planning with seats; schedule, change or cancel a session, see who is booked or waiting.
+
+## Access
+
+Every page needs a signed-in user (OpenID Connect code flow, client `pta-backoffice`; the session is an HttpOnly
+cookie, no token reaches the browser). The API needs the realm role **`staff`** in the access token, except `/api/me`,
+which tells the SPA whether the user is staff: others see "No access to the back office". State-changing calls need
+the `X-PTA-Request: 1` header, which the SPA sends (protection from CSRF, with the Lax session cookie).
+
+## Run locally
+
+`scripts/dev-all.sh` at the repository's root starts it on :8085 after pta-www, whose Keycloak (:8180) it shares;
+sign in as `dana` (credentials in `pta-www/src/main/resources/keycloak/pta-realm.json`, test only). Alone:
+
+```sh
+mvn -f pta-backoffice quarkus:dev
+```
+
+It then starts the Keycloak itself with the same realm, but the services must run for the pages to show data.
+To work on the SPA alone, `npm start` in `src/main/webui` serves it on :4200 and proxies `/api` to :8085.
+
+## Configuration
+
+| Property / variable | Default | Purpose |
+|---|---|---|
+| `PTA_SHOPPING_URL` | `http://localhost:8083` | pta-shopping |
+| `PTA_CUSTOMER_URL` | `http://localhost:8082` | pta-customer |
+| `PTA_BOOKING_URL` | `http://localhost:8080` | pta-booking |
+| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | (prod) | realm URL and secret of the client `pta-backoffice` |

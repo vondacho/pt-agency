@@ -1,0 +1,42 @@
+<div class="page-head">
+  <h1>Sessions</h1>
+  <div class="row-actions">
+    <button type="button" class="button" (click)="week(-1)">‹ Previous week</button>
+    <button type="button" class="button" (click)="week(0)">This week</button>
+    <button type="button" class="button" (click)="week(1)">Next week ›</button>
+  </div>
+  <a class="button is-primary" routerLink="/sessions/new">New session</a>
+</div>
+<p class="muted">Week of {{ day(monday()) }} to {{ day(sunday()) }}</p>
+
+@if (sessions.error()) {
+  <p class="message" role="alert">The sessions are temporarily unavailable.</p>
+} @else if (sessions.isLoading() && !sessions.hasValue()) {
+  <p class="muted">Loading…</p>
+} @else if (days().length === 0) {
+  <p class="empty">No session this week.</p>
+} @else {
+  <table class="list">
+    <thead>
+      <tr><th>Day</th><th>Time</th><th>Session</th><th>Instructor</th><th>Location</th><th class="num">Seats</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      @for (group of days(); track group.day) {
+        @for (s of group.sessions; track s.id; let first = $first) {
+          <tr class="link" (click)="open(s)">
+            <td>@if (first) { <strong>{{ day(group.day, true) }}</strong> }</td>
+            <td>{{ time(s.start) }}–{{ time(s.stop) }}</td>
+            <td><a [routerLink]="['/sessions', s.id]" (click)="$event.stopPropagation()">{{ s.title }}</a></td>
+            <td>{{ s.instructor }}</td>
+            <td>{{ s.location }}</td>
+            <td class="num">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> +{{ s.waitlisted }} waiting</span> }</td>
+            <td>
+              @if (s.confirmed) { <span class="badge is-ok">Confirmed</span> }
+              @else { <span class="badge is-caution">Minimum {{ s.minSeats }} not reached</span> }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+}

@@ -1,0 +1,32 @@
+<div class="page-head">
+  <h1>Customers</h1>
+  <label class="field inline">
+    <span>Search</span>
+    <input type="search" placeholder="Name, e-mail or phone" (input)="search($any($event.target).value)">
+  </label>
+</div>
+
+@if (customers.error()) {
+  <p class="message" role="alert">The customers are temporarily unavailable.</p>
+} @else if (customers.isLoading() && !customers.hasValue()) {
+  <p class="muted">Loading…</p>
+} @else if (customers.hasValue() && customers.value().length === 0) {
+  <p class="empty">{{ q() ? 'No customer matches “' + q() + '”.' : 'No customer yet.' }}</p>
+} @else if (customers.hasValue()) {
+  <p class="muted">{{ customers.value().length }} customer{{ customers.value().length === 1 ? '' : 's' }}</p>
+  <table class="list">
+    <thead>
+      <tr><th>Name</th><th>E-mail</th><th>Phone</th><th>City</th></tr>
+    </thead>
+    <tbody>
+      @for (customer of customers.value(); track customer.id) {
+        <tr class="link" (click)="open(customer)">
+          <td><a [routerLink]="['/customers', customer.id]" (click)="$event.stopPropagation()">{{ customer.lastName }} {{ customer.firstName }}</a></td>
+          <td>{{ customer.email }}</td>
+          <td>{{ customer.phone }}</td>
+          <td>{{ customer.city }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

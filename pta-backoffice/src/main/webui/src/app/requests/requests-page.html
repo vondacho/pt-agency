@@ -1,0 +1,47 @@
+<div class="page-head">
+  <h1>Desk requests</h1>
+  <span class="muted">Subscriptions and passes asked for in the shop, to be paid at the desk.</span>
+</div>
+
+@if (error()) {
+  <p class="message" role="alert">{{ error() }}</p>
+}
+@if (done()) {
+  <p class="message is-ok" role="status">{{ done() }}</p>
+}
+
+@if (requests.pending.error()) {
+  <p class="message" role="alert">The requests are temporarily unavailable.</p>
+} @else if (requests.pending.isLoading() && requests.count() === 0) {
+  <p class="muted">Loading…</p>
+} @else if (requests.count() === 0) {
+  <p class="empty">No request is waiting.</p>
+} @else {
+  <table class="list">
+    <thead>
+      <tr><th>Requested</th><th>Customer</th><th>Article</th><th>Starts on</th><th><span class="visually-hidden">Actions</span></th></tr>
+    </thead>
+    <tbody>
+      @for (request of requests.pending.value(); track request.id) {
+        <tr>
+          <td>{{ moment(request.requestedAt) }}</td>
+          <td>
+            <a [routerLink]="['/customers', request.customerId]">{{ request.customerName }}</a>
+            @if (request.email) { <div class="muted">{{ request.email }}</div> }
+          </td>
+          <td>{{ request.articleName ?? '(unknown article)' }}</td>
+          <td>
+            <input type="date" [value]="startOf(request)" (change)="setStart(request, $any($event.target).value)"
+                   [attr.aria-label]="'Start of the subscription of ' + request.customerName">
+          </td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="button is-primary" [disabled]="busy() === request.id" (click)="confirm(request)">Paid: confirm</button>
+              <button type="button" class="button is-danger" [disabled]="busy() === request.id" (click)="turnDown(request)">Turn down</button>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
