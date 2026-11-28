@@ -9,10 +9,10 @@
   min-height: 100dvh;
 }
 
+/* The content takes 90% of the screen's width; on narrow screens, all of it but a margin. */
 .container {
-  max-width: 72rem;
+  width: 90%;
   margin: 0 auto;
-  padding: 0 1rem;
 }
 
 /* Header: the banner image, darkened on the left for the text. */
@@ -243,6 +243,11 @@
 }
 
 @media (max-width: 719px) {
+  .container {
+    width: auto;
+    padding: 0 1rem;
+  }
+
   .bar {
     flex-wrap: wrap;
     height: auto;
