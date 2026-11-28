@@ -6,7 +6,7 @@
 } @else {
   @switch (action().kind) {
     @case ('sign-in') {
-      <a class="action is-link" href="/login">Sign in to book</a>
+      <a class="action is-link" [href]="themes.signInUrl()">Sign in to book</a>
     }
     @case ('not-linked') {
       <span class="hint">Your account is not linked yet</span>

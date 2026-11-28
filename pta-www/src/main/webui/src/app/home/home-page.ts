@@ -9,6 +9,7 @@ import { longDay, nowMinutes, today } from '../sessions/calendar';
 import { hasStarted } from '../sessions/schedule';
 import { SessionActions } from '../sessions/session-actions';
 import { Session, shortTime } from '../sessions/session.model';
+import { ThemeService } from '../theme/theme.service';
 
 /** How many coming bookings the home space lists. */
 const NEXT_BOOKINGS = 5;
@@ -23,6 +24,8 @@ const NEXT_BOOKINGS = 5;
   styleUrl: './home-page.scss',
 })
 export class HomePage {
+  /** For the sign-in links: they tell the sign-in pages the daylight/night mode. */
+  protected readonly themes = inject(ThemeService);
   private readonly auth = inject(AuthService);
   private readonly mySubscriptions = inject(MySubscriptionsService);
   protected readonly space = {

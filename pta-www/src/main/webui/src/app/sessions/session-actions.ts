@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 
 import { BookingActions, problemDetail } from './booking-actions.service';
 import { bookingActionFor, Me, participantBookingLabel, Session } from './session.model';
+import { ThemeService } from '../theme/theme.service';
 
 /**
  * What the participant can do with a session: their own booking status, and Book / Join waiting list /
@@ -13,6 +14,8 @@ import { bookingActionFor, Me, participantBookingLabel, Session } from './sessio
   styleUrl: './session-actions.scss',
 })
 export class SessionActions {
+  /** For the sign-in links: they tell the sign-in pages the daylight/night mode. */
+  protected readonly themes = inject(ThemeService);
   readonly session = input.required<Session>();
   readonly me = input.required<Me>();
   /** A session that has started can no longer be booked or cancelled. */

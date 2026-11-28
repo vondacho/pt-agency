@@ -40,4 +40,12 @@ describe('ThemeService', () => {
     expect(localStorage.getItem('pta-theme')).toBeNull();
     expect(document.documentElement.dataset['theme']).toBeUndefined();
   });
+
+  it('tells the sign-in pages the mode in effect', () => {
+    const service = TestBed.inject(ThemeService);
+    service.choose('dark');
+    expect(service.signInUrl()).toBe('/login?pta_mode=dark');
+    service.choose('light');
+    expect(service.signInUrl()).toBe('/login?pta_mode=light');
+  });
 });

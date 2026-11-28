@@ -1,0 +1,362 @@
+/*
+ * PT Agency sign-in pages: the design tokens and page frame of pta-www and pta-backoffice
+ * (pta-www/src/main/webui/src/styles.scss and app.scss), in plain CSS. Daylight by default, night when the system
+ * asks for it, unless the app passed a mode (data-theme on <html>, see mode.js).
+ */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --border: #e2e5ea;
+  --track: #eceef2;
+  --text: #17191d;
+  --text-secondary: #5c6370;
+  --accent: #2f5bd3;
+  --on-accent: #ffffff;
+  --positive: #1f7a4d;
+  --positive-tint: #e3f3ea;
+  --caution: #a15c00;
+  --caution-tint: #fdf1de;
+  --danger: #b42318;
+  --danger-tint: #fdecea;
+  --muted-tint: #eef0f3;
+  --radius: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #101216;
+    --surface: #181b21;
+    --border: #2a2f38;
+    --track: #262a32;
+    --text: #eceef2;
+    --text-secondary: #9aa2b1;
+    --accent: #7c9cff;
+    --on-accent: #0d1220;
+    --positive: #5cc98f;
+    --positive-tint: #15291f;
+    --caution: #f0b252;
+    --caution-tint: #2d2312;
+    --danger: #ff8a7a;
+    --danger-tint: #33191a;
+    --muted-tint: #23272e;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #101216;
+  --surface: #181b21;
+  --border: #2a2f38;
+  --track: #262a32;
+  --text: #eceef2;
+  --text-secondary: #9aa2b1;
+  --accent: #7c9cff;
+  --on-accent: #0d1220;
+  --positive: #5cc98f;
+  --positive-tint: #15291f;
+  --caution: #f0b252;
+  --caution-tint: #2d2312;
+  --danger: #ff8a7a;
+  --danger-tint: #33191a;
+  --muted-tint: #23272e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  font-size: 106.25%;
+}
+
+@media (min-width: 720px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* The frame: header, content, footer filling the viewport */
+.canvas {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.container {
+  width: 90%;
+  margin: 0 auto;
+}
+
+.site-header {
+  color: #ffffff;
+  background: #1d2350;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  height: 4rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.55rem;
+  background: #ffffff;
+  color: #1d2350;
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.sub {
+  margin-left: 0.35rem;
+  color: rgb(255 255 255 / 0.7);
+  font-weight: 500;
+}
+
+.site-header a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.content {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: 3rem 1rem;
+}
+
+.panel {
+  width: min(26rem, 100%);
+  padding: 1.75rem 1.75rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.attempted {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: -0.5rem 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Forms (sign-in, and base's pages through the kc*Class mappings) */
+.pta-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.pta-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.pta-label,
+.pta-field label {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.pta-input,
+.pta-field input[type='text'],
+.pta-field input[type='password'],
+.pta-field input[type='email'],
+.pta-field select,
+.pta-field textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.pta-input:focus-visible,
+.pta-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.has-error .pta-input,
+.pta-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.pta-field-error {
+  color: var(--danger);
+  font-size: 0.88rem;
+}
+
+.pta-help {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.pta-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.pta-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.forgot {
+  margin-left: auto;
+}
+
+.pta-actions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pta-button,
+.pta-actions input[type='submit'],
+.pta-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pta-button.is-primary,
+.is-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pta-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.pta-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pta-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Messages: error, warning, success, info */
+.pta-message {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  background: var(--muted-tint);
+  font-size: 0.93rem;
+}
+
+.pta-message.is-error {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+
+.pta-message.is-warning {
+  background: var(--caution-tint);
+  color: var(--caution);
+}
+
+.pta-message.is-success {
+  background: var(--positive-tint);
+  color: var(--positive);
+}
+
+.pta-choices {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info,
+.back {
+  margin: 1.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.site-footer {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 719px) {
+  .container {
+    width: auto;
+    padding: 0 1rem;
+  }
+
+  .content {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .panel {
+    padding: 1.25rem;
+  }
+}

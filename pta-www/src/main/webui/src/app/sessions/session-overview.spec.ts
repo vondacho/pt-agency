@@ -167,7 +167,7 @@ describe('SessionOverviewDialog', () => {
 
   it('invites to sign in when nobody is signed in', async () => {
     const { fixture, dialog } = await render(overview({ youHoldOne: undefined }), { authenticated: false, linked: false });
-    expect(dialog.querySelector('pta-session-actions a[href="/login"]')?.textContent).toContain('Sign in to book');
+    expect(dialog.querySelector('pta-session-actions a[href^="/login?pta_mode="]')?.textContent).toContain('Sign in to book');
     expect(panel(fixture, 'How to join')).not.toContain("You don't hold one");
   });
 

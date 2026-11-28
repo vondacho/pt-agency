@@ -60,6 +60,18 @@ at each start in dev and test by each module's `infrastructure/data/DevSeed.java
 `@QuarkusIntegrationTest` runs against the packaged application with its `prod` profile and MongoDB from Dev Services.
 `-DskipITs` skips them.
 
+## Sign-in pages
+
+Both apps sign in through Keycloak (OpenID Connect code flow with PKCE: passwords never reach the apps), on the
+agency's own sign-in pages: the login theme **`pta`** in `pta-www/src/main/resources/keycloak/themes/pta`, used by the
+realm (`"loginTheme": "pta"`). It frames Keycloak's pages like the apps (header, panel, footer, the apps' colours,
+daylight or night), says "PT Agency" or "Back office" after the client, and follows the participant's daylight/night
+choice, which the apps pass as `?pta_mode=light|dark` (Quarkus OIDC `forward-params`). In dev, the Dev Services copy
+it into the Keycloak container, which does not cache themes: edit the files, then restart the stack to see them.
+
+In production, deploy the folder to the Keycloak server as `themes/pta` (copied or mounted) and set the realm's login
+theme to `pta`.
+
 ## Configuration in production
 
 | Variable | Module | Purpose |

@@ -4,6 +4,7 @@
   "sslRequired": "none",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
+  "loginTheme": "pta",
   "roles": {
     "realm": [
       {
@@ -29,6 +30,7 @@
     {
       "clientId": "pta-www",
       "name": "PT Agency web front",
+      "baseUrl": "http://localhost:8081/",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
@@ -68,6 +70,7 @@
     {
       "clientId": "pta-backoffice",
       "name": "PT Agency back office",
+      "baseUrl": "http://localhost:8085/",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,

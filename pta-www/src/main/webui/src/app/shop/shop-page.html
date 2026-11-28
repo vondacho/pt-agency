@@ -44,7 +44,7 @@
               <footer>
                 @switch (o.kind) {
                   @case ('sign-in') {
-                    <a class="action is-link" href="/login">Sign in to request</a>
+                    <a class="action is-link" [href]="themes.signInUrl()">Sign in to request</a>
                   }
                   @case ('not-linked') {
                     <span class="hint">Your account is not linked yet</span>

@@ -50,7 +50,7 @@ describe('App', () => {
   it('invites visitors to sign in', async () => {
     const page = await render({ authenticated: false, linked: false });
     expect(page.querySelector('.account .me')).toBeNull();
-    expect(page.querySelector('.account a[href="/login"]')?.textContent).toContain('Sign in');
+    expect(page.querySelector('.account a[href^="/login?pta_mode="]')?.textContent).toContain('Sign in');
   });
 
   it('has the usual links in the footer', async () => {

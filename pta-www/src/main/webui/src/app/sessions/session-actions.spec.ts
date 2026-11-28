@@ -52,7 +52,7 @@ describe('SessionActions', () => {
     const card = render({ authenticated: false, linked: false });
     const link = card.querySelector('a.action') as HTMLAnchorElement;
     expect(link.textContent?.trim()).toBe('Sign in to book');
-    expect(link.getAttribute('href')).toBe('/login');
+    expect(link.getAttribute('href')).toMatch(/^\/login\?pta_mode=(light|dark)$/);
     expect(card.querySelector('button')).toBeNull();
   });
 
