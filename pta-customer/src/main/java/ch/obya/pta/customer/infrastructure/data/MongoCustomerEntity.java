@@ -72,6 +72,8 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
         public Instant requestedAt;
         public SubscriptionRequest.Status status;
         public String subscriptionId;
+        /** pta-invoicing's order, when bought online */
+        public String payment;
     }
 
     static Bson byCriteria(Map<String, List<AttributeFilter>> criteria) {
@@ -125,7 +127,8 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
                         new ArticleId(UUID.fromString(r.articleId)),
                         r.requestedAt,
                         r.status,
-                        r.subscriptionId == null ? null : new SubscriptionId(UUID.fromString(r.subscriptionId)))));
+                        r.subscriptionId == null ? null : new SubscriptionId(UUID.fromString(r.subscriptionId)),
+                        r.payment)));
         // Rehydration is not a creation: drop the CustomerCreated event raised by the constructor.
         customer.domainEvents();
         return customer;
@@ -153,6 +156,7 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
             document.requestedAt = r.requestedAt();
             document.status = r.status();
             document.subscriptionId = r.subscription() == null ? null : r.subscription().id().toString();
+            document.payment = r.payment();
             return document;
         }).collect(Collectors.toCollection(ArrayList::new));
         return this;

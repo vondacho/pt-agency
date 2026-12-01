@@ -104,4 +104,48 @@ class SubscriptionRequestTest {
         assertThatThrownBy(() -> customer.cancelRequest(SubscriptionRequestId.create()))
                 .satisfies(e -> assertThat(code(e)).isEqualTo("EntityNotFound"));
     }
+
+    @Test
+    void a_purchase_adds_the_subscription_with_a_confirmed_request_once_per_payment() {
+        var customer = Samples.oneCustomer.get();
+        var subscription = monthOf(monthlyPass, today);
+
+        var bought = customer.purchase(subscription, "order-1");
+
+        assertThat(bought.status()).isEqualTo(SubscriptionRequest.Status.CONFIRMED);
+        assertThat(bought.payment()).isEqualTo("order-1");
+        assertThat(bought.subscription()).isEqualTo(subscription.id());
+        assertThat(customer.subscriptions()).hasSize(1);
+
+        // the payment notified again: nothing changes
+        assertThat(customer.purchase(monthOf(monthlyPass, today), "order-1")).isEqualTo(bought);
+        assertThat(customer.subscriptions()).hasSize(1);
+        assertThat(customer.requests()).hasSize(1);
+    }
+
+    @Test
+    void a_purchase_confirms_the_pending_request_for_the_article() {
+        var customer = Samples.oneCustomer.get();
+        var pending = customer.request(monthlyPass);
+
+        var bought = customer.purchase(monthOf(monthlyPass, today), "order-2");
+
+        assertThat(bought.id()).isEqualTo(pending.id());
+        assertThat(bought.status()).isEqualTo(SubscriptionRequest.Status.CONFIRMED);
+        assertThat(bought.payment()).isEqualTo("order-2");
+        assertThat(customer.requests()).hasSize(1);
+    }
+
+    @Test
+    void a_purchase_overlapping_a_held_subscription_is_refused() {
+        var customer = Samples.oneCustomer.get();
+        customer.purchase(monthOf(monthlyPass, today), "order-3");
+        var overlapping = monthOf(monthlyPass, today.plusDays(10));
+
+        assertThat(customer.overlapping(overlapping)).isPresent();
+        assertThat(customer.overlapping(monthOf(monthlyPass, today.plusMonths(1)))).isEmpty();
+        assertThatThrownBy(() -> customer.purchase(overlapping, "order-4"))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("SubscriptionOverlapsExisting"));
+        assertThat(customer.requests()).hasSize(1);
+    }
 }

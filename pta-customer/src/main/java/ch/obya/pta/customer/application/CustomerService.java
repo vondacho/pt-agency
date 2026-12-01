@@ -130,16 +130,39 @@ public class CustomerService {
      * for the article's duration, with the sessions the article includes.
      */
     public Uni<SubscriptionRequest> confirmSubscriptionRequest(CustomerId customerId, SubscriptionRequestId request, LocalDate from) {
-        var start = from != null ? from : LocalDate.now();
         return findOne(customerId)
                 .flatMap(c -> {
                     var article = c.requestAt(request).articleId();
-                    return catalogue.termsOf(article).map(terms -> {
-                        var subscription = new Subscription(
-                                new Validity(start, start.plus(terms.duration()).minusDays(1)),
-                                terms.quota(), terms.credits(), article);
-                        return c.confirm(request, subscription);
-                    }).flatMap(confirmed -> repository.save(c).replaceWith(confirmed));
+                    return subscriptionTo(article, from)
+                            .map(subscription -> c.confirm(request, subscription))
+                            .flatMap(confirmed -> repository.save(c).replaceWith(confirmed));
                 });
+    }
+
+    /**
+     * Records a subscription bought online (payment reference {@code payment}, pta-invoicing's order), starting on
+     * {@code from} (default today). Idempotent for a payment.
+     */
+    public Uni<SubscriptionRequest> purchase(CustomerId customerId, ArticleId article, LocalDate from, String payment) {
+        return findOne(customerId)
+                .flatMap(c -> subscriptionTo(article, from)
+                        .map(subscription -> c.purchase(subscription, payment))
+                        .flatMap(purchased -> repository.save(c).replaceWith(purchased)));
+    }
+
+    /**
+     * The subscription of the customer that buying the article from {@code from} would overlap, if any: checked
+     * before taking a payment.
+     */
+    public Uni<java.util.Optional<Subscription>> overlappedBy(CustomerId customerId, ArticleId article, LocalDate from) {
+        return findOne(customerId).flatMap(c -> subscriptionTo(article, from).map(c::overlapping));
+    }
+
+    /** A subscription to the article from {@code from} (default today), on the article's terms. */
+    private Uni<Subscription> subscriptionTo(ArticleId article, LocalDate from) {
+        var start = from != null ? from : LocalDate.now();
+        return catalogue.termsOf(article).map(terms -> new Subscription(
+                new Validity(start, start.plus(terms.duration()).minusDays(1)),
+                terms.quota(), terms.credits(), article));
     }
 }

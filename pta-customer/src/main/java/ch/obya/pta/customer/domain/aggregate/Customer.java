@@ -142,6 +142,34 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
         return replace(request, request.confirmed(subscription.id()));
     }
 
+    /**
+     * Records a subscription bought online with the given payment: the customer's pending request for the article,
+     * if any, is confirmed with it; otherwise a confirmed request is added. Buying again with the same payment
+     * changes nothing (payment notifications may come more than once).
+     */
+    public SubscriptionRequest purchase(Subscription subscription, String payment) {
+        ifNullThrow(payment, CommonProblem.AttributeNotNull.toException("payment"));
+        var already = requests.stream().filter(r -> payment.equals(r.payment())).findFirst();
+        if (already.isPresent()) {
+            return already.get();
+        }
+        add(subscription);
+        var pending = requests.stream()
+                .filter(r -> r.isPending() && r.articleId().equals(subscription.articleId()))
+                .findFirst();
+        if (pending.isPresent()) {
+            return replace(pending.get(), pending.get().paid(subscription.id(), payment));
+        }
+        var purchased = SubscriptionRequest.purchased(subscription.articleId(), subscription.id(), payment);
+        requests.add(purchased);
+        return purchased;
+    }
+
+    /** The subscription held for the same article that the candidate would overlap, if any. */
+    public java.util.Optional<Subscription> overlapping(Subscription candidate) {
+        return subscriptions.stream().filter(s -> s.overlappedBy(candidate)).findFirst();
+    }
+
     public SubscriptionRequest requestAt(SubscriptionRequestId id) {
         return requests.stream()
                 .filter(r -> r.id().equals(id))

@@ -63,6 +63,13 @@ components:
           type: string
         email:
           type: string
+    Eligibility:
+      type: object
+      properties:
+        possible:
+          type: boolean
+        heldUntil:
+          $ref: "#/components/schemas/LocalDate"
     EmailAddress:
       type: object
       properties:
@@ -186,6 +193,13 @@ components:
           type: string
         country:
           type: string
+    Purchase:
+      type: object
+      properties:
+        articleId:
+          $ref: "#/components/schemas/UUID"
+        from:
+          $ref: "#/components/schemas/LocalDate"
     Quota:
       type: object
       properties:
@@ -227,6 +241,8 @@ components:
           type: string
         subscription:
           $ref: "#/components/schemas/UUID"
+        payment:
+          type: string
     UUID:
       type: string
       format: uuid
@@ -526,6 +542,69 @@ paths:
       summary: Rename
       tags:
       - Customer Resource
+  /customers/{id}/purchases/eligibility:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: article
+        in: query
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: from
+        in: query
+        schema:
+          $ref: "#/components/schemas/LocalDate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Eligibility"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Eligibility"
+      summary: Eligibility
+      tags:
+      - Purchase Resource
+  /customers/{id}/purchases/{payment}:
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: payment
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Purchase"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionRequestDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionRequestDto"
+        "400":
+          description: Bad Request
+      summary: Purchase
+      tags:
+      - Purchase Resource
   /customers/{id}/subscription-requests:
     post:
       parameters:
@@ -683,13 +762,8 @@ paths:
       summary: List
       tags:
       - Desk Request Resource
-servers:
-- url: http://localhost:8082
-  description: Auto-added by management interface
-- url: http://0.0.0.0:8082
-  description: Auto-added by management interface
 info:
-  title: Customer API (development)
+  title: Customer API
   version: 1.0.0
   description: Customer API
   termsOfService: Your terms here
@@ -700,3 +774,8 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+- url: http://localhost:8080
+  description: Auto generated value
+- url: http://0.0.0.0:8080
+  description: Auto generated value

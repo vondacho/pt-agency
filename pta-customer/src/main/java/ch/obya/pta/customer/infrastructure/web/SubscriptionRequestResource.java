@@ -36,10 +36,13 @@ public class SubscriptionRequestResource {
     /**
      * @param subscription the subscription created by the confirmation, if confirmed
      */
-    public record SubscriptionRequestDto(UUID id, UUID articleId, Instant requestedAt, String status, UUID subscription) {
+    /** @param payment reference of the online payment it was bought with, if any */
+    public record SubscriptionRequestDto(UUID id, UUID articleId, Instant requestedAt, String status, UUID subscription,
+                                         String payment) {
         static SubscriptionRequestDto from(SubscriptionRequest request) {
             return new SubscriptionRequestDto(request.id().id(), request.articleId().id(), request.requestedAt(),
-                    request.status().name(), request.subscription() == null ? null : request.subscription().id());
+                    request.status().name(), request.subscription() == null ? null : request.subscription().id(),
+                    request.payment());
         }
     }
 

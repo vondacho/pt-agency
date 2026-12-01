@@ -153,4 +153,33 @@ class SubscriptionRequestFlowTest {
                 .then().statusCode(200).body("id", hasItem(request));
         given().queryParam("status", "LOST").when().get("/subscription-requests").then().statusCode(400);
     }
+
+    @Test
+    void a_subscription_bought_online_is_recorded_once_and_checked_beforehand() {
+        var monthly = article("ONE_MONTH", null);
+        var from = LocalDate.now().plusDays(2);
+        var payment = UUID.randomUUID().toString();
+
+        given().queryParam("article", monthly).queryParam("from", from.toString())
+                .when().get("/customers/{id}/purchases/eligibility", BOB)
+                .then().statusCode(200).body("possible", equalTo(true));
+
+        for (int i = 0; i < 2; i++) { // notified twice: recorded once
+            given().contentType("application/json").body("{\"articleId\":\"%s\",\"from\":\"%s\"}".formatted(monthly, from))
+                    .when().put("/customers/{id}/purchases/{payment}", BOB, payment)
+                    .then().statusCode(200)
+                    .body("status", equalTo("CONFIRMED"), "payment", equalTo(payment));
+        }
+        given().when().get("/customers/{id}/subscription-requests", BOB)
+                .then().statusCode(200)
+                .body("findAll { it.payment == '%s' }.size()".formatted(payment), equalTo(1));
+
+        given().queryParam("article", monthly).queryParam("from", from.plusDays(5).toString())
+                .when().get("/customers/{id}/purchases/eligibility", BOB)
+                .then().statusCode(200)
+                .body("possible", equalTo(false), "heldUntil", equalTo(from.plusMonths(1).minusDays(1).toString()));
+        given().contentType("application/json").body("{\"articleId\":\"%s\",\"from\":\"%s\"}".formatted(monthly, from.plusDays(5)))
+                .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
+                .then().statusCode(409);
+    }
 }

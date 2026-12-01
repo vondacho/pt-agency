@@ -14,13 +14,15 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifNullThrow;
  * the subscription, or the customer cancels it while pending.
  *
  * @param subscription the subscription created by the confirmation, if confirmed
+ * @param payment      reference of the online payment (order) it was bought with, if paid online
  */
 public record SubscriptionRequest(
         SubscriptionRequestId id,
         ArticleId articleId,
         Instant requestedAt,
         Status status,
-        SubscriptionId subscription) {
+        SubscriptionId subscription,
+        String payment) {
 
     public enum Status {
         PENDING, CONFIRMED, CANCELLED
@@ -34,7 +36,7 @@ public record SubscriptionRequest(
     }
 
     public static SubscriptionRequest pending(ArticleId articleId) {
-        return new SubscriptionRequest(SubscriptionRequestId.create(), articleId, Instant.now(), Status.PENDING, null);
+        return new SubscriptionRequest(SubscriptionRequestId.create(), articleId, Instant.now(), Status.PENDING, null, null);
     }
 
     public boolean isPending() {
@@ -42,11 +44,21 @@ public record SubscriptionRequest(
     }
 
     public SubscriptionRequest cancelled() {
-        return new SubscriptionRequest(id, articleId, requestedAt, Status.CANCELLED, null);
+        return new SubscriptionRequest(id, articleId, requestedAt, Status.CANCELLED, null, null);
     }
 
     public SubscriptionRequest confirmed(SubscriptionId subscription) {
-        return new SubscriptionRequest(id, articleId, requestedAt, Status.CONFIRMED, subscription);
+        return new SubscriptionRequest(id, articleId, requestedAt, Status.CONFIRMED, subscription, payment);
+    }
+
+    /** Confirmed by an online payment. */
+    public SubscriptionRequest paid(SubscriptionId subscription, String payment) {
+        return new SubscriptionRequest(id, articleId, requestedAt, Status.CONFIRMED, subscription, payment);
+    }
+
+    /** Bought online without a prior request: confirmed at once. */
+    public static SubscriptionRequest purchased(ArticleId articleId, SubscriptionId subscription, String payment) {
+        return new SubscriptionRequest(SubscriptionRequestId.create(), articleId, Instant.now(), Status.CONFIRMED, subscription, payment);
     }
 
 }
