@@ -9,7 +9,7 @@ Marques" plan (phases 1 to 6).
 | `application.properties` | his name, languages, motto ("Investis dans ta santé") and line per language, contact e-mail |
 | `brand/logo.svg` | his logo (from my-personal-trainer.ch), on a white plate in the header |
 | `brand/favicon.png` | his "MY" icon |
-| `brand/banner-1.jpg` … `banner-6.jpg` | the header's pictures, from his site, fading into each other every 6 seconds, François alone and groups in turn (`pta.brand.banner-positions` keeps his face, or the group, in view) |
+| `brand/banner-1.jpg` … `banner-7.jpg` | the header's pictures, from his site, fading into each other every 6 seconds, François alone and groups in turn (`pta.brand.banner-positions` keeps his face, or the group, in view); a corner button shows the whole picture |
 | `brand/theme.css` | his logo's teal, daylight and night, and a teal-ink header |
 | `brand/messages.json` | his wording in pt, fr, de, en: his coaching in the welcome, "François" where the site says "the agency" |
 
