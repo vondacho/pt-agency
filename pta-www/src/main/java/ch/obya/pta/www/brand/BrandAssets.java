@@ -24,10 +24,11 @@ import io.vertx.ext.web.RoutingContext;
 @ApplicationScoped
 public class BrandAssets {
 
-    static final Pattern FILE_NAME = Pattern.compile("^[a-z0-9][a-z0-9_-]*\\.(svg|png|jpg|webp|ico|css)$");
+    static final Pattern FILE_NAME = Pattern.compile("^[a-z0-9][a-z0-9_-]*\\.(svg|png|jpg|webp|ico|css|json)$");
     private static final Map<String, String> TYPES = Map.of(
             "svg", "image/svg+xml", "png", "image/png", "jpg", "image/jpeg", "webp", "image/webp",
-            "ico", "image/x-icon", "css", "text/css; charset=utf-8");
+            "ico", "image/x-icon", "css", "text/css; charset=utf-8",
+            "json", "application/json");
 
     @Inject
     BrandConfig config;

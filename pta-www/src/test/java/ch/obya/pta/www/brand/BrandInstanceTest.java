@@ -29,6 +29,7 @@ class BrandInstanceTest {
                 var dir = Files.createTempDirectory("brand");
                 Files.writeString(dir.resolve("logo.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
                 Files.writeString(dir.resolve("theme.css"), ":root { --accent: #c2410c; }");
+                Files.writeString(dir.resolve("messages.json"), "{\"pt\": {\"home\": {\"title\": \"Treine comigo\"}}}");
                 return dir;
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
@@ -59,7 +60,8 @@ class BrandInstanceTest {
                         "contact.email", equalTo("contact@example.test"),
                         "links[0].label", equalTo("Instagram"),
                         "logo", equalTo("/brand/logo.svg"),
-                        "banner", equalTo("/brand/banner.svg"));
+                        "banner", equalTo("/brand/banner.svg"),
+                        "messages", equalTo("/brand/messages.json"));
     }
 
     @Test
@@ -67,5 +69,7 @@ class BrandInstanceTest {
         given().when().get("/brand/theme.css").then().statusCode(200).body(equalTo(":root { --accent: #c2410c; }"));
         given().when().get("/brand/logo.svg").then().statusCode(200);
         given().when().get("/brand/favicon.ico").then().statusCode(200);
+        given().when().get("/brand/messages.json").then().statusCode(200)
+                .contentType("application/json").body("pt.home.title", equalTo("Treine comigo"));
     }
 }

@@ -20,9 +20,9 @@
   position: relative;
   color: #ffffff;
   background:
-    linear-gradient(90deg, rgb(10 14 34 / 0.78) 0%, rgb(10 14 34 / 0.45) 45%, rgb(10 14 34 / 0) 75%),
-    var(--brand-banner, url('/brand/banner.svg')) center / cover no-repeat,
-    #1d2350;
+    var(--header-overlay),
+    var(--brand-banner, url('/brand/banner.svg')) var(--banner-position) / cover no-repeat,
+    var(--header-bg);
 }
 
 .bar {
@@ -48,7 +48,7 @@
   height: 2.1rem;
   border-radius: 0.55rem;
   background: #ffffff;
-  color: #1d2350;
+  color: var(--header-bg);
   font-size: 0.8rem;
   font-weight: 750;
   letter-spacing: 0.02em;
@@ -156,10 +156,10 @@
 
   &.is-active {
     background: #ffffff;
-    color: #1d2350;
+    color: var(--header-bg);
 
     .initials {
-      background: #1d2350;
+      background: var(--header-bg);
       color: #ffffff;
     }
   }
@@ -179,7 +179,7 @@
   height: 1.9rem;
   border-radius: 999px;
   background: #ffffff;
-  color: #1d2350;
+  color: var(--header-bg);
   font-size: 0.75rem;
   font-weight: 750;
 }
@@ -198,7 +198,7 @@
   &.is-primary {
     background: #ffffff;
     border-color: #ffffff;
-    color: #1d2350;
+    color: var(--header-bg);
     font-weight: 600;
   }
 }
@@ -259,7 +259,7 @@
 
   &[aria-pressed='true'] {
     background: #ffffff;
-    color: #1d2350;
+    color: var(--header-bg);
   }
 
   &:focus-visible {

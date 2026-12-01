@@ -40,7 +40,8 @@ public interface BrandConfig {
 
     /**
      * A folder holding this instance's assets, served at /brand/: logo.svg|png, banner.jpg|png|webp|svg,
-     * favicon.png|ico|svg, theme.css (colour overrides). A file it lacks comes from the built-in defaults.
+     * favicon.png|ico|svg, theme.css (colour overrides), messages.json (the site's words this instance says otherwise,
+     * per language: {"fr": {"home": {"title": "..."}}}). A file it lacks comes from the built-in defaults.
      */
     Optional<String> assetsDir();
 

@@ -6,7 +6,7 @@ import { fr } from './fr';
 import { pt } from './pt';
 import { de } from './de';
 import { setBrand, DEFAULT_BRAND } from '../brand/brand';
-import { configure, lang, languages, LANGS, locale, setLang, t, tp } from './i18n';
+import { configure, lang, languages, LANGS, locale, override, setLang, t, tp } from './i18n';
 
 /** Every message path of a dictionary, e.g. `home.title`. */
 function paths(messages: object, prefix = ''): string[] {
@@ -17,6 +17,7 @@ function paths(messages: object, prefix = ''): string[] {
 describe('i18n', () => {
   afterEach(() => {
     configure(LANGS, 'en');
+    override({});
     setBrand(DEFAULT_BRAND);
     setLang('en');
     localStorage.removeItem('pta-lang');
@@ -88,5 +89,16 @@ describe('i18n', () => {
     localStorage.setItem('pta-lang', 'pt');
     configure(['pt', 'fr'], 'fr');
     expect(lang()).toBe('pt');
+  });
+
+  it('says what the instance words otherwise, the site\'s words elsewhere', () => {
+    setBrand({ ...DEFAULT_BRAND, name: 'Luisa Castañeda' });
+    override({ fr: { home: { title: 'Danser avec Luisa' }, booking: { seatsLeft: { other: 'Encore {n} places' } } }, xx: { home: { title: 'ignored' } } });
+    expect(t('home.title')).toBe('Train with Luisa Castañeda');
+    setLang('fr');
+    expect(t('home.title')).toBe('Danser avec Luisa');
+    expect(tp('booking.seatsLeft', 3)).toBe('Encore 3 places');
+    expect(tp('booking.seatsLeft', 1)).toBe('1 place restante');
+    expect(t('home.mySpace')).toBe('Mon espace');
   });
 });

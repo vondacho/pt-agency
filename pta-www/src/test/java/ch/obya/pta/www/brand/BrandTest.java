@@ -24,7 +24,8 @@ class BrandTest {
                         "contact.address", equalTo("Rue du Lac 12\n1003 Lausanne"),
                         "logo", nullValue(),
                         "banner", equalTo("/brand/banner.svg"),
-                        "favicon", equalTo("/brand/favicon.ico"));
+                        "favicon", equalTo("/brand/favicon.ico"),
+                        "messages", nullValue());
     }
 
     @Test

@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 
+import { override } from '../i18n/i18n';
+
 /** This instance's brand, as served by `GET /api/brand` (see BrandResource): read once, before the app starts. */
 export interface Brand {
   name: string;
@@ -14,6 +16,8 @@ export interface Brand {
   logo?: string;
   banner?: string;
   favicon?: string;
+  /** URL of the instance's own wording (messages.json), absent: the site's. */
+  messages?: string;
 }
 
 /** The built-in brand, until the instance's is read (and in tests). */
@@ -48,6 +52,15 @@ export async function loadBrand(fetcher: typeof fetch = fetch): Promise<Brand> {
     if (response.ok) setBrand({ ...DEFAULT_BRAND, ...((await response.json()) as Partial<Brand>) });
   } catch {
     // offline or server down: the built-in brand
+  }
+  const messages = current().messages;
+  if (messages) {
+    try {
+      const response = await fetcher(messages, { headers: { Accept: 'application/json' } });
+      if (response.ok) override((await response.json()) as Record<string, object>);
+    } catch {
+      // the site's own wording
+    }
   }
   return current();
 }

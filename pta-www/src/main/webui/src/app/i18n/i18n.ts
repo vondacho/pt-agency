@@ -33,6 +33,8 @@ export type Key<T = typeof en, P extends string = ''> = {
 export type PluralKey = Key extends infer K ? (K extends `${infer P}.one` ? P : never) : never;
 
 const DICTIONARIES: Record<Lang, Messages> = { fr, en, es, pt, de };
+/** The instance's own wording, per language, over the site's (see {@link override}). */
+const overrides = signal<Partial<Record<Lang, object>>>({});
 /** For dates and prices: Swiss French, British English, Spanish, European Portuguese, Swiss German. */
 const LOCALES: Record<Lang, string> = { fr: 'fr-CH', en: 'en-GB', es: 'es-ES', pt: 'pt-PT', de: 'de-CH' };
 /** The language's own name, for the language switch. */
@@ -69,7 +71,8 @@ export function locale(): string {
 
 /** The message in the current language, with `{name}` placeholders replaced by the params. */
 export function t(key: Key, params?: Record<string, string | number>): string {
-  const message = lookup(DICTIONARIES[current()], key) ?? lookup(en, key) ?? key;
+  const own = overrides()[current()];
+  const message = (own && lookup(own, key)) ?? lookup(DICTIONARIES[current()], key) ?? lookup(en, key) ?? key;
   const values: Record<string, string | number> = { brand: brand().name, ...params };
   return message.includes('{') ? message.replace(/\{(\w+)\}/g, (all, name: string) => (name in values ? String(values[name]) : all)) : message;
 }
@@ -78,6 +81,18 @@ export function t(key: Key, params?: Record<string, string | number>): string {
 export function tp(key: PluralKey, n: number, params?: Record<string, string | number>): string {
   const form = new Intl.PluralRules(locale()).select(n) === 'one' ? 'one' : 'other';
   return t(`${key}.${form}` as Key, { n, ...params });
+}
+
+/**
+ * The instance's own wording: per language, any messages of the dictionaries said otherwise (same nesting, e.g.
+ * `{"fr": {"home": {"title": "Danser avec Luisa"}}}`). Placeholders such as `{brand}` or `{n}` work the same.
+ */
+export function override(messages: Partial<Record<string, object>>): void {
+  const valid: Partial<Record<Lang, object>> = {};
+  for (const [key, value] of Object.entries(messages)) {
+    if (isLang(key) && value && typeof value === 'object') valid[key] = value;
+  }
+  overrides.set(valid);
 }
 
 /** Switches the language, and keeps it. */

@@ -42,6 +42,12 @@
   --muted-tint: #eef0f3;
 
   --radius: 0.75rem;
+
+  /* The header, in both modes: its colour (also the text on its white buttons), the shade over the banner that keeps
+     the text readable, and the part of the banner kept in view. An instance's theme.css may override them. */
+  --header-bg: #1d2350;
+  --header-overlay: linear-gradient(90deg, rgb(10 14 34 / 0.78) 0%, rgb(10 14 34 / 0.45) 45%, rgb(10 14 34 / 0) 75%);
+  --banner-position: center;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -16,11 +16,12 @@ public class BrandResource {
 
     /**
      * @param logo   URL of the logo, absent: the brand's initials are shown
-     * @param banner URL of the header's picture
+     * @param banner   URL of the header's picture
+     * @param messages URL of the instance's own wording, absent: the site's
      */
     public record Brand(String name, Map<String, String> tagline, Map<String, String> subline,
                         String defaultLanguage, List<String> languages, Contact contact, List<Link> links,
-                        String logo, String banner, String favicon) {
+                        String logo, String banner, String favicon, String messages) {
     }
 
     public record Contact(String place, String address, String email, String phone) {
@@ -50,6 +51,7 @@ public class BrandResource {
                         .map(e -> new Link(e.getKey(), e.getValue())).toList(),
                 assets.first(List.of("logo.svg", "logo.png")).orElse(null),
                 assets.first(List.of("banner.jpg", "banner.webp", "banner.png", "banner.svg")).orElse(null),
-                assets.first(List.of("favicon.svg", "favicon.png", "favicon.ico")).orElse(null));
+                assets.first(List.of("favicon.svg", "favicon.png", "favicon.ico")).orElse(null),
+                assets.first(List.of("messages.json")).orElse(null));
     }
 }
