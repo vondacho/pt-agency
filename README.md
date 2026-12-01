@@ -101,6 +101,10 @@ pta.brand.contact.email=contact@example.pt
 pta.brand.assets-dir=/srv/brand
 ```
 
+Instances live in `instances/<name>/` (e.g. [instances/francois-marques](instances/francois-marques/README.md)); run one
+locally with `PTA_INSTANCE=instances/<name> scripts/dev-all.sh`. A setting left empty in an instance's file
+(`pta.brand.contact.address=`) removes the built-in one.
+
 Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and, for the logo and colours,
 `PTA_BRAND_LOGO_URL` and `PTA_BRAND_CSS_URL` pointing at the site's `/brand/` files.
 

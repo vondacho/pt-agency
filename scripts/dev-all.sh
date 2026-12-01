@@ -6,6 +6,9 @@
 #
 # Needs Docker (Dev Services). With Rancher Desktop, if /var/run/docker.sock is not available:
 #   DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
+#
+# Another coach's site: PTA_INSTANCE=instances/<name> scripts/dev-all.sh (its application.properties and brand/
+# folder, see README.md "One instance per coach").
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,9 +23,10 @@ trap stop EXIT INT TERM
 
 start() {
   local module=$1 debug=$2
+  shift 2
   mkdir -p "$root/$module/target"
   echo "Starting $module (debug port $debug), log: $module/target/dev.log"
-  (cd "$root/$module" && exec mvn -B quarkus:dev -Ddebug="$debug" -Dquarkus.console.enabled=false \
+  (cd "$root/$module" && exec mvn -B quarkus:dev -Ddebug="$debug" -Dquarkus.console.enabled=false "$@" \
       > "$root/$module/target/dev.log" 2>&1) &
   pids+=($!)
 }
@@ -57,7 +61,15 @@ wait_for GreenMail http://localhost:8090/api/service/readiness
 start pta-customer 5006
 start pta-shopping 5007
 start pta-booking 5005
+if [ -n "${PTA_INSTANCE:-}" ]; then
+  dir="$root/${PTA_INSTANCE%/}"
+  [ -f "$dir/application.properties" ] || { echo "No $PTA_INSTANCE/application.properties" >&2; exit 1; }
+  echo "Instance: $PTA_INSTANCE"
+  # environment variables: they reach the application run by quarkus:dev
+  export QUARKUS_CONFIG_LOCATIONS="$dir/application.properties" PTA_BRAND_ASSETS_DIR="$dir/brand"
+fi
 start pta-www 5008
+unset QUARKUS_CONFIG_LOCATIONS PTA_BRAND_ASSETS_DIR
 
 # readiness probed on seeded records (health endpoints live on the management ports)
 wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00000000000a
