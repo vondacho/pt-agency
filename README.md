@@ -121,6 +121,7 @@ Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and,
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |
 | `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | booking | base URLs of pta-customer and pta-shopping |
 | `PTA_<MODULE>_MONGODB_URL` | booking, customer, shopping | MongoDB connection string (`mongodb://…` or `mongodb+srv://…`); the databases are `pta-booking`, `pta-customer` and `pta-shopping` |
+| `PTA_RABBITMQ_HOST`, `PTA_RABBITMQ_PORT`, `PTA_RABBITMQ_USERNAME`, `PTA_RABBITMQ_PASSWORD`, `PTA_RABBITMQ_SSL` | booking, customer | the RabbitMQ broker of the domain events: pta-booking publishes on the `pta.booking` topic exchange (routing key: the event's type), pta-customer consumes the sessions paid with a pass from its queue `pta-customer.booking-events` (dead letters: `pta-customer.booking-events.dlq`) |
 
 The production Keycloak is pta-auth's image: its realm has the clients, the `staff` role and the `customer_id` claim
 the apps rely on (see [pta-auth/README.md](pta-auth/README.md)).

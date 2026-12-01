@@ -49,5 +49,8 @@ mp:
           name: pta-customer.booking-events
         routing-keys: SubscriptionCharged,SubscriptionCredited
         auto-bind-dlq: true
+        dead-letter-exchange: pta-customer.dlx
+        dlx:
+          declare: true
         dead-letter-queue-name: pta-customer.booking-events.dlq
         failure-strategy: reject

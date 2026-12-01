@@ -60,8 +60,11 @@ echo "Starting GreenMail, log: pta-auth/target/greenmail.log"
 pids+=($!)
 wait_for GreenMail http://localhost:8090/api/service/readiness
 
-# pta-booking and pta-invoicing need pta-customer and pta-shopping; pta-www needs them all
+# pta-booking and pta-invoicing need pta-customer and pta-shopping; pta-www needs them all.
+# pta-customer first, alone: its Dev Services start the RabbitMQ broker the other services then find and share
+# (started together, each would start a broker of its own and their messages would not meet)
 start pta-customer 5006
+wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00000000000a
 start pta-shopping 5007
 start pta-booking 5005
 start pta-invoicing 5010
@@ -76,7 +79,6 @@ start pta-www 5008
 unset QUARKUS_CONFIG_LOCATIONS PTA_BRAND_ASSETS_DIR
 
 # readiness probed on seeded records (health endpoints live on the management ports)
-wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00000000000a
 wait_for pta-shopping http://localhost:8083/articles/50000000-0000-0000-0000-000000000001
 wait_for pta-booking http://localhost:8080/sessions
 wait_for pta-invoicing http://localhost:8084/checkouts/availability
