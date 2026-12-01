@@ -202,4 +202,43 @@ class SubscriptionRequestFlowTest {
         given().when().delete(charge, BOB, request, "session-1").then().statusCode(204);
         given().when().put(charge, BOB, request, "session-3").then().statusCode(204);
     }
+
+    @jakarta.inject.Inject
+    @jakarta.enterprise.inject.Any
+    io.smallrye.reactive.messaging.memory.InMemoryConnector connector;
+
+    private int creditsOf(String subscription) {
+        return given().queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
+                .then().statusCode(200).extract().path("find { it.id.id == '%s' }.credits".formatted(subscription));
+    }
+
+    /** Waits until the pass has the credits (messages are applied asynchronously). */
+    private void creditsBecome(String subscription, int credits) throws InterruptedException {
+        for (int i = 0; i < 50 && creditsOf(subscription) != credits; i++) Thread.sleep(100);
+        org.assertj.core.api.Assertions.assertThat(creditsOf(subscription)).isEqualTo(credits);
+    }
+
+    private io.vertx.core.json.JsonObject event(String type, String session, String subscription) {
+        return new io.vertx.core.json.JsonObject()
+                .put("id", UUID.randomUUID().toString()).put("type", type).put("occurredAt", java.time.Instant.now().toString())
+                .put("session", session).put("participant", BOB).put("subscription", subscription);
+    }
+
+    @Test
+    void pta_bookings_events_use_and_give_back_the_sessions_of_a_pass_once_each() throws InterruptedException {
+        var twoSessions = article("ONE_YEAR", "{\"min\":0,\"max\":2}");
+        var pass = given().contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(twoSessions))
+                .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
+                .then().statusCode(200).extract().<String>path("subscription");
+        var events = connector.source("booking-events");
+        var session = UUID.randomUUID().toString();
+
+        events.send(event("SubscriptionCharged", session, pass));
+        events.send(event("SubscriptionCharged", session, pass)); // delivered again: counted once
+        creditsBecome(pass, 1);
+
+        events.send(event("SessionBooked", session, null)); // not about a pass: ignored
+        events.send(event("SubscriptionCredited", session, pass));
+        creditsBecome(pass, 2);
+    }
 }

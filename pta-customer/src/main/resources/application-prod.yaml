@@ -2,3 +2,10 @@
 quarkus:
   mongodb:
     connection-string: ${PTA_CUSTOMER_MONGODB_URL}
+
+# RabbitMQ from the environment
+rabbitmq-host: ${PTA_RABBITMQ_HOST}
+rabbitmq-port: ${PTA_RABBITMQ_PORT:5672}
+rabbitmq-username: ${PTA_RABBITMQ_USERNAME}
+rabbitmq-password: ${PTA_RABBITMQ_PASSWORD}
+rabbitmq-ssl: ${PTA_RABBITMQ_SSL:false}

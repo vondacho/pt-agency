@@ -6,7 +6,6 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import io.quarkus.test.InjectMock;
-import io.quarkus.test.Mock;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 import io.smallrye.mutiny.Uni;
@@ -16,7 +15,6 @@ import ch.obya.pta.booking.domain.util.Samples;
 import ch.obya.pta.booking.domain.entity.Booking;
 import ch.obya.pta.booking.domain.vo.SubscriptionId;
 import ch.obya.pta.booking.domain.vo.SessionId;
-import ch.obya.pta.common.application.EventPublisher;
 import ch.obya.pta.common.domain.util.CommonProblem;
 
 import static ch.obya.pta.booking.domain.util.Samples.onePrivateSession;
@@ -37,11 +35,6 @@ public class SessionResourceTest {
 
     @InjectMock
     BookingService bookingService;
-
-    @Mock
-    EventPublisher eventPublisher() {
-        return events -> Uni.createFrom().voidItem();
-    }
 
     @Test
     void look_up_non_existing_session_resource_should_fail_with_404() {

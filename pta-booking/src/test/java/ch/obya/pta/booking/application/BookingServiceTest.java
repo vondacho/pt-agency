@@ -168,7 +168,7 @@ public class BookingServiceTest {
                 .usingRecursiveFieldByFieldElementComparatorIgnoringFields("timestamp")
                 .containsExactlyInAnyOrder(
                     new SessionBooked(session.id(), participant),
-                    new SubscriptionCharged(subscription.id(), participant));
+                    new SubscriptionCharged(session.id(), subscription.id(), participant));
     }
 
     @Test
@@ -226,7 +226,7 @@ public class BookingServiceTest {
                 .usingRecursiveFieldByFieldElementComparatorIgnoringFields("timestamp")
                 .containsExactlyInAnyOrder(
                     new BookingCancelled(session.id(), participant),
-                    new SubscriptionCredited(subscription.id(), participant));
+                    new SubscriptionCredited(session.id(), subscription.id(), participant));
     }
 
     @Test

@@ -124,6 +124,8 @@ public class BookingService {
      */
     public Uni<SubscriptionId> subscriptionFor(ArticleId article, LocalDate day, ParticipantId participant, Object session) {
         return activeSubscriptionsOf(participant, day)
+                // a pass with no session left cannot pay for another one
+                .select().where(Subscription::hasCredit)
                 .collect().asMap(Subscription::articleId, it -> it)
                 .onItem().transformToMulti(it -> eligibleSubscriptions(it, article))
                 .select().first().toUni()

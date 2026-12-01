@@ -33,3 +33,21 @@ quarkus:
       url: ${PTA_SHOPPING_URL:http://localhost:8083}
       connect-timeout: 2000
       read-timeout: 5000
+
+# pta-booking's events: the sessions paid with a pass (SubscriptionCharged) and given back (SubscriptionCredited).
+# A queue of our own on the pta.booking topic exchange; a message that can never be applied (no session left, unknown
+# customer or pass) goes to the dead-letter queue instead of coming back. Dev Services start the broker in dev.
+mp:
+  messaging:
+    incoming:
+      booking-events:
+        connector: smallrye-rabbitmq
+        exchange:
+          name: pta.booking
+          type: topic
+        queue:
+          name: pta-customer.booking-events
+        routing-keys: SubscriptionCharged,SubscriptionCredited
+        auto-bind-dlq: true
+        dead-letter-queue-name: pta-customer.booking-events.dlq
+        failure-strategy: reject

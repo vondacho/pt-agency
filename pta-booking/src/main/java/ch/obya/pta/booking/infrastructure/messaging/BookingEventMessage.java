@@ -1,0 +1,46 @@
+package ch.obya.pta.booking.infrastructure.messaging;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import ch.obya.pta.booking.domain.event.BookingCancelled;
+import ch.obya.pta.booking.domain.event.ParticipantWaitlisted;
+import ch.obya.pta.booking.domain.event.SessionBooked;
+import ch.obya.pta.booking.domain.event.SessionCreated;
+import ch.obya.pta.booking.domain.event.SessionModified;
+import ch.obya.pta.booking.domain.event.SessionPrebooked;
+import ch.obya.pta.booking.domain.event.SessionRemoved;
+import ch.obya.pta.booking.domain.event.SubscriptionCharged;
+import ch.obya.pta.booking.domain.event.SubscriptionCredited;
+import ch.obya.pta.common.domain.event.Event;
+
+/**
+ * A domain event of pta-booking, as published on the {@code pta.booking} exchange (routing key: {@code type}).
+ * The contract with the other services: flat, ids as UUIDs, absent fields left out.
+ *
+ * @param id           this message's id: consumers may see a message more than once
+ * @param type         the event, e.g. {@code SubscriptionCharged}
+ * @param subscription for SubscriptionCharged and SubscriptionCredited: the subscription paying for the session
+ */
+public record BookingEventMessage(UUID id, String type, Instant occurredAt, UUID session, UUID participant,
+                                  UUID subscription) {
+
+    /** The message of a domain event; null for an event not published. */
+    public static BookingEventMessage of(Event event) {
+        var id = UUID.randomUUID();
+        return switch (event) {
+            case SubscriptionCharged e -> new BookingEventMessage(id, "SubscriptionCharged", e.timestamp(), e.session().id(),
+                    e.participant().id(), e.subscription().id());
+            case SubscriptionCredited e -> new BookingEventMessage(id, "SubscriptionCredited", e.timestamp(), e.session().id(),
+                    e.participant().id(), e.subscription().id());
+            case SessionBooked e -> new BookingEventMessage(id, "SessionBooked", e.timestamp(), e.session().id(), e.participant().id(), null);
+            case SessionPrebooked e -> new BookingEventMessage(id, "SessionPrebooked", e.timestamp(), e.session().id(), e.participant().id(), null);
+            case ParticipantWaitlisted e -> new BookingEventMessage(id, "ParticipantWaitlisted", e.timestamp(), e.session().id(), e.participant().id(), null);
+            case BookingCancelled e -> new BookingEventMessage(id, "BookingCancelled", e.timestamp(), e.session().id(), e.participant().id(), null);
+            case SessionCreated e -> new BookingEventMessage(id, "SessionCreated", e.timestamp(), e.id().id(), null, null);
+            case SessionModified e -> new BookingEventMessage(id, "SessionModified", e.timestamp(), e.id().id(), null, null);
+            case SessionRemoved e -> new BookingEventMessage(id, "SessionRemoved", e.timestamp(), e.id().id(), null, null);
+            default -> null;
+        };
+    }
+}

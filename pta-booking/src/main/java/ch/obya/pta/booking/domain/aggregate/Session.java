@@ -132,7 +132,7 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
             } else {
                 booking = Booking.done(id, participant, subscription);
                 andEvent(new SessionBooked(this.id, participant),
-                        new SubscriptionCharged(subscription, participant));
+                        new SubscriptionCharged(this.id, subscription, participant));
             }
         } else if (state.quota.inQuota(seated + 1)) {
             var confirmedBookings = state.bookings.stream().map(Booking::confirmed).toList();
@@ -141,10 +141,10 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
             booking = Booking.done(id, participant, subscription);
             confirmedBookings.forEach(it ->
                     andEvent(new SessionBooked(this.id, it.id().participant()),
-                            new SubscriptionCharged(it.subscription(), it.id().participant()))
+                            new SubscriptionCharged(this.id, it.subscription(), it.id().participant()))
             );
             andEvent(new SessionBooked(this.id, participant),
-                    new SubscriptionCharged(subscription, participant));
+                    new SubscriptionCharged(this.id, subscription, participant));
         } else {
             booking = Booking.prebooked(id, participant, subscription);
             andEvent(new SessionPrebooked(this.id, participant));
@@ -183,7 +183,7 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
 
         state.bookings.removeIf(b -> b.id().equals(booking.get().id()));
         andEvent(new BookingCancelled(this.id, participant),
-                new SubscriptionCredited(booking.get().subscription(), participant));
+                new SubscriptionCredited(this.id, booking.get().subscription(), participant));
 
         // only a cancelled seat can go to the waiting list; leaving the waiting list frees none
         if (booking.get().status() != WAITING) {
@@ -218,7 +218,7 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
             state.bookings.removeIf(b -> b.id().equals(waiting.id()));
             if (minimumReached(seated + 1)) {
                 state.bookings.add(waiting.confirmed());
-                andEvent(new SessionBooked(this.id, participant), new SubscriptionCharged(waiting.subscription(), participant));
+                andEvent(new SessionBooked(this.id, participant), new SubscriptionCharged(this.id, waiting.subscription(), participant));
             } else {
                 state.bookings.add(waiting.prebooked());
                 andEvent(new SessionPrebooked(this.id, participant));
@@ -229,7 +229,7 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
                 state.bookings.removeIf(b -> b.id().equals(prebooked.id()));
                 state.bookings.add(prebooked.confirmed());
                 andEvent(new SessionBooked(this.id, prebooked.id().participant()),
-                        new SubscriptionCharged(prebooked.subscription(), prebooked.id().participant()));
+                        new SubscriptionCharged(this.id, prebooked.subscription(), prebooked.id().participant()));
             });
         }
     }

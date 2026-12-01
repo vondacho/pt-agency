@@ -1,4 +1,8 @@
 quarkus:
+  # no broker in tests: the in-memory connector
+  rabbitmq:
+    devservices:
+      enabled: false
   # Random test ports: tests can run next to the dev stack
   http:
     test-port: 0
@@ -10,3 +14,10 @@ quarkus:
   rest-client:
     shopping:
       url: http://localhost:${quarkus.wiremock.devservices.port}
+
+# the in-memory connector stands for RabbitMQ
+mp:
+  messaging:
+    incoming:
+      booking-events:
+        connector: smallrye-in-memory

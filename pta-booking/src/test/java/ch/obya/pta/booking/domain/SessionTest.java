@@ -73,8 +73,8 @@ public class SessionTest {
                 .containsExactlyInAnyOrder(
                     new SessionBooked(session.id(), participant1),
                     new SessionBooked(session.id(), participant2),
-                    new SubscriptionCharged(subscription.id(), participant1),
-                    new SubscriptionCharged(subscription.id(), participant2));
+                    new SubscriptionCharged(session.id(), subscription.id(), participant1),
+                    new SubscriptionCharged(session.id(), subscription.id(), participant2));
         assertThat(session.domainEvents()).isEmpty();
 
         var participant3 = Samples.oneParticipant.get();
@@ -105,9 +105,9 @@ public class SessionTest {
                 .usingRecursiveFieldByFieldElementComparatorIgnoringFields("timestamp")
                 .containsExactlyInAnyOrder(
                         new SessionBooked(session.id(), participant3),
-                        new SubscriptionCharged(subscription.id(), participant3),
+                        new SubscriptionCharged(session.id(), subscription.id(), participant3),
                         new BookingCancelled(session.id(), participant1),
-                        new SubscriptionCredited(subscription.id(), participant1));
+                        new SubscriptionCredited(session.id(), subscription.id(), participant1));
         assertThat(session.domainEvents()).isEmpty();
     }
 

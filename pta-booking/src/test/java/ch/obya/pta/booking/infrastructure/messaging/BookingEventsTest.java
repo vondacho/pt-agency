@@ -1,0 +1,125 @@
+package ch.obya.pta.booking.infrastructure.messaging;
+
+import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.Set;
+import java.util.UUID;
+
+import jakarta.enterprise.inject.Any;
+import jakarta.inject.Inject;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import io.quarkus.test.InjectMock;
+import io.quarkus.test.junit.QuarkusTest;
+import io.smallrye.mutiny.Multi;
+import io.smallrye.mutiny.Uni;
+import io.smallrye.reactive.messaging.memory.InMemoryConnector;
+import io.smallrye.reactive.messaging.memory.InMemorySink;
+import io.smallrye.reactive.messaging.rabbitmq.OutgoingRabbitMQMetadata;
+
+import ch.obya.pta.booking.application.ArticleStore;
+import ch.obya.pta.booking.application.CustomerProfile;
+import ch.obya.pta.booking.domain.vo.ArticleId;
+import ch.obya.pta.booking.domain.vo.Format;
+import ch.obya.pta.booking.domain.vo.ParticipantId;
+import ch.obya.pta.booking.domain.vo.Subscription;
+import ch.obya.pta.booking.domain.vo.SubscriptionId;
+import ch.obya.pta.common.domain.vo.Validity;
+
+import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+
+/** pta-booking's events on the pta.booking exchange (the in-memory connector stands for RabbitMQ). */
+@QuarkusTest
+class BookingEventsTest {
+
+    static final ArticleId PERSONAL_TRAINING = new ArticleId(UUID.fromString("10000000-0000-0000-0000-000000000001"));
+    static final ArticleId PT_10X = new ArticleId(UUID.fromString("50000000-0000-0000-0000-000000000002"));
+
+    @Inject
+    @Any
+    InMemoryConnector connector;
+
+    @Inject
+    OutboxRelay relay;
+
+    @InjectMock
+    CustomerProfile customerProfile;
+
+    @InjectMock
+    ArticleStore articleStore;
+
+    InMemorySink<BookingEventMessage> sink;
+
+    @BeforeEach
+    void setUp() {
+        sink = connector.sink("booking-events");
+        sink.clear();
+        when(articleStore.appointmentOf(PERSONAL_TRAINING)).thenReturn(Uni.createFrom().item(new ArticleStore.AppointmentTerms(
+                "Personal training", Duration.ofHours(1), Set.of(Format.REMOTE), 1)));
+        when(articleStore.eligibleSubscriptionsFor(any())).thenReturn(Multi.createFrom().item(PT_10X));
+        when(articleStore.cancellationHoursOf(any())).thenReturn(Uni.createFrom().item(24));
+    }
+
+    @Test
+    void a_booking_publishes_its_events_routed_by_type_the_pass_paying_for_the_session() {
+        var day = LocalDate.now().plusWeeks(30).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
+        var participant = UUID.randomUUID();
+        var pass = SubscriptionId.create();
+        when(customerProfile.validSubscriptionsOf(eq(new ParticipantId(participant)), any())).thenReturn(Multi.createFrom().item(
+                new Subscription(pass, PT_10X, new Validity(day.minusMonths(1), day.plusMonths(1)), 3)));
+
+        var session = given().contentType("application/json")
+                .body("""
+                        {"article":"%s","format":"REMOTE","start":"%sT18:00:00","participant":"%s"}"""
+                        .formatted(PERSONAL_TRAINING.id(), day, participant))
+                .when().post("/appointments").then().statusCode(201).extract().<String>path("id");
+
+        var charged = sink.received().stream().filter(m -> m.getPayload().type().equals("SubscriptionCharged")).findFirst().orElseThrow();
+        assertThat(charged.getPayload().session()).isEqualTo(UUID.fromString(session));
+        assertThat(charged.getPayload().participant()).isEqualTo(participant);
+        assertThat(charged.getPayload().subscription()).isEqualTo(pass.id());
+        assertThat(charged.getMetadata(OutgoingRabbitMQMetadata.class).orElseThrow().getRoutingKey()).isEqualTo("SubscriptionCharged");
+        assertThat(sink.received()).extracting(m -> m.getPayload().type()).contains("SessionCreated", "SessionBooked");
+
+        sink.clear();
+        given().when().delete("/sessions/{id}/bookings/{participant}", session, participant).then().statusCode(204);
+        assertThat(sink.received()).extracting(m -> m.getPayload().type())
+                .contains("BookingCancelled", "SubscriptionCredited", "SessionRemoved");
+    }
+
+    @Test
+    void a_pass_with_no_session_left_does_not_pay() {
+        var day = LocalDate.now().plusWeeks(31).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
+        var participant = UUID.randomUUID();
+        when(customerProfile.validSubscriptionsOf(eq(new ParticipantId(participant)), any())).thenReturn(Multi.createFrom().item(
+                new Subscription(SubscriptionId.create(), PT_10X, new Validity(day.minusMonths(1), day.plusMonths(1)), 0)));
+
+        given().contentType("application/json")
+                .body("""
+                        {"article":"%s","format":"REMOTE","start":"%sT18:00:00","participant":"%s"}"""
+                        .formatted(PERSONAL_TRAINING.id(), day, participant))
+                .when().post("/appointments").then().statusCode(422);
+        assertThat(sink.received()).isEmpty();
+    }
+
+    @Test
+    void a_message_kept_in_the_outbox_is_sent_then_removed() {
+        var kept = new BookingEventMessage(UUID.randomUUID(), "SubscriptionCredited", Instant.now(), UUID.randomUUID(),
+                UUID.randomUUID(), UUID.randomUUID());
+        OutboxEntity.keep(kept).await().indefinitely();
+
+        relay.flush().await().indefinitely();
+
+        assertThat(sink.received()).extracting(m -> m.getPayload().id()).contains(kept.id());
+        assertThat(OutboxEntity.findById(kept.id().toString()).await().indefinitely()).isNull();
+    }
+}

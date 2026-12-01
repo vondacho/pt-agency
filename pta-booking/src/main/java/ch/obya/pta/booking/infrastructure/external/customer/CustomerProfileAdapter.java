@@ -42,7 +42,8 @@ public class CustomerProfileAdapter implements CustomerProfile {
                 .recoverWithItem(List.of())
                 .onFailure().transform(f -> BookingProblem.ServiceUnavailable.toException("pta-customer", f.getMessage()).get())
                 .onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
-                .map(dto -> new Subscription(dto.id(), dto.articleId(), dto.validity()));
+                .map(dto -> new Subscription(dto.id(), dto.articleId(), dto.validity(),
+                        dto.quota() == null || dto.quota().max() == null ? null : dto.credits()));
     }
 
     @Path("/customers")

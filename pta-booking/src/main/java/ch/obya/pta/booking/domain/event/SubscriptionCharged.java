@@ -2,6 +2,7 @@ package ch.obya.pta.booking.domain.event;
 
 
 import ch.obya.pta.booking.domain.vo.ParticipantId;
+import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.booking.domain.vo.SubscriptionId;
 import ch.obya.pta.common.domain.event.Event;
 import ch.obya.pta.common.domain.util.CommonProblem;
@@ -11,14 +12,16 @@ import java.time.Instant;
 import static ch.obya.pta.common.domain.util.CommonProblem.ifNullThrow;
 import static java.util.Optional.ofNullable;
 
-public record SubscriptionCharged(SubscriptionId subscription, ParticipantId participant, Instant timestamp) implements Event {
+/** About a booking of {@code session}: the subscription paying for it (charged) or given it back (credited). */
+public record SubscriptionCharged(SessionId session, SubscriptionId subscription, ParticipantId participant, Instant timestamp) implements Event {
     public SubscriptionCharged {
+        ifNullThrow(session, CommonProblem.AttributeNotNull.toException("SubscriptionCharged.session"));
         ifNullThrow(subscription, CommonProblem.AttributeNotNull.toException("SubscriptionCharged.subscription"));
         ifNullThrow(participant, CommonProblem.AttributeNotNull.toException("SubscriptionCharged.participant"));
         timestamp = ofNullable(timestamp).orElseGet(Instant::now);
     }
 
-    public SubscriptionCharged(SubscriptionId subscription, ParticipantId participant) {
-        this(subscription, participant, null);
+    public SubscriptionCharged(SessionId session, SubscriptionId subscription, ParticipantId participant) {
+        this(session, subscription, participant, null);
     }
 }
