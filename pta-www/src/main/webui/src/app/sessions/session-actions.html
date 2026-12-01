@@ -9,7 +9,7 @@
       <a class="action is-link" [href]="themes.signInUrl()">Sign in to book</a>
     }
     @case ('not-linked') {
-      <span class="hint">Your account is not linked yet</span>
+      <a class="action is-link" routerLink="/me/complete">Complete your profile to book</a>
     }
     @default {
       @let a = action();

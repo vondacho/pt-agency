@@ -43,10 +43,11 @@ describe('HomePage', () => {
     expect([...page.querySelectorAll('.links a')].map(a => a.textContent?.trim())).toEqual(['Sign in', 'See the sessions', 'Subscriptions and passes']);
   });
 
-  it('explains an account not linked to a participant, without asking for personal data', async () => {
+  it('invites a new account to complete its profile, without asking for personal data here', async () => {
     const page = (await render({ authenticated: true, name: 'Carol', linked: false })).nativeElement as HTMLElement;
     expect(page.querySelector('h1')?.textContent).toBe('Welcome, Carol');
-    expect(page.textContent).toContain('not linked to a participant yet');
+    expect(page.querySelector('.links a.is-primary')?.getAttribute('href')).toBe('/me/complete');
+    expect(page.querySelector('input')).toBeNull();
   });
 
   it('shows the participant\'s next bookings, subscriptions, requests and profile', async () => {

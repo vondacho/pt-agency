@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
 import { CatalogueItem, offerFor, price, shortDate } from '../me/my-space.model';
@@ -12,7 +13,7 @@ import { ThemeService } from '../theme/theme.service';
  */
 @Component({
   selector: 'pta-shop-page',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './shop-page.html',
   styleUrl: './shop-page.scss',
 })

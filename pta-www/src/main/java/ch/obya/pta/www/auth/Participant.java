@@ -65,6 +65,33 @@ public class Participant {
                 .flatMap(Participant::toUuid);
     }
 
+    /** The account's id at the identity provider (the token's subject). */
+    public String accountId() {
+        return identity.getPrincipal() instanceof JsonWebToken token ? token.getSubject() : null;
+    }
+
+    /** The account's e-mail address, as the identity provider has it. */
+    public Optional<String> email() {
+        return identity.getPrincipal() instanceof JsonWebToken token
+                ? Optional.ofNullable(token.<Object>getClaim("email")).map(Object::toString).map(String::trim).filter(e -> !e.isEmpty())
+                : Optional.empty();
+    }
+
+    /** Whether the identity provider checked the account's e-mail address (the participant followed its link). */
+    public boolean emailVerified() {
+        if (!(identity.getPrincipal() instanceof JsonWebToken token)) return false;
+        var verified = token.<Object>getClaim("email_verified");
+        return verified != null && Boolean.parseBoolean(verified.toString());
+    }
+
+    /** The name the identity provider has, for a new participant: first and last name. */
+    public Optional<String[]> names() {
+        if (!(identity.getPrincipal() instanceof JsonWebToken token)) return Optional.empty();
+        var given = token.<Object>getClaim("given_name");
+        var family = token.<Object>getClaim("family_name");
+        return given == null || family == null ? Optional.empty() : Optional.of(new String[]{given.toString(), family.toString()});
+    }
+
     /** First name, or the user name when the token has none. */
     public String displayName() {
         if (identity.getPrincipal() instanceof JsonWebToken token) {

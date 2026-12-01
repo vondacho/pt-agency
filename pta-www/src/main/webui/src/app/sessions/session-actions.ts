@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { BookingActions, problemDetail } from './booking-actions.service';
 import { bookingActionFor, Me, participantBookingLabel, Session } from './session.model';
@@ -10,6 +11,7 @@ import { ThemeService } from '../theme/theme.service';
  */
 @Component({
   selector: 'pta-session-actions',
+  imports: [RouterLink],
   templateUrl: './session-actions.html',
   styleUrl: './session-actions.scss',
 })

@@ -47,7 +47,7 @@
                     <a class="action is-link" [href]="themes.signInUrl()">Sign in to request</a>
                   }
                   @case ('not-linked') {
-                    <span class="hint">Your account is not linked yet</span>
+                    <a class="action is-link" routerLink="/me/complete">Complete your profile to request</a>
                   }
                   @case ('owned') {
                     <span class="state is-owned">You have it{{ o.until ? ' until ' + shortDate(o.until) : '' }}</span>

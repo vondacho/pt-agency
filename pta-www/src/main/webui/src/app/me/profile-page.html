@@ -9,7 +9,7 @@
   } @else if (!me().authenticated) {
     <p class="notice">Please <a [href]="themes.signInUrl()">sign in</a> to edit your profile.</p>
   } @else if (!me().linked) {
-    <p class="notice">Your account is not linked to a participant yet. Please contact the agency.</p>
+    <p class="notice">Your profile is not complete yet. <a routerLink="/me/complete">Complete your profile</a> to book sessions.</p>
   } @else if (space.profile.error()) {
     <p class="notice is-error" role="alert">Your profile could not be loaded. <button type="button" class="link" (click)="space.profile.reload()">Try again</button></p>
   } @else if (!profile()) {

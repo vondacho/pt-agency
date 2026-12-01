@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -41,7 +42,7 @@ describe('SessionActions', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -116,9 +117,10 @@ describe('SessionActions', () => {
     expect(card.querySelector('[role="alert"]')?.textContent).toBe('Your session has expired. Please sign in again.');
   });
 
-  it('tells a participant whose account is not linked', () => {
+  it('sends a participant whose profile is not complete to complete it', () => {
     const card = render({ authenticated: true, name: 'Carol', linked: false });
-    expect(card.querySelector('.hint')?.textContent).toBe('Your account is not linked yet');
+    const link = card.querySelector<HTMLAnchorElement>('a[href="/me/complete"]');
+    expect(link?.textContent).toBe('Complete your profile to book');
     expect(card.querySelector('button')).toBeNull();
   });
 

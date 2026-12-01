@@ -1,0 +1,74 @@
+<section class="page" aria-labelledby="complete-title">
+  <header class="page-header">
+    <a class="back" routerLink="/">‹ Home</a>
+    <h1 id="complete-title">Complete your profile</h1>
+  </header>
+
+  @if (!loaded()) {
+    <div class="skeleton" aria-busy="true"></div>
+  } @else if (!me().authenticated) {
+    <p class="notice">Please <a [href]="themes.signInUrl()">sign in</a>, or create an account, first.</p>
+  } @else if (me().linked) {
+    <p class="notice">Your profile is complete. <a routerLink="/sessions">See the sessions</a> or <a routerLink="/shop">the shop</a>.</p>
+  } @else {
+    <p class="who">Welcome, {{ me().name }}! A few details, and you can buy passes and book sessions.</p>
+
+    <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate aria-labelledby="about-title">
+      <h2 id="about-title">About you</h2>
+      <label>
+        <span>Salutation (optional)</span>
+        <select formControlName="salutation">
+          <option value="">—</option>
+          <option value="Ms">Ms</option>
+          <option value="Mr">Mr</option>
+        </select>
+      </label>
+      <label>
+        <span>Birth date</span>
+        <input type="date" formControlName="birth" autocomplete="bday" [max]="today" [attr.aria-invalid]="invalid('birth')" />
+        @if (invalid('birth')) { <small class="field-error">Please give your birth date.</small> }
+      </label>
+      <label>
+        <span>Gender</span>
+        <select formControlName="gender" [attr.aria-invalid]="invalid('gender')">
+          <option value="">Choose…</option>
+          <option value="FEMALE">Female</option>
+          <option value="MALE">Male</option>
+        </select>
+        @if (invalid('gender')) { <small class="field-error">Please choose.</small> }
+      </label>
+      <label>
+        <span>Phone (optional)</span>
+        <input type="tel" formControlName="phone" autocomplete="tel" placeholder="+41 79 123 45 67" />
+      </label>
+
+      <h2>Address</h2>
+      <label>
+        <span>Street and number (optional)</span>
+        <input formControlName="streetNo" autocomplete="street-address" />
+      </label>
+      <label>
+        <span>Postcode</span>
+        <input formControlName="zip" autocomplete="postal-code" [attr.aria-invalid]="invalid('zip')" />
+        @if (invalid('zip')) { <small class="field-error">Please give your postcode.</small> }
+      </label>
+      <label>
+        <span>Town</span>
+        <input formControlName="city" autocomplete="address-level2" [attr.aria-invalid]="invalid('city')" />
+        @if (invalid('city')) { <small class="field-error">Please give your town.</small> }
+      </label>
+      <label>
+        <span>Country</span>
+        <input formControlName="country" autocomplete="country" [attr.aria-invalid]="invalid('country')" />
+        @if (invalid('country')) { <small class="field-error">Please give your country.</small> }
+      </label>
+
+      <p class="note">Your name and e-mail come from your account. The agency uses these details to manage your
+        subscriptions and contact you.</p>
+      <footer>
+        @if (error()) { <span class="status is-error" role="alert">{{ error() }}</span> }
+        <button type="submit" class="action is-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save and continue' }}</button>
+      </footer>
+    </form>
+  }
+</section>

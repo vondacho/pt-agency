@@ -1,0 +1,92 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { ptaRequestHeader } from '../sessions/booking-actions.service';
+import { Me } from '../sessions/session.model';
+import { CompleteProfilePage } from './complete-profile-page';
+
+/** A few turns of the event loop: the page's promises go on. */
+const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r)); };
+
+describe('CompleteProfilePage', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    localStorage.removeItem('pta-theme');
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  async function render(me: Me) {
+    const fixture = TestBed.createComponent(CompleteProfilePage);
+    fixture.detectChanges();
+    http.expectOne('/api/me').flush(me);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function set(page: HTMLElement, name: string, value: string) {
+    const field = page.querySelector<HTMLInputElement | HTMLSelectElement>(`[formcontrolname=${name}]`)!;
+    field.value = value;
+    field.dispatchEvent(new Event(field.tagName === 'SELECT' ? 'change' : 'input'));
+  }
+
+  it('saves the profile, ends the session and signs in again', async () => {
+    const fixture = await render({ authenticated: true, name: 'Erin', linked: false });
+    const page = fixture.nativeElement as HTMLElement;
+    const navigate = vi.spyOn(fixture.componentInstance as unknown as { navigate: (url: string) => void }, 'navigate')
+      .mockImplementation(() => {});
+    set(page, 'birth', '1992-03-04');
+    set(page, 'gender', 'FEMALE');
+    set(page, 'zip', '1003');
+    set(page, 'city', 'Lausanne');
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+
+    const signUp = http.expectOne('/api/me/participant');
+    expect(signUp.request.headers.get('X-PTA-Request')).toBe('1');
+    expect(signUp.request.body).toEqual({
+      salutation: null, birth: '1992-03-04', gender: 'FEMALE', phone: null,
+      delivery: { streetNo: null, zip: '1003', city: 'Lausanne', country: 'CH' },
+    });
+    signUp.flush({ participant: 'p1', known: false }, { status: 201, statusText: 'Created' });
+    await settle();
+    http.expectOne('/api/me/session/refresh').flush(null, { status: 204, statusText: 'No Content' });
+    await settle();
+    expect(navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?pta_mode=(light|dark)$/));
+  });
+
+  it('asks for the missing details before sending anything', async () => {
+    const fixture = await render({ authenticated: true, name: 'Erin', linked: false });
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    http.expectNone('/api/me/participant');
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('birth date');
+  });
+
+  it('shows why the agency refused', async () => {
+    const fixture = await render({ authenticated: true, name: 'Erin', linked: false });
+    const page = fixture.nativeElement as HTMLElement;
+    set(page, 'birth', '1992-03-04');
+    set(page, 'gender', 'FEMALE');
+    set(page, 'zip', '1003');
+    set(page, 'city', 'Lausanne');
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    http.expectOne('/api/me/participant').flush(
+      { detail: 'Please confirm your e-mail address first: follow the link we sent you.' }, { status: 403, statusText: 'Forbidden' });
+    await settle();
+    fixture.detectChanges();
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('confirm your e-mail');
+  });
+
+  it('tells a complete profile there is nothing to do', async () => {
+    const page = (await render({ authenticated: true, name: 'Alice', linked: true })).nativeElement as HTMLElement;
+    expect(page.querySelector('form')).toBeNull();
+    expect(page.textContent).toContain('Your profile is complete');
+  });
+});
