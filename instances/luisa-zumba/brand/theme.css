@@ -1,0 +1,54 @@
+/*
+ * Luisa's colours, from the LC logo: purple #9672dd, lilac #cab5e6, grey #666666, background #fcf6ff.
+ * Daylight uses a darker purple (#7650c4) so that white text on it stays readable; night uses the lilac.
+ */
+:root {
+  --bg: #fcf6ff;
+  --surface: #ffffff;
+  --border: #e8def3;
+  --track: #f1e9f9;
+  --text: #241f2b;
+  --text-secondary: #5f5a66;
+  --accent: #7650c4;
+  --on-accent: #ffffff;
+  --muted: #666666;
+  --muted-tint: #f2eef6;
+
+  /* the header: her photo under the logo's purple, her face in view */
+  --header-bg: #3a2666;
+  --header-overlay: linear-gradient(90deg, rgb(58 38 102 / 0.95) 0%, rgb(118 80 196 / 0.7) 45%, rgb(150 114 221 / 0) 78%);
+  --banner-position: 72% 34%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #15121b;
+    --surface: #1e1a26;
+    --border: #342d40;
+    --track: #2b2535;
+    --text: #f0ecf5;
+    --text-secondary: #a89fb6;
+    --accent: #cab5e6;
+    --on-accent: #241a36;
+    --muted: #a89fb6;
+    --muted-tint: #28222f;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #15121b;
+  --surface: #1e1a26;
+  --border: #342d40;
+  --track: #2b2535;
+  --text: #f0ecf5;
+  --text-secondary: #a89fb6;
+  --accent: #cab5e6;
+  --on-accent: #241a36;
+  --muted: #a89fb6;
+  --muted-tint: #28222f;
+}
+
+/* her logo is square, on its own pale background */
+.logo.is-image {
+  background: #fcf6ff;
+}

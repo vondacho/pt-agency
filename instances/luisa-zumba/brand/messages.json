@@ -1,0 +1,59 @@
+{
+  "fr": {
+    "home": {
+      "title": "Danser avec Luisa",
+      "intro": "Des cours de Zumba ouverts à tous, sans prérequis : une ambiance bienveillante et dynamique, des chorégraphies accessibles et fun, un vrai moment de lâcher-prise et de vitalité, pour le corps et l’esprit. Rejoins-moi sur la piste !",
+      "requestedOn": "Demandé le {date} · en attente de confirmation par Luisa"
+    },
+    "footer": { "agency": "Luisa" },
+    "shop": { "lead": "Choisissez votre formule. Demandez-la ici et payez Luisa : elle commence dès qu’elle la confirme." },
+    "profile": { "contactNote": "C’est ainsi que Luisa vous contacte. L’e-mail de connexion se gère avec votre compte." },
+    "complete": { "note": "Votre nom et votre e-mail viennent de votre compte. Luisa utilise ces informations pour gérer vos abonnements et vous contacter." },
+    "info": {
+      "contactIntro": "Venez danser au studio, ou demandez à Luisa à la fin d’un cours.",
+      "paidAfter": "et Luisa le confirme avec vous.",
+      "passesRule": "Demandés dans la boutique, confirmés par Luisa et payés sur place.",
+      "keep": "Votre nom, votre adresse e-mail, votre numéro de téléphone et vos adresses, vos abonnements et vos réservations : ce dont Luisa a besoin pour organiser vos cours.",
+      "signInRule": "Vous vous connectez avec le service d’identité de Luisa. Votre session est conservée dans un cookie sécurisé ; aucun jeton d’accès n’est stocké dans votre navigateur.",
+      "dataAfter": ", et demander à Luisa de supprimer votre compte."
+    }
+  },
+  "en": {
+    "home": {
+      "title": "Dance with Luisa",
+      "intro": "Zumba classes open to all, no prior experience required: a friendly, dynamic atmosphere, fun and accessible choreographies, a true moment of release and vitality for body and mind. Join me on the dance floor!",
+      "requestedOn": "Requested on {date} · awaiting confirmation by Luisa"
+    },
+    "footer": { "agency": "Luisa" },
+    "shop": { "lead": "Choose your pass. Request it here and pay Luisa: it starts once she confirms it." },
+    "profile": { "contactNote": "This is how Luisa contacts you. Your sign-in e-mail is managed with your account." },
+    "complete": { "note": "Your name and e-mail come from your account. Luisa uses these details to manage your passes and contact you." },
+    "info": {
+      "contactIntro": "Come and dance at the studio, or ask Luisa at the end of a class.",
+      "paidAfter": "and Luisa confirms it with you.",
+      "passesRule": "Requested in the shop, confirmed by Luisa and paid on site.",
+      "keep": "Your name, email address, phone number and addresses, your passes and your bookings: what Luisa needs to organise your classes.",
+      "signInRule": "You sign in with Luisa’s identity service. Your session is kept in a secure cookie; no access token is stored in your browser.",
+      "dataAfter": ", and ask Luisa to delete your account."
+    }
+  },
+  "es": {
+    "home": {
+      "title": "Baila con Luisa",
+      "intro": "Clases de Zumba para todos, sin requisitos previos: un ambiente amable y dinámico, coreografías divertidas y accesibles, un verdadero momento de liberación y vitalidad para cuerpo y mente. ¡Únete a mí en la pista!",
+      "requestedOn": "Solicitado el {date} · pendiente de confirmación por Luisa"
+    },
+    "footer": { "agency": "Luisa" },
+    "shop": { "lead": "Elige tu bono. Solicítalo aquí y págaselo a Luisa: empieza en cuanto ella lo confirma." },
+    "profile": { "contactNote": "Así es como Luisa te contacta. El correo de inicio de sesión se gestiona con tu cuenta." },
+    "complete": { "note": "Tu nombre y tu correo vienen de tu cuenta. Luisa usa estos datos para gestionar tus bonos y contactarte." },
+    "info": {
+      "contactIntro": "Ven a bailar al estudio, o pregunta a Luisa al final de una clase.",
+      "paidAfter": "y Luisa te lo confirma.",
+      "passesRule": "Se solicitan en la tienda, los confirma Luisa y se pagan en el lugar.",
+      "keep": "Tu nombre, dirección de correo, número de teléfono y direcciones, tus bonos y tus reservas: lo que Luisa necesita para organizar tus clases.",
+      "signInRule": "Inicias sesión con el servicio de identidad de Luisa. Tu sesión se guarda en una cookie segura; ningún token de acceso se almacena en tu navegador.",
+      "dataAfter": ", y pedir a Luisa que elimine tu cuenta."
+    }
+  }
+}

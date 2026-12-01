@@ -103,7 +103,8 @@ pta.brand.contact.email=contact@example.pt
 pta.brand.assets-dir=/srv/brand
 ```
 
-Instances live in `instances/<name>/` (e.g. [instances/francois-marques](instances/francois-marques/README.md)); run one
+Instances live in `instances/<name>/` (e.g. [instances/francois-marques](instances/francois-marques/README.md),
+[instances/luisa-zumba](instances/luisa-zumba/README.md)); run one
 locally with `PTA_INSTANCE=instances/<name> scripts/dev-all.sh`. A setting left empty in an instance's file
 (`pta.brand.contact.address=`) removes the built-in one.
 
