@@ -738,6 +738,53 @@ paths:
       summary: Valid Subscriptions Of
       tags:
       - Customer Resource
+  /customers/{id}/subscriptions/{subscription}/charges/{session}:
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/CustomerId"
+      - name: session
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: subscription
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      responses:
+        "204":
+          description: No Content
+      summary: Refund
+      tags:
+      - Customer Resource
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/CustomerId"
+      - name: session
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: subscription
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      responses:
+        "204":
+          description: No Content
+      summary: Charge
+      tags:
+      - Customer Resource
   /subscription-requests:
     get:
       parameters:
@@ -762,8 +809,13 @@ paths:
       summary: List
       tags:
       - Desk Request Resource
+servers:
+- url: http://localhost:8082
+  description: Auto-added by management interface
+- url: http://0.0.0.0:8082
+  description: Auto-added by management interface
 info:
-  title: Customer API
+  title: Customer API (development)
   version: 1.0.0
   description: Customer API
   termsOfService: Your terms here
@@ -774,8 +826,3 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
-servers:
-- url: http://localhost:8080
-  description: Auto generated value
-- url: http://0.0.0.0:8080
-  description: Auto generated value
