@@ -33,7 +33,7 @@ describe('App', () => {
   it('switches the language from the header: the page follows', async () => {
     const page = await render({ authenticated: false, linked: false });
     const switches = [...page.querySelectorAll<HTMLButtonElement>('.langs button')];
-    expect(switches.map(b => b.textContent?.trim())).toEqual(['FR', 'EN', 'ES']);
+    expect(switches.map(b => b.textContent?.trim())).toEqual(['FR', 'EN', 'ES', 'PT']);
     expect(switches[1].getAttribute('aria-pressed')).toBe('true');
 
     switches[0].click();
@@ -46,6 +46,11 @@ describe('App', () => {
     switches[2].click();
     TestBed.tick();
     expect(page.querySelector('.account .sign')?.textContent?.trim()).toBe('Iniciar sesión');
+
+    switches[3].click();
+    TestBed.tick();
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Sessões', 'Loja']);
+    expect(document.documentElement.lang).toBe('pt');
   });
 
   it('lays the page out as a header, the content and a footer', async () => {

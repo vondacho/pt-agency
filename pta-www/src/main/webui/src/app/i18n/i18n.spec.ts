@@ -3,6 +3,7 @@ import { availabilityLabel } from '../sessions/session.model';
 import { en } from './en';
 import { es } from './es';
 import { fr } from './fr';
+import { pt } from './pt';
 import { lang, LANGS, locale, setLang, t, tp } from './i18n';
 
 /** Every message path of a dictionary, e.g. `home.title`. */
@@ -17,10 +18,10 @@ describe('i18n', () => {
     localStorage.removeItem('pta-lang');
   });
 
-  it('speaks French, English and Spanish, with every message in each', () => {
-    expect(LANGS).toEqual(['fr', 'en', 'es']);
+  it('speaks French, English, Spanish and Portuguese, with every message in each', () => {
+    expect(LANGS).toEqual(['fr', 'en', 'es', 'pt']);
     const keys = paths(en);
-    for (const dictionary of [fr, es]) {
+    for (const dictionary of [fr, es, pt]) {
       expect(paths(dictionary)).toEqual(keys);
       expect(paths(dictionary).filter(k => !t(k as never).trim())).toEqual([]);
     }
@@ -40,6 +41,8 @@ describe('i18n', () => {
     expect(tp('shop.sessions', 10)).toBe('10 séances');
     setLang('es');
     expect(tp('booking.seatsLeft', 1)).toBe('Queda 1 plaza');
+    setLang('pt');
+    expect(tp('booking.seatsLeft', 3)).toBe('Restam 3 lugares');
   });
 
   it('keeps the choice, tells it to the page, and formats dates in the language', () => {
@@ -52,5 +55,8 @@ describe('i18n', () => {
     setLang('fr');
     expect(monthLabel('2026-11-01')).toBe('novembre 2026');
     expect(availabilityLabel({ kind: 'full', waitlisted: 2 })).toBe("Complet · 2 en liste d'attente");
+    setLang('pt');
+    expect(locale()).toBe('pt-PT');
+    expect(monthLabel('2026-11-01')).toBe('novembro de 2026');
   });
 });

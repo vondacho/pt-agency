@@ -3,15 +3,16 @@ import { signal } from '@angular/core';
 import { en } from './en';
 import { es } from './es';
 import { fr } from './fr';
+import { pt } from './pt';
 
 /**
- * The languages of the site: French, English and Spanish. The choice is kept in the browser (localStorage); until
+ * The languages of the site: French, English, Spanish and Portuguese. The choice is kept in the browser (localStorage); until
  * then the browser's language is used, English when it is none of them.
  *
  * {@link t} and {@link locale} read a signal: templates, computed values and resources follow a change of language.
  */
-export type Lang = 'fr' | 'en' | 'es';
-export const LANGS: readonly Lang[] = ['fr', 'en', 'es'];
+export type Lang = 'fr' | 'en' | 'es' | 'pt';
+export const LANGS: readonly Lang[] = ['fr', 'en', 'es', 'pt'];
 
 /** The same keys as the English messages, each language's own words. */
 export type Messages<T = typeof en> = { [K in keyof T]: T[K] extends string ? string : Messages<T[K]> };
@@ -24,11 +25,11 @@ export type Key<T = typeof en, P extends string = ''> = {
 /** `shop.sessions` for `shop.sessions.one` and `shop.sessions.other`: a message depending on a count. */
 export type PluralKey = Key extends infer K ? (K extends `${infer P}.one` ? P : never) : never;
 
-const DICTIONARIES: Record<Lang, Messages> = { fr, en, es };
-/** For dates and prices: Swiss French, British English, Spanish. */
-const LOCALES: Record<Lang, string> = { fr: 'fr-CH', en: 'en-GB', es: 'es-ES' };
+const DICTIONARIES: Record<Lang, Messages> = { fr, en, es, pt };
+/** For dates and prices: Swiss French, British English, Spanish, European Portuguese. */
+const LOCALES: Record<Lang, string> = { fr: 'fr-CH', en: 'en-GB', es: 'es-ES', pt: 'pt-PT' };
 /** The language's own name, for the language switch. */
-export const LANG_NAMES: Record<Lang, string> = { fr: 'Français', en: 'English', es: 'Español' };
+export const LANG_NAMES: Record<Lang, string> = { fr: 'Français', en: 'English', es: 'Español', pt: 'Português' };
 
 const KEY = 'pta-lang';
 const current = signal<Lang>(initial());
@@ -82,7 +83,7 @@ function initial(): Lang {
 }
 
 function isLang(value: unknown): value is Lang {
-  return value === 'fr' || value === 'en' || value === 'es';
+  return value === 'fr' || value === 'en' || value === 'es' || value === 'pt';
 }
 
 function apply(value: Lang): void {
