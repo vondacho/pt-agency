@@ -153,6 +153,25 @@ public class CustomerResource {
                 .transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
     }
 
+    /**
+     * Pays for a booked session (pta-booking's id) with the subscription: one credit of a limited one, 409 when none
+     * is left. Idempotent: the same session is paid once.
+     */
+    @ResponseStatus(204)
+    @PUT
+    @Path("/{id}/subscriptions/{subscription}/charges/{session}")
+    public Uni<Void> charge(@RestPath CustomerId id, @RestPath java.util.UUID subscription, @RestPath String session) {
+        return service.chargeFor(id, new SubscriptionId(subscription), session).replaceWithVoid();
+    }
+
+    /** Gives back what a cancelled session cost. Idempotent. */
+    @ResponseStatus(204)
+    @DELETE
+    @Path("/{id}/subscriptions/{subscription}/charges/{session}")
+    public Uni<Void> refund(@RestPath CustomerId id, @RestPath java.util.UUID subscription, @RestPath String session) {
+        return service.refundFor(id, new SubscriptionId(subscription), session).replaceWithVoid();
+    }
+
     @ResponseStatus(204)
     @DELETE
     @Path("/{id}")

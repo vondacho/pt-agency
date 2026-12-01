@@ -23,6 +23,8 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
 public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subscription.State> {
 
     private ArticleId articleId;
+    /** The sessions (pta-booking's ids) this subscription paid for: each once, whatever the retries. */
+    private java.util.Set<String> charges = new java.util.LinkedHashSet<>();
 
     @lombok.Builder(builderClassName = "Builder", toBuilder = true, access = AccessLevel.PRIVATE)
     public record State(Validity validity, Quota quota, int credits) {
@@ -43,6 +45,38 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
     @Override
     protected Subscription.State cloneState() {
         return state.toBuilder().build();
+    }
+
+    /** Whether the subscription has no session limit (credits do not count). */
+    public boolean unlimited() {
+        return state.quota == null || state.quota.max() == null;
+    }
+
+    /**
+     * Pays for a session: a limited subscription spends one of its credits, refused when none is left; an unlimited
+     * one only records it. Paying again for the same session changes nothing.
+     */
+    public void chargeFor(String session) {
+        if (charges.contains(session)) return;
+        if (!unlimited()) charge();
+        charges.add(session);
+    }
+
+    /** Gives back what a session cost (its booking was cancelled); nothing for a session not paid with it. */
+    public void refundFor(String session) {
+        if (!charges.remove(session)) return;
+        if (!unlimited()) credit();
+    }
+
+    /** The sessions it paid for, as stored. */
+    public java.util.Set<String> charges() {
+        return java.util.Set.copyOf(charges);
+    }
+
+    /** Restores the sessions paid for, for rehydration only. */
+    public Subscription restoreCharges(java.util.Collection<String> sessions) {
+        if (sessions != null) charges.addAll(sessions);
+        return this;
     }
 
     public void charge() {

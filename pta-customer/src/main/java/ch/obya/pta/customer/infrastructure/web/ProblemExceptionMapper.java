@@ -22,7 +22,8 @@ public class ProblemExceptionMapper {
     public Response map(Problem.Exception problem) {
         var status = switch (problem.code()) {
             case "EntityNotFound", "NoCustomer" -> 404;
-            case "AlreadyExisting", "RequestAlreadyPending", "SubscriptionOverlapsExisting", "RequestOfOtherArticle" -> 409;
+            case "AlreadyExisting", "RequestAlreadyPending", "SubscriptionOverlapsExisting", "RequestOfOtherArticle",
+                 "SubscriptionWithoutCredit" -> 409;
             case "RequestNotPending", "UnknownArticle" -> 422;
             case "ServiceUnavailable" -> 502;
             default -> 400;

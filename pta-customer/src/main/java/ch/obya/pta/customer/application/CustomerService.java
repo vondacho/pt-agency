@@ -158,6 +158,24 @@ public class CustomerService {
         return findOne(customerId).flatMap(c -> subscriptionTo(article, from).map(c::overlapping));
     }
 
+    /** Pays for a booked session with the subscription; refused (SubscriptionWithoutCredit) when none is left. */
+    public Uni<Subscription> chargeFor(CustomerId customerId, SubscriptionId subscription, String session) {
+        return findOne(customerId)
+                .flatMap(c -> {
+                    var charged = c.chargeFor(subscription, session);
+                    return repository.save(c).replaceWith(charged);
+                });
+    }
+
+    /** Gives the subscription back what a cancelled session cost. */
+    public Uni<Subscription> refundFor(CustomerId customerId, SubscriptionId subscription, String session) {
+        return findOne(customerId)
+                .flatMap(c -> {
+                    var refunded = c.refundFor(subscription, session);
+                    return repository.save(c).replaceWith(refunded);
+                });
+    }
+
     /** A subscription to the article from {@code from} (default today), on the article's terms. */
     private Uni<Subscription> subscriptionTo(ArticleId article, LocalDate from) {
         var start = from != null ? from : LocalDate.now();

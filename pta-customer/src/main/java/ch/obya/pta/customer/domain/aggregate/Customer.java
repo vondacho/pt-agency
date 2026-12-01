@@ -193,6 +193,20 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
         return next;
     }
 
+    /** Pays for the session with the subscription (one credit of a limited one; refused when none is left). */
+    public Subscription chargeFor(SubscriptionId subscription, String session) {
+        var s = subscriptionAt(subscription);
+        s.chargeFor(session);
+        return s;
+    }
+
+    /** Gives the subscription back what the session cost. */
+    public Subscription refundFor(SubscriptionId subscription, String session) {
+        var s = subscriptionAt(subscription);
+        s.refundFor(session);
+        return s;
+    }
+
     public Subscription subscriptionAt(SubscriptionId subscriptionId) {
         return subscriptions.stream()
                 .filter(s -> s.id().equals(subscriptionId))

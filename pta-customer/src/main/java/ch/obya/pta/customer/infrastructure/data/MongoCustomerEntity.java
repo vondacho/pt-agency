@@ -63,6 +63,8 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
         public Integer quotaMin;
         public Integer quotaMax;
         public int credits;
+        /** the sessions it paid for (pta-booking's ids) */
+        public List<String> charges = new ArrayList<>();
     }
 
     /** A request of the customer for a subscription article, confirmed by the agency. */
@@ -119,7 +121,7 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
                 new Validity(s.validFrom, s.validTo),
                 s.quotaMin == null && s.quotaMax == null ? null : new Quota(s.quotaMin, s.quotaMax),
                 s.credits,
-                new ArticleId(UUID.fromString(s.articleId)))));
+                new ArticleId(UUID.fromString(s.articleId))).restoreCharges(s.charges)));
         requests.stream()
                 .sorted(Comparator.comparing((RequestDocument r) -> r.requestedAt))
                 .forEach(r -> customer.restore(new SubscriptionRequest(
@@ -147,6 +149,7 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
             document.quotaMin = state.quota() == null ? null : state.quota().min();
             document.quotaMax = state.quota() == null ? null : state.quota().max();
             document.credits = state.credits();
+            document.charges = new ArrayList<>(s.charges());
             return document;
         }).collect(Collectors.toCollection(ArrayList::new));
         requests = customer.requests().stream().map(r -> {

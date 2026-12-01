@@ -182,4 +182,24 @@ class SubscriptionRequestFlowTest {
                 .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
                 .then().statusCode(409);
     }
+
+    @Test
+    void a_pass_pays_for_each_booked_session_once_until_none_is_left() {
+        var twoSessions = article("ONE_YEAR", "{\"min\":0,\"max\":2}");
+        var request = given().contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(twoSessions))
+                .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
+                .then().statusCode(200).extract().<String>path("subscription");
+        var charge = "/customers/{id}/subscriptions/{subscription}/charges/{session}";
+
+        given().when().put(charge, BOB, request, "session-1").then().statusCode(204);
+        given().when().put(charge, BOB, request, "session-1").then().statusCode(204); // retried: paid once
+        given().when().put(charge, BOB, request, "session-2").then().statusCode(204);
+        given().when().put(charge, BOB, request, "session-3").then().statusCode(409)
+                .body("code", equalTo("SubscriptionWithoutCredit"));
+        given().queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
+                .then().statusCode(200).body("find { it.id.id == '%s' }.credits".formatted(request), equalTo(0));
+
+        given().when().delete(charge, BOB, request, "session-1").then().statusCode(204);
+        given().when().put(charge, BOB, request, "session-3").then().statusCode(204);
+    }
 }
