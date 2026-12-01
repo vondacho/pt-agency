@@ -23,7 +23,7 @@ public interface ShoppingClient {
 
     /** pta-shopping's representation, value objects included. */
     record Article(Ref id, Content name, Content description, Validity validity, Price price,
-                   Set<Tag> profile, Set<Tag> grants, Quota quota, Course course) {
+                   Set<Tag> profile, Set<Tag> grants, Quota quota, Course course, Appointment appointment) {
 
         public boolean hasProfile(String tag) {
             return profile != null && profile.contains(new Tag(tag));
@@ -46,6 +46,13 @@ public interface ShoppingClient {
     }
 
     record Quota(Integer min, Integer max) {
+    }
+
+    /** A service booked as an appointment in the coach's free slots: duration, formats with their price, people. */
+    record Appointment(int durationMinutes, List<FormatPrice> formats, int maxPeople, boolean equipmentIncluded) {
+    }
+
+    record FormatPrice(String format, double price) {
     }
 
     /** What a course (session article) is about and how to take part. */

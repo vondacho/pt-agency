@@ -63,7 +63,7 @@ class SessionOverviewTest {
     @BeforeEach
     void bootcamp() {
         var session = new SessionView(SESSION, "Bootcamp", DAY, LocalTime.of(10, 0), LocalTime.of(11, 0), "Parc de Milan",
-                3, 20, 4, 16, 0, true, null, "Marco Rossi");
+                3, 20, 4, 16, 0, true, null, "Marco Rossi", null, null, null);
         var details = new BookingClient.SessionDetails(session, COURSE,
                 new BookingClient.Instructor(UUID.randomUUID(), "Marco Rossi", "Group coach"),
                 new BookingClient.Venue(UUID.randomUUID(), "Parc de Milan", "Avenue de Milan, 1007 Lausanne", "At the fountain", "https://map"),
@@ -81,7 +81,7 @@ class SessionOverviewTest {
     }
 
     private static Article article(UUID id, String name, Course course) {
-        return new Article(new Ref(id), new Content(name), null, null, null, Set.of(), Set.of(), null, course);
+        return new Article(new Ref(id), new Content(name), null, null, null, Set.of(), Set.of(), null, course, null);
     }
 
     @Test

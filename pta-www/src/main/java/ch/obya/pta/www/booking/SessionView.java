@@ -31,5 +31,9 @@ public record SessionView(
         int waitlisted,
         boolean confirmed,
         String participantBooking,
-        String instructor) {
+        String instructor,
+        /* an appointment's format (HOME, REMOTE, GYM), people and video room; absent for scheduled sessions */
+        String format,
+        Integer people,
+        String meetingUrl) {
 }

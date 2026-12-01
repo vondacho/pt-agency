@@ -1,0 +1,164 @@
+<section class="page" aria-labelledby="book-title">
+  <header class="page-header">
+    <h1 id="book-title">{{ t('appointment.title') }}</h1>
+    <p class="lead">{{ t('appointment.lead') }}</p>
+  </header>
+
+  @if (booked(); as session) {
+    <div class="panel done" role="status">
+      <p class="icon" aria-hidden="true">✓</p>
+      <h2>{{ t('appointment.done') }}</h2>
+      <p>{{ t('appointment.doneText', { service: session.title, when: slot() ? when(slot()!) : session.day }) }}</p>
+      <p>{{ t('appointment.where', { where: session.location }) }}</p>
+      @if (session.meetingUrl) {
+        <p><a class="action is-primary" [href]="session.meetingUrl" target="_blank" rel="noopener">{{ t('appointment.video') }}</a></p>
+        <p class="note">{{ t('appointment.videoNote') }}</p>
+      }
+      <p class="links">
+        <a class="action" routerLink="/">{{ t('appointment.mySpace') }}</a>
+        <button type="button" class="action" (click)="again()">{{ t('appointment.another') }}</button>
+      </p>
+    </div>
+  } @else if (services.error()) {
+    <div class="notice is-error" role="alert">
+      <p>{{ t('appointment.failed') }}</p>
+      <button type="button" class="action" (click)="services.reload()">{{ t('common.tryAgain') }}</button>
+    </div>
+  } @else if (services.isLoading() && services.value().length === 0) {
+    <div class="skeleton" aria-busy="true" [attr.aria-label]="t('appointment.loading')"></div>
+  } @else if (services.value().length === 0) {
+    <div class="notice"><p>{{ t('appointment.none') }}</p></div>
+  } @else {
+    <section class="step" aria-labelledby="step-service">
+      <h2 id="step-service">{{ t('appointment.step1') }}</h2>
+      <div class="choices services" role="radiogroup" aria-labelledby="step-service">
+        @for (s of services.value(); track s.id) {
+          <button type="button" class="choice" role="radio" [attr.aria-checked]="serviceId() === s.id"
+                  [attr.data-service]="s.id" (click)="chooseService(s.id)">
+            <span class="name">{{ s.name }}</span>
+            <span class="meta">{{ t('appointment.minutes', { n: s.durationMinutes }) }} · {{ t('appointment.fromPrice', { price: price(fromPrice(s.formats)) }) }}</span>
+            @if (s.maxPeople > 1 || s.equipmentIncluded) {
+              <span class="meta">
+                @if (s.maxPeople > 1) { {{ t('appointment.upTo', { n: s.maxPeople }) }} }
+                @if (s.maxPeople > 1 && s.equipmentIncluded) { · }
+                @if (s.equipmentIncluded) { {{ t('appointment.equipment') }} }
+              </span>
+            }
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (service(); as s) {
+      <section class="step" aria-labelledby="step-where">
+        <h2 id="step-where">{{ t('appointment.step2') }}</h2>
+        <div class="choices formats" role="radiogroup" aria-labelledby="step-where">
+          @for (f of s.formats; track f.format) {
+            <button type="button" class="choice" role="radio" [attr.aria-checked]="format() === f.format"
+                    [attr.data-format]="f.format" (click)="chooseFormat(f.format)">
+              <span class="name">{{ formatLabel(f.format) }}</span>
+              <span class="meta">{{ price(f.price) }}</span>
+            </button>
+          }
+        </div>
+
+        @if (format() === 'HOME') {
+          <div class="fields">
+            <label class="wide"><span>{{ t('appointment.address') }}</span>
+              <input [value]="street()" (input)="input(street, $event)" autocomplete="address-line1"></label>
+            <label><span>{{ t('appointment.postcode') }}</span>
+              <input [value]="postcode()" (change)="input(postcode, $event)" autocomplete="postal-code"></label>
+            <label><span>{{ t('appointment.town') }}</span>
+              <input [value]="town()" (input)="input(town, $event)" autocomplete="address-level2"></label>
+          </div>
+        }
+        @if (format() === 'GYM') {
+          <div class="fields">
+            <label><span>{{ t('appointment.gym') }}</span>
+              <select (change)="input(gym, $event)">
+                <option value="">{{ t('appointment.chooseGym') }}</option>
+                @for (g of gyms.value(); track g.id) {
+                  <option [value]="g.id" [selected]="gym() === g.id">{{ g.name }}</option>
+                }
+              </select></label>
+          </div>
+        }
+        @if (s.maxPeople > 1) {
+          <div class="fields">
+            <label><span>{{ t('appointment.people') }}</span>
+              <select (change)="choosePeople($event)">
+                @for (n of peopleChoices(); track n) {
+                  <option [value]="n" [selected]="people() === n">{{ n }}</option>
+                }
+              </select></label>
+          </div>
+        }
+      </section>
+
+      @if (format()) {
+        <section class="step" aria-labelledby="step-when">
+          <h2 id="step-when">{{ t('appointment.step3') }}</h2>
+          @if (waitingForPlace()) {
+            <p class="note">{{ t('appointment.needAddress') }}</p>
+          } @else {
+            @if (!slot() && error(); as e) {
+              <p class="problem" role="alert">{{ e.text }}</p>
+            }
+            <nav class="weeks">
+              <button type="button" class="action" [disabled]="!canGoBack()" (click)="week(-1)"
+                      [attr.aria-label]="t('appointment.previousWeek')">‹</button>
+              <span class="week">{{ t('appointment.week', { date: weekStart() }) }}</span>
+              <button type="button" class="action" (click)="week(1)" [attr.aria-label]="t('appointment.nextWeek')">›</button>
+            </nav>
+            @if (slots.error()) {
+              <p class="problem" role="alert">{{ t('appointment.slotsFailed') }}
+                <button type="button" class="link" (click)="slots.reload()">{{ t('common.tryAgain') }}</button></p>
+            } @else if (slots.isLoading() && days().length === 0) {
+              <div class="skeleton is-small" aria-busy="true"></div>
+            } @else if (days().length === 0) {
+              <p class="note">{{ t('appointment.noSlot') }}</p>
+            } @else {
+              <div class="days">
+                @for (d of days(); track d.day) {
+                  <div class="day">
+                    <h3>{{ d.label }}</h3>
+                    <div class="times">
+                      @for (s of d.slots; track s.start) {
+                        <button type="button" class="time" [attr.aria-pressed]="slot()?.start === s.start"
+                                [attr.data-start]="s.start" (click)="slot.set(s)">{{ time(s) }}</button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          }
+        </section>
+      }
+
+      @if (slot(); as chosen) {
+        <section class="step confirm" aria-labelledby="step-confirm">
+          <h2 id="step-confirm">{{ t('appointment.step4') }}</h2>
+          <p class="summary">{{ t('appointment.summary', { service: s.name, when: when(chosen), where: where() }) }}</p>
+          @if (formatPrice() !== undefined) {
+            <p class="note">{{ t('appointment.price', { price: price(formatPrice()) }) }} · {{ t('appointment.credit') }}</p>
+          }
+          @if (!me().authenticated) {
+            <a class="action is-primary" [href]="themes.signInUrl()">{{ t('appointment.signIn') }}</a>
+          } @else if (!me().linked) {
+            <a class="action is-primary" routerLink="/me/complete">{{ t('appointment.complete') }}</a>
+          } @else {
+            <button type="button" class="action is-primary" [disabled]="pending()" (click)="book()">
+              {{ t(pending() ? 'appointment.booking' : 'appointment.book') }}
+            </button>
+          }
+          @if (error(); as e) {
+            <p class="problem" role="alert">{{ e.text }}
+              @if (e.code === 'NoActiveSubscription') { <a routerLink="/shop">{{ t('appointment.toShop') }}</a> }
+            </p>
+          }
+        </section>
+      }
+    }
+  }
+</section>

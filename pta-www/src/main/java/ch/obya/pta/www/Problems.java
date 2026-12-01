@@ -20,12 +20,16 @@ public final class Problems {
     }
 
     public static WebApplicationException problem(int status, String detail) {
+        return problem(status, detail, null);
+    }
+
+    /** @param code the service's problem code, for the SPA to say it in the participant's language */
+    public static WebApplicationException problem(int status, String detail, String code) {
         var known = Response.Status.fromStatusCode(status);
         var title = known != null ? known.getReasonPhrase() : status == 422 ? "Unprocessable Content" : "Error";
-        return new WebApplicationException(Response.status(status)
-                .type("application/problem+json")
-                .entity(Map.of("title", title, "status", status, "detail", detail))
-                .build());
+        var body = new java.util.LinkedHashMap<String, Object>(Map.of("title", title, "status", status, "detail", detail));
+        if (code != null) body.put("code", code);
+        return new WebApplicationException(Response.status(status).type("application/problem+json").entity(body).build());
     }
 
     /**

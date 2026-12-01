@@ -11,6 +11,7 @@
       </a>
 
       <nav class="main-nav" [attr.aria-label]="t('header.mainNav')">
+        <a routerLink="/book" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('header.book') }}</a>
         <a routerLink="/sessions" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('header.sessions') }}</a>
         <a routerLink="/shop" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('header.shop') }}</a>
       </nav>

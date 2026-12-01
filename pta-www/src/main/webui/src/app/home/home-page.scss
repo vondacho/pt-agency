@@ -239,3 +239,12 @@ dl {
   text-transform: uppercase;
   color: var(--text-secondary);
 }
+
+/* A remote appointment: its video room */
+.video {
+  display: inline-block;
+  margin-top: 0.2rem;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}

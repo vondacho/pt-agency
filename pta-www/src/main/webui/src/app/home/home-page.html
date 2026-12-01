@@ -45,6 +45,9 @@
               <div class="what">
                 <a class="title" routerLink="/sessions" [queryParams]="planningLink(session)">{{ session.title }}</a>
                 <span class="meta">{{ when(session) }} · {{ session.location }}</span>
+                @if (session.meetingUrl) {
+                  <a class="video" [href]="session.meetingUrl" target="_blank" rel="noopener">{{ t('home.joinVideo') }}</a>
+                }
               </div>
               <pta-session-actions [session]="session" [me]="me()" [started]="started(session)" />
             </li>

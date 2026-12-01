@@ -61,7 +61,7 @@ describe('App', () => {
     switches[0].click();
     TestBed.tick();
     expect(switches[0].getAttribute('aria-pressed')).toBe('true');
-    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Séances', 'Boutique']);
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Réserver', 'Séances', 'Boutique']);
     expect(page.querySelector('.account .sign')?.textContent?.trim()).toBe('Se connecter');
     expect(document.documentElement.lang).toBe('fr');
 
@@ -71,7 +71,7 @@ describe('App', () => {
 
     switches[3].click();
     TestBed.tick();
-    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Sessões', 'Loja']);
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Reservar', 'Sessões', 'Loja']);
     expect(document.documentElement.lang).toBe('pt');
   });
 
@@ -84,7 +84,7 @@ describe('App', () => {
 
   it('offers Sessions and Shop, no more Home, in the main menu', async () => {
     const page = await render({ authenticated: true, name: 'Alice Martin', linked: true });
-    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Sessions', 'Shop']);
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Book', 'Sessions', 'Shop']);
   });
 
   it("leads to the participant's space from their name", async () => {

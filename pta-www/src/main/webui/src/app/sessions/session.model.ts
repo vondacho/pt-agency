@@ -23,6 +23,10 @@ export interface Session {
   participantBooking?: ParticipantBooking;
   /** Name of the instructor leading the session, if any. */
   instructor?: string;
+  /** For an appointment (booked in a free slot of the coach): where it takes place, how many, its video room. */
+  format?: 'HOME' | 'REMOTE' | 'GYM';
+  people?: number;
+  meetingUrl?: string;
 }
 
 /** DONE: seat booked · PREBOOKED: seat held until the session's minimum is reached · WAITING: on the waiting list */

@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 
+import { BookPage } from './book/book-page';
 import { HomePage } from './home/home-page';
 import { InfoPage } from './info/info-page';
 import { CompleteProfilePage } from './me/complete-profile-page';
@@ -20,6 +21,7 @@ export const legacyPlanningLinks: CanActivateFn = route => {
 /** Titles are message keys, translated by I18nTitleStrategy. */
 export const routes: Routes = [
   { path: '', component: HomePage, canActivate: [legacyPlanningLinks], title: 'titles.home' },
+  { path: 'book', component: BookPage, title: 'titles.book' },
   { path: 'sessions', component: SessionsPage, title: 'titles.sessions' },
   { path: 'shop', component: ShopPage, title: 'titles.shop' },
   { path: 'shop/payment', component: PaymentPage, title: 'titles.payment' },
