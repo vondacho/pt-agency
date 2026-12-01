@@ -147,6 +147,89 @@ public class AppointmentService {
         return session;
     }
 
+    /** How long a slot is kept for a client paying for it (Stripe's checkout lasts 30 minutes at least). */
+    public static final java.time.Duration HOLD = java.time.Duration.ofMinutes(35);
+
+    /**
+     * Keeps the slot for the client while they pay for the session: the same checks as {@link #book}, without a
+     * subscription. The hold is booked by {@link #confirm} once paid, or set free when its time is over.
+     */
+    public Uni<Session> hold(Request request) {
+        var day = request.start().toLocalDate();
+        return termsOf(request.article(), request.format(), request.people())
+                .flatMap(terms -> placeOf(request)
+                        .flatMap(place -> chooseInstructor(request, terms)
+                                .call(chosen -> agenda.claim(chosen.instructor(), day, chosen.version()))
+                                .map(chosen -> {
+                                    var start = request.start();
+                                    var end = start.plus(terms.duration());
+                                    return Session.appointment(request.article(), terms.title(),
+                                            new Session.TimeSlot(day, start.toLocalTime(), end.toLocalTime(), terms.duration()),
+                                            new Location(place.name()), chosen.instructor(), place.venue(),
+                                            new Appointment(request.format(), request.people(),
+                                                    request.format() == Format.REMOTE ? meetingUrlBase + room() : null,
+                                                    request.participant(), java.time.Instant.now().plus(HOLD)));
+                                })))
+                .call(sessions::save)
+                .call(session -> events.publish(List.of(new SessionCreated(session.id()))));
+    }
+
+    /**
+     * Books the held slot for its client, paid online ({@code payment}: pta-invoicing's order). Idempotent. A hold whose
+     * time is over is still booked if its slot is still free; otherwise {@code SlotNotFree} (the payment is refunded).
+     */
+    public Uni<Session> confirm(ch.obya.pta.booking.domain.vo.SessionId id, ParticipantId participant, String payment) {
+        return sessions.findOne(id)
+                .onItem().ifNull().failWith(ch.obya.pta.common.domain.util.CommonProblem.EntityNotFound.toException("Session", id.id()))
+                .flatMap(session -> {
+                    if (!session.isAppointment() || !participant.equals(session.appointment().heldFor()))
+                        return Uni.createFrom().failure(BookingProblem.NotAHold.toException(id.id(), participant.id()).get());
+                    if (session.findBooking(participant).isPresent()) return Uni.createFrom().item(session);
+                    var expired = session.appointment().heldUntil() != null && session.appointment().heldUntil().isBefore(java.time.Instant.now());
+                    Uni<Void> stillFree = expired ? reclaim(session) : Uni.createFrom().voidItem();
+                    return stillFree.replaceWith(() -> {
+                                session.bookPaid(participant, payment);
+                                return session;
+                            })
+                            .call(sessions::save)
+                            .call(s -> events.publish(new ArrayList<>(s.domainEvents())));
+                });
+    }
+
+    /** Sets the held slot free (the client gave up paying); a booked appointment stays. */
+    public Uni<Void> release(ch.obya.pta.booking.domain.vo.SessionId id, ParticipantId participant) {
+        return sessions.findOne(id)
+                .onItem().ifNull().failWith(ch.obya.pta.common.domain.util.CommonProblem.EntityNotFound.toException("Session", id.id()))
+                .flatMap(session -> session.isAppointment() && participant.equals(session.appointment().heldFor()) && session.bookings().isEmpty()
+                        ? sessions.remove(id).call(() -> events.publish(List.of(new ch.obya.pta.booking.domain.event.SessionRemoved(id))))
+                        : Uni.createFrom().voidItem());
+    }
+
+    /** Removes the holds whose time is over and that nobody booked. */
+    @io.quarkus.scheduler.Scheduled(every = "${pta.appointments.hold-cleanup-every:5m}", concurrentExecution = io.quarkus.scheduler.Scheduled.ConcurrentExecution.SKIP)
+    public Uni<Void> removeExpiredHolds() {
+        return sessions.findExpiredHolds(java.time.Instant.now())
+                .onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
+                .onItem().transformToUniAndConcatenate(s -> sessions.remove(s.id())
+                        .call(() -> events.publish(List.of(new ch.obya.pta.booking.domain.event.SessionRemoved(s.id())))))
+                .collect().last()
+                .replaceWithVoid();
+    }
+
+    /** An expired hold's slot, claimed again if nobody took it meanwhile. */
+    private Uni<Void> reclaim(Session session) {
+        var instructor = session.state().instructor();
+        var day = session.state().slot().dow();
+        var start = session.startsAt();
+        var end = LocalDateTime.of(day, session.state().slot().stop());
+        return agenda.version(instructor, day)
+                .flatMap(version -> availabilities.findOne(instructor)
+                        .flatMap(availability -> busyOf(instructor, day, day, session.id())
+                                .flatMap(busy -> availability != null && availability.conflicts(start, end, session.appointment().format(), busy)
+                                        ? Uni.createFrom().failure(BookingProblem.SlotNotFree.toException().get())
+                                        : agenda.claim(instructor, day, version))));
+    }
+
     private Uni<AppointmentTerms> termsOf(ArticleId article, Format format, int people) {
         return articles.appointmentOf(article)
                 .onItem().ifNull().failWith(BookingProblem.NotAnAppointment.toException(article))
@@ -211,8 +294,18 @@ public class AppointmentService {
 
     /** The instructor's busy slots between the days: their sessions, and those without an instructor. */
     private Uni<List<Availability.Busy>> busyOf(InstructorId instructor, LocalDate from, LocalDate to) {
+        return busyOf(instructor, from, to, null);
+    }
+
+    /** The busy slots, but for {@code except}; a hold whose time is over and that nobody booked is free again. */
+    private Uni<List<Availability.Busy>> busyOf(InstructorId instructor, LocalDate from, LocalDate to,
+                                                ch.obya.pta.booking.domain.vo.SessionId except) {
+        var now = java.time.Instant.now();
         return sessions.findInAgendaOf(instructor, from, to)
                 .map(list -> list.stream()
+                        .filter(s -> !s.id().equals(except))
+                        .filter(s -> !(s.isAppointment() && s.appointment().isHold() && s.bookings().isEmpty()
+                                && s.appointment().heldUntil() != null && s.appointment().heldUntil().isBefore(now)))
                         .map(s -> new Availability.Busy(s.startsAt(), LocalDateTime.of(s.state().slot().dow(), s.state().slot().stop()),
                                 s.isAppointment() && s.appointment().format() == Format.REMOTE))
                         .toList());

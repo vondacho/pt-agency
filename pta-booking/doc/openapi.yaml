@@ -38,6 +38,13 @@ components:
           $ref: "#/components/schemas/Status"
         bookedAt:
           $ref: "#/components/schemas/Instant"
+    Confirmation:
+      type: object
+      properties:
+        participant:
+          $ref: "#/components/schemas/UUID"
+        payment:
+          type: string
     DayOfWeek:
       type: string
       enum:
@@ -270,6 +277,8 @@ components:
           format: int32
         meetingUrl:
           type: string
+        heldUntil:
+          $ref: "#/components/schemas/Instant"
     SessionId:
       type: object
       properties:
@@ -382,6 +391,29 @@ paths:
       summary: Book
       tags:
       - Appointment Resource
+  /appointments/holds:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAppointment"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/SessionDto"
+        "400":
+          description: Bad Request
+      summary: Hold
+      tags:
+      - Appointment Resource
   /appointments/slots:
     get:
       parameters:
@@ -420,6 +452,53 @@ paths:
                 items:
                   $ref: "#/components/schemas/SlotDto"
       summary: Slots
+      tags:
+      - Appointment Resource
+  /appointments/{id}/confirm:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Confirmation"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/SessionDto"
+        "400":
+          description: Bad Request
+      summary: Confirm
+      tags:
+      - Appointment Resource
+  /appointments/{id}/hold:
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: participant
+        in: query
+        schema:
+          $ref: "#/components/schemas/UUID"
+      responses:
+        "204":
+          description: No Content
+      summary: Release
       tags:
       - Appointment Resource
   /instructors:
@@ -799,7 +878,7 @@ paths:
       tags:
       - Registry Resource
 info:
-  title: Booking API
+  title: Booking API (test)
   version: 1.0.0
   description: Booking API
   termsOfService: Your terms here

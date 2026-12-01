@@ -122,4 +122,24 @@ class BookingEventsTest {
         assertThat(sink.received()).extracting(m -> m.getPayload().id()).contains(kept.id());
         assertThat(OutboxEntity.findById(kept.id().toString()).await().indefinitely()).isNull();
     }
+
+    @Test
+    void a_paid_booking_cancelled_in_time_asks_for_its_refund() {
+        var day = LocalDate.now().plusWeeks(32).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
+        var client = UUID.randomUUID();
+        var session = given().contentType("application/json")
+                .body("""
+                        {"article":"%s","format":"REMOTE","start":"%sT18:00:00","participant":"%s"}"""
+                        .formatted(PERSONAL_TRAINING.id(), day, client))
+                .when().post("/appointments/holds").then().statusCode(201).extract().<String>path("id");
+        given().contentType("application/json").body("{\"participant\":\"%s\",\"payment\":\"order-9\"}".formatted(client))
+                .when().post("/appointments/{id}/confirm", session).then().statusCode(200);
+        assertThat(sink.received()).extracting(m -> m.getPayload().type()).doesNotContain("SubscriptionCharged");
+
+        sink.clear();
+        given().when().delete("/sessions/{id}/bookings/{participant}", session, client).then().statusCode(204);
+        var refund = sink.received().stream().filter(m -> m.getPayload().type().equals("PaidBookingCancelled")).findFirst().orElseThrow();
+        assertThat(refund.getPayload().payment()).isEqualTo("order-9");
+        assertThat(sink.received()).extracting(m -> m.getPayload().type()).doesNotContain("SubscriptionCredited");
+    }
 }

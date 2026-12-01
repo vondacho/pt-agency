@@ -58,6 +58,9 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
     public ch.obya.pta.booking.domain.vo.Format format;
     public Integer people;
     public String meetingUrl;
+    /** a hold: for whom, until when */
+    public String heldFor;
+    public java.time.Instant heldUntil;
     public long version;
     public List<BookingDocument> bookings = new ArrayList<>();
 
@@ -67,6 +70,8 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
         public String subscriptionId;
         public Booking.Status status;
         public java.time.Instant bookedAt;
+        /** pta-invoicing's order, for a seat paid online */
+        public String payment;
     }
 
     /** A session read from the database: it remembers the version it was read at. */
@@ -118,14 +123,15 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
                 new Quota(quotaMin, quotaMax),
                 bookings.stream().map(b -> Booking.of(
                                 new BookingId(sessionId, new ParticipantId(UUID.fromString(b.participantId))),
-                                new SubscriptionId(UUID.fromString(b.subscriptionId)),
-                                b.status, b.bookedAt))
+                                b.subscriptionId == null ? null : new SubscriptionId(UUID.fromString(b.subscriptionId)),
+                                b.status, b.bookedAt, b.payment))
                         .sorted(java.util.Comparator.comparing(Booking::bookedAt))
                         .collect(Collectors.toCollection(java.util.LinkedHashSet::new)),
                 instructorId == null ? null : new InstructorId(UUID.fromString(instructorId)),
                 venueId == null ? null : new VenueId(UUID.fromString(venueId)),
                 note,
-                format == null ? null : new ch.obya.pta.booking.domain.vo.Appointment(format, people == null ? 1 : people, meetingUrl),
+                format == null ? null : new ch.obya.pta.booking.domain.vo.Appointment(format, people == null ? 1 : people, meetingUrl,
+                        heldFor == null ? null : new ParticipantId(UUID.fromString(heldFor)), heldUntil),
                 version);
         return session;
     }
@@ -141,6 +147,8 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
         this.format = appointment == null ? null : appointment.format();
         this.people = appointment == null ? null : appointment.people();
         this.meetingUrl = appointment == null ? null : appointment.meetingUrl();
+        this.heldFor = appointment == null || appointment.heldFor() == null ? null : appointment.heldFor().id().toString();
+        this.heldUntil = appointment == null ? null : appointment.heldUntil();
         return this;
     }
 
@@ -161,7 +169,8 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
         this.bookings = state.bookings().stream().sorted(java.util.Comparator.comparing(Booking::bookedAt)).map(b -> {
             var document = new BookingDocument();
             document.participantId = b.id().participant().id().toString();
-            document.subscriptionId = b.subscription().id().toString();
+            document.subscriptionId = b.subscription() == null ? null : b.subscription().id().toString();
+            document.payment = b.payment();
             document.status = b.status();
             document.bookedAt = b.bookedAt();
             return document;

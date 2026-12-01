@@ -19,5 +19,8 @@ public interface SessionRepository extends EntityRepository<Session, SessionId, 
     Uni<List<Session>> findBookedBy(ParticipantId participant, LocalDate from);
 
     /** The sessions where the instructor may be busy between the days: theirs, and those without an instructor. */
+    /** Holds whose time is over and that nobody booked. */
+    Uni<List<Session>> findExpiredHolds(java.time.Instant now);
+
     Uni<List<Session>> findInAgendaOf(ch.obya.pta.booking.domain.vo.InstructorId instructor, LocalDate from, LocalDate to);
 }

@@ -38,7 +38,9 @@ public record SessionDto(
         /* for an appointment: its format, how many train together, its video room (remote) */
         ch.obya.pta.booking.domain.vo.Format format,
         Integer people,
-        String meetingUrl) {
+        String meetingUrl,
+        /* a hold waiting for its payment: until when the slot is kept */
+        java.time.Instant heldUntil) {
 
     public static SessionDto from(Session session) {
         return from(session, null, null);
@@ -70,6 +72,8 @@ public record SessionDto(
                 instructor,
                 session.isAppointment() ? session.appointment().format() : null,
                 session.isAppointment() ? session.appointment().people() : null,
-                session.isAppointment() ? session.appointment().meetingUrl() : null);
+                session.isAppointment() ? session.appointment().meetingUrl() : null,
+                session.isAppointment() && session.appointment().isHold() && session.bookings().isEmpty()
+                        ? session.appointment().heldUntil() : null);
     }
 }

@@ -50,6 +50,12 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
     }
 
     @Override
+    public Uni<List<Session>> findExpiredHolds(java.time.Instant now) {
+        return MongoSessionEntity.<MongoSessionEntity>find(Filters.and(Filters.lt("heldUntil", now), Filters.size("bookings", 0)))
+                .list().map(MongoSessionRepositoryAdapter::toDomain);
+    }
+
+    @Override
     public Uni<List<Session>> findInAgendaOf(InstructorId instructor, LocalDate from, LocalDate to) {
         return MongoSessionEntity.<MongoSessionEntity>find(MongoSessionEntity.agendaOf(instructor, from, to), MongoSessionEntity.CHRONOLOGICAL)
                 .list().map(MongoSessionRepositoryAdapter::toDomain);
@@ -93,6 +99,8 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
                     document.format = e.format;
                     document.people = e.people;
                     document.meetingUrl = e.meetingUrl;
+                    document.heldFor = e.heldFor;
+                    document.heldUntil = e.heldUntil;
                     return replace(document, e.version);
                 })
                 .replaceWith(id);

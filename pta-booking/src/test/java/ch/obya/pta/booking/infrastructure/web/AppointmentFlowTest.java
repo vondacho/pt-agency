@@ -188,4 +188,58 @@ class AppointmentFlowTest {
         given().when().get("/instructors/{id}/availability", instructor)
                 .then().statusCode(200).body("daysOff[0].note", equalTo("Holidays"), "homeAreas", hasItem("1000"));
     }
+
+    private io.restassured.response.ValidatableResponse hold(UUID participant, String start) {
+        return given().contentType("application/json")
+                .body("""
+                        {"article":"%s","format":"REMOTE","start":"%s","participant":"%s"}"""
+                        .formatted(PERSONAL_TRAINING.id(), start, participant))
+                .when().post("/appointments/holds").then();
+    }
+
+    private io.restassured.response.ValidatableResponse confirm(String session, UUID participant, String payment) {
+        return given().contentType("application/json")
+                .body("{\"participant\":\"%s\",\"payment\":\"%s\"}".formatted(participant, payment))
+                .when().post("/appointments/{id}/confirm", session).then();
+    }
+
+    @Test
+    void a_slot_held_while_paying_is_booked_once_paid_or_set_free() {
+        var day = monday(25);
+        var client = UUID.randomUUID(); // no pass: pays online
+        var session = hold(client, day + "T18:00:00").statusCode(201)
+                .body("heldUntil", org.hamcrest.Matchers.notNullValue(), "participantBooking", nullValue())
+                .extract().<String>path("id");
+        slots(PERSONAL_TRAINING, "REMOTE", day).body("start", not(hasItem(day + "T18:00:00")));
+
+        confirm(session, UUID.randomUUID(), "order-x").statusCode(409).body("code", equalTo("NotAHold"));
+        confirm(session, client, "order-1").statusCode(200)
+                .body("participantBooking", equalTo("DONE"), "heldUntil", nullValue(), "meetingUrl", startsWith("https://"));
+        confirm(session, client, "order-1").statusCode(200).body("participantBooking", equalTo("DONE")); // paid again: once
+
+        var released = hold(client, day + "T19:00:00").statusCode(201).extract().<String>path("id");
+        given().queryParam("participant", client).when().delete("/appointments/{id}/hold", released).then().statusCode(204);
+        slots(PERSONAL_TRAINING, "REMOTE", day).body("start", hasItem(day + "T19:00:00"));
+    }
+
+    @Test
+    void an_expired_hold_frees_its_slot_and_is_booked_only_if_still_free() {
+        var day = monday(26);
+        var late = UUID.randomUUID();
+        var session = hold(late, day + "T18:00:00").statusCode(201).extract().<String>path("id");
+        ch.obya.pta.booking.infrastructure.data.MongoSessionEntity.update("heldUntil", java.time.Instant.now().minusSeconds(60))
+                .where("_id", session).await().indefinitely();
+
+        // the slot is free again: still free when paid, the hold is booked
+        slots(PERSONAL_TRAINING, "REMOTE", day).body("start", hasItem(day + "T18:00:00"));
+        confirm(session, late, "order-2").statusCode(200).body("participantBooking", equalTo("DONE"));
+
+        // taken meanwhile by someone else: refused (the payment is refunded)
+        var slow = UUID.randomUUID();
+        var other = hold(slow, day + "T07:00:00").statusCode(201).extract().<String>path("id");
+        ch.obya.pta.booking.infrastructure.data.MongoSessionEntity.update("heldUntil", java.time.Instant.now().minusSeconds(60))
+                .where("_id", other).await().indefinitely();
+        book(holdsPack(day), PERSONAL_TRAINING, "REMOTE", day + "T07:00:00", 1, "").statusCode(201);
+        confirm(other, slow, "order-3").statusCode(409).body("code", equalTo("SlotNotFree"));
+    }
 }

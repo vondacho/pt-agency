@@ -32,7 +32,8 @@ public enum BookingProblem implements Problem {
     AddressNeeded("A home session needs the address, with its postcode."),
     OutsideHomeArea("Home sessions are not offered at postcode %s."),
     VenueNeeded("A gym session needs the gym."),
-    NoAvailability("No coach takes appointments yet.");
+    NoAvailability("No coach takes appointments yet."),
+    NotAHold("Session %s is not held for participant %s.");
 
     private final String text;
 }

@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
@@ -85,6 +86,10 @@ public class AppointmentResource {
                                  String address, String postcode, UUID venue) {
     }
 
+    /** @param payment pta-invoicing's order that paid for it */
+    public record Confirmation(UUID participant, String payment) {
+    }
+
     @Inject
     AppointmentService service;
 
@@ -115,6 +120,45 @@ public class AppointmentResource {
         if (end.isBefore(start)) throw new BadRequestException("'to' must not be before 'from'");
         return service.slots(new ArticleId(article), format, start, end, postcode)
                 .map(list -> list.stream().map(s -> new SlotDto(s.start(), s.end(), s.instructor().id())).toList());
+    }
+
+    /** Keeps the slot for the participant while they pay for it online (see {@link AppointmentService#HOLD}). */
+    @POST
+    @Path("appointments/holds")
+    @ResponseStatus(201)
+    public Uni<SessionDto> hold(NewAppointment input) {
+        var request = request(input);
+        return service.hold(request).map(session -> SessionDto.from(session, request.participant()));
+    }
+
+    /** Books the held slot, paid: pta-invoicing calls it once the payment is received. Idempotent. */
+    @POST
+    @Path("appointments/{id}/confirm")
+    public Uni<SessionDto> confirm(@RestPath UUID id, Confirmation input) {
+        if (input == null || input.participant() == null || input.payment() == null || input.payment().isBlank()) {
+            throw new BadRequestException("participant and payment are required");
+        }
+        var participant = new ParticipantId(input.participant());
+        return service.confirm(new ch.obya.pta.booking.domain.vo.SessionId(id), participant, input.payment())
+                .map(session -> SessionDto.from(session, participant));
+    }
+
+    /** Sets a held slot free: the participant gave up paying. */
+    @DELETE
+    @Path("appointments/{id}/hold")
+    @ResponseStatus(204)
+    public Uni<Void> release(@RestPath UUID id, @RestQuery UUID participant) {
+        if (participant == null) throw new BadRequestException("participant is required");
+        return service.release(new ch.obya.pta.booking.domain.vo.SessionId(id), new ParticipantId(participant));
+    }
+
+    private static AppointmentService.Request request(NewAppointment input) {
+        if (input == null || input.article() == null || input.format() == null || input.start() == null || input.participant() == null) {
+            throw new BadRequestException("article, format, start and participant are required");
+        }
+        return new AppointmentService.Request(new ArticleId(input.article()), input.format(), input.start(),
+                new ParticipantId(input.participant()), input.people() == null ? 1 : input.people(), input.address(),
+                input.postcode(), input.venue() == null ? null : new VenueId(input.venue()));
     }
 
     /** Books an appointment for the participant, using a credit of their subscription. */

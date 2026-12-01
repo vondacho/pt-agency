@@ -21,9 +21,14 @@ import ch.obya.pta.common.domain.event.Event;
  * @param id           this message's id: consumers may see a message more than once
  * @param type         the event, e.g. {@code SubscriptionCharged}
  * @param subscription for SubscriptionCharged and SubscriptionCredited: the subscription paying for the session
+ * @param payment      for PaidBookingCancelled: pta-invoicing's order to refund
  */
 public record BookingEventMessage(UUID id, String type, Instant occurredAt, UUID session, UUID participant,
-                                  UUID subscription) {
+                                  UUID subscription, String payment) {
+
+    public BookingEventMessage(UUID id, String type, Instant occurredAt, UUID session, UUID participant, UUID subscription) {
+        this(id, type, occurredAt, session, participant, subscription, null);
+    }
 
     /** The message of a domain event; null for an event not published. */
     public static BookingEventMessage of(Event event) {
@@ -33,6 +38,8 @@ public record BookingEventMessage(UUID id, String type, Instant occurredAt, UUID
                     e.participant().id(), e.subscription().id());
             case SubscriptionCredited e -> new BookingEventMessage(id, "SubscriptionCredited", e.timestamp(), e.session().id(),
                     e.participant().id(), e.subscription().id());
+            case ch.obya.pta.booking.domain.event.PaidBookingCancelled e -> new BookingEventMessage(id, "PaidBookingCancelled",
+                    e.timestamp(), e.session().id(), e.participant().id(), null, e.payment());
             case SessionBooked e -> new BookingEventMessage(id, "SessionBooked", e.timestamp(), e.session().id(), e.participant().id(), null);
             case SessionPrebooked e -> new BookingEventMessage(id, "SessionPrebooked", e.timestamp(), e.session().id(), e.participant().id(), null);
             case ParticipantWaitlisted e -> new BookingEventMessage(id, "ParticipantWaitlisted", e.timestamp(), e.session().id(), e.participant().id(), null);

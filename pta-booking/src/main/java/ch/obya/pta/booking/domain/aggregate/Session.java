@@ -153,6 +153,19 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         return booking;
     }
 
+    /**
+     * Books the appointment's seat for the participant who paid for it online (pta-invoicing's order
+     * {@code payment}); paying again for it changes nothing.
+     */
+    public Booking bookPaid(ParticipantId participant, String payment) {
+        var existing = findBooking(participant);
+        if (existing.isPresent()) return existing.get();
+        var booking = Booking.paid(id, participant, payment);
+        state.bookings.add(booking);
+        andEvent(new SessionBooked(this.id, participant));
+        return booking;
+    }
+
     /** When the session starts. */
     public LocalDateTime startsAt() {
         return LocalDateTime.of(state.slot.dow(), state.slot.start());
@@ -182,8 +195,13 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
                 BookingProblem.CancellationClosed.toException(this.id, cancellationHours));
 
         state.bookings.removeIf(b -> b.id().equals(booking.get().id()));
-        andEvent(new BookingCancelled(this.id, participant),
-                new SubscriptionCredited(this.id, booking.get().subscription(), participant));
+        andEvent(new BookingCancelled(this.id, participant));
+        // what paid for it is given back: the subscription's session, or the online payment (refunded)
+        if (booking.get().subscription() != null) {
+            andEvent(new SubscriptionCredited(this.id, booking.get().subscription(), participant));
+        } else if (booking.get().payment() != null) {
+            andEvent(new ch.obya.pta.booking.domain.event.PaidBookingCancelled(this.id, participant, booking.get().payment()));
+        }
 
         // only a cancelled seat can go to the waiting list; leaving the waiting list frees none
         if (booking.get().status() != WAITING) {

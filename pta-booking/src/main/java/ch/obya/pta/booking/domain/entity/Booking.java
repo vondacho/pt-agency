@@ -14,7 +14,8 @@ import lombok.experimental.FieldDefaults;
 
 /**
  * A participant's booking of a session. {@code bookedAt} is when the participant booked: the waiting list is served in
- * that order (first in, first out).
+ * that order (first in, first out). It is paid with a session of a subscription, or by an online payment
+ * ({@code payment}: pta-invoicing's order, then {@code subscription} is null).
  */
 @Accessors(fluent = true)
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
@@ -25,6 +26,7 @@ public class Booking {
     SubscriptionId subscription;
     Status status;
     Instant bookedAt;
+    String payment;
 
     public enum Status {
         DONE, WAITING, PREBOOKED
@@ -35,7 +37,16 @@ public class Booking {
     }
 
     public static Booking of(BookingId id, SubscriptionId subscription, Status status, Instant bookedAt) {
-        return new Booking(id, subscription, status, bookedAt == null ? Instant.EPOCH : bookedAt);
+        return of(id, subscription, status, bookedAt, null);
+    }
+
+    public static Booking of(BookingId id, SubscriptionId subscription, Status status, Instant bookedAt, String payment) {
+        return new Booking(id, subscription, status, bookedAt == null ? Instant.EPOCH : bookedAt, payment);
+    }
+
+    /** A seat paid online (pta-invoicing's order {@code payment}), not with a subscription. */
+    public static Booking paid(SessionId session, ParticipantId participant, String payment) {
+        return of(new BookingId(session, participant), null, Status.DONE, Instant.now(), payment);
     }
 
     public static Booking done(SessionId session, ParticipantId participant, SubscriptionId subscription) {
@@ -44,12 +55,12 @@ public class Booking {
 
     /** The booked seat of a pre-booked or waiting booking; it keeps when it was booked. */
     public Booking confirmed() {
-        return of(id, subscription, Status.DONE, bookedAt);
+        return of(id, subscription, Status.DONE, bookedAt, payment);
     }
 
     /** A pre-booked seat for a booking leaving the waiting list; it keeps when it was booked. */
     public Booking prebooked() {
-        return of(id, subscription, Status.PREBOOKED, bookedAt);
+        return of(id, subscription, Status.PREBOOKED, bookedAt, payment);
     }
 
     public static Booking waiting(SessionId session, ParticipantId participant, SubscriptionId subscription) {
