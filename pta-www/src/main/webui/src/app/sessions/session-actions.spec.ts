@@ -70,6 +70,7 @@ describe('SessionActions', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.headers.get('X-PTA-Request')).toBe('1');
     request.flush({ session: session.id, status: 'DONE' }, { status: 201, statusText: 'Created' });
+    await new Promise(resolve => setTimeout(resolve));
     await fixture.whenStable();
     fixture.detectChanges();
 

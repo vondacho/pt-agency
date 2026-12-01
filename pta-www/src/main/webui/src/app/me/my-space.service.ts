@@ -3,6 +3,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../auth/auth.service';
+import { BookingActions } from '../sessions/booking-actions.service';
 import { Session } from '../sessions/session.model';
 import { Address, MyRequest, MySubscriptions, Profile } from './my-space.model';
 
@@ -20,7 +21,12 @@ const NONE: MySubscriptions = { subscriptions: [], requests: [] };
 @Injectable({ providedIn: 'root' })
 export class MyBookings {
   private readonly linked = linked();
-  readonly bookings = httpResource<Session[]>(() => (this.linked() ? '/api/me/bookings' : undefined), { defaultValue: [] });
+  private readonly changes = inject(BookingActions).changes;
+  /** Kept for the whole app, so reloaded after each booking or cancellation, wherever it was made. */
+  readonly bookings = httpResource<Session[]>(() => {
+    this.changes();
+    return this.linked() ? '/api/me/bookings' : undefined;
+  }, { defaultValue: [] });
 }
 
 @Injectable({ providedIn: 'root' })

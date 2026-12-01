@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { ptaRequestHeader } from '../sessions/booking-actions.service';
+import { BookingActions, ptaRequestHeader } from '../sessions/booking-actions.service';
 import { addDays, today } from '../sessions/calendar';
 import { HomePage } from './home-page';
 
@@ -77,6 +77,30 @@ describe('HomePage', () => {
     expect(page.querySelector('.subscription .badge')?.textContent?.trim()).toBe('Active');
     expect(page.querySelector('.request .meta')?.textContent).toContain('awaiting confirmation');
     expect(page.querySelector('.profile dl')?.textContent).toContain('alice@example.ch');
+  });
+
+  it('lists a session booked elsewhere (the planning) when the participant comes back', async () => {
+    const first = await render({ authenticated: true, name: 'Bob', linked: true });
+    http.expectOne('/api/me/bookings').flush([]);
+    http.expectOne('/api/me/subscriptions').flush({ subscriptions: [], requests: [] });
+    http.expectOne('/api/me/profile').flush({ firstName: 'Bob' });
+    await settle(first);
+    first.destroy();
+
+    // Booked from the planning, while the home page is not shown.
+    const booked = TestBed.inject(BookingActions).book('b1');
+    http.expectOne('/api/sessions/b1/booking').flush({ session: 'b1', status: 'DONE' });
+    await booked;
+    TestBed.tick();
+    http.expectOne('/api/me/bookings').flush([{
+      id: 'b1', title: 'Bootcamp', day: tomorrow, start: '10:00:00', stop: '11:00:00', location: 'City park',
+      minSeats: 3, maxSeats: 20, bookedSeats: 4, availableSeats: 16, waitlisted: 0, confirmed: true, participantBooking: 'DONE',
+    }]);
+
+    const fixture = TestBed.createComponent(HomePage);
+    await settle(fixture);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.booking .title')?.textContent).toBe('Bootcamp');
   });
 
   it('lets the participant cancel a pending request', async () => {

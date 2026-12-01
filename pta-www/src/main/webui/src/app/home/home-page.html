@@ -48,8 +48,7 @@
                 <a class="title" routerLink="/sessions" [queryParams]="planningLink(session)">{{ session.title }}</a>
                 <span class="meta">{{ when(session) }} · {{ session.location }}</span>
               </div>
-              <pta-session-actions [session]="session" [me]="me()" [started]="started(session)"
-                                   (changed)="space.bookings.reload()" />
+              <pta-session-actions [session]="session" [me]="me()" [started]="started(session)" />
             </li>
           }
         </ul>

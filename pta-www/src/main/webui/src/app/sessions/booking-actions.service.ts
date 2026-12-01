@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 /** Marks state-changing API calls as coming from the SPA (CSRF protection, checked by pta-www). */
@@ -13,17 +13,25 @@ export interface BookingResult {
   status: 'DONE' | 'PREBOOKED' | 'WAITING';
 }
 
-/** Books and cancels on behalf of the signed-in participant (identified by the server, never by the SPA). */
+/**
+ * Books and cancels on behalf of the signed-in participant (identified by the server, never by the SPA).
+ * {@link changes} counts the bookings and cancellations made: what lists the participant's bookings follows it.
+ */
 @Injectable({ providedIn: 'root' })
 export class BookingActions {
   private readonly http = inject(HttpClient);
+  private readonly changed = signal(0);
+  readonly changes = this.changed.asReadonly();
 
-  book(session: string): Promise<BookingResult> {
-    return firstValueFrom(this.http.post<BookingResult>(`/api/sessions/${session}/booking`, null));
+  async book(session: string): Promise<BookingResult> {
+    const result = await firstValueFrom(this.http.post<BookingResult>(`/api/sessions/${session}/booking`, null));
+    this.changed.update(n => n + 1);
+    return result;
   }
 
-  cancel(session: string): Promise<void> {
-    return firstValueFrom(this.http.delete<void>(`/api/sessions/${session}/booking`));
+  async cancel(session: string): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(`/api/sessions/${session}/booking`));
+    this.changed.update(n => n + 1);
   }
 }
 
