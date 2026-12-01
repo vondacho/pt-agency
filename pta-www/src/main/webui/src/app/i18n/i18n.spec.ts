@@ -4,7 +4,9 @@ import { en } from './en';
 import { es } from './es';
 import { fr } from './fr';
 import { pt } from './pt';
-import { lang, LANGS, locale, setLang, t, tp } from './i18n';
+import { de } from './de';
+import { setBrand, DEFAULT_BRAND } from '../brand/brand';
+import { configure, lang, languages, LANGS, locale, setLang, t, tp } from './i18n';
 
 /** Every message path of a dictionary, e.g. `home.title`. */
 function paths(messages: object, prefix = ''): string[] {
@@ -14,14 +16,16 @@ function paths(messages: object, prefix = ''): string[] {
 
 describe('i18n', () => {
   afterEach(() => {
+    configure(LANGS, 'en');
+    setBrand(DEFAULT_BRAND);
     setLang('en');
     localStorage.removeItem('pta-lang');
   });
 
-  it('speaks French, English, Spanish and Portuguese, with every message in each', () => {
-    expect(LANGS).toEqual(['fr', 'en', 'es', 'pt']);
+  it('speaks French, English, Spanish, Portuguese and German, with every message in each', () => {
+    expect(LANGS).toEqual(['fr', 'en', 'es', 'pt', 'de']);
     const keys = paths(en);
-    for (const dictionary of [fr, es, pt]) {
+    for (const dictionary of [fr, es, pt, de]) {
       expect(paths(dictionary)).toEqual(keys);
       expect(paths(dictionary).filter(k => !t(k as never).trim())).toEqual([]);
     }
@@ -58,5 +62,31 @@ describe('i18n', () => {
     setLang('pt');
     expect(locale()).toBe('pt-PT');
     expect(monthLabel('2026-11-01')).toBe('novembro de 2026');
+  });
+
+  it('names the instance\'s brand in the texts', () => {
+    expect(t('home.title')).toBe('Train with PT Agency');
+    setBrand({ ...DEFAULT_BRAND, name: 'François Marques' });
+    setLang('pt');
+    expect(t('home.title')).toBe('Treine com François Marques');
+    setLang('de');
+    expect(t('home.title')).toBe('Trainieren mit François Marques');
+  });
+
+  it('offers only the instance\'s languages, its default one when the browser speaks none of them', () => {
+    // the test browser speaks English, which this instance does not offer
+    configure(['pt', 'fr', 'de'], 'pt');
+    expect(languages()).toEqual(['pt', 'fr', 'de']);
+    expect(lang()).toBe('pt');
+    expect(document.documentElement.lang).toBe('pt');
+
+    // a choice kept from another instance's languages is not offered here
+    localStorage.setItem('pta-lang', 'es');
+    configure(['pt', 'fr'], 'fr');
+    expect(lang()).toBe('fr');
+
+    localStorage.setItem('pta-lang', 'pt');
+    configure(['pt', 'fr'], 'fr');
+    expect(lang()).toBe('pt');
   });
 });

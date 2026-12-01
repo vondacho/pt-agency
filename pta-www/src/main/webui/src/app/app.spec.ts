@@ -4,7 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { App } from './app';
-import { setLang } from './i18n/i18n';
+import { DEFAULT_BRAND, setBrand } from './brand/brand';
+import { configure, LANGS, setLang } from './i18n/i18n';
 import { Me } from './sessions/session.model';
 
 describe('App', () => {
@@ -28,12 +29,33 @@ describe('App', () => {
     http.verify();
     setLang('en');
     localStorage.removeItem('pta-lang');
+    setBrand(DEFAULT_BRAND);
+    configure(LANGS, 'en');
+  });
+
+  it("shows the instance's brand: logo, name, own tagline, links; no switch for a single language", async () => {
+    setBrand({
+      ...DEFAULT_BRAND,
+      name: 'François Marques',
+      logo: '/brand/logo.svg',
+      tagline: { pt: 'Invista na sua saúde' },
+      links: [{ label: 'Instagram', url: 'https://www.instagram.com/example' }],
+    });
+    configure(['pt'], 'pt');
+    const page = await render({ authenticated: false, linked: false });
+    expect(page.querySelector('.brand img.logo')?.getAttribute('src')).toBe('/brand/logo.svg');
+    expect(page.querySelector('.brand-name')?.textContent).toBe('François Marques');
+    expect(page.querySelector('.tagline')?.textContent).toBe('Invista na sua saúde');
+    expect(page.querySelector('.langs')).toBeNull();
+    expect(page.querySelector('.account .sign')?.textContent?.trim()).toBe('Iniciar sessão');
+    expect(page.querySelector('footer a[href="https://www.instagram.com/example"]')?.textContent).toBe('Instagram');
+    expect(page.querySelector('footer .copyright')?.textContent).toContain('François Marques');
   });
 
   it('switches the language from the header: the page follows', async () => {
     const page = await render({ authenticated: false, linked: false });
     const switches = [...page.querySelectorAll<HTMLButtonElement>('.langs button')];
-    expect(switches.map(b => b.textContent?.trim())).toEqual(['FR', 'EN', 'ES', 'PT']);
+    expect(switches.map(b => b.textContent?.trim())).toEqual(['FR', 'EN', 'ES', 'PT', 'DE']);
     expect(switches[1].getAttribute('aria-pressed')).toBe('true');
 
     switches[0].click();

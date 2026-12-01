@@ -2,9 +2,8 @@ import type { Messages } from './i18n';
 
 /** Español. */
 export const es: Messages = {
-  brand: 'PT Agency',
   titles: {
-    home: 'PT Agency',
+    home: '{brand}',
     sessions: 'Sesiones',
     shop: 'Tienda',
     profile: 'Mi perfil',
@@ -54,12 +53,13 @@ export const es: Messages = {
     contact: 'Contacto',
     terms: 'Condiciones de uso',
     privacy: 'Política de privacidad',
+    follow: 'Síguenos',
   },
   home: {
-    title: 'Entrena con PT Agency',
+    title: 'Entrena con {brand}',
     intro: 'Entrenamiento personal y clases en grupo. Explora las sesiones, encuentra el abono que te conviene e inicia sesión para reservar.',
     welcome: 'Bienvenido/a, {name}',
-    oneStep: '¡Bienvenido/a a PT Agency! Solo queda un paso: cuéntanos un poco sobre ti (fecha de nacimiento, dirección) para comprar bonos y reservar sesiones.',
+    oneStep: '¡Bienvenido/a! Solo queda un paso: cuéntanos un poco sobre ti (fecha de nacimiento, dirección) para comprar bonos y reservar sesiones.',
     mySpace: 'Mi espacio',
     nextBookings: 'Próximas reservas',
     planning: 'Calendario',
@@ -211,9 +211,9 @@ export const es: Messages = {
     title: 'Mi perfil',
     pleaseBefore: 'Por favor,',
     signIn: 'inicia sesión',
-    pleaseAfter: 'para editar tu perfil.',
+    pleaseAfter: ' para editar tu perfil.',
     notComplete: 'Tu perfil aún no está completo.',
-    toBook: 'para reservar sesiones.',
+    toBook: ' para reservar sesiones.',
     failed: 'No se ha podido cargar tu perfil.',
     contact: 'Contacto',
     email: 'Correo electrónico',
@@ -270,7 +270,6 @@ export const es: Messages = {
     contact: 'Contacto',
     contactIntro: 'Ven a vernos al estudio, o pregunta a tu entrenador/a al final de una sesión.',
     studio: 'Estudio',
-    studioName: 'Estudio PT Agency',
     paidBefore: 'Los abonos y bonos se pagan en recepción: solicita uno en la',
     shop: 'tienda',
     paidAfter: 'y la agencia te lo confirma.',

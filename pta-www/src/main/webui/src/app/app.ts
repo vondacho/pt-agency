@@ -2,7 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './auth/auth.service';
-import { LANG_NAMES, LANGS, lang, setLang, t } from './i18n/i18n';
+import { brand, initials } from './brand/brand';
+import { LANG_NAMES, lang, languages, multilingual, setLang, t } from './i18n/i18n';
 import { ThemeService } from './theme/theme.service';
 
 /**
@@ -22,7 +23,14 @@ export class App {
   protected readonly year = new Date().getFullYear();
   protected readonly t = t;
   /** French, English or Spanish, switched from the header. */
-  protected readonly langs = LANGS;
+  protected readonly langs = languages;
+  protected readonly multilingual = multilingual;
+  /** This instance's name, logo, texts and links. */
+  protected readonly brand = brand;
+  protected readonly brandInitials = computed(() => initials(brand().name));
+  /** The instance's own tagline in the current language, else the site's. */
+  protected readonly tagline = computed(() => brand().tagline?.[lang()] ?? t('header.tagline'));
+  protected readonly subline = computed(() => brand().subline?.[lang()] ?? t('header.subline'));
   protected readonly langNames = LANG_NAMES;
   protected readonly lang = lang;
   protected readonly setLang = setLang;

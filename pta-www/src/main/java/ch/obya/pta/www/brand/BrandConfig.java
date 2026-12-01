@@ -1,0 +1,58 @@
+package ch.obya.pta.www.brand;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import io.smallrye.config.ConfigMapping;
+import io.smallrye.config.WithDefault;
+
+/**
+ * The brand of this instance of the site: one deployment of the same modules per coach or studio, each with its own
+ * name, texts, contact, languages and assets (logo, banner, favicon, colours). Set in {@code pta.brand.*}, e.g. from
+ * environment variables ({@code PTA_BRAND_NAME}...).
+ */
+@ConfigMapping(prefix = "pta.brand")
+public interface BrandConfig {
+
+    /** The name shown in the header, the titles and the texts, e.g. "PT Agency". */
+    @WithDefault("PT Agency")
+    String name();
+
+    /** The header's tagline per language (fr, en...); a missing language keeps the site's own words. */
+    Map<String, String> tagline();
+
+    /** The line under the tagline per language. */
+    Map<String, String> subline();
+
+    /** The language of a visitor whose browser speaks none of {@link #languages()}. */
+    @WithDefault("en")
+    String defaultLanguage();
+
+    /** The languages offered, in the order of the language switch. */
+    @WithDefault("fr,en,es,pt,de")
+    List<String> languages();
+
+    Contact contact();
+
+    /** Links shown in the footer, label → URL (e.g. Instagram). */
+    Map<String, String> links();
+
+    /**
+     * A folder holding this instance's assets, served at /brand/: logo.svg|png, banner.jpg|png|webp|svg,
+     * favicon.png|ico|svg, theme.css (colour overrides). A file it lacks comes from the built-in defaults.
+     */
+    Optional<String> assetsDir();
+
+    interface Contact {
+        /** The place clients come to, e.g. "PT Agency studio". */
+        Optional<String> place();
+
+        /** Its address, lines separated by "\n". */
+        Optional<String> address();
+
+        Optional<String> email();
+
+        Optional<String> phone();
+    }
+}

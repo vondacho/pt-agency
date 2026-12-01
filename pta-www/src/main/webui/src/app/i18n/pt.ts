@@ -2,9 +2,8 @@ import type { Messages } from './i18n';
 
 /** Português (europeu). */
 export const pt: Messages = {
-  brand: 'PT Agency',
   titles: {
-    home: 'PT Agency',
+    home: '{brand}',
     sessions: 'Sessões',
     shop: 'Loja',
     profile: 'O meu perfil',
@@ -54,12 +53,13 @@ export const pt: Messages = {
     contact: 'Contacto',
     terms: 'Condições de utilização',
     privacy: 'Política de privacidade',
+    follow: 'Siga-nos',
   },
   home: {
-    title: 'Treine com a PT Agency',
+    title: 'Treine com {brand}',
     intro: 'Treino personalizado e aulas de grupo. Explore as sessões, encontre a assinatura que lhe convém e inicie sessão para reservar.',
     welcome: 'Bem-vindo/a, {name}',
-    oneStep: 'Bem-vindo/a à PT Agency! Falta só um passo: conte-nos um pouco sobre si (data de nascimento, morada) para comprar cartões e reservar sessões.',
+    oneStep: 'Bem-vindo/a! Falta só um passo: conte-nos um pouco sobre si (data de nascimento, morada) para comprar cartões e reservar sessões.',
     mySpace: 'O meu espaço',
     nextBookings: 'Próximas reservas',
     planning: 'Calendário',
@@ -211,9 +211,9 @@ export const pt: Messages = {
     title: 'O meu perfil',
     pleaseBefore: 'Por favor,',
     signIn: 'inicie sessão',
-    pleaseAfter: 'para editar o seu perfil.',
+    pleaseAfter: ' para editar o seu perfil.',
     notComplete: 'O seu perfil ainda não está completo.',
-    toBook: 'para reservar sessões.',
+    toBook: ' para reservar sessões.',
     failed: 'Não foi possível carregar o seu perfil.',
     contact: 'Contacto',
     email: 'E-mail',
@@ -270,7 +270,6 @@ export const pt: Messages = {
     contact: 'Contacto',
     contactIntro: 'Venha visitar-nos no estúdio, ou pergunte ao seu treinador no fim de uma sessão.',
     studio: 'Estúdio',
-    studioName: 'Estúdio PT Agency',
     paidBefore: 'As assinaturas e cartões pagam-se na receção: peça um na',
     shop: 'loja',
     paidAfter: 'e a agência confirma-o consigo.',

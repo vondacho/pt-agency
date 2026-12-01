@@ -7,9 +7,9 @@
   @if (!loaded()) {
     <div class="skeleton" aria-busy="true"></div>
   } @else if (!me().authenticated) {
-    <p class="notice">{{ t('profile.pleaseBefore') }} <a [href]="themes.signInUrl()">{{ t('profile.signIn') }}</a> {{ t('profile.pleaseAfter') }}</p>
+    <p class="notice">{{ t('profile.pleaseBefore') }} <a [href]="themes.signInUrl()">{{ t('profile.signIn') }}</a>{{ t('profile.pleaseAfter') }}</p>
   } @else if (!me().linked) {
-    <p class="notice">{{ t('profile.notComplete') }} <a routerLink="/me/complete">{{ t('common.completeProfile') }}</a> {{ t('profile.toBook') }}</p>
+    <p class="notice">{{ t('profile.notComplete') }} <a routerLink="/me/complete">{{ t('common.completeProfile') }}</a>{{ t('profile.toBook') }}</p>
   } @else if (space.profile.error()) {
     <p class="notice is-error" role="alert">{{ t('profile.failed') }} <button type="button" class="link" (click)="space.profile.reload()">{{ t('common.tryAgain') }}</button></p>
   } @else if (!profile()) {

@@ -1,9 +1,13 @@
 <div class="canvas">
   <header class="site-header">
     <div class="bar container">
-      <a class="brand" routerLink="/" [attr.aria-label]="t('header.homeLabel', { brand: t('brand') })">
-        <span class="logo" aria-hidden="true">PT</span>
-        <span class="brand-name">{{ t('brand') }}</span>
+      <a class="brand" routerLink="/" [attr.aria-label]="t('header.homeLabel')">
+        @if (brand().logo; as logo) {
+          <img class="logo is-image" [src]="logo" alt="" aria-hidden="true">
+        } @else {
+          <span class="logo" aria-hidden="true">{{ brandInitials() }}</span>
+        }
+        <span class="brand-name">{{ brand().name }}</span>
       </a>
 
       <nav class="main-nav" [attr.aria-label]="t('header.mainNav')">
@@ -28,12 +32,14 @@
       </button>
 
       <!-- the language of the site: each one named in itself -->
+      @if (multilingual()) {
       <div class="langs" role="group" [attr.aria-label]="t('header.language')">
-        @for (l of langs; track l) {
+        @for (l of langs(); track l) {
           <button type="button" class="lang" [attr.lang]="l" [attr.aria-pressed]="lang() === l"
                   [attr.aria-label]="langNames[l]" [attr.title]="langNames[l]" (click)="setLang(l)">{{ l.toUpperCase() }}</button>
         }
       </div>
+      }
 
       @if (auth.loaded()) {
         <nav class="account" [attr.aria-label]="t('header.account')">
@@ -52,8 +58,8 @@
     </div>
 
     <div class="hero container">
-      <p class="tagline">{{ t('header.tagline') }}</p>
-      <p class="subline">{{ t('header.subline') }}</p>
+      <p class="tagline">{{ tagline() }}</p>
+      <p class="subline">{{ subline() }}</p>
     </div>
   </header>
 
@@ -93,8 +99,18 @@
             <li><a routerLink="/privacy">{{ t('footer.privacy') }}</a></li>
           </ul>
         </nav>
+        @if (brand().links?.length) {
+          <nav aria-labelledby="footer-follow">
+            <h2 id="footer-follow">{{ t('footer.follow') }}</h2>
+            <ul>
+              @for (link of brand().links; track link.url) {
+                <li><a [href]="link.url" rel="noopener" target="_blank">{{ link.label }}</a></li>
+              }
+            </ul>
+          </nav>
+        }
       </div>
-      <p class="copyright">© {{ year }} {{ t('brand') }}</p>
+      <p class="copyright">© {{ year }} {{ brand().name }}</p>
     </div>
   </footer>
 </div>

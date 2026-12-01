@@ -3,8 +3,21 @@
     @case ('contact') {
       <h1>{{ t('info.contact') }}</h1>
       <p>{{ t('info.contactIntro') }}</p>
-      <h2>{{ t('info.studio') }}</h2>
-      <p>{{ t('info.studioName') }}<br>Rue du Lac 12, 1003 Lausanne</p>
+      @let c = brand().contact;
+      @if (c.place || c.address) {
+        <h2>{{ t('info.studio') }}</h2>
+        <p class="address">
+          @if (c.place) { <strong>{{ c.place }}</strong><br> }
+          <span class="lines">{{ c.address }}</span>
+        </p>
+      }
+      @if (c.email || c.phone) {
+        <p>
+          @if (c.email) {<a [href]="'mailto:' + c.email">{{ c.email }}</a>}
+          @if (c.email && c.phone) {<br>}
+          @if (c.phone) {<a [href]="'tel:' + c.phone.replaceAll(' ', '')">{{ c.phone }}</a>}
+        </p>
+      }
       <p>{{ t('info.paidBefore') }} <a routerLink="/shop">{{ t('info.shop') }}</a> {{ t('info.paidAfter') }}</p>
     }
     @case ('terms') {

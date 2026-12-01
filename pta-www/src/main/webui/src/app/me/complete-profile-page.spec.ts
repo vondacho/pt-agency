@@ -57,7 +57,7 @@ describe('CompleteProfilePage', () => {
     await settle();
     http.expectOne('/api/me/session/refresh').flush(null, { status: 204, statusText: 'No Content' });
     await settle();
-    expect(navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?pta_mode=(light|dark)$/));
+    expect(navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?pta_mode=(light|dark)&ui_locales=en$/));
   });
 
   it('asks for the missing details before sending anything', async () => {

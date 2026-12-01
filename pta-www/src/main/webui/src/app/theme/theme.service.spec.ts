@@ -44,8 +44,8 @@ describe('ThemeService', () => {
   it('tells the sign-in pages the mode in effect', () => {
     const service = TestBed.inject(ThemeService);
     service.choose('dark');
-    expect(service.signInUrl()).toBe('/login?pta_mode=dark');
+    expect(service.signInUrl()).toBe('/login?pta_mode=dark&ui_locales=en');
     service.choose('light');
-    expect(service.signInUrl()).toBe('/login?pta_mode=light');
+    expect(service.signInUrl()).toBe('/login?pta_mode=light&ui_locales=en');
   });
 });

@@ -21,7 +21,7 @@
   color: #ffffff;
   background:
     linear-gradient(90deg, rgb(10 14 34 / 0.78) 0%, rgb(10 14 34 / 0.45) 45%, rgb(10 14 34 / 0) 75%),
-    url('/hero.svg') center / cover no-repeat,
+    var(--brand-banner, url('/brand/banner.svg')) center / cover no-repeat,
     #1d2350;
 }
 
@@ -52,6 +52,16 @@
   font-size: 0.8rem;
   font-weight: 750;
   letter-spacing: 0.02em;
+}
+
+/* The instance's own logo, in place of its initials */
+.logo.is-image {
+  display: block;
+  width: auto;
+  max-width: 8rem;
+  height: 2.4rem;
+  padding: 0.15rem;
+  object-fit: contain;
 }
 
 .main-nav {

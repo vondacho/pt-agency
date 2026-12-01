@@ -2,9 +2,8 @@ import type { Messages } from './i18n';
 
 /** Français (Suisse). */
 export const fr: Messages = {
-  brand: 'PT Agency',
   titles: {
-    home: 'PT Agency',
+    home: '{brand}',
     sessions: 'Séances',
     shop: 'Boutique',
     profile: 'Mon profil',
@@ -54,12 +53,13 @@ export const fr: Messages = {
     contact: 'Contact',
     terms: "Conditions d'utilisation",
     privacy: 'Protection des données',
+    follow: 'Suivre',
   },
   home: {
-    title: "S'entraîner avec PT Agency",
+    title: "S'entraîner avec {brand}",
     intro: "Coaching personnel et cours collectifs. Parcourez les séances, trouvez l'abonnement qui vous convient et connectez-vous pour réserver.",
     welcome: 'Bienvenue, {name}',
-    oneStep: 'Bienvenue chez PT Agency ! Plus qu’une étape : parlez-nous un peu de vous (date de naissance, adresse) pour acheter des cartes et réserver des séances.',
+    oneStep: 'Bienvenue ! Plus qu’une étape : parlez-nous un peu de vous (date de naissance, adresse) pour acheter des cartes et réserver des séances.',
     mySpace: 'Mon espace',
     nextBookings: 'Prochaines réservations',
     planning: 'Planning',
@@ -211,9 +211,9 @@ export const fr: Messages = {
     title: 'Mon profil',
     pleaseBefore: 'Veuillez',
     signIn: 'vous connecter',
-    pleaseAfter: 'pour modifier votre profil.',
+    pleaseAfter: ' pour modifier votre profil.',
     notComplete: "Votre profil n'est pas encore complet.",
-    toBook: 'pour réserver des séances.',
+    toBook: ' pour réserver des séances.',
     failed: "Votre profil n'a pas pu être chargé.",
     contact: 'Contact',
     email: 'E-mail',
@@ -270,7 +270,6 @@ export const fr: Messages = {
     contact: 'Contact',
     contactIntro: 'Passez nous voir au studio, ou demandez à votre coach à la fin d’une séance.',
     studio: 'Studio',
-    studioName: 'Studio PT Agency',
     paidBefore: 'Les abonnements et cartes se paient à la réception : demandez-en un dans la',
     shop: 'boutique',
     paidAfter: "et l'agence le confirme avec vous.",

@@ -1,0 +1,53 @@
+import { signal } from '@angular/core';
+
+/** This instance's brand, as served by `GET /api/brand` (see BrandResource): read once, before the app starts. */
+export interface Brand {
+  name: string;
+  /** The header's tagline and subline per language; a missing language keeps the site's own words. */
+  tagline?: Record<string, string>;
+  subline?: Record<string, string>;
+  defaultLanguage: string;
+  languages: string[];
+  contact: { place?: string; address?: string; email?: string; phone?: string };
+  links?: { label: string; url: string }[];
+  /** Absent: the brand's initials are shown. */
+  logo?: string;
+  banner?: string;
+  favicon?: string;
+}
+
+/** The built-in brand, until the instance's is read (and in tests). */
+export const DEFAULT_BRAND: Brand = {
+  name: 'PT Agency',
+  defaultLanguage: 'en',
+  languages: ['fr', 'en', 'es', 'pt', 'de'],
+  contact: { place: 'PT Agency studio', address: 'Rue du Lac 12\n1003 Lausanne' },
+  banner: '/brand/banner.svg',
+  favicon: '/brand/favicon.ico',
+};
+
+const current = signal<Brand>(DEFAULT_BRAND);
+
+export const brand = current.asReadonly();
+
+export function setBrand(value: Brand): void {
+  current.set(value);
+}
+
+/** "François Marques" → "FM"; a leading acronym stays as it is: "PT Agency" → "PT" */
+export function initials(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean);
+  if (words.length && /^[A-Z]{2,3}$/.test(words[0])) return words[0];
+  return words.slice(0, 2).map(part => part[0].toUpperCase()).join('');
+}
+
+/** Reads the instance's brand; the built-in one when the server cannot tell. */
+export async function loadBrand(fetcher: typeof fetch = fetch): Promise<Brand> {
+  try {
+    const response = await fetcher('/api/brand', { headers: { Accept: 'application/json' } });
+    if (response.ok) setBrand({ ...DEFAULT_BRAND, ...((await response.json()) as Partial<Brand>) });
+  } catch {
+    // offline or server down: the built-in brand
+  }
+  return current();
+}

@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
+import { lang } from '../i18n/i18n';
+
 /** Daylight or night. */
 export type Theme = 'light' | 'dark';
 
@@ -22,8 +24,8 @@ export class ThemeService {
   /** The mode in effect. */
   readonly theme = computed<Theme>(() => this.chosen() ?? this.system());
 
-  /** The sign-in address, telling the sign-in pages (another origin) the mode in effect. */
-  readonly signInUrl = computed(() => `/login?pta_mode=${this.theme()}`);
+  /** The sign-in address, telling the sign-in pages (another origin) the mode and the language in effect. */
+  readonly signInUrl = computed(() => `/login?pta_mode=${this.theme()}&ui_locales=${lang()}`);
 
   constructor() {
     this.media?.addEventListener?.('change', event => this.system.set(event.matches ? 'dark' : 'light'));

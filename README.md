@@ -70,7 +70,39 @@ at each start in dev and test by each module's `infrastructure/data/DevSeed.java
 Both apps sign in through Keycloak (OpenID Connect code flow with PKCE: passwords never reach the apps), on the
 agency's own sign-in pages. **pta-auth** holds the realm (dev and production), the login theme `pta` and the
 production Keycloak image; see [pta-auth/README.md](pta-auth/README.md). The theme follows the participant's
-daylight/night choice, which the apps pass as `?pta_mode=light|dark` (Quarkus OIDC `forward-params`).
+daylight/night choice, which the apps pass as `?pta_mode=light|dark` (Quarkus OIDC `forward-params`), and pta-www's
+language (`ui_locales`); pta-backoffice signs in in English.
+
+## One instance per coach
+
+The same modules run once per coach or studio, each with its own brand, domain, Keycloak realm and data. Nothing in
+the code names the brand: pta-www reads it from `pta.brand.*` (see `BrandConfig`) and serves it to its SPA
+(`GET /api/brand`) before it starts.
+
+| Setting | Purpose |
+|---|---|
+| `pta.brand.name` | the name in the header, the titles and the texts (`{brand}` in the dictionaries) |
+| `pta.brand.default-language`, `pta.brand.languages` | the language when the browser's is not offered; the languages offered, among `fr`, `en`, `es`, `pt`, `de` |
+| `pta.brand.tagline.<lang>`, `pta.brand.subline.<lang>` | the header's words per language (else the site's own) |
+| `pta.brand.contact.place`, `.address`, `.email`, `.phone` | the contact page (address lines separated by `\n`) |
+| `pta.brand.links.<label>` | footer links, e.g. `pta.brand.links.Instagram=https://…` |
+| `pta.brand.assets-dir` (`PTA_BRAND_ASSETS_DIR`) | a folder served at `/brand/`: `logo.svg` or `logo.png`, `banner.jpg`/`.webp`/`.png`/`.svg`, `favicon.png`/`.ico`/`.svg`, `theme.css` (overrides of the colour tokens of `styles.scss`, e.g. `:root { --accent: #c2410c; }`); a file it lacks is the built-in one |
+
+For example, `config/application.properties` next to pta-www's jar:
+
+```properties
+pta.brand.name=François Marques
+pta.brand.default-language=pt
+pta.brand.languages=pt,fr,de,en
+pta.brand.tagline.pt=Invista na sua saúde
+pta.brand.tagline.fr=Investis dans ta santé
+pta.brand.contact.place=François Marques, personal trainer
+pta.brand.contact.email=contact@example.pt
+pta.brand.assets-dir=/srv/brand
+```
+
+Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and, for the logo and colours,
+`PTA_BRAND_LOGO_URL` and `PTA_BRAND_CSS_URL` pointing at the site's `/brand/` files.
 
 ## Configuration in production
 

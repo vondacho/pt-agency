@@ -22,7 +22,7 @@ class SpaTest {
         given().when().get("/").then()
                 .statusCode(200)
                 .contentType("text/html")
-                .body(containsString("<app-root>"), containsString("Upcoming sessions"));
+                .body(containsString("<app-root>"), containsString("href=\"/brand/favicon.ico\""));
     }
 
     @Test

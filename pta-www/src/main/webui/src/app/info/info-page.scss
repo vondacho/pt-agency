@@ -18,3 +18,8 @@
     color: var(--accent);
   }
 }
+
+/* The instance's address: its lines as configured */
+.address .lines {
+  white-space: pre-line;
+}
