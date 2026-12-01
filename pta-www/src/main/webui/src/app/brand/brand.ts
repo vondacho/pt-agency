@@ -8,6 +8,8 @@ export interface Brand {
   /** The header's tagline and subline per language; a missing language keeps the site's own words. */
   tagline?: Record<string, string>;
   subline?: Record<string, string>;
+  /** The currency of the prices (ISO code), e.g. CHF or EUR. */
+  currency: string;
   defaultLanguage: string;
   languages: string[];
   contact: { place?: string; address?: string; email?: string; phone?: string };
@@ -23,6 +25,7 @@ export interface Brand {
 /** The built-in brand, until the instance's is read (and in tests). */
 export const DEFAULT_BRAND: Brand = {
   name: 'PT Agency',
+  currency: 'CHF',
   defaultLanguage: 'en',
   languages: ['fr', 'en', 'es', 'pt', 'de'],
   contact: { place: 'PT Agency studio', address: 'Rue du Lac 12\n1003 Lausanne' },

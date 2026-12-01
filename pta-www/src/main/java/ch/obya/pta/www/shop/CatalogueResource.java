@@ -20,6 +20,20 @@ import ch.obya.pta.www.Problems;
 public class CatalogueResource {
 
     @Inject
+    ch.obya.pta.www.pay.OnlinePayment onlinePayment;
+
+    public record Payment(boolean online) {
+    }
+
+    /** Whether the catalogue's items can be paid online (otherwise: requested, and confirmed by the coach). */
+    @GET
+    @Path("/payment")
+    public Uni<Payment> payment() {
+        return onlinePayment.available().map(Payment::new);
+    }
+
+
+    @Inject
     Catalogue catalogue;
 
     @GET

@@ -18,6 +18,7 @@ class BrandTest {
     void the_brand_is_public_with_the_default_assets() {
         given().when().get("/api/brand").then().statusCode(200)
                 .body("name", equalTo("PT Agency"),
+                        "currency", equalTo("CHF"),
                         "defaultLanguage", equalTo("en"),
                         "languages", contains("fr", "en", "es", "pt", "de"),
                         "contact.place", equalTo("PT Agency studio"),

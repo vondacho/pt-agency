@@ -101,6 +101,22 @@
             </li>
           }
         </ul>
+        @if (paid().length) {
+          <h3 class="paid-title">{{ t('home.paidOnline') }}</h3>
+          <ul class="list paid">
+            @for (p of paid(); track p.id) {
+              <li>
+                <div class="what">
+                  <span class="title">{{ p.name }}</span>
+                  <span class="meta">{{ t('home.paidOn', { amount: amount(p.amount, p.currency), date: shortDate(p.paidAt ?? p.createdAt) }) }}</span>
+                </div>
+                @if (p.status === 'PAID') {
+                  <span class="badge">{{ t('home.activating') }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
         @if (requestError(); as message) {
           <p class="problem" role="alert">{{ message }}</p>
         }

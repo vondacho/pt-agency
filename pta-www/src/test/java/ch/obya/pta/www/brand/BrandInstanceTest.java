@@ -41,6 +41,7 @@ class BrandInstanceTest {
             return Map.of(
                     "pta.brand.name", "François Marques",
                     "pta.brand.default-language", "pt",
+                    "pta.brand.currency", "eur",
                     "pta.brand.languages", "pt,fr,de,en",
                     "pta.brand.tagline.pt", "Invista na sua saúde",
                     "pta.brand.contact.place", "François Marques, personal trainer",
@@ -55,6 +56,7 @@ class BrandInstanceTest {
         given().when().get("/api/brand").then().statusCode(200)
                 .body("name", equalTo("François Marques"),
                         "defaultLanguage", equalTo("pt"),
+                        "currency", equalTo("EUR"),
                         "languages", contains("pt", "fr", "de", "en"),
                         "tagline.pt", equalTo("Invista na sua saúde"),
                         "contact.email", equalTo("contact@example.test"),

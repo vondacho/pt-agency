@@ -1,0 +1,51 @@
+package ch.obya.pta.www.pay;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+
+import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
+import org.jboss.resteasy.reactive.RestPath;
+import org.jboss.resteasy.reactive.RestQuery;
+
+import io.smallrye.mutiny.Uni;
+
+/** Orders paid online, as held by pta-invoicing. */
+@RegisterRestClient(configKey = "invoicing")
+@Path("/")
+public interface InvoicingClient {
+
+    /** @param language the checkout's language (fr, en, de, es, pt), the participant's */
+    record NewCheckout(UUID customer, UUID article, LocalDate startDate, String successUrl, String cancelUrl,
+                       String language) {
+    }
+
+    /** pta-invoicing's order; {@code amount} in centimes. */
+    record Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
+                 String status, String checkoutUrl, Instant createdAt, Instant paidAt, Instant activatedAt) {
+    }
+
+    record Availability(boolean available) {
+    }
+
+    @GET
+    @Path("checkouts/availability")
+    Uni<Availability> availability();
+
+    @POST
+    @Path("checkouts")
+    Uni<Order> checkout(NewCheckout checkout);
+
+    @GET
+    @Path("orders/{id}")
+    Uni<Order> order(@RestPath UUID id, @RestQuery UUID customer);
+
+    @GET
+    @Path("customers/{id}/orders")
+    Uni<List<Order>> orders(@RestPath UUID id);
+}

@@ -1,3 +1,4 @@
+import { brand } from '../brand/brand';
 import { locale } from '../i18n/i18n';
 
 /** A subscription or pass of the shop's catalogue, as served by `GET /api/catalogue`. */
@@ -82,8 +83,9 @@ export function shortDate(isoDate: string): string {
   return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(year, month - 1, day));
 }
 
+/** A catalogue price, in the instance's currency and the current language, e.g. `CHF 139` or `139 €`. */
 export function price(value?: number): string {
   return value == null
     ? ''
-    : new Intl.NumberFormat(locale(), { style: 'currency', currency: 'CHF', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
+    : new Intl.NumberFormat(locale(), { style: 'currency', currency: brand().currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
 }

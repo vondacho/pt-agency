@@ -19,7 +19,7 @@ public class BrandResource {
      * @param banner   URL of the header's picture
      * @param messages URL of the instance's own wording, absent: the site's
      */
-    public record Brand(String name, Map<String, String> tagline, Map<String, String> subline,
+    public record Brand(String name, Map<String, String> tagline, Map<String, String> subline, String currency,
                         String defaultLanguage, List<String> languages, Contact contact, List<Link> links,
                         String logo, String banner, String favicon, String messages) {
     }
@@ -43,6 +43,7 @@ public class BrandResource {
                 config.name(),
                 config.tagline(),
                 config.subline(),
+                config.currency().toUpperCase(java.util.Locale.ROOT),
                 config.defaultLanguage(),
                 config.languages(),
                 new Contact(contact.place().orElse(null), contact.address().orElse(null),

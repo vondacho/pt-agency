@@ -35,7 +35,27 @@ describe('HomePage', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // online payments of a linked participant: none, unless a test answered otherwise
+    http.match('/api/me/payments').forEach(request => request.flush([]));
+    http.verify();
+  });
+
+  it('lists what the participant paid online, in the payment\'s currency', async () => {
+    const fixture = await render({ authenticated: true, name: 'Alice', linked: true });
+    http.expectOne('/api/me/bookings').flush([]);
+    http.expectOne('/api/me/subscriptions').flush({ subscriptions: [], requests: [] });
+    http.expectOne('/api/me/profile').flush({ firstName: 'Alice' });
+    http.expectOne('/api/me/payments').flush([
+      { id: 'o1', articleId: 'm', name: 'Pack 10', amount: 45000, currency: 'eur', startDate: '2026-11-26', status: 'PAID', createdAt: '2026-11-24T10:00:00Z', paidAt: '2026-11-24T10:01:00Z' },
+    ]);
+    await settle(fixture);
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.paid-title')?.textContent).toBe('Paid online');
+    expect(page.querySelector('.paid .title')?.textContent).toBe('Pack 10');
+    expect(page.querySelector('.paid .meta')?.textContent).toContain('€450.00');
+    expect(page.querySelector('.paid .badge')?.textContent).toBe('Being activated');
+  });
 
   it('welcomes visitors with a way to sign in, the sessions and the shop', async () => {
     const page = (await render({ authenticated: false, linked: false })).nativeElement as HTMLElement;

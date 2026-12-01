@@ -82,6 +82,7 @@ the code names the brand: pta-www reads it from `pta.brand.*` (see `BrandConfig`
 | Setting | Purpose |
 |---|---|
 | `pta.brand.name` | the name in the header, the titles and the texts (`{brand}` in the dictionaries) |
+| `pta.brand.currency` | the currency of the prices, e.g. `CHF` (default) or `EUR`; pta-invoicing charges the same (`PTA_PAYMENT_CURRENCY`) |
 | `pta.brand.default-language`, `pta.brand.languages` | the language when the browser's is not offered; the languages offered, among `fr`, `en`, `es`, `pt`, `de` |
 | `pta.brand.tagline.<lang>`, `pta.brand.subline.<lang>` | the header's words per language (else the site's own) |
 | `pta.brand.contact.place`, `.address`, `.email`, `.phone` | the contact page (address lines separated by `\n`) |
@@ -113,6 +114,8 @@ Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and,
 | Variable | Module | Purpose |
 |---|---|---|
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
+| `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-www's public URL, where Stripe sends participants back |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PTA_PAYMENT_CURRENCY`, `PTA_INVOICING_MONGODB_URL` | invoicing | online payment, see [pta-invoicing/README.md](pta-invoicing/README.md); the currency matches the instance's `pta.brand.currency` |
 | `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the client `pta-registration`, with which pta-www links new accounts to their participant |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | www, backoffice | the realm URL of pta-auth's Keycloak (`<KC_HOSTNAME>/realms/pta`) and the client secret of `pta-www`, resp. `pta-backoffice` (the `PTA_*_CLIENT_SECRET` given to pta-auth) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |

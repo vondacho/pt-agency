@@ -1,8 +1,15 @@
 <section class="page" aria-labelledby="shop-title">
   <header class="page-header">
     <h1 id="shop-title">{{ t('shop.title') }}</h1>
-    <p class="lead">{{ t('shop.lead') }}</p>
+    <p class="lead">{{ t(catalogue.online() ? 'shop.leadOnline' : 'shop.lead') }}</p>
   </header>
+
+  @if (payment() === 'cancelled' && !cancelledDismissed()) {
+    <div class="notice" role="status">
+      <p><strong>{{ t('shop.cancelled') }}</strong> {{ t('shop.nothingCharged') }}</p>
+      <button type="button" class="action" (click)="cancelledDismissed.set(true)">{{ t('shop.ok') }}</button>
+    </div>
+  }
 
   @if (catalogue.items.error()) {
     <div class="notice is-error" role="alert">
@@ -53,16 +60,51 @@
                     <span class="state is-owned">{{ o.until ? t('shop.youHaveItUntil', { date: shortDate(o.until) }) : t('shop.youHaveIt') }}</span>
                   }
                   @case ('requested') {
-                    <span class="state">{{ t('shop.requested') }}</span>
-                    <button type="button" class="action" [disabled]="pending() === item.id" (click)="cancel(item, o.request.id)">
-                      {{ t(pending() === item.id ? 'common.cancelling' : 'common.cancelRequest') }}
-                    </button>
+                    @if (buying() !== item.id) {
+                      <span class="state">{{ t('shop.requested') }}</span>
+                      @if (catalogue.online()) {
+                        <button type="button" class="action is-primary" (click)="buy(item)">{{ t('shop.payNow') }}</button>
+                      }
+                      <button type="button" class="action" [disabled]="pending() === item.id" (click)="cancel(item, o.request.id)">
+                        {{ t(pending() === item.id ? 'common.cancelling' : 'common.cancelRequest') }}
+                      </button>
+                    }
                   }
                   @case ('request') {
-                    <button type="button" class="action is-primary" [disabled]="pending() === item.id" (click)="request(item)">
-                      {{ t(pending() === item.id ? 'shop.requesting' : item.kind === 'PASS' ? 'shop.requestPass' : 'shop.requestSubscription') }}
-                    </button>
+                    @if (buying() !== item.id) {
+                      @if (catalogue.online()) {
+                        <button type="button" class="action is-primary" (click)="buy(item)">{{ t('shop.buyOnline', { price: price(item.price) }) }}</button>
+                        <button type="button" class="action is-quiet" [disabled]="pending() === item.id" (click)="request(item)">
+                          {{ t(pending() === item.id ? 'shop.requesting' : 'shop.requestInstead') }}
+                        </button>
+                      } @else {
+                        <button type="button" class="action is-primary" [disabled]="pending() === item.id" (click)="request(item)">
+                          {{ t(pending() === item.id ? 'shop.requesting' : item.kind === 'PASS' ? 'shop.requestPass' : 'shop.requestSubscription') }}
+                        </button>
+                      }
+                    }
                   }
+                }
+                @if (buying() === item.id) {
+                  <form class="buy" (submit)="$event.preventDefault(); pay(item)">
+                    <label [for]="'start-' + item.id">{{ t('shop.startsOn') }}</label>
+                    <input type="date" [id]="'start-' + item.id" [min]="today" [max]="lastStart" [value]="startDate()"
+                           [attr.aria-invalid]="!startValid()" [attr.aria-describedby]="'buy-note-' + item.id" (input)="setStart($event)" required>
+                    <p class="summary">{{ item.name }} · {{ price(item.price) }}</p>
+                    <p class="note" [id]="'buy-note-' + item.id">
+                      @if (!startValid()) {
+                        <span class="invalid">{{ t('shop.chooseDay', { date: shortDate(lastStart) }) }}</span>
+                      } @else {
+                        {{ t('shop.securePage') }}
+                      }
+                    </p>
+                    <div class="buttons">
+                      <button type="submit" class="action is-primary" [disabled]="!startValid() || pending() === item.id">
+                        {{ t(pending() === item.id ? 'shop.opening' : 'shop.continue') }}
+                      </button>
+                      <button type="button" class="action" (click)="buying.set(null)">{{ t('shop.back') }}</button>
+                    </div>
+                  </form>
                 }
                 @if (errors()[item.id]; as message) {
                   <p class="error" role="alert">{{ message }}</p>

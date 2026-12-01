@@ -25,6 +25,13 @@ public interface BrandConfig {
     /** The line under the tagline per language. */
     Map<String, String> subline();
 
+    /**
+     * The currency of the prices (ISO code), e.g. CHF or EUR: the catalogue's prices are in it, and pta-invoicing
+     * charges it (its PTA_PAYMENT_CURRENCY must be the same).
+     */
+    @WithDefault("CHF")
+    String currency();
+
     /** The language of a visitor whose browser speaks none of {@link #languages()}. */
     @WithDefault("en")
     String defaultLanguage();

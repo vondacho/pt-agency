@@ -203,3 +203,73 @@
     background: var(--caution-tint);
   }
 }
+
+/* The quieter choice next to buying online */
+.action.is-quiet {
+  border-color: transparent;
+  color: var(--text-secondary);
+  text-decoration: underline;
+}
+
+/* Buying online: the start date, then Stripe's page */
+.buy {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+
+  label {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  input {
+    justify-self: start;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--caution);
+    }
+  }
+
+  .summary,
+  .note,
+  .buttons {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .summary {
+    font-weight: 600;
+  }
+
+  .note {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .invalid {
+    color: var(--caution);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    .action {
+      margin-left: 0;
+    }
+  }
+}

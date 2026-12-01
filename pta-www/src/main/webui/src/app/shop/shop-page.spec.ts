@@ -5,6 +5,9 @@ import { provideRouter } from '@angular/router';
 
 import { CatalogueItem, MySubscriptions } from '../me/my-space.model';
 import { ptaRequestHeader } from '../sessions/booking-actions.service';
+import { addDays, today } from '../sessions/calendar';
+import { price } from '../me/my-space.model';
+import { NAVIGATE_AWAY } from './payment.service';
 import { ShopPage } from './shop-page';
 
 describe('ShopPage', () => {
@@ -16,10 +19,11 @@ describe('ShopPage', () => {
     { id: 'pt', kind: 'PASS', name: 'Personal training 10x', price: 800, duration: '1 year', sessions: 10, opens: ['Personal training'] },
   ];
 
-  async function render(me: object, mine?: MySubscriptions): Promise<ComponentFixture<ShopPage>> {
+  async function render(me: object, mine?: MySubscriptions, online = false): Promise<ComponentFixture<ShopPage>> {
     const fixture = TestBed.createComponent(ShopPage);
     fixture.detectChanges();
     http.expectOne('/api/catalogue').flush(catalogue);
+    http.expectOne('/api/catalogue/payment').flush({ online });
     http.expectOne('/api/me').flush(me);
     await settle(fixture);
     if (mine) {
@@ -41,9 +45,13 @@ describe('ShopPage', () => {
     f.detectChanges();
   }
 
+  let leftFor: string | undefined;
+
   beforeEach(() => {
+    leftFor = undefined;
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting(),
+        { provide: NAVIGATE_AWAY, useValue: (url: string) => (leftFor = url) }],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -102,5 +110,104 @@ describe('ShopPage', () => {
     await settle(fixture);
     fixture.detectChanges();
     expect(card(fixture, 'pt').querySelector('[role="alert"]')?.textContent).toBe('You have already requested this subscription.');
+  });
+
+  describe('online payment', () => {
+    const bob = { authenticated: true, name: 'Bob', linked: true };
+    const none: MySubscriptions = { subscriptions: [], requests: [] };
+
+    function buyButton(fixture: ComponentFixture<ShopPage>, id: string) {
+      return [...card(fixture, id).querySelectorAll('button')].find(b => b.textContent?.includes('Buy online')) as HTMLButtonElement;
+    }
+
+    it('offers to buy online, the desk request staying possible', async () => {
+      const fixture = await render(bob, none, true);
+      const monthly = card(fixture, 'monthly');
+      expect(buyButton(fixture, 'monthly').textContent?.trim()).toBe(`Buy online · ${price(139)}`);
+      expect([...monthly.querySelectorAll('button')].map(b => b.textContent?.trim())).toContain('Request it instead');
+      expect((fixture.nativeElement as HTMLElement).querySelector('.lead')?.textContent).toContain('Buy it online');
+    });
+
+    it('asks for the start date, then sends the participant to the payment page', async () => {
+      const fixture = await render(bob, none, true);
+      buyButton(fixture, 'monthly').click();
+      fixture.detectChanges();
+
+      const form = card(fixture, 'monthly').querySelector('form.buy') as HTMLFormElement;
+      const date = form.querySelector('input[type="date"]') as HTMLInputElement;
+      expect(date.value).toBe(today());
+      expect(date.min).toBe(today());
+      expect(date.max).toBe(addDays(today(), 60));
+      expect(form.textContent).toContain("Stripe's secure page");
+
+      date.value = addDays(today(), 3);
+      date.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      (form.querySelector('button[type="submit"]') as HTMLButtonElement).click();
+
+      const request = http.expectOne('/api/me/payments');
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual({ articleId: 'monthly', startDate: addDays(today(), 3), language: 'en' });
+      expect(request.request.headers.get('X-PTA-Request')).toBe('1');
+      request.flush({ id: 'o1', checkoutUrl: 'https://checkout.stripe.test/c/pay/cs_1' });
+      await settle(fixture);
+      expect(leftFor).toBe('https://checkout.stripe.test/c/pay/cs_1');
+    });
+
+    it('refuses a start date out of range before calling the server', async () => {
+      const fixture = await render(bob, none, true);
+      buyButton(fixture, 'monthly').click();
+      fixture.detectChanges();
+      const form = card(fixture, 'monthly').querySelector('form.buy') as HTMLFormElement;
+      const date = form.querySelector('input[type="date"]') as HTMLInputElement;
+      date.value = addDays(today(), 61);
+      date.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      expect(date.getAttribute('aria-invalid')).toBe('true');
+      expect(form.querySelector('.invalid')?.textContent).toContain('Choose a day between today and');
+      expect((form.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('explains a refused payment and lets the participant go back', async () => {
+      const fixture = await render(bob, none, true);
+      buyButton(fixture, 'monthly').click();
+      fixture.detectChanges();
+      (card(fixture, 'monthly').querySelector('button[type="submit"]') as HTMLButtonElement).click();
+      http.expectOne('/api/me/payments').flush(
+        { status: 409, detail: 'You already hold Monthly group pass until 23 Dec 2026: choose a start after that day.' },
+        { status: 409, statusText: 'Conflict' });
+      await settle(fixture);
+
+      expect(card(fixture, 'monthly').querySelector('[role="alert"]')?.textContent).toContain('You already hold Monthly group pass');
+      expect(leftFor).toBeUndefined();
+      [...card(fixture, 'monthly').querySelectorAll('button')].find(b => b.textContent?.trim() === 'Back')!.click();
+      fixture.detectChanges();
+      expect(card(fixture, 'monthly').querySelector('form.buy')).toBeNull();
+    });
+
+    it('lets a pending desk request be paid online', async () => {
+      const fixture = await render(bob, {
+        subscriptions: [],
+        requests: [{ id: 'r1', articleId: 'card', name: '10-session group card', requestedAt: '2026-11-23T10:00:00Z', status: 'PENDING' }],
+      }, true);
+      const labels = [...card(fixture, 'card').querySelectorAll('button')].map(b => b.textContent?.trim());
+      expect(labels).toEqual(['Pay online now', 'Cancel request']);
+    });
+
+    it('tells a participant back from a cancelled payment that nothing was charged', async () => {
+      const fixture = TestBed.createComponent(ShopPage);
+      fixture.componentRef.setInput('payment', 'cancelled');
+      fixture.detectChanges();
+      http.expectOne('/api/catalogue').flush(catalogue);
+      http.expectOne('/api/catalogue/payment').flush({ online: true });
+      http.expectOne('/api/me').flush({ authenticated: false, linked: false });
+      await settle(fixture);
+      const page = fixture.nativeElement as HTMLElement;
+      expect(page.querySelector('[role="status"]')?.textContent).toContain('Payment cancelled. Nothing was charged.');
+      (page.querySelector('[role="status"] button') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(page.querySelector('[role="status"]')).toBeNull();
+    });
   });
 });

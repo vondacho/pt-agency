@@ -11,6 +11,7 @@ import { hasStarted } from '../sessions/schedule';
 import { SessionActions } from '../sessions/session-actions';
 import { Session, shortTime } from '../sessions/session.model';
 import { ThemeService } from '../theme/theme.service';
+import { amount, MyPayments } from '../shop/payment.service';
 
 /** How many coming bookings the home space lists. */
 const NEXT_BOOKINGS = 5;
@@ -37,6 +38,11 @@ export class HomePage {
 
   protected readonly t = t;
   protected readonly tp = tp;
+  private readonly payments = inject(MyPayments).payments;
+  /** Online payments, the latest five. */
+  protected readonly paid = computed(() => (this.payments.hasValue() ? this.payments.value() : []).slice(0, 5));
+  protected readonly amount = amount;
+
   protected readonly me = this.auth.me;
   protected readonly loaded = this.auth.loaded;
 

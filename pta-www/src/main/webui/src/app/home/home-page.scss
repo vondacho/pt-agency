@@ -230,3 +230,12 @@ dl {
       'profile';
   }
 }
+
+.paid-title {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
