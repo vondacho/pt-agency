@@ -92,4 +92,12 @@ class CustomerTest {
     }
 
     private interface TestAddressChecker extends Checker<PhysicalAddress> {}
+
+    @org.junit.jupiter.api.Test
+    void phone_and_e_mail_are_optional() {
+        var example = ch.obya.pta.customer.domain.util.Samples.oneCustomer.get().state();
+        var customer = new ch.obya.pta.customer.domain.aggregate.Customer(example.person(), example.deliveryAddress(), null, null, null, "no phone, no e-mail");
+        assertThat(customer.state().phoneNumber()).isNull();
+        assertThat(customer.state().emailAddress()).isNull();
+    }
 }

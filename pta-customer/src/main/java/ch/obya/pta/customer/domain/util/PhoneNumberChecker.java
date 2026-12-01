@@ -21,8 +21,10 @@ public class PhoneNumberChecker implements Checker<PhoneNumber> {
     private static final PhoneNumberUtil phoneNumberUtil = PhoneNumberUtil.getInstance();
     private static final String DEFAULT_REGION = "CH";
 
+    /** A phone number is optional: none is valid; a given one must be a phone number (canonized). */
     @Override
     public PhoneNumber check(PhoneNumber input) {
+        if (input == null) return null;
         return sanitize(input).orElseThrow(
                 CustomerProblem.PhoneNumberInvalid.toException(input.number(), PHONE_CH.pattern(), PHONE_INTERNATIONAL.pattern()));
     }

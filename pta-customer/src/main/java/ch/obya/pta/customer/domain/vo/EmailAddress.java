@@ -20,7 +20,9 @@ public record EmailAddress(String address) {
     }
 
     public static class EmailAddressChecker implements Checker<EmailAddress> {
+        /** An e-mail address is optional: none is valid; a given one must be an e-mail address. */
         public EmailAddress check(EmailAddress emailAddress) {
+            if (emailAddress == null) return null;
             if (!EMAIL.matcher(emailAddress.address).matches())
                 throw CustomerProblem.EmailAddressInvalid.toException(emailAddress.address, EMAIL.pattern()).get();
             return emailAddress;
