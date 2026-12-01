@@ -1,0 +1,92 @@
+package ch.obya.pta.invoicing.infrastructure.web;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+
+import org.jboss.resteasy.reactive.ResponseStatus;
+import org.jboss.resteasy.reactive.RestPath;
+import org.jboss.resteasy.reactive.RestQuery;
+
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.invoicing.application.CheckoutService;
+import ch.obya.pta.invoicing.domain.Order;
+
+/** Checkouts and orders. */
+@Produces({"application/json", "application/problem+json"})
+@Path("/")
+public class CheckoutResource {
+
+    /**
+     * @param startDate  first day of the subscription (default today)
+     * @param successUrl where Stripe sends the customer back once paid; {@code {order}} is replaced by the order's id
+     * @param cancelUrl  where Stripe sends the customer back when they give up
+     * @param language   the customer's language (fr, en, de, es, pt): the checkout's; default the provider's choice
+     */
+    public record NewCheckout(UUID customer, UUID article, LocalDate startDate, String successUrl, String cancelUrl,
+                              String language) {
+    }
+
+    public record Availability(boolean available) {
+    }
+
+    @Inject
+    CheckoutService service;
+
+    /** Whether online payment is configured. */
+    @GET
+    @Path("checkouts/availability")
+    public Availability availability() {
+        return new Availability(service.available());
+    }
+
+    /** Opens a checkout: the order is pending until paid; the customer pays at {@code checkoutUrl}. */
+    @POST
+    @Path("checkouts")
+    @ResponseStatus(201)
+    public Uni<OrderDto> checkout(NewCheckout input) {
+        if (input == null || input.customer() == null || input.article() == null
+                || isBlank(input.successUrl()) || isBlank(input.cancelUrl())) {
+            throw new BadRequestException("customer, article, successUrl and cancelUrl are required");
+        }
+        return service.checkout(input.customer(), input.article(), input.startDate(), input.successUrl(), input.cancelUrl(),
+                        input.language())
+                .map(OrderDto::from);
+    }
+
+    /** An order; with {@code customer}, only if it is that customer's. */
+    @GET
+    @Path("orders/{id}")
+    public Uni<OrderDto> order(@RestPath UUID id, @RestQuery UUID customer) {
+        return service.order(id, customer).map(OrderDto::from);
+    }
+
+    /** Orders in a status, e.g. PAID orders still waiting for their subscription. */
+    @GET
+    @Path("orders")
+    public Uni<List<OrderDto>> orders(@RestQuery Order.Status status) {
+        if (status == null) {
+            throw new BadRequestException("status is required");
+        }
+        return service.ordersIn(status).map(list -> list.stream().map(OrderDto::from).toList());
+    }
+
+    /** A customer's orders, latest first. */
+    @GET
+    @Path("customers/{id}/orders")
+    public Uni<List<OrderDto>> ordersOf(@RestPath UUID id) {
+        return service.ordersOf(id).map(list -> list.stream().map(OrderDto::from).toList());
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+}

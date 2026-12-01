@@ -1,0 +1,73 @@
+package ch.obya.pta.invoicing.infrastructure.data;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.UUID;
+
+import org.bson.codecs.pojo.annotations.BsonId;
+
+import io.quarkus.mongodb.panache.common.MongoEntity;
+import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase;
+
+import ch.obya.pta.invoicing.domain.Order;
+
+/**
+ * An order: one document, whose id is the order's (a UUID, as a string). {@code version} detects concurrent changes
+ * (a webhook and a reconciliation settling the same order at once).
+ */
+@MongoEntity(collection = "order")
+public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
+
+    @BsonId
+    public String id;
+    public String customerId;
+    public String articleId;
+    public String articleName;
+    public long amount;
+    public String currency;
+    public LocalDate startDate;
+    public Order.Status status;
+    public String checkoutSession;
+    public String checkoutUrl;
+    public Instant createdAt;
+    public Instant paidAt;
+    public Instant activatedAt;
+    public int attempts;
+    public String lastError;
+    public long version;
+
+    /** An order read from the database: it remembers the version it was read at. */
+    static final class Loaded extends Order {
+        long version;
+
+        Loaded(MongoOrderEntity e) {
+            super(UUID.fromString(e.id), UUID.fromString(e.customerId), UUID.fromString(e.articleId), e.articleName,
+                    e.amount, e.currency, e.startDate, e.createdAt, e.status, e.checkoutSession, e.checkoutUrl,
+                    e.paidAt, e.activatedAt, e.attempts, e.lastError);
+            this.version = e.version;
+        }
+    }
+
+    MongoOrderEntity set(Order order) {
+        id = order.id().toString();
+        customerId = order.customer().toString();
+        articleId = order.article().toString();
+        articleName = order.articleName();
+        amount = order.amount();
+        currency = order.currency();
+        startDate = order.startDate();
+        status = order.status();
+        checkoutSession = order.checkoutSession();
+        checkoutUrl = order.checkoutUrl();
+        createdAt = order.createdAt();
+        paidAt = order.paidAt();
+        activatedAt = order.activatedAt();
+        attempts = order.attempts();
+        lastError = order.lastError();
+        return this;
+    }
+
+    Order toDomain() {
+        return new Loaded(this);
+    }
+}

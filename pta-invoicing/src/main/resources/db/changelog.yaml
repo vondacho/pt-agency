@@ -1,0 +1,22 @@
+# Collections and indexes of pta-invoicing, applied at start by Liquibase MongoDB. Never edit an applied changeset:
+# add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 1.0.0-order
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: order
+        # a checkout session belongs to one order (orders without a session yet are not indexed)
+        - createIndex:
+            collectionName: order
+            keys: '{ "checkoutSession": 1 }'
+            options: '{ "name": "order_checkout_session", "unique": true, "partialFilterExpression": { "checkoutSession": { "$type": "string" } } }'
+        - createIndex:
+            collectionName: order
+            keys: '{ "customerId": 1, "createdAt": -1 }'
+            options: '{ "name": "order_customer" }'
+        - createIndex:
+            collectionName: order
+            keys: '{ "status": 1, "createdAt": 1 }'
+            options: '{ "name": "order_status" }'

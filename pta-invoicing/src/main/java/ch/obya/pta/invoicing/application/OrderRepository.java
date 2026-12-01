@@ -1,0 +1,24 @@
+package ch.obya.pta.invoicing.application;
+
+import java.util.List;
+import java.util.UUID;
+
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.invoicing.domain.Order;
+
+public interface OrderRepository {
+
+    Uni<Order> save(Order order);
+
+    /** The order, or a null item. */
+    Uni<Order> findOne(UUID id);
+
+    /** The order of a checkout session, or a null item. */
+    Uni<Order> findBySession(String session);
+
+    /** The customer's orders, latest first. */
+    Uni<List<Order>> findByCustomer(UUID customer);
+
+    Uni<List<Order>> findByStatus(Order.Status status);
+}

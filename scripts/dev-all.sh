@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Starts the participant booking stack in dev mode, each service with its own MongoDB database (Dev Services):
-#   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-www :8081 (+ Keycloak :8180)   pta-backoffice :8085
+#   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-www :8081 (+ Keycloak :8180)
+#   pta-backoffice :8085
 #   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025, read them on :8090)
 # Logs go to <module>/target/dev.log; Ctrl-C stops everything.
+# Online payment needs Stripe test keys in pta-invoicing/.env (see pta-invoicing/README.md); without them, the shop
+# only offers requests confirmed by the coach.
 #
 # Needs Docker (Dev Services). With Rancher Desktop, if /var/run/docker.sock is not available:
 #   DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
@@ -57,10 +60,11 @@ echo "Starting GreenMail, log: pta-auth/target/greenmail.log"
 pids+=($!)
 wait_for GreenMail http://localhost:8090/api/service/readiness
 
-# pta-booking needs pta-customer and pta-shopping; pta-www needs pta-booking
+# pta-booking and pta-invoicing need pta-customer and pta-shopping; pta-www needs them all
 start pta-customer 5006
 start pta-shopping 5007
 start pta-booking 5005
+start pta-invoicing 5010
 if [ -n "${PTA_INSTANCE:-}" ]; then
   dir="$root/${PTA_INSTANCE%/}"
   [ -f "$dir/application.properties" ] || { echo "No $PTA_INSTANCE/application.properties" >&2; exit 1; }
@@ -75,6 +79,7 @@ unset QUARKUS_CONFIG_LOCATIONS PTA_BRAND_ASSETS_DIR
 wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00000000000a
 wait_for pta-shopping http://localhost:8083/articles/50000000-0000-0000-0000-000000000001
 wait_for pta-booking http://localhost:8080/sessions
+wait_for pta-invoicing http://localhost:8084/checkouts/availability
 wait_for pta-www http://localhost:8081/api/me
 # only once pta-www is up: pta-backoffice then finds and shares the Keycloak that pta-www started (and its realm);
 # started together, both would start a Keycloak on :8180 and one would fail

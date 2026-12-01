@@ -1,2 +1,55 @@
 # pta-invoicing
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/invoicing.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-invoicing.yml/badge.svg)
+
+Subscriptions and passes bought online, paid through [Stripe Checkout](https://docs.stripe.com/payments/checkout):
+the participant pays on Stripe's hosted page, so no card data reaches the coach. Orders live in MongoDB (database
+`pta-invoicing`, collections and indexes by Liquibase MongoDB); an order is one document, saved only if unchanged
+since read, so a notification and a reconciliation settling it at once cannot both win: the loser reads again.
+
+## Currency and payment methods, per instance
+
+- `PTA_PAYMENT_CURRENCY`: `chf` (default) or `eur`, e.g. `eur` for a coach in Portugal.
+- The methods offered are the ones **enabled in the instance's Stripe Dashboard** (Settings → Payment methods): no
+  method is imposed by the code. In Portugal: cards, **MB WAY** (immediate, confirmed in the app within 4 minutes)
+  and **Multibanco** (a reference paid within 7 days: the order stays `PENDING` until Stripe's
+  `checkout.session.async_payment_succeeded`). Neither MB WAY nor Multibanco supports recurring payments.
+- The checkout speaks the participant's language (`language` of `POST /checkouts`: fr, en, de, es, pt).
+
+## How an order goes
+
+`PENDING` (checkout open) → `PAID` (Stripe notified the payment) → `ACTIVATED` (the subscription exists in
+pta-customer). An abandoned checkout becomes `EXPIRED`, a refused asynchronous payment `FAILED`.
+
+- The price is the catalogue's (pta-shopping); the purchase is checked against the customer's subscriptions
+  (pta-customer) before any payment.
+- Stripe notifies `POST /webhooks/stripe`; every notification's signature is verified.
+- A participant coming back before the notification gets the order settled by asking Stripe.
+- A paid order whose activation failed keeps the error and is retried every minute;
+  `GET /orders?status=PAID` lists the ones still waiting.
+
+## Running it with Stripe test mode
+
+The keys are secrets: never commit them. In dev, put them in a `.env` file next to this README (git-ignored):
+
+```
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+```
+
+- `STRIPE_SECRET_KEY`: Stripe dashboard → Developers → API keys, in **test mode**.
+- `STRIPE_WEBHOOK_SECRET`: printed by the [Stripe CLI](https://docs.stripe.com/stripe-cli) when forwarding the
+  notifications to the dev service:
+
+  ```
+  stripe listen --forward-to localhost:8084/webhooks/stripe \
+    --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed
+  ```
+
+Without the CLI, orders are still settled when the participant comes back to the shop.
+Pay with Stripe's [test cards](https://docs.stripe.com/testing), e.g. `4242 4242 4242 4242`, any future date and CVC.
+
+Without `STRIPE_SECRET_KEY`, online payment is reported unavailable and the shop only offers the desk.
+
+In production: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (of a webhook endpoint created in the dashboard for
+`https://<host>/webhooks/stripe`, with the four events above), `PTA_INVOICING_MONGODB_URL`, `PTA_PAYMENT_CURRENCY`,
+`PTA_SHOPPING_URL`, `PTA_CUSTOMER_URL`.

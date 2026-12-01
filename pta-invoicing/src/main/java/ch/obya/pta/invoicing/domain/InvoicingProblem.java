@@ -1,0 +1,28 @@
+package ch.obya.pta.invoicing.domain;
+
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
+
+import ch.obya.pta.common.domain.util.Problem;
+
+@Getter
+@Accessors(fluent = true)
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+public enum InvoicingProblem implements Problem {
+
+    NoOrder("Order %s does not exist."),
+    AmountInvalid("Order amount %s must be positive."),
+    UnknownArticle("Article %s does not exist."),
+    NotForSale("Article %s cannot be bought online: %s."),
+    StartDateInvalid("The start date %s must be between today and %s."),
+    AlreadyHeld("You already hold %s until %s: choose a start after that day."),
+    IllegalTransition("Order %s is %s: it cannot become %s."),
+    PaymentUnavailable("Online payment is not available."),
+    InvalidNotification("The payment notification is not valid: %s"),
+    ServiceUnavailable("Service %s is unavailable: %s"),
+    ConcurrentModification("Order %s was changed meanwhile: try again.");
+
+    private final String text;
+}

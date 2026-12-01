@@ -1,0 +1,74 @@
+package ch.obya.pta.invoicing.infrastructure.external;
+
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.UUID;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.WebApplicationException;
+
+import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
+import org.jboss.resteasy.reactive.RestPath;
+
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.invoicing.application.Catalogue;
+import ch.obya.pta.invoicing.domain.InvoicingProblem;
+
+/** Articles and prices, as held by pta-shopping. */
+@ApplicationScoped
+public class ShoppingCatalogueAdapter implements Catalogue {
+
+    /** The part of pta-shopping's article representation needed here. */
+    public record ArticleView(Ref id, Content name, Validity validity, Price price, Set<Tag> profile) {
+    }
+
+    public record Ref(UUID id) {
+    }
+
+    public record Content(String content) {
+    }
+
+    public record Validity(LocalDate from, LocalDate to) {
+    }
+
+    public record Price(Double value) {
+    }
+
+    public record Tag(String name) {
+    }
+
+    @Path("/articles")
+    @RegisterRestClient(configKey = "shopping")
+    public interface ShoppingClient {
+        @GET
+        @Path("/{id}")
+        Uni<ArticleView> article(@RestPath UUID id);
+    }
+
+    @RestClient
+    ShoppingClient client;
+
+    @Override
+    public Uni<Article> article(UUID id) {
+        return client.article(id)
+                .map(a -> new Article(id, a.name().content(), a.price() == null ? null : a.price().value(), offered(a)))
+                .onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
+                        ? InvoicingProblem.UnknownArticle.toException(id).get()
+                        : InvoicingProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
+    }
+
+    /** A subscription or a pass, on sale today. */
+    private static boolean offered(ArticleView article) {
+        var kind = article.profile() != null
+                && (article.profile().contains(new Tag("SUBSCRIPTION")) || article.profile().contains(new Tag("PASS")));
+        var today = LocalDate.now();
+        var validity = article.validity();
+        var onSale = validity == null || ((validity.from() == null || !today.isBefore(validity.from()))
+                && (validity.to() == null || !today.isAfter(validity.to())));
+        return kind && onSale;
+    }
+}
