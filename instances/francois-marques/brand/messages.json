@@ -1,0 +1,78 @@
+{
+  "pt": {
+    "home": {
+      "intro": "Treino personalizado à medida dos seus objetivos: retomar a forma, perder peso, ganhar músculo, preparar uma maratona. Em sua casa, à distância ou no ginásio, sozinho/a ou com até três amigos. Veja as sessões e inicie sessão para reservar.",
+      "requestedOn": "Pedido em {date} · a aguardar confirmação do François"
+    },
+    "footer": { "agency": "François" },
+    "shop": { "lead": "Escolha como quer treinar comigo. Peça aqui uma assinatura ou um cartão: começa assim que eu o confirmar." },
+    "profile": { "contactNote": "É assim que o François o/a contacta. O e-mail de início de sessão é gerido com a sua conta." },
+    "complete": { "note": "O seu nome e e-mail vêm da sua conta. O François usa estes dados para gerir as suas assinaturas e contactá-lo/a." },
+    "info": {
+      "contactIntro": "Treino em sua casa, à distância ou no ginásio. Escreva-me, ou fale comigo no fim de uma sessão.",
+      "studio": "Personal trainer",
+      "paidAfter": "e o François confirma-o consigo.",
+      "passesRule": "Pedidos na loja e confirmados pelo François.",
+      "keep": "O seu nome, endereço de e-mail, número de telefone e moradas, as suas assinaturas e as suas reservas: o que o François precisa para organizar o seu treino.",
+      "signInRule": "Inicia sessão com o serviço de identidade do François. A sua sessão é guardada num cookie seguro; nenhum token de acesso é armazenado no seu navegador.",
+      "dataAfter": ", e pedir ao François que elimine a sua conta."
+    }
+  },
+  "fr": {
+    "home": {
+      "intro": "Un coaching sur mesure selon vos objectifs : remise en forme, perte de poids, renforcement musculaire, préparation d’un marathon. À domicile, à distance ou en salle, seul·e ou avec jusqu’à trois amis. Parcourez les séances et connectez-vous pour réserver.",
+      "requestedOn": "Demandé le {date} · en attente de confirmation par François"
+    },
+    "footer": { "agency": "François" },
+    "shop": { "lead": "Choisissez comment vous entraîner avec moi. Demandez ici un abonnement ou une carte : il commence dès que je le confirme." },
+    "profile": { "contactNote": "C’est ainsi que François vous contacte. L’e-mail de connexion se gère avec votre compte." },
+    "complete": { "note": "Votre nom et votre e-mail viennent de votre compte. François utilise ces informations pour gérer vos abonnements et vous contacter." },
+    "info": {
+      "contactIntro": "Entraînement à domicile, à distance ou en salle. Écrivez-moi, ou parlons-en à la fin d’une séance.",
+      "studio": "Coach sportif",
+      "paidAfter": "et François le confirme avec vous.",
+      "passesRule": "Demandés dans la boutique et confirmés par François.",
+      "keep": "Votre nom, votre adresse e-mail, votre numéro de téléphone et vos adresses, vos abonnements et vos réservations : ce dont François a besoin pour organiser votre entraînement.",
+      "signInRule": "Vous vous connectez avec le service d’identité de François. Votre session est conservée dans un cookie sécurisé ; aucun jeton d’accès n’est stocké dans votre navigateur.",
+      "dataAfter": ", et demander à François de supprimer votre compte."
+    }
+  },
+  "de": {
+    "home": {
+      "intro": "Massgeschneidertes Coaching für Ihre Ziele: wieder fit werden, abnehmen, Muskeln aufbauen, einen Marathon vorbereiten. Bei Ihnen zu Hause, online oder im Studio, allein oder mit bis zu drei Freunden. Entdecken Sie die Trainings und melden Sie sich zum Buchen an.",
+      "requestedOn": "Angefragt am {date} · wartet auf Bestätigung durch François"
+    },
+    "footer": { "agency": "François" },
+    "shop": { "lead": "Wählen Sie, wie Sie mit mir trainieren. Fragen Sie hier ein Abo oder eine Karte an: es beginnt, sobald ich es bestätige." },
+    "profile": { "contactNote": "So kontaktiert Sie François. Die E-Mail-Adresse für die Anmeldung verwalten Sie mit Ihrem Konto." },
+    "complete": { "note": "Name und E-Mail stammen aus Ihrem Konto. François verwendet diese Angaben, um Ihre Abos zu verwalten und Sie zu kontaktieren." },
+    "info": {
+      "contactIntro": "Training bei Ihnen zu Hause, online oder im Studio. Schreiben Sie mir, oder sprechen wir am Ende eines Trainings darüber.",
+      "studio": "Personal Trainer",
+      "paidAfter": "an, und François bestätigt es mit Ihnen.",
+      "passesRule": "Im Shop angefragt und von François bestätigt.",
+      "keep": "Ihren Namen, Ihre E-Mail-Adresse, Telefonnummer und Adressen, Ihre Abos und Ihre Buchungen: was François braucht, um Ihr Training zu organisieren.",
+      "signInRule": "Sie melden sich über den Identitätsdienst von François an. Ihre Sitzung wird in einem sicheren Cookie gespeichert; kein Zugriffstoken wird in Ihrem Browser abgelegt.",
+      "dataAfter": " einsehen und ändern, und François bitten, Ihr Konto zu löschen."
+    }
+  },
+  "en": {
+    "home": {
+      "intro": "Coaching tailored to your goals: getting back in shape, losing weight, building muscle, preparing a marathon. At your home, remotely or in the gym, alone or with up to three friends. Browse the sessions and sign in to book.",
+      "requestedOn": "Requested on {date} · awaiting confirmation by François"
+    },
+    "footer": { "agency": "François" },
+    "shop": { "lead": "Choose how you train with me. Request a subscription or a pass here: it starts once I confirm it." },
+    "profile": { "contactNote": "This is how François contacts you. Your sign-in e-mail is managed with your account." },
+    "complete": { "note": "Your name and e-mail come from your account. François uses these details to manage your subscriptions and contact you." },
+    "info": {
+      "contactIntro": "Training at your home, remotely or in the gym. Write to me, or let's talk at the end of a session.",
+      "studio": "Personal trainer",
+      "paidAfter": "and François confirms it with you.",
+      "passesRule": "Requested in the shop and confirmed by François.",
+      "keep": "Your name, email address, phone number and addresses, your subscriptions and your bookings: what François needs to organise your training.",
+      "signInRule": "You sign in with François's identity service. Your session is kept in a secure cookie; no access token is stored in your browser.",
+      "dataAfter": ", and ask François to delete your account."
+    }
+  }
+}

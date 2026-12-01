@@ -1,0 +1,48 @@
+/*
+ * François's colours, from his logo: teal #3bbbcc and black. Daylight uses a darker teal (#0d7a87) so that white
+ * text on it stays readable; night uses the logo's teal. The header is a deep teal-ink under his TRX photo.
+ */
+:root {
+  --bg: #f4fafb;
+  --surface: #ffffff;
+  --border: #d9e9ec;
+  --track: #e6f2f4;
+  --text: #141b1d;
+  --text-secondary: #55666a;
+  --accent: #0d7a87;
+  --on-accent: #ffffff;
+
+  --header-bg: #0f2d33;
+  --header-overlay: linear-gradient(90deg, rgb(15 45 51 / 0.92) 0%, rgb(15 45 51 / 0.6) 45%, rgb(15 45 51 / 0) 75%);
+  --banner-position: 80% 25%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0e1416;
+    --surface: #152024;
+    --border: #243338;
+    --track: #1d2a2e;
+    --text: #e8f2f3;
+    --text-secondary: #93a8ac;
+    --accent: #3bbbcc;
+    --on-accent: #06272c;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0e1416;
+  --surface: #152024;
+  --border: #243338;
+  --track: #1d2a2e;
+  --text: #e8f2f3;
+  --text-secondary: #93a8ac;
+  --accent: #3bbbcc;
+  --on-accent: #06272c;
+}
+
+/* his logo is black and teal: on a white plate in the dark header */
+.logo.is-image {
+  background: #ffffff;
+  border-radius: 0.5rem;
+}
