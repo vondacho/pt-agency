@@ -37,7 +37,7 @@
                 }
               </ul>
               @if (cell.more) {
-                <a class="more" routerLink="/sessions" [queryParams]="dayParams(cell.day)">+{{ cell.more }} more</a>
+                <a class="more" routerLink="/sessions" [queryParams]="dayParams(cell.day)">{{ t('sessions.more', { n: cell.more }) }}</a>
               }
             }
           </td>

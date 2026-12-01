@@ -6,6 +6,7 @@ import { SessionActions } from './session-actions';
 import { availabilityLabel, availabilityOf, Me, shortTime } from './session.model';
 import { cancellationLabel, seatsRules, SessionOverviewService } from './session-overview.model';
 import { longDay } from './calendar';
+import { Key, t } from '../i18n/i18n';
 
 export type OverviewTab = 'about' | 'place' | 'join';
 
@@ -21,6 +22,7 @@ export type OverviewTab = 'about' | 'place' | 'join';
   styleUrl: './session-overview.scss',
 })
 export class SessionOverviewDialog {
+  protected readonly t = t;
   readonly sessionId = input.required<string>();
   readonly me = input.required<Me>();
   readonly today = input.required<string>();
@@ -33,10 +35,10 @@ export class SessionOverviewDialog {
   readonly changed = output<void>();
 
   protected readonly overview = inject(SessionOverviewService).overviewOf(this.sessionId);
-  protected readonly tabs: { id: OverviewTab; label: string }[] = [
-    { id: 'about', label: 'About' },
-    { id: 'place', label: 'Where & who' },
-    { id: 'join', label: 'How to join' },
+  protected readonly tabs: { id: OverviewTab; label: Key }[] = [
+    { id: 'about', label: 'overview.about' },
+    { id: 'place', label: 'overview.place' },
+    { id: 'join', label: 'overview.join' },
   ];
   protected readonly tab = signal<OverviewTab>('about');
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');

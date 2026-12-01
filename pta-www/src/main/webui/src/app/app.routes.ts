@@ -16,14 +16,15 @@ export const legacyPlanningLinks: CanActivateFn = route => {
     : true;
 };
 
+/** Titles are message keys, translated by I18nTitleStrategy. */
 export const routes: Routes = [
-  { path: '', component: HomePage, canActivate: [legacyPlanningLinks], title: 'PT Agency' },
-  { path: 'sessions', component: SessionsPage, title: 'Sessions · PT Agency' },
-  { path: 'shop', component: ShopPage, title: 'Shop · PT Agency' },
-  { path: 'me/profile', component: ProfilePage, title: 'My profile · PT Agency' },
-  { path: 'me/complete', component: CompleteProfilePage, title: 'Complete your profile · PT Agency' },
-  { path: 'contact', component: InfoPage, data: { topic: 'contact' }, title: 'Contact · PT Agency' },
-  { path: 'terms', component: InfoPage, data: { topic: 'terms' }, title: 'Terms of use · PT Agency' },
-  { path: 'privacy', component: InfoPage, data: { topic: 'privacy' }, title: 'Privacy policy · PT Agency' },
+  { path: '', component: HomePage, canActivate: [legacyPlanningLinks], title: 'titles.home' },
+  { path: 'sessions', component: SessionsPage, title: 'titles.sessions' },
+  { path: 'shop', component: ShopPage, title: 'titles.shop' },
+  { path: 'me/profile', component: ProfilePage, title: 'titles.profile' },
+  { path: 'me/complete', component: CompleteProfilePage, title: 'titles.complete' },
+  { path: 'contact', component: InfoPage, data: { topic: 'contact' }, title: 'titles.contact' },
+  { path: 'terms', component: InfoPage, data: { topic: 'terms' }, title: 'titles.terms' },
+  { path: 'privacy', component: InfoPage, data: { topic: 'privacy' }, title: 'titles.privacy' },
   { path: '**', redirectTo: '' },
 ];

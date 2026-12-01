@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { App } from './app';
+import { setLang } from './i18n/i18n';
 import { Me } from './sessions/session.model';
 
 describe('App', () => {
@@ -23,7 +24,29 @@ describe('App', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    setLang('en');
+    localStorage.removeItem('pta-lang');
+  });
+
+  it('switches the language from the header: the page follows', async () => {
+    const page = await render({ authenticated: false, linked: false });
+    const switches = [...page.querySelectorAll<HTMLButtonElement>('.langs button')];
+    expect(switches.map(b => b.textContent?.trim())).toEqual(['FR', 'EN', 'ES']);
+    expect(switches[1].getAttribute('aria-pressed')).toBe('true');
+
+    switches[0].click();
+    TestBed.tick();
+    expect(switches[0].getAttribute('aria-pressed')).toBe('true');
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Séances', 'Boutique']);
+    expect(page.querySelector('.account .sign')?.textContent?.trim()).toBe('Se connecter');
+    expect(document.documentElement.lang).toBe('fr');
+
+    switches[2].click();
+    TestBed.tick();
+    expect(page.querySelector('.account .sign')?.textContent?.trim()).toBe('Iniciar sesión');
+  });
 
   it('lays the page out as a header, the content and a footer', async () => {
     const page = await render({ authenticated: false, linked: false });

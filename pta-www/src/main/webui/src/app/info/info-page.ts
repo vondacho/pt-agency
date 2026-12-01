@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { t } from '../i18n/i18n';
 
 export type InfoTopic = 'contact' | 'terms' | 'privacy';
 
@@ -11,5 +12,6 @@ export type InfoTopic = 'contact' | 'terms' | 'privacy';
   styleUrl: './info-page.scss',
 })
 export class InfoPage {
+  protected readonly t = t;
   readonly topic = input.required<InfoTopic>();
 }

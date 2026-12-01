@@ -1,20 +1,20 @@
 <div class="canvas">
   <header class="site-header">
     <div class="bar container">
-      <a class="brand" routerLink="/" aria-label="PT Agency, home">
+      <a class="brand" routerLink="/" [attr.aria-label]="t('header.homeLabel', { brand: t('brand') })">
         <span class="logo" aria-hidden="true">PT</span>
-        <span class="brand-name">PT Agency</span>
+        <span class="brand-name">{{ t('brand') }}</span>
       </a>
 
-      <nav class="main-nav" aria-label="Main">
-        <a routerLink="/sessions" routerLinkActive="is-active" ariaCurrentWhenActive="page">Sessions</a>
-        <a routerLink="/shop" routerLinkActive="is-active" ariaCurrentWhenActive="page">Shop</a>
+      <nav class="main-nav" [attr.aria-label]="t('header.mainNav')">
+        <a routerLink="/sessions" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('header.sessions') }}</a>
+        <a routerLink="/shop" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('header.shop') }}</a>
       </nav>
 
       <!-- daylight or night: shows the mode it switches to -->
       <button type="button" class="theme" (click)="themes.toggle()"
-              [attr.aria-label]="themes.theme() === 'dark' ? 'Switch to daylight mode' : 'Switch to night mode'"
-              [attr.title]="themes.theme() === 'dark' ? 'Daylight mode' : 'Night mode'">
+              [attr.aria-label]="t(themes.theme() === 'dark' ? 'header.toDaylight' : 'header.toNight')"
+              [attr.title]="t(themes.theme() === 'dark' ? 'header.daylight' : 'header.night')">
         @if (themes.theme() === 'dark') {
           <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
             <circle cx="12" cy="12" r="4.5" />
@@ -27,25 +27,33 @@
         }
       </button>
 
+      <!-- the language of the site: each one named in itself -->
+      <div class="langs" role="group" [attr.aria-label]="t('header.language')">
+        @for (l of langs; track l) {
+          <button type="button" class="lang" [attr.lang]="l" [attr.aria-pressed]="lang() === l"
+                  [attr.aria-label]="langNames[l]" [attr.title]="langNames[l]" (click)="setLang(l)">{{ l.toUpperCase() }}</button>
+        }
+      </div>
+
       @if (auth.loaded()) {
-        <nav class="account" aria-label="Account">
+        <nav class="account" [attr.aria-label]="t('header.account')">
           @if (auth.me().authenticated) {
             <a class="me" routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
-               ariaCurrentWhenActive="page" [attr.aria-label]="auth.me().name + ', my space'">
+               ariaCurrentWhenActive="page" [attr.aria-label]="t('header.mySpaceLabel', { name: auth.me().name ?? '' })">
               <span class="initials" aria-hidden="true">{{ initials() }}</span>
               <span class="name">{{ auth.me().name }}</span>
             </a>
-            <a class="sign" href="/logout">Sign out</a>
+            <a class="sign" href="/logout">{{ t('common.signOut') }}</a>
           } @else {
-            <a class="sign is-primary" [href]="themes.signInUrl()">Sign in</a>
+            <a class="sign is-primary" [href]="themes.signInUrl()">{{ t('common.signIn') }}</a>
           }
         </nav>
       }
     </div>
 
     <div class="hero container">
-      <p class="tagline">Move better. Feel stronger.</p>
-      <p class="subline">Personal training and group courses, every day of the week.</p>
+      <p class="tagline">{{ t('header.tagline') }}</p>
+      <p class="subline">{{ t('header.subline') }}</p>
     </div>
   </header>
 
@@ -59,34 +67,34 @@
     <div class="container">
       <div class="columns">
         <nav aria-labelledby="footer-training">
-          <h2 id="footer-training">Training</h2>
+          <h2 id="footer-training">{{ t('footer.training') }}</h2>
           <ul>
-            <li><a routerLink="/sessions">Sessions</a></li>
-            <li><a routerLink="/shop">Subscriptions and passes</a></li>
+            <li><a routerLink="/sessions">{{ t('footer.sessions') }}</a></li>
+            <li><a routerLink="/shop">{{ t('common.passes') }}</a></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-account">
-          <h2 id="footer-account">Your account</h2>
+          <h2 id="footer-account">{{ t('footer.account') }}</h2>
           <ul>
             @if (auth.me().authenticated) {
-              <li><a routerLink="/">My space</a></li>
-              <li><a routerLink="/me/profile">Profile</a></li>
-              <li><a href="/logout">Sign out</a></li>
+              <li><a routerLink="/">{{ t('footer.mySpace') }}</a></li>
+              <li><a routerLink="/me/profile">{{ t('footer.profile') }}</a></li>
+              <li><a href="/logout">{{ t('common.signOut') }}</a></li>
             } @else {
-              <li><a [href]="themes.signInUrl()">Sign in</a></li>
+              <li><a [href]="themes.signInUrl()">{{ t('common.signIn') }}</a></li>
             }
           </ul>
         </nav>
         <nav aria-labelledby="footer-agency">
-          <h2 id="footer-agency">The agency</h2>
+          <h2 id="footer-agency">{{ t('footer.agency') }}</h2>
           <ul>
-            <li><a routerLink="/contact">Contact</a></li>
-            <li><a routerLink="/terms">Terms of use</a></li>
-            <li><a routerLink="/privacy">Privacy policy</a></li>
+            <li><a routerLink="/contact">{{ t('footer.contact') }}</a></li>
+            <li><a routerLink="/terms">{{ t('footer.terms') }}</a></li>
+            <li><a routerLink="/privacy">{{ t('footer.privacy') }}</a></li>
           </ul>
         </nav>
       </div>
-      <p class="copyright">© {{ year }} PT Agency</p>
+      <p class="copyright">© {{ year }} {{ t('brand') }}</p>
     </div>
   </footer>
 </div>

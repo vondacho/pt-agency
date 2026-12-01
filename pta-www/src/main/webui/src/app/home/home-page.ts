@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
+import { t, tp } from '../i18n/i18n';
 import { MySubscriptions, shortDate } from '../me/my-space.model';
 import { MyBookings, MyProfile, MySubscriptionsService } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
@@ -34,6 +35,8 @@ export class HomePage {
     profile: inject(MyProfile).profile,
   };
 
+  protected readonly t = t;
+  protected readonly tp = tp;
   protected readonly me = this.auth.me;
   protected readonly loaded = this.auth.loaded;
 

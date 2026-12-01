@@ -7,6 +7,7 @@ import { problemDetail } from '../sessions/booking-actions.service';
 import { Address } from './my-space.model';
 import { MyProfile } from './my-space.service';
 import { ThemeService } from '../theme/theme.service';
+import { t } from '../i18n/i18n';
 
 type Status = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind: 'error'; message: string };
 
@@ -20,6 +21,7 @@ type Status = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind
   styleUrl: './profile-page.scss',
 })
 export class ProfilePage {
+  protected readonly t = t;
   /** For the sign-in links: they tell the sign-in pages the daylight/night mode. */
   protected readonly themes = inject(ThemeService);
   private readonly fb = inject(NonNullableFormBuilder);

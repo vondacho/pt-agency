@@ -3,6 +3,7 @@ import { afterRenderEffect, Component, computed, ElementRef, inject, input, outp
 import { Axis, hasStarted, hoursOf, layoutDay } from './schedule';
 import { SessionActions } from './session-actions';
 import { availabilityLabel, availabilityOf, Me, Session, shortTime } from './session.model';
+import { t } from '../i18n/i18n';
 
 /** Height of one hour on the day grid, in pixels. */
 const HOUR_HEIGHT = 120;
@@ -19,6 +20,7 @@ const MIN_BLOCK_MINUTES = 60;
   styleUrl: './day-view.scss',
 })
 export class DayView {
+  protected readonly t = t;
   readonly day = input.required<string>();
   /** Sessions of the day (others are ignored). */
   readonly sessions = input.required<Session[]>();
@@ -79,7 +81,7 @@ export class DayView {
 
   protected seats(session: Session): string {
     const { bookedSeats, maxSeats, minSeats } = session;
-    const booked = maxSeats != null ? `${bookedSeats} of ${maxSeats} booked` : `${bookedSeats} booked`;
-    return minSeats && minSeats > 1 ? `${booked} · min. ${minSeats}` : booked;
+    const booked = maxSeats != null ? t('sessions.bookedOf', { booked: bookedSeats, max: maxSeats }) : t('sessions.booked', { booked: bookedSeats });
+    return minSeats && minSeats > 1 ? `${booked} · ${t('sessions.min', { n: minSeats })}` : booked;
   }
 }

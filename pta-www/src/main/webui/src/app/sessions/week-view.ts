@@ -3,6 +3,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { longDay, shortDay } from './calendar';
 import { Axis, hasStarted, hoursOf, layoutDay, Placed } from './schedule';
 import { availabilityLabel, availabilityOf, participantBookingLabel, Session, shortTime } from './session.model';
+import { t } from '../i18n/i18n';
 
 /** Height of one hour on the week grid, in pixels. */
 const HOUR_HEIGHT = 84;
@@ -28,6 +29,7 @@ interface DayColumn {
   styleUrl: './week-view.scss',
 })
 export class WeekView {
+  protected readonly t = t;
   readonly days = input.required<string[]>();
   readonly sessions = input.required<Session[]>();
   readonly axis = input.required<Axis>();
@@ -76,14 +78,14 @@ export class WeekView {
   }
 
   protected seats(session: Session): string {
-    return session.maxSeats != null ? `${session.bookedSeats}/${session.maxSeats}` : `${session.bookedSeats} booked`;
+    return session.maxSeats != null ? `${session.bookedSeats}/${session.maxSeats}` : t('sessions.booked', { booked: session.bookedSeats });
   }
 
   /** Everything the block conveys visually, for screen readers. */
   protected describe(session: Session): string {
     return [
       session.title,
-      `${longDay(session.day)}, ${shortTime(session.start)} to ${shortTime(session.stop)}`,
+      t('sessions.fromTo', { day: longDay(session.day), start: shortTime(session.start), stop: shortTime(session.stop) }),
       session.location,
       availabilityLabel(availabilityOf(session)),
       participantBookingLabel(session),

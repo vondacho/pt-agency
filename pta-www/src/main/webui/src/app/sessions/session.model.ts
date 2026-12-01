@@ -1,3 +1,5 @@
+import { t, tp } from '../i18n/i18n';
+
 /** A training session as served by `GET /api/sessions` (source of truth: pta-booking). */
 export interface Session {
   id: string;
@@ -37,8 +39,8 @@ export interface Me {
 export type BookingAction =
   | { kind: 'sign-in' }
   | { kind: 'not-linked' }
-  | { kind: 'book'; label: 'Book' | 'Join waiting list' }
-  | { kind: 'cancel'; label: 'Cancel booking' | 'Leave waiting list' };
+  | { kind: 'book'; label: string }
+  | { kind: 'cancel'; label: string };
 
 /** What the participant can do with a session, given who they are and their booking. */
 export function bookingActionFor(session: Session, me: Me): BookingAction {
@@ -47,11 +49,11 @@ export function bookingActionFor(session: Session, me: Me): BookingAction {
   switch (session.participantBooking) {
     case 'DONE':
     case 'PREBOOKED':
-      return { kind: 'cancel', label: 'Cancel booking' };
+      return { kind: 'cancel', label: t('booking.cancel') };
     case 'WAITING':
-      return { kind: 'cancel', label: 'Leave waiting list' };
+      return { kind: 'cancel', label: t('booking.leaveWaitingList') };
     default:
-      return { kind: 'book', label: session.availableSeats === 0 ? 'Join waiting list' : 'Book' };
+      return { kind: 'book', label: t(session.availableSeats === 0 ? 'booking.joinWaitingList' : 'booking.book') };
   }
 }
 
@@ -59,13 +61,13 @@ export function bookingActionFor(session: Session, me: Me): BookingAction {
 export function participantBookingLabel(session: Session): string | null {
   switch (session.participantBooking) {
     case 'DONE':
-      return "You're booked";
+      return t('booking.youreBooked');
     case 'PREBOOKED': {
       const missing = Math.max(1, (session.minSeats ?? 0) - session.bookedSeats);
-      return `Pre-booked · confirmed once ${missing} more ${missing === 1 ? 'joins' : 'join'}`;
+      return tp('booking.prebooked', missing);
     }
     case 'WAITING':
-      return 'On the waiting list';
+      return t('booking.waiting');
     default:
       return null;
   }
@@ -95,14 +97,14 @@ export function availabilityLabel(availability: Availability): string {
   switch (availability.kind) {
     case 'full':
       return availability.waitlisted > 0
-        ? `Full · ${availability.waitlisted} on the waiting list`
-        : 'Full';
+        ? t('booking.fullWaiting', { n: availability.waitlisted })
+        : t('booking.full');
     case 'needs-more':
-      return `Needs ${availability.missing} more to take place`;
+      return t('booking.needsMore', { n: availability.missing });
     case 'open':
       return availability.available == null
-        ? 'Open'
-        : `${availability.available} ${availability.available === 1 ? 'seat' : 'seats'} left`;
+        ? t('booking.open')
+        : tp('booking.seatsLeft', availability.available);
   }
 }
 

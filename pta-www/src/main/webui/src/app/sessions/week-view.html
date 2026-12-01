@@ -32,7 +32,7 @@
                 (click)="open.emit({ day: column.day, session: block.session.id })">
           <span class="line">
             <span class="time">{{ time(block.session) }}</span>
-            <span class="seats">{{ seats(block.session) }}@if (block.session.participantBooking) { · you}</span>
+            <span class="seats">{{ seats(block.session) }}@if (block.session.participantBooking) { · {{ t('sessions.you') }}}</span>
           </span>
           <span class="title">{{ block.session.title }}</span>
         </button>

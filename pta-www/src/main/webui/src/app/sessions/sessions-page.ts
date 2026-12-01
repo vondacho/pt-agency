@@ -2,13 +2,14 @@ import { Component, computed, DestroyRef, inject, input, signal } from '@angular
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
-import { addDays, addMonths, dayHeading, isIsoDate, longDay, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, startOfWeek, today, weekDays } from './calendar';
+import { addDays, addMonths, dayHeading, daysBetween, isIsoDate, longDay, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, startOfWeek, today, weekDays } from './calendar';
 import { DayView } from './day-view';
 import { MonthView } from './month-view';
 import { axisFor } from './schedule';
 import { SessionOverviewDialog } from './session-overview';
 import { SessionService } from './session.service';
 import { WeekView } from './week-view';
+import { Key, t, tp } from '../i18n/i18n';
 
 export type View = 'month' | 'week' | 'day';
 
@@ -28,6 +29,8 @@ const NARROW = '(max-width: 719px)';
   styleUrl: './sessions-page.scss',
 })
 export class SessionsPage {
+  protected readonly t = t;
+  protected readonly tp = tp;
   /** `week` (default), `month` or `day`. */
   readonly view = input<string>();
   /** Any day of the month or week to show, or the day to show. */
@@ -79,8 +82,9 @@ export class SessionsPage {
   protected readonly title = computed(() => {
     if (this.effectiveView() === 'month') return monthLabel(this.selected());
     if (this.effectiveView() === 'week') return periodLabel(this.period().from, this.period().to);
+    const offset = daysBetween(this.today, this.selected());
     const relative = dayHeading(this.selected(), this.today).relative;
-    return relative === 'Today' || relative === 'Tomorrow' ? `${relative}, ${longDay(this.selected())}` : longDay(this.selected());
+    return offset === 0 || offset === 1 ? `${relative}, ${longDay(this.selected())}` : longDay(this.selected());
   });
 
   protected readonly strip = computed(() =>
@@ -117,8 +121,11 @@ export class SessionsPage {
       case 'day': return this.selected() === this.today;
     }
   });
-  protected readonly currentLabel = computed(() => ({ month: 'This month', week: 'This week', day: 'Today' })[this.effectiveView()]);
-  protected readonly viewLabels: Record<View, string> = { month: 'Month', week: 'Week', day: 'Day' };
+  protected readonly currentLabel = computed(() => t(({ month: 'sessions.thisMonth', week: 'sessions.thisWeek', day: 'sessions.today' } as const)[this.effectiveView()]));
+  protected readonly viewLabels = { month: 'sessions.month', week: 'sessions.week', day: 'sessions.day' } as const satisfies Record<View, Key>;
+  protected readonly chooseLabels = { month: 'sessions.choose.month', week: 'sessions.choose.week', day: 'sessions.choose.day' } as const satisfies Record<View, Key>;
+  protected readonly previousLabels = { month: 'sessions.previous.month', week: 'sessions.previous.week', day: 'sessions.previous.day' } as const satisfies Record<View, Key>;
+  protected readonly nextLabels = { month: 'sessions.next.month', week: 'sessions.next.week', day: 'sessions.next.day' } as const satisfies Record<View, Key>;
 
   constructor() {
     const destroyRef = inject(DestroyRef);

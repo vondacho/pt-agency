@@ -1,6 +1,6 @@
 @if (daySessions().length === 0) {
   <div class="notice">
-    <p><strong>No sessions on this day.</strong></p>
+    <p><strong>{{ t('sessions.noneThisDay') }}</strong></p>
   </div>
 } @else {
   <div class="day" [style.--hour-height.px]="hourHeight">
@@ -10,7 +10,7 @@
       }
     </div>
 
-    <div class="column" role="list" aria-label="Sessions of the day" [style.height.px]="gridHeight()">
+    <div class="column" role="list" [attr.aria-label]="t('sessions.ofTheDay')" [style.height.px]="gridHeight()">
       @if (nowTop() !== null) {
         <div class="now" [style.top.px]="nowTop()" aria-hidden="true"></div>
       }

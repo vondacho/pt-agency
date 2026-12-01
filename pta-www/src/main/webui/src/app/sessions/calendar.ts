@@ -1,7 +1,10 @@
 /**
  * Calendar helpers working on ISO local dates (`YYYY-MM-DD`).
  * Dates are handled in the participant's local time zone: never through `toISOString()`, which shifts to UTC.
+ * Names of days and months are in the current language (see i18n), unless a locale is given.
  */
+
+import { locale as currentLocale, t } from '../i18n/i18n';
 
 export const WEEK_LENGTH = 7;
 
@@ -28,13 +31,13 @@ export function daysBetween(from: string, to: string): number {
   return Math.round(ms / 86_400_000);
 }
 
-/** `Today`, `Tomorrow`, or the weekday, followed by the day and month in the participant's locale. */
-export function dayHeading(isoDate: string, reference: string = today(), locale?: string): { relative: string; date: string } {
+/** `Today`, `Tomorrow` (in the current language), or the weekday, followed by the day and month in the participant's locale. */
+export function dayHeading(isoDate: string, reference: string = today(), locale: string = currentLocale()): { relative: string; date: string } {
   const date = parse(isoDate);
   const offset = daysBetween(reference, isoDate);
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(date);
   return {
-    relative: offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : weekday,
+    relative: offset === 0 ? t('calendar.today') : offset === 1 ? t('calendar.tomorrow') : weekday,
     date: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(date),
   };
 }
@@ -79,7 +82,7 @@ export function monthWeeks(isoDate: string): string[][] {
 }
 
 /** e.g. `November 2026` */
-export function monthLabel(isoDate: string, locale?: string): string {
+export function monthLabel(isoDate: string, locale: string = currentLocale()): string {
   return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(parse(isoDate));
 }
 
@@ -95,7 +98,7 @@ export function nowMinutes(now: Date = new Date()): number {
 }
 
 /** e.g. `Mon` and `24` */
-export function shortDay(isoDate: string, locale?: string): { weekday: string; day: string } {
+export function shortDay(isoDate: string, locale: string = currentLocale()): { weekday: string; day: string } {
   const date = parse(isoDate);
   return {
     weekday: new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date),
@@ -104,12 +107,12 @@ export function shortDay(isoDate: string, locale?: string): { weekday: string; d
 }
 
 /** e.g. `Thursday 26 November` */
-export function longDay(isoDate: string, locale?: string): string {
+export function longDay(isoDate: string, locale: string = currentLocale()): string {
   return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(parse(isoDate));
 }
 
 /** e.g. `23 – 29 November 2026`, or `30 November – 6 December 2026` */
-export function periodLabel(from: string, to: string, locale?: string): string {
+export function periodLabel(from: string, to: string, locale: string = currentLocale()): string {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
     .formatRange(parse(from), parse(to));
 }

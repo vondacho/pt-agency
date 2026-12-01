@@ -219,6 +219,45 @@
   color: rgb(255 255 255 / 0.88);
 }
 
+/* Language switch: FR · EN · ES, the current one highlighted. */
+.langs {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0.15rem;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.lang {
+  min-width: 2.1rem;
+  padding: 0.25rem 0.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.85);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+
+  &:hover {
+    color: #ffffff;
+    background: rgb(255 255 255 / 0.15);
+  }
+
+  &[aria-pressed='true'] {
+    background: #ffffff;
+    color: #1d2350;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
+
 /* Content */
 .content {
   padding-top: 2rem;

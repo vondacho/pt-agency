@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { t } from '../i18n/i18n';
 
 /** Marks state-changing API calls as coming from the SPA (CSRF protection, checked by pta-www). */
 export const ptaRequestHeader: HttpInterceptorFn = (request, next) =>
@@ -38,9 +39,9 @@ export class BookingActions {
 /** The problem detail sent by pta-www, or a generic message. */
 export function problemDetail(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
-    if (error.status === 401) return 'Your session has expired. Please sign in again.';
+    if (error.status === 401) return t('common.sessionExpired');
     const detail = (error.error as { detail?: unknown } | null)?.detail;
     if (typeof detail === 'string' && detail) return detail;
   }
-  return 'Something went wrong. Please try again.';
+  return t('common.failed');
 }

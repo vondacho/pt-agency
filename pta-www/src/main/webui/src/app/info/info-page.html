@@ -1,37 +1,30 @@
 <article class="info">
   @switch (topic()) {
     @case ('contact') {
-      <h1>Contact</h1>
-      <p>Come and see us at the studio, or ask your coach at the end of a session.</p>
-      <h2>Studio</h2>
-      <p>PT Agency studio<br>Rue du Lac 12, 1003 Lausanne</p>
-      <p>Subscriptions and passes are paid at the desk: request one in the <a routerLink="/shop">shop</a> and the
-        agency confirms it with you.</p>
+      <h1>{{ t('info.contact') }}</h1>
+      <p>{{ t('info.contactIntro') }}</p>
+      <h2>{{ t('info.studio') }}</h2>
+      <p>{{ t('info.studioName') }}<br>Rue du Lac 12, 1003 Lausanne</p>
+      <p>{{ t('info.paidBefore') }} <a routerLink="/shop">{{ t('info.shop') }}</a> {{ t('info.paidAfter') }}</p>
     }
     @case ('terms') {
-      <h1>Terms of use</h1>
-      <h2>Booking</h2>
-      <p>Booking a session needs a subscription or a pass valid on the session's day and giving access to it.</p>
-      <p>A group session takes place once its minimum number of participants is reached: until then your seat is
-        pre-booked. When a session is full you can join its waiting list; a freed seat goes to the first person
-        waiting.</p>
-      <h2>Cancellation</h2>
-      <p>Each course sets until when a booked seat can be cancelled, e.g. 12 hours before the start; the session's
-        overview tells it. Leaving the waiting list or a pre-booking is possible until the start.</p>
-      <h2>Subscriptions and passes</h2>
-      <p>Requested in the shop, confirmed by the agency and paid at the desk.</p>
+      <h1>{{ t('info.terms') }}</h1>
+      <h2>{{ t('info.booking') }}</h2>
+      <p>{{ t('info.bookingNeeds') }}</p>
+      <p>{{ t('info.groupRule') }}</p>
+      <h2>{{ t('info.cancellation') }}</h2>
+      <p>{{ t('info.cancellationRule') }}</p>
+      <h2>{{ t('info.passes') }}</h2>
+      <p>{{ t('info.passesRule') }}</p>
     }
     @case ('privacy') {
-      <h1>Privacy policy</h1>
-      <h2>What we keep</h2>
-      <p>Your name, email address, phone number and addresses, your subscriptions and your bookings: what the
-        agency needs to organise your training.</p>
-      <h2>Sign-in</h2>
-      <p>You sign in with the agency's identity service. Your session is kept in a secure cookie; no access token
-        is stored in your browser.</p>
-      <h2>Your data</h2>
-      <p>You can review and update your contact details in <a routerLink="/me/profile">your profile</a>, and ask the
-        agency to delete your account.</p>
+      <h1>{{ t('info.privacy') }}</h1>
+      <h2>{{ t('info.whatWeKeep') }}</h2>
+      <p>{{ t('info.keep') }}</p>
+      <h2>{{ t('info.signIn') }}</h2>
+      <p>{{ t('info.signInRule') }}</p>
+      <h2>{{ t('info.yourData') }}</h2>
+      <p>{{ t('info.dataBefore') }} <a routerLink="/me/profile">{{ t('info.yourProfile') }}</a>{{ t('info.dataAfter') }}</p>
     }
   }
 </article>

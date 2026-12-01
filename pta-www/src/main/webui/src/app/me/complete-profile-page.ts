@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { problemDetail } from '../sessions/booking-actions.service';
 import { ThemeService } from '../theme/theme.service';
+import { t } from '../i18n/i18n';
 
 /**
  * The last step of signing up: the participant's details the agency needs (birth date, gender, phone, address). The
@@ -20,6 +21,7 @@ import { ThemeService } from '../theme/theme.service';
   styleUrl: './profile-page.scss',
 })
 export class CompleteProfilePage {
+  protected readonly t = t;
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   protected readonly themes = inject(ThemeService);
@@ -50,7 +52,7 @@ export class CompleteProfilePage {
   protected async save() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error.set('Please give your birth date, your gender and your address (postcode, town, country).');
+      this.error.set(t('complete.missing'));
       return;
     }
     const v = this.form.getRawValue();

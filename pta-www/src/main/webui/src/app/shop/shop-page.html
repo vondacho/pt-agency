@@ -1,18 +1,18 @@
 <section class="page" aria-labelledby="shop-title">
   <header class="page-header">
-    <h1 id="shop-title">Shop</h1>
-    <p class="lead">Choose how you train with us. Request a subscription here and pay at the agency: it starts once we confirm it.</p>
+    <h1 id="shop-title">{{ t('shop.title') }}</h1>
+    <p class="lead">{{ t('shop.lead') }}</p>
   </header>
 
   @if (catalogue.items.error()) {
     <div class="notice is-error" role="alert">
-      <p><strong>The catalogue could not be loaded.</strong> Please try again in a moment.</p>
-      <button type="button" class="action" (click)="catalogue.items.reload()">Try again</button>
+      <p><strong>{{ t('shop.failed') }}</strong> {{ t('shop.failedHint') }}</p>
+      <button type="button" class="action" (click)="catalogue.items.reload()">{{ t('common.tryAgain') }}</button>
     </div>
   } @else if (catalogue.items.isLoading() && catalogue.groups().length === 0) {
-    <div class="skeleton" aria-busy="true" aria-label="Loading the catalogue"></div>
+    <div class="skeleton" aria-busy="true" [attr.aria-label]="t('shop.loading')"></div>
   } @else if (catalogue.groups().length === 0) {
-    <div class="notice"><p><strong>Nothing is on sale at the moment.</strong></p></div>
+    <div class="notice"><p><strong>{{ t('shop.nothing') }}</strong></p></div>
   } @else {
     @for (group of catalogue.groups(); track group.kind) {
       <section class="group" [attr.aria-labelledby]="'group-' + group.kind">
@@ -28,13 +28,13 @@
               </header>
               <ul class="facts">
                 <li>{{ item.duration }}</li>
-                <li>{{ item.sessions ? item.sessions + ' sessions' : 'Unlimited sessions' }}</li>
+                <li>{{ item.sessions ? tp('shop.sessions', item.sessions) : t('shop.unlimited') }}</li>
               </ul>
               @if (item.description) {
                 <p class="description">{{ item.description }}</p>
               }
               @if (item.opens.length) {
-                <p class="opens-title">Gives access to</p>
+                <p class="opens-title">{{ t('shop.givesAccess') }}</p>
                 <ul class="opens">
                   @for (session of item.opens; track session) {
                     <li>{{ session }}</li>
@@ -44,23 +44,23 @@
               <footer>
                 @switch (o.kind) {
                   @case ('sign-in') {
-                    <a class="action is-link" [href]="themes.signInUrl()">Sign in to request</a>
+                    <a class="action is-link" [href]="themes.signInUrl()">{{ t('shop.signInToRequest') }}</a>
                   }
                   @case ('not-linked') {
-                    <a class="action is-link" routerLink="/me/complete">Complete your profile to request</a>
+                    <a class="action is-link" routerLink="/me/complete">{{ t('shop.completeToRequest') }}</a>
                   }
                   @case ('owned') {
-                    <span class="state is-owned">You have it{{ o.until ? ' until ' + shortDate(o.until) : '' }}</span>
+                    <span class="state is-owned">{{ o.until ? t('shop.youHaveItUntil', { date: shortDate(o.until) }) : t('shop.youHaveIt') }}</span>
                   }
                   @case ('requested') {
-                    <span class="state">Requested · awaiting confirmation</span>
+                    <span class="state">{{ t('shop.requested') }}</span>
                     <button type="button" class="action" [disabled]="pending() === item.id" (click)="cancel(item, o.request.id)">
-                      {{ pending() === item.id ? 'Cancelling…' : 'Cancel request' }}
+                      {{ t(pending() === item.id ? 'common.cancelling' : 'common.cancelRequest') }}
                     </button>
                   }
                   @case ('request') {
                     <button type="button" class="action is-primary" [disabled]="pending() === item.id" (click)="request(item)">
-                      {{ pending() === item.id ? 'Requesting…' : 'Request this ' + (item.kind === 'PASS' ? 'pass' : 'subscription') }}
+                      {{ t(pending() === item.id ? 'shop.requesting' : item.kind === 'PASS' ? 'shop.requestPass' : 'shop.requestSubscription') }}
                     </button>
                   }
                 }

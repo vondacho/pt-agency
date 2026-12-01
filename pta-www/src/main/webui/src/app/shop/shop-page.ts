@@ -7,6 +7,7 @@ import { MySubscriptionsService } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
 import { CatalogueService } from './catalogue.service';
 import { ThemeService } from '../theme/theme.service';
+import { t, tp } from '../i18n/i18n';
 
 /**
  * The catalogue of subscriptions and passes. Participants request one; the agency confirms it once paid.
@@ -18,6 +19,8 @@ import { ThemeService } from '../theme/theme.service';
   styleUrl: './shop-page.scss',
 })
 export class ShopPage {
+  protected readonly t = t;
+  protected readonly tp = tp;
   /** For the sign-in links: they tell the sign-in pages the daylight/night mode. */
   protected readonly themes = inject(ThemeService);
   protected readonly catalogue = inject(CatalogueService);

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { longDay, shortDay } from './calendar';
 import { hasStarted } from './schedule';
 import { availabilityLabel, availabilityOf, participantBookingLabel, Session, shortTime } from './session.model';
+import { t, tp } from '../i18n/i18n';
 
 /** Sessions listed in a day cell before "+N more". */
 const VISIBLE_PER_DAY = 3;
@@ -31,6 +32,7 @@ interface DayCell {
   styleUrl: './month-view.scss',
 })
 export class MonthView {
+  protected readonly t = t;
   /** Weeks of the grid, from Monday to Sunday. */
   readonly weeks = input.required<string[][]>();
   /** Any day of the displayed month: days of other months are shown dimmed. */
@@ -83,7 +85,7 @@ export class MonthView {
   protected describe(session: Session): string {
     return [
       session.title,
-      `${longDay(session.day)}, ${shortTime(session.start)} to ${shortTime(session.stop)}`,
+      t('sessions.fromTo', { day: longDay(session.day), start: shortTime(session.start), stop: shortTime(session.stop) }),
       session.location,
       availabilityLabel(availabilityOf(session)),
       participantBookingLabel(session),
@@ -91,7 +93,8 @@ export class MonthView {
   }
 
   protected dayLabel(cell: DayCell): string {
-    const sessions = cell.count === 0 ? 'no session' : `${cell.count} ${cell.count === 1 ? 'session' : 'sessions'}`;
-    return `${longDay(cell.day)}: ${sessions}${cell.mine ? ', with your booking' : ''}`;
+    const day = longDay(cell.day);
+    const sessions = cell.count === 0 ? `${day}: ${t('sessions.noSession')}` : tp('sessions.dayLabel', cell.count, { day });
+    return `${sessions}${cell.mine ? t('sessions.withYourBooking') : ''}`;
   }
 }

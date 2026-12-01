@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { BookingActions, problemDetail } from './booking-actions.service';
 import { bookingActionFor, Me, participantBookingLabel, Session } from './session.model';
 import { ThemeService } from '../theme/theme.service';
+import { t } from '../i18n/i18n';
 
 /**
  * What the participant can do with a session: their own booking status, and Book / Join waiting list /
@@ -16,6 +17,7 @@ import { ThemeService } from '../theme/theme.service';
   styleUrl: './session-actions.scss',
 })
 export class SessionActions {
+  protected readonly t = t;
   /** For the sign-in links: they tell the sign-in pages the daylight/night mode. */
   protected readonly themes = inject(ThemeService);
   readonly session = input.required<Session>();
