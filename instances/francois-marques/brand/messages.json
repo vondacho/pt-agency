@@ -4,18 +4,29 @@
       "intro": "Treino personalizado à medida dos seus objetivos: retomar a forma, perder peso, ganhar músculo, preparar uma maratona. Em sua casa, à distância ou no ginásio, sozinho/a ou com até três amigos. Veja as sessões e inicie sessão para reservar.",
       "requestedOn": "Pedido em {date} · a aguardar confirmação do François"
     },
-    "footer": { "agency": "François" },
-    "shop": { "lead": "Escolha como quer treinar comigo. Peça aqui uma assinatura ou um cartão: começa assim que eu o confirmar." },
-    "profile": { "contactNote": "É assim que o François o/a contacta. O e-mail de início de sessão é gerido com a sua conta." },
-    "complete": { "note": "O seu nome e e-mail vêm da sua conta. O François usa estes dados para gerir as suas assinaturas e contactá-lo/a." },
+    "footer": {
+      "agency": "François"
+    },
+    "shop": {
+      "lead": "Escolha como quer treinar comigo. Peça aqui uma assinatura ou um cartão: começa assim que eu o confirmar.",
+      "leadOnline": "Escolha como quer treinar comigo. Compre online e começa no dia que escolher: MB WAY, cartão ou referência Multibanco."
+    },
+    "profile": {
+      "contactNote": "É assim que o François o/a contacta. O e-mail de início de sessão é gerido com a sua conta."
+    },
+    "complete": {
+      "note": "O seu nome e e-mail vêm da sua conta. O François usa estes dados para gerir as suas assinaturas e contactá-lo/a."
+    },
     "info": {
       "contactIntro": "Treino em sua casa, à distância ou no ginásio. Escreva-me, ou fale comigo no fim de uma sessão.",
       "studio": "Personal trainer",
       "paidAfter": "e o François confirma-o consigo.",
-      "passesRule": "Pedidos na loja e confirmados pelo François.",
+      "passesRule": "Comprados online na loja, começam no dia que escolher (hoje ou nos próximos 60 dias) assim que o pagamento for confirmado. Também pode pedir um na loja: começa assim que o François o confirmar.",
       "keep": "O seu nome, endereço de e-mail, número de telefone e moradas, as suas assinaturas e as suas reservas: o que o François precisa para organizar o seu treino.",
       "signInRule": "Inicia sessão com o serviço de identidade do François. A sua sessão é guardada num cookie seguro; nenhum token de acesso é armazenado no seu navegador.",
-      "dataAfter": ", e pedir ao François que elimine a sua conta."
+      "dataAfter": ", e pedir ao François que elimine a sua conta.",
+      "paymentRule": "Os preços incluem impostos. Os pagamentos online (MB WAY, cartão, referência Multibanco) são processados pela Stripe, que envia o recibo por e-mail. Para um reembolso, contacte o François.",
+      "paymentsRule": "Os pagamentos online são processados pela Stripe na sua própria página segura: os dados do seu cartão nunca chegam ao François. Ele guarda o que comprou, o valor e a data."
     }
   },
   "fr": {
@@ -23,18 +34,29 @@
       "intro": "Un coaching sur mesure selon vos objectifs : remise en forme, perte de poids, renforcement musculaire, préparation d’un marathon. À domicile, à distance ou en salle, seul·e ou avec jusqu’à trois amis. Parcourez les séances et connectez-vous pour réserver.",
       "requestedOn": "Demandé le {date} · en attente de confirmation par François"
     },
-    "footer": { "agency": "François" },
-    "shop": { "lead": "Choisissez comment vous entraîner avec moi. Demandez ici un abonnement ou une carte : il commence dès que je le confirme." },
-    "profile": { "contactNote": "C’est ainsi que François vous contacte. L’e-mail de connexion se gère avec votre compte." },
-    "complete": { "note": "Votre nom et votre e-mail viennent de votre compte. François utilise ces informations pour gérer vos abonnements et vous contacter." },
+    "footer": {
+      "agency": "François"
+    },
+    "shop": {
+      "lead": "Choisissez comment vous entraîner avec moi. Demandez ici un abonnement ou une carte : il commence dès que je le confirme.",
+      "leadOnline": "Choisissez comment vous entraîner avec moi. Achetez en ligne et il commence le jour que vous choisissez : MB WAY, carte ou référence Multibanco."
+    },
+    "profile": {
+      "contactNote": "C’est ainsi que François vous contacte. L’e-mail de connexion se gère avec votre compte."
+    },
+    "complete": {
+      "note": "Votre nom et votre e-mail viennent de votre compte. François utilise ces informations pour gérer vos abonnements et vous contacter."
+    },
     "info": {
       "contactIntro": "Entraînement à domicile, à distance ou en salle. Écrivez-moi, ou parlons-en à la fin d’une séance.",
       "studio": "Coach sportif",
       "paidAfter": "et François le confirme avec vous.",
-      "passesRule": "Demandés dans la boutique et confirmés par François.",
+      "passesRule": "Achetés en ligne dans la boutique, ils commencent le jour que vous choisissez (aujourd’hui ou dans les 60 jours) dès que le paiement est confirmé. Vous pouvez aussi en demander un dans la boutique : il commence dès que François le confirme.",
       "keep": "Votre nom, votre adresse e-mail, votre numéro de téléphone et vos adresses, vos abonnements et vos réservations : ce dont François a besoin pour organiser votre entraînement.",
       "signInRule": "Vous vous connectez avec le service d’identité de François. Votre session est conservée dans un cookie sécurisé ; aucun jeton d’accès n’est stocké dans votre navigateur.",
-      "dataAfter": ", et demander à François de supprimer votre compte."
+      "dataAfter": ", et demander à François de supprimer votre compte.",
+      "paymentRule": "Les prix s’entendent taxes comprises. Les paiements en ligne (MB WAY, carte, référence Multibanco) sont traités par Stripe, qui envoie le reçu par e-mail. Pour un remboursement, contactez François.",
+      "paymentsRule": "Les paiements en ligne sont traités par Stripe sur sa propre page sécurisée : vos données de carte ne parviennent jamais à François. Il conserve ce que vous avez acheté, le montant et la date."
     }
   },
   "de": {
@@ -42,18 +64,29 @@
       "intro": "Massgeschneidertes Coaching für Ihre Ziele: wieder fit werden, abnehmen, Muskeln aufbauen, einen Marathon vorbereiten. Bei Ihnen zu Hause, online oder im Studio, allein oder mit bis zu drei Freunden. Entdecken Sie die Trainings und melden Sie sich zum Buchen an.",
       "requestedOn": "Angefragt am {date} · wartet auf Bestätigung durch François"
     },
-    "footer": { "agency": "François" },
-    "shop": { "lead": "Wählen Sie, wie Sie mit mir trainieren. Fragen Sie hier ein Abo oder eine Karte an: es beginnt, sobald ich es bestätige." },
-    "profile": { "contactNote": "So kontaktiert Sie François. Die E-Mail-Adresse für die Anmeldung verwalten Sie mit Ihrem Konto." },
-    "complete": { "note": "Name und E-Mail stammen aus Ihrem Konto. François verwendet diese Angaben, um Ihre Abos zu verwalten und Sie zu kontaktieren." },
+    "footer": {
+      "agency": "François"
+    },
+    "shop": {
+      "lead": "Wählen Sie, wie Sie mit mir trainieren. Fragen Sie hier ein Abo oder eine Karte an: es beginnt, sobald ich es bestätige.",
+      "leadOnline": "Wählen Sie, wie Sie mit mir trainieren. Online kaufen, und es beginnt am Tag Ihrer Wahl: MB WAY, Karte oder Multibanco-Referenz."
+    },
+    "profile": {
+      "contactNote": "So kontaktiert Sie François. Die E-Mail-Adresse für die Anmeldung verwalten Sie mit Ihrem Konto."
+    },
+    "complete": {
+      "note": "Name und E-Mail stammen aus Ihrem Konto. François verwendet diese Angaben, um Ihre Abos zu verwalten und Sie zu kontaktieren."
+    },
     "info": {
       "contactIntro": "Training bei Ihnen zu Hause, online oder im Studio. Schreiben Sie mir, oder sprechen wir am Ende eines Trainings darüber.",
       "studio": "Personal Trainer",
       "paidAfter": "an, und François bestätigt es mit Ihnen.",
-      "passesRule": "Im Shop angefragt und von François bestätigt.",
+      "passesRule": "Online im Shop gekauft, beginnen sie am Tag Ihrer Wahl (heute oder innerhalb von 60 Tagen), sobald die Zahlung bestätigt ist. Sie können auch eines im Shop anfragen: es beginnt, sobald François es bestätigt.",
       "keep": "Ihren Namen, Ihre E-Mail-Adresse, Telefonnummer und Adressen, Ihre Abos und Ihre Buchungen: was François braucht, um Ihr Training zu organisieren.",
       "signInRule": "Sie melden sich über den Identitätsdienst von François an. Ihre Sitzung wird in einem sicheren Cookie gespeichert; kein Zugriffstoken wird in Ihrem Browser abgelegt.",
-      "dataAfter": " einsehen und ändern, und François bitten, Ihr Konto zu löschen."
+      "dataAfter": " einsehen und ändern, und François bitten, Ihr Konto zu löschen.",
+      "paymentRule": "Die Preise verstehen sich inklusive Steuern. Online-Zahlungen (MB WAY, Karte, Multibanco-Referenz) wickelt Stripe ab und sendet die Quittung per E-Mail. Für eine Rückerstattung kontaktieren Sie François.",
+      "paymentsRule": "Online-Zahlungen wickelt Stripe auf seiner eigenen sicheren Seite ab: Ihre Kartendaten erreichen François nie. Er speichert, was Sie gekauft haben, den Betrag und das Datum."
     }
   },
   "en": {
@@ -61,18 +94,29 @@
       "intro": "Coaching tailored to your goals: getting back in shape, losing weight, building muscle, preparing a marathon. At your home, remotely or in the gym, alone or with up to three friends. Browse the sessions and sign in to book.",
       "requestedOn": "Requested on {date} · awaiting confirmation by François"
     },
-    "footer": { "agency": "François" },
-    "shop": { "lead": "Choose how you train with me. Request a subscription or a pass here: it starts once I confirm it." },
-    "profile": { "contactNote": "This is how François contacts you. Your sign-in e-mail is managed with your account." },
-    "complete": { "note": "Your name and e-mail come from your account. François uses these details to manage your subscriptions and contact you." },
+    "footer": {
+      "agency": "François"
+    },
+    "shop": {
+      "lead": "Choose how you train with me. Request a subscription or a pass here: it starts once I confirm it.",
+      "leadOnline": "Choose how you train with me. Buy it online and it starts on the day you choose: MB WAY, card or Multibanco reference."
+    },
+    "profile": {
+      "contactNote": "This is how François contacts you. Your sign-in e-mail is managed with your account."
+    },
+    "complete": {
+      "note": "Your name and e-mail come from your account. François uses these details to manage your subscriptions and contact you."
+    },
     "info": {
       "contactIntro": "Training at your home, remotely or in the gym. Write to me, or let's talk at the end of a session.",
       "studio": "Personal trainer",
       "paidAfter": "and François confirms it with you.",
-      "passesRule": "Requested in the shop and confirmed by François.",
+      "passesRule": "Bought online in the shop, they start on the day you choose (today or within 60 days) once the payment is confirmed. You can also request one in the shop: it starts once François confirms it.",
       "keep": "Your name, email address, phone number and addresses, your subscriptions and your bookings: what François needs to organise your training.",
       "signInRule": "You sign in with François's identity service. Your session is kept in a secure cookie; no access token is stored in your browser.",
-      "dataAfter": ", and ask François to delete your account."
+      "dataAfter": ", and ask François to delete your account.",
+      "paymentRule": "Prices include taxes. Online payments (MB WAY, card, Multibanco reference) are processed by Stripe, which sends the receipt by e-mail. For a refund, contact François.",
+      "paymentsRule": "Online payments are processed by Stripe on its own secure page: your card details never reach François. He keeps what you bought, the amount and the date."
     }
   }
 }
