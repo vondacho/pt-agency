@@ -305,6 +305,10 @@ export const de: Messages = {
     activating: 'Ihr {name} wird aktiviert.',
     confirming: 'Ihre Zahlung wird bestätigt…',
     fewSeconds: 'Das dauert ein paar Sekunden.',
+    sessionBooked: 'Ihr {name} am {date} ist gebucht. Sie haben {amount} bezahlt; Stripe sendet die Quittung per E-Mail.',
+    refundedTitle: 'Zahlung zurückerstattet',
+    refundedText: 'Der Termin wurde vergeben, bevor Ihre Zahlung eintraf: sie wird Ihnen vollständig zurückerstattet.',
+    bookAnother: 'Anderen Termin wählen',
   },
   appointment: {
     title: 'Training buchen',
@@ -360,6 +364,12 @@ export const de: Messages = {
       FormatNotOffered: 'Dieses Training wird dort nicht angeboten.',
     },
     toShop: 'Karten ansehen',
+    withPass: 'Mit meiner Karte buchen',
+    payAndBook: '{price} bezahlen und buchen',
+    paying: 'Zahlung wird geöffnet…',
+    orPay: 'Oder bezahlen Sie nur dieses Training online.',
+    cancelled: 'Zahlung abgebrochen: es wurde nichts belastet, der Termin ist wieder frei.',
+    paySecure: 'Sie bezahlen auf der sicheren Seite von Stripe; der Termin bleibt so lange für Sie reserviert.',
   },
   info: {
     contact: 'Kontakt',

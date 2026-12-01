@@ -303,6 +303,10 @@ export const en = {
     activating: 'Your {name} is being activated.',
     confirming: 'Confirming your payment…',
     fewSeconds: 'This takes a few seconds.',
+    sessionBooked: 'Your {name} on {date} is booked. You paid {amount}; Stripe sends the receipt by e-mail.',
+    refundedTitle: 'Payment refunded',
+    refundedText: 'The slot was taken before your payment arrived: your payment is refunded in full.',
+    bookAnother: 'Choose another slot',
   },
   appointment: {
     title: 'Book a session',
@@ -358,6 +362,12 @@ export const en = {
       FormatNotOffered: 'This training is not offered there.',
     },
     toShop: 'See the passes',
+    withPass: 'Book with my pass',
+    payAndBook: 'Pay {price} and book',
+    paying: 'Opening the payment…',
+    orPay: 'Or pay for this session alone, online.',
+    cancelled: 'Payment cancelled: nothing was charged and the slot is free again.',
+    paySecure: 'You pay on Stripe\'s secure page; the slot is kept for you meanwhile.',
   },
   info: {
     contact: 'Contact',

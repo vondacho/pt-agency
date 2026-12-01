@@ -2,6 +2,8 @@ import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/htt
 import { inject, Injectable, Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { lang } from '../i18n/i18n';
+import { NAVIGATE_AWAY } from '../shop/payment.service';
 import { Session } from '../sessions/session.model';
 
 /** Where an appointment takes place. */
@@ -68,8 +70,17 @@ export class AppointmentService {
     }, { defaultValue: [] });
   }
 
+  private readonly navigateAway = inject(NAVIGATE_AWAY);
+
   book(appointment: NewAppointment): Promise<Session> {
     return firstValueFrom(this.http.post<Session>('/api/me/appointments', appointment));
+  }
+
+  /** Holds the slot and sends the participant to Stripe's page (in their language); booked once paid. */
+  async payAndBook(appointment: NewAppointment): Promise<void> {
+    const started = await firstValueFrom(this.http.post<{ id: string; checkoutUrl: string }>('/api/me/appointments/checkout',
+      appointment, { params: { language: lang() } }));
+    this.navigateAway(started.checkoutUrl);
   }
 }
 

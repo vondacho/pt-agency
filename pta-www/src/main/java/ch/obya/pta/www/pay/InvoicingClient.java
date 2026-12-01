@@ -25,9 +25,15 @@ public interface InvoicingClient {
                        String language) {
     }
 
-    /** pta-invoicing's order; {@code amount} in centimes. */
+    /** A session in a slot held in pta-booking, paid when booked. */
+    record NewAppointmentCheckout(UUID customer, UUID article, String format, UUID session, LocalDate day,
+                                  String successUrl, String cancelUrl, String language) {
+    }
+
+    /** pta-invoicing's order; {@code amount} in centimes; {@code appointment}: the session, for a session paid when booked. */
     record Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
-                 String status, String checkoutUrl, Instant createdAt, Instant paidAt, Instant activatedAt) {
+                 String status, String checkoutUrl, Instant createdAt, Instant paidAt, Instant activatedAt,
+                 UUID appointment) {
     }
 
     record Availability(boolean available) {
@@ -40,6 +46,10 @@ public interface InvoicingClient {
     @POST
     @Path("checkouts")
     Uni<Order> checkout(NewCheckout checkout);
+
+    @POST
+    @Path("checkouts/appointments")
+    Uni<Order> checkoutAppointment(NewAppointmentCheckout checkout);
 
     @GET
     @Path("orders/{id}")

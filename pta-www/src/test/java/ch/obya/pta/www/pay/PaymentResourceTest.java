@@ -54,7 +54,7 @@ class PaymentResourceTest {
     private static InvoicingClient.Order order(UUID id, String status) {
         return new InvoicingClient.Order(id, UUID.fromString(ALICE), MONTHLY, "Monthly group pass", 13900, "chf",
                 LocalDate.now(), status, "PENDING".equals(status) ? "https://checkout.stripe.test/c/pay/cs_1" : null,
-                Instant.now(), "PENDING".equals(status) ? null : Instant.now(), null);
+                Instant.now(), "PENDING".equals(status) ? null : Instant.now(), null, null);
     }
 
     @Test

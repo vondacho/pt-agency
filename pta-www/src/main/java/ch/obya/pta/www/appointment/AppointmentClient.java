@@ -40,6 +40,15 @@ public interface AppointmentClient {
     @Path("appointments")
     Uni<SessionView> book(NewAppointment appointment);
 
+    /** Keeps the slot for the participant while they pay for it. */
+    @POST
+    @Path("appointments/holds")
+    Uni<SessionView> hold(NewAppointment appointment);
+
+    @jakarta.ws.rs.DELETE
+    @Path("appointments/{id}/hold")
+    Uni<Void> release(@org.jboss.resteasy.reactive.RestPath UUID id, @RestQuery UUID participant);
+
     @GET
     @Path("venues")
     Uni<List<Venue>> venues();

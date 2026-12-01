@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
@@ -9,6 +9,7 @@ import { problemDetail } from '../sessions/booking-actions.service';
 import { addDays, longDay, startOfWeek, today } from '../sessions/calendar';
 import { Session, shortTime } from '../sessions/session.model';
 import { ThemeService } from '../theme/theme.service';
+import { CatalogueService } from '../shop/catalogue.service';
 import { AppointmentService, Format, refusalCode, Slot, SlotQuery } from './appointment.service';
 
 /** pta-booking's refusals the page says in the participant's language. */
@@ -38,6 +39,12 @@ export class BookPage {
   private readonly profile = inject(MyProfile).profile;
 
   protected readonly services = this.api.services;
+  /** Whether a session can be paid online when booked (otherwise: with a pass only). */
+  protected readonly online = inject(CatalogueService).online;
+  /** `cancelled` when back from Stripe's page left without paying. */
+  readonly payment = input<string>();
+  protected readonly cancelledDismissed = signal(false);
+  protected readonly paying = signal(false);
   protected readonly gyms = this.api.gyms;
 
   protected readonly serviceId = signal<string | null>(null);
@@ -148,33 +155,60 @@ export class BookPage {
     return Math.min(...formats.map(f => f.price));
   }
 
-  protected async book() {
+  /** What is booked, as the services expect it. */
+  private appointment() {
     const service = this.service();
     const format = this.format();
     const slot = this.slot();
-    if (!service || !format || !slot) return;
+    if (!service || !format || !slot) return undefined;
+    return {
+      service: service.id, format, start: slot.start, people: this.people(),
+      address: format === 'HOME' ? [this.street().trim(), this.town().trim()].filter(Boolean).join(', ') : undefined,
+      postcode: format === 'HOME' ? this.postcode().trim() : undefined,
+      venue: format === 'GYM' ? this.gym() : undefined,
+    };
+  }
+
+  /** Pays for the session alone: the slot is held, Stripe's page, then booked once paid. */
+  protected async payAndBook() {
+    const appointment = this.appointment();
+    if (!appointment) return;
+    this.paying.set(true);
+    this.error.set(null);
+    try {
+      await this.api.payAndBook(appointment);
+    } catch (e) {
+      this.refused(e);
+    } finally {
+      this.paying.set(false);
+    }
+  }
+
+  protected async book() {
+    const appointment = this.appointment();
+    if (!appointment) return;
     this.pending.set(true);
     this.error.set(null);
     try {
-      const session = await this.api.book({
-        service: service.id, format, start: slot.start, people: this.people(),
-        address: format === 'HOME' ? [this.street().trim(), this.town().trim()].filter(Boolean).join(', ') : undefined,
-        postcode: format === 'HOME' ? this.postcode().trim() : undefined,
-        venue: format === 'GYM' ? this.gym() : undefined,
-      });
+      const session = await this.api.book(appointment);
       this.booked.set(session);
       this.myBookings.bookings.reload();
     } catch (e) {
-      const code = refusalCode(e);
-      this.error.set(code && KNOWN_REFUSALS.includes(code)
-        ? { code, text: t(`appointment.errors.${code}` as Key) }
-        : { text: problemDetail(e) });
-      if (code === 'SlotNotFree') {
-        this.slot.set(null);
-        this.slots.reload();
-      }
+      this.refused(e);
     } finally {
       this.pending.set(false);
+    }
+  }
+
+  /** A refusal, said in the participant's language; a slot taken meanwhile: the free slots again. */
+  private refused(e: unknown) {
+    const code = refusalCode(e);
+    this.error.set(code && KNOWN_REFUSALS.includes(code)
+      ? { code, text: t(`appointment.errors.${code}` as Key) }
+      : { text: problemDetail(e) });
+    if (code === 'SlotNotFree') {
+      this.slot.set(null);
+      this.slots.reload();
     }
   }
 

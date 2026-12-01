@@ -51,6 +51,10 @@ class AppointmentResourceTest {
     @RestClient
     ShoppingClient shopping;
 
+    @InjectMock
+    @RestClient
+    ch.obya.pta.www.pay.InvoicingClient invoicing;
+
     private static ShoppingClient.Article article(UUID id, String name, ShoppingClient.Appointment appointment) {
         return new ShoppingClient.Article(new ShoppingClient.Ref(id), new ShoppingClient.Content(name), new ShoppingClient.Content("-"),
                 null, new ShoppingClient.Price(90.0), Set.of(new ShoppingClient.Tag("SESSION")), Set.of(), null, null, appointment);
@@ -109,5 +113,49 @@ class AppointmentResourceTest {
                 .when().post("/api/me/appointments")
                 .then().statusCode(401);
         verifyNoInteractions(appointments);
+    }
+
+    private static SessionView held(UUID id) {
+        return new SessionView(id, "Personal training", MONDAY_9.toLocalDate(), LocalTime.of(9, 0), LocalTime.of(10, 0), "Online",
+                1, 1, 0, 1, 0, false, null, null, "REMOTE", 1, "https://meet.jit.si/pta-x");
+    }
+
+    @Test
+    @TestSecurity(user = "alice")
+    @OidcSecurity(claims = @Claim(key = "customer_id", value = ALICE))
+    void pay_and_book_holds_the_slot_then_opens_the_payment_in_the_participants_language() {
+        var session = UUID.randomUUID();
+        when(appointments.hold(any())).thenReturn(Uni.createFrom().item(held(session)));
+        var sent = ArgumentCaptor.forClass(ch.obya.pta.www.pay.InvoicingClient.NewAppointmentCheckout.class);
+        when(invoicing.checkoutAppointment(sent.capture())).thenReturn(Uni.createFrom().item(new ch.obya.pta.www.pay.InvoicingClient.Order(
+                UUID.randomUUID(), UUID.fromString(ALICE), PERSONAL, "Personal training", 7000, "eur", MONDAY_9.toLocalDate(),
+                "PENDING", "https://checkout.stripe.test/c/pay/cs_1", java.time.Instant.now(), null, null, session)));
+
+        given().header("X-PTA-Request", "1").contentType("application/json").queryParam("language", "pt")
+                .body("{\"service\":\"%s\",\"format\":\"REMOTE\",\"start\":\"%s\"}".formatted(PERSONAL, MONDAY_9))
+                .when().post("/api/me/appointments/checkout")
+                .then().statusCode(201).body("checkoutUrl", equalTo("https://checkout.stripe.test/c/pay/cs_1"));
+
+        assertThat(sent.getValue().session()).isEqualTo(session);
+        assertThat(sent.getValue().customer()).isEqualTo(UUID.fromString(ALICE));
+        assertThat(sent.getValue().format()).isEqualTo("REMOTE");
+        assertThat(sent.getValue().language()).isEqualTo("pt");
+        assertThat(sent.getValue().successUrl()).isEqualTo("http://localhost:8081/shop/payment?order={order}");
+    }
+
+    @Test
+    @TestSecurity(user = "alice")
+    @OidcSecurity(claims = @Claim(key = "customer_id", value = ALICE))
+    void the_hold_is_released_when_the_payment_cannot_be_opened() {
+        var session = UUID.randomUUID();
+        when(appointments.hold(any())).thenReturn(Uni.createFrom().item(held(session)));
+        when(appointments.release(any(), any())).thenReturn(Uni.createFrom().voidItem());
+        when(invoicing.checkoutAppointment(any())).thenReturn(Uni.createFrom().failure(new jakarta.ws.rs.ProcessingException("down")));
+
+        given().header("X-PTA-Request", "1").contentType("application/json")
+                .body("{\"service\":\"%s\",\"format\":\"REMOTE\",\"start\":\"%s\"}".formatted(PERSONAL, MONDAY_9))
+                .when().post("/api/me/appointments/checkout")
+                .then().statusCode(502);
+        org.mockito.Mockito.verify(appointments).release(session, UUID.fromString(ALICE));
     }
 }

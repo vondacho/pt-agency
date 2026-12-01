@@ -47,13 +47,14 @@ public class PaymentResource {
      * A payment of the participant.
      *
      * @param amount in centimes
-     * @param status PENDING, PAID (subscription on its way), ACTIVATED, EXPIRED or FAILED
+     * @param status      PENDING, PAID (subscription on its way), ACTIVATED, EXPIRED, FAILED or REFUNDED
+     * @param appointment true for a session paid when booked (rather than a subscription or a pass)
      */
     public record MyPayment(UUID id, UUID articleId, String name, long amount, String currency, LocalDate startDate,
-                            String status, Instant createdAt, Instant paidAt) {
+                            String status, Instant createdAt, Instant paidAt, boolean appointment) {
         static MyPayment from(InvoicingClient.Order o) {
             return new MyPayment(o.id(), o.article(), o.articleName(), o.amount(), o.currency(), o.startDate(), o.status(),
-                    o.createdAt(), o.paidAt());
+                    o.createdAt(), o.paidAt(), o.appointment() != null);
         }
     }
 

@@ -15,8 +15,10 @@ export interface MyPayment {
   currency: string;
   /** ISO date the subscription starts. */
   startDate: string;
-  /** PENDING: not paid yet · PAID: subscription on its way · ACTIVATED · EXPIRED · FAILED */
-  status: 'PENDING' | 'PAID' | 'ACTIVATED' | 'EXPIRED' | 'FAILED';
+  /** PENDING: not paid yet · PAID: subscription on its way · ACTIVATED · EXPIRED · FAILED · REFUNDED */
+  status: 'PENDING' | 'PAID' | 'ACTIVATED' | 'EXPIRED' | 'FAILED' | 'REFUNDED';
+  /** A session paid when booked, rather than a subscription or a pass. */
+  appointment?: boolean;
   createdAt: string;
   paidAt?: string;
 }

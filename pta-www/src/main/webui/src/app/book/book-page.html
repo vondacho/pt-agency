@@ -4,6 +4,13 @@
     <p class="lead">{{ t('appointment.lead') }}</p>
   </header>
 
+  @if (payment() === 'cancelled' && !cancelledDismissed()) {
+    <div class="notice" role="status">
+      <p>{{ t('appointment.cancelled') }}</p>
+      <button type="button" class="action" (click)="cancelledDismissed.set(true)">{{ t('shop.ok') }}</button>
+    </div>
+  }
+
   @if (booked(); as session) {
     <div class="panel done" role="status">
       <p class="icon" aria-hidden="true">✓</p>
@@ -143,18 +150,31 @@
           @if (formatPrice() !== undefined) {
             <p class="note">{{ t('appointment.price', { price: price(formatPrice()) }) }} · {{ t('appointment.credit') }}</p>
           }
+          @if (online() && me().linked) {
+            <p class="note">{{ t('appointment.paySecure') }}</p>
+          }
           @if (!me().authenticated) {
             <a class="action is-primary" [href]="themes.signInUrl()">{{ t('appointment.signIn') }}</a>
           } @else if (!me().linked) {
             <a class="action is-primary" routerLink="/me/complete">{{ t('appointment.complete') }}</a>
           } @else {
-            <button type="button" class="action is-primary" [disabled]="pending()" (click)="book()">
-              {{ t(pending() ? 'appointment.booking' : 'appointment.book') }}
-            </button>
+            <div class="buttons">
+              <button type="button" class="action is-primary" [disabled]="pending() || paying()" (click)="book()">
+                {{ t(pending() ? 'appointment.booking' : online() ? 'appointment.withPass' : 'appointment.book') }}
+              </button>
+              @if (online() && formatPrice() !== undefined) {
+                <button type="button" class="action pay" [disabled]="pending() || paying()" (click)="payAndBook()">
+                  {{ paying() ? t('appointment.paying') : t('appointment.payAndBook', { price: price(formatPrice()) }) }}
+                </button>
+              }
+            </div>
           }
           @if (error(); as e) {
             <p class="problem" role="alert">{{ e.text }}
-              @if (e.code === 'NoActiveSubscription') { <a routerLink="/shop">{{ t('appointment.toShop') }}</a> }
+              @if (e.code === 'NoActiveSubscription') {
+                @if (online()) { {{ t('appointment.orPay') }} }
+                <a routerLink="/shop">{{ t('appointment.toShop') }}</a>
+              }
             </p>
           }
         </section>

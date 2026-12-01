@@ -305,6 +305,10 @@ export const es: Messages = {
     activating: 'Tu {name} se está activando.',
     confirming: 'Confirmando tu pago…',
     fewSeconds: 'Esto tarda unos segundos.',
+    sessionBooked: 'Tu {name} del {date} está reservada. Has pagado {amount}; Stripe envía el recibo por correo.',
+    refundedTitle: 'Pago reembolsado',
+    refundedText: 'El hueco se ocupó antes de que llegara tu pago: se te reembolsa íntegramente.',
+    bookAnother: 'Elegir otro hueco',
   },
   appointment: {
     title: 'Reservar una sesión',
@@ -360,6 +364,12 @@ export const es: Messages = {
       FormatNotOffered: 'Este entrenamiento no se ofrece allí.',
     },
     toShop: 'Ver los bonos',
+    withPass: 'Reservar con mi bono',
+    payAndBook: 'Pagar {price} y reservar',
+    paying: 'Abriendo el pago…',
+    orPay: 'O paga solo esta sesión, en línea.',
+    cancelled: 'Pago cancelado: no se ha cobrado nada y el hueco vuelve a estar libre.',
+    paySecure: 'Pagas en la página segura de Stripe; el hueco se te guarda mientras tanto.',
   },
   info: {
     contact: 'Contacto',

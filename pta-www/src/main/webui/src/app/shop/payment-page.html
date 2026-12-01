@@ -12,11 +12,16 @@
       @case ('ACTIVATED') {
         <p class="icon is-ok" aria-hidden="true">✓</p>
         <h1 id="payment-title">{{ t('payment.thanks') }}</h1>
-        <p>{{ t('payment.startsOn', { name: p.name, date: shortDate(p.startDate), amount: amount(p.amount, p.currency) }) }}</p>
+        <p>{{ t(p.appointment ? 'payment.sessionBooked' : 'payment.startsOn', { name: p.name, date: shortDate(p.startDate), amount: amount(p.amount, p.currency) }) }}</p>
         <p class="links">
           <a class="action is-primary" routerLink="/sessions">{{ t('payment.bookSession') }}</a>
           <a class="action" routerLink="/">{{ t('payment.mySpace') }}</a>
         </p>
+      }
+      @case ('REFUNDED') {
+        <h1 id="payment-title">{{ t('payment.refundedTitle') }}</h1>
+        <p>{{ t('payment.refundedText') }}</p>
+        <p class="links"><a class="action is-primary" routerLink="/book">{{ t('payment.bookAnother') }}</a></p>
       }
       @case ('EXPIRED') {
         <h1 id="payment-title">{{ t('payment.notCompleted') }}</h1>

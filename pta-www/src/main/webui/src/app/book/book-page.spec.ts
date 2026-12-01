@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 
 import { ptaRequestHeader } from '../sessions/booking-actions.service';
 import { addDays, startOfWeek, today } from '../sessions/calendar';
+import { NAVIGATE_AWAY } from '../shop/payment.service';
 import { BookPage } from './book-page';
 
 describe('BookPage', () => {
@@ -25,9 +26,14 @@ describe('BookPage', () => {
     f.detectChanges();
   }
 
-  async function render(me: object): Promise<{ fixture: ComponentFixture<BookPage>; page: HTMLElement }> {
+  let leftFor: string | undefined;
+
+  async function render(me: object, online = false, payment?: string): Promise<{ fixture: ComponentFixture<BookPage>; page: HTMLElement }> {
     const fixture = TestBed.createComponent(BookPage);
+    if (payment) fixture.componentRef.setInput('payment', payment);
     fixture.detectChanges();
+    http.match('/api/catalogue').forEach(r => r.flush([]));
+    http.expectOne('/api/catalogue/payment').flush({ online });
     http.expectOne('/api/appointments/services').flush(services);
     http.expectOne('/api/appointments/gyms').flush([{ id: 'g1', name: 'Studio Lisboa' }]);
     http.expectOne('/api/me').flush(me);
@@ -60,12 +66,15 @@ describe('BookPage', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting(),
+        { provide: NAVIGATE_AWAY, useValue: (url: string) => (leftFor = url) }],
     });
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
+    leftFor = undefined;
+    http.match('/api/catalogue').forEach(r => r.flush([]));
     http.match('/api/me/bookings').forEach(r => r.flush([]));
     http.verify();
   });
@@ -128,5 +137,26 @@ describe('BookPage', () => {
     click(page, `[data-start="${monday}T18:00:00"]`);
     fixture.detectChanges();
     expect(page.querySelector('.confirm a.action')?.getAttribute('href')).toMatch(/^\/login\?/);
+  });
+
+  it('pays for the session alone and sends the participant to the payment page', async () => {
+    const { fixture, page } = await render(linked, true);
+    await chooseHomeSlot(fixture, page);
+    const pay = page.querySelector('.confirm .action.pay') as HTMLButtonElement;
+    expect(pay.textContent?.trim().replace(/\s+/g, ' ')).toBe('Pay CHF 110 and book');
+    expect(page.querySelector('.confirm .action.is-primary')?.textContent?.trim()).toBe('Book with my pass');
+
+    pay.click();
+    const request = http.expectOne(r => r.url === '/api/me/appointments/checkout');
+    expect(request.request.params.get('language')).toBe('en');
+    expect(request.request.body.format).toBe('HOME');
+    request.flush({ id: 'o1', checkoutUrl: 'https://checkout.stripe.test/c/pay/cs_1' });
+    await settle(fixture);
+    expect(leftFor).toBe('https://checkout.stripe.test/c/pay/cs_1');
+  });
+
+  it('tells a participant back from a cancelled payment that the slot is free again', async () => {
+    const { page } = await render(linked, true, 'cancelled');
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('nothing was charged');
   });
 });

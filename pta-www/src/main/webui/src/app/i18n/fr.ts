@@ -305,6 +305,10 @@ export const fr: Messages = {
     activating: 'Votre {name} est en cours d’activation.',
     confirming: 'Confirmation de votre paiement…',
     fewSeconds: 'Cela prend quelques secondes.',
+    sessionBooked: 'Votre {name} du {date} est réservée. Vous avez payé {amount} ; Stripe envoie le reçu par e-mail.',
+    refundedTitle: 'Paiement remboursé',
+    refundedText: 'Le créneau a été pris avant l’arrivée de votre paiement : il vous est remboursé intégralement.',
+    bookAnother: 'Choisir un autre créneau',
   },
   appointment: {
     title: 'Réserver une séance',
@@ -360,6 +364,12 @@ export const fr: Messages = {
       FormatNotOffered: 'Cet entraînement n’est pas proposé à cet endroit.',
     },
     toShop: 'Voir les cartes',
+    withPass: 'Réserver avec ma carte',
+    payAndBook: 'Payer {price} et réserver',
+    paying: 'Ouverture du paiement…',
+    orPay: 'Ou payez cette séance seule, en ligne.',
+    cancelled: 'Paiement annulé : rien n’a été débité et le créneau est de nouveau libre.',
+    paySecure: 'Vous payez sur la page sécurisée de Stripe ; le créneau vous est gardé entre-temps.',
   },
   info: {
     contact: 'Contact',
