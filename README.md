@@ -14,7 +14,7 @@ A system which supports the daily business of a personal training agency
 ## What participants can do
 
 On **pta-www**, participants browse the training sessions of the coming weeks with their seat availability,
-sign in, and book a session, join its waiting list or cancel. A booking needs an active subscription giving access
+sign up (account, e-mail confirmation, profile) or sign in, and book a session, join its waiting list or cancel. A booking needs an active subscription giving access
 to the session.
 
 ## What the agency's staff can do
@@ -53,6 +53,9 @@ Then open http://localhost:8081 and sign in with one of the development users of
 | carol | account not linked to a participant |
 | dana | agency staff: may use the back office (http://localhost:8085) |
 
+Anyone can also sign up on pta-www ("Create an account" on the sign-in page): the verification e-mail lands in
+GreenMail (http://localhost:8090), then the new participant completes their profile and can book.
+
 Each service stores its data in MongoDB (one database per service, started by Dev Services in dev and test; one
 document per aggregate). Collections and indexes are versioned Liquibase MongoDB changesets in each module's
 `src/main/resources/db/changelog.yaml`. Seed data (sessions, articles, customers), dated from today, is written again
@@ -74,6 +77,7 @@ daylight/night choice, which the apps pass as `?pta_mode=light|dark` (Quarkus OI
 | Variable | Module | Purpose |
 |---|---|---|
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
+| `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the client `pta-registration`, with which pta-www links new accounts to their participant |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | www, backoffice | the realm URL of pta-auth's Keycloak (`<KC_HOSTNAME>/realms/pta`) and the client secret of `pta-www`, resp. `pta-backoffice` (the `PTA_*_CLIENT_SECRET` given to pta-auth) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |
 | `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | booking | base URLs of pta-customer and pta-shopping |

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Starts the participant booking stack in dev mode, each service with its own MongoDB database (Dev Services):
 #   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-www :8081 (+ Keycloak :8180)   pta-backoffice :8085
+#   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025, read them on :8090)
 # Logs go to <module>/target/dev.log; Ctrl-C stops everything.
 #
 # Needs Docker (Dev Services). With Rancher Desktop, if /var/run/docker.sock is not available:
@@ -37,6 +38,21 @@ wait_for() {
   fi
 }
 
+# GreenMail: Keycloak (in its container) sends the sign-up and password e-mails to host.docker.internal:3025
+greenmail_version=2.1.15
+greenmail_jar="$root/pta-auth/target/greenmail-standalone.jar"
+if [ ! -f "$greenmail_jar" ]; then
+  mkdir -p "$root/pta-auth/target"
+  mvn -B -q dependency:copy -Dartifact="com.icegreen:greenmail-standalone:$greenmail_version" \
+    -DoutputDirectory="$root/pta-auth/target" -Dmdep.stripVersion=true
+fi
+echo "Starting GreenMail, log: pta-auth/target/greenmail.log"
+(exec java -Dgreenmail.setup.test.smtp -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.auth.disabled \
+  -Dgreenmail.api.hostname=0.0.0.0 -Dgreenmail.api.port=8090 -jar "$greenmail_jar" \
+  > "$root/pta-auth/target/greenmail.log" 2>&1) &
+pids+=($!)
+wait_for GreenMail http://localhost:8090/api/service/readiness
+
 # pta-booking needs pta-customer and pta-shopping; pta-www needs pta-booking
 start pta-customer 5006
 start pta-shopping 5007
@@ -57,5 +73,6 @@ wait_for pta-backoffice http://localhost:8085/api/me
 echo
 echo "Open http://localhost:8081 and sign in as alice (has a pass), bob (no subscription) or carol (account not linked)."
 echo "Back office: http://localhost:8085, sign in as dana (staff)."
+echo "E-mails sent by Keycloak (sign-up, password): http://localhost:8090 (GreenMail; API /api/user/<e-mail>/messages/INBOX/)."
 echo "Test credentials: pta-auth/realm/dev/pta-realm.json"
 wait
