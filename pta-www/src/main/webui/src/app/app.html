@@ -1,5 +1,5 @@
 <div class="canvas">
-  <header class="site-header">
+  <header class="site-header" [class.is-expanded]="expanded() && aspect()" [style.aspect-ratio]="expanded() ? aspect() : null">
     <!-- the banner pictures: decorative; several fade into each other (see bannerTimer) -->
     <div class="banners" aria-hidden="true">
       @for (b of banners(); track b.url; let i = $index) {
@@ -9,6 +9,19 @@
       }
     </div>
     <div class="shade" aria-hidden="true"></div>
+    @if (aspect()) {
+      <!-- the whole picture, its full height in view -->
+      <button type="button" class="picture-toggle" [attr.aria-pressed]="expanded()"
+              [attr.aria-label]="t(expanded() ? 'header.hidePicture' : 'header.showPicture')"
+              [attr.title]="t(expanded() ? 'header.hidePicture' : 'header.showPicture')"
+              (click)="expanded.set(!expanded())">
+        @if (expanded()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        }
+      </button>
+    }
     <div class="bar container">
       <a class="brand" routerLink="/" [attr.aria-label]="t('header.homeLabel')">
         @if (brand().logo; as logo) {

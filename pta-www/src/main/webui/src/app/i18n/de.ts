@@ -45,6 +45,8 @@ export const de: Messages = {
     tagline: 'Besser bewegen. Stärker fühlen.',
     subline: 'Personal Training und Gruppenkurse, an jedem Tag der Woche.',
     book: 'Buchen',
+    showPicture: 'Ganzes Bild anzeigen',
+    hidePicture: 'Zurück zum Banner',
   },
   footer: {
     training: 'Training',

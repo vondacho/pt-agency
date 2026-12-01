@@ -18,7 +18,7 @@ export interface Brand {
   logo?: string;
   banner?: string;
   /** The header's pictures in their order, each with the part kept in view; several fade into each other. */
-  banners?: { url: string; position?: string }[];
+  banners?: { url: string; position?: string; width?: number; height?: number }[];
   /** How long each of several banners stays, in seconds. */
   bannerSeconds?: number;
   favicon?: string;

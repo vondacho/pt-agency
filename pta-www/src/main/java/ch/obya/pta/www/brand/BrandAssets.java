@@ -66,6 +66,29 @@ public class BrandAssets {
                 .end(Buffer.buffer(content.get()));
     }
 
+    /**
+     * The picture's width and height in pixels, read from its header (the image is not decoded); absent when unknown
+     * (e.g. an SVG).
+     */
+    Optional<int[]> dimensions(String url) {
+        var name = url.substring(url.lastIndexOf('/') + 1);
+        return read(name).flatMap(bytes -> {
+            try (var input = javax.imageio.ImageIO.createImageInputStream(new java.io.ByteArrayInputStream(bytes))) {
+                var readers = javax.imageio.ImageIO.getImageReaders(input);
+                if (!readers.hasNext()) return Optional.empty();
+                var reader = readers.next();
+                try {
+                    reader.setInput(input, true, true);
+                    return Optional.of(new int[]{reader.getWidth(0), reader.getHeight(0)});
+                } finally {
+                    reader.dispose();
+                }
+            } catch (IOException | RuntimeException e) {
+                return Optional.empty();
+            }
+        });
+    }
+
     private boolean exists(String name) {
         return own(name).isPresent() || getClass().getClassLoader().getResource("brand/" + name) != null;
     }

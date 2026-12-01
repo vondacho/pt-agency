@@ -43,6 +43,8 @@ export const en = {
     tagline: 'Move better. Feel stronger.',
     subline: 'Personal training and group courses, every day of the week.',
     book: 'Book',
+    showPicture: 'Show the whole picture',
+    hidePicture: 'Back to the banner',
   },
   footer: {
     training: 'Training',

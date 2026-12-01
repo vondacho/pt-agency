@@ -27,8 +27,11 @@ public class BrandResource {
                         int bannerSeconds) {
     }
 
-    /** @param position the part kept in view (CSS background-position), absent: the theme's */
-    public record Banner(String url, String position) {
+    /**
+     * @param position the part kept in view (CSS background-position), absent: the theme's
+     * @param width    the picture's size in pixels, to show it whole; absent when unknown
+     */
+    public record Banner(String url, String position, Integer width, Integer height) {
     }
 
     public record Contact(String place, String address, String email, String phone) {
@@ -74,7 +77,9 @@ public class BrandResource {
         var positions = config.bannerPositions().orElse(List.of());
         var banners = new java.util.ArrayList<Banner>();
         for (int i = 0; i < urls.size(); i++) {
-            banners.add(new Banner(urls.get(i), i < positions.size() ? positions.get(i).strip() : null));
+            var size = assets.dimensions(urls.get(i));
+            banners.add(new Banner(urls.get(i), i < positions.size() ? positions.get(i).strip() : null,
+                    size.map(s -> s[0]).orElse(null), size.map(s -> s[1]).orElse(null)));
         }
         return banners;
     }

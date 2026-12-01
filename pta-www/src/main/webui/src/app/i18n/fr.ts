@@ -45,6 +45,8 @@ export const fr: Messages = {
     tagline: 'Bougez mieux. Sentez-vous plus fort.',
     subline: 'Coaching personnel et cours collectifs, tous les jours de la semaine.',
     book: 'Réserver',
+    showPicture: 'Voir l’image entière',
+    hidePicture: 'Revenir au bandeau',
   },
   footer: {
     training: 'Entraînement',

@@ -172,4 +172,46 @@ describe('App', () => {
     expect(banners.length).toBe(1);
     expect(banners[0].classList.contains('is-shown')).toBe(true);
   });
+
+  it('shows the whole picture from its corner, the pictures waiting meanwhile', async () => {
+    vi.useFakeTimers();
+    try {
+      setBrand({ ...DEFAULT_BRAND, bannerSeconds: 5, banners: [
+        { url: '/brand/banner-1.jpg', width: 1920, height: 963 }, { url: '/brand/banner-2.jpg', width: 1080, height: 810 }] });
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      http.expectOne('/api/me').flush({ authenticated: false, linked: false });
+      TestBed.tick();
+      fixture.detectChanges();
+      const page = fixture.nativeElement as HTMLElement;
+      const header = page.querySelector('.site-header') as HTMLElement;
+      const toggle = page.querySelector('.picture-toggle') as HTMLButtonElement;
+      expect(toggle.getAttribute('aria-label')).toBe('Show the whole picture');
+
+      toggle.click();
+      fixture.detectChanges();
+      expect(header.classList.contains('is-expanded')).toBe(true);
+      expect(header.style.aspectRatio).toBe('1920 / 963');
+      expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+      vi.advanceTimersByTime(15000);
+      fixture.detectChanges();
+      expect(page.querySelector('.banner.is-shown')?.getAttribute('style')).toContain('banner-1.jpg');
+
+      toggle.click();
+      fixture.detectChanges();
+      expect(header.style.aspectRatio).toBe('');
+      vi.advanceTimersByTime(5000);
+      fixture.detectChanges();
+      expect(page.querySelector('.banner.is-shown')?.getAttribute('style')).toContain('banner-2.jpg');
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('offers no full view for a picture of unknown size', async () => {
+    const page = await render({ authenticated: false, linked: false });
+    expect(page.querySelector('.picture-toggle')).toBeNull();
+  });
 });

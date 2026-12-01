@@ -45,6 +45,8 @@ export const pt: Messages = {
     tagline: 'Mexa-se melhor. Sinta-se mais forte.',
     subline: 'Treino personalizado e aulas de grupo, todos os dias da semana.',
     book: 'Reservar',
+    showPicture: 'Ver a imagem inteira',
+    hidePicture: 'Voltar ao banner',
   },
   footer: {
     training: 'Treino',

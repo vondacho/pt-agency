@@ -29,7 +29,8 @@ class BrandInstanceTest {
                 var dir = Files.createTempDirectory("brand");
                 Files.writeString(dir.resolve("logo.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
                 Files.writeString(dir.resolve("banner-1.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
-                Files.writeString(dir.resolve("banner-2.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
+                var picture = new java.awt.image.BufferedImage(40, 30, java.awt.image.BufferedImage.TYPE_INT_RGB);
+                javax.imageio.ImageIO.write(picture, "png", dir.resolve("banner-2.png").toFile());
                 Files.writeString(dir.resolve("theme.css"), ":root { --accent: #c2410c; }");
                 Files.writeString(dir.resolve("messages.json"), "{\"pt\": {\"home\": {\"title\": \"Treine comigo\"}}}");
                 return dir;
@@ -67,7 +68,9 @@ class BrandInstanceTest {
                         "links[0].label", equalTo("Instagram"),
                         "logo", equalTo("/brand/logo.svg"),
                         "banner", equalTo("/brand/banner-1.svg"),
-                        "banners.url", contains("/brand/banner-1.svg", "/brand/banner-2.svg"),
+                        "banners.url", contains("/brand/banner-1.svg", "/brand/banner-2.png"),
+                        "banners[0].width", org.hamcrest.Matchers.nullValue(),
+                        "banners[1].width", equalTo(40), "banners[1].height", equalTo(30),
                         "banners[0].position", equalTo("60% 25%"),
                         "banners[1].position", org.hamcrest.Matchers.nullValue(),
                         "bannerSeconds", equalTo(8),

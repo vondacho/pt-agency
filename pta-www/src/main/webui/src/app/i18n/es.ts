@@ -45,6 +45,8 @@ export const es: Messages = {
     tagline: 'Muévete mejor. Siéntete más fuerte.',
     subline: 'Entrenamiento personal y clases en grupo, todos los días de la semana.',
     book: 'Reservar',
+    showPicture: 'Ver la imagen entera',
+    hidePicture: 'Volver al banner',
   },
   footer: {
     training: 'Entrenamiento',

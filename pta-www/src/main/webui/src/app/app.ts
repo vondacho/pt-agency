@@ -35,6 +35,13 @@ export class App {
   /** The header's pictures; with several, the one shown changes every few seconds (not for reduced motion). */
   protected readonly banners = computed(() => brand().banners?.length ? brand().banners! : brand().banner ? [{ url: brand().banner! }] : []);
   protected readonly shown = signal(0);
+  /** The whole picture shown (the header takes its proportions): the pictures stop changing meanwhile. */
+  protected readonly expanded = signal(false);
+  /** The picture shown's width / height, when known: it can then be shown whole. */
+  protected readonly aspect = computed(() => {
+    const b = this.banners()[this.shown()] as { width?: number; height?: number } | undefined;
+    return b?.width && b?.height ? `${b.width} / ${b.height}` : null;
+  });
   /** The last picture loaded: the next one loads while the current one shows. */
   protected readonly ready = signal(1);
 
@@ -48,7 +55,7 @@ export class App {
       this.ready.set(Math.min(1, count - 1));
       if (count < 2 || reducedMotion) return;
       timer = setInterval(() => {
-        if (typeof document !== 'undefined' && document.hidden) return;
+        if ((typeof document !== 'undefined' && document.hidden) || this.expanded()) return;
         const next = (this.shown() + 1) % count;
         this.shown.set(next);
         this.ready.update(r => Math.max(r, Math.min(next + 1, count - 1)));
