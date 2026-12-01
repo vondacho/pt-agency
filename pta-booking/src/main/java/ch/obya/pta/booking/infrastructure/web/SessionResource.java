@@ -55,9 +55,12 @@ public class SessionResource {
      * Lists the sessions taking place between {@code from} and {@code to} (inclusive), in chronological order.
      * Defaults to the coming {@value DEFAULT_PERIOD_DAYS} days starting today.
      * With {@code participant}, each session tells the status of that participant's booking, if any.
+     * Appointments are private: listed only for the participant who booked them, or all with {@code appointments=true}
+     * (back office).
      */
     @GET
-    public Uni<List<SessionDto>> list(@RestQuery LocalDate from, @RestQuery LocalDate to, @RestQuery UUID participant) {
+    public Uni<List<SessionDto>> list(@RestQuery LocalDate from, @RestQuery LocalDate to, @RestQuery UUID participant,
+                                      @RestQuery boolean appointments) {
         var start = Optional.ofNullable(from).orElseGet(LocalDate::now);
         var end = Optional.ofNullable(to).orElseGet(() -> start.plusDays(DEFAULT_PERIOD_DAYS));
         if (end.isBefore(start)) {
@@ -67,6 +70,7 @@ public class SessionResource {
         return instructorNames().flatMap(names ->
                 sessionRepository.findByCriteria(Map.of("day", List.of(greaterThanOrEqual(start), lessThanOrEqual(end))))
                         .map(sessions -> sessions.stream()
+                                .filter(session -> appointments || visible(session, participantId))
                                 .map(session -> SessionDto.from(session, participantId, nameOf(session, names)))
                                 .toList()));
     }
@@ -78,9 +82,15 @@ public class SessionResource {
      */
     @GET
     @Path("{id}/details")
-    public Uni<SessionDetailsDto> details(SessionId id, @RestQuery UUID participant) {
+    public Uni<SessionDetailsDto> details(SessionId id, @RestQuery UUID participant, @RestQuery boolean appointments) {
         var participantId = participant == null ? null : new ParticipantId(participant);
-        return bookingService.findOne(id).flatMap(session -> {
+        return bookingService.findOne(id)
+                // someone else's appointment does not exist for this participant
+                .invoke(session -> {
+                    if (!appointments && !visible(session, participantId))
+                        throw (RuntimeException) ch.obya.pta.common.domain.util.CommonProblem.EntityNotFound.toException("Session", id.id()).get();
+                })
+                .flatMap(session -> {
             var state = session.state();
             Uni<Instructor> instructor = state.instructor() == null ? Uni.createFrom().nullItem() : instructors.findOne(state.instructor());
             Uni<Venue> venue = state.venue() == null ? Uni.createFrom().nullItem() : venues.findOne(state.venue());
@@ -94,6 +104,11 @@ public class SessionResource {
                     hours,
                     session.cancellableUntil(hours).orElse(null)))));
         });
+    }
+
+    /** A scheduled session is public; an appointment only for the participant who booked it. */
+    private static boolean visible(Session session, ParticipantId participant) {
+        return !session.isAppointment() || (participant != null && session.findBooking(participant).isPresent());
     }
 
     private Uni<Map<InstructorId, String>> instructorNames() {

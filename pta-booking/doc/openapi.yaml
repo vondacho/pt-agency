@@ -2,6 +2,31 @@
 openapi: 3.1.0
 components:
   schemas:
+    AvailabilityDto:
+      type: object
+      properties:
+        week:
+          type: array
+          items:
+            $ref: "#/components/schemas/HoursDto"
+        daysOff:
+          type: array
+          items:
+            $ref: "#/components/schemas/DaysOffDto"
+        bufferMinutes:
+          type: integer
+          format: int32
+        noticeMinutes:
+          type: integer
+          format: int32
+        stepMinutes:
+          type: integer
+          format: int32
+        homeAreas:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
     BookingDto:
       type: object
       properties:
@@ -13,6 +38,45 @@ components:
           $ref: "#/components/schemas/Status"
         bookedAt:
           $ref: "#/components/schemas/Instant"
+    DayOfWeek:
+      type: string
+      enum:
+      - MONDAY
+      - TUESDAY
+      - WEDNESDAY
+      - THURSDAY
+      - FRIDAY
+      - SATURDAY
+      - SUNDAY
+    DaysOffDto:
+      type: object
+      properties:
+        from:
+          $ref: "#/components/schemas/LocalDate"
+        to:
+          $ref: "#/components/schemas/LocalDate"
+        note:
+          type: string
+    Format:
+      type: string
+      enum:
+      - HOME
+      - REMOTE
+      - GYM
+    HoursDto:
+      type: object
+      properties:
+        day:
+          $ref: "#/components/schemas/DayOfWeek"
+        from:
+          $ref: "#/components/schemas/LocalTime"
+        to:
+          $ref: "#/components/schemas/LocalTime"
+        formats:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Format"
     HttpProblem:
       description: HTTP Problem Response according to RFC9457 and RFC7807
       additionalProperties: true
@@ -120,6 +184,26 @@ components:
       externalDocs:
         description: As defined by 'partial-time' in RFC3339
         url: https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6
+    NewAppointment:
+      type: object
+      properties:
+        article:
+          $ref: "#/components/schemas/UUID"
+        format:
+          $ref: "#/components/schemas/Format"
+        start:
+          $ref: "#/components/schemas/LocalDateTime"
+        participant:
+          $ref: "#/components/schemas/UUID"
+        people:
+          type: integer
+          format: int32
+        address:
+          type: string
+        postcode:
+          type: string
+        venue:
+          $ref: "#/components/schemas/UUID"
     ParticipantId:
       type: object
       properties:
@@ -179,6 +263,13 @@ components:
           $ref: "#/components/schemas/Status"
         instructor:
           type: string
+        format:
+          $ref: "#/components/schemas/Format"
+        people:
+          type: integer
+          format: int32
+        meetingUrl:
+          type: string
     SessionId:
       type: object
       properties:
@@ -211,6 +302,15 @@ components:
           $ref: "#/components/schemas/UUID"
         note:
           type: string
+    SlotDto:
+      type: object
+      properties:
+        start:
+          $ref: "#/components/schemas/LocalDateTime"
+        end:
+          $ref: "#/components/schemas/LocalDateTime"
+        instructor:
+          $ref: "#/components/schemas/UUID"
     Status:
       type: string
       enum:
@@ -259,6 +359,69 @@ components:
           examples:
           - Invalid email format
 paths:
+  /appointments:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAppointment"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/SessionDto"
+        "400":
+          description: Bad Request
+      summary: Book
+      tags:
+      - Appointment Resource
+  /appointments/slots:
+    get:
+      parameters:
+      - name: article
+        in: query
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: format
+        in: query
+        schema:
+          $ref: "#/components/schemas/Format"
+      - name: from
+        in: query
+        schema:
+          $ref: "#/components/schemas/LocalDate"
+      - name: postcode
+        in: query
+        schema:
+          type: string
+      - name: to
+        in: query
+        schema:
+          $ref: "#/components/schemas/LocalDate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SlotDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SlotDto"
+      summary: Slots
+      tags:
+      - Appointment Resource
   /instructors:
     get:
       responses:
@@ -299,6 +462,55 @@ paths:
       summary: Instructor
       tags:
       - Registry Resource
+  /instructors/{id}/availability:
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvailabilityDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityDto"
+        "400":
+          description: Bad Request
+      summary: Define
+      tags:
+      - Appointment Resource
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityDto"
+      summary: Availability
+      tags:
+      - Appointment Resource
   /participants/{id}/bookings:
     get:
       parameters:
@@ -331,6 +543,10 @@ paths:
   /sessions:
     get:
       parameters:
+      - name: appointments
+        in: query
+        schema:
+          type: boolean
       - name: from
         in: query
         schema:
@@ -521,6 +737,10 @@ paths:
         required: true
         schema:
           $ref: "#/components/schemas/SessionId"
+      - name: appointments
+        in: query
+        schema:
+          type: boolean
       - name: participant
         in: query
         schema:
@@ -578,13 +798,8 @@ paths:
       summary: Venue
       tags:
       - Registry Resource
-servers:
-- url: http://localhost:8080
-  description: Auto-added by management interface
-- url: http://0.0.0.0:8080
-  description: Auto-added by management interface
 info:
-  title: Booking API (development)
+  title: Booking API
   version: 1.0.0
   description: Booking API
   termsOfService: Your terms here
@@ -595,3 +810,8 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+- url: http://localhost:8080
+  description: Auto generated value
+- url: http://0.0.0.0:8080
+  description: Auto generated value

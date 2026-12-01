@@ -41,9 +41,32 @@ public class ArticleStoreAdapter implements ArticleStore {
                 .onFailure().transform(f -> BookingProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
     }
 
+    @Override
+    public Uni<AppointmentTerms> appointmentOf(ArticleId article) {
+        return client.article(article.id())
+                .map(a -> a.appointment() == null ? null : new AppointmentTerms(
+                        a.name() == null ? "" : a.name().content(),
+                        java.time.Duration.ofMinutes(a.appointment().durationMinutes()),
+                        a.appointment().formats().stream().map(ArticleView.FormatPrice::format)
+                                .collect(java.util.stream.Collectors.toUnmodifiableSet()),
+                        a.appointment().maxPeople()))
+                .onFailure(f -> f instanceof jakarta.ws.rs.WebApplicationException w && w.getResponse().getStatus() == 404)
+                .recoverWithNull()
+                .onFailure().transform(f -> BookingProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
+    }
+
     /** The part of pta-shopping's article representation needed here. */
-    public record ArticleView(Course course) {
+    public record ArticleView(Name name, Course course, Appointment appointment) {
+        public record Name(String content) {
+        }
+
         public record Course(Integer cancellationHours) {
+        }
+
+        public record Appointment(int durationMinutes, java.util.List<FormatPrice> formats, int maxPeople) {
+        }
+
+        public record FormatPrice(ch.obya.pta.booking.domain.vo.Format format, double price) {
         }
     }
 

@@ -23,7 +23,16 @@ public enum BookingProblem implements Problem {
     ServiceUnavailable("Service %s is unavailable: %s"),
     QuotaBelowBookings("Session %s: %d seats are booked, the quota (%d) cannot go below."),
     ConcurrentModification("Session %s was changed by another booking, please retry."),
-    CancellationClosed("Session %s: bookings can no longer be cancelled (%s hours before the start).");
+    CancellationClosed("Session %s: bookings can no longer be cancelled (%s hours before the start)."),
+    AvailabilityInvalid("The availability needs %s."),
+    NotAnAppointment("Article %s is not booked as an appointment."),
+    FormatNotOffered("Article %s is not offered %s."),
+    TooManyPeople("At most %d people can train together in this service."),
+    SlotNotFree("This slot is no longer free: please choose another one."),
+    AddressNeeded("A home session needs the address, with its postcode."),
+    OutsideHomeArea("Home sessions are not offered at postcode %s."),
+    VenueNeeded("A gym session needs the gym."),
+    NoAvailability("No coach takes appointments yet.");
 
     private final String text;
 }

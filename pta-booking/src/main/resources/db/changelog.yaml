@@ -24,3 +24,17 @@ databaseChangeLog:
             collectionName: instructor
         - createCollection:
             collectionName: venue
+  - changeSet:
+      id: 1.1.0-appointments
+      author: pt-agency
+      changes:
+        # the instructors' availability for appointments, and the lock of their days
+        - createCollection:
+            collectionName: availability
+        - createCollection:
+            collectionName: agenda
+        # an instructor's agenda: their sessions between two days
+        - createIndex:
+            collectionName: session
+            keys: '{ "instructorId": 1, "day": 1 }'
+            options: '{ "name": "session_instructor" }'

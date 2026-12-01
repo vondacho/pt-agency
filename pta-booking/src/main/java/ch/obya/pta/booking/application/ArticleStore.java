@@ -14,4 +14,19 @@ public interface ArticleStore {
      * course has no deadline. Fails with {@code BookingProblem.ServiceUnavailable} when pta-shopping cannot answer.
      */
     Uni<Integer> cancellationHoursOf(ArticleId article);
+
+    /**
+     * The terms of a service booked as an appointment; a null item for other articles. Fails with
+     * {@code BookingProblem.ServiceUnavailable} when pta-shopping cannot answer.
+     */
+    Uni<AppointmentTerms> appointmentOf(ArticleId article);
+
+    /**
+     * @param title     the service's name, the session's title
+     * @param formats   where it can take place
+     * @param maxPeople how many may train together
+     */
+    record AppointmentTerms(String title, java.time.Duration duration, java.util.Set<ch.obya.pta.booking.domain.vo.Format> formats,
+                            int maxPeople) {
+    }
 }

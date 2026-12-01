@@ -54,6 +54,10 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
     public String instructorId;
     public String venueId;
     public String note;
+    /** set for an appointment booked in a free slot of the instructor */
+    public ch.obya.pta.booking.domain.vo.Format format;
+    public Integer people;
+    public String meetingUrl;
     public long version;
     public List<BookingDocument> bookings = new ArrayList<>();
 
@@ -70,8 +74,9 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
         long version;
 
         Loaded(SessionId id, ArticleId articleId, String title, TimeSlot slot, Location location, Quota quota,
-               java.util.Set<Booking> bookings, InstructorId instructor, VenueId venue, String note, long version) {
-            super(id, articleId, title, slot, location, quota, bookings, instructor, venue, note);
+               java.util.Set<Booking> bookings, InstructorId instructor, VenueId venue, String note,
+               ch.obya.pta.booking.domain.vo.Appointment appointment, long version) {
+            super(id, articleId, title, slot, location, quota, bookings, instructor, venue, note, appointment);
             this.version = version;
         }
     }
@@ -120,8 +125,23 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
                 instructorId == null ? null : new InstructorId(UUID.fromString(instructorId)),
                 venueId == null ? null : new VenueId(UUID.fromString(venueId)),
                 note,
+                format == null ? null : new ch.obya.pta.booking.domain.vo.Appointment(format, people == null ? 1 : people, meetingUrl),
                 version);
         return session;
+    }
+
+    /** Sessions where the instructor may be busy between the days: theirs, and those without an instructor. */
+    static Bson agendaOf(InstructorId instructor, LocalDate from, LocalDate to) {
+        return Filters.and(Filters.gte("day", from), Filters.lte("day", to),
+                Filters.or(Filters.eq("instructorId", instructor.id().toString()), Filters.eq("instructorId", null)));
+    }
+
+    /** Copies the appointment, for a session that is one. */
+    MongoSessionEntity appointment(ch.obya.pta.booking.domain.vo.Appointment appointment) {
+        this.format = appointment == null ? null : appointment.format();
+        this.people = appointment == null ? null : appointment.people();
+        this.meetingUrl = appointment == null ? null : appointment.meetingUrl();
+        return this;
     }
 
     MongoSessionEntity set(SessionId id, ArticleId articleId, Session.State state) {

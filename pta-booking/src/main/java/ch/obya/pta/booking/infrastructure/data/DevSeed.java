@@ -37,6 +37,24 @@ public class DevSeed {
     void onStart(@Observes StartupEvent event) {
         var today = LocalDate.now();
         replace(instructors(), venues(), sessions(today)).await().indefinitely();
+        new MongoAvailabilityEntity().set(availability()).persistOrUpdate().await().indefinitely();
+    }
+
+    /**
+     * Léa takes appointments on weekdays, 07:00-12:00 and 14:00-20:00, and on Saturday mornings at home or in the gym;
+     * 30 minutes between two sessions, booked 12 hours ahead at least; home visits in Lausanne (postcodes 10xx).
+     */
+    static ch.obya.pta.booking.domain.aggregate.Availability availability() {
+        var week = new java.util.ArrayList<ch.obya.pta.booking.domain.vo.OpeningHours>();
+        for (var day : java.util.EnumSet.range(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY)) {
+            week.add(new ch.obya.pta.booking.domain.vo.OpeningHours(day, java.time.LocalTime.of(7, 0), java.time.LocalTime.of(12, 0), null));
+            week.add(new ch.obya.pta.booking.domain.vo.OpeningHours(day, java.time.LocalTime.of(14, 0), java.time.LocalTime.of(20, 0), null));
+        }
+        week.add(new ch.obya.pta.booking.domain.vo.OpeningHours(java.time.DayOfWeek.SATURDAY, java.time.LocalTime.of(9, 0), java.time.LocalTime.of(13, 0),
+                java.util.Set.of(ch.obya.pta.booking.domain.vo.Format.HOME, ch.obya.pta.booking.domain.vo.Format.GYM)));
+        return new ch.obya.pta.booking.domain.aggregate.Availability(
+                new ch.obya.pta.booking.domain.vo.InstructorId(java.util.UUID.fromString(LEA)), week, java.util.List.of(),
+                java.time.Duration.ofMinutes(30), java.time.Duration.ofHours(12), java.time.Duration.ofMinutes(30), java.util.Set.of("10"));
     }
 
     /** Deletes the seeded documents, then writes them again. */

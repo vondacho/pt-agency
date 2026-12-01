@@ -16,6 +16,7 @@ import ch.obya.pta.booking.domain.aggregate.Session;
 import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.util.BookingProblem;
 import ch.obya.pta.booking.domain.vo.ArticleId;
+import ch.obya.pta.booking.domain.vo.InstructorId;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
 import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.common.domain.entity.Entity;
@@ -49,6 +50,12 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
     }
 
     @Override
+    public Uni<List<Session>> findInAgendaOf(InstructorId instructor, LocalDate from, LocalDate to) {
+        return MongoSessionEntity.<MongoSessionEntity>find(MongoSessionEntity.agendaOf(instructor, from, to), MongoSessionEntity.CHRONOLOGICAL)
+                .list().map(MongoSessionRepositoryAdapter::toDomain);
+    }
+
+    @Override
     public Uni<List<Session>> findBookedBy(ParticipantId participant, LocalDate from) {
         return MongoSessionEntity.<MongoSessionEntity>find(MongoSessionEntity.bookedBy(participant.id(), from), MongoSessionEntity.CHRONOLOGICAL)
                 .list().map(MongoSessionRepositoryAdapter::toDomain);
@@ -61,7 +68,7 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
     @Override
     public Uni<SessionId> save(Entity<Session, SessionId, Session.State> entity) {
         var session = (Session) entity;
-        var document = new MongoSessionEntity().set(session.id(), session.articleId(), session.state());
+        var document = new MongoSessionEntity().set(session.id(), session.articleId(), session.state()).appointment(session.appointment());
         Uni<Long> read = session instanceof MongoSessionEntity.Loaded loaded
                 ? Uni.createFrom().item(loaded.version)
                 : MongoSessionEntity.<MongoSessionEntity>findById(document.id).map(e -> e == null ? null : e.version);
@@ -80,7 +87,14 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
     public Uni<SessionId> save(SessionId id, Session.State state) {
         return MongoSessionEntity.<MongoSessionEntity>findById(id.id().toString())
                 .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("Session", id.id()))
-                .flatMap(e -> replace(new MongoSessionEntity().set(id, new ArticleId(java.util.UUID.fromString(e.articleId)), state), e.version))
+                .flatMap(e -> {
+                    // the state changes; what made it an appointment stays
+                    var document = new MongoSessionEntity().set(id, new ArticleId(java.util.UUID.fromString(e.articleId)), state);
+                    document.format = e.format;
+                    document.people = e.people;
+                    document.meetingUrl = e.meetingUrl;
+                    return replace(document, e.version);
+                })
                 .replaceWith(id);
     }
 

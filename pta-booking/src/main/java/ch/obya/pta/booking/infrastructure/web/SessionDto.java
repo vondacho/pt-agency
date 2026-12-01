@@ -34,7 +34,11 @@ public record SessionDto(
         int waitlisted,
         boolean confirmed,
         Booking.Status participantBooking,
-        String instructor) {
+        String instructor,
+        /* for an appointment: its format, how many train together, its video room (remote) */
+        ch.obya.pta.booking.domain.vo.Format format,
+        Integer people,
+        String meetingUrl) {
 
     public static SessionDto from(Session session) {
         return from(session, null, null);
@@ -63,6 +67,9 @@ public record SessionDto(
                 waiting,
                 quota.min() == null || booked >= quota.min(),
                 participant == null ? null : session.findBooking(participant).map(Booking::status).orElse(null),
-                instructor);
+                instructor,
+                session.isAppointment() ? session.appointment().format() : null,
+                session.isAppointment() ? session.appointment().people() : null,
+                session.isAppointment() ? session.appointment().meetingUrl() : null);
     }
 }

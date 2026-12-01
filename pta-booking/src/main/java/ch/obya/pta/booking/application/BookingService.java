@@ -53,12 +53,16 @@ public class BookingService {
     }
 
     /**
-     * Cancels the participant's booking; a booked seat only until the course's cancellation deadline.
+     * Cancels the participant's booking; a booked seat only until the course's cancellation deadline. An appointment
+     * left without booking is removed: its slot is free again.
      */
     public Uni<Void> cancel(SessionId session, ParticipantId participant) {
         return findOne(session)
                 .flatMap(it -> deadlineFor(it, participant).flatMap(hours -> cancelBooking(it, participant, hours)).replaceWith(it))
-                .flatMap(it -> notify(it.domainEvents()));
+                .call(it -> notify(it.domainEvents()))
+                .flatMap(it -> it.isAppointment() && it.bookings().isEmpty()
+                        ? sessionRepository.remove(it.id()).call(() -> notify(Set.of(new SessionRemoved(it.id()))))
+                        : Uni.createFrom().voidItem());
     }
 
     /** The course's cancellation deadline, needed only for a booked seat. */
@@ -111,22 +115,30 @@ public class BookingService {
     private Uni<SubscriptionId> findOneSubscription(Session session, ParticipantId participant) {
         return session.findBooking(participant)
                 .map(it -> Uni.createFrom().item(it.subscription()))
-                .orElseGet(() -> activeSubscriptionsOf(participant, session.state().slot().dow())
-                        .collect().asMap(Subscription::articleId, it -> it)
-                        .onItem().transformToMulti(it -> eligibleSubscriptions(it, session))
-                        .select().first().toUni()
-                        // no eligible subscription: an empty result, not a timeout, so that slow services are not misreported
-                        .onItem().ifNull().failWith(BookingProblem.NoActiveSubscription.toException(participant, session.id(), session.articleId()))
-                        .map(Subscription::id));
+                .orElseGet(() -> subscriptionFor(session.articleId(), session.state().slot().dow(), participant, session.id()));
+    }
+
+    /**
+     * An active subscription of the participant on that day giving access to the article; fails with
+     * {@code NoActiveSubscription} (about {@code session}) when there is none.
+     */
+    public Uni<SubscriptionId> subscriptionFor(ArticleId article, LocalDate day, ParticipantId participant, Object session) {
+        return activeSubscriptionsOf(participant, day)
+                .collect().asMap(Subscription::articleId, it -> it)
+                .onItem().transformToMulti(it -> eligibleSubscriptions(it, article))
+                .select().first().toUni()
+                // no eligible subscription: an empty result, not a timeout, so that slow services are not misreported
+                .onItem().ifNull().failWith(BookingProblem.NoActiveSubscription.toException(participant, session, article))
+                .map(Subscription::id);
     }
 
     private Multi<Subscription> activeSubscriptionsOf(ParticipantId participant, LocalDate sessionDate) {
         return clientProfile.validSubscriptionsOf(participant, sessionDate);
     }
 
-    private Multi<Subscription> eligibleSubscriptions(Map<ArticleId, Subscription> subscriptions, Session session) {
+    private Multi<Subscription> eligibleSubscriptions(Map<ArticleId, Subscription> subscriptions, ArticleId article) {
         // keep the eligible articles the participant holds a subscription to (Mutiny items can't be null)
-        return articleStore.eligibleSubscriptionsFor(session.articleId())
+        return articleStore.eligibleSubscriptionsFor(article)
                 .select().where(subscriptions::containsKey)
                 .map(subscriptions::get);
     }

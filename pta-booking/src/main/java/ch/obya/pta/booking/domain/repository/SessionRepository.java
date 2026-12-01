@@ -17,4 +17,7 @@ public interface SessionRepository extends EntityRepository<Session, SessionId, 
      * in chronological order.
      */
     Uni<List<Session>> findBookedBy(ParticipantId participant, LocalDate from);
+
+    /** The sessions where the instructor may be busy between the days: theirs, and those without an instructor. */
+    Uni<List<Session>> findInAgendaOf(ch.obya.pta.booking.domain.vo.InstructorId instructor, LocalDate from, LocalDate to);
 }

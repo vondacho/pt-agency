@@ -31,6 +31,8 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
 public class Session extends BaseEntity<Session, SessionId, Session.State> {
 
     private final ArticleId articleId;
+    /** Set when the session is an appointment booked in a free slot of the coach; absent for scheduled sessions. */
+    private final ch.obya.pta.booking.domain.vo.Appointment appointment;
     @lombok.Builder(builderClassName = "Builder", toBuilder = true, access = AccessLevel.PRIVATE)
     public record State(
         String title,
@@ -67,9 +69,27 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
     /** A session as it was saved (rehydration): no rule runs, the values are taken as they are. */
     public Session(SessionId id, ArticleId articleId, String title, TimeSlot slot, Location location, Quota quota, Set<Booking> bookings,
                    InstructorId instructor, VenueId venue, String note) {
+        this(id, articleId, title, slot, location, quota, bookings, instructor, venue, note, null);
+    }
+
+    /** A session as it was saved, with its appointment if it is one (rehydration). */
+    public Session(SessionId id, ArticleId articleId, String title, TimeSlot slot, Location location, Quota quota, Set<Booking> bookings,
+                   InstructorId instructor, VenueId venue, String note, ch.obya.pta.booking.domain.vo.Appointment appointment) {
         super(id, new State(title, slot, location, quota, new LinkedHashSet<>(bookings), instructor, venue, note));
         ifNullThrow(articleId, CommonProblem.AttributeNotNull.toException("Session.articleId"));
         this.articleId = articleId;
+        this.appointment = appointment;
+    }
+
+    /** A new appointment, booked in a free slot of the instructor. */
+    public static Session appointment(ArticleId articleId, String title, TimeSlot slot, Location location,
+                                      InstructorId instructor, VenueId venue, ch.obya.pta.booking.domain.vo.Appointment appointment) {
+        return new Session(SessionId.create(), articleId, title, slot, location, new Quota(1, 1), new HashSet<>(),
+                instructor, venue, null, appointment);
+    }
+
+    public boolean isAppointment() {
+        return appointment != null;
     }
 
     public Session(ArticleId articleId, String title, TimeSlot slot, Location location, Quota quota) {
