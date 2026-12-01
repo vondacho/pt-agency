@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './auth/auth.service';
@@ -31,6 +31,31 @@ export class App {
   /** The instance's own tagline in the current language, else the site's. */
   protected readonly tagline = computed(() => brand().tagline?.[lang()] ?? t('header.tagline'));
   protected readonly subline = computed(() => brand().subline?.[lang()] ?? t('header.subline'));
+
+  /** The header's pictures; with several, the one shown changes every few seconds (not for reduced motion). */
+  protected readonly banners = computed(() => brand().banners?.length ? brand().banners! : brand().banner ? [{ url: brand().banner! }] : []);
+  protected readonly shown = signal(0);
+  /** The last picture loaded: the next one loads while the current one shows. */
+  protected readonly ready = signal(1);
+
+  constructor() {
+    const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    effect(() => {
+      clearInterval(timer);
+      const count = this.banners().length;
+      this.shown.set(0);
+      this.ready.set(Math.min(1, count - 1));
+      if (count < 2 || reducedMotion) return;
+      timer = setInterval(() => {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        const next = (this.shown() + 1) % count;
+        this.shown.set(next);
+        this.ready.update(r => Math.max(r, Math.min(next + 1, count - 1)));
+      }, (brand().bannerSeconds ?? 6) * 1000);
+    });
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
   protected readonly langNames = LANG_NAMES;
   protected readonly lang = lang;
   protected readonly setLang = setLang;

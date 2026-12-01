@@ -17,6 +17,10 @@ export interface Brand {
   /** Absent: the brand's initials are shown. */
   logo?: string;
   banner?: string;
+  /** The header's pictures in their order, each with the part kept in view; several fade into each other. */
+  banners?: { url: string; position?: string }[];
+  /** How long each of several banners stays, in seconds. */
+  bannerSeconds?: number;
   favicon?: string;
   /** URL of the instance's own wording (messages.json), absent: the site's. */
   messages?: string;
@@ -30,6 +34,8 @@ export const DEFAULT_BRAND: Brand = {
   languages: ['fr', 'en', 'es', 'pt', 'de'],
   contact: { place: 'PT Agency studio', address: 'Rue du Lac 12\n1003 Lausanne' },
   banner: '/brand/banner.svg',
+  banners: [{ url: '/brand/banner.svg' }],
+  bannerSeconds: 6,
   favicon: '/brand/favicon.ico',
 };
 

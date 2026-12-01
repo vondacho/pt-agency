@@ -28,6 +28,8 @@ class BrandInstanceTest {
             try {
                 var dir = Files.createTempDirectory("brand");
                 Files.writeString(dir.resolve("logo.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
+                Files.writeString(dir.resolve("banner-1.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
+                Files.writeString(dir.resolve("banner-2.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
                 Files.writeString(dir.resolve("theme.css"), ":root { --accent: #c2410c; }");
                 Files.writeString(dir.resolve("messages.json"), "{\"pt\": {\"home\": {\"title\": \"Treine comigo\"}}}");
                 return dir;
@@ -38,16 +40,18 @@ class BrandInstanceTest {
 
         @Override
         public Map<String, String> getConfigOverrides() {
-            return Map.of(
-                    "pta.brand.name", "François Marques",
-                    "pta.brand.default-language", "pt",
-                    "pta.brand.currency", "eur",
-                    "pta.brand.languages", "pt,fr,de,en",
-                    "pta.brand.tagline.pt", "Invista na sua saúde",
-                    "pta.brand.contact.place", "François Marques, personal trainer",
-                    "pta.brand.contact.email", "contact@example.test",
-                    "pta.brand.links.Instagram", "https://www.instagram.com/example",
-                    "pta.brand.assets-dir", ASSETS.toString());
+            return Map.ofEntries(
+                    Map.entry("pta.brand.name", "François Marques"),
+                    Map.entry("pta.brand.default-language", "pt"),
+                    Map.entry("pta.brand.currency", "eur"),
+                    Map.entry("pta.brand.languages", "pt,fr,de,en"),
+                    Map.entry("pta.brand.tagline.pt", "Invista na sua saúde"),
+                    Map.entry("pta.brand.contact.place", "François Marques, personal trainer"),
+                    Map.entry("pta.brand.contact.email", "contact@example.test"),
+                    Map.entry("pta.brand.links.Instagram", "https://www.instagram.com/example"),
+                    Map.entry("pta.brand.assets-dir", ASSETS.toString()),
+                    Map.entry("pta.brand.banner-seconds", "8"),
+                    Map.entry("pta.brand.banner-positions", "60% 25%"));
         }
     }
 
@@ -62,7 +66,11 @@ class BrandInstanceTest {
                         "contact.email", equalTo("contact@example.test"),
                         "links[0].label", equalTo("Instagram"),
                         "logo", equalTo("/brand/logo.svg"),
-                        "banner", equalTo("/brand/banner.svg"),
+                        "banner", equalTo("/brand/banner-1.svg"),
+                        "banners.url", contains("/brand/banner-1.svg", "/brand/banner-2.svg"),
+                        "banners[0].position", equalTo("60% 25%"),
+                        "banners[1].position", org.hamcrest.Matchers.nullValue(),
+                        "bannerSeconds", equalTo(8),
                         "messages", equalTo("/brand/messages.json"));
     }
 

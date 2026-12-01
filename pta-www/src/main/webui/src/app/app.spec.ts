@@ -133,4 +133,43 @@ describe('App', () => {
     localStorage.removeItem('pta-theme');
     delete document.documentElement.dataset['theme'];
   });
+
+  it('fades several banners into each other, each loaded one step before it shows', async () => {
+    vi.useFakeTimers();
+    try {
+      setBrand({ ...DEFAULT_BRAND, bannerSeconds: 5, banners: [
+        { url: '/brand/banner-1.jpg', position: '50% 30%' }, { url: '/brand/banner-2.jpg' }, { url: '/brand/banner-3.jpg' }] });
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      http.expectOne('/api/me').flush({ authenticated: false, linked: false });
+      TestBed.tick();
+      fixture.detectChanges();
+      const page = fixture.nativeElement as HTMLElement;
+      const banners = () => [...page.querySelectorAll<HTMLElement>('.banners .banner')];
+      const shown = () => banners().findIndex(b => b.classList.contains('is-shown'));
+
+      expect(banners().map(b => b.style.backgroundImage)).toEqual(['url("/brand/banner-1.jpg")', 'url("/brand/banner-2.jpg")', '']);
+      expect(banners()[0].style.backgroundPosition).toBe('50% 30%');
+      expect(shown()).toBe(0);
+
+      vi.advanceTimersByTime(5000);
+      fixture.detectChanges();
+      expect(shown()).toBe(1);
+      expect(banners()[2].style.backgroundImage).toBe('url("/brand/banner-3.jpg")');
+
+      vi.advanceTimersByTime(10000);
+      fixture.detectChanges();
+      expect(shown()).toBe(0);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows a single banner without changing it', async () => {
+    const page = await render({ authenticated: false, linked: false });
+    const banners = page.querySelectorAll('.banners .banner');
+    expect(banners.length).toBe(1);
+    expect(banners[0].classList.contains('is-shown')).toBe(true);
+  });
 });

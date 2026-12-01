@@ -37,6 +37,16 @@ public class BrandAssets {
         router.get("/brand/:file").handler(this::serve);
     }
 
+    /** The URLs of the numbered files (banner-1, banner-2...) this instance has, in their order. */
+    List<String> numbered(String name, List<String> extensions) {
+        var urls = new java.util.ArrayList<String>();
+        for (int i = 1; i <= 9; i++) {
+            var n = i;
+            first(extensions.stream().map(ext -> name + "-" + n + "." + ext).toList()).ifPresent(urls::add);
+        }
+        return urls;
+    }
+
     /** The URL of the first of the files this instance has (its own or a default), if any. */
     Optional<String> first(List<String> candidates) {
         return candidates.stream().filter(this::exists).findFirst().map(name -> "/brand/" + name);

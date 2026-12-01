@@ -1,5 +1,14 @@
 <div class="canvas">
   <header class="site-header">
+    <!-- the banner pictures: decorative; several fade into each other (see bannerTimer) -->
+    <div class="banners" aria-hidden="true">
+      @for (b of banners(); track b.url; let i = $index) {
+        <div class="banner" [class.is-shown]="i === shown()"
+             [style.background-image]="i <= ready() ? 'url(' + b.url + ')' : null"
+             [style.background-position]="b.position ?? null"></div>
+      }
+    </div>
+    <div class="shade" aria-hidden="true"></div>
     <div class="bar container">
       <a class="brand" routerLink="/" [attr.aria-label]="t('header.homeLabel')">
         @if (brand().logo; as logo) {

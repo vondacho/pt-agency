@@ -32,6 +32,16 @@ public interface BrandConfig {
     @WithDefault("CHF")
     String currency();
 
+    /** How long each banner stays, when the instance has several (banner-1, banner-2...), in seconds. */
+    @WithDefault("6")
+    int bannerSeconds();
+
+    /**
+     * The part of each banner kept in view, in their order (CSS background-position, e.g. "72% 34%"); a banner without
+     * one: the theme's --banner-position.
+     */
+    Optional<List<String>> bannerPositions();
+
     /** The language of a visitor whose browser speaks none of {@link #languages()}. */
     @WithDefault("en")
     String defaultLanguage();

@@ -15,14 +15,47 @@
   margin: 0 auto;
 }
 
-/* Header: the banner image, darkened on the left for the text. */
+/* Header: the banner pictures (one, or several fading into each other), shaded on the left for the text. */
 .site-header {
   position: relative;
+  overflow: hidden;
   color: #ffffff;
-  background:
-    var(--header-overlay),
-    var(--brand-banner, url('/brand/banner.svg')) var(--banner-position) / cover no-repeat,
-    var(--header-bg);
+  background: var(--header-bg);
+}
+
+.banners,
+.shade {
+  position: absolute;
+  inset: 0;
+}
+
+.banner {
+  position: absolute;
+  inset: 0;
+  background-position: var(--banner-position);
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+
+  &.is-shown {
+    opacity: 1;
+  }
+}
+
+.shade {
+  background: var(--header-overlay);
+}
+
+/* the header's content above its pictures */
+.site-header > .container {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    transition: none;
+  }
 }
 
 .bar {

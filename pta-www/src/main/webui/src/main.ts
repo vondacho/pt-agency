@@ -15,7 +15,6 @@ document.head.appendChild(theme);
 loadBrand().then(brand => {
   configure(brand.languages, brand.defaultLanguage);
   const root = document.documentElement;
-  if (brand.banner) root.style.setProperty('--brand-banner', `url("${brand.banner}")`);
   if (brand.favicon) document.getElementById('favicon')?.setAttribute('href', brand.favicon);
   return bootstrapApplication(App, appConfig);
 }).catch(err => console.error(err));
