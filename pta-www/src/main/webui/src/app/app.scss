@@ -209,6 +209,11 @@
 }
 
 .hero {
+  /* twice the header's former height, so that more of the banner shows: the words stay at its bottom */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: var(--hero-height, 32rem);
   padding-top: 2.25rem;
   padding-bottom: 2.75rem;
 }
@@ -365,6 +370,7 @@
   }
 
   .hero {
+    min-height: var(--hero-height-narrow, 18rem);
     padding-top: 1rem;
     padding-bottom: 1.5rem;
   }

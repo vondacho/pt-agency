@@ -87,7 +87,7 @@ the code names the brand: pta-www reads it from `pta.brand.*` (see `BrandConfig`
 | `pta.brand.tagline.<lang>`, `pta.brand.subline.<lang>` | the header's words per language (else the site's own) |
 | `pta.brand.contact.place`, `.address`, `.email`, `.phone` | the contact page (address lines separated by `\n`) |
 | `pta.brand.links.<label>` | footer links, e.g. `pta.brand.links.Instagram=https://…` |
-| `pta.brand.assets-dir` (`PTA_BRAND_ASSETS_DIR`) | a folder served at `/brand/`: `logo.svg` or `logo.png`, `banner.jpg`/`.webp`/`.png`/`.svg`, `favicon.png`/`.ico`/`.svg`, `theme.css` (overrides of the tokens of `styles.scss`: colours, `--header-bg`, `--header-overlay`, `--banner-position`), `messages.json` (the site's words said otherwise, per language, nested like the dictionaries: `{"fr": {"home": {"title": "…"}}}`); a file it lacks is the built-in one |
+| `pta.brand.assets-dir` (`PTA_BRAND_ASSETS_DIR`) | a folder served at `/brand/`: `logo.svg` or `logo.png`, `banner.jpg`/`.webp`/`.png`/`.svg`, `favicon.png`/`.ico`/`.svg`, `theme.css` (overrides of the tokens of `styles.scss`: colours, `--header-bg`, `--header-overlay`, `--banner-position`, `--hero-height` and `--hero-height-narrow` for the banner's height on wide and narrow screens), `messages.json` (the site's words said otherwise, per language, nested like the dictionaries: `{"fr": {"home": {"title": "…"}}}`); a file it lacks is the built-in one |
 
 For example, `config/application.properties` next to pta-www's jar:
 
