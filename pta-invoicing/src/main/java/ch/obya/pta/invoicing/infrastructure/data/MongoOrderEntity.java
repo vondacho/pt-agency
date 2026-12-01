@@ -34,6 +34,9 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
     public Instant activatedAt;
     public int attempts;
     public String lastError;
+    public String appointment;
+    public String format;
+    public Instant refundedAt;
     public long version;
 
     /** An order read from the database: it remembers the version it was read at. */
@@ -44,6 +47,7 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
             super(UUID.fromString(e.id), UUID.fromString(e.customerId), UUID.fromString(e.articleId), e.articleName,
                     e.amount, e.currency, e.startDate, e.createdAt, e.status, e.checkoutSession, e.checkoutUrl,
                     e.paidAt, e.activatedAt, e.attempts, e.lastError);
+            appointment(e.appointment == null ? null : UUID.fromString(e.appointment), e.format, e.refundedAt);
             this.version = e.version;
         }
     }
@@ -64,6 +68,9 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
         activatedAt = order.activatedAt();
         attempts = order.attempts();
         lastError = order.lastError();
+        appointment = order.appointment() == null ? null : order.appointment().toString();
+        format = order.format();
+        refundedAt = order.refundedAt();
         return this;
     }
 

@@ -53,8 +53,24 @@ public class StripeGateway implements PaymentGateway {
 
     public record Session(String id, String url, String status,
                           @JsonProperty("payment_status") String paymentStatus,
-                          @JsonProperty("client_reference_id") String clientReferenceId) {
+                          @JsonProperty("client_reference_id") String clientReferenceId,
+                          @JsonProperty("payment_intent") String paymentIntent) {
     }
+
+    public record Refund(String id, String status) {
+    }
+
+    @Path("/v1/refunds")
+    @RegisterRestClient(configKey = "stripe")
+    public interface StripeRefunds {
+        @POST
+        @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+        Uni<Refund> create(@HeaderParam("Authorization") String authorization,
+                           @HeaderParam("Idempotency-Key") String idempotencyKey, String form);
+    }
+
+    @RestClient
+    StripeRefunds refunds;
 
     @Path("/v1/checkout/sessions")
     @RegisterRestClient(configKey = "stripe")
@@ -118,6 +134,18 @@ public class StripeGateway implements PaymentGateway {
         return api.create(authorization(), "checkout-" + order.id(), encode(form))
                 .map(s -> new Checkout(s.id(), s.url()))
                 .onFailure().transform(f -> InvoicingProblem.ServiceUnavailable.toException("Stripe", f.getMessage()).get());
+    }
+
+    @Override
+    public Uni<Void> refund(Order order) {
+        if (order.checkoutSession() == null) return Uni.createFrom().voidItem();
+        return api.get(authorization(), order.checkoutSession())
+                .flatMap(s -> s.paymentIntent() == null
+                        ? Uni.createFrom().failure(InvoicingProblem.ServiceUnavailable.toException("Stripe", "no payment to refund").get())
+                        : refunds.create(authorization(), "refund-" + order.id(), encode(Map.of("payment_intent", s.paymentIntent()))))
+                .onFailure().transform(f -> f instanceof ch.obya.pta.common.domain.util.Problem.Exception ? f
+                        : InvoicingProblem.ServiceUnavailable.toException("Stripe", f.getMessage()).get())
+                .replaceWithVoid();
     }
 
     @Override

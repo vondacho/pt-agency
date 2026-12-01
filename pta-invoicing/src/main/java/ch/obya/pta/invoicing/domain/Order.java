@@ -13,10 +13,12 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifNullThrow;
 import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
 
 /**
- * A subscription or pass bought online by a customer.
+ * A subscription or pass bought online by a customer, or a session booked in a free slot of the coach
+ * ({@code appointment}: the slot held for them in pta-booking, in a {@code format}).
  * <p>
- * PENDING (checkout open) → PAID → ACTIVATED (the subscription exists in pta-customer);
- * PENDING → EXPIRED (checkout abandoned) or FAILED (payment refused).
+ * PENDING (checkout open) → PAID → ACTIVATED (the subscription exists in pta-customer, or the appointment is booked);
+ * PENDING → EXPIRED (checkout abandoned) or FAILED (payment refused); PAID or ACTIVATED → REFUNDED (the slot was lost
+ * meanwhile, or the session was cancelled in time).
  * A PAID order whose activation failed keeps the error and is activated again later.
  */
 @Getter
@@ -24,7 +26,7 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
 public class Order {
 
     public enum Status {
-        PENDING, PAID, ACTIVATED, EXPIRED, FAILED
+        PENDING, PAID, ACTIVATED, EXPIRED, FAILED, REFUNDED
     }
 
     /** Activation attempts after which an order waits for the agency. */
@@ -46,6 +48,10 @@ public class Order {
     private Instant activatedAt;
     private int attempts;
     private String lastError;
+    /** For a session booked in a free slot: the held session (pta-booking) and its format. */
+    private UUID appointment;
+    private String format;
+    private Instant refundedAt;
 
     public Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
                  Instant createdAt, Status status, String checkoutSession, String checkoutUrl, Instant paidAt,
@@ -73,6 +79,34 @@ public class Order {
         this.activatedAt = activatedAt;
         this.attempts = attempts;
         this.lastError = lastError;
+    }
+
+    /** The appointment of an order for a session, as stored. */
+    public Order appointment(UUID session, String format, Instant refundedAt) {
+        this.appointment = session;
+        this.format = format;
+        this.refundedAt = refundedAt;
+        return this;
+    }
+
+    /** A new order for a session in a slot held for the customer, waiting for its checkout. */
+    public static Order forAppointment(UUID customer, UUID article, String name, long amount, String currency,
+                                       LocalDate day, UUID session, String format) {
+        return open(customer, article, name, amount, currency, day).appointment(session, format, null);
+    }
+
+    public boolean isAppointment() {
+        return appointment != null;
+    }
+
+    /** The payment was given back. Idempotent; only a paid order can be refunded. */
+    public boolean refunded() {
+        if (status == Status.REFUNDED) return false;
+        ifThrow(() -> status != Status.PAID && status != Status.ACTIVATED,
+                InvoicingProblem.IllegalTransition.toException(id, status, Status.REFUNDED));
+        status = Status.REFUNDED;
+        refundedAt = Instant.now();
+        return true;
     }
 
     /** A new order, waiting for its checkout. */

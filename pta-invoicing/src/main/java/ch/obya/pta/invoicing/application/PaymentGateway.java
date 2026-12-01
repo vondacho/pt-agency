@@ -31,6 +31,9 @@ public interface PaymentGateway {
 
     Uni<Outcome> outcomeOf(String session);
 
+    /** Gives back the whole payment of the order's checkout: idempotent for an order. */
+    Uni<Void> refund(Order order);
+
     /** A notification of the provider about a checkout. */
     record Notification(String eventId, String session, String order, Outcome outcome) {
     }

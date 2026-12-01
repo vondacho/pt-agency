@@ -13,12 +13,13 @@ import ch.obya.pta.invoicing.domain.Order;
  */
 public record OrderDto(UUID id, UUID customer, UUID article, String articleName, long amount, String currency,
                        LocalDate startDate, String status, String checkoutUrl, Instant createdAt, Instant paidAt,
-                       Instant activatedAt, String lastError) {
+                       Instant activatedAt, String lastError, UUID appointment, String format, Instant refundedAt) {
 
     static OrderDto from(Order order) {
         return new OrderDto(order.id(), order.customer(), order.article(), order.articleName(), order.amount(),
                 order.currency(), order.startDate(), order.status().name(),
                 order.status() == Order.Status.PENDING ? order.checkoutUrl() : null,
-                order.createdAt(), order.paidAt(), order.activatedAt(), order.lastError());
+                order.createdAt(), order.paidAt(), order.activatedAt(), order.lastError(),
+                order.appointment(), order.format(), order.refundedAt());
     }
 }

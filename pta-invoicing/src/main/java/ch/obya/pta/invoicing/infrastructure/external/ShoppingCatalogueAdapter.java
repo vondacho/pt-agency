@@ -23,7 +23,13 @@ import ch.obya.pta.invoicing.domain.InvoicingProblem;
 public class ShoppingCatalogueAdapter implements Catalogue {
 
     /** The part of pta-shopping's article representation needed here. */
-    public record ArticleView(Ref id, Content name, Validity validity, Price price, Set<Tag> profile) {
+    public record ArticleView(Ref id, Content name, Validity validity, Price price, Set<Tag> profile, Appointment appointment) {
+    }
+
+    public record Appointment(java.util.List<FormatPrice> formats) {
+    }
+
+    public record FormatPrice(String format, double price) {
     }
 
     public record Ref(UUID id) {
@@ -55,7 +61,9 @@ public class ShoppingCatalogueAdapter implements Catalogue {
     @Override
     public Uni<Article> article(UUID id) {
         return client.article(id)
-                .map(a -> new Article(id, a.name().content(), a.price() == null ? null : a.price().value(), offered(a)))
+                .map(a -> new Article(id, a.name().content(), a.price() == null ? null : a.price().value(), offered(a),
+                        a.appointment() == null || !onSale(a) ? java.util.Map.of() : a.appointment().formats().stream()
+                                .collect(java.util.stream.Collectors.toMap(FormatPrice::format, FormatPrice::price))))
                 .onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
                         ? InvoicingProblem.UnknownArticle.toException(id).get()
                         : InvoicingProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
@@ -65,10 +73,14 @@ public class ShoppingCatalogueAdapter implements Catalogue {
     private static boolean offered(ArticleView article) {
         var kind = article.profile() != null
                 && (article.profile().contains(new Tag("SUBSCRIPTION")) || article.profile().contains(new Tag("PASS")));
+        return kind && onSale(article);
+    }
+
+    private static boolean onSale(ArticleView article) {
         var today = LocalDate.now();
         var validity = article.validity();
         var onSale = validity == null || ((validity.from() == null || !today.isBefore(validity.from()))
                 && (validity.to() == null || !today.isAfter(validity.to())));
-        return kind && onSale;
+        return onSale;
     }
 }

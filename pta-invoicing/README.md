@@ -27,6 +27,17 @@ pta-customer). An abandoned checkout becomes `EXPIRED`, a refused asynchronous p
 - A paid order whose activation failed keeps the error and is retried every minute;
   `GET /orders?status=PAID` lists the ones still waiting.
 
+## A session paid when booked
+
+A client without a pass pays for the session itself: pta-booking holds the slot (35 minutes), `POST
+/checkouts/appointments` charges the service's price in the session's format, and once paid the order books the held
+slot (`POST /appointments/{id}/confirm` on pta-booking). Nothing to do by hand:
+
+- the slot lost meanwhile (the hold expired and someone booked it): the payment is refunded at once (Stripe refund);
+- the checkout abandoned: the hold is set free;
+- the session cancelled in time: pta-booking publishes `PaidBookingCancelled` on RabbitMQ (exchange `pta.booking`),
+  consumed here from the queue `pta-invoicing.booking-events`: the payment is refunded, once.
+
 ## Running it with Stripe test mode
 
 The keys are secrets: never commit them. In dev, put them in a `.env` file next to this README (git-ignored):

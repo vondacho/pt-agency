@@ -92,6 +92,25 @@ components:
       format: date
       examples:
       - 2022-03-10
+    NewAppointmentCheckout:
+      type: object
+      properties:
+        customer:
+          $ref: "#/components/schemas/UUID"
+        article:
+          $ref: "#/components/schemas/UUID"
+        format:
+          type: string
+        session:
+          $ref: "#/components/schemas/UUID"
+        day:
+          $ref: "#/components/schemas/LocalDate"
+        successUrl:
+          type: string
+        cancelUrl:
+          type: string
+        language:
+          type: string
     NewCheckout:
       type: object
       properties:
@@ -137,6 +156,12 @@ components:
           $ref: "#/components/schemas/Instant"
         lastError:
           type: string
+        appointment:
+          $ref: "#/components/schemas/UUID"
+        format:
+          type: string
+        refundedAt:
+          $ref: "#/components/schemas/Instant"
     Status:
       type: string
       enum:
@@ -145,6 +170,7 @@ components:
       - ACTIVATED
       - EXPIRED
       - FAILED
+      - REFUNDED
     UUID:
       type: string
       format: uuid
@@ -195,6 +221,29 @@ paths:
         "400":
           description: Bad Request
       summary: Checkout
+      tags:
+      - Checkout Resource
+  /checkouts/appointments:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAppointmentCheckout"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/OrderDto"
+        "400":
+          description: Bad Request
+      summary: Checkout Appointment
       tags:
       - Checkout Resource
   /checkouts/availability:

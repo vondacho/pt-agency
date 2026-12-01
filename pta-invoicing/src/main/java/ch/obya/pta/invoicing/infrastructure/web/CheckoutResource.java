@@ -35,6 +35,15 @@ public class CheckoutResource {
                               String language) {
     }
 
+    /**
+     * @param session the slot held for the customer in pta-booking
+     * @param format  where the session takes place (HOME, REMOTE, GYM): its price
+     * @param day     the session's day
+     */
+    public record NewAppointmentCheckout(UUID customer, UUID article, String format, UUID session, LocalDate day,
+                                         String successUrl, String cancelUrl, String language) {
+    }
+
     public record Availability(boolean available) {
     }
 
@@ -46,6 +55,19 @@ public class CheckoutResource {
     @Path("checkouts/availability")
     public Availability availability() {
         return new Availability(service.available());
+    }
+
+    /** Opens a checkout for a session in a held slot: booked once paid, refunded if the slot is lost meanwhile. */
+    @POST
+    @Path("checkouts/appointments")
+    @ResponseStatus(201)
+    public Uni<OrderDto> checkoutAppointment(NewAppointmentCheckout input) {
+        if (input == null || input.customer() == null || input.article() == null || isBlank(input.format())
+                || input.session() == null || input.day() == null || isBlank(input.successUrl()) || isBlank(input.cancelUrl())) {
+            throw new BadRequestException("customer, article, format, session, day, successUrl and cancelUrl are required");
+        }
+        return service.checkoutAppointment(input.customer(), input.article(), input.format(), input.session(), input.day(),
+                input.successUrl(), input.cancelUrl(), input.language()).map(OrderDto::from);
     }
 
     /** Opens a checkout: the order is pending until paid; the customer pays at {@code checkoutUrl}. */

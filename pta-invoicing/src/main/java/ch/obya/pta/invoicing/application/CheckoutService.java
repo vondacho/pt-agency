@@ -57,6 +57,9 @@ public class CheckoutService {
     @Inject
     OrderRepository orders;
 
+    @Inject
+    Appointments appointments;
+
     @ConfigProperty(name = "pta.payment.currency")
     String currency;
 
@@ -106,6 +109,55 @@ public class CheckoutService {
                             return orders.save(order);
                         })
                         .call(c -> orders.save(order)));
+    }
+
+    /**
+     * Opens a checkout for a session in a slot held for the customer in pta-booking ({@code session}, on {@code day},
+     * in {@code format}): its price is the service's in that format. Booked once paid.
+     */
+    public Uni<Order> checkoutAppointment(UUID customer, UUID article, String format, UUID session, LocalDate day,
+                                          String successUrl, String cancelUrl, String language) {
+        if (!gateway.available()) {
+            return Uni.createFrom().failure(InvoicingProblem.PaymentUnavailable.toException().get());
+        }
+        var lang = language == null ? null : language.toLowerCase(Locale.ROOT);
+        var checkoutLanguage = lang != null && STARTS.containsKey(lang) ? lang : null;
+        return catalogue.article(article)
+                .map(a -> {
+                    var price = a.priceIn(format);
+                    if (price == null || price <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "not offered " + format).get();
+                    return Order.forAppointment(customer, article, a.name(), Math.round(price * 100), currency, day, session, format);
+                })
+                .call(orders::save)
+                .call(order -> customers.email(customer).onFailure().recoverWithItem(Optional.empty())
+                        .flatMap(email -> gateway.createCheckout(order, email.orElse(null), checkoutLanguage,
+                                STARTS.get(checkoutLanguage == null ? "en" : checkoutLanguage).formatted(order.startDate()),
+                                successUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
+                                cancelUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
+                                Instant.now().plus(expiry)))
+                        .invoke(c -> order.checkout(c.session(), c.url()))
+                        .onFailure().call(f -> {
+                            order.failed();
+                            return orders.save(order).call(() -> appointments.release(session, customer));
+                        })
+                        .call(c -> orders.save(order)));
+    }
+
+    /**
+     * Gives back the payment of a paid order (an appointment cancelled in time, or whose slot was lost): idempotent.
+     */
+    public Uni<Order> refund(UUID orderId) {
+        return orders.findOne(orderId)
+                .onItem().ifNull().failWith(InvoicingProblem.NoOrder.toException(orderId))
+                .flatMap(order -> order.status() == Order.Status.REFUNDED
+                        ? Uni.createFrom().item(order)
+                        : gateway.refund(order)
+                                .replaceWith(() -> {
+                                    order.refunded();
+                                    return order;
+                                })
+                                .call(orders::save))
+                .onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES);
     }
 
     /**
@@ -159,12 +211,27 @@ public class CheckoutService {
                             return orders.save(order);
                         })
                 .onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES)
+                .onItem().ifNotNull().call(order -> order.isAppointment() && (order.status() == Order.Status.EXPIRED || order.status() == Order.Status.FAILED)
+                        ? appointments.release(order.appointment(), order.customer())
+                        : Uni.createFrom().voidItem())
                 .onItem().ifNotNull().transformToUni(order -> order.awaitsActivation() ? activate(order) : Uni.createFrom().item(order));
     }
 
     /** Creates the subscription in pta-customer; on failure, the error is kept for a later attempt. */
     Uni<Order> activate(Order order) {
-        return customers.purchase(order.customer(), order.article(), order.startDate(), order.id())
+        var attempt = order.isAppointment()
+                ? appointments.confirm(order.appointment(), order.customer(), order.id())
+                : customers.purchase(order.customer(), order.article(), order.startDate(), order.id());
+        return attempt
+                .call(result -> {
+                    // a session whose slot is lost will never be booked: its payment is given back at once
+                    if (order.isAppointment() && result instanceof CustomerAccounts.Activation.Failed failed && !failed.transientFailure()) {
+                        LOG.warnf("order %s: the slot is lost (%s), refunding", order.id(), failed.error());
+                        return refund(order.id()).onFailure().invoke(f -> LOG.errorf("order %s: refund failed: %s", order.id(), f.getMessage()))
+                                .onFailure().recoverWithNull();
+                    }
+                    return Uni.createFrom().voidItem();
+                })
                 .flatMap(activation -> orders.findOne(order.id()).call(fresh -> {
                     if (!fresh.awaitsActivation()) return Uni.createFrom().item(fresh);
                     if (activation instanceof CustomerAccounts.Activation.Failed failed) {
