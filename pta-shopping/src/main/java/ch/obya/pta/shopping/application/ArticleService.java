@@ -47,11 +47,12 @@ public class ArticleService {
                                  Set<Tag> grants,
                                  Quota quota,
                                  Price price,
-                                 CourseDetails course) {
+                                 CourseDetails course,
+                                 ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment) {
         return checkUniqueness(null, name, validity).replaceWith(
                 Uni.createFrom().item(() -> {
                             var article = new Article(name.standardize(), description, validity, profile, grants, quota, price);
-                            if (course != null) article.modify().describe(course).done();
+                            if (course != null || appointment != null) article.modify().describe(course).offer(appointment).done();
                             return article;
                         })
                         .flatMap(a -> repository.save(a).replaceWith(a))

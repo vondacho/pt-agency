@@ -96,7 +96,8 @@ public class ArticleResource {
                 input.grants(),
                 input.quota(),
                 input.price(),
-                input.course());
+                input.course(),
+                input.appointment());
     }
 
     @ResponseStatus(204)
@@ -110,7 +111,8 @@ public class ArticleResource {
                 .closeOn(input.validity().to())
                 .reallocate(input.quota())
                 .tag(input.profile(), input.grants())
-                .describe(input.course()));
+                .describe(input.course())
+                .offer(input.appointment()));
     }
 
     @ResponseStatus(204)

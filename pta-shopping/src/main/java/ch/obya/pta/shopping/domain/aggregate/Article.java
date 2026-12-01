@@ -9,6 +9,7 @@ import ch.obya.pta.common.domain.vo.Validity;
 import ch.obya.pta.shopping.domain.event.ArticleCreated;
 import ch.obya.pta.shopping.domain.event.ArticleModified;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
+import ch.obya.pta.shopping.domain.vo.AppointmentDetails;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
@@ -37,7 +38,9 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             Set<Tag> grants,
             Quota quota,
             /* what a course (session article) is about; absent for other articles */
-            CourseDetails course) {
+            CourseDetails course,
+            /* booked as an appointment in the coach's free slots (personal training); absent for other articles */
+            AppointmentDetails appointment) {
 
         public State {
             ifNullThrow(name, CommonProblem.AttributeNotNull.toException("Article.name"));
@@ -48,7 +51,7 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
     }
 
     public Article(ArticleId id, Name name, Text description, Validity validity, Set<Tag> profile, Set<Tag> grants, Quota quota, Price price) {
-        super(id, new State(name, description, validity, price, profile, grants, quota, null));
+        super(id, new State(name, description, validity, price, profile, grants, quota, null, null));
         andEvent(new ArticleCreated(id));
     }
 
@@ -109,6 +112,12 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         /** Describes the course: objectives, level, prerequisites, what to bring, cancellation deadline. */
         public Modifier describe(CourseDetails course) {
             stateBuilder.course(course);
+            return this;
+        }
+
+        /** Makes the article an appointment service, or a regular one again (null). */
+        public Modifier offer(AppointmentDetails appointment) {
+            stateBuilder.appointment(appointment);
             return this;
         }
 

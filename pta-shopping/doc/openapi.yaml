@@ -2,6 +2,21 @@
 openapi: 3.1.0
 components:
   schemas:
+    AppointmentDetails:
+      type: object
+      properties:
+        durationMinutes:
+          type: integer
+          format: int32
+        formats:
+          type: array
+          items:
+            $ref: "#/components/schemas/FormatPrice"
+        maxPeople:
+          type: integer
+          format: int32
+        equipmentIncluded:
+          type: boolean
     ArticleDto:
       type: object
       properties:
@@ -29,6 +44,8 @@ components:
           $ref: "#/components/schemas/Quota"
         course:
           $ref: "#/components/schemas/CourseDetails"
+        appointment:
+          $ref: "#/components/schemas/AppointmentDetails"
     ArticleId:
       type: object
       properties:
@@ -50,6 +67,20 @@ components:
         cancellationHours:
           type: integer
           format: int32
+    Format:
+      type: string
+      enum:
+      - HOME
+      - REMOTE
+      - GYM
+    FormatPrice:
+      type: object
+      properties:
+        format:
+          $ref: "#/components/schemas/Format"
+        price:
+          type: number
+          format: double
     HttpProblem:
       description: HTTP Problem Response according to RFC9457 and RFC7807
       additionalProperties: true
@@ -405,13 +436,8 @@ paths:
       summary: Eligible Subscriptions For
       tags:
       - Article Resource
-servers:
-- url: http://localhost:8083
-  description: Auto-added by management interface
-- url: http://0.0.0.0:8083
-  description: Auto-added by management interface
 info:
-  title: Shopping API (development)
+  title: Shopping API
   version: 1.0.0
   description: Shopping API
   termsOfService: Your terms here
@@ -422,3 +448,8 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+- url: http://localhost:8080
+  description: Auto generated value
+- url: http://0.0.0.0:8080
+  description: Auto generated value

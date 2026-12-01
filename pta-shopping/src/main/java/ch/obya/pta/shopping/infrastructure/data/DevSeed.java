@@ -40,6 +40,17 @@ public class DevSeed {
                 "A programme built on your goals and your level",
                 "Technique and posture corrected one to one",
                 "Progress measured from session to session"));
+        // personal training is booked in the coach's free slots: at home, remotely or in the gym
+        appointment(all.get(0), 60, 1, false, "HOME", 110.0, "REMOTE", 70.0, "GYM", 90.0);
+        all.add(appointment(course(article("10000000-0000-0000-0000-000000000005", "Training together",
+                        "Personal training shared with up to three friends", from, null, 140.0, null, null,
+                        Set.of("SESSION", "PERSONAL_TRAINING"), Set.of()),
+                "All levels", 24,
+                "From 16 years. Each participant tells the coach about any injury.",
+                "Sports clothes, water. The coach brings the equipment.",
+                "Train with friends at a shared price",
+                "A programme fitted to the group"),
+                60, 4, true, "HOME", 140.0, "GYM", 120.0));
         all.add(course(article("10000000-0000-0000-0000-000000000002", "Small group hiit", "High-intensity interval training in a small group",
                         from, null, 25.0, null, null, Set.of("SESSION", "COURSE"), Set.of()),
                 "Intermediate", 12,
@@ -102,6 +113,22 @@ public class DevSeed {
         a.quotaMax = quotaMax;
         a.profile = new java.util.HashSet<>(profile);
         a.grants = new java.util.HashSet<>(grants);
+        return a;
+    }
+
+    /** Booked as an appointment: duration, people, equipment, then format and price pairs. */
+    private static MongoArticleEntity appointment(MongoArticleEntity a, int minutes, int maxPeople, boolean equipment,
+                                                  Object... formatsAndPrices) {
+        a.appointmentMinutes = minutes;
+        a.maxPeople = maxPeople;
+        a.equipmentIncluded = equipment;
+        a.appointmentFormats = new ArrayList<>();
+        for (int i = 0; i < formatsAndPrices.length; i += 2) {
+            var f = new MongoArticleEntity.FormatDocument();
+            f.format = ch.obya.pta.shopping.domain.vo.AppointmentDetails.Format.valueOf((String) formatsAndPrices[i]);
+            f.price = (Double) formatsAndPrices[i + 1];
+            a.appointmentFormats.add(f);
+        }
         return a;
     }
 

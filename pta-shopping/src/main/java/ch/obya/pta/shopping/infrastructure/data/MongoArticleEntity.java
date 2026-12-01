@@ -24,6 +24,7 @@ import ch.obya.pta.common.domain.vo.Validity;
 import ch.obya.pta.common.util.search.AttributeFilter;
 import ch.obya.pta.shopping.domain.aggregate.Article;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
+import ch.obya.pta.shopping.domain.vo.AppointmentDetails;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
@@ -52,6 +53,18 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
     public String whatToBring;
     public Integer cancellationHours;
     public List<String> objectives = new ArrayList<>();
+
+    // appointment details, for services booked in the coach's free slots
+    public Integer appointmentMinutes;
+    public List<FormatDocument> appointmentFormats;
+    public Integer maxPeople;
+    public Boolean equipmentIncluded;
+
+    /** A format of an appointment service and its price. */
+    public static class FormatDocument {
+        public AppointmentDetails.Format format;
+        public double price;
+    }
 
     static Bson inProfile(Set<String> tags) {
         return Filters.in("profile", tags);
@@ -90,8 +103,14 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse()) {
-            article.modify().describe(new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours)).done();
+        if (hasCourse() || appointmentMinutes != null) {
+            article.modify()
+                    .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
+                    .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
+                            appointmentFormats == null ? List.of() : appointmentFormats.stream()
+                                    .map(f -> new AppointmentDetails.FormatPrice(f.format, f.price)).toList(),
+                            maxPeople == null ? 1 : maxPeople, Boolean.TRUE.equals(equipmentIncluded)))
+                    .done();
         }
         // Rehydration is not a creation nor a modification: drop the events raised meanwhile.
         article.domainEvents();
@@ -115,6 +134,16 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
         this.whatToBring = course == null ? null : course.whatToBring();
         this.cancellationHours = course == null ? null : course.cancellationHours();
         this.objectives = course == null ? new ArrayList<>() : new ArrayList<>(course.objectives());
+        var appointment = state.appointment();
+        this.appointmentMinutes = appointment == null ? null : appointment.durationMinutes();
+        this.appointmentFormats = appointment == null ? null : appointment.formats().stream().map(f -> {
+            var document = new FormatDocument();
+            document.format = f.format();
+            document.price = f.price();
+            return document;
+        }).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        this.maxPeople = appointment == null ? null : appointment.maxPeople();
+        this.equipmentIncluded = appointment == null ? null : appointment.equipmentIncluded();
         return this;
     }
 

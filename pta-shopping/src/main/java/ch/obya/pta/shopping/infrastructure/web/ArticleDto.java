@@ -22,7 +22,8 @@ public record ArticleDto(
         Set<Tag> profile,
         Set<Tag> grants,
         Quota quota,
-        CourseDetails course
+        CourseDetails course,
+        ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment
 ) {
     public static ArticleDto from(Article article) {
         var state = article.state();
@@ -36,6 +37,7 @@ public record ArticleDto(
                 .grants(state.grants())
                 .quota(state.quota())
                 .course(state.course())
+                .appointment(state.appointment())
                 .build();
     }
 }

@@ -130,4 +130,37 @@ class ArticleResourceTest {
                         "course.objectives", contains("Outdoor circuits combining cardio and strength", "Team spirit and motivation in a group"),
                         "course.whatToBring", equalTo("Clothes for the weather, running shoes, water and a mat."));
     }
+
+    @Test
+    void personal_training_is_booked_as_an_appointment_with_a_price_per_format() {
+        given().when().get("/{id}", PERSONAL_TRAINING)
+                .then().statusCode(200)
+                .body("appointment.durationMinutes", equalTo(60),
+                        "appointment.maxPeople", equalTo(1),
+                        "appointment.formats.format", contains("HOME", "REMOTE", "GYM"),
+                        "appointment.formats.price", contains(110.0f, 70.0f, 90.0f));
+        given().when().get("/{id}", "10000000-0000-0000-0000-000000000005")
+                .then().statusCode(200)
+                .body("appointment.maxPeople", equalTo(4), "appointment.equipmentIncluded", equalTo(true));
+    }
+
+    @Test
+    void an_appointment_service_is_created_and_checked() {
+        var name = "Boxing at home " + System.nanoTime();
+        var id = given().contentType("application/json").body("""
+                        {"name":{"content":"%s"},"description":{"content":"Boxing one to one"},
+                         "validity":{"from":"2026-01-01"},"price":{"value":80.0},"profile":[{"name":"SESSION"}],"grants":[],
+                         "appointment":{"durationMinutes":45,"formats":[{"format":"HOME","price":80.0}],"maxPeople":2}}""".formatted(name))
+                .when().post()
+                .then().statusCode(201).extract().path("id");
+        given().when().get("/{id}", id).then().statusCode(200)
+                .body("appointment.durationMinutes", equalTo(45), "appointment.formats[0].format", equalTo("HOME"));
+
+        given().contentType("application/json").body("""
+                        {"name":{"content":"No format %s"},"description":{"content":"-"},
+                         "validity":{"from":"2026-01-01"},"price":{"value":80.0},"profile":[],"grants":[],
+                         "appointment":{"durationMinutes":45,"formats":[],"maxPeople":5}}""".formatted(name))
+                .when().post()
+                .then().statusCode(400); // refused while reading the input: the rules are in AppointmentDetailsTest
+    }
 }
