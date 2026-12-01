@@ -52,6 +52,12 @@ its own (`KC_HTTPS_CERTIFICATE_FILE`, `KC_HTTPS_CERTIFICATE_KEY_FILE`) or a reve
 | `PTA_BACKOFFICE_URL`, `PTA_BACKOFFICE_CLIENT_SECRET` | the same for `pta-backoffice` |
 | `PTA_REGISTRATION_CLIENT_SECRET` | the secret of client `pta-registration` (pta-www's `PTA_REGISTRATION_CLIENT_SECRET` too) |
 | `PTA_SMTP_HOST`, `PTA_SMTP_PORT`, `PTA_SMTP_FROM`, `PTA_SMTP_USERNAME`, `PTA_SMTP_PASSWORD` | the SMTP server of the sign-up and password e-mails (STARTTLS, authenticated) |
+| `PTA_BRAND_NAME` | the instance's name on the sign-in pages and in the e-mails' sender, e.g. `François Marques` (realm display name) |
+| `PTA_DEFAULT_LOCALE` | the sign-in pages' language when neither the site nor the browser tells one: `en`, `fr`, `de`, `es` or `pt` |
+| `PTA_BRAND_LOGO_URL`, `PTA_BRAND_CSS_URL` | optional: the instance's logo and colours, as its site serves them, e.g. `https://<site>/brand/logo.svg` and `https://<site>/brand/theme.css`; without them, the brand's initials and the built-in colours |
+
+The sign-in pages speak English, French, German, Spanish and Portuguese: pta-www passes its current language
+(`ui_locales`), pta-backoffice always English; a visitor can also switch in the pages' footer.
 
 The realm is imported at the first start only (`--import-realm` leaves an existing realm unchanged): later changes to
 `realm/prod` are applied in the admin console or with a new import. A theme change only needs the new image.

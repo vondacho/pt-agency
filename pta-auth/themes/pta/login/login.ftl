@@ -5,7 +5,7 @@
 <#assign backOffice = (client?? && client.clientId?? && client.clientId == "pta-backoffice")>
 <@layout.registrationLayout displayMessage=!messagesPerField.existsError('username','password') displayInfo=false; section>
   <#if section = "header">
-    Sign in to <#if backOffice>the back office<#else>PT Agency</#if>
+    <#if backOffice>${msg("ptaSignInBackOffice")}<#else>${msg("ptaSignInTo", (realm.displayName?has_content)?then(realm.displayName, "PT Agency"))}</#if>
   <#elseif section = "form">
     <#if realm.password>
       <form id="kc-form-login" class="pta-form" action="${url.loginAction}" method="post"
@@ -13,7 +13,7 @@
         <#if !usernameHidden??>
           <div class="pta-field<#if messagesPerField.existsError('username','password')> has-error</#if>">
             <label for="username" class="pta-label">
-              <#if !realm.loginWithEmailAllowed>User name<#elseif !realm.registrationEmailAsUsername>User name or e-mail<#else>E-mail</#if>
+              <#if !realm.loginWithEmailAllowed>${msg("username")}<#elseif !realm.registrationEmailAsUsername>${msg("usernameOrEmail")}<#else>${msg("email")}</#if>
             </label>
             <input id="username" name="username" class="pta-input" type="text" value="${(login.username!'')}"
                    autocomplete="username" autofocus autocapitalize="none" spellcheck="false"
@@ -23,7 +23,7 @@
         </#if>
 
         <div class="pta-field<#if messagesPerField.existsError('username','password')> has-error</#if>">
-          <label for="password" class="pta-label">Password</label>
+          <label for="password" class="pta-label">${msg("password")}</label>
           <input id="password" name="password" class="pta-input" type="password" autocomplete="current-password"
                  <#if usernameHidden??>autofocus</#if>
                  aria-invalid="<#if messagesPerField.existsError('username','password')>true<#else>false</#if>"
@@ -39,25 +39,25 @@
           <#if realm.rememberMe && !usernameHidden??>
             <label class="pta-checkbox-label">
               <input id="rememberMe" name="rememberMe" type="checkbox" class="pta-checkbox" <#if login.rememberMe??>checked</#if>>
-              Keep me signed in
+              ${msg("ptaKeepSignedIn")}
             </label>
           </#if>
           <#if realm.resetPasswordAllowed>
-            <a class="forgot" href="${url.loginResetCredentialsUrl}">Forgot password?</a>
+            <a class="forgot" href="${url.loginResetCredentialsUrl}">${msg("doForgotPassword")}</a>
           </#if>
         </div>
 
         <input type="hidden" id="id-hidden-input" name="credentialId" <#if auth.selectedCredential?has_content>value="${auth.selectedCredential}"</#if>>
         <div class="pta-actions">
-          <button class="pta-button is-primary" name="login" id="kc-login" type="submit">Sign in</button>
+          <button class="pta-button is-primary" name="login" id="kc-login" type="submit">${msg("doLogIn")}</button>
         </div>
       </form>
     </#if>
     <#if realm.password && realm.registrationAllowed && !registrationDisabled?? && !backOffice>
-      <p class="signup">New at PT Agency? <a href="${url.registrationUrl}">Create an account</a></p>
+      <p class="signup">${msg("ptaNewHere", (realm.displayName?has_content)?then(realm.displayName, "PT Agency"))} <a href="${url.registrationUrl}">${msg("ptaCreateAccount")}</a></p>
     </#if>
     <#if client?? && client.baseUrl?has_content>
-      <p class="back"><a href="${client.baseUrl}">Back to <#if backOffice>the back office<#else>the site</#if></a></p>
+      <p class="back"><a href="${client.baseUrl}"><#if backOffice>${msg("ptaBackToBackOffice")}<#else>${msg("ptaBackToSite")}</#if></a></p>
     </#if>
   </#if>
 </@layout.registrationLayout>

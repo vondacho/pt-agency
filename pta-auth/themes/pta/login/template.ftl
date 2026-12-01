@@ -5,14 +5,23 @@
 -->
 <#macro registrationLayout bodyClass="" displayInfo=false displayMessage=true displayRequiredFields=false showAnotherWayIfPresent=true others...>
 <#assign backOffice = (client?? && client.clientId?? && client.clientId == "pta-backoffice")>
+<#-- the brand of this instance: the realm's display name, its logo and colours from the environment (theme.properties) -->
+<#assign brandName = (realm.displayName?has_content)?then(realm.displayName, "PT Agency")>
+<#assign brandWords = brandName?split(" ")?filter(w -> w?has_content)>
+<#-- "François Marques" → FM; a leading acronym stays as it is: "PT Agency" → PT -->
+<#if brandWords?size gt 0 && brandWords[0]?matches("[A-Z]{2,3}")>
+  <#assign brandInitials = brandWords[0]>
+<#else>
+  <#assign brandInitials><#list brandWords as w><#if w?index lt 2>${w[0]?upper_case}</#if></#list></#assign>
+</#if>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${(locale.currentLanguageTag)!'en'}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light dark">
-  <title>Sign in · PT Agency<#if backOffice> · Back office</#if></title>
+  <title>${msg("ptaPageTitle", brandName)}<#if backOffice> · ${msg("ptaBackOffice")}</#if></title>
   <link rel="icon" href="${url.resourcesPath}/img/favicon.ico">
   <#if properties.scripts?has_content>
     <#list properties.scripts?split(' ') as script>
@@ -23,6 +32,9 @@
     <#list properties.styles?split(' ') as style>
       <link href="${url.resourcesPath}/${style}" rel="stylesheet">
     </#list>
+  </#if>
+  <#if properties.ptaBrandCss?has_content>
+    <link href="${properties.ptaBrandCss}" rel="stylesheet">
   </#if>
   <#if scripts??>
     <#list scripts as script>
@@ -35,8 +47,12 @@
   <header class="site-header">
     <div class="bar container">
       <a class="brand" href="<#if client?? && client.baseUrl?has_content>${client.baseUrl}<#else>/</#if>">
-        <span class="logo" aria-hidden="true">PT</span>
-        <span class="brand-name">PT Agency<#if backOffice> <span class="sub">Back office</span></#if></span>
+        <#if properties.ptaLogo?has_content>
+          <img class="logo is-image" src="${properties.ptaLogo}" alt="" aria-hidden="true">
+        <#else>
+          <span class="logo" aria-hidden="true">${brandInitials}</span>
+        </#if>
+        <span class="brand-name">${brandName}<#if backOffice> <span class="sub">${msg("ptaBackOffice")}</span></#if></span>
       </a>
     </div>
   </header>
@@ -48,7 +64,7 @@
       <#if auth?has_content && auth.showUsername() && !auth.showResetCredentials()>
         <p class="attempted">
           ${auth.attemptedUsername}
-          <a href="${url.loginRestartFlowUrl}">Not you? Sign in as someone else</a>
+          <a href="${url.loginRestartFlowUrl}">${msg("ptaNotYou")}</a>
         </p>
       </#if>
 
@@ -63,7 +79,7 @@
       <#if auth?has_content && auth.showTryAnotherWayLink() && showAnotherWayIfPresent>
         <form id="kc-select-try-another-way-form" action="${url.loginAction}" method="post" class="pta-options">
           <input type="hidden" name="tryAnotherWay" value="on">
-          <a href="#" onclick="document.forms['kc-select-try-another-way-form'].requestSubmit();return false;">Try another way</a>
+          <a href="#" onclick="document.forms['kc-select-try-another-way-form'].requestSubmit();return false;">${msg("doTryAnotherWay")}</a>
         </form>
       </#if>
 
@@ -76,7 +92,16 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">© PT Agency<#if backOffice> · Back office</#if></div>
+    <div class="container">
+      © ${brandName}<#if backOffice> · ${msg("ptaBackOffice")}</#if>
+      <#if !backOffice && realm.internationalizationEnabled && locale?? && locale.supported?size gt 1>
+        <nav class="langs" aria-label="${msg("ptaLanguage")}">
+          <#list locale.supported as l>
+            <a href="${l.url}" lang="${l.languageTag}"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>>${l.languageTag?upper_case}</a>
+          </#list>
+        </nav>
+      </#if>
+    </div>
   </footer>
 </div>
 </body>

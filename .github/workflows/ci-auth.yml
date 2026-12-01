@@ -44,6 +44,8 @@ jobs:
             assert client['secret'].startswith('${'), f"{client['clientId']}: the secret must come from the environment"
         smtp = realm.get('smtpServer', {})
         assert all(str(smtp[k]).startswith('${') for k in ('host', 'user', 'password')), 'the SMTP server must come from the environment'
+        # one image for every instance: its brand and default language come from the environment
+        assert realm['displayName'].startswith('${') and realm['defaultLocale'].startswith('${'), 'the brand must come from the environment'
         PY
 
     - name: Build the image (Keycloak with the theme)

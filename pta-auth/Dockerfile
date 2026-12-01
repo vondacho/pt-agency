@@ -9,6 +9,8 @@
 #   PTA_BACKOFFICE_URL, PTA_BACKOFFICE_CLIENT_SECRET
 #   PTA_REGISTRATION_CLIENT_SECRET                pta-www links new accounts with this client (sign-up)
 #   PTA_SMTP_HOST, PTA_SMTP_PORT, PTA_SMTP_FROM, PTA_SMTP_USERNAME, PTA_SMTP_PASSWORD   sign-up and password e-mails
+#   PTA_BRAND_NAME, PTA_DEFAULT_LOCALE            the instance's name and default language (realm import)
+#   PTA_BRAND_LOGO_URL, PTA_BRAND_CSS_URL         optional: its logo and colours, served by its site (theme)
 ARG KEYCLOAK_VERSION=26.7.4
 
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS builder

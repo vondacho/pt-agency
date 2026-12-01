@@ -1,5 +1,9 @@
 {
   "realm": "pta",
+  "displayName": "PT Agency",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "fr", "de", "es", "pt"],
+  "defaultLocale": "en",
   "enabled": true,
   "sslRequired": "none",
   "registrationAllowed": true,

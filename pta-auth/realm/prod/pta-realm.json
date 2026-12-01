@@ -1,5 +1,9 @@
 {
   "realm": "pta",
+  "displayName": "${PTA_BRAND_NAME}",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "fr", "de", "es", "pt"],
+  "defaultLocale": "${PTA_DEFAULT_LOCALE}",
   "enabled": true,
   "sslRequired": "external",
   "bruteForceProtected": true,
@@ -13,7 +17,7 @@
     "host": "${PTA_SMTP_HOST}",
     "port": "${PTA_SMTP_PORT}",
     "from": "${PTA_SMTP_FROM}",
-    "fromDisplayName": "PT Agency",
+    "fromDisplayName": "${PTA_BRAND_NAME}",
     "auth": "true",
     "user": "${PTA_SMTP_USERNAME}",
     "password": "${PTA_SMTP_PASSWORD}",
