@@ -53,6 +53,9 @@
         </div>
       </form>
     </#if>
+    <#if realm.password && realm.registrationAllowed && !registrationDisabled?? && !backOffice>
+      <p class="signup">New at PT Agency? <a href="${url.registrationUrl}">Create an account</a></p>
+    </#if>
     <#if client?? && client.baseUrl?has_content>
       <p class="back"><a href="${client.baseUrl}">Back to <#if backOffice>the back office<#else>the site</#if></a></p>
     </#if>

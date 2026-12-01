@@ -3,9 +3,22 @@
   "enabled": true,
   "sslRequired": "external",
   "bruteForceProtected": true,
-  "registrationAllowed": false,
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "verifyEmail": true,
   "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": true,
   "loginTheme": "pta",
+  "smtpServer": {
+    "host": "${PTA_SMTP_HOST}",
+    "port": "${PTA_SMTP_PORT}",
+    "from": "${PTA_SMTP_FROM}",
+    "fromDisplayName": "PT Agency",
+    "auth": "true",
+    "user": "${PTA_SMTP_USERNAME}",
+    "password": "${PTA_SMTP_PASSWORD}",
+    "starttls": "true"
+  },
   "roles": {
     "realm": [
       {
@@ -89,6 +102,31 @@
       "attributes": {
         "post.logout.redirect.uris": "${PTA_BACKOFFICE_URL}/*",
         "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "pta-registration",
+      "name": "PT Agency sign-up (pta-www links accounts to participants)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${PTA_REGISTRATION_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-pta-registration",
+      "enabled": true,
+      "serviceAccountClientId": "pta-registration",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users"
+        ]
       }
     }
   ]

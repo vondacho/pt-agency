@@ -7,10 +7,21 @@ it with the OpenID Connect code flow and PKCE: passwords never reach the apps.
 
 | Path | What |
 |---|---|
-| `themes/pta/login` | The sign-in pages: Keycloak's base pages in the apps' frame and colours, the agency's own sign-in form, daylight or night (`?pta_mode=light\|dark`, passed by the apps) |
-| `realm/dev/pta-realm.json` | The development realm, **test credentials only**: clients `pta-www` (:8081) and `pta-backoffice` (:8085), role `staff`, users alice, bob, carol (participants) and dana (staff) |
-| `realm/prod/pta-realm.json` | The production realm: the same clients, role and `customer_id` claim, no users; client URLs and secrets from the environment |
+| `themes/pta/login` | The sign-in pages: Keycloak's base pages in the apps' frame and colours, the agency's own sign-in and sign-up forms and wording, daylight or night (`?pta_mode=light\|dark`, passed by the apps) |
+| `realm/dev/pta-realm.json` | The development realm, **test credentials only**: clients `pta-www` (:8081), `pta-backoffice` (:8085) and `pta-registration`, role `staff`, users alice, bob, carol (participants) and dana (staff); e-mails to GreenMail |
+| `realm/prod/pta-realm.json` | The production realm: the same clients, role and `customer_id` claim, no people; client URLs, secrets and SMTP server from the environment |
 | `Dockerfile` | Keycloak (same version as the Dev Services) with the theme, built for PostgreSQL, importing the production realm |
+
+## Sign-up
+
+Participants create their account themselves (the realm allows registration, the e-mail is the user name): on the
+sign-up page they give their names and e-mail; Keycloak sends a verification e-mail whose link lets them choose their
+password (with e-mail verification on, Keycloak asks for the password only then, so nobody sets a password on an
+address they do not own). Back on pta-www, they complete their profile (birth date, gender, address): pta-www finds the
+participant pta-customer already knows by this verified e-mail, or creates it, and sets the account's `customer_id`
+through Keycloak's admin API as the client **`pta-registration`** (a service account with the realm-management roles
+`view-users` and `manage-users`; `customer_id` stays editable by administrators only, so a participant cannot set it).
+Password reset works the same way, by e-mail.
 
 What the apps rely on, kept here: the realm role `staff` in the access token (pta-backoffice), the user attribute
 and claim `customer_id` linking an account to a participant (pta-www), the clients' redirect and logout URLs.
@@ -20,6 +31,10 @@ and claim `customer_id` linking an account to a participant (pta-www), the clien
 Nothing to run: the Keycloak Dev Service of pta-www (and of pta-backoffice when it starts first) imports
 `realm/dev/pta-realm.json` and copies `themes/pta` into the container (`scripts/dev-all.sh` at the repository's root).
 Dev Keycloak does not cache themes, but the files are copied at start: restart the stack to see an edit.
+
+Keycloak's e-mails go to **GreenMail**, which `scripts/dev-all.sh` starts on the host (SMTP :3025, reached from the
+container as `host.docker.internal`; its jar is fetched into `pta-auth/target`). Read them at http://localhost:8090,
+or with its API: `GET http://localhost:8090/api/user/<e-mail>/messages/INBOX/`.
 
 ## Production
 
@@ -35,6 +50,8 @@ its own (`KC_HTTPS_CERTIFICATE_FILE`, `KC_HTTPS_CERTIFICATE_KEY_FILE`) or a reve
 | `KC_BOOTSTRAP_ADMIN_USERNAME`, `KC_BOOTSTRAP_ADMIN_PASSWORD` | the first administrator (first start only) |
 | `PTA_WWW_URL`, `PTA_WWW_CLIENT_SECRET` | pta-www's public URL (no trailing slash) and the secret of client `pta-www` |
 | `PTA_BACKOFFICE_URL`, `PTA_BACKOFFICE_CLIENT_SECRET` | the same for `pta-backoffice` |
+| `PTA_REGISTRATION_CLIENT_SECRET` | the secret of client `pta-registration` (pta-www's `PTA_REGISTRATION_CLIENT_SECRET` too) |
+| `PTA_SMTP_HOST`, `PTA_SMTP_PORT`, `PTA_SMTP_FROM`, `PTA_SMTP_USERNAME`, `PTA_SMTP_PASSWORD` | the SMTP server of the sign-up and password e-mails (STARTTLS, authenticated) |
 
 The realm is imported at the first start only (`--import-realm` leaves an existing realm unchanged): later changes to
 `realm/prod` are applied in the admin console or with a new import. A theme change only needs the new image.

@@ -29,16 +29,21 @@ jobs:
     - name: Checkout latest code
       uses: actions/checkout@v4
 
-    - name: Check the realms are valid JSON without secrets of production
+    - name: Check the realms are valid JSON, the production one without people nor secrets
       run: |
         python3 -m json.tool pta-auth/realm/dev/pta-realm.json > /dev/null
         python3 -m json.tool pta-auth/realm/prod/pta-realm.json > /dev/null
         python3 - <<'PY'
         import json
         realm = json.load(open('pta-auth/realm/prod/pta-realm.json'))
-        assert 'users' not in realm, 'the production realm must not contain users'
+        # people are created in the admin console; only service accounts (of its clients) may be in the realm
+        for user in realm.get('users', []):
+            assert user.get('serviceAccountClientId'), f"{user['username']}: the production realm must not contain people"
+            assert 'credentials' not in user, f"{user['username']}: no credentials in the production realm"
         for client in realm['clients']:
             assert client['secret'].startswith('${'), f"{client['clientId']}: the secret must come from the environment"
+        smtp = realm.get('smtpServer', {})
+        assert all(str(smtp[k]).startswith('${') for k in ('host', 'user', 'password')), 'the SMTP server must come from the environment'
         PY
 
     - name: Build the image (Keycloak with the theme)

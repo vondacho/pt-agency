@@ -2,9 +2,18 @@
   "realm": "pta",
   "enabled": true,
   "sslRequired": "none",
-  "registrationAllowed": false,
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "verifyEmail": true,
   "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": true,
   "loginTheme": "pta",
+  "smtpServer": {
+    "host": "host.docker.internal",
+    "port": "3025",
+    "from": "noreply@ptagency.test",
+    "fromDisplayName": "PT Agency"
+  },
   "roles": {
     "realm": [
       {
@@ -89,6 +98,18 @@
         "post.logout.redirect.uris": "http://localhost:8085/*",
         "pkce.code.challenge.method": "S256"
       }
+    },
+    {
+      "clientId": "pta-registration",
+      "name": "PT Agency sign-up (pta-www links accounts to participants)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "qaigd70x7bBEgO6Uau7ArdcSnPduzMbM",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
     }
   ],
   "users": [
@@ -164,6 +185,17 @@
       "realmRoles": [
         "staff"
       ]
+    },
+    {
+      "username": "service-account-pta-registration",
+      "enabled": true,
+      "serviceAccountClientId": "pta-registration",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users"
+        ]
+      }
     }
   ]
 }
