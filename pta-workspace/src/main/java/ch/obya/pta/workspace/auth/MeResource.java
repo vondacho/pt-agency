@@ -34,7 +34,8 @@ public class MeResource {
     public record Me(String name, boolean coach, Business business, Instructor instructor) {
     }
 
-    public record Business(String id, String name) {
+    /** @param offerings what it offers (APPOINTMENTS, GROUP_CLASSES, PASSES); absent: not known, all */
+    public record Business(String id, String name, java.util.Set<String> offerings) {
     }
 
     public record Instructor(java.util.UUID id, String name) {
@@ -55,7 +56,8 @@ public class MeResource {
     @GET
     public Uni<Me> me() {
         var id = tenant.current().value();
-        var business = new Business(id, current.business().map(b -> b.tenant().name()).orElse(id));
+        var registered = current.business().map(b -> b.tenant());
+        var business = new Business(id, registered.map(t -> t.name()).orElse(id), registered.map(t -> t.offerings()).orElse(null));
         var isCoach = identity.hasRole(COACH);
         if (!isCoach) return Uni.createFrom().item(new Me(displayName(), false, business, null));
         return coach.instructor().map(i -> new Me(displayName(), true, business,

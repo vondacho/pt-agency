@@ -19,7 +19,7 @@ describe('App', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  const luisa = { id: 'luisa-castaneda', name: 'Luisa Castañeda' };
+  const luisa = { id: 'luisa-castaneda', name: 'Luisa Castañeda', offerings: ['GROUP_CLASSES', 'PASSES'] };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -30,6 +30,7 @@ describe('App', () => {
 
   it('offers a coach of the business their agenda, in the business it is', async () => {
     const page = await render({ name: 'Léa Dubois', coach: true, business: luisa, instructor: { id: 'i1', name: 'Léa Dubois' } });
+    // Luisa's business offers no appointments: nothing to be available for
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda']);
     expect(page.querySelector('.account .me')?.textContent).toBe('Léa Dubois');
     expect(page.querySelector('.brand-name')?.textContent).toContain('Luisa Castañeda');
@@ -48,5 +49,10 @@ describe('App', () => {
     const page = await render({ name: 'Alice Martin', coach: false, business: luisa });
     expect(page.querySelector('.no-access h1')?.textContent).toBe('No access to the coach workspace');
     expect(page.querySelector('.main-nav')).toBeNull();
+  });
+  it('offers the availability where the business takes appointments', async () => {
+    const page = await render({ name: 'Léa Dubois', coach: true, instructor: { id: 'i1', name: 'Léa Dubois' },
+      business: { id: 'francois-marques', name: 'François Marques', offerings: ['APPOINTMENTS', 'PASSES'] } });
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Availability']);
   });
 });

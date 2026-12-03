@@ -50,6 +50,22 @@ public interface BookingClient {
     record AttendanceInput(String attendance) {
     }
 
+    /**
+     * When an instructor takes appointments, as pta-booking holds it.
+     *
+     * @param homeAreas postcodes (or their beginnings) of the home visits; empty: anywhere
+     */
+    record Availability(List<Hours> week, List<DaysOff> daysOff, int bufferMinutes, int noticeMinutes, int stepMinutes,
+                        java.util.Set<String> homeAreas) {
+    }
+
+    /** @param formats HOME, REMOTE, GYM taken then; empty: all */
+    record Hours(java.time.DayOfWeek day, LocalTime from, LocalTime to, java.util.Set<String> formats) {
+    }
+
+    record DaysOff(LocalDate from, LocalDate to, String note) {
+    }
+
     record Ref(UUID id) {
     }
 
@@ -72,6 +88,16 @@ public interface BookingClient {
     @PUT
     @Path("/sessions/{id}/bookings/{participant}/attendance")
     Uni<Booking> attendance(@RestPath UUID id, @RestPath UUID participant, AttendanceInput input);
+
+    /** 404 when the instructor has defined none. */
+    @GET
+    @Path("/instructors/{id}/availability")
+    Uni<Availability> availability(@RestPath UUID id);
+
+    /** Replaces the instructor's availability; 422 when it is not valid. */
+    @PUT
+    @Path("/instructors/{id}/availability")
+    Uni<Availability> define(@RestPath UUID id, Availability availability);
 
     /** The instructor a coach's platform account is in this business: none or one. */
     @GET

@@ -9,6 +9,9 @@
       @if (auth.instructor()) {
         <nav class="main-nav" aria-label="Main">
           <a routerLink="/agenda" routerLinkActive="is-active" ariaCurrentWhenActive="page">Agenda</a>
+          @if (auth.appointments()) {
+            <a routerLink="/availability" routerLinkActive="is-active" ariaCurrentWhenActive="page">Availability</a>
+          }
         </nav>
       }
 

@@ -6,7 +6,7 @@ export interface Me {
   /** has the coach role */
   coach: boolean;
   /** the business whose workspace this is */
-  business?: { id: string; name: string };
+  business?: { id: string; name: string; offerings?: string[] | null };
   /** the coach as an instructor of this business; absent when they do not coach for it */
   instructor?: { id: string; name: string } | null;
 }
@@ -24,6 +24,11 @@ export class AuthService {
   readonly coach = computed(() => this.me()?.coach === true);
   /** the signed-in coach in this business, if they coach for it */
   readonly instructor = computed(() => (this.coach() ? this.me()?.instructor ?? null : null));
+  /** the business takes appointments (not known: as if it did) */
+  readonly appointments = computed(() => {
+    const offerings = this.me()?.business?.offerings;
+    return !offerings || offerings.includes('APPOINTMENTS');
+  });
   /** the business's name, until known the platform's */
   readonly business = computed(() => this.me()?.business?.name ?? 'PT Agency');
   /** its initials, for the logo */

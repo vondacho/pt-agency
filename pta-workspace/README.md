@@ -12,7 +12,12 @@ calls (`/api/**`) to pta-booking and pta-customer. It stores no data.
   participant who had a seat, the roll call in alphabetical order; the session shows how many came, did not, or are
   still to tell. Recorded in pta-booking, on the coach's own sessions only.
 
-Coming next: the coach's availability, a participant's history.
+- **Availability** (where the business takes appointments): the coach's opening hours per day of the week, with the
+  formats taken then (at home, in the gym, online), days off, the free time kept between two sessions, how long ahead
+  clients must book, how often appointments start and the postcodes of home visits. Saved as a whole in pta-booking;
+  clients' free slots follow at once.
+
+Coming next: a participant's history.
 
 ## Who is a coach
 
