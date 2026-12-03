@@ -74,6 +74,8 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
         public java.time.Instant bookedAt;
         /** pta-invoicing's order, for a seat paid online */
         public String payment;
+        /** whether the participant came, once told */
+        public Booking.Attendance attendance;
     }
 
     /** A session read from the database: it remembers the version it was read at. */
@@ -126,7 +128,7 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
                 bookings.stream().map(b -> Booking.of(
                                 new BookingId(sessionId, new ParticipantId(UUID.fromString(b.participantId))),
                                 b.subscriptionId == null ? null : new SubscriptionId(UUID.fromString(b.subscriptionId)),
-                                b.status, b.bookedAt, b.payment))
+                                b.status, b.bookedAt, b.payment, b.attendance))
                         .sorted(java.util.Comparator.comparing(Booking::bookedAt))
                         .collect(Collectors.toCollection(java.util.LinkedHashSet::new)),
                 instructorId == null ? null : new InstructorId(UUID.fromString(instructorId)),
@@ -175,6 +177,7 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
             document.payment = b.payment();
             document.status = b.status();
             document.bookedAt = b.bookedAt();
+            document.attendance = b.attendance();
             return document;
         }).collect(Collectors.toCollection(ArrayList::new));
         return this;

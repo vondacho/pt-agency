@@ -24,7 +24,7 @@ public class ProblemExceptionMapper {
             case "EntityNotFound", "NoSession", "NoBooking", "NoSessionForBooking" -> 404;
             case "NoActiveSubscription", "SubscriptionStillNotActive", "SubscriptionNoMoreActive", "CancellationClosed",
                  "NotAnAppointment", "FormatNotOffered", "TooManyPeople", "AddressNeeded", "OutsideHomeArea", "VenueNeeded",
-                 "NoAvailability" -> 422;
+                 "NoAvailability", "AttendanceTooEarly", "NotSeated" -> 422;
             case "SessionQuotaReached", "SubscriptionQuotaReached", "ConcurrentModification", "QuotaBelowBookings", "SlotNotFree", "NotAHold" -> 409;
             case "ServiceUnavailable" -> 502;
             default -> 400;

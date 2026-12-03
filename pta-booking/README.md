@@ -16,3 +16,10 @@ account in every business the coach works for, each with an instructor of its ow
 with `GET /instructors?account=<sub>` (none or one) and their sessions with `GET /sessions?instructor=<id>`
 (appointments included with `appointments=true`). In development Léa (`c000…0001`) coaches for both businesses, Marco
 (`c000…0002`) for François, Luisa (`c000…0003`) for herself.
+
+## Attendance
+
+Once a session has started, the coach tells who came: `PUT /sessions/{id}/bookings/{participant}/attendance` with
+`{"attendance": "ATTENDED"}`, `"NO_SHOW"`, or `null` to clear it; only for a participant who had a seat (422 before
+the start or for the waiting list). The bookings (`GET /sessions/{id}/bookings`) carry it. Seeded: yesterday's small
+group (`…0011`, one came, one did not) and this morning's mobility (`…0012`).

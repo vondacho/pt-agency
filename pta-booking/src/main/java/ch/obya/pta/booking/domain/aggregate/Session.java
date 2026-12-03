@@ -252,6 +252,21 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         }
     }
 
+    /**
+     * Tells whether the participant came ({@code null}: not told), once the session has started ({@code now}, local
+     * time); only a participant who had a seat, not one on the waiting list.
+     */
+    public Booking recordAttendance(ParticipantId participant, Booking.Attendance attendance, LocalDateTime now) {
+        var booking = findBooking(participant);
+        ifThrow(booking::isEmpty, BookingProblem.NoBooking.toException(this.id, participant));
+        ifThrow(() -> booking.get().status() == WAITING, BookingProblem.NotSeated.toException(participant.id(), this.id.id()));
+        ifThrow(() -> now.isBefore(startsAt()), BookingProblem.AttendanceTooEarly.toException(this.id.id()));
+        var recorded = booking.get().attended(attendance);
+        state.bookings.removeIf(b -> b.id().equals(recorded.id()));
+        state.bookings.add(recorded);
+        return recorded;
+    }
+
     public Optional<Booking> findBooking(ParticipantId participant) {
         return state.bookings.stream().filter(it -> it.id().equals(this.id, participant)).findFirst();
     }

@@ -2,6 +2,18 @@
   "openapi" : "3.1.0",
   "components" : {
     "schemas" : {
+      "Attendance" : {
+        "type" : "string",
+        "enum" : [ "ATTENDED", "NO_SHOW" ]
+      },
+      "AttendanceInput" : {
+        "type" : "object",
+        "properties" : {
+          "attendance" : {
+            "$ref" : "#/components/schemas/Attendance"
+          }
+        }
+      },
       "AvailabilityDto" : {
         "type" : "object",
         "properties" : {
@@ -52,6 +64,9 @@
           },
           "bookedAt" : {
             "$ref" : "#/components/schemas/Instant"
+          },
+          "attendance" : {
+            "$ref" : "#/components/schemas/Attendance"
           }
         }
       },
@@ -1298,6 +1313,66 @@
           }
         },
         "summary" : "Book",
+        "tags" : [ "Session Resource" ]
+      }
+    },
+    "/sessions/{id}/bookings/{participant}/attendance" : {
+      "put" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/SessionId"
+          }
+        }, {
+          "name" : "participant",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/ParticipantId"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttendanceInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Attendance",
         "tags" : [ "Session Resource" ]
       }
     },

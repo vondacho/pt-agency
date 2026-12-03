@@ -178,6 +178,15 @@ public class DevSeed {
         all.add(session(8, HIIT, "Small group HIIT", today.plusDays(8), "18:00", "19:00", 60, "Studio B", 2, 5));
         all.add(session(9, MOBILITY, "Mobility & stretching", today.plusDays(11), "09:00", "10:00", 60, "Studio A", 3, 12));
         all.add(session(10, BOOTCAMP, "Bootcamp", today.plusDays(13), "10:00", "11:00", 60, "Parc de Milan", 3, 20));
+        // already started, for the coach to tell who came: yesterday's small group (one came, one did not, one not
+        // told yet, one waiting) and this morning's mobility
+        var yesterday = book(session(11, HIIT, "Small group HIIT", today.minusDays(1), "18:00", "19:00", 60, "Studio B", 2, 3),
+                1, Booking.Status.DONE, 2, Booking.Status.DONE, 3, Booking.Status.DONE, 4, Booking.Status.WAITING);
+        yesterday.bookings.get(0).attendance = Booking.Attendance.ATTENDED;
+        yesterday.bookings.get(1).attendance = Booking.Attendance.NO_SHOW;
+        all.add(yesterday);
+        all.add(book(session(12, MOBILITY, "Mobility & stretching", today, "06:30", "07:30", 60, "Studio A", 2, 12),
+                5, Booking.Status.DONE, 6, Booking.Status.DONE));
         // who leads each session and where: personal training with Léa at the studio, group courses with Marco
         all.forEach(s -> {
             s.instructorId = PERSONAL.equals(s.articleId) ? LEA : MARCO;

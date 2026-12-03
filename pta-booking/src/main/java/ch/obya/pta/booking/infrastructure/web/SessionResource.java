@@ -9,6 +9,8 @@ import java.util.UUID;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 
+import ch.obya.pta.booking.domain.entity.Booking;
+
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestQuery;
 import org.zalando.problem.Problem;
@@ -218,6 +220,20 @@ public class SessionResource {
     @Path("{id}/bookings/{participant}")
     public Uni<Void> cancel(SessionId id, ParticipantId participant) {
         return bookingService.cancel(id, participant);
+    }
+
+    /** @param attendance ATTENDED, NO_SHOW, or null: not told */
+    public record AttendanceInput(Booking.Attendance attendance) {
+    }
+
+    /**
+     * Tells whether the participant came, once the session has started (422 before, or for someone on the waiting
+     * list); null clears it.
+     */
+    @PUT
+    @Path("{id}/bookings/{participant}/attendance")
+    public Uni<BookingDto> attendance(SessionId id, ParticipantId participant, AttendanceInput input) {
+        return bookingService.recordAttendance(id, participant, input == null ? null : input.attendance()).map(BookingDto::from);
     }
 
     @GET

@@ -102,6 +102,15 @@ public class BookingService {
                         session.domainEvents().stream()).toList()));
     }
 
+    /** Tells whether the participant came to the session (null: not told), once it has started. */
+    public Uni<Booking> recordAttendance(SessionId id, ParticipantId participant, Booking.Attendance attendance) {
+        return findOne(id)
+                .flatMap(session -> {
+                    var recorded = session.recordAttendance(participant, attendance, java.time.LocalDateTime.now());
+                    return sessionRepository.save(session).replaceWith(recorded);
+                });
+    }
+
     public Uni<Session> findOne(SessionId id) {
         return EntityFinder.find(Session.class, id, sessionRepository::findOne, CommonProblem.EntityNotFound);
     }
