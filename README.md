@@ -73,11 +73,18 @@ production Keycloak image; see [pta-auth/README.md](pta-auth/README.md). The the
 daylight/night choice, which the apps pass as `?pta_mode=light|dark` (Quarkus OIDC `forward-params`), and pta-www's
 language (`ui_locales`); pta-backoffice signs in in English.
 
-## One instance per coach
+## Several coaches on one platform
 
-The same modules run once per coach or studio, each with its own brand, domain, Keycloak realm and data. Nothing in
-the code names the brand: pta-www reads it from `pta.brand.*` (see `BrandConfig`) and serves it to its SPA
-(`GET /api/brand`) before it starts.
+The services (pta-booking, pta-customer, pta-shopping, pta-invoicing) run once for every coach or studio: each is a
+**tenant**, named by a slug (`francois-marques`, `luisa-castaneda`), and every document, call (header
+`X-PTA-Tenant`) and message belongs to one; no business sees another's data (see
+[pta-common](pta-common/README.md#tenants)). Data stored before belongs to `PTA_TENANT_LEGACY` (default
+`francois-marques`).
+
+For now pta-www and pta-backoffice still run once per coach, with their brand, domain and Keycloak realm, and name
+their business with `pta.tenant` (`PTA_TENANT`). Nothing in the code names the brand: pta-www reads it from
+`pta.brand.*` (see `BrandConfig`) and serves it to its SPA (`GET /api/brand`) before it starts. One site serving every
+coach by its host name comes next.
 
 | Setting | Purpose |
 |---|---|
@@ -105,7 +112,8 @@ pta.brand.assets-dir=/srv/brand
 
 Instances live in `instances/<name>/` (e.g. [instances/francois-marques](instances/francois-marques/README.md),
 [instances/luisa-castaneda](instances/luisa-castaneda/README.md)); run one
-locally with `PTA_INSTANCE=instances/<name> scripts/dev-all.sh`. A setting left empty in an instance's file
+locally with `PTA_INSTANCE=instances/<name> scripts/dev-all.sh` (the services hold both coaches' data; the sites
+serve the instance's). A setting left empty in an instance's file
 (`pta.brand.contact.address=`) removes the built-in one.
 
 Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and, for the logo and colours,
@@ -116,6 +124,8 @@ Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and,
 | Variable | Module | Purpose |
 |---|---|---|
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
+| `PTA_TENANT` | www, backoffice | the business the site serves (its slug), named to the services in `X-PTA-Tenant` |
+| `PTA_TENANT_LEGACY` | booking, customer, shopping, invoicing | the business the data stored before tenants belongs to (default `francois-marques`) |
 | `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-www's public URL, where Stripe sends participants back |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PTA_PAYMENT_CURRENCY`, `PTA_INVOICING_MONGODB_URL` | invoicing | online payment, see [pta-invoicing/README.md](pta-invoicing/README.md); the currency matches the instance's `pta.brand.currency` |
 | `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the client `pta-registration`, with which pta-www links new accounts to their participant |

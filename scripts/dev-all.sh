@@ -11,10 +11,13 @@
 #   DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
 #
 # Another coach's site: PTA_INSTANCE=instances/<name> scripts/dev-all.sh (its application.properties and brand/
-# folder, see README.md "One instance per coach").
+# folder, see README.md "One instance per coach"); the services hold every coach's data, the fronts serve the
+# instance's business (pta.tenant).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+# the business pta-www and pta-backoffice serve: the instance's (its folder's name), else François Marques'
+tenant="$(basename "${PTA_INSTANCE:-francois-marques}")"
 pids=()
 
 stop() {
@@ -36,8 +39,9 @@ start() {
 
 wait_for() {
   local name=$1 url=$2
-  # --fail: an error answer (e.g. a service started without its database) is not "up"
-  if curl -sf -o /dev/null --retry 120 --retry-delay 2 --retry-connrefused --retry-all-errors "$url"; then
+  # --fail: an error answer (e.g. a service started without its database) is not "up"; the probes read François
+  # Marques' seeded records, in his business whatever the instance (the fronts ignore the header)
+  if curl -sf -o /dev/null -H "X-PTA-Tenant: francois-marques" --retry 120 --retry-delay 2 --retry-connrefused --retry-all-errors "$url"; then
     echo "$name is up: $url"
   else
     echo "$name did not start, see its target/dev.log" >&2
@@ -85,7 +89,7 @@ wait_for pta-invoicing http://localhost:8084/checkouts/availability
 wait_for pta-www http://localhost:8081/api/me
 # only once pta-www is up: pta-backoffice then finds and shares the Keycloak that pta-www started (and its realm);
 # started together, both would start a Keycloak on :8180 and one would fail
-start pta-backoffice 5009
+PTA_TENANT="$tenant" start pta-backoffice 5009
 # anonymous: redirected to the sign-in (302), which counts as up
 wait_for pta-backoffice http://localhost:8085/api/me
 
