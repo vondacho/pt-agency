@@ -1,0 +1,20 @@
+# Collections and indexes of pta-tenant, applied at start by Liquibase MongoDB. Never edit an applied changeset:
+# add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 1.0.0-tenant
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: tenant
+        # a portal's host serves one tenant only (PORTAL|host)
+        - createIndex:
+            collectionName: tenant
+            keys: '{ "hostKeys": 1 }'
+            options: '{ "name": "tenant_host", "unique": true }'
+        - createCollection:
+            collectionName: asset
+        - createIndex:
+            collectionName: asset
+            keys: '{ "tenantId": 1, "name": 1 }'
+            options: '{ "name": "asset_tenant" }'

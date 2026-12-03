@@ -1,0 +1,111 @@
+package ch.obya.pta.tenant.infrastructure.web;
+
+import java.util.List;
+
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+import org.jboss.resteasy.reactive.RestPath;
+import org.jboss.resteasy.reactive.RestQuery;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.tenant.application.TenantRegistry;
+import ch.obya.pta.tenant.domain.Asset;
+import ch.obya.pta.tenant.domain.Tenant;
+
+/**
+ * The platform's registry of businesses. The portals find theirs by host ({@code /tenants/by-host/{host}}) and serve
+ * its brand files; the platform's operator registers and changes them. An internal API, as the other services'.
+ */
+@Path("/tenants")
+@Produces(MediaType.APPLICATION_JSON)
+public class TenantResource {
+
+    @Inject
+    TenantRegistry registry;
+
+    @Inject
+    ObjectMapper json;
+
+    @GET
+    public Uni<List<Tenant>> all() {
+        return registry.all();
+    }
+
+    @GET
+    @Path("{id}")
+    public Uni<Tenant> one(@RestPath String id) {
+        return registry.one(id).onItem().ifNull().failWith(() -> unknown(id));
+    }
+
+    /** The tenant whose {@code portal} (default WWW) answers at {@code host}; a port is ignored. */
+    @GET
+    @Path("by-host/{host}")
+    public Uni<Tenant> byHost(@RestPath String host, @RestQuery Tenant.Portal portal) {
+        var p = portal == null ? Tenant.Portal.WWW : portal;
+        return registry.byHost(host, p)
+                .onItem().ifNull().failWith(() -> new NotFoundException("No business's %s portal at %s".formatted(p, host)));
+    }
+
+    /** Registers (201) or changes (200) the tenant; 409 when another's portal answers at one of its hosts. */
+    @PUT
+    @Path("{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Uni<Response> save(@RestPath String id, ObjectNode input) throws JsonProcessingException {
+        if (input == null) throw new IllegalArgumentException("the tenant is required");
+        if (input.hasNonNull("id") && !input.get("id").asText().equals(id)) throw new IllegalArgumentException("a tenant's id cannot change");
+        // read here, the id from the path: the tenant's own checks then answer why it is refused
+        var tenant = json.treeToValue(input.put("id", id), Tenant.class);
+        return registry.save(tenant).map(created -> Response.status(created ? 201 : 200).entity(tenant).build());
+    }
+
+    @GET
+    @Path("{id}/assets")
+    public Uni<List<Asset>> assets(@RestPath String id) {
+        return registry.one(id).onItem().ifNull().failWith(() -> unknown(id)).flatMap(t -> registry.assets(id));
+    }
+
+    @GET
+    @Path("{id}/assets/{name}")
+    @Produces(MediaType.WILDCARD)
+    public Uni<Response> asset(@RestPath String id, @RestPath String name) {
+        return registry.asset(id, name)
+                .onItem().ifNull().failWith(() -> new NotFoundException("%s has no file %s".formatted(id, name)))
+                .map(content -> Response.ok(content.bytes(), content.asset().contentType())
+                        .header("Cache-Control", "public, max-age=300")
+                        .header("X-Content-Type-Options", "nosniff")
+                        .build());
+    }
+
+    @PUT
+    @Path("{id}/assets/{name}")
+    @Consumes(MediaType.WILDCARD)
+    public Uni<Asset> saveAsset(@RestPath String id, @RestPath String name, byte[] content) {
+        if (content == null || content.length == 0) throw new IllegalArgumentException("the file is empty");
+        return registry.saveAsset(id, name, content).onItem().ifNull().failWith(() -> unknown(id));
+    }
+
+    @DELETE
+    @Path("{id}/assets/{name}")
+    public Uni<Response> removeAsset(@RestPath String id, @RestPath String name) {
+        return registry.removeAsset(id, name)
+                .map(removed -> removed ? Response.noContent().build() : Response.status(404).build());
+    }
+
+    private static NotFoundException unknown(String id) {
+        return new NotFoundException("No business %s".formatted(id));
+    }
+}

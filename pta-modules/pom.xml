@@ -17,5 +17,6 @@
         <module>../pta-www</module>
         <module>../pta-backoffice</module>
         <module>../pta-invoicing</module>
+        <module>../pta-tenant</module>
     </modules>
 </project>
