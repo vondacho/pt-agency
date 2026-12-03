@@ -14,7 +14,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static io.restassured.RestAssured.given;
+import static ch.obya.pta.customer.Tenancy.FRANCOIS;
+import static ch.obya.pta.customer.Tenancy.as;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
@@ -43,7 +44,7 @@ class SubscriptionRequestFlowTest {
     }
 
     private String request(String article) {
-        return given().contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(article))
+        return as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(article))
                 .when().post("/customers/{id}/subscription-requests", BOB)
                 .then().statusCode(201)
                 .body("status", equalTo("PENDING"), "articleId", equalTo(article))
@@ -56,12 +57,12 @@ class SubscriptionRequestFlowTest {
         var request = request(monthly);
         var from = LocalDate.now().plusDays(3);
 
-        given().queryParam("from", from.toString())
+        as(FRANCOIS).queryParam("from", from.toString())
                 .when().post("/customers/{id}/subscription-requests/{r}/confirmation", BOB, request)
                 .then().statusCode(200)
                 .body("status", equalTo("CONFIRMED"));
 
-        given().queryParam("at", from.plusDays(10).toString())
+        as(FRANCOIS).queryParam("at", from.plusDays(10).toString())
                 .when().get("/customers/{id}/subscriptions", BOB)
                 .then().statusCode(200)
                 .body("find { it.articleId.id == '%s' }.validity.from".formatted(monthly), equalTo(from.toString()),
@@ -73,9 +74,9 @@ class SubscriptionRequestFlowTest {
         var card = article("ONE_YEAR", "{\"min\":0,\"max\":10}");
         var request = request(card);
 
-        given().when().post("/customers/{id}/subscription-requests/{r}/confirmation", BOB, request).then().statusCode(200);
+        as(FRANCOIS).when().post("/customers/{id}/subscription-requests/{r}/confirmation", BOB, request).then().statusCode(200);
 
-        given().when().get("/customers/{id}/subscriptions", BOB)
+        as(FRANCOIS).when().get("/customers/{id}/subscriptions", BOB)
                 .then().statusCode(200)
                 .body("find { it.articleId.id == '%s' }.credits".formatted(card), equalTo(10));
     }
@@ -85,17 +86,17 @@ class SubscriptionRequestFlowTest {
         var trial = article("ONE_WEEK", null);
         var request = request(trial);
 
-        given().when().get("/customers/{id}/subscription-requests", BOB)
+        as(FRANCOIS).when().get("/customers/{id}/subscription-requests", BOB)
                 .then().statusCode(200)
                 .body("id", hasItem(request));
 
-        given().when().delete("/customers/{id}/subscription-requests/{r}", BOB, request)
+        as(FRANCOIS).when().delete("/customers/{id}/subscription-requests/{r}", BOB, request)
                 .then().statusCode(200).body("status", equalTo("CANCELLED"));
-        given().when().delete("/customers/{id}/subscription-requests/{r}", BOB, request)
+        as(FRANCOIS).when().delete("/customers/{id}/subscription-requests/{r}", BOB, request)
                 .then().statusCode(422).body("code", equalTo("RequestNotPending"));
-        given().when().post("/customers/{id}/subscription-requests/{r}/confirmation", BOB, request)
+        as(FRANCOIS).when().post("/customers/{id}/subscription-requests/{r}/confirmation", BOB, request)
                 .then().statusCode(422);
-        given().when().get("/customers/{id}/subscriptions", BOB)
+        as(FRANCOIS).when().get("/customers/{id}/subscriptions", BOB)
                 .then().body("articleId.id", not(hasItem(trial)));
     }
 
@@ -104,7 +105,7 @@ class SubscriptionRequestFlowTest {
         var monthly = article("ONE_MONTH", null);
         request(monthly);
 
-        given().contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(monthly))
+        as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(monthly))
                 .when().post("/customers/{id}/subscription-requests", BOB)
                 .then().statusCode(409).body("code", equalTo("RequestAlreadyPending"));
     }
@@ -114,7 +115,7 @@ class SubscriptionRequestFlowTest {
         var unknown = UUID.randomUUID().toString();
         wiremock.register(get(urlPathEqualTo("/articles/" + unknown)).willReturn(aResponse().withStatus(404)));
 
-        given().contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(unknown))
+        as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(unknown))
                 .when().post("/customers/{id}/subscription-requests", BOB)
                 .then().statusCode(422).body("code", equalTo("UnknownArticle"));
     }
@@ -124,14 +125,14 @@ class SubscriptionRequestFlowTest {
         var article = UUID.randomUUID().toString();
         wiremock.register(get(urlPathEqualTo("/articles/" + article)).willReturn(aResponse().withStatus(503)));
 
-        given().contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(article))
+        as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(article))
                 .when().post("/customers/{id}/subscription-requests", BOB)
                 .then().statusCode(502).body("code", equalTo("ServiceUnavailable"));
     }
 
     @Test
     void requests_of_an_unknown_customer_are_not_found() {
-        given().when().get("/customers/{id}/subscription-requests", UUID.randomUUID())
+        as(FRANCOIS).when().get("/customers/{id}/subscription-requests", UUID.randomUUID())
                 .then().statusCode(404);
     }
 
@@ -140,18 +141,18 @@ class SubscriptionRequestFlowTest {
         var monthly = article("ONE_MONTH", null);
         var request = request(monthly);
 
-        given().when().get("/subscription-requests")
+        as(FRANCOIS).when().get("/subscription-requests")
                 .then().statusCode(200)
                 .body("find { it.id == '%s' }.customerId".formatted(request), equalTo(BOB),
                         "find { it.id == '%s' }.lastName".formatted(request), equalTo("Keller"),
                         "find { it.id == '%s' }.status".formatted(request), equalTo("PENDING"));
 
-        given().when().post("/customers/{id}/subscription-requests/{r}/confirmation", BOB, request).then().statusCode(200);
+        as(FRANCOIS).when().post("/customers/{id}/subscription-requests/{r}/confirmation", BOB, request).then().statusCode(200);
 
-        given().when().get("/subscription-requests").then().statusCode(200).body("id", not(hasItem(request)));
-        given().queryParam("status", "CONFIRMED").when().get("/subscription-requests")
+        as(FRANCOIS).when().get("/subscription-requests").then().statusCode(200).body("id", not(hasItem(request)));
+        as(FRANCOIS).queryParam("status", "CONFIRMED").when().get("/subscription-requests")
                 .then().statusCode(200).body("id", hasItem(request));
-        given().queryParam("status", "LOST").when().get("/subscription-requests").then().statusCode(400);
+        as(FRANCOIS).queryParam("status", "LOST").when().get("/subscription-requests").then().statusCode(400);
     }
 
     @Test
@@ -160,25 +161,25 @@ class SubscriptionRequestFlowTest {
         var from = LocalDate.now().plusDays(2);
         var payment = UUID.randomUUID().toString();
 
-        given().queryParam("article", monthly).queryParam("from", from.toString())
+        as(FRANCOIS).queryParam("article", monthly).queryParam("from", from.toString())
                 .when().get("/customers/{id}/purchases/eligibility", BOB)
                 .then().statusCode(200).body("possible", equalTo(true));
 
         for (int i = 0; i < 2; i++) { // notified twice: recorded once
-            given().contentType("application/json").body("{\"articleId\":\"%s\",\"from\":\"%s\"}".formatted(monthly, from))
+            as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\",\"from\":\"%s\"}".formatted(monthly, from))
                     .when().put("/customers/{id}/purchases/{payment}", BOB, payment)
                     .then().statusCode(200)
                     .body("status", equalTo("CONFIRMED"), "payment", equalTo(payment));
         }
-        given().when().get("/customers/{id}/subscription-requests", BOB)
+        as(FRANCOIS).when().get("/customers/{id}/subscription-requests", BOB)
                 .then().statusCode(200)
                 .body("findAll { it.payment == '%s' }.size()".formatted(payment), equalTo(1));
 
-        given().queryParam("article", monthly).queryParam("from", from.plusDays(5).toString())
+        as(FRANCOIS).queryParam("article", monthly).queryParam("from", from.plusDays(5).toString())
                 .when().get("/customers/{id}/purchases/eligibility", BOB)
                 .then().statusCode(200)
                 .body("possible", equalTo(false), "heldUntil", equalTo(from.plusMonths(1).minusDays(1).toString()));
-        given().contentType("application/json").body("{\"articleId\":\"%s\",\"from\":\"%s\"}".formatted(monthly, from.plusDays(5)))
+        as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\",\"from\":\"%s\"}".formatted(monthly, from.plusDays(5)))
                 .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
                 .then().statusCode(409);
     }
@@ -186,21 +187,21 @@ class SubscriptionRequestFlowTest {
     @Test
     void a_pass_pays_for_each_booked_session_once_until_none_is_left() {
         var twoSessions = article("ONE_YEAR", "{\"min\":0,\"max\":2}");
-        var request = given().contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(twoSessions))
+        var request = as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(twoSessions))
                 .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
                 .then().statusCode(200).extract().<String>path("subscription");
         var charge = "/customers/{id}/subscriptions/{subscription}/charges/{session}";
 
-        given().when().put(charge, BOB, request, "session-1").then().statusCode(204);
-        given().when().put(charge, BOB, request, "session-1").then().statusCode(204); // retried: paid once
-        given().when().put(charge, BOB, request, "session-2").then().statusCode(204);
-        given().when().put(charge, BOB, request, "session-3").then().statusCode(409)
+        as(FRANCOIS).when().put(charge, BOB, request, "session-1").then().statusCode(204);
+        as(FRANCOIS).when().put(charge, BOB, request, "session-1").then().statusCode(204); // retried: paid once
+        as(FRANCOIS).when().put(charge, BOB, request, "session-2").then().statusCode(204);
+        as(FRANCOIS).when().put(charge, BOB, request, "session-3").then().statusCode(409)
                 .body("code", equalTo("SubscriptionWithoutCredit"));
-        given().queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
+        as(FRANCOIS).queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
                 .then().statusCode(200).body("find { it.id.id == '%s' }.credits".formatted(request), equalTo(0));
 
-        given().when().delete(charge, BOB, request, "session-1").then().statusCode(204);
-        given().when().put(charge, BOB, request, "session-3").then().statusCode(204);
+        as(FRANCOIS).when().delete(charge, BOB, request, "session-1").then().statusCode(204);
+        as(FRANCOIS).when().put(charge, BOB, request, "session-3").then().statusCode(204);
     }
 
     @jakarta.inject.Inject
@@ -208,7 +209,7 @@ class SubscriptionRequestFlowTest {
     io.smallrye.reactive.messaging.memory.InMemoryConnector connector;
 
     private int creditsOf(String subscription) {
-        return given().queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
+        return as(FRANCOIS).queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
                 .then().statusCode(200).extract().path("find { it.id.id == '%s' }.credits".formatted(subscription));
     }
 
@@ -227,7 +228,7 @@ class SubscriptionRequestFlowTest {
     @Test
     void pta_bookings_events_use_and_give_back_the_sessions_of_a_pass_once_each() throws InterruptedException {
         var twoSessions = article("ONE_YEAR", "{\"min\":0,\"max\":2}");
-        var pass = given().contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(twoSessions))
+        var pass = as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(twoSessions))
                 .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
                 .then().statusCode(200).extract().<String>path("subscription");
         var events = connector.source("booking-events");
@@ -240,5 +241,21 @@ class SubscriptionRequestFlowTest {
         events.send(event("SessionBooked", session, null)); // not about a pass: ignored
         events.send(event("SubscriptionCredited", session, pass));
         creditsBecome(pass, 2);
+    }
+
+    @Test
+    void a_booking_event_applies_in_the_business_it_names_only() throws InterruptedException {
+        var twoSessions = article("ONE_YEAR", "{\"min\":0,\"max\":2}");
+        var pass = as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(twoSessions))
+                .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
+                .then().statusCode(200).extract().<String>path("subscription");
+        var events = connector.source("booking-events");
+
+        // Bob and his pass are not Luisa's: an event of her business leaves them unchanged
+        events.send(event("SubscriptionCharged", UUID.randomUUID().toString(), pass).put("tenant", "luisa-castaneda"));
+        events.send(event("SubscriptionCharged", UUID.randomUUID().toString(), pass).put("tenant", FRANCOIS));
+        creditsBecome(pass, 1);
+        Thread.sleep(300);
+        org.assertj.core.api.Assertions.assertThat(creditsOf(pass)).isEqualTo(1);
     }
 }

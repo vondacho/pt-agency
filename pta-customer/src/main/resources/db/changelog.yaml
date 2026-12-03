@@ -24,3 +24,32 @@ databaseChangeLog:
             collectionName: customer
             keys: '{ "requests.status": 1 }'
             options: '{ "name": "customer_request_status" }'
+  - changeSet:
+      id: 2.0.0-tenant
+      author: pt-agency
+      comment: Several businesses on one platform. Customers stored before belong to the business that ran alone
+        (change-log parameter pta.tenant.legacy); every index starts with the tenant.
+      changes:
+        - runCommand:
+            command: '{ "update": "customer", "updates": [ { "q": { "tenantId": { "$exists": false } }, "u": { "$set": { "tenantId": "${pta.tenant.legacy}" } }, "multi": true } ] }'
+        - dropIndex:
+            collectionName: customer
+            keys: '{ "lastName": 1, "firstName": 1 }'
+        - dropIndex:
+            collectionName: customer
+            keys: '{ "email": 1 }'
+        - dropIndex:
+            collectionName: customer
+            keys: '{ "requests.status": 1 }'
+        - createIndex:
+            collectionName: customer
+            keys: '{ "tenantId": 1, "lastName": 1, "firstName": 1 }'
+            options: '{ "name": "customer_tenant_name" }'
+        - createIndex:
+            collectionName: customer
+            keys: '{ "tenantId": 1, "email": 1 }'
+            options: '{ "name": "customer_tenant_email" }'
+        - createIndex:
+            collectionName: customer
+            keys: '{ "tenantId": 1, "requests.status": 1 }'
+            options: '{ "name": "customer_tenant_request_status" }'

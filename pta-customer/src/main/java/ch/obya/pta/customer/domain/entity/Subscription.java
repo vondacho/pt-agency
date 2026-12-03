@@ -70,7 +70,7 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
 
     /** The sessions it paid for, as stored. */
     public java.util.Set<String> charges() {
-        return java.util.Set.copyOf(charges);
+        return java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(charges));
     }
 
     /** Restores the sessions paid for, for rehydration only. */

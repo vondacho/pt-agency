@@ -5,6 +5,9 @@ quarkus:
   liquibase-mongodb:
     migrate-at-start: true
     change-log: db/changelog.yaml
+    # the business whose documents were stored before tenants existed: they become its own (changeset 2.0.0-tenant)
+    change-log-parameters:
+      "pta.tenant.legacy": ${pta.tenant.legacy}
   management:
     enabled: true
     port: 9000
@@ -34,10 +37,19 @@ quarkus:
       connect-timeout: 2000
       read-timeout: 5000
 
+# The business that ran alone before several shared the platform: its documents, and the messages that name no
+# business, are its own.
+pta:
+  tenant:
+    legacy: ${PTA_TENANT_LEGACY:francois-marques}
+
 # pta-booking's events: the sessions paid with a pass (SubscriptionCharged) and given back (SubscriptionCredited).
 # A queue of our own on the pta.booking topic exchange; a message that can never be applied (no session left, unknown
 # customer or pass) goes to the dead-letter queue instead of coming back. Dev Services start the broker in dev.
 mp:
+  # every call names its business: the X-PTA-Tenant header (pta-common)
+  openapi:
+    filter: ch.obya.pta.common.tenant.TenantOpenApiFilter
   messaging:
     incoming:
       booking-events:

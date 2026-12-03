@@ -33,22 +33,28 @@ public class CustomerServiceIT {
     CustomerService customerService;
     @Inject
     CustomerRepository repository;
+    @Inject
+    ch.obya.pta.common.tenant.Tenants tenants;
+
+    private <T> Uni<T> asFrancois(java.util.function.Supplier<Uni<T>> work) {
+        return tenants.run(ch.obya.pta.common.tenant.TenantId.of("francois-marques"), work);
+    }
 
     @Test
     void create_customer_should_persist_and_publish_and_return_expected_id() {
         var example = Samples.oneCustomer.get().state();
         when(eventPublisher.publish(anyCollection())).thenReturn(Uni.createFrom().voidItem());
 
-        var id = customerService.create(
+        var id = asFrancois(() -> customerService.create(
                 example.person(),
                 example.deliveryAddress(),
                 example.billingAddress(),
                 example.emailAddress(),
                 example.phoneNumber(),
-                example.notes()).await().atMost(TIMEOUT);
+                example.notes())).await().atMost(TIMEOUT);
 
         assertThat(id).isNotNull();
-        var saved = repository.findOne(id).await().atMost(TIMEOUT);
+        var saved = asFrancois(() -> repository.findOne(id)).await().atMost(TIMEOUT);
         assertThat(saved).isNotNull();
         assertThat(saved.state().person().lastName()).isEqualTo(example.person().lastName());
         assertThat(saved.state().emailAddress()).isEqualTo(example.emailAddress());

@@ -33,6 +33,8 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
 
     @BsonId
     public String id;
+    /** The business the customer belongs to. */
+    public String tenantId;
     public String salutation;
     public String firstName;
     public String lastName;

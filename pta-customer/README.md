@@ -1,2 +1,8 @@
 # pta-customer
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/customer.yml/badge.svg)
+The participants of each business, with their subscriptions, passes and requests at the desk. Every call names its
+business in the `X-PTA-Tenant` header (see [pta-common](../pta-common/README.md#tenants)); a business never sees
+another's participants. A `pta.booking` message is applied in the business it names (`tenant`); one sent before
+messages named theirs belongs to `pta.tenant.legacy` (`PTA_TENANT_LEGACY`, by default `francois-marques`). In dev
+and test, `DevSeed` writes François Marques' participants (Alice, Bob) and Luisa Castañeda's (Camille, Sofia, each
+with a 10-class card).

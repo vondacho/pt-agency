@@ -26,6 +26,13 @@ class MongoCustomerRepositoryAdapterTest {
     @Inject
     MongoCustomerRepositoryAdapter repository;
 
+    @Inject
+    ch.obya.pta.common.tenant.Tenants tenants;
+
+    private <T> io.smallrye.mutiny.Uni<T> asFrancois(java.util.function.Supplier<io.smallrye.mutiny.Uni<T>> work) {
+        return tenants.run(ch.obya.pta.common.tenant.TenantId.of(DevSeed.FRANCOIS), work);
+    }
+
     /** Samples share one e-mail address; make each saved customer distinct. */
     private static Customer distinct(Customer customer) {
         customer.modify().reconnect(new EmailAddress("john.%d@doe.ch".formatted(System.nanoTime())), null).done();
@@ -38,7 +45,7 @@ class MongoCustomerRepositoryAdapterTest {
         var customer = distinct(Samples.oneCustomerWithOneYearSubscription.get());
 
         asserter.assertThat(
-                () -> repository.save(customer).flatMap(repository::findOne),
+                () -> asFrancois(() -> repository.save(customer).flatMap(repository::findOne)),
                 found -> {
                     assertThat(found.id()).isEqualTo(customer.id());
                     assertThat(found.state()).isEqualTo(customer.state());
@@ -56,10 +63,10 @@ class MongoCustomerRepositoryAdapterTest {
     void updating_the_state_should_keep_the_subscriptions(UniAsserter asserter) {
         var customer = distinct(Samples.oneCustomerWithOneYearSubscription.get());
 
-        asserter.execute(() -> repository.save(customer));
+        asserter.execute(() -> asFrancois(() -> repository.save(customer)));
         asserter.execute(() -> customer.modify().annotate("updated notes").done());
         asserter.assertThat(
-                () -> repository.save(customer.id(), customer.state()).flatMap(repository::findOne),
+                () -> asFrancois(() -> repository.save(customer.id(), customer.state()).flatMap(repository::findOne)),
                 found -> assertThat(found.subscriptions()).hasSize(1));
     }
 
@@ -71,12 +78,12 @@ class MongoCustomerRepositoryAdapterTest {
                 new ch.obya.pta.common.domain.vo.Validity(java.time.LocalDate.now(), null), null, 0,
                 ch.obya.pta.customer.domain.vo.ArticleId.create());
 
-        asserter.execute(() -> repository.save(customer));
+        asserter.execute(() -> asFrancois(() -> repository.save(customer)));
         // regression: re-saving used to re-insert the existing subscription rows before deleting them
-        asserter.execute(() -> repository.save(customer));
+        asserter.execute(() -> asFrancois(() -> repository.save(customer)));
         asserter.execute(() -> customer.add(another));
         asserter.assertThat(
-                () -> repository.save(customer).flatMap(repository::findOne),
+                () -> asFrancois(() -> repository.save(customer).flatMap(repository::findOne)),
                 found -> assertThat(found.subscriptions()).extracting(Subscription::id)
                         .containsExactlyInAnyOrderElementsOf(customer.subscriptions().stream().map(Subscription::id).toList()));
     }
@@ -86,16 +93,16 @@ class MongoCustomerRepositoryAdapterTest {
     void removed_customer_should_no_longer_be_found_with_its_subscriptions(UniAsserter asserter) {
         var customer = distinct(Samples.oneCustomerWithOneYearSubscription.get());
 
-        asserter.execute(() -> repository.save(customer));
-        asserter.execute(() -> repository.remove(customer.id()));
-        asserter.assertThat(() -> repository.findOne(customer.id()), found -> assertThat(found).isNull());
+        asserter.execute(() -> asFrancois(() -> repository.save(customer)));
+        asserter.execute(() -> asFrancois(() -> repository.remove(customer.id())));
+        asserter.assertThat(() -> asFrancois(() -> repository.findOne(customer.id())), found -> assertThat(found).isNull());
     }
 
     @RunOnVertxContext
     @Test
     void seeded_customer_should_hold_an_unlimited_pass(UniAsserter asserter) {
         asserter.assertThat(
-                () -> repository.findOne(ALICE),
+                () -> asFrancois(() -> repository.findOne(ALICE)),
                 alice -> {
                     assertThat(alice.state().emailAddress().address()).isEqualTo("alice@example.ch");
                     assertThat(alice.subscriptions()).singleElement()
@@ -107,18 +114,18 @@ class MongoCustomerRepositoryAdapterTest {
     @Test
     void customers_should_be_found_by_their_attributes(UniAsserter asserter) {
         asserter.assertThat(
-                () -> repository.findByCriteria(java.util.Map.of(
+                () -> asFrancois(() -> repository.findByCriteria(java.util.Map.of(
                         "lastName", java.util.List.of(ch.obya.pta.common.util.search.AttributeFilter.like(new ch.obya.pta.common.domain.vo.Name("Mart%"))),
                         "birth", java.util.List.of(ch.obya.pta.common.util.search.AttributeFilter.equal(
                                 new ch.obya.pta.customer.domain.vo.Person.Birth(java.time.LocalDate.of(1990, 4, 12)))),
                         "gender", java.util.List.of(ch.obya.pta.common.util.search.AttributeFilter.equal(
-                                ch.obya.pta.customer.domain.vo.Person.Gender.FEMALE)))),
+                                ch.obya.pta.customer.domain.vo.Person.Gender.FEMALE))))),
                 found -> assertThat(found).extracting(Customer::id).containsExactly(ALICE));
     }
 
     @RunOnVertxContext
     @Test
     void unknown_customer_should_not_be_found(UniAsserter asserter) {
-        asserter.assertThat(() -> repository.findOne(CustomerId.create()), found -> assertThat(found).isNull());
+        asserter.assertThat(() -> asFrancois(() -> repository.findOne(CustomerId.create())), found -> assertThat(found).isNull());
     }
 }
