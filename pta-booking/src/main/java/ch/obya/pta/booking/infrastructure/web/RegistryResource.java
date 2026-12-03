@@ -32,7 +32,12 @@ public class RegistryResource {
 
     @GET
     @Path("instructors")
-    public Uni<java.util.List<SessionDetailsDto.InstructorDto>> instructors() {
+    public Uni<java.util.List<SessionDetailsDto.InstructorDto>> instructors(@org.jboss.resteasy.reactive.RestQuery String account) {
+        if (account != null && !account.isBlank()) {
+            // the instructor a coach's platform account is in this business: none, or one
+            return instructors.findByAccount(account.strip()).map(i -> i == null ? java.util.List.<SessionDetailsDto.InstructorDto>of()
+                    : java.util.List.of(SessionDetailsDto.InstructorDto.from(i)));
+        }
         return instructors.findAll().map(l -> l.stream().map(SessionDetailsDto.InstructorDto::from)
                 .sorted(java.util.Comparator.comparing(SessionDetailsDto.InstructorDto::name)).toList());
     }

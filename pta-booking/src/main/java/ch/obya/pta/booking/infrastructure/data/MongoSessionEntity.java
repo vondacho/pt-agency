@@ -109,7 +109,7 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
     private static String toDataField(String name) {
         return switch (name) {
             case "id" -> "_id";
-            case "articleId", "title", "day", "location" -> name;
+            case "articleId", "title", "day", "location", "instructorId" -> name;
             default -> throw new IllegalArgumentException("Unknown attribute: " + name);
         };
     }

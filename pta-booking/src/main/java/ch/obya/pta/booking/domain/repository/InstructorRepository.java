@@ -14,4 +14,7 @@ public interface InstructorRepository {
     Uni<Instructor> findOne(InstructorId id);
 
     Uni<List<Instructor>> findAll();
+
+    /** The instructor the platform account is, in this business, or a null item. */
+    Uni<Instructor> findByAccount(String account);
 }

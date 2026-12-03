@@ -8,3 +8,11 @@ sessions, instructors, venues, availabilities and agenda locks are each business
 header on when it asks pta-customer and pta-shopping. Each message on `pta.booking` carries the business in its
 `tenant` field (kept in the outbox too), for the consumers to act in it. The expired holds are removed every few
 minutes for each business having some (`HoldCleanup`).
+
+## Coaches
+
+An instructor may name the coach's account on the platform (`account`, the identity provider's subject): the same
+account in every business the coach works for, each with an instructor of its own. The coach workspace finds the coach
+with `GET /instructors?account=<sub>` (none or one) and their sessions with `GET /sessions?instructor=<id>`
+(appointments included with `appointments=true`). In development Léa (`c000…0001`) coaches for both businesses, Marco
+(`c000…0002`) for François, Luisa (`c000…0003`) for herself.

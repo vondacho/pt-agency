@@ -719,6 +719,22 @@
     },
     "/instructors" : {
       "get" : {
+        "parameters" : [ {
+          "name" : "account",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -743,17 +759,7 @@
           }
         },
         "summary" : "Instructors",
-        "tags" : [ "Registry Resource" ],
-        "parameters" : [ {
-          "name" : "X-PTA-Tenant",
-          "in" : "header",
-          "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
-          "schema" : {
-            "type" : "string",
-            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
-          }
-        } ]
+        "tags" : [ "Registry Resource" ]
       }
     },
     "/instructors/{id}" : {
@@ -952,6 +958,12 @@
           "in" : "query",
           "schema" : {
             "$ref" : "#/components/schemas/LocalDate"
+          }
+        }, {
+          "name" : "instructor",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
           }
         }, {
           "name" : "participant",

@@ -80,3 +80,12 @@ databaseChangeLog:
             collectionName: session
             keys: '{ "heldUntil": 1, "tenantId": 1 }'
             options: '{ "name": "session_hold_expiry" }'
+  - changeSet:
+      id: 2.1.0-instructor-account
+      author: pt-agency
+      changes:
+        # a coach's platform account → their instructor in a business (coach workspace)
+        - createIndex:
+            collectionName: instructor
+            keys: '{ "tenantId": 1, "account": 1 }'
+            options: '{ "name": "instructor_tenant_account" }'

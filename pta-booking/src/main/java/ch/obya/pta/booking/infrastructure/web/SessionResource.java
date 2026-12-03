@@ -31,6 +31,8 @@ import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
 import ch.obya.pta.booking.domain.vo.SessionId;
 
+import ch.obya.pta.common.util.search.AttributeFilter;
+
 import static ch.obya.pta.common.util.search.AttributeFilter.greaterThanOrEqual;
 import static ch.obya.pta.common.util.search.AttributeFilter.lessThanOrEqual;
 
@@ -56,11 +58,11 @@ public class SessionResource {
      * Defaults to the coming {@value DEFAULT_PERIOD_DAYS} days starting today.
      * With {@code participant}, each session tells the status of that participant's booking, if any.
      * Appointments are private: listed only for the participant who booked them, or all with {@code appointments=true}
-     * (back office).
+     * (back office, coach workspace). With {@code instructor}, only the sessions that instructor leads.
      */
     @GET
     public Uni<List<SessionDto>> list(@RestQuery LocalDate from, @RestQuery LocalDate to, @RestQuery UUID participant,
-                                      @RestQuery boolean appointments) {
+                                      @RestQuery boolean appointments, @RestQuery UUID instructor) {
         var start = Optional.ofNullable(from).orElseGet(LocalDate::now);
         var end = Optional.ofNullable(to).orElseGet(() -> start.plusDays(DEFAULT_PERIOD_DAYS));
         if (end.isBefore(start)) {
@@ -68,11 +70,18 @@ public class SessionResource {
         }
         var participantId = participant == null ? null : new ParticipantId(participant);
         return instructorNames().flatMap(names ->
-                sessionRepository.findByCriteria(Map.of("day", List.of(greaterThanOrEqual(start), lessThanOrEqual(end))))
+                sessionRepository.findByCriteria(criteria(start, end, instructor))
                         .map(sessions -> sessions.stream()
                                 .filter(session -> appointments || visible(session, participantId))
                                 .map(session -> SessionDto.from(session, participantId, nameOf(session, names)))
                                 .toList()));
+    }
+
+    private static Map<String, List<AttributeFilter>> criteria(LocalDate start, LocalDate end, UUID instructor) {
+        var criteria = new java.util.HashMap<String, List<AttributeFilter>>();
+        criteria.put("day", List.of(greaterThanOrEqual(start), lessThanOrEqual(end)));
+        if (instructor != null) criteria.put("instructorId", List.of(AttributeFilter.equal(instructor)));
+        return criteria;
     }
 
     /**

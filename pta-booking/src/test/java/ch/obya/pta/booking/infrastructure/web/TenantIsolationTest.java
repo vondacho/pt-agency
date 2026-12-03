@@ -53,7 +53,8 @@ class TenantIsolationTest {
 
     @Test
     void each_business_has_its_own_coaches_and_places() {
-        as(LUISA).when().get("/instructors").then().statusCode(200).body("name", contains("Luisa Castañeda"));
+        as(LUISA).when().get("/instructors").then().statusCode(200).body("name", org.hamcrest.Matchers.containsInAnyOrder("Léa Dubois", "Luisa Castañeda"));
+        // Léa works for both, as two instructors: François's is not Luisa's
         as(LUISA).when().get("/instructors/{id}", LEA).then().statusCode(404);
         as(LUISA).when().get("/venues").then().statusCode(200).body("name", contains("Salle de danse"));
         as(FRANCOIS).when().get("/instructors/{id}", LUISA_COACH).then().statusCode(404);

@@ -43,14 +43,23 @@ public class DevSeed {
     // Luisa Castañeda: herself, her studio, her classes (pta-shopping's Zumba and Zumba Gold)
     static final String LUISA_COACH = "61000000-0000-0000-0000-000000000001";
     static final String LUISA_STUDIO = "71000000-0000-0000-0000-000000000001";
+    // Léa teaches Zumba Gold at Luisa's too: an instructor there, with the same account
+    static final String LUISA_LEA = "61000000-0000-0000-0000-000000000002";
+
+    // the coaches' accounts on the platform (pta-auth's dev realm: lea, marco, luisa), the same in every business
+    public static final String LEA_ACCOUNT = "c0000000-0000-0000-0000-000000000001";
+    public static final String MARCO_ACCOUNT = "c0000000-0000-0000-0000-000000000002";
+    public static final String LUISA_ACCOUNT = "c0000000-0000-0000-0000-000000000003";
     static final String ZUMBA = "11000000-0000-0000-0000-000000000001";
     static final String ZUMBA_GOLD = "11000000-0000-0000-0000-000000000002";
 
     void onStart(@Observes StartupEvent event) {
         var today = LocalDate.now();
         var instructors = new ArrayList<>(instructors());
-        instructors.add(of(LUISA, instructor(LUISA_COACH, "Luisa Castañeda",
-                "Coach sportif et instructrice Zumba, Luisa transmet la joie du mouvement : chacun danse à son rythme.")));
+        instructors.add(of(LUISA, account(LUISA_ACCOUNT, instructor(LUISA_COACH, "Luisa Castañeda",
+                "Coach sportif et instructrice Zumba, Luisa transmet la joie du mouvement : chacun danse à son rythme."))));
+        instructors.add(of(LUISA, account(LEA_ACCOUNT, instructor(LUISA_LEA, "Léa Dubois",
+                "Coach sportive, Léa anime la Zumba Gold du mercredi : en douceur, pour tous les âges."))));
         var venues = new ArrayList<>(venues());
         venues.add(of(LUISA, venue(LUISA_STUDIO, "Salle de danse", "Lausanne",
                 "Salle au rez-de-chaussée, vestiaires sur place.", null)));
@@ -93,7 +102,7 @@ public class DevSeed {
         }
         all.forEach(s -> {
             s.tenantId = LUISA;
-            s.instructorId = LUISA_COACH;
+            s.instructorId = ZUMBA_GOLD.equals(s.articleId) ? LUISA_LEA : LUISA_COACH;
             s.venueId = LUISA_STUDIO;
         });
         return all;
@@ -128,10 +137,10 @@ public class DevSeed {
 
     static List<MongoInstructorEntity> instructors() {
         return Stream.of(
-                instructor(LEA, "Léa Dubois",
-                        "Certified personal trainer for ten years, Léa builds programmes around your goals, from strength to return after an injury."),
-                instructor(MARCO, "Marco Rossi",
-                        "Group coach and former athlete, Marco brings energy and precision to HIIT and bootcamp sessions."))
+                account(LEA_ACCOUNT, instructor(LEA, "Léa Dubois",
+                        "Certified personal trainer for ten years, Léa builds programmes around your goals, from strength to return after an injury.")),
+                account(MARCO_ACCOUNT, instructor(MARCO, "Marco Rossi",
+                        "Group coach and former athlete, Marco brings energy and precision to HIIT and bootcamp sessions.")))
                 .map(i -> of(FRANCOIS, i)).toList();
     }
 
@@ -225,6 +234,11 @@ public class DevSeed {
     private static MongoVenueEntity of(String tenant, MongoVenueEntity venue) {
         venue.tenantId = tenant;
         return venue;
+    }
+
+    private static MongoInstructorEntity account(String account, MongoInstructorEntity instructor) {
+        instructor.account = account;
+        return instructor;
     }
 
     private static MongoInstructorEntity instructor(String id, String name, String bio) {

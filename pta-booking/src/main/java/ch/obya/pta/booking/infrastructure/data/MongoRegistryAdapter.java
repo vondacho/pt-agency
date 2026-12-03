@@ -38,6 +38,12 @@ public class MongoRegistryAdapter implements InstructorRepository, VenueReposito
     }
 
     @Override
+    public Uni<Instructor> findByAccount(String account) {
+        return MongoInstructorEntity.<MongoInstructorEntity>find(tenant.filter(Filters.eq("account", account))).firstResult()
+                .onItem().ifNotNull().transform(MongoInstructorEntity::toDomain);
+    }
+
+    @Override
     public Uni<List<Venue>> findAllVenues() {
         return MongoVenueEntity.<MongoVenueEntity>find(tenant.filter(Filters.empty())).list()
                 .map(l -> l.stream().map(MongoVenueEntity::toDomain).toList());
