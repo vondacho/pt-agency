@@ -12,13 +12,17 @@ import org.jboss.logging.Logger;
 import io.smallrye.mutiny.Uni;
 import io.vertx.core.json.JsonObject;
 
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
 import ch.obya.pta.common.domain.util.Problem;
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.invoicing.application.CheckoutService;
 
 /**
  * pta-booking's events: a session paid online and cancelled in time (PaidBookingCancelled) is refunded, once,
  * however often the message comes. A failure of Stripe or of our own is retried; an unknown order or a payment that
- * cannot be refunded goes to the dead-letter queue.
+ * cannot be refunded goes to the dead-letter queue. Each is applied in the business it names.
  */
 @ApplicationScoped
 public class BookingEventsConsumer {
@@ -27,6 +31,13 @@ public class BookingEventsConsumer {
 
     @Inject
     CheckoutService checkouts;
+
+    @Inject
+    Tenants tenants;
+
+    /** The business of a message sent before messages named theirs. */
+    @ConfigProperty(name = "pta.tenant.legacy")
+    String legacy;
 
     @Incoming("booking-events")
     public Uni<Void> on(JsonObject event) {
@@ -40,10 +51,11 @@ public class BookingEventsConsumer {
             LOG.warnf("PaidBookingCancelled %s: payment %s is not an order", event.getString("id"), event.getString("payment"));
             return Uni.createFrom().voidItem();
         }
-        return checkouts.refund(order)
+        var tenant = TenantId.of(event.getString("tenant", legacy));
+        return tenants.run(tenant, () -> checkouts.refund(order))
                 .onFailure(f -> !(f instanceof Problem.Exception p && ("NoOrder".equals(p.code()) || "IllegalTransition".equals(p.code()))))
                 .retry().withBackOff(Duration.ofMillis(500), Duration.ofSeconds(5)).atMost(3)
-                .onFailure().invoke(f -> LOG.warnf("order %s not refunded: %s", order, f.getMessage()))
+                .onFailure().invoke(f -> LOG.warnf("order %s (%s) not refunded: %s", order, tenant, f.getMessage()))
                 .replaceWithVoid();
     }
 }

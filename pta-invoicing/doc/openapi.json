@@ -269,7 +269,17 @@
           }
         },
         "summary" : "Checkout",
-        "tags" : [ "Checkout Resource" ]
+        "tags" : [ "Checkout Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
       }
     },
     "/checkouts/appointments" : {
@@ -305,7 +315,17 @@
           }
         },
         "summary" : "Checkout Appointment",
-        "tags" : [ "Checkout Resource" ]
+        "tags" : [ "Checkout Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
       }
     },
     "/checkouts/availability" : {
@@ -328,7 +348,17 @@
           }
         },
         "summary" : "Availability",
-        "tags" : [ "Checkout Resource" ]
+        "tags" : [ "Checkout Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
       }
     },
     "/customers/{id}/orders" : {
@@ -339,6 +369,15 @@
           "required" : true,
           "schema" : {
             "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
         } ],
         "responses" : {
@@ -375,6 +414,15 @@
           "in" : "query",
           "schema" : {
             "$ref" : "#/components/schemas/Status"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
         } ],
         "responses" : {
@@ -418,6 +466,15 @@
           "in" : "query",
           "schema" : {
             "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
         } ],
         "responses" : {

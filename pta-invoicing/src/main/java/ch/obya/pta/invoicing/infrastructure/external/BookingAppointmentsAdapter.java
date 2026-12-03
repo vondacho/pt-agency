@@ -29,6 +29,7 @@ public class BookingAppointmentsAdapter implements Appointments {
     }
 
     @Path("/appointments")
+    @org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "booking")
     public interface BookingClient {
         @POST

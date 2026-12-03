@@ -48,6 +48,7 @@ public class ShoppingCatalogueAdapter implements Catalogue {
     }
 
     @Path("/articles")
+    @org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "shopping")
     public interface ShoppingClient {
         @GET

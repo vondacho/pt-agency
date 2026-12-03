@@ -37,6 +37,7 @@ public class CustomerAccountsAdapter implements CustomerAccounts {
     }
 
     @Path("/customers/{id}")
+    @org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "customer")
     public interface CustomerClient {
         @GET

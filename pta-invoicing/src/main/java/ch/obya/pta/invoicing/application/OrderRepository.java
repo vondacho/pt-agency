@@ -21,4 +21,13 @@ public interface OrderRepository {
     Uni<List<Order>> findByCustomer(UUID customer);
 
     Uni<List<Order>> findByStatus(Order.Status status);
+
+    /**
+     * The business of a checkout session's order, or a null item: the payment provider's notifications name no
+     * business, but each session belongs to one order. Not scoped to the current tenant.
+     */
+    Uni<String> tenantOfSession(String session);
+
+    /** The businesses having paid orders still to activate. Not scoped to the current tenant. */
+    Uni<List<String>> tenantsAwaitingActivation();
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 import com.mongodb.ErrorCategory;
 import com.mongodb.MongoWriteException;
@@ -19,17 +20,22 @@ import ch.obya.pta.invoicing.domain.Order;
 /**
  * Orders in MongoDB, one document each. A save replaces an order only if its version is still the one read
  * (optimistic locking): a change made meanwhile fails with {@link InvoicingProblem#ConcurrentModification}, and the
- * caller reads again and retries.
+ * caller reads again and retries. Every query is scoped to the current tenant, but the two that find which tenant a
+ * notification or a retry acts for.
  */
 @ApplicationScoped
 public class MongoOrderRepositoryAdapter implements OrderRepository {
 
+    @Inject
+    TenantScope tenant;
+
     @Override
     public Uni<Order> save(Order order) {
         var document = new MongoOrderEntity().set(order);
+        document.tenantId = tenant.id();
         Uni<Long> read = order instanceof MongoOrderEntity.Loaded loaded
                 ? Uni.createFrom().item(loaded.version)
-                : MongoOrderEntity.<MongoOrderEntity>findById(document.id).map(e -> e == null ? null : e.version);
+                : MongoOrderEntity.<MongoOrderEntity>find(tenant.byId(document.id)).firstResult().map(e -> e == null ? null : e.version);
         return read.flatMap(version -> version == null ? insert(document) : replace(document, version))
                 .invoke(version -> {
                     if (order instanceof MongoOrderEntity.Loaded loaded) loaded.version = version;
@@ -39,26 +45,39 @@ public class MongoOrderRepositoryAdapter implements OrderRepository {
 
     @Override
     public Uni<Order> findOne(UUID id) {
-        return MongoOrderEntity.<MongoOrderEntity>findById(id.toString())
+        return MongoOrderEntity.<MongoOrderEntity>find(tenant.byId(id.toString())).firstResult()
                 .onItem().ifNotNull().transform(MongoOrderEntity::toDomain);
     }
 
     @Override
     public Uni<Order> findBySession(String session) {
-        return MongoOrderEntity.<MongoOrderEntity>find(Filters.eq("checkoutSession", session)).firstResult()
+        return MongoOrderEntity.<MongoOrderEntity>find(tenant.filter(Filters.eq("checkoutSession", session))).firstResult()
                 .onItem().ifNotNull().transform(MongoOrderEntity::toDomain);
     }
 
     @Override
     public Uni<List<Order>> findByCustomer(UUID customer) {
-        return MongoOrderEntity.<MongoOrderEntity>find(Filters.eq("customerId", customer.toString()), Sorts.descending("createdAt"))
+        return MongoOrderEntity.<MongoOrderEntity>find(tenant.filter(Filters.eq("customerId", customer.toString())), Sorts.descending("createdAt"))
                 .list().map(MongoOrderRepositoryAdapter::toDomain);
     }
 
     @Override
     public Uni<List<Order>> findByStatus(Order.Status status) {
-        return MongoOrderEntity.<MongoOrderEntity>find(Filters.eq("status", status.name()), Sorts.ascending("createdAt"))
+        return MongoOrderEntity.<MongoOrderEntity>find(tenant.filter(Filters.eq("status", status.name())), Sorts.ascending("createdAt"))
                 .list().map(MongoOrderRepositoryAdapter::toDomain);
+    }
+
+    @Override
+    public Uni<String> tenantOfSession(String session) {
+        return MongoOrderEntity.<MongoOrderEntity>find(Filters.eq("checkoutSession", session)).firstResult()
+                .onItem().ifNotNull().transform(e -> e.tenantId);
+    }
+
+    @Override
+    public Uni<List<String>> tenantsAwaitingActivation() {
+        return MongoOrderEntity.<MongoOrderEntity>mongoCollection()
+                .distinct(TenantScope.FIELD, Filters.eq("status", Order.Status.PAID.name()), String.class)
+                .collect().asList();
     }
 
     private static Uni<Long> insert(MongoOrderEntity document) {
@@ -71,7 +90,8 @@ public class MongoOrderRepositoryAdapter implements OrderRepository {
     private static Uni<Long> replace(MongoOrderEntity document, long version) {
         document.version = version + 1;
         return MongoOrderEntity.<MongoOrderEntity>mongoCollection()
-                .replaceOne(Filters.and(Filters.eq("_id", document.id), Filters.eq("version", version)), document)
+                .replaceOne(Filters.and(Filters.eq(TenantScope.FIELD, document.tenantId), Filters.eq("_id", document.id),
+                        Filters.eq("version", version)), document)
                 .map(result -> {
                     if (result.getMatchedCount() == 0) throw conflict(document);
                     return document.version;

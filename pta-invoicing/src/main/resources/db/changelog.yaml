@@ -20,3 +20,31 @@ databaseChangeLog:
             collectionName: order
             keys: '{ "status": 1, "createdAt": 1 }'
             options: '{ "name": "order_status" }'
+  - changeSet:
+      id: 2.0.0-tenant
+      author: pt-agency
+      comment: Several businesses on one platform. Orders stored before belong to the business that ran alone
+        (change-log parameter pta.tenant.legacy); the indexes start with the tenant, but the checkout session's, unique
+        across businesses (the provider's ids are).
+      changes:
+        - runCommand:
+            command: '{ "update": "order", "updates": [ { "q": { "tenantId": { "$exists": false } }, "u": { "$set": { "tenantId": "${pta.tenant.legacy}" } }, "multi": true } ] }'
+        - dropIndex:
+            collectionName: order
+            keys: '{ "customerId": 1, "createdAt": -1 }'
+        - dropIndex:
+            collectionName: order
+            keys: '{ "status": 1, "createdAt": 1 }'
+        - createIndex:
+            collectionName: order
+            keys: '{ "tenantId": 1, "customerId": 1, "createdAt": -1 }'
+            options: '{ "name": "order_tenant_customer" }'
+        - createIndex:
+            collectionName: order
+            keys: '{ "tenantId": 1, "status": 1, "createdAt": 1 }'
+            options: '{ "name": "order_tenant_status" }'
+        # the paid orders to activate, across businesses (the retry job)
+        - createIndex:
+            collectionName: order
+            keys: '{ "status": 1, "tenantId": 1 }'
+            options: '{ "name": "order_status_tenant" }'

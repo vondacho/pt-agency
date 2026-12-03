@@ -19,6 +19,8 @@ import io.quarkus.scheduler.Scheduled;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.invoicing.application.PaymentGateway.Outcome;
 import ch.obya.pta.invoicing.domain.InvoicingProblem;
 import ch.obya.pta.invoicing.domain.Order;
@@ -44,6 +46,9 @@ public class CheckoutService {
             "en", "Starts on %s", "fr", "Début le %s", "de", "Beginn am %s", "es", "Empieza el %s", "pt", "Início a %s");
     /** A change that lost against a concurrent one (webhook and reconciliation at once) is read again and redone. */
     private static final int CONFLICT_RETRIES = 3;
+
+    @Inject
+    Tenants tenants;
 
     @Inject
     PaymentGateway gateway;
@@ -169,7 +174,10 @@ public class CheckoutService {
         if (notification == null) {
             return Uni.createFrom().voidItem();
         }
-        return settle(notification.session(), notification.outcome()).replaceWithVoid();
+        return orders.tenantOfSession(notification.session())
+                .onItem().ifNotNull().transformToUni(tenant -> tenants.run(TenantId.of(tenant),
+                        () -> settle(notification.session(), notification.outcome())))
+                .replaceWithVoid();
     }
 
     /**
@@ -244,9 +252,18 @@ public class CheckoutService {
                 }).onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES));
     }
 
-    /** Activates again the paid orders whose activation failed for a transient reason. */
+    /** Activates again the paid orders whose activation failed for a transient reason, in each business having some. */
     @Scheduled(every = "${pta.activation.retry-every}", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     public Uni<Void> retryActivations() {
+        return orders.tenantsAwaitingActivation()
+                .onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
+                .onItem().transformToUniAndConcatenate(tenant -> tenants.run(TenantId.of(tenant), this::retryActivationsHere))
+                .collect().asList()
+                .replaceWithVoid();
+    }
+
+    /** {@link #retryActivations()} in the current business. */
+    Uni<Void> retryActivationsHere() {
         return ordersIn(Order.Status.PAID)
                 .onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
                 .filter(Order::awaitsActivation)

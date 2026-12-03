@@ -64,3 +64,12 @@ Without `STRIPE_SECRET_KEY`, online payment is reported unavailable and the shop
 In production: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (of a webhook endpoint created in the dashboard for
 `https://<host>/webhooks/stripe`, with the four events above), `PTA_INVOICING_MONGODB_URL`, `PTA_PAYMENT_CURRENCY`,
 `PTA_SHOPPING_URL`, `PTA_CUSTOMER_URL`.
+
+## Several businesses
+
+Every call names its business in the `X-PTA-Tenant` header (see [pta-common](../pta-common/README.md#tenants)), and
+an order belongs to the business it was placed with. Stripe's notifications name no business: `/webhooks/stripe`
+finds it from the checkout session's order, then settles it there; the activations to retry are retried in each
+business having some, and a `pta.booking` message is applied in the business it names (one without names
+`pta.tenant.legacy`). One Stripe account and one currency still serve every business: each coach's own account
+(Stripe Connect) comes next.

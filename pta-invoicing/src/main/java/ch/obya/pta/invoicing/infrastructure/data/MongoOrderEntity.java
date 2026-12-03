@@ -20,6 +20,8 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
 
     @BsonId
     public String id;
+    /** The business the order was placed with. */
+    public String tenantId;
     public String customerId;
     public String articleId;
     public String articleName;
