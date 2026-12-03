@@ -14,16 +14,23 @@ import io.quarkus.arc.profile.IfBuildProfile;
 import io.quarkus.runtime.StartupEvent;
 
 /**
- * Development and test data only, written again at each start (dates are relative to today). Session article ids
- * match the articleId of pta-booking's seeded sessions; subscription article ids match the articleId of
- * pta-customer's seeded subscriptions.
+ * Development and test data only, written again at each start (dates are relative to today), for two businesses:
+ * François Marques (personal training, {@link #FRANCOIS}) and Luisa Castañeda (Zumba classes, {@link #LUISA}).
+ * Session article ids match the articleId of pta-booking's seeded sessions; subscription article ids match the
+ * articleId of pta-customer's seeded subscriptions.
  */
 @Singleton
 @IfBuildProfile(anyOf = {"dev", "test"})
 public class DevSeed {
 
+    public static final String FRANCOIS = "francois-marques";
+    public static final String LUISA = "luisa-castaneda";
+
     void onStart(@Observes StartupEvent event) {
-        var articles = articles(LocalDate.now());
+        var today = LocalDate.now();
+        var articles = new ArrayList<MongoArticleEntity>();
+        articles.addAll(of(FRANCOIS, articles(today)));
+        articles.addAll(of(LUISA, zumba(today)));
         MongoArticleEntity.delete(Filters.in("_id", articles.stream().map(a -> a.id).toList()))
                 .flatMap(deleted -> MongoArticleEntity.persist(articles))
                 .await().indefinitely();
@@ -96,6 +103,41 @@ public class DevSeed {
         all.add(article("50000000-0000-0000-0000-000000000006", "Summer pass",
                 "Group courses all summer long", from, today.minusDays(30), 249.0, null, null,
                 Set.of("SUBSCRIPTION", "THREE_MONTHS"), Set.of("SESSION", "COURSE")));
+        return all;
+    }
+
+    private static List<MongoArticleEntity> of(String tenant, List<MongoArticleEntity> articles) {
+        articles.forEach(a -> a.tenantId = tenant);
+        return articles;
+    }
+
+    /** Luisa's catalogue: Zumba classes open to all, paid per class or with her cards and passes. */
+    static List<MongoArticleEntity> zumba(LocalDate today) {
+        var from = today.minusDays(365);
+        var all = new ArrayList<MongoArticleEntity>();
+        all.add(course(article("11000000-0000-0000-0000-000000000001", "Zumba",
+                        "Un cours de danse fitness sur des rythmes latins, ouvert à tous", from, null, 20.0, null, null,
+                        Set.of("SESSION", "COURSE", "ZUMBA"), Set.of()),
+                "Tous niveaux", 12,
+                "Aucun prérequis : chacun danse à son rythme.",
+                "Une tenue confortable, des baskets propres, une gourde.",
+                "Se dépenser en dansant sur des rythmes latins",
+                "Gagner en coordination et en endurance",
+                "Partager la joie du mouvement en groupe"));
+        all.add(course(article("11000000-0000-0000-0000-000000000002", "Zumba Gold",
+                        "La Zumba en douceur, pour les seniors et la reprise", from, null, 18.0, null, null,
+                        Set.of("SESSION", "COURSE", "ZUMBA"), Set.of()),
+                "Débutant", 12,
+                "Aucun prérequis. Parlez à Luisa de toute douleur ou contre-indication.",
+                "Une tenue confortable, des chaussures stables, une gourde.",
+                "Bouger en douceur et garder la forme",
+                "Équilibre, mobilité et mémoire des pas"));
+        all.add(article("51000000-0000-0000-0000-000000000001", "Carte 10 cours",
+                "Dix cours de Zumba, à utiliser dans l'année", from, null, 170.0, 0, 10,
+                Set.of("PASS", "ONE_YEAR"), Set.of("SESSION", "COURSE", "ZUMBA")));
+        all.add(article("51000000-0000-0000-0000-000000000002", "Abonnement mensuel",
+                "Tous les cours de Zumba pendant un mois", from, null, 79.0, null, null,
+                Set.of("SUBSCRIPTION", "ONE_MONTH"), Set.of("SESSION", "COURSE", "ZUMBA")));
         return all;
     }
 

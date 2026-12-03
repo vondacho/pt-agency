@@ -7,14 +7,15 @@ import org.junit.jupiter.api.Test;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 
-import static io.restassured.RestAssured.given;
+import static ch.obya.pta.shopping.Tenancy.FRANCOIS;
+import static ch.obya.pta.shopping.Tenancy.as;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItems;
 
 /**
- * Runs against the seeded articles (db/dev/R__seed_articles.sql).
+ * Runs against the seeded articles (DevSeed), as François.
  */
 @TestHTTPEndpoint(ArticleResource.class)
 @QuarkusTest
@@ -27,7 +28,7 @@ class ArticleResourceTest {
 
     @Test
     void personal_training_should_be_accessible_with_both_passes() {
-        given().when().get("/{id}/subscriptions", PERSONAL_TRAINING)
+        as(FRANCOIS).when().get("/{id}/subscriptions", PERSONAL_TRAINING)
                 .then().statusCode(200)
                 .body("id", containsInAnyOrder(UNLIMITED_PASS, PT_10X));
     }
@@ -35,7 +36,7 @@ class ArticleResourceTest {
     @Test
     void group_course_should_be_accessible_with_group_passes_but_not_personal_training_ones() {
         // eligibility ignores whether an article is still on sale: a summer pass bought earlier still opens courses
-        given().when().get("/{id}/subscriptions", SMALL_GROUP_HIIT)
+        as(FRANCOIS).when().get("/{id}/subscriptions", SMALL_GROUP_HIIT)
                 .then().statusCode(200)
                 .body("id", containsInAnyOrder(UNLIMITED_PASS,
                         "50000000-0000-0000-0000-000000000003", "50000000-0000-0000-0000-000000000004",
@@ -44,7 +45,7 @@ class ArticleResourceTest {
 
     @Test
     void eligibility_of_an_unknown_article_should_fail_with_404() {
-        given().when().get("/{id}/subscriptions", UUID.randomUUID())
+        as(FRANCOIS).when().get("/{id}/subscriptions", UUID.randomUUID())
                 .then().statusCode(404)
                 .contentType("application/problem+json")
                 .body("code", equalTo("EntityNotFound"));
@@ -52,7 +53,7 @@ class ArticleResourceTest {
 
     @Test
     void article_should_be_returned_with_all_its_attributes() {
-        given().when().get("/{id}", UNLIMITED_PASS)
+        as(FRANCOIS).when().get("/{id}", UNLIMITED_PASS)
                 .then().statusCode(200)
                 .body("name.content", equalTo("Unlimited pass"),
                         "price.value", equalTo(1200.0f),
@@ -62,7 +63,7 @@ class ArticleResourceTest {
 
     @Test
     void unknown_article_should_fail_with_404() {
-        given().when().get("/{id}", UUID.randomUUID()).then().statusCode(404);
+        as(FRANCOIS).when().get("/{id}", UUID.randomUUID()).then().statusCode(404);
     }
 
     @Test
@@ -70,7 +71,7 @@ class ArticleResourceTest {
         var body = """
                 {"name":{"content":"Unlimited pass"},"description":{"content":"duplicate"},
                  "validity":{"from":"2026-01-01"},"price":{"value":10.0},"profile":[{"name":"PASS"}],"grants":[]}""";
-        given().contentType("application/json").body(body)
+        as(FRANCOIS).contentType("application/json").body(body)
                 .when().post()
                 .then().statusCode(409)
                 .body("code", equalTo("AlreadyExisting"));
@@ -83,12 +84,12 @@ class ArticleResourceTest {
                 {"name":{"content":"%s"},"description":{"content":"In the pool"},
                  "validity":{"from":"2026-01-01"},"price":{"value":18.0},"profile":[{"name":"SESSION"},{"name":"COURSE"}],"grants":[]}"""
                 .formatted(name);
-        var id = given().contentType("application/json").body(body)
+        var id = as(FRANCOIS).contentType("application/json").body(body)
                 .when().post()
                 .then().statusCode(201)
                 .extract().path("id");
 
-        given().queryParam("name", "eq:" + name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase())
+        as(FRANCOIS).queryParam("name", "eq:" + name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase())
                 .when().get()
                 .then().statusCode(200)
                 .body("id.id", containsInAnyOrder(id));
@@ -96,7 +97,7 @@ class ArticleResourceTest {
 
     @Test
     void catalogue_lists_subscriptions_and_passes_on_sale() {
-        given().queryParam("tag", "SUBSCRIPTION").queryParam("tag", "PASS").queryParam("onSale", true)
+        as(FRANCOIS).queryParam("tag", "SUBSCRIPTION").queryParam("tag", "PASS").queryParam("onSale", true)
                 .when().get()
                 .then().statusCode(200)
                 .body("id.id", containsInAnyOrder(UNLIMITED_PASS, PT_10X,
@@ -106,7 +107,7 @@ class ArticleResourceTest {
 
     @Test
     void articles_no_longer_on_sale_are_listed_unless_excluded() {
-        given().queryParam("tag", "SUBSCRIPTION")
+        as(FRANCOIS).queryParam("tag", "SUBSCRIPTION")
                 .when().get()
                 .then().statusCode(200)
                 .body("id.id", hasItems("50000000-0000-0000-0000-000000000006"));
@@ -114,7 +115,7 @@ class ArticleResourceTest {
 
     @Test
     void filters_combine() {
-        given().queryParam("tag", "PASS").queryParam("name", "like:%group%")
+        as(FRANCOIS).queryParam("tag", "PASS").queryParam("name", "like:%group%")
                 .when().get()
                 .then().statusCode(200)
                 .body("id.id", containsInAnyOrder("50000000-0000-0000-0000-000000000004"));
@@ -122,7 +123,7 @@ class ArticleResourceTest {
 
     @Test
     void a_course_tells_its_objectives_and_conditions() {
-        given().when().get("/{id}", "10000000-0000-0000-0000-000000000003")
+        as(FRANCOIS).when().get("/{id}", "10000000-0000-0000-0000-000000000003")
                 .then().statusCode(200)
                 .body("name.content", equalTo("Bootcamp"),
                         "course.level", equalTo("All levels"),
@@ -133,13 +134,13 @@ class ArticleResourceTest {
 
     @Test
     void personal_training_is_booked_as_an_appointment_with_a_price_per_format() {
-        given().when().get("/{id}", PERSONAL_TRAINING)
+        as(FRANCOIS).when().get("/{id}", PERSONAL_TRAINING)
                 .then().statusCode(200)
                 .body("appointment.durationMinutes", equalTo(60),
                         "appointment.maxPeople", equalTo(1),
                         "appointment.formats.format", contains("HOME", "REMOTE", "GYM"),
                         "appointment.formats.price", contains(110.0f, 70.0f, 90.0f));
-        given().when().get("/{id}", "10000000-0000-0000-0000-000000000005")
+        as(FRANCOIS).when().get("/{id}", "10000000-0000-0000-0000-000000000005")
                 .then().statusCode(200)
                 .body("appointment.maxPeople", equalTo(4), "appointment.equipmentIncluded", equalTo(true));
     }
@@ -147,16 +148,16 @@ class ArticleResourceTest {
     @Test
     void an_appointment_service_is_created_and_checked() {
         var name = "Boxing at home " + System.nanoTime();
-        var id = given().contentType("application/json").body("""
+        var id = as(FRANCOIS).contentType("application/json").body("""
                         {"name":{"content":"%s"},"description":{"content":"Boxing one to one"},
                          "validity":{"from":"2026-01-01"},"price":{"value":80.0},"profile":[{"name":"SESSION"}],"grants":[],
                          "appointment":{"durationMinutes":45,"formats":[{"format":"HOME","price":80.0}],"maxPeople":2}}""".formatted(name))
                 .when().post()
                 .then().statusCode(201).extract().path("id");
-        given().when().get("/{id}", id).then().statusCode(200)
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200)
                 .body("appointment.durationMinutes", equalTo(45), "appointment.formats[0].format", equalTo("HOME"));
 
-        given().contentType("application/json").body("""
+        as(FRANCOIS).contentType("application/json").body("""
                         {"name":{"content":"No format %s"},"description":{"content":"-"},
                          "validity":{"from":"2026-01-01"},"price":{"value":80.0},"profile":[],"grants":[],
                          "appointment":{"durationMinutes":45,"formats":[],"maxPeople":5}}""".formatted(name))

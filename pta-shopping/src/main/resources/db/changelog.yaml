@@ -15,3 +15,25 @@ databaseChangeLog:
             collectionName: article
             keys: '{ "profile": 1 }'
             options: '{ "name": "article_profile" }'
+  - changeSet:
+      id: 2.0.0-tenant
+      author: pt-agency
+      comment: Several businesses on one platform. Articles stored before belong to the business that ran alone
+        (change-log parameter pta.tenant.legacy); every index starts with the tenant.
+      changes:
+        - runCommand:
+            command: '{ "update": "article", "updates": [ { "q": { "tenantId": { "$exists": false } }, "u": { "$set": { "tenantId": "${pta.tenant.legacy}" } }, "multi": true } ] }'
+        - dropIndex:
+            collectionName: article
+            keys: '{ "name": 1 }'
+        - dropIndex:
+            collectionName: article
+            keys: '{ "profile": 1 }'
+        - createIndex:
+            collectionName: article
+            keys: '{ "tenantId": 1, "name": 1 }'
+            options: '{ "name": "article_tenant_name" }'
+        - createIndex:
+            collectionName: article
+            keys: '{ "tenantId": 1, "profile": 1 }'
+            options: '{ "name": "article_tenant_profile" }'

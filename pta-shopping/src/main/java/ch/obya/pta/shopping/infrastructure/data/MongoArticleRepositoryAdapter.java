@@ -6,53 +6,78 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import org.bson.conversions.Bson;
 
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.ReplaceOptions;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.common.util.search.AttributeFilter;
 import ch.obya.pta.shopping.domain.aggregate.Article;
 import ch.obya.pta.shopping.domain.repository.ArticleRepository;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.Tag;
 
-/** Articles in MongoDB: an article is one document, so each save is atomic. */
+/**
+ * Articles in MongoDB: an article is one document, so each save is atomic. Every query is scoped to the current
+ * tenant: another tenant's article is never found, changed nor removed, even by its id.
+ */
 @ApplicationScoped
 public class MongoArticleRepositoryAdapter implements ArticleRepository {
 
+    @Inject
+    TenantContext tenant;
+
     @Override
     public Uni<Article> findOne(ArticleId id) {
-        return MongoArticleEntity.<MongoArticleEntity>findById(id.id().toString())
+        return MongoArticleEntity.<MongoArticleEntity>find(scoped(byId(id))).firstResult()
                 .onItem().ifNotNull().transform(MongoArticleEntity::toDomain);
     }
 
     @Override
     public Uni<List<Article>> findByCriteria(Map<String, List<AttributeFilter>> criteria) {
-        return MongoArticleEntity.<MongoArticleEntity>find(MongoArticleEntity.byCriteria(criteria)).list()
+        return MongoArticleEntity.<MongoArticleEntity>find(scoped(MongoArticleEntity.byCriteria(criteria))).list()
                 .map(MongoArticleRepositoryAdapter::toDomain);
     }
 
     @Override
     public Uni<List<Article>> findAll() {
-        return MongoArticleEntity.<MongoArticleEntity>listAll().map(MongoArticleRepositoryAdapter::toDomain);
+        return MongoArticleEntity.<MongoArticleEntity>find(scoped(Filters.empty())).list()
+                .map(MongoArticleRepositoryAdapter::toDomain);
     }
 
     @Override
     public Uni<List<Article>> findAllInTags(Tag... tags) {
         var names = Arrays.stream(tags).map(Tag::name).collect(Collectors.toSet());
-        return MongoArticleEntity.<MongoArticleEntity>find(MongoArticleEntity.inProfile(names)).list()
+        return MongoArticleEntity.<MongoArticleEntity>find(scoped(MongoArticleEntity.inProfile(names))).list()
                 .map(MongoArticleRepositoryAdapter::toDomain);
     }
 
+    /** An upsert filtered on the tenant too: an id taken by another tenant fails on the key, it is never replaced. */
     @Override
     public Uni<ArticleId> save(ArticleId id, Article.State state) {
-        return new MongoArticleEntity().set(id, state).persistOrUpdate().replaceWith(id);
+        var entity = new MongoArticleEntity().set(id, state);
+        entity.tenantId = tenant.current().value();
+        return MongoArticleEntity.<MongoArticleEntity>mongoCollection()
+                .replaceOne(scoped(byId(id)), entity, new ReplaceOptions().upsert(true))
+                .replaceWith(id);
     }
 
     @Override
     public Uni<Void> remove(ArticleId id) {
-        return MongoArticleEntity.delete(Filters.eq("_id", id.id().toString())).replaceWithVoid();
+        return MongoArticleEntity.delete(scoped(byId(id))).replaceWithVoid();
+    }
+
+    private Bson scoped(Bson filter) {
+        return Filters.and(Filters.eq("tenantId", tenant.current().value()), filter);
+    }
+
+    private static Bson byId(ArticleId id) {
+        return Filters.eq("_id", id.id().toString());
     }
 
     private static List<Article> toDomain(List<MongoArticleEntity> entities) {

@@ -309,6 +309,15 @@
               "type" : "string"
             }
           }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -368,7 +377,17 @@
           }
         },
         "summary" : "Create",
-        "tags" : [ "Article Resource" ]
+        "tags" : [ "Article Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
       }
     },
     "/articles/{id}" : {
@@ -386,6 +405,15 @@
           "schema" : {
             "type" : "boolean"
           }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
         } ],
         "responses" : {
           "204" : {
@@ -402,6 +430,15 @@
           "required" : true,
           "schema" : {
             "$ref" : "#/components/schemas/ArticleId"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
         } ],
         "requestBody" : {
@@ -481,6 +518,15 @@
           "schema" : {
             "$ref" : "#/components/schemas/LocalDate"
           }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
         } ],
         "responses" : {
           "204" : {
@@ -497,6 +543,15 @@
           "required" : true,
           "schema" : {
             "$ref" : "#/components/schemas/ArticleId"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
         } ],
         "responses" : {
@@ -541,6 +596,15 @@
           "schema" : {
             "$ref" : "#/components/schemas/Name"
           }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
         } ],
         "responses" : {
           "204" : {
@@ -559,6 +623,15 @@
           "required" : true,
           "schema" : {
             "$ref" : "#/components/schemas/ArticleId"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
         } ],
         "responses" : {

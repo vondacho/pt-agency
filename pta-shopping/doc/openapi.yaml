@@ -246,6 +246,13 @@ paths:
           type: array
           items:
             type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       responses:
         "200":
           description: OK
@@ -285,6 +292,14 @@ paths:
       summary: Create
       tags:
       - Article Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
   /articles/{id}:
     delete:
       parameters:
@@ -297,6 +312,13 @@ paths:
         in: query
         schema:
           type: boolean
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       responses:
         "204":
           description: No Content
@@ -310,6 +332,13 @@ paths:
         required: true
         schema:
           $ref: "#/components/schemas/ArticleId"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       requestBody:
         content:
           application/json:
@@ -363,6 +392,13 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/LocalDate"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       responses:
         "204":
           description: No Content
@@ -376,6 +412,13 @@ paths:
         required: true
         schema:
           $ref: "#/components/schemas/ArticleId"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       responses:
         "200":
           description: OK
@@ -405,6 +448,13 @@ paths:
         in: query
         schema:
           $ref: "#/components/schemas/Name"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       responses:
         "204":
           description: No Content
@@ -419,6 +469,13 @@ paths:
         required: true
         schema:
           $ref: "#/components/schemas/ArticleId"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       responses:
         "200":
           description: OK
