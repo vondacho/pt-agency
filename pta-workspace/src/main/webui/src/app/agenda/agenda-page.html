@@ -7,6 +7,9 @@
   </div>
 </div>
 <p class="muted">{{ day(date(), true) }}</p>
+@if (error(); as message) {
+  <p class="message" role="alert">{{ message }}</p>
+}
 
 @if (agenda.error()) {
   <p class="message" role="alert">Your agenda is temporarily unavailable.</p>
@@ -27,17 +30,31 @@
             @else { <span class="badge is-caution">Minimum {{ s.minSeats }} not reached</span> }
           }
         </div>
-        <p class="muted where">{{ where(s) }}@if (s.meetingUrl) { · <a [href]="s.meetingUrl" target="_blank" rel="noopener">Video room</a> }</p>
+        <p class="muted where">{{ where(s) }}@if (s.meetingUrl) { · <a [href]="s.meetingUrl" target="_blank" rel="noopener">Video room</a> }@if (s.started && s.participants.length > 0) { · <span class="attendance-summary">{{ summary(s) }}</span> }</p>
         @if (s.participants.length === 0) {
           <p class="empty">Nobody booked yet.</p>
         } @else {
           <table class="list participants">
-            <thead><tr><th>Participant</th><th>Booking</th><th>Contact</th><th>Notes</th></tr></thead>
+            <thead><tr><th>Participant</th><th>Booking</th>@if (s.started) { <th>Came?</th> }<th>Contact</th><th>Notes</th></tr></thead>
             <tbody>
               @for (p of s.participants; track p.id) {
                 <tr [class.is-waiting]="p.status === 'WAITING'">
                   <td>{{ p.name || 'Unknown participant' }}</td>
                   <td><span class="badge" [class.is-ok]="p.status === 'DONE'" [class.is-caution]="p.status !== 'DONE'">{{ status(p) }}</span></td>
+                  @if (s.started) {
+                    <td class="attendance">
+                      @if (tellable(s, p)) {
+                        <div class="toggle" role="group" [attr.aria-label]="'Did ' + (p.name || 'the participant') + ' come?'">
+                          <button type="button" class="button" [class.is-on]="attendance(s, p) === 'ATTENDED'"
+                                  [attr.aria-pressed]="attendance(s, p) === 'ATTENDED'"
+                                  [disabled]="saving() === s.id + ':' + p.id" (click)="tell(s, p, 'ATTENDED')">Came</button>
+                          <button type="button" class="button" [class.is-on]="attendance(s, p) === 'NO_SHOW'"
+                                  [attr.aria-pressed]="attendance(s, p) === 'NO_SHOW'"
+                                  [disabled]="saving() === s.id + ':' + p.id" (click)="tell(s, p, 'NO_SHOW')">No-show</button>
+                        </div>
+                      }
+                    </td>
+                  }
                   <td>
                     @if (p.phone) { <a [href]="'tel:' + p.phone">{{ p.phone }}</a> }
                     @if (p.phone && p.email) { <br /> }

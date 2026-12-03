@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 
 import org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders;
@@ -34,8 +35,19 @@ public interface BookingClient {
     record Instructor(UUID id, String name, String bio) {
     }
 
-    /** @param status DONE, PREBOOKED (paid with a pass, unconfirmed) or WAITING */
-    record Booking(Ref session, Ref participant, String status, Instant bookedAt) {
+    /**
+     * @param status     DONE, PREBOOKED (paid with a pass, unconfirmed) or WAITING
+     * @param attendance ATTENDED or NO_SHOW once the coach told
+     */
+    record Booking(Ref session, Ref participant, String status, Instant bookedAt, String attendance) {
+    }
+
+    /** A session with who leads it. */
+    record SessionDetails(Session session, Instructor instructor) {
+    }
+
+    /** @param attendance ATTENDED, NO_SHOW or null */
+    record AttendanceInput(String attendance) {
     }
 
     record Ref(UUID id) {
@@ -50,6 +62,16 @@ public interface BookingClient {
     @GET
     @Path("/sessions/{id}/bookings")
     Uni<List<Booking>> bookings(@RestPath UUID id);
+
+    /** The session with its instructor, appointments included. */
+    @GET
+    @Path("/sessions/{id}/details")
+    Uni<SessionDetails> details(@RestPath UUID id, @RestQuery boolean appointments);
+
+    /** Tells whether the participant came, once the session has started. */
+    @PUT
+    @Path("/sessions/{id}/bookings/{participant}/attendance")
+    Uni<Booking> attendance(@RestPath UUID id, @RestPath UUID participant, AttendanceInput input);
 
     /** The instructor a coach's platform account is in this business: none or one. */
     @GET

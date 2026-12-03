@@ -8,7 +8,11 @@ calls (`/api/**`) to pta-booking and pta-customer. It stores no data.
   their order, with their seats (or an appointment's format and video room), and who comes (booked, paid with a pass
   and to confirm, or waiting), with their phone, e-mail and the business's notes about them.
 
-Coming next: attendance (who came), the coach's availability, a participant's history.
+- **Attendance**: once a session has started, the coach tells who came (Came / No-show; again to clear it) for each
+  participant who had a seat, the roll call in alphabetical order; the session shows how many came, did not, or are
+  still to tell. Recorded in pta-booking, on the coach's own sessions only.
+
+Coming next: the coach's availability, a participant's history.
 
 ## Who is a coach
 

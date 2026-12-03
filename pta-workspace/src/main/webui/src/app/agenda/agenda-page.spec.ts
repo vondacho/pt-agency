@@ -15,15 +15,15 @@ describe('AgendaPage', () => {
     sessions: [
       {
         id: 's1', title: 'Zumba Gold', start: '10:00:00', stop: '11:00:00', location: 'Salle de danse',
-        minSeats: 3, maxSeats: 15, bookedSeats: 2, waitlisted: 1, confirmed: false,
+        minSeats: 3, maxSeats: 15, bookedSeats: 2, waitlisted: 1, confirmed: false, started: true,
         participants: [
-          { id: 'p1', name: 'Camille Roux', status: 'PREBOOKED', phone: '+41 79 000 00 01', email: 'camille@example.ch', notes: 'Knee: no jumps' },
+          { id: 'p1', name: 'Camille Roux', status: 'PREBOOKED', attendance: 'NO_SHOW', phone: '+41 79 000 00 01', email: 'camille@example.ch', notes: 'Knee: no jumps' },
           { id: 'p2', name: null, status: 'WAITING' },
         ],
       },
       {
         id: 's2', title: 'Personal training', start: '14:00:00', stop: '15:00:00', location: 'Lausanne',
-        bookedSeats: 1, waitlisted: 0, confirmed: true, format: 'REMOTE', people: 1, meetingUrl: 'https://meet.example/x',
+        bookedSeats: 1, waitlisted: 0, confirmed: true, started: false, format: 'REMOTE', people: 1, meetingUrl: 'https://meet.example/x',
         participants: [],
       },
     ],
@@ -71,5 +71,47 @@ describe('AgendaPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('.empty')?.textContent).toBe('No session this day.');
+  });
+  it('tells who came to a session that has started, and telling the same again clears it', async () => {
+    const fixture = await render();
+    const page = fixture.nativeElement as HTMLElement;
+    const [started, later] = [...page.querySelectorAll('li.session')];
+    // only the started session asks, and only for who had a seat
+    expect(later.querySelector('.toggle')).toBeNull();
+    const rows = [...started.querySelectorAll('tbody tr')];
+    expect(rows[1].querySelector('.toggle')).toBeNull();
+    expect(started.querySelector('.attendance-summary')?.textContent).toBe('0 came · 1 no-show');
+    const came = [...rows[0].querySelectorAll('button')].find(b => b.textContent === 'Came')!;
+    expect(rows[0].querySelector('button.is-on')?.textContent).toBe('No-show');
+
+    came.click();
+    const put = http.expectOne('/api/agenda/sessions/s1/participants/p1/attendance');
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ attendance: 'ATTENDED' });
+    put.flush({ attendance: 'ATTENDED' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(rows[0].querySelector('button.is-on')?.textContent).toBe('Came');
+    expect(started.querySelector('.attendance-summary')?.textContent).toBe('1 came · 0 no-show');
+
+    came.click();
+    const clear = http.expectOne('/api/agenda/sessions/s1/participants/p1/attendance');
+    expect(clear.request.body).toEqual({ attendance: null });
+    clear.flush({});
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(rows[0].querySelector('button.is-on')).toBeNull();
+    expect(started.querySelector('.attendance-summary')?.textContent).toBe('0 came · 0 no-show · 1 to tell');
+  });
+
+  it('says why it could not tell', async () => {
+    const fixture = await render();
+    const page = fixture.nativeElement as HTMLElement;
+    [...page.querySelectorAll('button')].find(b => b.textContent === 'Came')!.click();
+    http.expectOne('/api/agenda/sessions/s1/participants/p1/attendance')
+      .flush({ detail: 'Session has not started yet: who came is told once it has.' }, { status: 422, statusText: 'Unprocessable' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(page.querySelector('.message')?.textContent).toContain('has not started yet');
   });
 });

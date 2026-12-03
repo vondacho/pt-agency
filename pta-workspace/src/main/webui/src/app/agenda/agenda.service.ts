@@ -2,11 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+export type Attendance = 'ATTENDED' | 'NO_SHOW';
+
 export interface Participant {
   id: string;
   /** absent when pta-customer cannot tell */
   name?: string | null;
   status: 'DONE' | 'PREBOOKED' | 'WAITING';
+  /** whether they came, once the coach told */
+  attendance?: Attendance | null;
   email?: string | null;
   phone?: string | null;
   notes?: string | null;
@@ -27,6 +31,8 @@ export interface AgendaSession {
   format?: string | null;
   people?: number | null;
   meetingUrl?: string | null;
+  /** has started: the coach can tell who came */
+  started: boolean;
   participants: Participant[];
 }
 
@@ -42,5 +48,12 @@ export class AgendaService {
 
   day(day: string): Promise<Agenda> {
     return firstValueFrom(this.http.get<Agenda>('/api/agenda', { params: { day } }));
+  }
+
+  /** Tells whether the participant came (null: not told); answers what is recorded. */
+  async attendance(session: string, participant: string, attendance: Attendance | null): Promise<Attendance | null> {
+    const recorded = await firstValueFrom(this.http.put<{ attendance?: Attendance | null }>(
+      `/api/agenda/sessions/${session}/participants/${participant}/attendance`, { attendance }));
+    return recorded.attendance ?? null;
   }
 }

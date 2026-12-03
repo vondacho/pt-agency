@@ -389,4 +389,20 @@ ol.agenda {
   .notes {
     white-space: pre-line;
   }
+
+  .toggle {
+    display: inline-flex;
+    gap: 0.25rem;
+
+    .button {
+      padding: 0.2rem 0.6rem;
+      font-size: 0.875rem;
+    }
+
+    .button.is-on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-contrast, #fff);
+    }
+  }
 }

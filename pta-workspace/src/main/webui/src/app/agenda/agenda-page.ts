@@ -1,7 +1,7 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 
-import { day, plusDays, time, today } from '../api';
-import { AgendaService, AgendaSession, Participant } from './agenda.service';
+import { day, plusDays, problemDetail, time, today } from '../api';
+import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.service';
 
 /** The coach's day: their sessions in order, each with who comes and how to reach them; the days before and after. */
 @Component({
@@ -19,11 +19,55 @@ export class AgendaPage {
   });
   protected readonly sessions = computed(() => (this.agenda.hasValue() ? this.agenda.value().sessions : []));
 
+  /** what the coach told since the day was loaded, by session and participant */
+  private readonly told = signal<Record<string, Attendance | null>>({});
+  protected readonly saving = signal<string | null>(null);
+  protected readonly error = signal<string | null>(null);
+
   protected day = day;
   protected time = time;
 
   protected move(offset: number) {
     this.date.set(offset === 0 ? today() : plusDays(this.date(), offset));
+    this.told.set({});
+    this.error.set(null);
+  }
+
+  /** Whether the participant came: what the coach just told, else what was recorded. */
+  protected attendance(s: AgendaSession, p: Participant): Attendance | null {
+    const key = `${s.id}:${p.id}`;
+    const told = this.told();
+    return key in told ? told[key] : p.attendance ?? null;
+  }
+
+  /** Can be told: a started session, a participant who had a seat. */
+  protected tellable(s: AgendaSession, p: Participant): boolean {
+    return s.started && p.status !== 'WAITING';
+  }
+
+  /** Tells whether the participant came; telling the same again clears it. */
+  protected async tell(s: AgendaSession, p: Participant, attendance: Attendance) {
+    const key = `${s.id}:${p.id}`;
+    const value = this.attendance(s, p) === attendance ? null : attendance;
+    this.saving.set(key);
+    this.error.set(null);
+    try {
+      const recorded = await this.service.attendance(s.id, p.id, value);
+      this.told.update(told => ({ ...told, [key]: recorded }));
+    } catch (e) {
+      this.error.set(problemDetail(e));
+    } finally {
+      this.saving.set(null);
+    }
+  }
+
+  /** e.g. "2 came · 1 no-show · 1 to tell" for a started session */
+  protected summary(s: AgendaSession): string {
+    const seated = s.participants.filter(p => p.status !== 'WAITING');
+    const came = seated.filter(p => this.attendance(s, p) === 'ATTENDED').length;
+    const missed = seated.filter(p => this.attendance(s, p) === 'NO_SHOW').length;
+    const open = seated.length - came - missed;
+    return [`${came} came`, `${missed} no-show`, ...(open > 0 ? [`${open} to tell`] : [])].join(' · ');
   }
 
   protected seats(s: AgendaSession): string {
