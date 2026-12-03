@@ -14,6 +14,11 @@
   <description>Public web front of the agency: hosts the participant SPA and relays its API calls to the backing services</description>
   <dependencies>
     <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>pta-common</artifactId>
+      <version>0.9.0</version>
+    </dependency>
+    <dependency>
       <groupId>io.quarkiverse.quinoa</groupId>
       <artifactId>quarkus-quinoa</artifactId>
     </dependency>

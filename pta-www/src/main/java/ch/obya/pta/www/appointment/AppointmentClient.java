@@ -18,7 +18,7 @@ import ch.obya.pta.www.booking.SessionView;
 
 /** Appointments in the coaches' free slots, and the gyms, as held by pta-booking. */
 @RegisterRestClient(configKey = "booking")
-@org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.www.tenant.TenantHeaders.class)
+@org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
 @Path("/")
 public interface AppointmentClient {
 

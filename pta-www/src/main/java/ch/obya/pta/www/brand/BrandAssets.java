@@ -13,9 +13,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 
-import ch.obya.pta.www.tenant.CurrentTenant;
-import ch.obya.pta.www.tenant.TenantClient;
-import ch.obya.pta.www.tenant.TenantResolver;
+import ch.obya.pta.common.tenant.edge.CurrentBusiness;
+import ch.obya.pta.common.tenant.edge.TenantRegistry;
+import ch.obya.pta.common.tenant.edge.EdgeTenantResolver;
 
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
@@ -42,14 +42,14 @@ public class BrandAssets {
     BrandConfig config;
 
     @Inject
-    TenantResolver resolver;
+    EdgeTenantResolver resolver;
 
     @Inject
-    CurrentTenant current;
+    CurrentBusiness current;
 
     @Inject
     @RestClient
-    TenantClient registry;
+    TenantRegistry registry;
 
     void register(@Observes Router router) {
         router.get("/brand/:file").handler(this::serve);

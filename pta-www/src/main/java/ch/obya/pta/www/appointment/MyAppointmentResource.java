@@ -32,7 +32,7 @@ public class MyAppointmentResource {
 
     /** Public address of pta-www, where Stripe sends the participant back. */
     @jakarta.inject.Inject
-    ch.obya.pta.www.tenant.CurrentTenant current;
+    ch.obya.pta.common.tenant.edge.CurrentBusiness current;
 
     /** @param checkoutUrl Stripe's page, where the participant pays */
     public record Started(java.util.UUID id, String checkoutUrl) {

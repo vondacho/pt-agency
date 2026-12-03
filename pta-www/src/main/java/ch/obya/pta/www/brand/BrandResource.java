@@ -5,9 +5,9 @@ import java.util.Map;
 
 import jakarta.inject.Inject;
 
-import ch.obya.pta.www.tenant.Business;
-import ch.obya.pta.www.tenant.CurrentTenant;
-import ch.obya.pta.www.tenant.TenantClient;
+import ch.obya.pta.common.tenant.edge.Business;
+import ch.obya.pta.common.tenant.edge.CurrentBusiness;
+import ch.obya.pta.common.tenant.edge.TenantRegistry;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -57,7 +57,7 @@ public class BrandResource {
     BrandAssets assets;
 
     @Inject
-    CurrentTenant current;
+    CurrentBusiness current;
 
     @GET
     public Brand brand() {
@@ -68,7 +68,7 @@ public class BrandResource {
     private Brand registered(Business business) {
         var tenant = business.tenant();
         var brand = tenant.brand();
-        var contact = brand.contact() == null ? new TenantClient.Contact(null, null, null, null) : brand.contact();
+        var contact = brand.contact() == null ? new TenantRegistry.Contact(null, null, null, null) : brand.contact();
         var links = brand.links() == null ? Map.<String, String>of() : brand.links();
         return new Brand(
                 tenant.name(),

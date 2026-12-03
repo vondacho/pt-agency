@@ -21,7 +21,7 @@ import io.smallrye.mutiny.Uni;
  * Participants (customers), their subscriptions and subscription requests, as held by pta-customer.
  */
 @RegisterRestClient(configKey = "customer")
-@org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.www.tenant.TenantHeaders.class)
+@org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
 @Path("/customers/{id}")
 public interface CustomerClient {
 

@@ -66,7 +66,7 @@ public class PaymentResource {
 
     /** Public address of pta-www, where Stripe sends the participant back. */
     @jakarta.inject.Inject
-    ch.obya.pta.www.tenant.CurrentTenant current;
+    ch.obya.pta.common.tenant.edge.CurrentBusiness current;
 
     /** Opens a checkout; the SPA then sends the participant to {@code checkoutUrl}. */
     @POST

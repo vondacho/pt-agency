@@ -19,8 +19,8 @@ import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
 import io.smallrye.mutiny.Uni;
 
-import ch.obya.pta.www.tenant.TenantClient;
-import ch.obya.pta.www.tenant.TenantResolver;
+import ch.obya.pta.common.tenant.edge.TenantRegistry;
+import ch.obya.pta.common.tenant.edge.EdgeTenantResolver;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.contains;
@@ -49,10 +49,10 @@ class BrandByHostTest {
 
     @InjectMock
     @RestClient
-    TenantClient registry;
+    TenantRegistry registry;
 
     @Inject
-    TenantResolver resolver;
+    EdgeTenantResolver resolver;
 
     @BeforeEach
     void registry() {
@@ -60,16 +60,16 @@ class BrandByHostTest {
         var links = new LinkedHashMap<String, String>();
         links.put("Instagram", "https://instagram.example/luisa");
         links.put("Facebook", "https://facebook.example/luisa");
-        var luisa = new TenantClient.Tenant("luisa-castaneda", "Luisa Castañeda", "ACTIVE", "CHF",
+        var luisa = new TenantRegistry.Tenant("luisa-castaneda", "Luisa Castañeda", "ACTIVE", "CHF",
                 Set.of("GROUP_CLASSES", "PASSES"),
-                new TenantClient.Brand(Map.of("fr", "Bougez avec Luisa"), Map.of(), "fr", List.of("fr", "en"),
-                        new TenantClient.Contact("Salle de danse", null, "luisa@example.test", null), links, 8,
+                new TenantRegistry.Brand(Map.of("fr", "Bougez avec Luisa"), Map.of(), "fr", List.of("fr", "en"),
+                        new TenantRegistry.Contact("Salle de danse", null, "luisa@example.test", null), links, 8,
                         List.of("50% 30%")));
         when(registry.byHost(anyString(), eq("WWW"))).thenReturn(Uni.createFrom().failure(new NotFoundException()));
         when(registry.byHost(LUISA, "WWW")).thenReturn(Uni.createFrom().item(luisa));
         when(registry.assets("luisa-castaneda")).thenReturn(Uni.createFrom().item(List.of(
-                new TenantClient.Asset("logo.png", "image/png", 3, null, null),
-                new TenantClient.Asset("banner.jpg", "image/jpeg", 10, 1600, 900))));
+                new TenantRegistry.Asset("logo.png", "image/png", 3, null, null),
+                new TenantRegistry.Asset("banner.jpg", "image/jpeg", 10, 1600, 900))));
         when(registry.asset("luisa-castaneda", "logo.png"))
                 .thenReturn(Uni.createFrom().item(RestResponse.ok(new byte[]{1, 2, 3})));
     }
