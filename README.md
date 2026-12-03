@@ -7,6 +7,8 @@
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-common.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-www.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-backoffice.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-workspace.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-tenant.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-auth.yml/badge.svg)
 
 A system which supports the daily business of a personal training agency
@@ -24,10 +26,19 @@ confirm the subscription requests paid at the desk (or turn them down), look up 
 and schedule, change or cancel sessions and see who is booked. Open invoices and payments will follow with online
 payment.
 
+## What coaches can do
+
+On **pta-workspace** (http://<business>.localhost:8087 in dev), coaches (realm role `coach`) see their day in the
+business: the classes and appointments they lead, in their order, each with who comes (booked, paid with a pass and to
+confirm, or waiting), how to reach them and the business's notes about them. A coach may work for several businesses
+with one account: in each, pta-booking's instructor names their account (the token's subject).
+
 | Module | Role | Dev port |
 |---|---|---|
 | pta-www | Participant web front (Angular SPA), sign-in (OpenID Connect), relays to pta-booking | 8081 |
 | pta-backoffice | Staff back office (Angular SPA), sign-in with the `staff` role: articles, desk requests, customers, sessions | 8085 |
+| pta-workspace | Coach workspace (Angular SPA), sign-in with the `coach` role: the coach's day and who comes | 8087 |
+| pta-tenant | The businesses on the platform: their portals' hosts, offer, currency and brand | 8086 |
 | pta-auth | Sign-in: the Keycloak realm, the agency's sign-in pages (theme), the production Keycloak image | 8180 (dev) |
 | pta-booking | Sessions and bookings, source of truth | 8080 |
 | pta-customer | Participants and their subscriptions | 8082 |
@@ -81,10 +92,10 @@ The services (pta-booking, pta-customer, pta-shopping, pta-invoicing) run once f
 [pta-common](pta-common/README.md#tenants)). Data stored before belongs to `PTA_TENANT_LEGACY` (default
 `francois-marques`).
 
-For now pta-www and pta-backoffice still run once per coach, with their brand, domain and Keycloak realm, and name
-their business with `pta.tenant` (`PTA_TENANT`). Nothing in the code names the brand: pta-www reads it from
-`pta.brand.*` (see `BrandConfig`) and serves it to its SPA (`GET /api/brand`) before it starts. One site serving every
-coach by its host name comes next.
+Each business has three portals: pta-www (its customers), pta-backoffice (its owner and staff) and pta-workspace (its
+coaches), each serving every business by host name (below), or one with `pta.tenant` (`PTA_TENANT`). Nothing in the
+code names the brand: pta-www serves it to its SPA (`GET /api/brand`) before it starts, from pta-tenant or, serving
+one business, from `pta.brand.*` (see `BrandConfig`).
 
 | Setting | Purpose |
 |---|---|
@@ -129,15 +140,16 @@ Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and,
 | Variable | Module | Purpose |
 |---|---|---|
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
-| `PTA_TENANT` | www, backoffice | the business the portal always serves (its slug; www: brand from `pta.brand.*`), named to the services in `X-PTA-Tenant`; empty: the business whose portal answers at the host, from pta-tenant |
-| `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www, backoffice | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
+| `PTA_TENANT` | www, backoffice, workspace | the business the portal always serves (its slug; www: brand from `pta.brand.*`), named to the services in `X-PTA-Tenant`; empty: the business whose portal answers at the host, from pta-tenant |
+| `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www, backoffice, workspace | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
 | `PTA_TENANT_MONGODB_URL`, `PTA_TENANT_IMPORT_DIR` | tenant | see [pta-tenant/README.md](pta-tenant/README.md) |
 | `PTA_TENANT_LEGACY` | booking, customer, shopping, invoicing | the business the data stored before tenants belongs to (default `francois-marques`) |
 | `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-www's public URL, where Stripe sends participants back |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PTA_PAYMENT_CURRENCY`, `PTA_INVOICING_MONGODB_URL` | invoicing | online payment, see [pta-invoicing/README.md](pta-invoicing/README.md); the currency matches the instance's `pta.brand.currency` |
 | `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the client `pta-registration`, with which pta-www links new accounts to their participant |
-| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | www, backoffice | the realm URL of pta-auth's Keycloak (`<KC_HOSTNAME>/realms/pta`) and the client secret of `pta-www`, resp. `pta-backoffice` (the `PTA_*_CLIENT_SECRET` given to pta-auth) |
+| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | www, backoffice, workspace | the realm URL of pta-auth's Keycloak (`<KC_HOSTNAME>/realms/pta`) and the client secret of `pta-www`, resp. `pta-backoffice`, `pta-workspace` (the `PTA_*_CLIENT_SECRET` given to pta-auth) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |
+| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL` | workspace | base URLs of the services |
 | `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | booking | base URLs of pta-customer and pta-shopping |
 | `PTA_<MODULE>_MONGODB_URL` | booking, customer, shopping | MongoDB connection string (`mongodb://…` or `mongodb+srv://…`); the databases are `pta-booking`, `pta-customer` and `pta-shopping` |
 | `PTA_RABBITMQ_HOST`, `PTA_RABBITMQ_PORT`, `PTA_RABBITMQ_USERNAME`, `PTA_RABBITMQ_PASSWORD`, `PTA_RABBITMQ_SSL` | booking, customer | the RabbitMQ broker of the domain events: pta-booking publishes on the `pta.booking` topic exchange (routing key: the event's type), pta-customer consumes the sessions paid with a pass from its queue `pta-customer.booking-events` (dead letters: `pta-customer.booking-events.dlq`) |

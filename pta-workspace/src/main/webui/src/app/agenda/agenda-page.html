@@ -1,0 +1,55 @@
+<div class="page-head">
+  <h1>{{ isToday() ? 'Today' : day(date(), true) }}</h1>
+  <div class="row-actions">
+    <button type="button" class="button" (click)="move(-1)">‹ Previous day</button>
+    <button type="button" class="button" (click)="move(0)" [disabled]="isToday()">Today</button>
+    <button type="button" class="button" (click)="move(1)">Next day ›</button>
+  </div>
+</div>
+<p class="muted">{{ day(date(), true) }}</p>
+
+@if (agenda.error()) {
+  <p class="message" role="alert">Your agenda is temporarily unavailable.</p>
+} @else if (agenda.isLoading() && !agenda.hasValue()) {
+  <p class="muted">Loading…</p>
+} @else if (sessions().length === 0) {
+  <p class="empty">No session this day.</p>
+} @else {
+  <ol class="agenda">
+    @for (s of sessions(); track s.id) {
+      <li class="panel session">
+        <div class="session-head">
+          <span class="when">{{ time(s.start) }}–{{ time(s.stop) }}</span>
+          <h2>{{ s.title }}</h2>
+          <span class="seats">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> +{{ s.waitlisted }} waiting</span> }</span>
+          @if (!s.format) {
+            @if (s.confirmed) { <span class="badge is-ok">Confirmed</span> }
+            @else { <span class="badge is-caution">Minimum {{ s.minSeats }} not reached</span> }
+          }
+        </div>
+        <p class="muted where">{{ where(s) }}@if (s.meetingUrl) { · <a [href]="s.meetingUrl" target="_blank" rel="noopener">Video room</a> }</p>
+        @if (s.participants.length === 0) {
+          <p class="empty">Nobody booked yet.</p>
+        } @else {
+          <table class="list participants">
+            <thead><tr><th>Participant</th><th>Booking</th><th>Contact</th><th>Notes</th></tr></thead>
+            <tbody>
+              @for (p of s.participants; track p.id) {
+                <tr [class.is-waiting]="p.status === 'WAITING'">
+                  <td>{{ p.name || 'Unknown participant' }}</td>
+                  <td><span class="badge" [class.is-ok]="p.status === 'DONE'" [class.is-caution]="p.status !== 'DONE'">{{ status(p) }}</span></td>
+                  <td>
+                    @if (p.phone) { <a [href]="'tel:' + p.phone">{{ p.phone }}</a> }
+                    @if (p.phone && p.email) { <br /> }
+                    @if (p.email) { <a [href]="'mailto:' + p.email">{{ p.email }}</a> }
+                  </td>
+                  <td class="notes">{{ p.notes }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </li>
+    }
+  </ol>
+}

@@ -1,0 +1,75 @@
+package ch.obya.pta.workspace.auth;
+
+import jakarta.inject.Inject;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+
+import org.eclipse.microprofile.jwt.JsonWebToken;
+
+import io.quarkus.security.identity.SecurityIdentity;
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.common.tenant.TenantContext;
+import ch.obya.pta.common.tenant.edge.CurrentBusiness;
+import ch.obya.pta.workspace.agenda.Coach;
+
+/**
+ * Who is signed in, for the SPA: any signed-in user may ask, so that someone who is not a coach, or not one of this
+ * business, is told so instead of getting errors.
+ */
+@Path("/me")
+@Produces(MediaType.APPLICATION_JSON)
+public class MeResource {
+
+    /** The role every other API call requires. */
+    public static final String COACH = "coach";
+
+    /**
+     * @param coach    has the coach role
+     * @param business the business whose workspace this is
+     * @param instructor the coach as an instructor of this business; absent when they do not work for it
+     */
+    public record Me(String name, boolean coach, Business business, Instructor instructor) {
+    }
+
+    public record Business(String id, String name) {
+    }
+
+    public record Instructor(java.util.UUID id, String name) {
+    }
+
+    @Inject
+    SecurityIdentity identity;
+
+    @Inject
+    TenantContext tenant;
+
+    @Inject
+    CurrentBusiness current;
+
+    @Inject
+    Coach coach;
+
+    @GET
+    public Uni<Me> me() {
+        var id = tenant.current().value();
+        var business = new Business(id, current.business().map(b -> b.tenant().name()).orElse(id));
+        var isCoach = identity.hasRole(COACH);
+        if (!isCoach) return Uni.createFrom().item(new Me(displayName(), false, business, null));
+        return coach.instructor().map(i -> new Me(displayName(), true, business,
+                i.map(found -> new Instructor(found.id(), found.name())).orElse(null)));
+    }
+
+    /** The full name, or the user name when the token has none. */
+    private String displayName() {
+        if (identity.getPrincipal() instanceof JsonWebToken token) {
+            var name = token.<Object>getClaim("name");
+            if (name != null) return name.toString();
+            var preferred = token.<Object>getClaim("preferred_username");
+            if (preferred != null) return preferred.toString();
+        }
+        return identity.getPrincipal().getName();
+    }
+}

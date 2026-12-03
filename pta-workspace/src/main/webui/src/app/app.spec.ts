@@ -1,0 +1,52 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { ptaRequestHeader } from './api';
+import { App } from './app';
+import { Me } from './auth/auth.service';
+
+describe('App', () => {
+  let http: HttpTestingController;
+
+  async function render(me: Me) {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http.expectOne('/api/me').flush(me);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const luisa = { id: 'luisa-castaneda', name: 'Luisa Castañeda' };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  it('offers a coach of the business their agenda, in the business it is', async () => {
+    const page = await render({ name: 'Léa Dubois', coach: true, business: luisa, instructor: { id: 'i1', name: 'Léa Dubois' } });
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda']);
+    expect(page.querySelector('.account .me')?.textContent).toBe('Léa Dubois');
+    expect(page.querySelector('.brand-name')?.textContent).toContain('Luisa Castañeda');
+    expect(page.querySelector('.logo')?.textContent?.trim()).toBe('LC');
+    expect(document.title).toBe('Coach workspace · Luisa Castañeda');
+    expect(page.querySelector('.no-access')).toBeNull();
+  });
+
+  it('tells a coach who does not coach for this business so', async () => {
+    const page = await render({ name: 'Marco Rossi', coach: true, business: luisa, instructor: null });
+    expect(page.querySelector('.no-access h1')?.textContent).toBe('Not a coach of Luisa Castañeda');
+    expect(page.querySelector('.main-nav')).toBeNull();
+  });
+
+  it('tells someone who is not a coach they have no access', async () => {
+    const page = await render({ name: 'Alice Martin', coach: false, business: luisa });
+    expect(page.querySelector('.no-access h1')?.textContent).toBe('No access to the coach workspace');
+    expect(page.querySelector('.main-nav')).toBeNull();
+  });
+});

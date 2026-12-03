@@ -1,0 +1,58 @@
+package ch.obya.pta.workspace.agenda;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
+
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Path;
+
+import org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders;
+import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
+import org.jboss.resteasy.reactive.RestPath;
+import org.jboss.resteasy.reactive.RestQuery;
+
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.common.tenant.TenantHeadersFactory;
+
+/** A coach's sessions and who booked them, as held by pta-booking (in the request's business). */
+@RegisterRestClient(configKey = "booking")
+@RegisterClientHeaders(TenantHeadersFactory.class)
+@Path("/")
+public interface BookingClient {
+
+    /** pta-booking's view of a session; an appointment has a format, its number of people and its video room. */
+    record Session(UUID id, String title, LocalDate day, LocalTime start, LocalTime stop, String location,
+                   Integer minSeats, Integer maxSeats, int bookedSeats, Integer availableSeats, int waitlisted,
+                   boolean confirmed, String instructor, String format, Integer people, String meetingUrl,
+                   Instant heldUntil) {
+    }
+
+    record Instructor(UUID id, String name, String bio) {
+    }
+
+    /** @param status DONE, PREBOOKED (paid with a pass, unconfirmed) or WAITING */
+    record Booking(Ref session, Ref participant, String status, Instant bookedAt) {
+    }
+
+    record Ref(UUID id) {
+    }
+
+    /** The sessions an instructor leads, appointments included. */
+    @GET
+    @Path("/sessions")
+    Uni<List<Session>> sessions(@RestQuery LocalDate from, @RestQuery LocalDate to, @RestQuery UUID instructor,
+                                @RestQuery boolean appointments);
+
+    @GET
+    @Path("/sessions/{id}/bookings")
+    Uni<List<Booking>> bookings(@RestPath UUID id);
+
+    /** The instructor a coach's platform account is in this business: none or one. */
+    @GET
+    @Path("/instructors")
+    Uni<List<Instructor>> instructors(@RestQuery String account);
+}

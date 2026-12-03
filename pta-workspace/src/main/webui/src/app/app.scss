@@ -1,0 +1,328 @@
+:host {
+  display: block;
+}
+
+/* Three full-width zones filling at least the viewport: header, content, footer. */
+.canvas {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+/* The content takes 90% of the screen's width; on narrow screens, all of it but a margin. */
+.container {
+  width: 90%;
+  margin: 0 auto;
+}
+
+/* Header: plain, in the agency's dark blue (no banner in the workspace). */
+.site-header {
+  position: relative;
+  color: #ffffff;
+  background: #1d2350;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 4rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.55rem;
+  background: #ffffff;
+  color: #1d2350;
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.main-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: 1rem;
+
+  a {
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    color: rgb(255 255 255 / 0.85);
+    font-size: 0.95rem;
+    text-decoration: none;
+
+    &:hover {
+      color: #ffffff;
+      background: rgb(255 255 255 / 0.12);
+    }
+
+    &.is-active {
+      background: rgb(255 255 255 / 0.2);
+      color: #ffffff;
+      font-weight: 600;
+    }
+  }
+}
+
+/* Daylight or night: a round button on the banner, left of the account. */
+.theme {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon-moon {
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+/* The participant's name: a button to their space. */
+.me {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 14rem;
+  padding: 0.2rem 0.85rem 0.2rem 0.2rem;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  &.is-active {
+    background: #ffffff;
+    color: #1d2350;
+
+    .initials {
+      background: #1d2350;
+      color: #ffffff;
+    }
+  }
+
+  .name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.initials {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1d2350;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.sign {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 999px;
+  color: #ffffff;
+  text-decoration: none;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  &.is-primary {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #1d2350;
+    font-weight: 600;
+  }
+}
+
+.site-header a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+
+
+
+/* Content */
+.content {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+
+  .container {
+    padding-top: 2rem;
+    padding-bottom: 1.5rem;
+  }
+
+  h2 {
+    margin: 0 0 0.6rem;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: var(--text-secondary);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+
+.copyright {
+  margin: 1.75rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 719px) {
+  .container {
+    width: auto;
+    padding: 0 1rem;
+  }
+
+  .bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 0.6rem;
+    padding-bottom: 0.4rem;
+    row-gap: 0.5rem;
+  }
+
+  .brand-name,
+  .me .name {
+    display: none;
+  }
+
+  .me {
+    padding: 0.2rem;
+  }
+
+  .main-nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+
+    a {
+      flex: 1;
+      text-align: center;
+    }
+  }
+
+
+
+  .content {
+    padding-top: 1.25rem;
+  }
+}
+
+/* Back office: the menu's count of waiting requests, the staff member's name as text. */
+.sub {
+  margin-left: 0.35rem;
+  color: rgb(255 255 255 / 0.7);
+  font-weight: 500;
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  margin-left: 0.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #f0b252;
+  color: #1d2350;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.account .me {
+  padding: 0.2rem 0.85rem;
+  cursor: default;
+}
+
+.no-access {
+  max-width: 40rem;
+  margin: 2rem auto;
+}

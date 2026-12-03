@@ -1,0 +1,67 @@
+<div class="canvas">
+  <header class="site-header">
+    <div class="bar container">
+      <a class="brand" routerLink="/" [attr.aria-label]="auth.business() + ' coach workspace, home'">
+        <span class="logo" aria-hidden="true">{{ auth.initials() }}</span>
+        <span class="brand-name">{{ auth.business() }} <span class="sub">Coach workspace</span></span>
+      </a>
+
+      @if (auth.instructor()) {
+        <nav class="main-nav" aria-label="Main">
+          <a routerLink="/agenda" routerLinkActive="is-active" ariaCurrentWhenActive="page">Agenda</a>
+        </nav>
+      }
+
+      <button type="button" class="theme" (click)="themes.toggle()"
+              [attr.aria-label]="themes.theme() === 'dark' ? 'Switch to daylight mode' : 'Switch to night mode'"
+              [attr.title]="themes.theme() === 'dark' ? 'Daylight mode' : 'Night mode'">
+        @if (themes.theme() === 'dark') {
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+          </svg>
+        }
+      </button>
+
+      @if (auth.me(); as me) {
+        <nav class="account" aria-label="Account">
+          <span class="me">{{ me.name }}</span>
+          <a class="sign" href="/logout">Sign out</a>
+        </nav>
+      }
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="container">
+      @if (!auth.loaded()) {
+        <p class="muted">Loading…</p>
+      } @else if (auth.instructor()) {
+        <router-outlet />
+      } @else if (auth.coach()) {
+        <section class="no-access panel">
+          <h1>Not a coach of {{ auth.business() }}</h1>
+          <p>Your account is a coach's, but not one of {{ auth.business() }}. Open the workspace of a business you coach
+            for, or ask {{ auth.business() }} to add you to its coaches.</p>
+          <p><a class="button" href="/logout">Sign out</a></p>
+        </section>
+      } @else {
+        <section class="no-access panel">
+          <h1>No access to the coach workspace</h1>
+          <p>Your account is not a coach's. If you should have access, please ask the business you coach for.</p>
+          <p><a class="button" href="/logout">Sign out</a></p>
+        </section>
+      }
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="copyright">© {{ year }} {{ auth.business() }} · Coach workspace</p>
+    </div>
+  </footer>
+</div>

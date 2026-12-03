@@ -1,0 +1,38 @@
+import { httpResource } from '@angular/common/http';
+import { computed, Injectable } from '@angular/core';
+
+export interface Me {
+  name: string;
+  /** has the coach role */
+  coach: boolean;
+  /** the business whose workspace this is */
+  business?: { id: string; name: string };
+  /** the coach as an instructor of this business; absent when they do not coach for it */
+  instructor?: { id: string; name: string } | null;
+}
+
+/**
+ * Who is signed in. The whole workspace is behind sign-in (the server redirects to the identity provider); the session
+ * lives in an HttpOnly cookie, tokens never reach the browser. Sign-out is a full-page navigation to /logout.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly meResource = httpResource<Me>(() => '/api/me');
+
+  readonly me = computed(() => (this.meResource.hasValue() ? this.meResource.value() : null));
+  readonly loaded = computed(() => !this.meResource.isLoading());
+  readonly coach = computed(() => this.me()?.coach === true);
+  /** the signed-in coach in this business, if they coach for it */
+  readonly instructor = computed(() => (this.coach() ? this.me()?.instructor ?? null : null));
+  /** the business's name, until known the platform's */
+  readonly business = computed(() => this.me()?.business?.name ?? 'PT Agency');
+  /** its initials, for the logo */
+  readonly initials = computed(() =>
+    this.business()
+      .split(/\s+/)
+      .filter((word) => word.length > 0)
+      .slice(0, 2)
+      .map((word) => word[0].toUpperCase())
+      .join(''),
+  );
+}
