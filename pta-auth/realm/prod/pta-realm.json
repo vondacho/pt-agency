@@ -28,6 +28,10 @@
       {
         "name": "staff",
         "description": "Agency staff: may use the back office"
+      },
+      {
+        "name": "coach",
+        "description": "A coach: may use the coach workspace of the businesses they work for"
       }
     ]
   },
@@ -105,6 +109,29 @@
       ],
       "attributes": {
         "post.logout.redirect.uris": "${PTA_BACKOFFICE_URL}/*",
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "pta-workspace",
+      "name": "PT Agency coach workspace",
+      "baseUrl": "${PTA_WORKSPACE_URL}/",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${PTA_WORKSPACE_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${PTA_WORKSPACE_URL}/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "${PTA_WORKSPACE_URL}/*",
         "pkce.code.challenge.method": "S256"
       }
     },

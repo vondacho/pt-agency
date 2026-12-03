@@ -7,6 +7,7 @@
 #   KC_BOOTSTRAP_ADMIN_USERNAME, ..._PASSWORD     first admin, at the first start only
 #   PTA_WWW_URL, PTA_WWW_CLIENT_SECRET            pta-www's public URL and client secret (realm import)
 #   PTA_BACKOFFICE_URL, PTA_BACKOFFICE_CLIENT_SECRET
+#   PTA_WORKSPACE_URL, PTA_WORKSPACE_CLIENT_SECRET
 #   PTA_REGISTRATION_CLIENT_SECRET                pta-www links new accounts with this client (sign-up)
 #   PTA_SMTP_HOST, PTA_SMTP_PORT, PTA_SMTP_FROM, PTA_SMTP_USERNAME, PTA_SMTP_PASSWORD   sign-up and password e-mails
 #   PTA_BRAND_NAME, PTA_DEFAULT_LOCALE            the instance's name and default language (realm import)

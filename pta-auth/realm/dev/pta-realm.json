@@ -23,6 +23,10 @@
       {
         "name": "staff",
         "description": "Agency staff: may use the back office"
+      },
+      {
+        "name": "coach",
+        "description": "A coach: may use the coach workspace of the businesses they work for"
       }
     ]
   },
@@ -104,6 +108,31 @@
       ],
       "attributes": {
         "post.logout.redirect.uris": "http://localhost:8085/*##http://francois-marques.localhost:8085/*##http://luisa-castaneda.localhost:8085/*",
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "pta-workspace",
+      "name": "PT Agency coach workspace",
+      "baseUrl": "http://localhost:8087/",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "gYk2Wq7rP3vN8sLxT5dZ1cH6mB4fJ9aE",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8087/*",
+        "http://francois-marques.localhost:8087/*",
+        "http://luisa-castaneda.localhost:8087/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8087/*##http://francois-marques.localhost:8087/*##http://luisa-castaneda.localhost:8087/*",
         "pkce.code.challenge.method": "S256"
       }
     },
@@ -191,6 +220,64 @@
         }
       ],
       "realmRoles": [
+        "staff"
+      ]
+    },
+    {
+      "id": "c0000000-0000-0000-0000-000000000001",
+      "username": "lea",
+      "enabled": true,
+      "email": "lea@example.ch",
+      "emailVerified": true,
+      "firstName": "Léa",
+      "lastName": "Dubois",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "lea-Q4m8TzR2wKs6",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "coach"
+      ]
+    },
+    {
+      "id": "c0000000-0000-0000-0000-000000000002",
+      "username": "marco",
+      "enabled": true,
+      "email": "marco@example.ch",
+      "emailVerified": true,
+      "firstName": "Marco",
+      "lastName": "Rossi",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "marco-H7v3NpX9cLe1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "coach"
+      ]
+    },
+    {
+      "id": "c0000000-0000-0000-0000-000000000003",
+      "username": "luisa",
+      "enabled": true,
+      "email": "luisa@example.ch",
+      "emailVerified": true,
+      "firstName": "Luisa",
+      "lastName": "Castañeda",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "luisa-B5j2YwG8uFo4",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "coach",
         "staff"
       ]
     },

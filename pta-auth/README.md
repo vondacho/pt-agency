@@ -2,13 +2,14 @@
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-auth.yml/badge.svg)
 
 Sign-in of the agency's apps: the Keycloak realm **`pta`**, the agency's sign-in pages (login theme **`pta`**), and
-the Keycloak image that runs them in production. pta-www (participants) and pta-backoffice (staff) sign in through
+the Keycloak image that runs them in production. pta-www (participants), pta-backoffice (staff) and pta-workspace
+(coaches) sign in through
 it with the OpenID Connect code flow and PKCE: passwords never reach the apps.
 
 | Path | What |
 |---|---|
 | `themes/pta/login` | The sign-in pages: Keycloak's base pages in the apps' frame and colours, the agency's own sign-in and sign-up forms and wording, daylight or night (`?pta_mode=light\|dark`, passed by the apps) |
-| `realm/dev/pta-realm.json` | The development realm, **test credentials only**: clients `pta-www` (:8081), `pta-backoffice` (:8085) and `pta-registration`, role `staff`, users alice, bob, carol (participants) and dana (staff); e-mails to GreenMail |
+| `realm/dev/pta-realm.json` | The development realm, **test credentials only**: clients `pta-www` (:8081), `pta-backoffice` (:8085), `pta-workspace` (:8087) and `pta-registration`, roles `staff` and `coach`, users alice, bob, carol (participants), dana (staff), lea and marco (coaches) and luisa (coach and staff); the businesses' dev hosts (`<slug>.localhost`) allowed; e-mails to GreenMail |
 | `realm/prod/pta-realm.json` | The production realm: the same clients, role and `customer_id` claim, no people; client URLs, secrets and SMTP server from the environment |
 | `Dockerfile` | Keycloak (same version as the Dev Services) with the theme, built for PostgreSQL, importing the production realm |
 
@@ -23,7 +24,8 @@ through Keycloak's admin API as the client **`pta-registration`** (a service acc
 `view-users` and `manage-users`; `customer_id` stays editable by administrators only, so a participant cannot set it).
 Password reset works the same way, by e-mail.
 
-What the apps rely on, kept here: the realm role `staff` in the access token (pta-backoffice), the user attribute
+What the apps rely on, kept here: the realm roles `staff` (pta-backoffice) and `coach` (pta-workspace) in the access
+token, a coach's account id (`sub`) which pta-booking's instructors name in each business they work for, the user attribute
 and claim `customer_id` linking an account to a participant (pta-www), the clients' redirect and logout URLs.
 
 ## Development
@@ -50,6 +52,7 @@ its own (`KC_HTTPS_CERTIFICATE_FILE`, `KC_HTTPS_CERTIFICATE_KEY_FILE`) or a reve
 | `KC_BOOTSTRAP_ADMIN_USERNAME`, `KC_BOOTSTRAP_ADMIN_PASSWORD` | the first administrator (first start only) |
 | `PTA_WWW_URL`, `PTA_WWW_CLIENT_SECRET` | pta-www's public URL (no trailing slash) and the secret of client `pta-www` |
 | `PTA_BACKOFFICE_URL`, `PTA_BACKOFFICE_CLIENT_SECRET` | the same for `pta-backoffice` |
+| `PTA_WORKSPACE_URL`, `PTA_WORKSPACE_CLIENT_SECRET` | the same for `pta-workspace` |
 | `PTA_REGISTRATION_CLIENT_SECRET` | the secret of client `pta-registration` (pta-www's `PTA_REGISTRATION_CLIENT_SECRET` too) |
 | `PTA_SMTP_HOST`, `PTA_SMTP_PORT`, `PTA_SMTP_FROM`, `PTA_SMTP_USERNAME`, `PTA_SMTP_PASSWORD` | the SMTP server of the sign-up and password e-mails (STARTTLS, authenticated) |
 | `PTA_BRAND_NAME` | the instance's name on the sign-in pages and in the e-mails' sender, e.g. `François Marques` (realm display name) |
