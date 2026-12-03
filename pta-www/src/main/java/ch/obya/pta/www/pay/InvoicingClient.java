@@ -17,6 +17,7 @@ import io.smallrye.mutiny.Uni;
 
 /** Orders paid online, as held by pta-invoicing. */
 @RegisterRestClient(configKey = "invoicing")
+@org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.www.tenant.TenantHeaders.class)
 @Path("/")
 public interface InvoicingClient {
 

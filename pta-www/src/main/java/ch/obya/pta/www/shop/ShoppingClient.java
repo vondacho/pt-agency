@@ -18,6 +18,7 @@ import io.smallrye.mutiny.Uni;
  * The articles sold by the agency, as held by pta-shopping.
  */
 @RegisterRestClient(configKey = "shopping")
+@org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.www.tenant.TenantHeaders.class)
 @Path("/articles")
 public interface ShoppingClient {
 

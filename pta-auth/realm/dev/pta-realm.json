@@ -53,13 +53,15 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
       "redirectUris": [
-        "http://localhost:8081/*"
+        "http://localhost:8081/*",
+        "http://francois-marques.localhost:8081/*",
+        "http://luisa-castaneda.localhost:8081/*"
       ],
       "webOrigins": [
         "+"
       ],
       "attributes": {
-        "post.logout.redirect.uris": "http://localhost:8081/*",
+        "post.logout.redirect.uris": "http://localhost:8081/*##http://francois-marques.localhost:8081/*##http://luisa-castaneda.localhost:8081/*",
         "pkce.code.challenge.method": "S256"
       },
       "protocolMappers": [

@@ -19,6 +19,7 @@ import io.smallrye.mutiny.Uni;
  * Sessions and bookings, as held by pta-booking.
  */
 @RegisterRestClient(configKey = "booking")
+@org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.www.tenant.TenantHeaders.class)
 @Path("/sessions")
 public interface BookingClient {
 

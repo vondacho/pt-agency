@@ -4,12 +4,19 @@ import java.util.List;
 import java.util.Map;
 
 import jakarta.inject.Inject;
+
+import ch.obya.pta.www.tenant.Business;
+import ch.obya.pta.www.tenant.CurrentTenant;
+import ch.obya.pta.www.tenant.TenantClient;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
-/** The instance's brand, for the SPA: read once, before it starts. Public. */
+/**
+ * The brand of the site's business, for the SPA: read once, before it starts. Public. From pta-tenant for a site serving
+ * the business of its host, else from {@link BrandConfig}.
+ */
 @Path("/brand")
 @Produces(MediaType.APPLICATION_JSON)
 public class BrandResource {
@@ -20,11 +27,12 @@ public class BrandResource {
      * @param messages URL of the instance's own wording, absent: the site's
      * @param banners  the header's pictures, in their order (one, or several fading into each other)
      * @param bannerSeconds how long each of several banners stays
+     * @param offerings what the business offers (APPOINTMENTS, GROUP_CLASSES, PASSES); absent: all
      */
     public record Brand(String name, Map<String, String> tagline, Map<String, String> subline, String currency,
                         String defaultLanguage, List<String> languages, Contact contact, List<Link> links,
                         String logo, String banner, String favicon, String messages, List<Banner> banners,
-                        int bannerSeconds) {
+                        int bannerSeconds, java.util.Set<String> offerings) {
     }
 
     /**
@@ -48,8 +56,39 @@ public class BrandResource {
     @Inject
     BrandAssets assets;
 
+    @Inject
+    CurrentTenant current;
+
     @GET
     public Brand brand() {
+        return current.business().map(this::registered).orElseGet(this::configured);
+    }
+
+    /** The brand pta-tenant registers for the business. */
+    private Brand registered(Business business) {
+        var tenant = business.tenant();
+        var brand = tenant.brand();
+        var contact = brand.contact() == null ? new TenantClient.Contact(null, null, null, null) : brand.contact();
+        var links = brand.links() == null ? Map.<String, String>of() : brand.links();
+        return new Brand(
+                tenant.name(),
+                brand.tagline(),
+                brand.subline(),
+                tenant.currency(),
+                brand.defaultLanguage(),
+                brand.languages(),
+                new Contact(contact.place(), contact.address(), contact.email(), contact.phone()),
+                links.entrySet().stream().map(e -> new Link(e.getKey(), e.getValue())).toList(),
+                assets.first(List.of("logo.svg", "logo.png")).orElse(null),
+                banners(brand.bannerPositions()).stream().findFirst().map(Banner::url).orElse(null),
+                assets.first(List.of("favicon.svg", "favicon.png", "favicon.ico")).orElse(null),
+                assets.first(List.of("messages.json")).orElse(null),
+                banners(brand.bannerPositions()),
+                brand.bannerSeconds() == null ? 6 : Math.max(3, brand.bannerSeconds()),
+                tenant.offerings());
+    }
+
+    private Brand configured() {
         var contact = config.contact();
         return new Brand(
                 config.name(),
@@ -63,18 +102,19 @@ public class BrandResource {
                 config.links().entrySet().stream().sorted(Map.Entry.comparingByKey())
                         .map(e -> new Link(e.getKey(), e.getValue())).toList(),
                 assets.first(List.of("logo.svg", "logo.png")).orElse(null),
-                banners().stream().findFirst().map(Banner::url).orElse(null),
+                banners(config.bannerPositions().orElse(List.of())).stream().findFirst().map(Banner::url).orElse(null),
                 assets.first(List.of("favicon.svg", "favicon.png", "favicon.ico")).orElse(null),
                 assets.first(List.of("messages.json")).orElse(null),
-                banners(),
-                Math.max(3, config.bannerSeconds()));
+                banners(config.bannerPositions().orElse(List.of())),
+                Math.max(3, config.bannerSeconds()),
+                null);
     }
 
     /** The numbered banners (banner-1, banner-2...), else the single one, each with its position if given. */
-    private List<Banner> banners() {
+    private List<Banner> banners(List<String> positions) {
         var urls = assets.numbered("banner", BANNER_TYPES);
         if (urls.isEmpty()) urls = assets.first(BANNER_TYPES.stream().map(ext -> "banner." + ext).toList()).map(List::of).orElse(List.of());
-        var positions = config.bannerPositions().orElse(List.of());
+        positions = positions == null ? List.of() : positions;
         var banners = new java.util.ArrayList<Banner>();
         for (int i = 0; i < urls.size(); i++) {
             var size = assets.dimensions(urls.get(i));

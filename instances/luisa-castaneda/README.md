@@ -10,7 +10,7 @@ Luisa's site: pta-www with her brand. Nothing of it is in the code; it is all he
 | `brand/theme.css` | the logo's colours (purple, lilac, grey), daylight and night, and the header's purple |
 | `brand/messages.json` | her wording in fr, en, es: the Zumba welcome, and "Luisa" where the site says "the agency" |
 
-Run it locally: `PTA_INSTANCE=instances/luisa-castaneda scripts/dev-all.sh`, then http://localhost:8081.
+Run it locally: `scripts/dev-all.sh`, then http://luisa-castaneda.localhost:8081 (pta-tenant registers this folder at its start).
 
 In production, pta-www gets `QUARKUS_CONFIG_LOCATIONS=<this folder>/application.properties` and
 `PTA_BRAND_ASSETS_DIR=<this folder>/brand`; her Keycloak (pta-auth's image) gets `PTA_BRAND_NAME=Luisa Castañeda`,

@@ -15,6 +15,7 @@ import io.smallrye.mutiny.Uni;
 
 /** Finding and creating customers in pta-customer, for the sign-up of participants. */
 @RegisterRestClient(configKey = "customer")
+@org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.www.tenant.TenantHeaders.class)
 @Path("/customers")
 public interface CustomerDirectory {
 

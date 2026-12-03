@@ -31,8 +31,8 @@ public class MyAppointmentResource {
     ch.obya.pta.www.pay.InvoicingClient invoicing;
 
     /** Public address of pta-www, where Stripe sends the participant back. */
-    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "pta.www.public-url")
-    String publicUrl;
+    @jakarta.inject.Inject
+    ch.obya.pta.www.tenant.CurrentTenant current;
 
     /** @param checkoutUrl Stripe's page, where the participant pays */
     public record Started(java.util.UUID id, String checkoutUrl) {
@@ -52,7 +52,7 @@ public class MyAppointmentResource {
                 || input.start() == null) {
             throw Problems.problem(400, "Please choose a service, where it takes place and a slot.");
         }
-        var base = publicUrl.endsWith("/") ? publicUrl.substring(0, publicUrl.length() - 1) : publicUrl;
+        var base = current.publicUrl();
         return appointments.hold(new AppointmentClient.NewAppointment(input.service(), input.format(), input.start(), id,
                         input.people() == null ? 1 : input.people(), input.address(), input.postcode(), input.venue()))
                 .onFailure().transform(AppointmentResource::refusal)

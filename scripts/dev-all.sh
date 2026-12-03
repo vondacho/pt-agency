@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts the participant booking stack in dev mode, each service with its own MongoDB database (Dev Services):
 #   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-www :8081 (+ Keycloak :8180)
-#   pta-backoffice :8085
+#   pta-backoffice :8085   pta-tenant :8086 (the businesses, registered from instances/ at its start)
 #   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025, read them on :8090)
 # Logs go to <module>/target/dev.log; Ctrl-C stops everything.
 # Online payment needs Stripe test keys in pta-invoicing/.env (see pta-invoicing/README.md); without them, the shop
@@ -10,14 +10,13 @@
 # Needs Docker (Dev Services). With Rancher Desktop, if /var/run/docker.sock is not available:
 #   DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
 #
-# Another coach's site: PTA_INSTANCE=instances/<name> scripts/dev-all.sh (its application.properties and brand/
-# folder, see README.md "One instance per coach"); the services hold every coach's data, the fronts serve the
-# instance's business (pta.tenant).
+# Every business's site, on one pta-www: http://<slug>.localhost:8081 (e.g. luisa-castaneda; http://localhost:8081 is
+# the first one's, francois-marques), each with its brand from pta-tenant. The back office serves one business for
+# now: PTA_TENANT=<slug> (default francois-marques).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-# the business pta-www and pta-backoffice serve: the instance's (its folder's name), else François Marques'
-tenant="$(basename "${PTA_INSTANCE:-francois-marques}")"
+tenant="${PTA_TENANT:-francois-marques}"
 pids=()
 
 stop() {
@@ -40,7 +39,7 @@ start() {
 wait_for() {
   local name=$1 url=$2
   # --fail: an error answer (e.g. a service started without its database) is not "up"; the probes read François
-  # Marques' seeded records, in his business whatever the instance (the fronts ignore the header)
+  # Marques' seeded records, in his business (the fronts ignore the header)
   if curl -sf -o /dev/null -H "X-PTA-Tenant: francois-marques" --retry 120 --retry-delay 2 --retry-connrefused --retry-all-errors "$url"; then
     echo "$name is up: $url"
   else
@@ -72,20 +71,14 @@ wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00
 start pta-shopping 5007
 start pta-booking 5005
 start pta-invoicing 5010
-if [ -n "${PTA_INSTANCE:-}" ]; then
-  dir="$root/${PTA_INSTANCE%/}"
-  [ -f "$dir/application.properties" ] || { echo "No $PTA_INSTANCE/application.properties" >&2; exit 1; }
-  echo "Instance: $PTA_INSTANCE"
-  # environment variables: they reach the application run by quarkus:dev
-  export QUARKUS_CONFIG_LOCATIONS="$dir/application.properties" PTA_BRAND_ASSETS_DIR="$dir/brand"
-fi
+start pta-tenant 5011
 start pta-www 5008
-unset QUARKUS_CONFIG_LOCATIONS PTA_BRAND_ASSETS_DIR
 
 # readiness probed on seeded records (health endpoints live on the management ports)
 wait_for pta-shopping http://localhost:8083/articles/50000000-0000-0000-0000-000000000001
 wait_for pta-booking http://localhost:8080/sessions
 wait_for pta-invoicing http://localhost:8084/checkouts/availability
+wait_for pta-tenant http://localhost:8086/tenants/by-host/localhost
 wait_for pta-www http://localhost:8081/api/me
 # only once pta-www is up: pta-backoffice then finds and shares the Keycloak that pta-www started (and its realm);
 # started together, both would start a Keycloak on :8180 and one would fail
@@ -94,7 +87,8 @@ PTA_TENANT="$tenant" start pta-backoffice 5009
 wait_for pta-backoffice http://localhost:8085/api/me
 
 echo
-echo "Open http://localhost:8081 and sign in as alice (has a pass), bob (no subscription) or carol (account not linked)."
+echo "Open http://francois-marques.localhost:8081 (or http://localhost:8081) and sign in as alice (has a pass), bob (no"
+echo "subscription) or carol (account not linked); Luisa's Zumba site: http://luisa-castaneda.localhost:8081."
 echo "Back office: http://localhost:8085, sign in as dana (staff)."
 echo "E-mails sent by Keycloak (sign-up, password): http://localhost:8090 (GreenMail; API /api/user/<e-mail>/messages/INBOX/)."
 echo "Test credentials: pta-auth/realm/dev/pta-realm.json"

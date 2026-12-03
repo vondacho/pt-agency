@@ -19,6 +19,7 @@ import ch.obya.pta.www.booking.SessionView;
  * A participant's bookings, as held by pta-booking.
  */
 @RegisterRestClient(configKey = "booking")
+@org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.www.tenant.TenantHeaders.class)
 @Path("/participants")
 public interface ParticipantBookingsClient {
 

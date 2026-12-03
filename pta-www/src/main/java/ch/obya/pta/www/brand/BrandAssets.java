@@ -13,13 +13,21 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 
+import ch.obya.pta.www.tenant.CurrentTenant;
+import ch.obya.pta.www.tenant.TenantClient;
+import ch.obya.pta.www.tenant.TenantResolver;
+
+import org.eclipse.microprofile.rest.client.inject.RestClient;
+
+import io.smallrye.mutiny.Uni;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.RoutingContext;
 
 /**
- * The instance's assets at /brand/{file}: from {@link BrandConfig#assetsDir()} when it holds the file, else the
- * built-in default (classpath {@code brand/}). Only plain file names of known kinds are served.
+ * The brand's files at /brand/{file}: the business's own when it has the file (pta-tenant's, for a site serving the
+ * business of its host; else {@link BrandConfig#assetsDir()}), else the built-in default (classpath {@code brand/}).
+ * Only plain file names of known kinds are served.
  */
 @ApplicationScoped
 public class BrandAssets {
@@ -32,6 +40,16 @@ public class BrandAssets {
 
     @Inject
     BrandConfig config;
+
+    @Inject
+    TenantResolver resolver;
+
+    @Inject
+    CurrentTenant current;
+
+    @Inject
+    @RestClient
+    TenantClient registry;
 
     void register(@Observes Router router) {
         router.get("/brand/:file").handler(this::serve);
@@ -54,14 +72,32 @@ public class BrandAssets {
 
     private void serve(RoutingContext rc) {
         var name = rc.pathParam("file");
-        var content = FILE_NAME.matcher(name).matches() ? read(name) : Optional.<byte[]>empty();
+        if (!FILE_NAME.matcher(name).matches()) {
+            rc.response().setStatusCode(404).end();
+            return;
+        }
+        if (resolver.fixed().isPresent()) {
+            send(rc, name, read(name), 3600);
+            return;
+        }
+        // the business of the host: its own file from pta-tenant, else the default
+        resolver.byHost(rc.request().host())
+                .flatMap(business -> business.isPresent() && business.get().asset(name).isPresent()
+                        ? registry.asset(business.get().id(), name).map(r -> Optional.of(r.getEntity()))
+                        : Uni.createFrom().item(business.isPresent() ? builtIn(name) : Optional.<byte[]>empty()))
+                .subscribe().with(content -> send(rc, name, content, 300), failure -> {
+                    if (!rc.response().ended()) rc.response().setStatusCode(502).end();
+                });
+    }
+
+    private static void send(RoutingContext rc, String name, Optional<byte[]> content, int maxAge) {
         if (content.isEmpty()) {
             rc.response().setStatusCode(404).end();
             return;
         }
         rc.response()
                 .putHeader("Content-Type", TYPES.get(name.substring(name.lastIndexOf('.') + 1)))
-                .putHeader("Cache-Control", "public, max-age=3600")
+                .putHeader("Cache-Control", "public, max-age=" + maxAge)
                 .putHeader("X-Content-Type-Options", "nosniff")
                 .end(Buffer.buffer(content.get()));
     }
@@ -72,6 +108,10 @@ public class BrandAssets {
      */
     Optional<int[]> dimensions(String url) {
         var name = url.substring(url.lastIndexOf('/') + 1);
+        var own = current.business().flatMap(b -> b.asset(name));
+        if (own.isPresent()) {
+            return own.get().width() == null ? Optional.empty() : Optional.of(new int[]{own.get().width(), own.get().height()});
+        }
         return read(name).flatMap(bytes -> {
             try (var input = javax.imageio.ImageIO.createImageInputStream(new java.io.ByteArrayInputStream(bytes))) {
                 var readers = javax.imageio.ImageIO.getImageReaders(input);
@@ -90,16 +130,25 @@ public class BrandAssets {
     }
 
     private boolean exists(String name) {
-        return own(name).isPresent() || getClass().getClassLoader().getResource("brand/" + name) != null;
+        var business = current.business();
+        var own = business.isPresent() ? business.get().asset(name).isPresent() : own(name).isPresent();
+        return own || getClass().getClassLoader().getResource("brand/" + name) != null;
     }
 
+    /** The configured business's file (its assets folder), else the default. */
     private Optional<byte[]> read(String name) {
         try {
             var own = own(name);
             if (own.isPresent()) return Optional.of(Files.readAllBytes(own.get()));
-            try (InputStream in = getClass().getClassLoader().getResourceAsStream("brand/" + name)) {
-                return in == null ? Optional.empty() : Optional.of(in.readAllBytes());
-            }
+        } catch (IOException e) {
+            return Optional.empty();
+        }
+        return builtIn(name);
+    }
+
+    private Optional<byte[]> builtIn(String name) {
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("brand/" + name)) {
+            return in == null ? Optional.empty() : Optional.of(in.readAllBytes());
         } catch (IOException e) {
             return Optional.empty();
         }

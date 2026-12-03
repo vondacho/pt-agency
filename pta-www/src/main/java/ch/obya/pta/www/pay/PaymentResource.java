@@ -65,8 +65,8 @@ public class PaymentResource {
     Participant participant;
 
     /** Public address of pta-www, where Stripe sends the participant back. */
-    @ConfigProperty(name = "pta.www.public-url")
-    String publicUrl;
+    @jakarta.inject.Inject
+    ch.obya.pta.www.tenant.CurrentTenant current;
 
     /** Opens a checkout; the SPA then sends the participant to {@code checkoutUrl}. */
     @POST
@@ -76,7 +76,7 @@ public class PaymentResource {
         if (payment == null || payment.articleId() == null) {
             throw Problems.problem(400, "Please choose a subscription.");
         }
-        var base = publicUrl.endsWith("/") ? publicUrl.substring(0, publicUrl.length() - 1) : publicUrl;
+        var base = current.publicUrl();
         return invoicing.checkout(new InvoicingClient.NewCheckout(id, payment.articleId(), payment.startDate(),
                         base + "/shop/payment?order={order}", base + "/shop?payment=cancelled", payment.language()))
                 .map(o -> new Started(o.id(), o.checkoutUrl()))

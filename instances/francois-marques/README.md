@@ -13,7 +13,7 @@ Marques" plan (phases 1 to 6).
 | `brand/theme.css` | his logo's teal, daylight and night, and a teal-ink header |
 | `brand/messages.json` | his wording in pt, fr, de, en: his coaching in the welcome, "François" where the site says "the agency" |
 
-Run it locally: `PTA_INSTANCE=instances/francois-marques scripts/dev-all.sh`, then http://localhost:8081.
+Run it locally: `scripts/dev-all.sh`, then http://francois-marques.localhost:8081 (pta-tenant registers this folder at its start).
 
 Payments: prices in euros (`pta.brand.currency=EUR`); his pta-invoicing gets `PTA_PAYMENT_CURRENCY=eur` and his
 Stripe keys (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). In his Stripe Dashboard, enable cards, **MB WAY** and

@@ -111,10 +111,13 @@ pta.brand.assets-dir=/srv/brand
 ```
 
 Instances live in `instances/<name>/` (e.g. [instances/francois-marques](instances/francois-marques/README.md),
-[instances/luisa-castaneda](instances/luisa-castaneda/README.md)); run one
-locally with `PTA_INSTANCE=instances/<name> scripts/dev-all.sh` (the services hold both coaches' data; the sites
-serve the instance's). A setting left empty in an instance's file
+[instances/luisa-castaneda](instances/luisa-castaneda/README.md)). A setting left empty in an instance's file
 (`pta.brand.contact.address=`) removes the built-in one.
+
+**One site for every business.** With `PTA_TENANT` left empty, pta-www serves the business whose site answers at the
+host it is reached at, with its brand, as [pta-tenant](pta-tenant/README.md) registers it (from the instance folders,
+which it imports at start). `scripts/dev-all.sh` runs it so: http://francois-marques.localhost:8081 (also
+http://localhost:8081) and http://luisa-castaneda.localhost:8081. A host no business answers at gets 404.
 
 Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and, for the logo and colours,
 `PTA_BRAND_LOGO_URL` and `PTA_BRAND_CSS_URL` pointing at the site's `/brand/` files.
@@ -124,7 +127,9 @@ Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and,
 | Variable | Module | Purpose |
 |---|---|---|
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
-| `PTA_TENANT` | www, backoffice | the business the site serves (its slug), named to the services in `X-PTA-Tenant` |
+| `PTA_TENANT` | www, backoffice | the business the site always serves (its slug, brand from `pta.brand.*`), named to the services in `X-PTA-Tenant`; empty (www): the business of the host, from pta-tenant |
+| `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
+| `PTA_TENANT_MONGODB_URL`, `PTA_TENANT_IMPORT_DIR` | tenant | see [pta-tenant/README.md](pta-tenant/README.md) |
 | `PTA_TENANT_LEGACY` | booking, customer, shopping, invoicing | the business the data stored before tenants belongs to (default `francois-marques`) |
 | `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-www's public URL, where Stripe sends participants back |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PTA_PAYMENT_CURRENCY`, `PTA_INVOICING_MONGODB_URL` | invoicing | online payment, see [pta-invoicing/README.md](pta-invoicing/README.md); the currency matches the instance's `pta.brand.currency` |
