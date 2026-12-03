@@ -9,10 +9,15 @@
     <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
   </parent>
   <artifactId>pta-backoffice</artifactId>
-  <version>0.1.2</version>
+  <version>0.2.0</version>
   <packaging>jar</packaging>
   <description>Back office of the agency's staff: hosts the staff SPA and relays its API calls to the backing services</description>
   <dependencies>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>pta-common</artifactId>
+      <version>0.9.0</version>
+    </dependency>
     <dependency>
       <groupId>io.quarkiverse.quinoa</groupId>
       <artifactId>quarkus-quinoa</artifactId>
@@ -50,6 +55,11 @@
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-junit5-mockito</artifactId>
       <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>pta-common</artifactId>
+      <version>0.9.0</version>
     </dependency>
     <dependency>
       <groupId>io.quarkiverse.quinoa</groupId>

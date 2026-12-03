@@ -116,8 +116,10 @@ Instances live in `instances/<name>/` (e.g. [instances/francois-marques](instanc
 
 **One site for every business.** With `PTA_TENANT` left empty, pta-www serves the business whose site answers at the
 host it is reached at, with its brand, as [pta-tenant](pta-tenant/README.md) registers it (from the instance folders,
-which it imports at start). `scripts/dev-all.sh` runs it so: http://francois-marques.localhost:8081 (also
-http://localhost:8081) and http://luisa-castaneda.localhost:8081. A host no business answers at gets 404.
+which it imports at start). The back office likewise, its business named in its header. `scripts/dev-all.sh` runs
+them so: http://francois-marques.localhost:8081 (also http://localhost:8081) and http://luisa-castaneda.localhost:8081,
+the back offices on :8085. A host no business answers at gets 404. The portals share this in pta-common
+(`ch.obya.pta.common.tenant.edge`, enabled by the build property `pta.tenant.edge=true`, the portal in `pta.portal`).
 
 Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and, for the logo and colours,
 `PTA_BRAND_LOGO_URL` and `PTA_BRAND_CSS_URL` pointing at the site's `/brand/` files.
@@ -127,8 +129,8 @@ Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and,
 | Variable | Module | Purpose |
 |---|---|---|
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
-| `PTA_TENANT` | www, backoffice | the business the site always serves (its slug, brand from `pta.brand.*`), named to the services in `X-PTA-Tenant`; empty (www): the business of the host, from pta-tenant |
-| `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
+| `PTA_TENANT` | www, backoffice | the business the portal always serves (its slug; www: brand from `pta.brand.*`), named to the services in `X-PTA-Tenant`; empty: the business whose portal answers at the host, from pta-tenant |
+| `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www, backoffice | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
 | `PTA_TENANT_MONGODB_URL`, `PTA_TENANT_IMPORT_DIR` | tenant | see [pta-tenant/README.md](pta-tenant/README.md) |
 | `PTA_TENANT_LEGACY` | booking, customer, shopping, invoicing | the business the data stored before tenants belongs to (default `francois-marques`) |
 | `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-www's public URL, where Stripe sends participants back |

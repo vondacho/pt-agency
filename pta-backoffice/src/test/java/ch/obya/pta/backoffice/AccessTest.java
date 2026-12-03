@@ -31,7 +31,9 @@ class AccessTest {
     @Test
     @TestSecurity(user = "dana", roles = "staff")
     void staff_is_staff() {
-        given().when().get("/api/me").then().statusCode(200).body("staff", equalTo(true), "name", equalTo("dana"));
+        given().when().get("/api/me").then().statusCode(200).body("staff", equalTo(true), "name", equalTo("dana"),
+                // a back office serving one business (pta.tenant): its slug for a name
+                "business.id", equalTo("francois-marques"), "business.name", equalTo("francois-marques"));
     }
 
     @Test

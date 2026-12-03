@@ -11,12 +11,10 @@
 #   DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
 #
 # Every business's site, on one pta-www: http://<slug>.localhost:8081 (e.g. luisa-castaneda; http://localhost:8081 is
-# the first one's, francois-marques), each with its brand from pta-tenant. The back office serves one business for
-# now: PTA_TENANT=<slug> (default francois-marques).
+# the first one's, francois-marques), each with its brand from pta-tenant; its back office likewise on :8085.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-tenant="${PTA_TENANT:-francois-marques}"
 pids=()
 
 stop() {
@@ -82,14 +80,14 @@ wait_for pta-tenant http://localhost:8086/tenants/by-host/localhost
 wait_for pta-www http://localhost:8081/api/me
 # only once pta-www is up: pta-backoffice then finds and shares the Keycloak that pta-www started (and its realm);
 # started together, both would start a Keycloak on :8180 and one would fail
-PTA_TENANT="$tenant" start pta-backoffice 5009
+start pta-backoffice 5009
 # anonymous: redirected to the sign-in (302), which counts as up
 wait_for pta-backoffice http://localhost:8085/api/me
 
 echo
 echo "Open http://francois-marques.localhost:8081 (or http://localhost:8081) and sign in as alice (has a pass), bob (no"
 echo "subscription) or carol (account not linked); Luisa's Zumba site: http://luisa-castaneda.localhost:8081."
-echo "Back office: http://localhost:8085, sign in as dana (staff)."
+echo "Back offices: http://francois-marques.localhost:8085, http://luisa-castaneda.localhost:8085; sign in as dana (staff)."
 echo "E-mails sent by Keycloak (sign-up, password): http://localhost:8090 (GreenMail; API /api/user/<e-mail>/messages/INBOX/)."
 echo "Test credentials: pta-auth/realm/dev/pta-realm.json"
 wait

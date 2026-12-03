@@ -10,6 +10,9 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import io.quarkus.security.identity.SecurityIdentity;
 
+import ch.obya.pta.common.tenant.TenantContext;
+import ch.obya.pta.common.tenant.edge.CurrentBusiness;
+
 /**
  * Who is signed in, for the SPA: any signed-in user may ask, so that someone who is not staff is told they have no
  * access instead of getting errors.
@@ -21,15 +24,28 @@ public class MeResource {
     /** The role every other API call requires. */
     public static final String STAFF = "staff";
 
-    public record Me(String name, boolean staff) {
+    /** @param business the business whose back office this is */
+    public record Me(String name, boolean staff, Business business) {
+    }
+
+    /** @param id its slug on the platform */
+    public record Business(String id, String name) {
     }
 
     @Inject
     SecurityIdentity identity;
 
+    @Inject
+    TenantContext tenant;
+
+    @Inject
+    CurrentBusiness current;
+
     @GET
     public Me me() {
-        return new Me(displayName(), identity.hasRole(STAFF));
+        var id = tenant.current().value();
+        var name = current.business().map(b -> b.tenant().name()).orElse(id);
+        return new Me(displayName(), identity.hasRole(STAFF), new Business(id, name));
     }
 
     /** The full name, or the user name when the token has none. */

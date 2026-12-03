@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './auth/auth.service';
@@ -21,4 +21,9 @@ export class App {
   protected readonly requests = inject(RequestsService);
   protected readonly themes = inject(ThemeService);
   protected readonly year = new Date().getFullYear();
+
+  constructor() {
+    // the tab's title names the business
+    effect(() => (document.title = `Back office · ${this.auth.business()}`));
+  }
 }

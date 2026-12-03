@@ -95,13 +95,15 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
       "redirectUris": [
-        "http://localhost:8085/*"
+        "http://localhost:8085/*",
+        "http://francois-marques.localhost:8085/*",
+        "http://luisa-castaneda.localhost:8085/*"
       ],
       "webOrigins": [
         "+"
       ],
       "attributes": {
-        "post.logout.redirect.uris": "http://localhost:8085/*",
+        "post.logout.redirect.uris": "http://localhost:8085/*##http://francois-marques.localhost:8085/*##http://luisa-castaneda.localhost:8085/*",
         "pkce.code.challenge.method": "S256"
       }
     },

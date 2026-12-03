@@ -9,7 +9,7 @@ import { App } from './app';
 describe('App', () => {
   let http: HttpTestingController;
 
-  async function render(me: { name: string; staff: boolean }, pending = 0) {
+  async function render(me: { name: string; staff: boolean; business?: { id: string; name: string } }, pending = 0) {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     http.expectOne('/api/me').flush(me);
@@ -32,6 +32,13 @@ describe('App', () => {
       .toEqual(['Articles', 'Requests 2', 'Customers', 'Sessions']);
     expect(page.querySelector('.account .me')?.textContent).toBe('Dana Weber');
     expect(page.querySelector('.no-access')).toBeNull();
+  });
+
+  it('names the business whose back office it is', async () => {
+    const page = await render({ name: 'Dana Weber', staff: true, business: { id: 'luisa-castaneda', name: 'Luisa Castañeda' } });
+    expect(page.querySelector('.brand-name')?.textContent).toContain('Luisa Castañeda');
+    expect(page.querySelector('.logo')?.textContent?.trim()).toBe('LC');
+    expect(document.title).toBe('Back office · Luisa Castañeda');
   });
 
   it('tells someone who is not staff they have no access', async () => {

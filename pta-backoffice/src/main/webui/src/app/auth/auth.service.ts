@@ -4,6 +4,8 @@ import { computed, Injectable } from '@angular/core';
 export interface Me {
   name: string;
   staff: boolean;
+  /** the business whose back office this is */
+  business?: { id: string; name: string };
 }
 
 /**
@@ -17,4 +19,15 @@ export class AuthService {
   readonly me = computed(() => (this.meResource.hasValue() ? this.meResource.value() : null));
   readonly loaded = computed(() => !this.meResource.isLoading());
   readonly staff = computed(() => this.me()?.staff === true);
+  /** the business's name, until known the platform's */
+  readonly business = computed(() => this.me()?.business?.name ?? 'PT Agency');
+  /** its initials, for the logo */
+  readonly initials = computed(() =>
+    this.business()
+      .split(/\s+/)
+      .filter((word) => word.length > 0)
+      .slice(0, 2)
+      .map((word) => word[0].toUpperCase())
+      .join(''),
+  );
 }

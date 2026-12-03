@@ -1,9 +1,9 @@
 <div class="canvas">
   <header class="site-header">
     <div class="bar container">
-      <a class="brand" routerLink="/" aria-label="PT Agency back office, home">
-        <span class="logo" aria-hidden="true">PT</span>
-        <span class="brand-name">PT Agency <span class="sub">Back office</span></span>
+      <a class="brand" routerLink="/" [attr.aria-label]="auth.business() + ' back office, home'">
+        <span class="logo" aria-hidden="true">{{ auth.initials() }}</span>
+        <span class="brand-name">{{ auth.business() }} <span class="sub">Back office</span></span>
       </a>
 
       @if (auth.staff()) {
@@ -62,7 +62,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p class="copyright">© {{ year }} PT Agency · Back office</p>
+      <p class="copyright">© {{ year }} {{ auth.business() }} · Back office</p>
     </div>
   </footer>
 </div>
