@@ -10,9 +10,11 @@ import jakarta.ws.rs.ext.Provider;
 
 /**
  * Every call to a service names its tenant in the {@value TenantContext#HEADER} header, else is refused (400).
- * Webhooks are the exception: they find their tenant in what they receive.
+ * Webhooks are the exception: they find their tenant in what they receive. Not in a portal ({@code pta.tenant.edge=true}),
+ * which finds its tenant by host ({@link ch.obya.pta.common.tenant.edge.EdgeTenantFilter}).
  */
 @Provider
+@io.quarkus.arc.properties.IfBuildProperty(name = "pta.tenant.edge", stringValue = "false", enableIfMissing = true)
 public class TenantRequestFilter implements ContainerRequestFilter {
 
     @Inject

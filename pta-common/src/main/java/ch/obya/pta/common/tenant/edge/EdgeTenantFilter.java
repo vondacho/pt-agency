@@ -1,4 +1,4 @@
-package ch.obya.pta.www.tenant;
+package ch.obya.pta.common.tenant.edge;
 
 import java.util.Map;
 
@@ -8,25 +8,35 @@ import jakarta.ws.rs.core.Response;
 
 import org.jboss.resteasy.reactive.server.ServerRequestFilter;
 
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.tenant.TenantContext;
+import ch.obya.pta.common.tenant.TenantId;
+
 /**
- * Every API request is served for a business: the fixed one, or the one whose site answers at the request's host; a
- * host no business's site answers at gets 404.
+ * In a portal ({@code pta.tenant.edge=true}, a build property), every API request is served for a business: the fixed
+ * one, or the one whose portal answers at the request's host; a host no business's portal answers at gets 404. The
+ * business is then the request's tenant ({@link TenantContext}), named to the services by {@link
+ * ch.obya.pta.common.tenant.TenantHeadersFactory}.
  */
-public class TenantFilter {
+@IfBuildProperty(name = "pta.tenant.edge", stringValue = "true")
+public class EdgeTenantFilter {
 
     @Inject
-    TenantResolver resolver;
+    EdgeTenantResolver resolver;
 
     @Inject
-    CurrentTenant current;
+    CurrentBusiness current;
+
+    @Inject
+    TenantContext context;
 
     @ServerRequestFilter
     public Uni<Response> resolve(ContainerRequestContext request) {
         var fixed = resolver.fixed();
         if (fixed.isPresent()) {
-            current.fixed(fixed.get());
+            context.set(TenantId.of(fixed.get()));
             return Uni.createFrom().nullItem();
         }
         var uri = request.getUriInfo().getRequestUri();
@@ -35,9 +45,10 @@ public class TenantFilter {
             if (business.isEmpty()) {
                 return Response.status(404).type("application/problem+json")
                         .entity(Map.of("title", "Not Found", "status", 404,
-                                "detail", "No business's site at %s".formatted(uri.getHost())))
+                                "detail", "No business's portal at %s".formatted(uri.getHost())))
                         .build();
             }
+            context.set(TenantId.of(business.get().id()));
             current.byHost(business.get(), origin);
             return null;
         });

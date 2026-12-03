@@ -1,4 +1,4 @@
-package ch.obya.pta.www.tenant;
+package ch.obya.pta.common.tenant.edge;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,10 +15,13 @@ import org.jboss.resteasy.reactive.RestResponse;
 
 import io.smallrye.mutiny.Uni;
 
-/** The platform's registry of businesses (pta-tenant): which one a host serves, its brand and brand files. */
+/**
+ * The platform's registry of businesses (pta-tenant): which one a portal serves at a host, its brand and brand files.
+ * Base URL: {@code quarkus.rest-client.tenant.url}.
+ */
 @RegisterRestClient(configKey = "tenant")
 @Path("/tenants")
-public interface TenantClient {
+public interface TenantRegistry {
 
     record Tenant(String id, String name, String status, String currency, Set<String> offerings, Brand brand) {
     }

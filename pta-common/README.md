@@ -26,4 +26,21 @@ A service becomes tenant-aware this way (pta-shopping is the reference):
    `pta.tenant.legacy` (`PTA_TENANT_LEGACY`, by default `francois-marques`) and starts every index with `tenantId`;
 3. `DevSeed` seeds both businesses, and a `TenantIsolationTest` shows that neither sees nor changes the other's data.
 
+### In a portal
+
+The portals (pta-www, pta-backoffice, pta-workspace) are not called with a tenant: they find it by the host they are
+reached at. With the build property `pta.tenant.edge=true`, `TenantRequestFilter` is off and
+`edge.EdgeTenantFilter` sets the tenant of each API call instead:
+
+| Setting | Purpose |
+|---|---|
+| `pta.portal` | `WWW`, `BACKOFFICE` or `WORKSPACE`: which of the business's portals this is |
+| `pta.tenant` | when set, always this business (one portal per business); empty: the business whose portal answers at the host |
+| `quarkus.rest-client.tenant.url` | pta-tenant, which registers the businesses and their hosts (`edge.TenantRegistry`) |
+| `pta.tenant.cache` | how long a host's business is kept (default 60s) |
+| `pta.portal.public-url` | the portal's address when it serves a fixed business (else the address it was reached at, `CurrentBusiness.publicUrl()`) |
+
+A host no business's portal answers at gets 404. `edge.CurrentBusiness` holds the business as registered (name,
+currency, offer, brand, brand files); `TenantHeadersFactory` names it to the services as for a service.
+
 pta-common is a bean archive (`META-INF/beans.xml`): the services discover its beans and providers.

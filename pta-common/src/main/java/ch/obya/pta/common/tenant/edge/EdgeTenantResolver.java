@@ -1,4 +1,4 @@
-package ch.obya.pta.www.tenant;
+package ch.obya.pta.common.tenant.edge;
 
 import java.time.Duration;
 import java.util.Locale;
@@ -12,40 +12,45 @@ import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.smallrye.mutiny.Uni;
 
 /**
- * Which business this site serves. Either one, fixed ({@code pta.tenant}, its brand in {@code pta.brand.*}), or the one
- * whose site answers at the request's host, as pta-tenant registers it ({@code pta.tenant} left empty). A host's business
- * is kept {@code pta.tenant.cache} (an unknown host too), so pta-tenant is asked about each host once a minute at most.
+ * Which business a portal serves. Either one, fixed ({@code pta.tenant}), or the one whose portal ({@code pta.portal}:
+ * WWW, BACKOFFICE, WORKSPACE) answers at the request's host, as pta-tenant registers it ({@code pta.tenant} left empty).
+ * A host's business is kept {@code pta.tenant.cache} (an unknown host too), so pta-tenant is asked about each host once
+ * a minute at most.
  */
 @ApplicationScoped
-public class TenantResolver {
+@IfBuildProperty(name = "pta.tenant.edge", stringValue = "true")
+public class EdgeTenantResolver {
 
-    static final String PORTAL = "WWW";
     private static final int MAX_HOSTS = 1000;
 
     @ConfigProperty(name = "pta.tenant")
     Optional<String> fixed;
+
+    @ConfigProperty(name = "pta.portal", defaultValue = "WWW")
+    String portal;
 
     @ConfigProperty(name = "pta.tenant.cache", defaultValue = "60s")
     Duration ttl;
 
     @Inject
     @RestClient
-    TenantClient registry;
+    TenantRegistry registry;
 
     private final ConcurrentHashMap<String, Cached> cache = new ConcurrentHashMap<>();
 
     private record Cached(Uni<Optional<Business>> business, long expires) {
     }
 
-    /** The business this site serves whatever the host; empty: by host. */
+    /** The business served whatever the host; empty: by host. */
     public Optional<String> fixed() {
         return fixed.map(String::strip).filter(s -> !s.isEmpty());
     }
 
-    /** The business whose site answers at the host (a port aside); empty when none. */
+    /** The business whose portal answers at the host (a port aside); empty when none. */
     public Uni<Optional<Business>> byHost(String host) {
         var key = bare(host);
         var now = System.currentTimeMillis();
@@ -67,7 +72,7 @@ public class TenantResolver {
     }
 
     private Uni<Optional<Business>> lookup(String host) {
-        return registry.byHost(host, PORTAL)
+        return registry.byHost(host, portal)
                 .flatMap(tenant -> registry.assets(tenant.id()).map(assets -> Optional.of(new Business(tenant, assets))))
                 .onFailure(f -> f instanceof WebApplicationException e && e.getResponse().getStatus() == 404)
                 .recoverWithItem(Optional.empty());
