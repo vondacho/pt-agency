@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 import com.mongodb.ErrorCategory;
 import com.mongodb.MongoWriteException;
@@ -26,44 +27,47 @@ import ch.obya.pta.common.util.search.AttributeFilter;
 /**
  * Sessions in MongoDB. A session and its bookings are one document: a save replaces it only if its version is still
  * the one read (optimistic locking), so a session changed by a concurrent booking is never silently overwritten;
- * such a save fails with {@link BookingProblem#ConcurrentModification}.
+ * such a save fails with {@link BookingProblem#ConcurrentModification}. Every query is scoped to the current tenant.
  */
 @ApplicationScoped
 public class MongoSessionRepositoryAdapter implements SessionRepository {
 
+    @Inject
+    TenantScope tenant;
+
     @Override
     public Uni<Session> findOne(SessionId id) {
-        return MongoSessionEntity.<MongoSessionEntity>findById(id.id().toString())
+        return MongoSessionEntity.<MongoSessionEntity>find(tenant.byId(id.id().toString())).firstResult()
                 .onItem().ifNotNull().transform(MongoSessionEntity::toDomain);
     }
 
     @Override
     public Uni<List<Session>> findByCriteria(Map<String, List<AttributeFilter>> criteria) {
-        return MongoSessionEntity.<MongoSessionEntity>find(MongoSessionEntity.byCriteria(criteria), MongoSessionEntity.CHRONOLOGICAL)
+        return MongoSessionEntity.<MongoSessionEntity>find(tenant.filter(MongoSessionEntity.byCriteria(criteria)), MongoSessionEntity.CHRONOLOGICAL)
                 .list().map(MongoSessionRepositoryAdapter::toDomain);
     }
 
     @Override
     public Uni<List<Session>> findAll() {
-        return MongoSessionEntity.<MongoSessionEntity>find(Filters.empty(), MongoSessionEntity.CHRONOLOGICAL)
+        return MongoSessionEntity.<MongoSessionEntity>find(tenant.filter(Filters.empty()), MongoSessionEntity.CHRONOLOGICAL)
                 .list().map(MongoSessionRepositoryAdapter::toDomain);
     }
 
     @Override
     public Uni<List<Session>> findExpiredHolds(java.time.Instant now) {
-        return MongoSessionEntity.<MongoSessionEntity>find(Filters.and(Filters.lt("heldUntil", now), Filters.size("bookings", 0)))
+        return MongoSessionEntity.<MongoSessionEntity>find(tenant.filter(expiredHolds(now)))
                 .list().map(MongoSessionRepositoryAdapter::toDomain);
     }
 
     @Override
     public Uni<List<Session>> findInAgendaOf(InstructorId instructor, LocalDate from, LocalDate to) {
-        return MongoSessionEntity.<MongoSessionEntity>find(MongoSessionEntity.agendaOf(instructor, from, to), MongoSessionEntity.CHRONOLOGICAL)
+        return MongoSessionEntity.<MongoSessionEntity>find(tenant.filter(MongoSessionEntity.agendaOf(instructor, from, to)), MongoSessionEntity.CHRONOLOGICAL)
                 .list().map(MongoSessionRepositoryAdapter::toDomain);
     }
 
     @Override
     public Uni<List<Session>> findBookedBy(ParticipantId participant, LocalDate from) {
-        return MongoSessionEntity.<MongoSessionEntity>find(MongoSessionEntity.bookedBy(participant.id(), from), MongoSessionEntity.CHRONOLOGICAL)
+        return MongoSessionEntity.<MongoSessionEntity>find(tenant.filter(MongoSessionEntity.bookedBy(participant.id(), from)), MongoSessionEntity.CHRONOLOGICAL)
                 .list().map(MongoSessionRepositoryAdapter::toDomain);
     }
 
@@ -75,9 +79,10 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
     public Uni<SessionId> save(Entity<Session, SessionId, Session.State> entity) {
         var session = (Session) entity;
         var document = new MongoSessionEntity().set(session.id(), session.articleId(), session.state()).appointment(session.appointment());
+        document.tenantId = tenant.id();
         Uni<Long> read = session instanceof MongoSessionEntity.Loaded loaded
                 ? Uni.createFrom().item(loaded.version)
-                : MongoSessionEntity.<MongoSessionEntity>findById(document.id).map(e -> e == null ? null : e.version);
+                : MongoSessionEntity.<MongoSessionEntity>find(tenant.byId(document.id)).firstResult().map(e -> e == null ? null : e.version);
         return read
                 .flatMap(version -> version == null ? insert(document) : replace(document, version))
                 .invoke(version -> {
@@ -91,11 +96,12 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
      */
     @Override
     public Uni<SessionId> save(SessionId id, Session.State state) {
-        return MongoSessionEntity.<MongoSessionEntity>findById(id.id().toString())
+        return MongoSessionEntity.<MongoSessionEntity>find(tenant.byId(id.id().toString())).firstResult()
                 .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("Session", id.id()))
                 .flatMap(e -> {
                     // the state changes; what made it an appointment stays
                     var document = new MongoSessionEntity().set(id, new ArticleId(java.util.UUID.fromString(e.articleId)), state);
+                    document.tenantId = e.tenantId;
                     document.format = e.format;
                     document.people = e.people;
                     document.meetingUrl = e.meetingUrl;
@@ -108,7 +114,17 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
 
     @Override
     public Uni<Void> remove(SessionId id) {
-        return MongoSessionEntity.delete(Filters.eq("_id", id.id().toString())).replaceWithVoid();
+        return MongoSessionEntity.delete(tenant.byId(id.id().toString())).replaceWithVoid();
+    }
+
+    /** The tenants having holds whose time is over: the cleanup runs for each of them. */
+    public Uni<List<String>> tenantsWithExpiredHolds(java.time.Instant now) {
+        return MongoSessionEntity.<MongoSessionEntity>mongoCollection()
+                .distinct(TenantScope.FIELD, expiredHolds(now), String.class).collect().asList();
+    }
+
+    private static org.bson.conversions.Bson expiredHolds(java.time.Instant now) {
+        return Filters.and(Filters.lt("heldUntil", now), Filters.size("bookings", 0));
     }
 
     private static Uni<Long> insert(MongoSessionEntity document) {
@@ -122,7 +138,8 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
     private static Uni<Long> replace(MongoSessionEntity document, long version) {
         document.version = version + 1;
         return MongoSessionEntity.<MongoSessionEntity>mongoCollection()
-                .replaceOne(Filters.and(Filters.eq("_id", document.id), Filters.eq("version", version)), document)
+                .replaceOne(Filters.and(Filters.eq(TenantScope.FIELD, document.tenantId), Filters.eq("_id", document.id),
+                        Filters.eq("version", version)), document)
                 .map(result -> {
                     if (result.getMatchedCount() == 0) throw conflict(document);
                     return document.version;

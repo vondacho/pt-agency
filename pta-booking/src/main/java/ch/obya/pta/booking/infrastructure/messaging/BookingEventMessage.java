@@ -22,12 +22,23 @@ import ch.obya.pta.common.domain.event.Event;
  * @param type         the event, e.g. {@code SubscriptionCharged}
  * @param subscription for SubscriptionCharged and SubscriptionCredited: the subscription paying for the session
  * @param payment      for PaidBookingCancelled: pta-invoicing's order to refund
+ * @param tenant       the business the event happened in (its slug): consumers act for it
  */
 public record BookingEventMessage(UUID id, String type, Instant occurredAt, UUID session, UUID participant,
-                                  UUID subscription, String payment) {
+                                  UUID subscription, String payment, String tenant) {
 
     public BookingEventMessage(UUID id, String type, Instant occurredAt, UUID session, UUID participant, UUID subscription) {
-        this(id, type, occurredAt, session, participant, subscription, null);
+        this(id, type, occurredAt, session, participant, subscription, null, null);
+    }
+
+    public BookingEventMessage(UUID id, String type, Instant occurredAt, UUID session, UUID participant, UUID subscription,
+                               String payment) {
+        this(id, type, occurredAt, session, participant, subscription, payment, null);
+    }
+
+    /** This message, in {@code tenant}'s business. */
+    public BookingEventMessage in(String tenant) {
+        return new BookingEventMessage(id, type, occurredAt, session, participant, subscription, payment, tenant);
     }
 
     /** The message of a domain event; null for an event not published. */

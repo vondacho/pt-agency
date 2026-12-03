@@ -3,6 +3,9 @@ package ch.obya.pta.booking.infrastructure.data;
 import java.util.List;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import com.mongodb.client.model.Filters;
 
 import io.smallrye.mutiny.Uni;
 
@@ -14,32 +17,35 @@ import ch.obya.pta.booking.domain.vo.Venue;
 import ch.obya.pta.booking.domain.vo.VenueId;
 
 /**
- * Instructors and venues, read from the database.
+ * Instructors and venues of the current tenant, read from the database.
  */
 @ApplicationScoped
 public class MongoRegistryAdapter implements InstructorRepository, VenueRepository {
 
+    @Inject
+    TenantScope tenant;
+
     @Override
     public Uni<Instructor> findOne(InstructorId id) {
-        return MongoInstructorEntity.<MongoInstructorEntity>findById(id.id().toString())
+        return MongoInstructorEntity.<MongoInstructorEntity>find(tenant.byId(id.id().toString())).firstResult()
                 .onItem().ifNotNull().transform(MongoInstructorEntity::toDomain);
     }
 
     @Override
     public Uni<List<Instructor>> findAll() {
-        return MongoInstructorEntity.<MongoInstructorEntity>listAll()
+        return MongoInstructorEntity.<MongoInstructorEntity>find(tenant.filter(Filters.empty())).list()
                 .map(l -> l.stream().map(MongoInstructorEntity::toDomain).toList());
     }
 
     @Override
     public Uni<List<Venue>> findAllVenues() {
-        return MongoVenueEntity.<MongoVenueEntity>listAll()
+        return MongoVenueEntity.<MongoVenueEntity>find(tenant.filter(Filters.empty())).list()
                 .map(l -> l.stream().map(MongoVenueEntity::toDomain).toList());
     }
 
     @Override
     public Uni<Venue> findOne(VenueId id) {
-        return MongoVenueEntity.<MongoVenueEntity>findById(id.id().toString())
+        return MongoVenueEntity.<MongoVenueEntity>find(tenant.byId(id.id().toString())).firstResult()
                 .onItem().ifNotNull().transform(MongoVenueEntity::toDomain);
     }
 }

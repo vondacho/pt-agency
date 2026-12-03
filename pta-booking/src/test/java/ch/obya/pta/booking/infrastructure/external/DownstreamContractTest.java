@@ -19,6 +19,8 @@ import ch.obya.pta.booking.domain.vo.ParticipantId;
 import ch.obya.pta.booking.infrastructure.external.customer.CustomerProfileAdapter;
 import ch.obya.pta.booking.infrastructure.external.shopping.ArticleStoreAdapter;
 import ch.obya.pta.common.domain.util.Problem;
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
@@ -45,6 +47,9 @@ class DownstreamContractTest {
 
     @Inject
     ArticleStoreAdapter articles;
+
+    @Inject
+    Tenants tenants;
 
     @BeforeEach
     void reset() {
@@ -121,5 +126,20 @@ class DownstreamContractTest {
 
         assertThat(articles.cancellationHoursOf(new ArticleId(course)).await().atMost(TIMEOUT)).isEqualTo(12);
         assertThat(articles.cancellationHoursOf(new ArticleId(none)).await().atMost(TIMEOUT)).isNull();
+    }
+
+    @Test
+    void the_business_is_passed_on_to_the_service_called() {
+        var session = UUID.randomUUID();
+        wiremock.register(get(urlPathEqualTo("/articles/%s/subscriptions".formatted(session)))
+                .withHeader("X-PTA-Tenant", equalTo("luisa-castaneda"))
+                .willReturn(okJson("""
+                        [{"id":"51000000-0000-0000-0000-000000000001"}]""")));
+
+        var eligible = tenants.run(TenantId.of("luisa-castaneda"),
+                        () -> articles.eligibleSubscriptionsFor(new ArticleId(session)).collect().asList())
+                .await().atMost(TIMEOUT);
+
+        assertThat(eligible).extracting(a -> a.id().toString()).containsExactly("51000000-0000-0000-0000-000000000001");
     }
 }

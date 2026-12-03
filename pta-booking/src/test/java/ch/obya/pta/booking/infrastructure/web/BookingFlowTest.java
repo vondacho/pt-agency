@@ -20,7 +20,8 @@ import ch.obya.pta.booking.domain.vo.Subscription;
 import ch.obya.pta.booking.domain.vo.SubscriptionId;
 import ch.obya.pta.common.domain.vo.Validity;
 
-import static io.restassured.RestAssured.given;
+import static ch.obya.pta.booking.Tenancy.FRANCOIS;
+import static ch.obya.pta.booking.Tenancy.as;
 import static org.hamcrest.Matchers.equalTo;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -66,7 +67,7 @@ class BookingFlowTest {
     }
 
     private void participantBookingIs(String session, UUID participant, String status) {
-        given().queryParam("from", DAY.toString()).queryParam("to", DAY.toString()).queryParam("participant", participant)
+        as(FRANCOIS).queryParam("from", DAY.toString()).queryParam("to", DAY.toString()).queryParam("participant", participant)
                 .when().get()
                 .then().statusCode(200)
                 .body("find { it.id == '%s' }.participantBooking".formatted(session), equalTo(status));
@@ -80,19 +81,19 @@ class BookingFlowTest {
         holdsUnlimitedPass(second);
         passGivesAccessTo(PERSONAL_TRAINING);
 
-        given().when().post("/{id}/bookings/{participant}", PRIVATE, first)
+        as(FRANCOIS).when().post("/{id}/bookings/{participant}", PRIVATE, first)
                 .then().statusCode(201).body("status", equalTo("DONE"));
         participantBookingIs(PRIVATE, first, "DONE");
 
         // the private session is full now: the next participant goes on the waiting list
-        given().when().post("/{id}/bookings/{participant}", PRIVATE, second)
+        as(FRANCOIS).when().post("/{id}/bookings/{participant}", PRIVATE, second)
                 .then().statusCode(201).body("status", equalTo("WAITING"));
         participantBookingIs(PRIVATE, second, "WAITING");
 
         // cancelling frees the seat, which goes to the waiting participant
-        given().when().delete("/{id}/bookings/{participant}", PRIVATE, first).then().statusCode(204);
+        as(FRANCOIS).when().delete("/{id}/bookings/{participant}", PRIVATE, first).then().statusCode(204);
         participantBookingIs(PRIVATE, second, "DONE");
-        given().queryParam("from", DAY.toString()).queryParam("to", DAY.toString()).queryParam("participant", first)
+        as(FRANCOIS).queryParam("from", DAY.toString()).queryParam("to", DAY.toString()).queryParam("participant", first)
                 .when().get()
                 .then().statusCode(200)
                 .body("find { it.id == '%s' }.participantBooking".formatted(PRIVATE), equalTo(null));
@@ -104,7 +105,7 @@ class BookingFlowTest {
         holdsUnlimitedPass(participant);
         passGivesAccessTo(BOOTCAMP_ARTICLE);
 
-        given().when().post("/{id}/bookings/{participant}", BOOTCAMP, participant)
+        as(FRANCOIS).when().post("/{id}/bookings/{participant}", BOOTCAMP, participant)
                 .then().statusCode(201).body("status", equalTo("PREBOOKED"));
     }
 
@@ -113,7 +114,7 @@ class BookingFlowTest {
         var participant = UUID.randomUUID();
         when(customerProfile.validSubscriptionsOf(any(), any())).thenReturn(Multi.createFrom().empty());
 
-        given().when().post("/{id}/bookings/{participant}", GROUP_NO_SUBSCRIPTION, participant)
+        as(FRANCOIS).when().post("/{id}/bookings/{participant}", GROUP_NO_SUBSCRIPTION, participant)
                 .then().statusCode(422)
                 .contentType("application/problem+json")
                 .body("code", equalTo("NoActiveSubscription"));
@@ -124,14 +125,14 @@ class BookingFlowTest {
         when(customerProfile.validSubscriptionsOf(any(), any()))
                 .thenReturn(Multi.createFrom().failure(BookingProblem.ServiceUnavailable.toException("pta-customer", "Connection refused").get()));
 
-        given().when().post("/{id}/bookings/{participant}", GROUP_CUSTOMER_DOWN, UUID.randomUUID())
+        as(FRANCOIS).when().post("/{id}/bookings/{participant}", GROUP_CUSTOMER_DOWN, UUID.randomUUID())
                 .then().statusCode(502)
                 .body("code", equalTo("ServiceUnavailable"));
     }
 
     @Test
     void cancelling_a_booking_that_does_not_exist_should_fail_with_404() {
-        given().when().delete("/{id}/bookings/{participant}", GROUP_NO_SUBSCRIPTION, UUID.randomUUID())
+        as(FRANCOIS).when().delete("/{id}/bookings/{participant}", GROUP_NO_SUBSCRIPTION, UUID.randomUUID())
                 .then().statusCode(404)
                 .body("code", equalTo("NoBooking"));
     }
@@ -139,10 +140,10 @@ class BookingFlowTest {
     @Test
     void unknown_session_should_answer_404() {
         // regression: an unknown session used to answer 500 (null entity instead of "not found")
-        given().when().get("/{id}", UUID.randomUUID())
+        as(FRANCOIS).when().get("/{id}", UUID.randomUUID())
                 .then().statusCode(404)
                 .body("code", equalTo("EntityNotFound"));
-        given().when().post("/{id}/bookings/{participant}", UUID.randomUUID(), UUID.randomUUID())
+        as(FRANCOIS).when().post("/{id}/bookings/{participant}", UUID.randomUUID(), UUID.randomUUID())
                 .then().statusCode(404);
     }
 
@@ -151,12 +152,12 @@ class BookingFlowTest {
         var participant = UUID.randomUUID();
         holdsUnlimitedPass(participant);
         passGivesAccessTo(BOOTCAMP_ARTICLE);
-        given().when().post("/{id}/bookings/{participant}", CANCELLATION, participant)
+        as(FRANCOIS).when().post("/{id}/bookings/{participant}", CANCELLATION, participant)
                 .then().statusCode(201).body("status", equalTo("DONE"));
 
         // a deadline long before the session's start: the booked seat can no longer be cancelled
         when(articleStore.cancellationHoursOf(any())).thenReturn(Uni.createFrom().item(24 * 365));
-        given().when().delete("/{id}/bookings/{participant}", CANCELLATION, participant)
+        as(FRANCOIS).when().delete("/{id}/bookings/{participant}", CANCELLATION, participant)
                 .then().statusCode(422)
                 .body("code", equalTo("CancellationClosed"));
         participantBookingIs(CANCELLATION, participant, "DONE");

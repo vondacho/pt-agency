@@ -15,6 +15,8 @@ import ch.obya.pta.booking.domain.vo.VenueId;
 public class MongoVenueEntity extends ReactivePanacheMongoEntityBase {
     @BsonId
     public String id;
+    /** The business the venue belongs to. */
+    public String tenantId;
     public String name;
     public String address;
     public String accessNotes;

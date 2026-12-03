@@ -21,6 +21,7 @@ public class OutboxEntity extends ReactivePanacheMongoEntityBase {
     public String participant;
     public String subscription;
     public String payment;
+    public String tenant;
     public Instant keptAt;
 
     static Uni<Void> keep(BookingEventMessage message) {
@@ -32,12 +33,13 @@ public class OutboxEntity extends ReactivePanacheMongoEntityBase {
         entity.participant = str(message.participant());
         entity.subscription = str(message.subscription());
         entity.payment = message.payment();
+        entity.tenant = message.tenant();
         entity.keptAt = Instant.now();
         return entity.persistOrUpdate().replaceWithVoid();
     }
 
     BookingEventMessage toMessage() {
-        return new BookingEventMessage(UUID.fromString(id), type, occurredAt, uuid(session), uuid(participant), uuid(subscription), payment);
+        return new BookingEventMessage(UUID.fromString(id), type, occurredAt, uuid(session), uuid(participant), uuid(subscription), payment, tenant);
     }
 
     private static String str(UUID id) {

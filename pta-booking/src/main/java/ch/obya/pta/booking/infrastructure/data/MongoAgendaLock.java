@@ -3,6 +3,7 @@ package ch.obya.pta.booking.infrastructure.data;
 import java.time.LocalDate;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 import org.bson.Document;
 
@@ -21,18 +22,23 @@ import ch.obya.pta.booking.application.AgendaLock;
 import ch.obya.pta.booking.domain.util.BookingProblem;
 import ch.obya.pta.booking.domain.vo.InstructorId;
 
-/** The agenda lock in MongoDB: a document per instructor and day ({@code agenda} collection) with its version. */
+/**
+ * The agenda lock in MongoDB: a document per tenant, instructor and day ({@code agenda} collection) with its version.
+ */
 @ApplicationScoped
 public class MongoAgendaLock implements AgendaLock {
 
     private final ReactiveMongoCollection<Document> agenda;
 
+    @Inject
+    TenantScope tenant;
+
     MongoAgendaLock(ReactiveMongoClient client, @ConfigProperty(name = "quarkus.mongodb.database") String database) {
         this.agenda = client.getDatabase(database).getCollection("agenda");
     }
 
-    private static String key(InstructorId instructor, LocalDate day) {
-        return instructor.id() + ":" + day;
+    private String key(InstructorId instructor, LocalDate day) {
+        return tenant.id() + ":" + instructor.id() + ":" + day;
     }
 
     @Override
@@ -45,7 +51,7 @@ public class MongoAgendaLock implements AgendaLock {
     public Uni<Void> claim(InstructorId instructor, LocalDate day, long version) {
         var id = key(instructor, day);
         if (version == 0) {
-            return agenda.insertOne(new Document("_id", id).append("version", 1L))
+            return agenda.insertOne(new Document("_id", id).append(TenantScope.FIELD, tenant.id()).append("version", 1L))
                     .onFailure(MongoAgendaLock::duplicate).transform(f -> BookingProblem.SlotNotFree.toException().get())
                     .replaceWithVoid();
         }

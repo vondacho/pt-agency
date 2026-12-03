@@ -15,6 +15,8 @@ import ch.obya.pta.booking.domain.vo.InstructorId;
 public class MongoInstructorEntity extends ReactivePanacheMongoEntityBase {
     @BsonId
     public String id;
+    /** The business the instructor belongs to. */
+    public String tenantId;
     public String name;
     public String bio;
 

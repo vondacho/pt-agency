@@ -17,7 +17,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static io.restassured.RestAssured.given;
+import static ch.obya.pta.booking.Tenancy.FRANCOIS;
+import static ch.obya.pta.booking.Tenancy.as;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
@@ -47,7 +48,7 @@ class SessionDetailsTest {
                 .formatted(BOOTCAMP_ARTICLE))));
         var start = LocalDateTime.of(LocalDate.now().plusDays(2), LocalTime.of(12, 15));
 
-        given().when().get("/sessions/{id}/details", BOOTCAMP)
+        as(FRANCOIS).when().get("/sessions/{id}/details", BOOTCAMP)
                 .then().statusCode(200)
                 .body("session.title", equalTo("Bootcamp"),
                         "session.instructor", equalTo("Marco Rossi"),
@@ -66,7 +67,7 @@ class SessionDetailsTest {
     void details_stay_available_without_the_catalogue() {
         wiremock.register(get(urlPathEqualTo("/articles/" + BOOTCAMP_ARTICLE)).willReturn(aResponse().withStatus(503)));
 
-        given().when().get("/sessions/{id}/details", BOOTCAMP)
+        as(FRANCOIS).when().get("/sessions/{id}/details", BOOTCAMP)
                 .then().statusCode(200)
                 .body("venue.name", equalTo("Parc de Milan"),
                         "cancellationHours", nullValue(),
@@ -75,7 +76,7 @@ class SessionDetailsTest {
 
     @Test
     void sessions_list_their_instructor() {
-        given().queryParam("from", LocalDate.now().plusDays(2).toString()).queryParam("to", LocalDate.now().plusDays(2).toString())
+        as(FRANCOIS).queryParam("from", LocalDate.now().plusDays(2).toString()).queryParam("to", LocalDate.now().plusDays(2).toString())
                 .when().get("/sessions")
                 .then().statusCode(200)
                 .body("find { it.id == '%s' }.instructor".formatted(BOOTCAMP), equalTo("Marco Rossi"));
@@ -83,11 +84,11 @@ class SessionDetailsTest {
 
     @Test
     void instructors_and_venues_can_be_read() {
-        given().when().get("/instructors/{id}", "60000000-0000-0000-0000-000000000001")
+        as(FRANCOIS).when().get("/instructors/{id}", "60000000-0000-0000-0000-000000000001")
                 .then().statusCode(200).body("name", equalTo("Léa Dubois"));
-        given().when().get("/venues/{id}", "70000000-0000-0000-0000-000000000001")
+        as(FRANCOIS).when().get("/venues/{id}", "70000000-0000-0000-0000-000000000001")
                 .then().statusCode(200).body("address", equalTo("Rue du Lac 12, 1003 Lausanne"));
-        given().when().get("/venues/{id}", UUID.randomUUID()).then().statusCode(404);
-        given().when().get("/sessions/{id}/details", UUID.randomUUID()).then().statusCode(404);
+        as(FRANCOIS).when().get("/venues/{id}", UUID.randomUUID()).then().statusCode(404);
+        as(FRANCOIS).when().get("/sessions/{id}/details", UUID.randomUUID()).then().statusCode(404);
     }
 }

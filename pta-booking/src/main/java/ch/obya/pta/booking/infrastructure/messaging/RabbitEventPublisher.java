@@ -18,11 +18,12 @@ import io.smallrye.reactive.messaging.rabbitmq.OutgoingRabbitMQMetadata;
 
 import ch.obya.pta.common.application.EventPublisher;
 import ch.obya.pta.common.domain.event.Event;
+import ch.obya.pta.common.tenant.TenantContext;
 
 /**
  * Publishes pta-booking's domain events on RabbitMQ (channel {@code booking-events}, exchange {@code pta.booking},
  * routing key: the event's type). A booking never fails because the broker is down: a message that cannot be sent
- * is kept in the outbox and sent again later ({@link OutboxRelay}).
+ * is kept in the outbox and sent again later ({@link OutboxRelay}). Each message names the tenant it happened in.
  */
 @ApplicationScoped
 public class RabbitEventPublisher implements EventPublisher {
@@ -33,9 +34,13 @@ public class RabbitEventPublisher implements EventPublisher {
     @Channel("booking-events")
     MutinyEmitter<BookingEventMessage> emitter;
 
+    @Inject
+    TenantContext tenant;
+
     @Override
     public Uni<Void> publish(Collection<Event> events) {
-        List<BookingEventMessage> messages = events.stream().map(BookingEventMessage::of).filter(Objects::nonNull).toList();
+        List<BookingEventMessage> messages = events.isEmpty() ? List.of() : events.stream()
+                .map(BookingEventMessage::of).filter(Objects::nonNull).map(m -> m.in(tenant.current().value())).toList();
         return Multi.createFrom().iterable(messages)
                 .onItem().transformToUniAndConcatenate(message -> send(message)
                         .onFailure().call(f -> {

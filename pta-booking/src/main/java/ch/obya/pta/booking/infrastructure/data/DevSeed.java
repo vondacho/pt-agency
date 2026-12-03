@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Singleton;
@@ -18,11 +19,16 @@ import ch.obya.pta.booking.domain.entity.Booking;
 
 /**
  * Development and test data only, written again at each start: sessions over the coming two weeks, relative to
- * today. Article ids match pta-shopping's seeded articles, participant and subscription ids pta-customer's.
+ * today, for two businesses: François Marques' personal training ({@link #FRANCOIS}, the default of
+ * {@link #session}) and Luisa Castañeda's Zumba classes ({@link #LUISA}). Article ids match pta-shopping's seeded
+ * articles, participant and subscription ids pta-customer's.
  */
 @Singleton
 @IfBuildProfile(anyOf = {"dev", "test"})
 public class DevSeed {
+
+    public static final String FRANCOIS = "francois-marques";
+    public static final String LUISA = "luisa-castaneda";
 
     static final String LEA = "60000000-0000-0000-0000-000000000001";
     static final String MARCO = "60000000-0000-0000-0000-000000000002";
@@ -34,10 +40,63 @@ public class DevSeed {
     static final String BOOTCAMP = "10000000-0000-0000-0000-000000000003";
     static final String MOBILITY = "10000000-0000-0000-0000-000000000004";
 
+    // Luisa Castañeda: herself, her studio, her classes (pta-shopping's Zumba and Zumba Gold)
+    static final String LUISA_COACH = "61000000-0000-0000-0000-000000000001";
+    static final String LUISA_STUDIO = "71000000-0000-0000-0000-000000000001";
+    static final String ZUMBA = "11000000-0000-0000-0000-000000000001";
+    static final String ZUMBA_GOLD = "11000000-0000-0000-0000-000000000002";
+
     void onStart(@Observes StartupEvent event) {
         var today = LocalDate.now();
-        replace(instructors(), venues(), sessions(today)).await().indefinitely();
-        new MongoAvailabilityEntity().set(availability()).persistOrUpdate().await().indefinitely();
+        var instructors = new ArrayList<>(instructors());
+        instructors.add(of(LUISA, instructor(LUISA_COACH, "Luisa Castañeda",
+                "Coach sportif et instructrice Zumba, Luisa transmet la joie du mouvement : chacun danse à son rythme.")));
+        var venues = new ArrayList<>(venues());
+        venues.add(of(LUISA, venue(LUISA_STUDIO, "Salle de danse", "Lausanne",
+                "Salle au rez-de-chaussée, vestiaires sur place.", null)));
+        var sessions = new ArrayList<>(sessions(today));
+        sessions.addAll(zumba(today));
+        replace(instructors, venues, sessions).await().indefinitely();
+        var availability = new MongoAvailabilityEntity().set(availability());
+        availability.tenantId = FRANCOIS;
+        MongoAvailabilityEntity.delete(Filters.eq("_id", availability.id))
+                .flatMap(n -> availability.persist()).await().indefinitely();
+    }
+
+    /**
+     * Luisa's classes: Zumba on Tuesday and Thursday evenings, Zumba Gold on Wednesday mornings, over the coming two
+     * weeks; her participants {@code 2100…000n} book with their card {@code 3100…000n}.
+     */
+    static List<MongoSessionEntity> zumba(LocalDate today) {
+        var all = new ArrayList<MongoSessionEntity>();
+        for (int d = 1, n = 1; d <= 14; d++) {
+            var day = today.plusDays(d);
+            switch (day.getDayOfWeek()) {
+                case TUESDAY, THURSDAY -> all.add(session("01000000-0000-0000-0000-%012d".formatted(n++), ZUMBA, "Zumba",
+                        day, "19:00", "20:00", 60, "Salle de danse", 4, 20));
+                case WEDNESDAY -> all.add(session("01000000-0000-0000-0000-%012d".formatted(n++), ZUMBA_GOLD, "Zumba Gold",
+                        day, "10:00", "11:00", 60, "Salle de danse", 3, 15));
+                default -> { }
+            }
+        }
+        if (!all.isEmpty()) {
+            var first = all.getFirst();
+            var bookedAt = first.day.minusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
+            for (int p = 1; p <= 2; p++) {
+                var b = new MongoSessionEntity.BookingDocument();
+                b.participantId = "21000000-0000-0000-0000-%012d".formatted(p);
+                b.subscriptionId = "31000000-0000-0000-0000-%012d".formatted(p);
+                b.status = Booking.Status.PREBOOKED;
+                b.bookedAt = bookedAt.plusSeconds(60L * p);
+                first.bookings.add(b);
+            }
+        }
+        all.forEach(s -> {
+            s.tenantId = LUISA;
+            s.instructorId = LUISA_COACH;
+            s.venueId = LUISA_STUDIO;
+        });
+        return all;
     }
 
     /**
@@ -68,21 +127,23 @@ public class DevSeed {
     }
 
     static List<MongoInstructorEntity> instructors() {
-        return List.of(
+        return Stream.of(
                 instructor(LEA, "Léa Dubois",
                         "Certified personal trainer for ten years, Léa builds programmes around your goals, from strength to return after an injury."),
                 instructor(MARCO, "Marco Rossi",
-                        "Group coach and former athlete, Marco brings energy and precision to HIIT and bootcamp sessions."));
+                        "Group coach and former athlete, Marco brings energy and precision to HIIT and bootcamp sessions."))
+                .map(i -> of(FRANCOIS, i)).toList();
     }
 
     static List<MongoVenueEntity> venues() {
-        return List.of(
+        return Stream.of(
                 venue(STUDIO, "PT Agency studio", "Rue du Lac 12, 1003 Lausanne",
                         "Ground floor, entrance on the courtyard. Studio A on the left, Studio B at the end of the corridor. Changing rooms and showers on site.",
                         "https://www.openstreetmap.org/search?query=Rue%20du%20Lac%2012%2C%201003%20Lausanne"),
                 venue(PARC, "Parc de Milan", "Avenue de Milan, 1007 Lausanne",
                         "Meeting point at the fountain near the main entrance. In case of storm, the session moves to the studio.",
-                        "https://www.openstreetmap.org/search?query=Parc%20de%20Milan%2C%20Lausanne"));
+                        "https://www.openstreetmap.org/search?query=Parc%20de%20Milan%2C%20Lausanne"))
+                .map(v -> of(FRANCOIS, v)).toList();
     }
 
     static List<MongoSessionEntity> sessions(LocalDate today) {
@@ -126,6 +187,7 @@ public class DevSeed {
                                              int minutes, String location, int quotaMin, int quotaMax) {
         var s = new MongoSessionEntity();
         s.id = id;
+        s.tenantId = FRANCOIS;
         s.articleId = article;
         s.title = title;
         s.day = day;
@@ -153,6 +215,16 @@ public class DevSeed {
             session.bookings.add(b);
         }
         return session;
+    }
+
+    private static MongoInstructorEntity of(String tenant, MongoInstructorEntity instructor) {
+        instructor.tenantId = tenant;
+        return instructor;
+    }
+
+    private static MongoVenueEntity of(String tenant, MongoVenueEntity venue) {
+        venue.tenantId = tenant;
+        return venue;
     }
 
     private static MongoInstructorEntity instructor(String id, String name, String bio) {

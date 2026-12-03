@@ -205,8 +205,7 @@ public class AppointmentService {
                         : Uni.createFrom().voidItem());
     }
 
-    /** Removes the holds whose time is over and that nobody booked. */
-    @io.quarkus.scheduler.Scheduled(every = "${pta.appointments.hold-cleanup-every:5m}", concurrentExecution = io.quarkus.scheduler.Scheduled.ConcurrentExecution.SKIP)
+    /** Removes the current tenant's holds whose time is over and that nobody booked (see HoldCleanup). */
     public Uni<Void> removeExpiredHolds() {
         return sessions.findExpiredHolds(java.time.Instant.now())
                 .onItem().transformToMulti(list -> Multi.createFrom().iterable(list))

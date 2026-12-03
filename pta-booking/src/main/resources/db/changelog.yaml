@@ -38,3 +38,45 @@ databaseChangeLog:
             collectionName: session
             keys: '{ "instructorId": 1, "day": 1 }'
             options: '{ "name": "session_instructor" }'
+  - changeSet:
+      id: 2.0.0-tenant
+      author: pt-agency
+      comment: Several businesses on one platform. Documents stored before belong to the business that ran alone
+        (change-log parameter pta.tenant.legacy), and so do the messages waiting in the outbox; every index starts with
+        the tenant. The agenda locks are now keyed by tenant too; the old ones are left to expire.
+      changes:
+        - runCommand:
+            command: '{ "update": "session", "updates": [ { "q": { "tenantId": { "$exists": false } }, "u": { "$set": { "tenantId": "${pta.tenant.legacy}" } }, "multi": true } ] }'
+        - runCommand:
+            command: '{ "update": "instructor", "updates": [ { "q": { "tenantId": { "$exists": false } }, "u": { "$set": { "tenantId": "${pta.tenant.legacy}" } }, "multi": true } ] }'
+        - runCommand:
+            command: '{ "update": "venue", "updates": [ { "q": { "tenantId": { "$exists": false } }, "u": { "$set": { "tenantId": "${pta.tenant.legacy}" } }, "multi": true } ] }'
+        - runCommand:
+            command: '{ "update": "availability", "updates": [ { "q": { "tenantId": { "$exists": false } }, "u": { "$set": { "tenantId": "${pta.tenant.legacy}" } }, "multi": true } ] }'
+        - runCommand:
+            command: '{ "update": "outbox", "updates": [ { "q": { "tenant": { "$exists": false } }, "u": { "$set": { "tenant": "${pta.tenant.legacy}" } }, "multi": true } ] }'
+        - dropIndex:
+            collectionName: session
+            keys: '{ "day": 1, "startTime": 1 }'
+        - dropIndex:
+            collectionName: session
+            keys: '{ "bookings.participantId": 1, "day": 1 }'
+        - dropIndex:
+            collectionName: session
+            keys: '{ "instructorId": 1, "day": 1 }'
+        - createIndex:
+            collectionName: session
+            keys: '{ "tenantId": 1, "day": 1, "startTime": 1 }'
+            options: '{ "name": "session_tenant_day" }'
+        - createIndex:
+            collectionName: session
+            keys: '{ "tenantId": 1, "bookings.participantId": 1, "day": 1 }'
+            options: '{ "name": "session_tenant_participant" }'
+        - createIndex:
+            collectionName: session
+            keys: '{ "tenantId": 1, "instructorId": 1, "day": 1 }'
+            options: '{ "name": "session_tenant_instructor" }'
+        - createIndex:
+            collectionName: session
+            keys: '{ "heldUntil": 1, "tenantId": 1 }'
+            options: '{ "name": "session_hold_expiry" }'

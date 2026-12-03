@@ -18,7 +18,8 @@ import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.common.domain.util.CommonProblem;
 
 import static ch.obya.pta.booking.domain.util.Samples.onePrivateSession;
-import static io.restassured.RestAssured.given;
+import static ch.obya.pta.booking.Tenancy.FRANCOIS;
+import static ch.obya.pta.booking.Tenancy.as;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.everyItem;
@@ -41,7 +42,7 @@ public class SessionResourceTest {
         var session = SessionId.create();
         when(bookingService.findOne(any())).thenReturn(Uni.createFrom()
                 .failure(CommonProblem.EntityNotFound.toException("Session", session.id()).get()));
-        given()
+        as(FRANCOIS)
                 .when()
                 .get("/{id}", Map.of("id", session.id()))
                 .then()
@@ -54,7 +55,7 @@ public class SessionResourceTest {
     void look_up_existing_session_resource_should_succeed_with_200() {
         var session = onePrivateSession.get();
         when(bookingService.findOne(session.id())).thenReturn(Uni.createFrom().item(session));
-        given()
+        as(FRANCOIS)
                 .when()
                 .get("/{id}", Map.of("id", session.id().id()))
                 .then()
@@ -76,7 +77,7 @@ public class SessionResourceTest {
         when(bookingService.book(session.id(), participant)).thenReturn(
                 Uni.createFrom().item(Booking.done(session.id(), participant, SubscriptionId.create())));
 
-        given()
+        as(FRANCOIS)
                 .when()
                 .post("/{id}/bookings/{participant}", session.id().id(), participant.id())
                 .then()
@@ -95,7 +96,7 @@ public class SessionResourceTest {
 
         when(bookingService.cancel(session.id(), participant)).thenReturn(Uni.createFrom().voidItem());
 
-        given()
+        as(FRANCOIS)
                 .when()
                 .delete("/{id}/bookings/{participant}", session.id().id(), participant.id())
                 .then()
@@ -108,7 +109,7 @@ public class SessionResourceTest {
         var session = onePrivateSession.get();
         when(bookingService.remove(session.id())).thenReturn(Uni.createFrom().voidItem());
 
-        given()
+        as(FRANCOIS)
                 .when()
                 .delete("/{id}", Map.of("id", session.id().id()))
                 .then()
@@ -120,7 +121,7 @@ public class SessionResourceTest {
     @Test
     void list_sessions_in_period_should_return_seeded_sessions_in_chronological_order_with_seat_availability() {
         var tomorrow = LocalDate.now().plusDays(1);
-        given()
+        as(FRANCOIS)
                 .when()
                 .queryParam("from", tomorrow.toString())
                 .queryParam("to", tomorrow.plusDays(2).toString())
@@ -149,7 +150,7 @@ public class SessionResourceTest {
 
     @Test
     void list_sessions_without_period_should_default_to_the_coming_week() {
-        given()
+        as(FRANCOIS)
                 .when()
                 .get()
                 .then()
@@ -163,7 +164,7 @@ public class SessionResourceTest {
 
     @Test
     void list_sessions_with_inverted_period_should_fail_with_400() {
-        given()
+        as(FRANCOIS)
                 .when()
                 .queryParam("from", LocalDate.now().toString())
                 .queryParam("to", LocalDate.now().minusDays(1).toString())
@@ -180,7 +181,7 @@ public class SessionResourceTest {
         when(bookingService.book(session.id(), participant)).thenReturn(
                 Uni.createFrom().failure(ch.obya.pta.booking.domain.util.BookingProblem.ConcurrentModification.toException(session.id().id()).get()));
 
-        given()
+        as(FRANCOIS)
                 .when()
                 .post("/{id}/bookings/{participant}", session.id().id(), participant.id())
                 .then()

@@ -8,7 +8,8 @@ import org.junit.jupiter.api.Test;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 
-import static io.restassured.RestAssured.given;
+import static ch.obya.pta.booking.Tenancy.FRANCOIS;
+import static ch.obya.pta.booking.Tenancy.as;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.notNullValue;
@@ -20,6 +21,9 @@ class SessionManagementTest {
 
     @jakarta.inject.Inject
     ch.obya.pta.booking.domain.repository.SessionRepository sessions;
+
+    @jakarta.inject.Inject
+    ch.obya.pta.common.tenant.Tenants tenants;
 
     static final String MOBILITY = "10000000-0000-0000-0000-000000000004";
     static final String MARCO = "60000000-0000-0000-0000-000000000002";
@@ -44,25 +48,25 @@ class SessionManagementTest {
     @Test
     void a_scheduled_session_can_be_found_and_changed() {
         var day = LocalDate.now().plusDays(40);
-        String id = given().contentType(ContentType.JSON).body(session(day, 2, 8))
+        String id = as(FRANCOIS).contentType(ContentType.JSON).body(session(day, 2, 8))
                 .when().post("/sessions")
                 .then().statusCode(201)
                 .body("title", equalTo("Mobility & stretching"), "maxSeats", equalTo(8), "bookedSeats", equalTo(0))
                 .extract().path("id");
 
-        given().when().get("/sessions/{id}/details", id)
+        as(FRANCOIS).when().get("/sessions/{id}/details", id)
                 .then().statusCode(200)
                 .body("instructor.name", equalTo("Marco Rossi"), "venue.name", equalTo("PT Agency studio"), "note", equalTo("Bring a mat"));
 
         var changed = session(day.plusDays(1), null, null);
         changed.put("title", "Mobility (evening)");
         changed.put("note", null);
-        given().contentType(ContentType.JSON).body(changed)
+        as(FRANCOIS).contentType(ContentType.JSON).body(changed)
                 .when().put("/sessions/{id}", id)
                 .then().statusCode(200)
                 .body("title", equalTo("Mobility (evening)"), "day", equalTo(day.plusDays(1).toString()), "maxSeats", nullValue());
 
-        given().when().get("/sessions/{id}/details", id).then().statusCode(200).body("note", nullValue());
+        as(FRANCOIS).when().get("/sessions/{id}/details", id).then().statusCode(200).body("note", nullValue());
     }
 
     @Test
@@ -71,7 +75,7 @@ class SessionManagementTest {
         var full = "00000000-0000-0000-0000-000000000002";
         var values = session(LocalDate.now().plusDays(1), 2, 3);
         values.put("title", "Small group HIIT");
-        given().contentType(ContentType.JSON).body(values)
+        as(FRANCOIS).contentType(ContentType.JSON).body(values)
                 .when().put("/sessions/{id}", full)
                 .then().statusCode(409).body("code", equalTo("QuotaBelowBookings"));
     }
@@ -80,29 +84,29 @@ class SessionManagementTest {
     void a_session_needs_its_article_title_and_time_slot() {
         var noArticle = session(LocalDate.now().plusDays(41), 1, 2);
         noArticle.remove("articleId");
-        given().contentType(ContentType.JSON).body(noArticle).when().post("/sessions").then().statusCode(400);
+        as(FRANCOIS).contentType(ContentType.JSON).body(noArticle).when().post("/sessions").then().statusCode(400);
 
         var noDay = session(LocalDate.now().plusDays(41), 1, 2);
         noDay.remove("day");
-        given().contentType(ContentType.JSON).body(noDay).when().post("/sessions").then().statusCode(400);
+        as(FRANCOIS).contentType(ContentType.JSON).body(noDay).when().post("/sessions").then().statusCode(400);
 
         var backwards = session(LocalDate.now().plusDays(41), 1, 2);
         backwards.put("stop", "16:00:00");
-        given().contentType(ContentType.JSON).body(backwards).when().post("/sessions").then().statusCode(400);
+        as(FRANCOIS).contentType(ContentType.JSON).body(backwards).when().post("/sessions").then().statusCode(400);
     }
 
     @Test
     void unknown_session_cannot_be_changed() {
-        given().contentType(ContentType.JSON).body(session(LocalDate.now().plusDays(42), 1, 2))
+        as(FRANCOIS).contentType(ContentType.JSON).body(session(LocalDate.now().plusDays(42), 1, 2))
                 .when().put("/sessions/{id}", java.util.UUID.randomUUID())
                 .then().statusCode(404);
     }
 
     @Test
     void instructors_and_venues_are_listed_for_the_forms() {
-        given().when().get("/instructors").then().statusCode(200)
+        as(FRANCOIS).when().get("/instructors").then().statusCode(200)
                 .body("name", hasItems("Léa Dubois", "Marco Rossi"), "[0].id", notNullValue());
-        given().when().get("/venues").then().statusCode(200)
+        as(FRANCOIS).when().get("/venues").then().statusCode(200)
                 .body("name", hasItems("Parc de Milan", "PT Agency studio"));
     }
 
@@ -128,14 +132,14 @@ class SessionManagementTest {
                 "Mobility & stretching", new ch.obya.pta.booking.domain.aggregate.Session.TimeSlot(day, java.time.LocalTime.of(17, 0),
                 java.time.LocalTime.of(18, 0), java.time.Duration.ofHours(1)), new ch.obya.pta.booking.domain.vo.Location("Studio A"),
                 ch.obya.pta.common.domain.vo.Quota.of(1, 1), bookings);
-        sessions.save(session).await().indefinitely();
+        tenants.run(ch.obya.pta.common.tenant.TenantId.of(FRANCOIS), () -> sessions.save(session)).await().indefinitely();
 
-        given().contentType(ContentType.JSON).body(session(day, 1, 2))
+        as(FRANCOIS).contentType(ContentType.JSON).body(session(day, 1, 2))
                 .when().put("/sessions/{id}", id.id())
                 .then().statusCode(200)
                 .body("bookedSeats", equalTo(2), "waitlisted", equalTo(1));
 
-        given().when().get("/sessions/{id}/bookings", id.id())
+        as(FRANCOIS).when().get("/sessions/{id}/bookings", id.id())
                 .then().statusCode(200)
                 .body("find { it.participant.id == '%s' }.status".formatted(first), equalTo("DONE"),
                         "find { it.participant.id == '%s' }.status".formatted(second), equalTo("WAITING"),

@@ -42,6 +42,8 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
 
     @BsonId
     public String id;
+    /** The business the session belongs to. */
+    public String tenantId;
     public String articleId;
     public String title;
     public LocalDate day;

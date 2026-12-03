@@ -71,6 +71,7 @@ public class ArticleStoreAdapter implements ArticleStore {
     }
 
     @Path("/articles")
+    @org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "shopping")
     public interface ArticleStoreRestClient {
         @GET

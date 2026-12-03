@@ -27,6 +27,8 @@ public class MongoAvailabilityEntity extends ReactivePanacheMongoEntityBase {
 
     @BsonId
     public String id;
+    /** The business the availability belongs to. */
+    public String tenantId;
     public List<HoursDocument> week = new ArrayList<>();
     public List<DaysOffDocument> daysOff = new ArrayList<>();
     public int bufferMinutes;
