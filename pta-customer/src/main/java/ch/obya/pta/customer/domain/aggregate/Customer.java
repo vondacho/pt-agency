@@ -165,6 +165,19 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
         return purchased;
     }
 
+    /**
+     * Whether the customer may take a trial ({@code trial}, an article to try the business): never a customer of it, i.e.
+     * no subscription ever, whatever its state, and no request waiting for another article.
+     */
+    public boolean newcomer(ArticleId trial) {
+        return subscriptions.isEmpty() && requests.stream().noneMatch(r -> r.isPending() && !r.articleId().equals(trial));
+    }
+
+    /** {@link #newcomer(ArticleId)} for no article in particular. */
+    public boolean newcomer() {
+        return newcomer(null);
+    }
+
     /** The subscription held for the same article that the candidate would overlap, if any. */
     public java.util.Optional<Subscription> overlapping(Subscription candidate) {
         return subscriptions.stream().filter(s -> s.overlappedBy(candidate)).findFirst();

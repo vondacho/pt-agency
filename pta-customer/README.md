@@ -6,3 +6,10 @@ another's participants. A `pta.booking` message is applied in the business it na
 messages named theirs belongs to `pta.tenant.legacy` (`PTA_TENANT_LEGACY`, by default `francois-marques`). In dev
 and test, `DevSeed` writes François Marques' participants (Alice, Bob) and Luisa Castañeda's (Camille, Sofia, each
 with a 10-class card).
+
+**Trying the business**: an article tagged `TRIAL` in pta-shopping is for newcomers, who have never been a customer
+of the business: no subscription ever, whatever its state, and no request waiting for another article. Asking for it
+at the desk is refused otherwise (409 `TrialForNewcomers`), and `GET /customers/{id}/purchases/eligibility` answers
+`possible: false, reason: TRIAL_TAKEN` (pta-invoicing asks it before a payment; `OVERLAP` for an overlapping
+subscription). A trial already paid for is recorded anyway. `GET /customers/{id}/purchases/newcomer` tells whether the
+customer may still take it.

@@ -104,6 +104,9 @@
           },
           "heldUntil" : {
             "$ref" : "#/components/schemas/LocalDate"
+          },
+          "reason" : {
+            "type" : "string"
           }
         }
       },
@@ -219,6 +222,14 @@
         "properties" : {
           "articleId" : {
             "$ref" : "#/components/schemas/UUID"
+          }
+        }
+      },
+      "Newcomer" : {
+        "type" : "object",
+        "properties" : {
+          "newcomer" : {
+            "type" : "boolean"
           }
         }
       },
@@ -885,6 +896,46 @@
           }
         },
         "summary" : "Eligibility",
+        "tags" : [ "Purchase Resource" ]
+      }
+    },
+    "/customers/{id}/purchases/newcomer" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Newcomer"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Newcomer"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Newcomer",
         "tags" : [ "Purchase Resource" ]
       }
     },

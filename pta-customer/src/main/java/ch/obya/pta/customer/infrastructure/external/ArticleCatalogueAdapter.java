@@ -35,7 +35,9 @@ public class ArticleCatalogueAdapter implements ArticleCatalogue {
     @Override
     public Uni<Terms> termsOf(ArticleId article) {
         return client.article(article.id())
-                .map(a -> new Terms(durationOf(a.profile()), a.quota() == null ? null : new Quota(a.quota().min(), a.quota().max())))
+                .map(a -> new Terms(durationOf(a.profile()), a.quota() == null ? null : new Quota(a.quota().min(), a.quota().max()),
+                        a.name() == null ? null : a.name().content(),
+                        a.profile() != null && a.profile().stream().anyMatch(t -> "TRIAL".equals(t.name()))))
                 .onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
                         ? CustomerProblem.UnknownArticle.toException(article.id()).get()
                         : CustomerProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
@@ -64,7 +66,10 @@ public class ArticleCatalogueAdapter implements ArticleCatalogue {
     }
 
     /** The part of pta-shopping's article representation needed here. */
-    public record ArticleView(List<TagView> profile, QuotaView quota) {
+    public record ArticleView(NameView name, List<TagView> profile, QuotaView quota) {
+        public record NameView(String content) {
+        }
+
         public record TagView(String name) {
         }
 

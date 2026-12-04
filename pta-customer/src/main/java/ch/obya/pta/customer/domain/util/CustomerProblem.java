@@ -23,6 +23,7 @@ public enum CustomerProblem implements Problem {
     RequestNotPending("Subscription request %s is %s, not pending."),
     RequestOfOtherArticle("Subscription request %s is for article %s, not %s."),
     UnknownArticle("Article %s is not in the catalogue."),
+    TrialForNewcomers("%s is for newcomers, to try: you have already been a customer."),
     ServiceUnavailable("Service %s is unavailable: %s");
 
     private final String text;

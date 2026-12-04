@@ -15,8 +15,14 @@ public interface ArticleCatalogue {
     /**
      * @param duration how long a subscription to the article lasts
      * @param quota    the article's quota, if any: its maximum is the number of sessions included
+     * @param name     the article's name
+     * @param trial    an article to try the business (profile tag TRIAL): for newcomers only
      */
-    record Terms(Period duration, Quota quota) {
+    record Terms(Period duration, Quota quota, String name, boolean trial) {
+        public Terms(Period duration, Quota quota) {
+            this(duration, quota, null, false);
+        }
+
         /** Sessions included, 0 when unlimited. */
         public int credits() {
             return quota == null || quota.max() == null ? 0 : quota.max();

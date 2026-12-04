@@ -110,7 +110,11 @@ public class CustomerService {
     /** A customer requests a subscription article, to be confirmed by the agency. */
     public Uni<SubscriptionRequest> requestSubscription(CustomerId customerId, ArticleId article) {
         return catalogue.termsOf(article) // the article must exist
-                .flatMap(terms -> findOne(customerId))
+                .flatMap(terms -> findOne(customerId).invoke(c -> {
+                    if (terms.trial() && !c.newcomer(article)) {
+                        throw CustomerProblem.TrialForNewcomers.toException(terms.name()).get();
+                    }
+                }))
                 .flatMap(c -> {
                     var request = c.request(article);
                     return repository.save(c).replaceWith(request);
@@ -148,6 +152,33 @@ public class CustomerService {
                 .flatMap(c -> subscriptionTo(article, from)
                         .map(subscription -> c.purchase(subscription, payment))
                         .flatMap(purchased -> repository.save(c).replaceWith(purchased)));
+    }
+
+    /**
+     * Whether the customer can buy the article from {@code from}, checked before taking a payment: not when it would
+     * overlap a subscription they hold ({@code heldUntil} its last day), nor a trial for who is no newcomer.
+     */
+    public Uni<PurchaseCheck> checkPurchase(CustomerId customerId, ArticleId article, LocalDate from) {
+        var start = from != null ? from : LocalDate.now();
+        return catalogue.termsOf(article).flatMap(terms -> findOne(customerId).map(c -> {
+            if (terms.trial() && !c.newcomer(article)) return new PurchaseCheck(false, null, PurchaseCheck.TRIAL_TAKEN);
+            var candidate = new Subscription(new Validity(start, start.plus(terms.duration()).minusDays(1)),
+                    terms.quota(), terms.credits(), article);
+            return c.overlapping(candidate)
+                    .map(s -> new PurchaseCheck(false, s.state().validity().to(), PurchaseCheck.OVERLAP))
+                    .orElseGet(() -> new PurchaseCheck(true, null, null));
+        }));
+    }
+
+    /** @param reason {@value #OVERLAP} or {@value #TRIAL_TAKEN} when not possible */
+    public record PurchaseCheck(boolean possible, LocalDate heldUntil, String reason) {
+        public static final String OVERLAP = "OVERLAP";
+        public static final String TRIAL_TAKEN = "TRIAL_TAKEN";
+    }
+
+    /** Whether the customer has never been a customer of the business (may take its trial). */
+    public Uni<Boolean> newcomer(CustomerId customerId) {
+        return findOne(customerId).map(c -> c.newcomer());
     }
 
     /**

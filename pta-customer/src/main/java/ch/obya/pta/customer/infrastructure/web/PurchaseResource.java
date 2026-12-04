@@ -32,10 +32,16 @@ public class PurchaseResource {
     }
 
     /**
-     * @param possible   false when the subscription would overlap one the customer holds for the same article
+     * @param possible   false when the subscription would overlap one the customer holds for the same article, or the
+     *                   article is a trial and the customer no newcomer
      * @param heldUntil  the last day of that overlapped subscription
+     * @param reason     OVERLAP or TRIAL_TAKEN when not possible
      */
-    public record Eligibility(boolean possible, LocalDate heldUntil) {
+    public record Eligibility(boolean possible, LocalDate heldUntil, String reason) {
+    }
+
+    /** @param newcomer never a customer of the business: may take its trial */
+    public record Newcomer(boolean newcomer) {
     }
 
     @Inject
@@ -48,10 +54,15 @@ public class PurchaseResource {
         if (article == null) {
             throw new BadRequestException("article is required");
         }
-        return service.overlappedBy(new CustomerId(id), new ArticleId(article), from)
-                .map(overlapped -> overlapped
-                        .map(s -> new Eligibility(false, s.state().validity().to()))
-                        .orElseGet(() -> new Eligibility(true, null)));
+        return service.checkPurchase(new CustomerId(id), new ArticleId(article), from)
+                .map(c -> new Eligibility(c.possible(), c.heldUntil(), c.reason()));
+    }
+
+    /** Whether the customer has never been a customer of the business, i.e. may take its trial. */
+    @GET
+    @Path("/newcomer")
+    public Uni<Newcomer> newcomer(@RestPath UUID id) {
+        return service.newcomer(new CustomerId(id)).map(Newcomer::new);
     }
 
     /**
