@@ -155,7 +155,7 @@ Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and,
 | `PTA_TENANT_MONGODB_URL`, `PTA_TENANT_IMPORT_DIR` | tenant | see [pta-tenant/README.md](pta-tenant/README.md) |
 | `PTA_TENANT_LEGACY` | booking, customer, shopping, invoicing | the business the data stored before tenants belongs to (default `francois-marques`) |
 | `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-www's public URL, where Stripe sends participants back |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PTA_PAYMENT_CURRENCY`, `PTA_INVOICING_MONGODB_URL` | invoicing | online payment, see [pta-invoicing/README.md](pta-invoicing/README.md); the currency matches the instance's `pta.brand.currency` |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_WEBHOOK_SECRET`, `PTA_PAYMENT_FEE_PERCENT`, `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS`, `PTA_INVOICING_MONGODB_URL` | invoicing | online payment, each business on its own Stripe account (Stripe Connect), in its currency (pta-tenant's), see [pta-invoicing/README.md](pta-invoicing/README.md) |
 | `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the client `pta-registration`, with which pta-www links new accounts to their participant |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | www, backoffice, workspace | the realm URL of pta-auth's Keycloak (`<KC_HOSTNAME>/realms/pta`) and the client secret of `pta-www`, resp. `pta-backoffice`, `pta-workspace` (the `PTA_*_CLIENT_SECRET` given to pta-auth) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |

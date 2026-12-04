@@ -6,10 +6,11 @@ the participant pays on Stripe's hosted page, so no card data reaches the coach.
 `pta-invoicing`, collections and indexes by Liquibase MongoDB); an order is one document, saved only if unchanged
 since read, so a notification and a reconciliation settling it at once cannot both win: the loser reads again.
 
-## Currency and payment methods, per instance
+## Currency and payment methods, per business
 
-- `PTA_PAYMENT_CURRENCY`: `chf` (default) or `eur`, e.g. `eur` for a coach in Portugal.
-- The methods offered are the ones **enabled in the instance's Stripe Dashboard** (Settings → Payment methods): no
+- The currency is the business's, as pta-tenant registers it (`PTA_TENANT_URL`), e.g. EUR for François in Portugal,
+  CHF for Luisa; `PTA_PAYMENT_CURRENCY` (`chf` by default) for a business pta-tenant does not know.
+- The methods offered are the ones **enabled in the business's Stripe Dashboard** (Settings → Payment methods): no
   method is imposed by the code. In Portugal: cards, **MB WAY** (immediate, confirmed in the app within 4 minutes)
   and **Multibanco** (a reference paid within 7 days: the order stays `PENDING` until Stripe's
   `checkout.session.async_payment_succeeded`). Neither MB WAY nor Multibanco supports recurring payments.
@@ -61,9 +62,16 @@ Pay with Stripe's [test cards](https://docs.stripe.com/testing), e.g. `4242 4242
 
 Without `STRIPE_SECRET_KEY`, online payment is reported unavailable and the shop only offers the desk.
 
-In production: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (of a webhook endpoint created in the dashboard for
-`https://<host>/webhooks/stripe`, with the four events above), `PTA_INVOICING_MONGODB_URL`, `PTA_PAYMENT_CURRENCY`,
-`PTA_SHOPPING_URL`, `PTA_CUSTOMER_URL`.
+In development, the test key of `.env` is François' own (`%dev.pta.payment.own-account-business`): his shop is paid
+on it as before. Setting up Luisa's in her back office (Payments) creates a **test-mode connected account** on that
+Stripe account (Connect must be enabled in its dashboard), and Stripe's onboarding in test mode takes test data.
+
+In production: `STRIPE_SECRET_KEY` (the platform's), `STRIPE_WEBHOOK_SECRET` (of a webhook endpoint created in the
+dashboard for `https://<host>/webhooks/stripe`, with the four events above), `STRIPE_CONNECT_WEBHOOK_SECRET` (of a
+second endpoint, at the same address, **listening to events on connected accounts**: the same four checkout events and
+`account.updated`), `PTA_PAYMENT_FEE_PERCENT`, `PTA_INVOICING_MONGODB_URL`, `PTA_TENANT_URL`, `PTA_SHOPPING_URL`,
+`PTA_CUSTOMER_URL`; `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` for a deployment from before the platform whose key is the
+coach's own.
 
 ## Several businesses
 
@@ -71,5 +79,25 @@ Every call names its business in the `X-PTA-Tenant` header (see [pta-common](../
 an order belongs to the business it was placed with. Stripe's notifications name no business: `/webhooks/stripe`
 finds it from the checkout session's order, then settles it there; the activations to retry are retried in each
 business having some, and a `pta.booking` message is applied in the business it names (one without names
-`pta.tenant.legacy`). One Stripe account and one currency still serve every business: each coach's own account
-(Stripe Connect) comes next.
+`pta.tenant.legacy`).
+
+## Each business paid on its own Stripe account (Stripe Connect)
+
+The platform's Stripe account is a Connect platform; each business connects its **own Stripe account** (a Standard
+account, with its own dashboard) and is the merchant of record of its customers' payments: the checkout is a **direct
+charge** on that account (`Stripe-Account` header), refunds too, and the platform takes `PTA_PAYMENT_FEE_PERCENT` of
+each payment as an application fee (given back with a refund). An order remembers the account and fee it was charged
+with.
+
+- `GET /payments/account`: how the business is paid: `CONNECTED` (its account takes payments), `OWN_ACCOUNT` (the key's
+  own account, `pta.payment.own-account-business`) or `NONE` yet; with the account's state at Stripe (asked again
+  while it does not take payments) and the business's currency.
+- `POST /payments/account/onboarding` `{email, country, returnUrl, refreshUrl}`: creates the business's account once
+  (idempotent per business), then answers a one-time link to **Stripe's onboarding**, where the business tells who it
+  is and where to pay the money out; Stripe sends it back to `returnUrl` (or `refreshUrl` once the link expired).
+  pta-backoffice's Payments page drives it.
+- `account.updated` (Connect webhook): the account's state follows (`charges_enabled`, `details_submitted`,
+  `payouts_enabled`); `checkouts/availability` is true once the account takes payments.
+
+Checkouts of a business with no account taking payments fail with 503 (`PaymentsNotConnected`), and the shop offers the
+desk only.

@@ -42,7 +42,9 @@ import ch.obya.pta.invoicing.domain.Order;
 
 /**
  * Stripe Checkout, through Stripe's REST API: the customer pays on Stripe's hosted page, so no card data reaches
- * the agency. Notifications (webhooks) are verified with the endpoint's signing secret, as Stripe documents it:
+ * the agency. With Stripe Connect, a business's payments are direct charges on its connected account (header
+ * {@code Stripe-Account}), the platform's fee taken as an application fee; an order without connected account is
+ * charged on the platform key's own account. Notifications (webhooks) are verified with the endpoint's signing secret, as Stripe documents it:
  * an HMAC-SHA256 of {@code timestamp.payload}, with a tolerance on the timestamp against replays.
  */
 @ApplicationScoped
@@ -66,8 +68,42 @@ public class StripeGateway implements PaymentGateway {
         @POST
         @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
         Uni<Refund> create(@HeaderParam("Authorization") String authorization,
-                           @HeaderParam("Idempotency-Key") String idempotencyKey, String form);
+                           @HeaderParam("Idempotency-Key") String idempotencyKey,
+                           @HeaderParam(ACCOUNT_HEADER) String account, String form);
     }
+
+    /** The header naming the connected account a call acts on; absent: the platform's own account. */
+    static final String ACCOUNT_HEADER = "Stripe-Account";
+
+    public record Account(String id, @JsonProperty("charges_enabled") boolean chargesEnabled,
+                          @JsonProperty("details_submitted") boolean detailsSubmitted,
+                          @JsonProperty("payouts_enabled") boolean payoutsEnabled) {
+    }
+
+    public record AccountLink(String url) {
+    }
+
+    @Path("/v1")
+    @RegisterRestClient(configKey = "stripe")
+    public interface StripeConnect {
+        @POST
+        @Path("/accounts")
+        @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+        Uni<Account> create(@HeaderParam("Authorization") String authorization,
+                            @HeaderParam("Idempotency-Key") String idempotencyKey, String form);
+
+        @GET
+        @Path("/accounts/{id}")
+        Uni<Account> get(@HeaderParam("Authorization") String authorization, @RestPath String id);
+
+        @POST
+        @Path("/account_links")
+        @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+        Uni<AccountLink> link(@HeaderParam("Authorization") String authorization, String form);
+    }
+
+    @RestClient
+    StripeConnect connect;
 
     @RestClient
     StripeRefunds refunds;
@@ -78,11 +114,13 @@ public class StripeGateway implements PaymentGateway {
         @POST
         @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
         Uni<Session> create(@HeaderParam("Authorization") String authorization,
-                            @HeaderParam("Idempotency-Key") String idempotencyKey, String form);
+                            @HeaderParam("Idempotency-Key") String idempotencyKey,
+                            @HeaderParam(ACCOUNT_HEADER) String account, String form);
 
         @GET
         @Path("/{id}")
-        Uni<Session> get(@HeaderParam("Authorization") String authorization, @RestPath String id);
+        Uni<Session> get(@HeaderParam("Authorization") String authorization, @HeaderParam(ACCOUNT_HEADER) String account,
+                         @RestPath String id);
     }
 
     @RestClient
@@ -96,6 +134,10 @@ public class StripeGateway implements PaymentGateway {
 
     @ConfigProperty(name = "pta.stripe.webhook-secret")
     java.util.Optional<String> webhookSecret;
+
+    /** The signing secret of the platform's Connect endpoint (events of the connected accounts). */
+    @ConfigProperty(name = "pta.stripe.connect-webhook-secret")
+    java.util.Optional<String> connectWebhookSecret = java.util.Optional.empty();
 
     @Override
     public boolean available() {
@@ -130,8 +172,11 @@ public class StripeGateway implements PaymentGateway {
         if (email != null && !email.isBlank()) {
             form.put("customer_email", email);
         }
+        if (order.merchantAccount() != null && order.applicationFee() > 0) {
+            form.put("payment_intent_data[application_fee_amount]", String.valueOf(order.applicationFee()));
+        }
         // the order's id: a retried creation returns the same session instead of a second one
-        return api.create(authorization(), "checkout-" + order.id(), encode(form))
+        return api.create(authorization(), "checkout-" + order.id(), order.merchantAccount(), encode(form))
                 .map(s -> new Checkout(s.id(), s.url()))
                 .onFailure().transform(f -> InvoicingProblem.ServiceUnavailable.toException("Stripe", f.getMessage()).get());
     }
@@ -139,18 +184,22 @@ public class StripeGateway implements PaymentGateway {
     @Override
     public Uni<Void> refund(Order order) {
         if (order.checkoutSession() == null) return Uni.createFrom().voidItem();
-        return api.get(authorization(), order.checkoutSession())
+        var account = order.merchantAccount();
+        // a direct charge is refunded by its account; the platform gives its fee back too
+        return api.get(authorization(), account, order.checkoutSession())
                 .flatMap(s -> s.paymentIntent() == null
                         ? Uni.createFrom().failure(InvoicingProblem.ServiceUnavailable.toException("Stripe", "no payment to refund").get())
-                        : refunds.create(authorization(), "refund-" + order.id(), encode(Map.of("payment_intent", s.paymentIntent()))))
+                        : refunds.create(authorization(), "refund-" + order.id(), account, encode(account != null && order.applicationFee() > 0
+                                ? Map.of("payment_intent", s.paymentIntent(), "refund_application_fee", "true")
+                                : Map.of("payment_intent", s.paymentIntent()))))
                 .onFailure().transform(f -> f instanceof ch.obya.pta.common.domain.util.Problem.Exception ? f
                         : InvoicingProblem.ServiceUnavailable.toException("Stripe", f.getMessage()).get())
                 .replaceWithVoid();
     }
 
     @Override
-    public Uni<Outcome> outcomeOf(String session) {
-        return api.get(authorization(), session)
+    public Uni<Outcome> outcomeOf(String session, String account) {
+        return api.get(authorization(), account, session)
                 .map(s -> outcome(s.status(), s.paymentStatus()))
                 .onFailure().transform(f -> InvoicingProblem.ServiceUnavailable.toException("Stripe", f.getMessage()).get());
     }
@@ -164,7 +213,42 @@ public class StripeGateway implements PaymentGateway {
     }
 
     @Override
-    public Notification parse(String payload, String signature) {
+    public Uni<String> createAccount(String business, String email, String country) {
+        if (!available()) return Uni.createFrom().failure(InvoicingProblem.PaymentUnavailable.toException().get());
+        var form = new LinkedHashMap<String, String>();
+        form.put("type", "standard");
+        form.put("metadata[business]", business);
+        if (email != null && !email.isBlank()) form.put("email", email);
+        if (country != null && !country.isBlank()) form.put("country", country.toUpperCase(java.util.Locale.ROOT));
+        return connect.create(authorization(), "account-" + business, encode(form)).map(Account::id)
+                .onFailure().transform(StripeGateway::unavailable);
+    }
+
+    @Override
+    public Uni<String> onboardingLink(String account, String refreshUrl, String returnUrl) {
+        var form = new LinkedHashMap<String, String>();
+        form.put("account", account);
+        form.put("refresh_url", refreshUrl);
+        form.put("return_url", returnUrl);
+        form.put("type", "account_onboarding");
+        return connect.link(authorization(), encode(form)).map(AccountLink::url)
+                .onFailure().transform(StripeGateway::unavailable);
+    }
+
+    @Override
+    public Uni<AccountState> account(String account) {
+        return connect.get(authorization(), account)
+                .map(a -> new AccountState(a.id(), a.chargesEnabled(), a.detailsSubmitted(), a.payoutsEnabled()))
+                .onFailure().transform(StripeGateway::unavailable);
+    }
+
+    private static Throwable unavailable(Throwable f) {
+        return f instanceof ch.obya.pta.common.domain.util.Problem.Exception ? f
+                : InvoicingProblem.ServiceUnavailable.toException("Stripe", f.getMessage()).get();
+    }
+
+    @Override
+    public Event parse(String payload, String signature) {
         verify(payload, signature, Instant.now());
         JsonNode event;
         try {
@@ -173,6 +257,12 @@ public class StripeGateway implements PaymentGateway {
             throw InvoicingProblem.InvalidNotification.toException("not JSON").get();
         }
         var type = event.path("type").asText();
+        if ("account.updated".equals(type)) {
+            var a = event.path("data").path("object");
+            return new AccountUpdated(event.path("id").asText(), new AccountState(a.path("id").asText(),
+                    a.path("charges_enabled").asBoolean(), a.path("details_submitted").asBoolean(),
+                    a.path("payouts_enabled").asBoolean()));
+        }
         var session = event.path("data").path("object");
         var outcome = switch (type) {
             case "checkout.session.completed" -> outcome("complete", session.path("payment_status").asText());
@@ -190,8 +280,9 @@ public class StripeGateway implements PaymentGateway {
 
     /** Checks the {@code Stripe-Signature} header: {@code t=<timestamp>,v1=<signature>[,v1=...]}. */
     void verify(String payload, String header, Instant now) {
-        var secret = webhookSecret.filter(s -> !s.isBlank())
-                .orElseThrow(InvoicingProblem.InvalidNotification.toException("no signing secret configured"));
+        var secrets = java.util.stream.Stream.of(webhookSecret, connectWebhookSecret)
+                .flatMap(java.util.Optional::stream).filter(s -> !s.isBlank()).toList();
+        if (secrets.isEmpty()) throw InvoicingProblem.InvalidNotification.toException("no signing secret configured").get();
         if (payload == null || header == null || header.isBlank()) {
             throw InvoicingProblem.InvalidNotification.toException("signature missing").get();
         }
@@ -216,9 +307,9 @@ public class StripeGateway implements PaymentGateway {
         if (Math.abs(now.getEpochSecond() - timestamp) > TOLERANCE_SECONDS) {
             throw InvoicingProblem.InvalidNotification.toException("timestamp outside the tolerance").get();
         }
-        var expected = sign(secret, timestamp + "." + payload);
-        var matches = signatures.stream().anyMatch(s -> MessageDigest.isEqual(
-                expected.getBytes(StandardCharsets.UTF_8), s.getBytes(StandardCharsets.UTF_8)));
+        var signed = timestamp + "." + payload;
+        var matches = secrets.stream().map(secret -> sign(secret, signed)).anyMatch(expected -> signatures.stream()
+                .anyMatch(s -> MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8), s.getBytes(StandardCharsets.UTF_8))));
         if (!matches) {
             throw InvoicingProblem.InvalidNotification.toException("signature does not match").get();
         }

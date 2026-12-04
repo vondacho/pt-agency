@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.obya.pta.common.domain.util.Problem;
+import ch.obya.pta.invoicing.application.PaymentGateway;
 import ch.obya.pta.invoicing.application.PaymentGateway.Outcome;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -75,7 +76,7 @@ class StripeSignatureTest {
         var now = Instant.now().getEpochSecond();
         var completed = """
                 {"id":"evt_2","type":"checkout.session.completed","data":{"object":{"id":"cs_2","client_reference_id":"o-2","payment_status":"paid"}}}""";
-        var notification = gateway.parse(completed, header(SECRET, now, completed));
+        var notification = (PaymentGateway.Notification) gateway.parse(completed, header(SECRET, now, completed));
         assertThat(notification.session()).isEqualTo("cs_2");
         assertThat(notification.order()).isEqualTo("o-2");
         assertThat(notification.outcome()).isEqualTo(Outcome.PAID);
@@ -85,7 +86,7 @@ class StripeSignatureTest {
         assertThat(gateway.parse(pending, header(SECRET, now, pending))).isNull();
 
         var expired = completed.replace("checkout.session.completed", "checkout.session.expired");
-        assertThat(gateway.parse(expired, header(SECRET, now, expired)).outcome()).isEqualTo(Outcome.EXPIRED);
+        assertThat(((PaymentGateway.Notification) gateway.parse(expired, header(SECRET, now, expired))).outcome()).isEqualTo(Outcome.EXPIRED);
         var other = "{\"id\":\"evt_3\",\"type\":\"customer.created\",\"data\":{\"object\":{}}}";
         assertThat(gateway.parse(other, header(SECRET, now, other))).isNull();
     }
@@ -96,5 +97,19 @@ class StripeSignatureTest {
         assertThat(StripeGateway.outcome("complete", "unpaid")).isEqualTo(Outcome.OPEN);
         assertThat(StripeGateway.outcome("open", "unpaid")).isEqualTo(Outcome.OPEN);
         assertThat(StripeGateway.outcome("expired", "unpaid")).isEqualTo(Outcome.EXPIRED);
+    }
+
+    @Test
+    void connect_events_are_signed_with_the_connect_secret_and_tell_an_account_s_state() {
+        gateway.connectWebhookSecret = Optional.of("whsec_connect_dummy");
+        var now = Instant.now().getEpochSecond();
+        var updated = """
+                {"id":"evt_9","type":"account.updated","account":"acct_1Luisa","data":{"object":{"id":"acct_1Luisa",
+                 "charges_enabled":true,"details_submitted":true,"payouts_enabled":false}}}""";
+        var event = gateway.parse(updated, header("whsec_connect_dummy", now, updated));
+        assertThat(event).isEqualTo(new PaymentGateway.AccountUpdated("evt_9",
+                new PaymentGateway.AccountState("acct_1Luisa", true, true, false)));
+        // the platform's endpoint secret still holds
+        assertThat(gateway.parse(updated, header(SECRET, now, updated))).isInstanceOf(PaymentGateway.AccountUpdated.class);
     }
 }

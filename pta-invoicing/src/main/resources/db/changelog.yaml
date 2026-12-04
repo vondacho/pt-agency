@@ -48,3 +48,15 @@ databaseChangeLog:
             collectionName: order
             keys: '{ "status": 1, "tenantId": 1 }'
             options: '{ "name": "order_status_tenant" }'
+  - changeSet:
+      id: 3.0.0-merchant
+      author: pt-agency
+      comment: Stripe Connect. Each business's merchant account (one document per business, its id the business's
+        slug); an account belongs to one business.
+      changes:
+        - createCollection:
+            collectionName: merchant
+        - createIndex:
+            collectionName: merchant
+            keys: '{ "account": 1 }'
+            options: '{ "name": "merchant_account", "unique": true }'

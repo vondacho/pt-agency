@@ -20,6 +20,8 @@ public enum InvoicingProblem implements Problem {
     AlreadyHeld("You already hold %s until %s: choose a start after that day."),
     IllegalTransition("Order %s is %s: it cannot become %s."),
     PaymentUnavailable("Online payment is not available."),
+    PaymentsNotConnected("Online payments are not set up yet: %s"),
+    OwnAccount("Payments of %s go to the platform's own Stripe account: there is nothing to connect."),
     InvalidNotification("The payment notification is not valid: %s"),
     ServiceUnavailable("Service %s is unavailable: %s"),
     ConcurrentModification("Order %s was changed meanwhile: try again.");

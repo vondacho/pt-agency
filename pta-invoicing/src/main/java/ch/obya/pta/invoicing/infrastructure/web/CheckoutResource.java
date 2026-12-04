@@ -50,11 +50,11 @@ public class CheckoutResource {
     @Inject
     CheckoutService service;
 
-    /** Whether online payment is configured. */
+    /** Whether the business's customers can pay online: the provider configured and the business's account ready. */
     @GET
     @Path("checkouts/availability")
-    public Availability availability() {
-        return new Availability(service.available());
+    public Uni<Availability> availability() {
+        return service.available().map(Availability::new);
     }
 
     /** Opens a checkout for a session in a held slot: booked once paid, refunded if the slot is lost meanwhile. */

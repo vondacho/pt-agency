@@ -39,6 +39,8 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
     public String appointment;
     public String format;
     public Instant refundedAt;
+    public String merchantAccount;
+    public long applicationFee;
     public long version;
 
     /** An order read from the database: it remembers the version it was read at. */
@@ -50,6 +52,7 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
                     e.amount, e.currency, e.startDate, e.createdAt, e.status, e.checkoutSession, e.checkoutUrl,
                     e.paidAt, e.activatedAt, e.attempts, e.lastError);
             appointment(e.appointment == null ? null : UUID.fromString(e.appointment), e.format, e.refundedAt);
+            payTo(e.merchantAccount, e.applicationFee);
             this.version = e.version;
         }
     }
@@ -73,6 +76,8 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
         appointment = order.appointment() == null ? null : order.appointment().toString();
         format = order.format();
         refundedAt = order.refundedAt();
+        merchantAccount = order.merchantAccount();
+        applicationFee = order.applicationFee();
         return this;
     }
 

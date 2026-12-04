@@ -52,6 +52,10 @@ public class Order {
     private UUID appointment;
     private String format;
     private Instant refundedAt;
+    /** The connected account the order is charged on; {@code null}: the platform's own account. */
+    private String merchantAccount;
+    /** The platform's fee on a connected account, in the currency's minor unit. */
+    private long applicationFee;
 
     public Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
                  Instant createdAt, Status status, String checkoutSession, String checkoutUrl, Instant paidAt,
@@ -86,6 +90,14 @@ public class Order {
         this.appointment = session;
         this.format = format;
         this.refundedAt = refundedAt;
+        return this;
+    }
+
+    /** Whom the order pays: a business's connected account (with the platform's fee), or the platform's own (null). */
+    public Order payTo(String account, long fee) {
+        ifThrow(() -> fee < 0 || fee >= amount || (account == null && fee > 0), InvoicingProblem.AmountInvalid.toException(fee));
+        this.merchantAccount = account;
+        this.applicationFee = fee;
         return this;
     }
 

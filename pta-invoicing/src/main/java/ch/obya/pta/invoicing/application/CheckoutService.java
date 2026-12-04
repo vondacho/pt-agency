@@ -65,34 +65,32 @@ public class CheckoutService {
     @Inject
     Appointments appointments;
 
-    @ConfigProperty(name = "pta.payment.currency")
-    String currency;
+    @Inject
+    PaymentAccounts accounts;
 
     @ConfigProperty(name = "pta.payment.checkout-expiry")
     Duration expiry;
 
-    public boolean available() {
-        return gateway.available();
+    /** Whether the business's customers can pay online: the provider configured, the business's account ready. */
+    public Uni<Boolean> available() {
+        return accounts.available();
     }
 
     /**
      * Opens a checkout for the customer to buy the article, starting on {@code start} (default today). The price
-     * is the catalogue's, in the instance's currency. {@value #ORDER_PLACEHOLDER} in the return URLs is replaced by the
+     * is the catalogue's, in the business's currency, paid to the business's account. {@value #ORDER_PLACEHOLDER} in the return URLs is replaced by the
      * order's id; the checkout speaks the customer's {@code language} when given.
      */
     public Uni<Order> checkout(UUID customer, UUID article, LocalDate start, String successUrl, String cancelUrl,
                                String language) {
         var lang = language == null ? null : language.toLowerCase(Locale.ROOT);
         var checkoutLanguage = lang != null && STARTS.containsKey(lang) ? lang : null;
-        if (!gateway.available()) {
-            return Uni.createFrom().failure(InvoicingProblem.PaymentUnavailable.toException().get());
-        }
         var today = LocalDate.now();
         var from = start != null ? start : today;
         if (from.isBefore(today) || from.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
             return Uni.createFrom().failure(InvoicingProblem.StartDateInvalid.toException(from, today.plusDays(MAX_DAYS_AHEAD)).get());
         }
-        return catalogue.article(article)
+        return accounts.payee().flatMap(payee -> accounts.currency().flatMap(currency -> catalogue.article(article)
                 .invoke(a -> {
                     if (!a.offered()) throw InvoicingProblem.NotForSale.toException(a.name(), "not on sale").get();
                     if (a.price() == null || a.price() <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "no price").get();
@@ -100,7 +98,10 @@ public class CheckoutService {
                 .call(a -> customers.heldUntil(customer, article, from).invoke(held -> held.ifPresent(until -> {
                     throw InvoicingProblem.AlreadyHeld.toException(a.name(), DAY.format(until)).get();
                 })))
-                .map(a -> Order.open(customer, article, a.name(), Math.round(a.price() * 100), currency, from))
+                .map(a -> {
+                    var order = Order.open(customer, article, a.name(), Math.round(a.price() * 100), currency, from);
+                    return order.payTo(payee.account(), payee.fee(order.amount()));
+                })
                 .call(orders::save)
                 .call(order -> customers.email(customer).onFailure().recoverWithItem(Optional.empty())
                         .flatMap(email -> gateway.createCheckout(order, email.orElse(null), checkoutLanguage,
@@ -113,7 +114,7 @@ public class CheckoutService {
                             order.failed(); // no checkout: nothing can be paid
                             return orders.save(order);
                         })
-                        .call(c -> orders.save(order)));
+                        .call(c -> orders.save(order)))));
     }
 
     /**
@@ -122,16 +123,14 @@ public class CheckoutService {
      */
     public Uni<Order> checkoutAppointment(UUID customer, UUID article, String format, UUID session, LocalDate day,
                                           String successUrl, String cancelUrl, String language) {
-        if (!gateway.available()) {
-            return Uni.createFrom().failure(InvoicingProblem.PaymentUnavailable.toException().get());
-        }
         var lang = language == null ? null : language.toLowerCase(Locale.ROOT);
         var checkoutLanguage = lang != null && STARTS.containsKey(lang) ? lang : null;
-        return catalogue.article(article)
+        return accounts.payee().flatMap(payee -> accounts.currency().flatMap(currency -> catalogue.article(article)
                 .map(a -> {
                     var price = a.priceIn(format);
                     if (price == null || price <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "not offered " + format).get();
-                    return Order.forAppointment(customer, article, a.name(), Math.round(price * 100), currency, day, session, format);
+                    var order = Order.forAppointment(customer, article, a.name(), Math.round(price * 100), currency, day, session, format);
+                    return order.payTo(payee.account(), payee.fee(order.amount()));
                 })
                 .call(orders::save)
                 .call(order -> customers.email(customer).onFailure().recoverWithItem(Optional.empty())
@@ -145,7 +144,7 @@ public class CheckoutService {
                             order.failed();
                             return orders.save(order).call(() -> appointments.release(session, customer));
                         })
-                        .call(c -> orders.save(order)));
+                        .call(c -> orders.save(order)))));
     }
 
     /**
@@ -170,8 +169,11 @@ public class CheckoutService {
      * applications on the same account) are ignored.
      */
     public Uni<Void> onNotification(String payload, String signature) {
-        var notification = gateway.parse(payload, signature);
-        if (notification == null) {
+        var event = gateway.parse(payload, signature);
+        if (event instanceof PaymentGateway.AccountUpdated updated) {
+            return accounts.onAccountUpdated(updated.state());
+        }
+        if (!(event instanceof PaymentGateway.Notification notification)) {
             return Uni.createFrom().voidItem();
         }
         return orders.tenantOfSession(notification.session())
@@ -192,7 +194,7 @@ public class CheckoutService {
                 })
                 .flatMap(o -> o.status() != Order.Status.PENDING || o.checkoutSession() == null
                         ? Uni.createFrom().item(o)
-                        : gateway.outcomeOf(o.checkoutSession())
+                        : gateway.outcomeOf(o.checkoutSession(), o.merchantAccount())
                                 .flatMap(outcome -> outcome == Outcome.OPEN ? Uni.createFrom().item(o) : settle(o.checkoutSession(), outcome))
                                 .onFailure().recoverWithItem(o));
     }

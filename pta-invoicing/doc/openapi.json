@@ -92,10 +92,22 @@
         "format" : "date-time",
         "examples" : [ "2022-03-10T16:15:50Z" ]
       },
+      "Link" : {
+        "type" : "object",
+        "properties" : {
+          "url" : {
+            "type" : "string"
+          }
+        }
+      },
       "LocalDate" : {
         "type" : "string",
         "format" : "date",
         "examples" : [ "2022-03-10" ]
+      },
+      "Mode" : {
+        "type" : "string",
+        "enum" : [ "CONNECTED", "OWN_ACCOUNT", "NONE" ]
       },
       "NewAppointmentCheckout" : {
         "type" : "object",
@@ -145,6 +157,23 @@
             "type" : "string"
           },
           "language" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Onboarding" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "returnUrl" : {
+            "type" : "string"
+          },
+          "refreshUrl" : {
             "type" : "string"
           }
         }
@@ -206,6 +235,29 @@
       "Status" : {
         "type" : "string",
         "enum" : [ "PENDING", "PAID", "ACTIVATED", "EXPIRED", "FAILED", "REFUNDED" ]
+      },
+      "Status1" : {
+        "type" : "object",
+        "properties" : {
+          "mode" : {
+            "$ref" : "#/components/schemas/Mode"
+          },
+          "account" : {
+            "type" : "string"
+          },
+          "chargesEnabled" : {
+            "type" : "boolean"
+          },
+          "detailsSubmitted" : {
+            "type" : "boolean"
+          },
+          "payoutsEnabled" : {
+            "type" : "boolean"
+          },
+          "currency" : {
+            "type" : "string"
+          }
+        }
       },
       "UUID" : {
         "type" : "string",
@@ -496,6 +548,75 @@
         },
         "summary" : "Order",
         "tags" : [ "Checkout Resource" ]
+      }
+    },
+    "/payments/account" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Status1"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Status",
+        "tags" : [ "Payment Account Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
+    "/payments/account/onboarding" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Onboarding"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Onboarding",
+        "tags" : [ "Payment Account Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
       }
     },
     "/webhooks/stripe" : {
