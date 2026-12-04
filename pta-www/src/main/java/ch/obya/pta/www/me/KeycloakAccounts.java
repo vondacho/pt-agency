@@ -28,13 +28,22 @@ import io.smallrye.mutiny.Uni;
 
 /**
  * The accounts at the identity provider (Keycloak's admin API), as far as pta-www needs them: linking an account to
- * its participant ({@value #CUSTOMER_ID} attribute, which only an administrator may set). pta-www acts as the client
+ * its participant in the request's business (a {@value #CUSTOMERS} value {@code business/customer id}, which only an
+ * administrator may set; an account is a participant of each business on its own). pta-www acts as the client
  * {@code pta-registration}, whose service account may view and manage users.
  */
 @ApplicationScoped
 public class KeycloakAccounts {
 
     static final String CUSTOMER_ID = "customer_id";
+    static final String CUSTOMERS = "customers";
+
+    @jakarta.inject.Inject
+    ch.obya.pta.common.tenant.TenantContext tenant;
+
+    /** The business whose customers were linked by {@value #CUSTOMER_ID} before the platform. */
+    @ConfigProperty(name = "pta.tenant.legacy")
+    java.util.Optional<String> legacy;
 
     public record Token(@JsonProperty("access_token") String accessToken) {
     }
@@ -93,18 +102,33 @@ public class KeycloakAccounts {
         return api.token(realm, "client_credentials", clientId, clientSecret).map(t -> "Bearer " + t.accessToken());
     }
 
-    /** The accounts already linked to that participant. */
+    /** The accounts already linked to that participant of the request's business. */
     public Uni<List<Account>> linkedTo(UUID customer) {
-        return authorization().flatMap(auth -> api.search(auth, realm, CUSTOMER_ID + ":" + customer, true));
+        var business = tenant.current().value();
+        return authorization().flatMap(auth -> api.search(auth, realm, CUSTOMERS + ":" + business + "/" + customer, true)
+                .flatMap(linked -> !linked.isEmpty() || legacy.map(String::strip).filter(business::equals).isEmpty()
+                        ? Uni.createFrom().item(linked)
+                        : api.search(auth, realm, CUSTOMER_ID + ":" + customer, true)));
     }
 
-    /** Links the account to the participant: its {@value #CUSTOMER_ID} attribute, the other attributes kept. */
+    /**
+     * Links the account to the participant of the request's business: a {@value #CUSTOMERS} value, replacing the one
+     * of that business; the other businesses' and the other attributes kept.
+     */
     public Uni<Void> link(String account, UUID customer) {
+        var prefix = tenant.current().value() + "/";
         return authorization().flatMap(auth -> api.user(auth, realm, account).flatMap(user -> {
             var attributes = user.has("attributes") && user.get("attributes").isObject()
                     ? (ObjectNode) user.get("attributes") : user.putObject("attributes");
-            ArrayNode values = attributes.putArray(CUSTOMER_ID);
-            values.add(customer.toString());
+            var kept = new java.util.ArrayList<String>();
+            if (attributes.get(CUSTOMERS) instanceof ArrayNode existing) {
+                existing.forEach(v -> {
+                    if (!v.asText().startsWith(prefix)) kept.add(v.asText());
+                });
+            }
+            ArrayNode values = attributes.putArray(CUSTOMERS);
+            kept.forEach(values::add);
+            values.add(prefix + customer);
             return api.update(auth, realm, account, user);
         }));
     }

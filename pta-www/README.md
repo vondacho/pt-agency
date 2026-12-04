@@ -24,6 +24,7 @@ To work on the SPA alone, `npm start` in `src/main/webui` serves it on :4200 and
 | Property / variable | Default | Purpose |
 |---|---|---|
 | `PTA_BOOKING_URL` | `http://localhost:8080` | Base URL of pta-booking |
+| `PTA_TENANT_LEGACY` | (none) | the business whose participants' accounts were linked before the platform (claim `customer_id`); elsewhere an account's participant is its `customers` value of the site's business (see [pta-auth](../pta-auth/README.md#sign-up)) |
 
 ## API
 

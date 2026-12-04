@@ -7,22 +7,36 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
 import org.eclipse.microprofile.jwt.JsonWebToken;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
+import ch.obya.pta.common.tenant.TenantContext;
 
 import io.quarkus.security.identity.SecurityIdentity;
 
 import ch.obya.pta.www.Problems;
 
 /**
- * The signed-in participant. Their participant id (pta-customer's customer id) is the {@value #CUSTOMER_ID} claim
- * of their token, set by the identity provider: it never comes from the request itself.
+ * The signed-in participant. One account signs in to every business of the platform, and is a participant (a
+ * pta-customer customer) of each business on its own: the {@value #CUSTOMERS} claim of their token lists them as
+ * {@code business/customer id}, set by the identity provider; it never comes from the request itself. An account
+ * linked before the platform has its customer of the business {@code pta.tenant.legacy} in the {@value #CUSTOMER_ID}
+ * claim.
  */
 @RequestScoped
 public class Participant {
 
     static final String CUSTOMER_ID = "customer_id";
+    public static final String CUSTOMERS = "customers";
 
     @Inject
     SecurityIdentity identity;
+
+    @Inject
+    TenantContext tenant;
+
+    /** The business whose customers were linked by {@value #CUSTOMER_ID} before the platform; none: no such account. */
+    @ConfigProperty(name = "pta.tenant.legacy")
+    Optional<String> legacy;
 
     /**
      * Required on state-changing requests. A cross-site page cannot send a custom header without a CORS preflight,
@@ -54,15 +68,34 @@ public class Participant {
         return participant;
     }
 
-    /** Participant id, when the account is linked to a customer. */
+    /** Participant id in the request's business, when the account is linked to one of its customers. */
     public Optional<UUID> id() {
         if (!signedIn() || !(identity.getPrincipal() instanceof JsonWebToken token)) {
             return Optional.empty();
         }
+        var business = tenant.current().value();
+        var prefix = business + "/";
+        var linked = values(token.getClaim(CUSTOMERS)).stream()
+                .filter(v -> v.startsWith(prefix))
+                .map(v -> v.substring(prefix.length()))
+                .findFirst()
+                .flatMap(Participant::toUuid);
+        if (linked.isPresent() || legacy.map(String::strip).filter(business::equals).isEmpty()) return linked;
         return Optional.ofNullable(token.<Object>getClaim(CUSTOMER_ID))
                 .map(Object::toString)
                 .map(String::trim)
                 .flatMap(Participant::toUuid);
+    }
+
+    /** A claim's values: a JSON array, or a single one. */
+    private static java.util.List<String> values(Object claim) {
+        if (claim == null) return java.util.List.of();
+        if (claim instanceof jakarta.json.JsonArray array) {
+            return array.stream().map(v -> v instanceof jakarta.json.JsonString s ? s.getString() : v.toString())
+                    .map(String::trim).toList();
+        }
+        if (claim instanceof java.util.Collection<?> list) return list.stream().map(String::valueOf).map(String::trim).toList();
+        return java.util.List.of(claim.toString().replace("\"", "").trim());
     }
 
     /** The account's id at the identity provider (the token's subject). */
