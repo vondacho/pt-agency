@@ -9,7 +9,8 @@ the platform's businesses: it stores no data of its own.
   classes, passes), hosts per portal (customers' site, back office, coach workspace), **status** (a suspended business's
   portals answer 503). Saved in pta-tenant, keeping what the console does not edit (the brand); its sign-in follows: a
   Keycloak organization whose alias is the slug, named like it, with its hosts as domains and the groups `owner`,
-  `staff` and `coach`. Also the **languages of its portals** and the default one (its brand's `languages` and
+  `staff` and `coach`, and with what its sign-in pages show it: its customer site's address (`ptaSite`, from
+  `PTA_CUSTOMER_SITE`) and its languages (`ptaLanguages`). Also the **languages of its portals** and the default one (its brand's `languages` and
   `defaultLanguage`): its customer, office and coach portals offer those.
 - **People**: who works for a business and as what (owner, staff, coach: the organization's groups). Someone the
   platform does not know gets an account and an e-mail to confirm their address and choose their password ("Invited"
@@ -39,5 +40,6 @@ changes made in dev last until then.
 |---|---|---|
 | `PTA_TENANT_URL` | `http://localhost:8086` | pta-tenant |
 | `PTA_INVOICING_URL` | `http://localhost:8084` | pta-invoicing |
+| `PTA_CUSTOMER_SITE` | `https://{host}` | a business's customer site from its host, for its sign-in pages (logo, colours, way back) |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | | the realm (e.g. `https://auth.example/realms/pta`) and the secret of client `pta-console`; the admin API is reached at the same Keycloak |
 | `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers) |

@@ -95,6 +95,10 @@ public class Businesses {
     @Inject
     ObjectMapper json;
 
+    /** The address of a business's customer site, from its host: {@code {host}} replaced, e.g. https://{host}. */
+    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "pta.console.customer-site", defaultValue = "https://{host}")
+    String customerSite;
+
     public Uni<List<Summary>> all() {
         return tenants.all().onFailure().transform(f -> Problems.relay(f, TENANT_UNAVAILABLE))
                 .flatMap(list -> organizations().map(orgs -> list.stream()
@@ -147,7 +151,7 @@ public class Businesses {
                     }
                     return tenants.put(id, tenant).onFailure().transform(f -> Problems.relay(f, TENANT_UNAVAILABLE));
                 })
-                .flatMap(saved -> signIn(id, saved.path("name").asText(), hosts(saved)))
+                .flatMap(saved -> signIn(id, saved.path("name").asText(), hosts(saved), brandOf(saved)))
                 .flatMap(org -> one(id));
     }
 
@@ -166,7 +170,7 @@ public class Businesses {
         }
         var email = input.email().strip().toLowerCase(java.util.Locale.ROOT);
         return tenants.one(id).onFailure().transform(f -> Problems.relay(f, TENANT_UNAVAILABLE))
-                .flatMap(t -> signIn(id, t.path("name").asText(), hosts(t)))
+                .flatMap(t -> signIn(id, t.path("name").asText(), hosts(t), brandOf(t)))
                 .flatMap(org -> keycloak.call((api, auth) -> api.usersByEmail(auth, keycloak.realm(), email, true)
                                 .flatMap(found -> !found.isEmpty() ? Uni.createFrom().item(found.getFirst().id())
                                         : roles.isEmpty() ? Uni.createFrom().nullItem() : invite(api, auth, email, input))
@@ -205,18 +209,38 @@ public class Businesses {
                         .collect().last().replaceWithVoid());
     }
 
+    /**
+     * What its sign-in pages draw the business with, as its organization's attributes: the address of its customer site
+     * (ptaSite: its logo, colours and the way back) and the languages of its site (ptaLanguages).
+     */
+    Map<String, List<String>> brandOf(ObjectNode tenant) {
+        var attributes = new java.util.TreeMap<String, List<String>>();
+        for (var h : tenant.path("hosts")) {
+            if ("WWW".equals(h.path("portal").asText()) && !h.path("host").asText().equals("localhost")) {
+                attributes.put("ptaSite", List.of(customerSite.replace("{host}", h.path("host").asText())));
+                break;
+            }
+        }
+        var languages = new ArrayList<String>();
+        tenant.path("brand").path("languages").forEach(l -> languages.add(l.asText()));
+        if (!languages.isEmpty()) attributes.put("ptaLanguages", languages);
+        return attributes;
+    }
+
     /** The business's organization, created or brought up to date, with the groups of its roles. */
-    Uni<Organization> signIn(String id, String name, List<String> domains) {
+    Uni<Organization> signIn(String id, String name, List<String> domains, Map<String, List<String>> attributes) {
         return keycloak.call((api, auth) -> organization(api, auth, id).flatMap(found -> {
                     var wanted = new Organization(found.map(Organization::id).orElse(null), name, id, true,
-                            "The business " + id, domains.stream().map(KeycloakAdmin.Domain::new).toList());
+                            "The business " + id, domains.stream().map(KeycloakAdmin.Domain::new).toList(), attributes);
                     if (found.isEmpty()) {
                         return api.createOrganization(auth, keycloak.realm(), wanted)
-                                .map(r -> new Organization(KeycloakAdmin.createdId(r), name, id, true, wanted.description(), wanted.domains()))
+                                .map(r -> new Organization(KeycloakAdmin.createdId(r), name, id, true, wanted.description(),
+                                        wanted.domains(), attributes))
                                 .invoke(o -> LOG.infof("organization %s created for business %s", o.id(), id));
                     }
                     var org = found.get();
-                    var same = name.equals(org.name()) && domainNames(org).equals(new TreeSet<>(domains));
+                    var same = name.equals(org.name()) && domainNames(org).equals(new TreeSet<>(domains))
+                            && attributes.equals(org.attributes() == null ? Map.of() : new java.util.TreeMap<>(org.attributes()));
                     return same ? Uni.createFrom().item(org)
                             : api.updateOrganization(auth, keycloak.realm(), org.id(), wanted).replaceWith(wanted);
                 })
@@ -246,7 +270,7 @@ public class Businesses {
     }
 
     private Uni<Map<String, Organization>> organizations() {
-        return keycloak.call((api, auth) -> api.organizations(auth, keycloak.realm(), 0, 1000))
+        return keycloak.call((api, auth) -> api.organizations(auth, keycloak.realm(), 0, 1000, false))
                 .map(list -> list.stream().collect(Collectors.toMap(Organization::alias, o -> o, (a, b) -> a)))
                 .onFailure().transform(f -> Problems.relay(f, SIGN_IN_UNAVAILABLE));
     }
@@ -256,7 +280,7 @@ public class Businesses {
     }
 
     private Uni<Optional<Organization>> organization(KeycloakAdmin.Api api, String auth, String id) {
-        return api.organizations(auth, keycloak.realm(), 0, 1000)
+        return api.organizations(auth, keycloak.realm(), 0, 1000, false)
                 .map(list -> list.stream().filter(o -> id.equals(o.alias())).findFirst());
     }
 

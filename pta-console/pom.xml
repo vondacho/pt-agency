@@ -9,7 +9,7 @@
     <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
   </parent>
   <artifactId>pta-console</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
   <packaging>jar</packaging>
   <description>The platform operator's console: hosts the operator SPA; manages the businesses in pta-tenant and Keycloak, reads the platform's fees</description>
   <dependencies>

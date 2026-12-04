@@ -43,8 +43,9 @@ public class KeycloakAdmin {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
+    /** @param attributes what the sign-in pages draw the business with: ptaSite (its customer site), ptaLanguages */
     public record Organization(String id, String name, String alias, Boolean enabled, String description,
-                               List<Domain> domains) {
+                               List<Domain> domains, Map<String, List<String>> attributes) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -66,7 +67,8 @@ public class KeycloakAdmin {
         @GET
         @Path("/admin/realms/{realm}/organizations")
         Uni<List<Organization>> organizations(@HeaderParam("Authorization") String auth, @RestPath String realm,
-                                              @RestQuery Integer first, @RestQuery Integer max);
+                                              @RestQuery Integer first, @RestQuery Integer max,
+                                              @RestQuery Boolean briefRepresentation);
 
         @POST
         @Path("/admin/realms/{realm}/organizations")

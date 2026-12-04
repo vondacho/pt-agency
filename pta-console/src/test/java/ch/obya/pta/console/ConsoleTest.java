@@ -118,7 +118,8 @@ class ConsoleTest {
                  "hosts":[{"host":"studio-nord.ch","portal":"WWW"},{"host":"office.studio-nord.ch","portal":"BACKOFFICE"}]}""")));
         wiremock.verifyThat(postRequestedFor(urlPathEqualTo(ADMIN + "/organizations")).withRequestBody(equalToJson("""
                 {"name":"Studio Nord","alias":"studio-nord","enabled":true,"description":"The business studio-nord",
-                 "domains":[{"name":"studio-nord.ch"},{"name":"office.studio-nord.ch"}]}""")));
+                 "domains":[{"name":"studio-nord.ch"},{"name":"office.studio-nord.ch"}],
+                 "attributes":{"ptaSite":["https://studio-nord.ch"]}}""")));
         for (var role : new String[]{"owner", "staff", "coach"}) {
             wiremock.verifyThat(postRequestedFor(urlPathEqualTo(ADMIN + "/organizations/o9/groups"))
                     .withRequestBody(matchingJsonPath("$.name", WireMock.equalTo(role))));
@@ -131,7 +132,7 @@ class ConsoleTest {
         wiremock.register(get(urlPathEqualTo("/tenants/francois-marques")).willReturn(okJson(FRANCOIS)));
         wiremock.register(put(urlPathEqualTo("/tenants/francois-marques")).willReturn(okJson(FRANCOIS)));
         wiremock.register(get(urlPathEqualTo(ADMIN + "/organizations"))
-                .willReturn(okJson("[{\"id\":\"o1\",\"name\":\"François Marques\",\"alias\":\"francois-marques\",\"domains\":[{\"name\":\"francois-marques.localhost\"}]}]")));
+                .willReturn(okJson("[{\"id\":\"o1\",\"name\":\"François Marques\",\"alias\":\"francois-marques\",\"domains\":[{\"name\":\"francois-marques.localhost\"}],\"attributes\":{\"ptaSite\":[\"https://francois-marques.localhost\"],\"ptaLanguages\":[\"pt\",\"en\"]}}]")));
         wiremock.register(get(urlPathMatching(ADMIN + "/organizations/o1/(groups|members)")).willReturn(okJson("[]")));
         wiremock.register(post(urlPathEqualTo(ADMIN + "/organizations/o1/groups")).willReturn(aResponse().withStatus(201)));
         given().header("X-PTA-Request", "1").contentType("application/json").body("{\"name\":\"François Marques\",\"status\":\"SUSPENDED\"}")
@@ -149,7 +150,7 @@ class ConsoleTest {
         wiremock.register(get(urlPathEqualTo("/tenants/francois-marques")).willReturn(okJson(FRANCOIS)));
         wiremock.register(put(urlPathEqualTo("/tenants/francois-marques")).willReturn(okJson(FRANCOIS)));
         wiremock.register(get(urlPathEqualTo(ADMIN + "/organizations"))
-                .willReturn(okJson("[{\"id\":\"o1\",\"name\":\"François Marques\",\"alias\":\"francois-marques\",\"domains\":[{\"name\":\"francois-marques.localhost\"}]}]")));
+                .willReturn(okJson("[{\"id\":\"o1\",\"name\":\"François Marques\",\"alias\":\"francois-marques\",\"domains\":[{\"name\":\"francois-marques.localhost\"}],\"attributes\":{\"ptaSite\":[\"https://francois-marques.localhost\"],\"ptaLanguages\":[\"pt\",\"en\"]}}]")));
         wiremock.register(get(urlPathMatching(ADMIN + "/organizations/o1/(groups|members)")).willReturn(okJson("[]")));
         wiremock.register(post(urlPathEqualTo(ADMIN + "/organizations/o1/groups")).willReturn(aResponse().withStatus(201)));
         given().header("X-PTA-Request", "1").contentType("application/json")
@@ -177,7 +178,7 @@ class ConsoleTest {
     void someone_new_gets_an_account_an_invitation_and_their_roles() {
         wiremock.register(get(urlPathEqualTo("/tenants/francois-marques")).willReturn(okJson(FRANCOIS)));
         wiremock.register(get(urlPathEqualTo(ADMIN + "/organizations"))
-                .willReturn(okJson("[{\"id\":\"o1\",\"name\":\"François Marques\",\"alias\":\"francois-marques\",\"domains\":[{\"name\":\"francois-marques.localhost\"}]}]")));
+                .willReturn(okJson("[{\"id\":\"o1\",\"name\":\"François Marques\",\"alias\":\"francois-marques\",\"domains\":[{\"name\":\"francois-marques.localhost\"}],\"attributes\":{\"ptaSite\":[\"https://francois-marques.localhost\"],\"ptaLanguages\":[\"pt\",\"en\"]}}]")));
         wiremock.register(get(urlPathEqualTo(ADMIN + "/organizations/o1/groups")).willReturn(okJson("""
                 [{"id":"g1","name":"owner"},{"id":"g2","name":"staff"},{"id":"g3","name":"coach"}]""")));
         wiremock.register(get(urlPathEqualTo(ADMIN + "/users")).willReturn(okJson("[]")));
