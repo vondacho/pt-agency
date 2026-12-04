@@ -16,12 +16,38 @@ public class CurrentBusiness {
     @ConfigProperty(name = "pta.portal.public-url")
     Optional<String> configuredUrl;
 
+    /** The portal's languages when the business has none of its own (or serves a fixed one, unregistered). */
+    @ConfigProperty(name = "pta.portal.languages", defaultValue = "fr,en,de,es,pt")
+    java.util.List<String> configuredLanguages;
+
+    @ConfigProperty(name = "pta.portal.default-language", defaultValue = "en")
+    String configuredDefault;
+
+    /** @param languages the languages offered, in the order of the language switch */
+    public record Languages(java.util.List<String> languages, String defaultLanguage) {
+    }
+
     private Business business;
     private String origin;
 
     void byHost(Business business, String origin) {
         this.business = business;
         this.origin = origin;
+    }
+
+    /**
+     * The languages the portal speaks for the business: those of its brand in pta-tenant, else
+     * {@code pta.portal.languages} and {@code pta.portal.default-language}.
+     */
+    public Languages languages() {
+        var brand = business().map(b -> b.tenant().brand());
+        var own = brand.map(TenantRegistry.Brand::languages).filter(l -> l != null && !l.isEmpty());
+        if (own.isPresent()) {
+            var preferred = brand.map(TenantRegistry.Brand::defaultLanguage).filter(own.get()::contains).orElse(own.get().getFirst());
+            return new Languages(own.get(), preferred);
+        }
+        var preferred = configuredLanguages.contains(configuredDefault) ? configuredDefault : configuredLanguages.getFirst();
+        return new Languages(configuredLanguages, preferred);
     }
 
     /** The business as pta-tenant registers it; empty when the portal serves a fixed one ({@code pta.tenant}). */

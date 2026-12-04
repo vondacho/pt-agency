@@ -38,6 +38,7 @@ reached at. With the build property `pta.tenant.edge=true`, `TenantRequestFilter
 | `pta.tenant` | when set, always this business (one portal per business); empty: the business whose portal answers at the host |
 | `quarkus.rest-client.tenant.url` | pta-tenant, which registers the businesses and their hosts (`edge.TenantRegistry`) |
 | `pta.tenant.cache` | how long a host's business is kept (default 60s) |
+| `pta.portal.languages`, `pta.portal.default-language` | the portal's languages (default `fr,en,de,es,pt`, `en`) when its business has none in pta-tenant: `CurrentBusiness.languages()` |
 | `pta.portal.public-url` | the portal's address when it serves a fixed business (else the address it was reached at, `CurrentBusiness.publicUrl()`) |
 
 A host no business's portal answers at gets 404. `edge.CurrentBusiness` holds the business as registered (name,
