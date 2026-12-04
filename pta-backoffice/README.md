@@ -13,7 +13,9 @@ its API calls (`/api/**`) to pta-shopping, pta-customer and pta-booking. It stor
 ## Access
 
 Every page needs a signed-in user (OpenID Connect code flow, client `pta-backoffice`; the session is an HttpOnly
-cookie, no token reaches the browser). The API needs the realm role **`staff`** in the access token, except `/api/me`,
+cookie, no token reaches the browser). The API needs the role **`staff` of the business it serves**: the group `staff` of
+that business's organization (see [pta-auth](../pta-auth/README.md#one-sign-in-several-businesses)); staff of another
+business is nobody here. Except `/api/me`,
 which tells the SPA whether the user is staff: others see "No access to the back office". State-changing calls need
 the `X-PTA-Request: 1` header, which the SPA sends (protection from CSRF, with the Lax session cookie).
 
