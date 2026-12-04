@@ -2,10 +2,13 @@
   The agency's sign-in form: user name or e-mail, password, "Forgot password?" when the realm allows resetting it.
 -->
 <#import "template.ftl" as layout>
-<#assign backOffice = (client?? && client.clientId?? && client.clientId == "pta-backoffice")>
+<#-- a staff portal (office, coaches, operator): its own words, and no sign-up (only customers sign up) -->
+<#assign clientId = (client?? && client.clientId??)?then(client.clientId, "")>
+<#assign portals = {"pta-backoffice": "Office", "pta-workspace": "Coach", "pta-console": "Admin"}>
+<#assign staffPortal = portals[clientId]!"">
 <@layout.registrationLayout displayMessage=!messagesPerField.existsError('username','password') displayInfo=false; section>
   <#if section = "header">
-    <#if backOffice>${msg("ptaSignInBackOffice")}<#else>${msg("ptaSignInTo", (realm.displayName?has_content)?then(realm.displayName, "PT Agency"))}</#if>
+    <#if staffPortal?has_content>${msg("ptaSignIn" + staffPortal)}<#else>${msg("ptaSignInTo", (realm.displayName?has_content)?then(realm.displayName, "PT Agency"))}</#if>
   <#elseif section = "form">
     <#if realm.password>
       <form id="kc-form-login" class="pta-form" action="${url.loginAction}" method="post"
@@ -53,11 +56,11 @@
         </div>
       </form>
     </#if>
-    <#if realm.password && realm.registrationAllowed && !registrationDisabled?? && !backOffice>
+    <#if realm.password && realm.registrationAllowed && !registrationDisabled?? && !staffPortal?has_content>
       <p class="signup">${msg("ptaNewHere", (realm.displayName?has_content)?then(realm.displayName, "PT Agency"))} <a href="${url.registrationUrl}">${msg("ptaCreateAccount")}</a></p>
     </#if>
     <#if client?? && client.baseUrl?has_content>
-      <p class="back"><a href="${client.baseUrl}"><#if backOffice>${msg("ptaBackToBackOffice")}<#else>${msg("ptaBackToSite")}</#if></a></p>
+      <p class="back"><a href="${client.baseUrl}"><#if staffPortal?has_content>${msg("ptaBackTo" + staffPortal)}<#else>${msg("ptaBackToSite")}</#if></a></p>
     </#if>
   </#if>
 </@layout.registrationLayout>

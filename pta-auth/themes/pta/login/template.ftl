@@ -4,7 +4,10 @@
   <@layout.registrationLayout ...; section>; any parameter this frame does not use is accepted (others...).
 -->
 <#macro registrationLayout bodyClass="" displayInfo=false displayMessage=true displayRequiredFields=false showAnotherWayIfPresent=true others...>
-<#assign backOffice = (client?? && client.clientId?? && client.clientId == "pta-backoffice")>
+<#-- the portal signing in, named under the brand: the office's, the coaches', the operator's (none for the customers') -->
+<#assign clientId = (client?? && client.clientId??)?then(client.clientId, "")>
+<#assign portalKeys = {"pta-backoffice": "ptaPortalOffice", "pta-workspace": "ptaPortalCoach", "pta-console": "ptaPortalAdmin"}>
+<#assign portal = (portalKeys[clientId]??)?then(msg(portalKeys[clientId]), "")>
 <#-- the brand of this instance: the realm's display name, its logo and colours from the environment (theme.properties) -->
 <#assign brandName = (realm.displayName?has_content)?then(realm.displayName, "PT Agency")>
 <#assign brandWords = brandName?split(" ")?filter(w -> w?has_content)>
@@ -21,7 +24,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light dark">
-  <title>${msg("ptaPageTitle", brandName)}<#if backOffice> · ${msg("ptaBackOffice")}</#if></title>
+  <title>${msg("ptaPageTitle", brandName)}<#if portal?has_content> · ${portal}</#if></title>
   <link rel="icon" href="${url.resourcesPath}/img/favicon.ico">
   <#if properties.scripts?has_content>
     <#list properties.scripts?split(' ') as script>
@@ -52,7 +55,7 @@
         <#else>
           <span class="logo" aria-hidden="true">${brandInitials}</span>
         </#if>
-        <span class="brand-name">${brandName}<#if backOffice> <span class="sub">${msg("ptaBackOffice")}</span></#if></span>
+        <span class="brand-name">${brandName}<#if portal?has_content> <span class="sub">${portal}</span></#if></span>
       </a>
     </div>
   </header>
@@ -93,8 +96,9 @@
 
   <footer class="site-footer">
     <div class="container">
-      © ${brandName}<#if backOffice> · ${msg("ptaBackOffice")}</#if>
-      <#if !backOffice && realm.internationalizationEnabled && locale?? && locale.supported?size gt 1>
+      © ${brandName}<#if portal?has_content> · ${portal}</#if>
+      <#-- every portal's sign-in speaks the realm's languages; the portal passes its own (ui_locales) -->
+      <#if realm.internationalizationEnabled && locale?? && locale.supported?size gt 1>
         <nav class="langs" aria-label="${msg("ptaLanguage")}">
           <#list locale.supported as l>
             <a href="${l.url}" lang="${l.languageTag}"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>>${l.languageTag?upper_case}</a>

@@ -79,8 +79,24 @@ its own (`KC_HTTPS_CERTIFICATE_FILE`, `KC_HTTPS_CERTIFICATE_KEY_FILE`) or a reve
 | `PTA_DEFAULT_LOCALE` | the sign-in pages' language when neither the site nor the browser tells one: `en`, `fr`, `de`, `es` or `pt` |
 | `PTA_BRAND_LOGO_URL`, `PTA_BRAND_CSS_URL` | optional: the instance's logo and colours, as its site serves them, e.g. `https://<site>/brand/logo.svg` and `https://<site>/brand/theme.css`; without them, the brand's initials and the built-in colours |
 
-The sign-in pages speak English, French, German, Spanish and Portuguese: pta-www passes its current language
-(`ui_locales`), pta-backoffice always English; a visitor can also switch in the pages' footer.
+## Languages of the sign-in pages
+
+The sign-in pages are Keycloak's, drawn by the theme `pta` (`themes/pta/login`), and speak English, French, German,
+Spanish and Portuguese:
+
+- **Their words**: `themes/pta/login/messages/messages_<lang>.properties`: Keycloak's own messages that the agency words
+  otherwise, and its own (`pta…`), such as each portal's name under the brand (`ptaPortalOffice`, `ptaPortalCoach`,
+  `ptaPortalAdmin`) and its sign-in title and link back (`ptaSignInOffice`, `ptaBackToOffice`…). A message without an
+  `{0}` is written as is; apostrophes are typographic (’), as MessageFormat would eat a plain one.
+- **The languages offered**: the realm's `supportedLocales` (`en, fr, de, es, pt`), which the theme declares too
+  (`theme.properties`, `locales=`); the realm's `defaultLocale` when nothing else tells one.
+- **The language shown**: the one the portal asks for (`ui_locales`: every portal forwards it from `/login?ui_locales=…`;
+  pta-www passes its current language), else the one picked in the pages' footer (Keycloak keeps it in a cookie), else
+  the browser's.
+- **Adding a language**: a `messages_<lang>.properties` (Keycloak's own messages for it come with Keycloak), the
+  language in `theme.properties` `locales` and in the realm's `supportedLocales`; the portals' dictionaries too.
+
+Staff portals (office, coaches, operator) offer no sign-up: only customers create their account.
 
 The realm is imported at the first start only (`--import-realm` leaves an existing realm unchanged): later changes to
 `realm/prod` are applied in the admin console or with a new import. A theme change only needs the new image.
