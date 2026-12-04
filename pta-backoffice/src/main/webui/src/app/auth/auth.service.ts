@@ -4,6 +4,8 @@ import { computed, Injectable } from '@angular/core';
 export interface Me {
   name: string;
   staff: boolean;
+  /** the business's owner: may set up its payments */
+  owner?: boolean;
   /** the business whose back office this is */
   business?: { id: string; name: string };
 }
@@ -19,6 +21,7 @@ export class AuthService {
   readonly me = computed(() => (this.meResource.hasValue() ? this.meResource.value() : null));
   readonly loaded = computed(() => !this.meResource.isLoading());
   readonly staff = computed(() => this.me()?.staff === true);
+  readonly owner = computed(() => this.me()?.owner === true);
   /** the business's name, until known the platform's */
   readonly business = computed(() => this.me()?.business?.name ?? 'PT Agency');
   /** its initials, for the logo */

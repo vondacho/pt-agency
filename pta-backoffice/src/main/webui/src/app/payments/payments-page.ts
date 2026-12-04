@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { problemDetail } from '../api';
+import { AuthService } from '../auth/auth.service';
 import { PaymentsService, PaymentStatus } from './payments.service';
 
 export const COUNTRIES = [
@@ -21,6 +22,8 @@ export const COUNTRIES = [
 export class PaymentsPage {
   private readonly service = inject(PaymentsService);
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  /** only the business's owner sets up where its money goes */
+  protected readonly owner = inject(AuthService).owner;
 
   protected readonly status = signal<PaymentStatus | null>(null);
   protected readonly loadError = signal<string | null>(null);

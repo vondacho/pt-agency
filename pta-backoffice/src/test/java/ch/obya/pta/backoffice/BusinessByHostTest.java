@@ -66,6 +66,17 @@ class BusinessByHostTest {
         when(registry.byHost(anyString(), eq("BACKOFFICE"))).thenReturn(Uni.createFrom().failure(new NotFoundException()));
         when(registry.byHost(LUISA, "BACKOFFICE")).thenReturn(Uni.createFrom().item(luisa));
         when(registry.assets("luisa-castaneda")).thenReturn(Uni.createFrom().item(List.of()));
+        var closed = new TenantRegistry.Tenant("closed-studio", "Closed Studio", "SUSPENDED", "CHF", Set.of(), null);
+        when(registry.byHost("closed-studio.localhost", "BACKOFFICE")).thenReturn(Uni.createFrom().item(closed));
+        when(registry.assets("closed-studio")).thenReturn(Uni.createFrom().item(List.of()));
+    }
+
+    @Test
+    @TestSecurity(user = "dana", roles = "staff")
+    void a_suspended_business_is_closed() {
+        given().header("Host", "closed-studio.localhost").when().get("/api/me").then().statusCode(503)
+                .body("code", org.hamcrest.Matchers.equalTo("BusinessSuspended"),
+                        "detail", org.hamcrest.Matchers.equalTo("Closed Studio is closed for the moment."));
     }
 
     @Test

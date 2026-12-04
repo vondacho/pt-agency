@@ -45,4 +45,12 @@ class BusinessRolesTest {
         // e.g. a realm role of the realm before the platform
         given().when().get("/api/me").then().statusCode(200).body("staff", equalTo(false));
     }
+
+    @Test
+    @TestSecurity(user = "francois", augmentors = BusinessRoles.class)
+    @OidcSecurity(claims = @Claim(key = "organization", type = ClaimType.JSON_OBJECT,
+            value = "{\"francois-marques\": {\"groups\": [\"/owner\"]}}"))
+    void the_owner_runs_the_business_its_back_office_too() {
+        given().when().get("/api/me").then().statusCode(200).body("staff", equalTo(true), "owner", equalTo(true));
+    }
 }

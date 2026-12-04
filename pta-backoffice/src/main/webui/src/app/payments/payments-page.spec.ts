@@ -1,8 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
+import { AuthService } from '../auth/auth.service';
 import { PaymentStatus } from './payments.service';
 import { PaymentsPage } from './payments-page';
 
@@ -11,9 +13,10 @@ describe('PaymentsPage', () => {
 
   const none: PaymentStatus = { mode: 'NONE', chargesEnabled: false, detailsSubmitted: false, payoutsEnabled: false, currency: 'chf' };
 
-  function setUp(query: Record<string, string> = {}) {
+  function setUp(query: Record<string, string> = {}, owner = true) {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(),
+        { provide: AuthService, useValue: { owner: signal(owner) } },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } }],
     });
     http = TestBed.inject(HttpTestingController);
@@ -69,5 +72,11 @@ describe('PaymentsPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('temporarily unavailable');
+  });
+  it('leaves the setting up to the business\'s owner', async () => {
+    setUp({}, false);
+    const { page } = await render(none);
+    expect(page.querySelector('button')).toBeNull();
+    expect(page.textContent).toContain('Only the business\'s owner');
   });
 });

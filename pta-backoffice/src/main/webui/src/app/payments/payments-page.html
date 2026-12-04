@@ -17,7 +17,7 @@
           ({{ s.account }}), in {{ (s.currency ?? '').toUpperCase() }}.</p>
         @if (!s.payoutsEnabled) {
           <p>Stripe does not pay out to the bank account yet: it still needs some details.</p>
-          <button type="button" class="button" [disabled]="busy()" (click)="setUp()">Complete on Stripe</button>
+          @if (owner()) { <button type="button" class="button" [disabled]="busy()" (click)="setUp()">Complete on Stripe</button> }
         }
       }
       @case ('OWN_ACCOUNT') {
@@ -33,10 +33,11 @@
             <p>The Stripe account is created, but Stripe still needs details before customers can pay online.</p>
           }
           @if (expired) { <p class="muted">The link to Stripe had expired: here is a new one.</p> }
-          <button type="button" class="button is-primary" [disabled]="busy()" (click)="setUp()">Continue on Stripe</button>
+          @if (owner()) { <button type="button" class="button is-primary" [disabled]="busy()" (click)="setUp()">Continue on Stripe</button> }
         } @else {
           <p>Online payments are off: customers can only pay at the desk. Set up the business's own Stripe account (or
             connect an existing one) on Stripe's pages: who the business is and where to pay the money out.</p>
+          @if (owner()) {
           <div class="form">
             <label class="field"><span>The business's country</span>
               <select (change)="country.set($any($event.target).value)">
@@ -47,8 +48,12 @@
           <div class="actions">
             <button type="button" class="button is-primary" [disabled]="busy()" (click)="setUp()">Set up online payments</button>
           </div>
+          }
         }
       }
+    }
+    @if (!owner() && s.mode === 'NONE') {
+      <p class="muted">Only the business's owner can set up where its payments go.</p>
     }
   </section>
 } @else {

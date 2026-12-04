@@ -23,9 +23,11 @@ public class MeResource {
 
     /** The role every other API call requires. */
     public static final String STAFF = "staff";
+    /** The business's owner: its money and settings (e.g. where its customers' payments go). */
+    public static final String OWNER = "owner";
 
     /** @param business the business whose back office this is */
-    public record Me(String name, boolean staff, Business business) {
+    public record Me(String name, boolean staff, boolean owner, Business business) {
     }
 
     /** @param id its slug on the platform */
@@ -45,7 +47,7 @@ public class MeResource {
     public Me me() {
         var id = tenant.current().value();
         var name = current.business().map(b -> b.tenant().name()).orElse(id);
-        return new Me(displayName(), identity.hasRole(STAFF), new Business(id, name));
+        return new Me(displayName(), identity.hasRole(STAFF), identity.hasRole(OWNER), new Business(id, name));
     }
 
     /** The full name, or the user name when the token has none. */

@@ -24,8 +24,8 @@ import static org.hamcrest.Matchers.equalTo;
 /** The business's online payments: its Stripe account's state, and the way to Stripe's onboarding. */
 @QuarkusTest
 @ConnectWireMock
-@TestSecurity(user = "dana", roles = "staff")
-@OidcSecurity(claims = @Claim(key = "email", value = "dana@example.ch"))
+@TestSecurity(user = "francois", roles = {"staff", "owner"})
+@OidcSecurity(claims = @Claim(key = "email", value = "francois@example.ch"))
 class PaymentsResourceTest {
 
     WireMock wiremock;
@@ -52,7 +52,7 @@ class PaymentsResourceTest {
                 .when().post("/api/payments/onboarding").then().statusCode(200)
                 .body("url", equalTo("https://connect.stripe.test/setup/s/x"));
         wiremock.verifyThat(postRequestedFor(urlPathEqualTo("/payments/account/onboarding")).withRequestBody(equalToJson("""
-                {"email":"dana@example.ch","country":"PT","returnUrl":"https://office.test/payments?from=stripe",
+                {"email":"francois@example.ch","country":"PT","returnUrl":"https://office.test/payments?from=stripe",
                  "refreshUrl":"https://office.test/payments?expired=1"}""")));
     }
 
@@ -64,5 +64,15 @@ class PaymentsResourceTest {
         given().header("X-PTA-Request", "1").contentType("application/json").body("{}")
                 .when().post("/api/payments/onboarding").then().statusCode(409)
                 .body("detail", org.hamcrest.Matchers.containsString("nothing to connect"));
+    }
+
+    @Test
+    @TestSecurity(user = "dana", roles = "staff")
+    void only_the_owner_sets_up_where_the_money_goes() {
+        wiremock.register(get(urlPathEqualTo("/payments/account")).willReturn(okJson("{\"mode\":\"NONE\"}")));
+        given().when().get("/api/payments").then().statusCode(200);
+        given().header("X-PTA-Request", "1").contentType("application/json").body("{}")
+                .when().post("/api/payments/onboarding").then().statusCode(403);
+        wiremock.verifyThat(0, postRequestedFor(urlPathEqualTo("/payments/account/onboarding")));
     }
 }
