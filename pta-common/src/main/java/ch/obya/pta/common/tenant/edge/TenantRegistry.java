@@ -38,6 +38,11 @@ public interface TenantRegistry {
     record Asset(String name, String contentType, long size, Integer width, Integer height) {
     }
 
+    /** 404 when there is no such business. */
+    @GET
+    @Path("{id}")
+    Uni<Tenant> tenant(@RestPath String id);
+
     /** 404 when no business's portal answers at the host. */
     @GET
     @Path("by-host/{host}")

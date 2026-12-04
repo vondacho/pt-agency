@@ -43,4 +43,17 @@ reached at. With the build property `pta.tenant.edge=true`, `TenantRequestFilter
 A host no business's portal answers at gets 404. `edge.CurrentBusiness` holds the business as registered (name,
 currency, offer, brand, brand files); `TenantHeadersFactory` names it to the services as for a service.
 
+#### Who may do what, per business
+
+People sign in once for the whole platform (one Keycloak realm). Each business is a Keycloak **organization** (alias
+= the business's slug) whose groups are the roles it gives: `staff` (its back office) and `coach` (its coach
+workspace). The portals ask for the scope `organization:*`; the `organization` claim then reads
+`{"francois-marques": {"groups": ["/coach"]}, "luisa-castaneda": {"groups": ["/staff", "/coach"]}}`.
+
+`edge.BusinessRoles` (a security identity augmentor) gives a signed-in person the roles they have in **the business
+of the request** only, before the HTTP permissions are checked: `roles-allowed=staff` on a back office means staff of
+that business. `staff` or `coach` granted any other way (realm roles of an older realm) are dropped.
+`edge.Memberships` reads the claim, e.g. every business a coach works for. A REST client method may name the business
+itself (`@HeaderParam(TenantContext.HEADER)`); `TenantHeadersFactory` then keeps it.
+
 pta-common is a bean archive (`META-INF/beans.xml`): the services discover its beans and providers.
