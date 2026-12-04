@@ -9,6 +9,9 @@ export interface Me {
   business?: { id: string; name: string; offerings?: string[] | null };
   /** the coach as an instructor of this business; absent when they do not coach for it */
   instructor?: { id: string; name: string } | null;
+  /** the languages the workspace speaks for the business, in the order of the switch */
+  languages?: string[];
+  defaultLanguage?: string;
 }
 
 /**

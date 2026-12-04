@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { ptaRequestHeader } from './api';
 import { App } from './app';
 import { Me } from './auth/auth.service';
+import { configure, setLang } from './i18n/i18n';
 
 describe('App', () => {
   let http: HttpTestingController;
@@ -20,6 +21,13 @@ describe('App', () => {
   }
 
   const luisa = { id: 'luisa-castaneda', name: 'Luisa Castañeda', offerings: ['GROUP_CLASSES', 'PASSES'] };
+
+  afterEach(() => {
+    // back to English for the other specs
+    configure(null, 'en');
+    setLang('en');
+    localStorage.removeItem('pta-lang');
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -54,5 +62,36 @@ describe('App', () => {
     const page = await render({ name: 'Léa Dubois', coach: true, instructor: { id: 'i1', name: 'Léa Dubois' },
       business: { id: 'francois-marques', name: 'François Marques', offerings: ['APPOINTMENTS', 'PASSES'] } });
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Availability']);
+  });
+  it('speaks the business\'s languages, switched in the header and kept', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http.expectOne('/api/me').flush({ name: 'Léa Dubois', coach: true, business: { ...luisa, offerings: ['APPOINTMENTS'] },
+      instructor: { id: 'i1', name: 'Léa Dubois' }, languages: ['fr', 'en'], defaultLanguage: 'fr' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const switches = [...page.querySelectorAll<HTMLButtonElement>('.langs .lang')];
+    expect(switches.map(b => b.textContent)).toEqual(['FR', 'EN']);
+    // the browser's language, as it is offered
+    expect(page.querySelector('.lang[aria-pressed="true"]')?.textContent).toBe('EN');
+
+    switches[0].click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Disponibilités']);
+    expect(page.querySelector('.sign')?.textContent).toBe('Se déconnecter');
+    expect(page.querySelector('.lang[aria-pressed="true"]')?.textContent).toBe('FR');
+    expect(localStorage.getItem('pta-lang')).toBe('fr');
+    expect(document.documentElement.lang).toBe('fr');
+  });
+
+  it('shows no switch for a business with one language', async () => {
+    const page = await render({ name: 'Léa Dubois', coach: true, business: luisa, instructor: { id: 'i1', name: 'Léa Dubois' },
+      languages: ['de'], defaultLanguage: 'de' });
+    expect(page.querySelector('.langs')).toBeNull();
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda']);
+    expect(page.querySelector('.sign')?.textContent).toBe('Abmelden');
+    expect(document.title).toBe('Coach-Bereich · Luisa Castañeda');
   });
 });

@@ -31,9 +31,10 @@ public class MeResource {
      * @param business the business whose workspace this is
      * @param instructor the coach as an instructor of this business; absent when they do not work for it
      * @param businesses every business they coach for (their agenda spans them), this one first
+     * @param languages  the languages the workspace speaks for the business, in the order of the switch
      */
     public record Me(String name, boolean coach, Business business, Instructor instructor,
-                     java.util.List<Coach.Business> businesses) {
+                     java.util.List<Coach.Business> businesses, java.util.List<String> languages, String defaultLanguage) {
     }
 
     /** @param offerings what it offers (APPOINTMENTS, GROUP_CLASSES, PASSES); absent: not known, all */
@@ -61,11 +62,14 @@ public class MeResource {
         var registered = current.business().map(b -> b.tenant());
         var business = new Business(id, registered.map(t -> t.name()).orElse(id), registered.map(t -> t.offerings()).orElse(null));
         var isCoach = identity.hasRole(COACH);
-        if (!isCoach) return Uni.createFrom().item(new Me(displayName(), false, business, null, java.util.List.of()));
+        var langs = current.languages();
+        if (!isCoach) return Uni.createFrom().item(new Me(displayName(), false, business, null, java.util.List.of(),
+                langs.languages(), langs.defaultLanguage()));
         return io.smallrye.mutiny.Multi.createFrom().iterable(coach.businesses())
                 .onItem().transformToUniAndConcatenate(coach::business).collect().asList()
                 .flatMap(businesses -> coach.instructor().map(i -> new Me(displayName(), true, business,
-                        i.map(found -> new Instructor(found.id(), found.name())).orElse(null), businesses)));
+                        i.map(found -> new Instructor(found.id(), found.name())).orElse(null), businesses,
+                        langs.languages(), langs.defaultLanguage())));
     }
 
     /** The full name, or the user name when the token has none. */

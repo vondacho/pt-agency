@@ -1,16 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 
 import { problemDetail, time } from '../api';
+import { Key, t } from '../i18n/i18n';
 import { Availability, AvailabilityService, Day, DaysOff, Format, Hours } from './availability.service';
 
-export const DAYS: { value: Day; label: string }[] = [
-  { value: 'MONDAY', label: 'Monday' }, { value: 'TUESDAY', label: 'Tuesday' }, { value: 'WEDNESDAY', label: 'Wednesday' },
-  { value: 'THURSDAY', label: 'Thursday' }, { value: 'FRIDAY', label: 'Friday' }, { value: 'SATURDAY', label: 'Saturday' },
-  { value: 'SUNDAY', label: 'Sunday' },
-];
-export const FORMATS: { value: Format; label: string }[] = [
-  { value: 'HOME', label: 'At home' }, { value: 'GYM', label: 'In the gym' }, { value: 'REMOTE', label: 'Online' },
-];
+export const DAYS: Day[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+export const FORMATS: Format[] = ['HOME', 'GYM', 'REMOTE'];
 
 /**
  * When the coach takes appointments: opening hours per day of the week (with the formats taken then), days off, and
@@ -29,6 +24,15 @@ export class AvailabilityPage {
   protected readonly saved = signal(false);
   protected readonly saving = signal(false);
   protected readonly days = DAYS;
+  protected readonly t = t;
+
+  protected dayName(day: Day): string {
+    return t(`days.${day}` as Key);
+  }
+
+  protected formatName(format: Format): string {
+    return t(`formats.${format}` as Key);
+  }
   protected readonly formats = FORMATS;
   protected readonly steps = [15, 30, 45, 60];
 

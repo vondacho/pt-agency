@@ -19,6 +19,11 @@ calls (`/api/**`) to pta-booking and pta-customer. It stores no data.
 
 Coming next: a participant's history.
 
+**Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser); the
+business's own (`brand.languages` and `brand.defaultLanguage` in pta-tenant, set in pta-console), else
+`PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE` (default `fr,en,de,es,pt` and `en`). Its sign-in pages follow
+(see [pta-auth](../pta-auth/README.md#languages-of-the-sign-in-pages)).
+
 ## Who is a coach
 
 One account signs in to the whole platform; a coach of a business is in the group `coach` of its organization (see

@@ -1,23 +1,23 @@
 <div class="canvas">
   <header class="site-header">
     <div class="bar container">
-      <a class="brand" routerLink="/" [attr.aria-label]="auth.business() + ' coach workspace, home'">
+      <a class="brand" routerLink="/" [attr.aria-label]="t('app.home', { business: auth.business() })">
         <span class="logo" aria-hidden="true">{{ auth.initials() }}</span>
-        <span class="brand-name">{{ auth.business() }} <span class="sub">Coach workspace</span></span>
+        <span class="brand-name">{{ auth.business() }} <span class="sub">{{ t('app.sub') }}</span></span>
       </a>
 
       @if (auth.instructor()) {
-        <nav class="main-nav" aria-label="Main">
-          <a routerLink="/agenda" routerLinkActive="is-active" ariaCurrentWhenActive="page">Agenda</a>
+        <nav class="main-nav" [attr.aria-label]="t('common.main')">
+          <a routerLink="/agenda" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('nav.agenda') }}</a>
           @if (auth.appointments()) {
-            <a routerLink="/availability" routerLinkActive="is-active" ariaCurrentWhenActive="page">Availability</a>
+            <a routerLink="/availability" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('nav.availability') }}</a>
           }
         </nav>
       }
 
       <button type="button" class="theme" (click)="themes.toggle()"
-              [attr.aria-label]="themes.theme() === 'dark' ? 'Switch to daylight mode' : 'Switch to night mode'"
-              [attr.title]="themes.theme() === 'dark' ? 'Daylight mode' : 'Night mode'">
+              [attr.aria-label]="t(themes.theme() === 'dark' ? 'common.toDaylight' : 'common.toNight')"
+              [attr.title]="t(themes.theme() === 'dark' ? 'common.daylight' : 'common.night')">
         @if (themes.theme() === 'dark') {
           <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
             <circle cx="12" cy="12" r="4.5" />
@@ -30,10 +30,19 @@
         }
       </button>
 
+      @if (multilingual()) {
+        <div class="langs" role="group" [attr.aria-label]="t('common.language')">
+          @for (l of langs(); track l) {
+            <button type="button" class="lang" [attr.lang]="l" [attr.aria-pressed]="lang() === l"
+                    [attr.aria-label]="langNames[l]" [attr.title]="langNames[l]" (click)="setLang(l)">{{ l.toUpperCase() }}</button>
+          }
+        </div>
+      }
+
       @if (auth.me(); as me) {
-        <nav class="account" aria-label="Account">
+        <nav class="account" [attr.aria-label]="t('common.account')">
           <span class="me">{{ me.name }}</span>
-          <a class="sign" href="/logout">Sign out</a>
+          <a class="sign" href="/logout">{{ t('common.signOut') }}</a>
         </nav>
       }
     </div>
@@ -42,21 +51,20 @@
   <main class="content">
     <div class="container">
       @if (!auth.loaded()) {
-        <p class="muted">Loading…</p>
+        <p class="muted">{{ t('common.loading') }}</p>
       } @else if (auth.instructor()) {
         <router-outlet />
       } @else if (auth.coach()) {
         <section class="no-access panel">
-          <h1>Not a coach of {{ auth.business() }}</h1>
-          <p>Your account is a coach's, but not one of {{ auth.business() }}. Open the workspace of a business you coach
-            for, or ask {{ auth.business() }} to add you to its coaches.</p>
-          <p><a class="button" href="/logout">Sign out</a></p>
+          <h1>{{ t('app.notCoachOfTitle', { business: auth.business() }) }}</h1>
+          <p>{{ t('app.notCoachOf', { business: auth.business() }) }}</p>
+          <p><a class="button" href="/logout">{{ t('common.signOut') }}</a></p>
         </section>
       } @else {
         <section class="no-access panel">
-          <h1>No access to the coach workspace</h1>
-          <p>Your account is not a coach's. If you should have access, please ask the business you coach for.</p>
-          <p><a class="button" href="/logout">Sign out</a></p>
+          <h1>{{ t('app.noAccessTitle') }}</h1>
+          <p>{{ t('app.noAccess') }}</p>
+          <p><a class="button" href="/logout">{{ t('common.signOut') }}</a></p>
         </section>
       }
     </div>
@@ -64,7 +72,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p class="copyright">© {{ year }} {{ auth.business() }} · Coach workspace</p>
+      <p class="copyright">© {{ year }} {{ auth.business() }} · {{ t('app.sub') }}</p>
     </div>
   </footer>
 </div>

@@ -1,6 +1,7 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 
 import { day, plusDays, problemDetail, time, today } from '../api';
+import { Key, t, tp } from '../i18n/i18n';
 import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.service';
 
 /** The coach's day: their sessions in order, each with who comes and how to reach them; the days before and after. */
@@ -27,6 +28,7 @@ export class AgendaPage {
   protected readonly error = signal<string | null>(null);
 
   protected day = day;
+  protected readonly t = t;
   protected time = time;
 
   protected move(offset: number) {
@@ -69,20 +71,22 @@ export class AgendaPage {
     const came = seated.filter(p => this.attendance(s, p) === 'ATTENDED').length;
     const missed = seated.filter(p => this.attendance(s, p) === 'NO_SHOW').length;
     const open = seated.length - came - missed;
-    return [`${came} came`, `${missed} no-show`, ...(open > 0 ? [`${open} to tell`] : [])].join(' · ');
+    return [t('agenda.summaryCame', { n: came }), t('agenda.summaryNoShow', { n: missed }),
+      ...(open > 0 ? [t('agenda.summaryOpen', { n: open })] : [])].join(' · ');
   }
 
   protected seats(s: AgendaSession): string {
-    if (s.format) return s.people && s.people > 1 ? `${s.people} people` : 'One-to-one';
-    return s.maxSeats == null ? `${s.bookedSeats} booked` : `${s.bookedSeats} / ${s.maxSeats}`;
+    if (s.format) return s.people && s.people > 1 ? tp('agenda.people', s.people) : t('agenda.oneToOne');
+    return s.maxSeats == null ? t('agenda.booked', { n: s.bookedSeats }) : `${s.bookedSeats} / ${s.maxSeats}`;
   }
 
   protected where(s: AgendaSession): string {
-    const formats: Record<string, string> = { HOME: 'At home', GYM: 'In the gym', OUTDOOR: 'Outdoors', REMOTE: 'Online' };
-    return s.format ? `${formats[s.format] ?? s.format} · ${s.location}` : s.location;
+    const known = ['HOME', 'GYM', 'OUTDOOR', 'REMOTE'];
+    const format = s.format && known.includes(s.format) ? t(`formats.${s.format}` as Key) : s.format;
+    return s.format ? `${format} · ${s.location}` : s.location;
   }
 
   protected status(p: Participant): string {
-    return p.status === 'WAITING' ? 'Waiting list' : p.status === 'PREBOOKED' ? 'Pass, to confirm' : 'Booked';
+    return t(p.status === 'WAITING' ? 'agenda.statusWaiting' : p.status === 'PREBOOKED' ? 'agenda.statusPrebooked' : 'agenda.statusBooked');
   }
 }

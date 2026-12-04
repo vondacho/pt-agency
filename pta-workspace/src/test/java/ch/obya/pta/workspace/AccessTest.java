@@ -23,7 +23,10 @@ class AccessTest {
     @TestSecurity(user = "alice")
     void signed_in_users_who_are_not_coaches_are_told_so_and_refused() {
         given().when().get("/api/me").then().statusCode(200)
-                .body("coach", equalTo(false), "instructor", nullValue(), "business.id", equalTo("luisa-castaneda"));
+                .body("coach", equalTo(false), "instructor", nullValue(), "business.id", equalTo("luisa-castaneda"),
+                        // a business unknown to pta-tenant in the tests: the workspace's own languages
+                        "languages", org.hamcrest.Matchers.contains("fr", "en", "de", "es", "pt"),
+                        "defaultLanguage", equalTo("en"));
         given().when().get("/api/agenda").then().statusCode(403);
     }
 
