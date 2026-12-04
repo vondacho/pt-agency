@@ -28,13 +28,13 @@ describe('BookPage', () => {
 
   let leftFor: string | undefined;
 
-  async function render(me: object, online = false, payment?: string): Promise<{ fixture: ComponentFixture<BookPage>; page: HTMLElement }> {
+  async function render(me: object, online = false, payment?: string, offered: object[] = services): Promise<{ fixture: ComponentFixture<BookPage>; page: HTMLElement }> {
     const fixture = TestBed.createComponent(BookPage);
     if (payment) fixture.componentRef.setInput('payment', payment);
     fixture.detectChanges();
     http.match('/api/catalogue').forEach(r => r.flush([]));
     http.expectOne('/api/catalogue/payment').flush({ online });
-    http.expectOne('/api/appointments/services').flush(services);
+    http.expectOne('/api/appointments/services').flush(offered);
     http.expectOne('/api/appointments/gyms').flush([{ id: 'g1', name: 'Studio Lisboa' }]);
     http.expectOne('/api/me').flush(me);
     await settle(fixture);
@@ -84,6 +84,31 @@ describe('BookPage', () => {
     expect([...page.querySelectorAll('.services .name')].map(n => n.textContent)).toEqual(['Personal training', 'Training together']);
     expect(page.querySelector('[data-service="pt"] .meta')?.textContent).toContain('60 min');
     expect(page.querySelector('[data-service="together"]')?.textContent).toContain('up to 4 people');
+  });
+
+  describe('the trial', () => {
+    const withTrial = [{ ...services[0], trial: { id: 'pt-trial', name: 'Personal training trial', price: 20 } }, services[1]];
+
+    it('is offered to a newcomer who chooses the training it opens', async () => {
+      const { fixture, page } = await render({ ...linked, newcomer: true }, false, undefined, withTrial);
+      expect(page.querySelector('.try')).toBeNull();
+      click(page, '[data-service="pt"]');
+      fixture.detectChanges();
+      expect(page.querySelector('.try')?.textContent).toContain('New here? Try it with Personal training trial, for');
+      expect(page.querySelector('.try a[href="/shop"]')).not.toBeNull();
+      click(page, '[data-service="together"]');
+      await settle(fixture);
+      http.match(r => r.url === '/api/appointments/slots').forEach(r => r.flush([]));
+      await settle(fixture);
+      expect(page.querySelector('.try')).toBeNull();
+    });
+
+    it('is not offered to who has already been a customer', async () => {
+      const { fixture, page } = await render({ ...linked, newcomer: false }, false, undefined, withTrial);
+      click(page, '[data-service="pt"]');
+      fixture.detectChanges();
+      expect(page.querySelector('.try')).toBeNull();
+    });
   });
 
   it('books a home session at the participant\'s address in a free slot', async () => {

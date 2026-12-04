@@ -74,6 +74,23 @@ class AppointmentResourceTest {
     }
 
     @Test
+    void a_service_comes_with_the_trial_that_opens_it() {
+        var personal = new ShoppingClient.Article(new ShoppingClient.Ref(PERSONAL), new ShoppingClient.Content("Personal training"),
+                null, null, new ShoppingClient.Price(90.0), Set.of(new ShoppingClient.Tag("SESSION"), new ShoppingClient.Tag("PERSONAL_TRAINING")),
+                Set.of(), null, null, new ShoppingClient.Appointment(60, List.of(new ShoppingClient.FormatPrice("GYM", 90)), 1, false));
+        var groupTrial = new ShoppingClient.Article(new ShoppingClient.Ref(UUID.randomUUID()), new ShoppingClient.Content("Trial week"),
+                null, null, new ShoppingClient.Price(29.0), Set.of(new ShoppingClient.Tag("SUBSCRIPTION"), new ShoppingClient.Tag("TRIAL")),
+                Set.of(new ShoppingClient.Tag("SESSION"), new ShoppingClient.Tag("COURSE")), null, null, null);
+        var ptTrial = new ShoppingClient.Article(new ShoppingClient.Ref(UUID.randomUUID()), new ShoppingClient.Content("Personal training trial"),
+                null, null, new ShoppingClient.Price(20.0), Set.of(new ShoppingClient.Tag("PASS"), new ShoppingClient.Tag("TRIAL")),
+                Set.of(new ShoppingClient.Tag("SESSION"), new ShoppingClient.Tag("PERSONAL_TRAINING")), new ShoppingClient.Quota(0, 1), null, null);
+        when(shopping.articles(List.of("SESSION"), true)).thenReturn(Uni.createFrom().item(List.of(personal)));
+        when(shopping.articles(List.of("SUBSCRIPTION", "PASS"), true)).thenReturn(Uni.createFrom().item(List.of(groupTrial, ptTrial)));
+        given().when().get("/api/appointments/services").then().statusCode(200)
+                .body("[0].trial.name", equalTo("Personal training trial"), "[0].trial.price", equalTo(20.0f));
+    }
+
+    @Test
     @TestSecurity(user = "alice")
     @OidcSecurity(claims = @Claim(key = "customer_id", value = ALICE))
     void a_participant_books_for_themselves() {

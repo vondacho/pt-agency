@@ -56,6 +56,13 @@
       </div>
     </section>
 
+    @if (trial(); as tr) {
+      <div class="notice try" role="note">
+        <p>{{ t('overview.tryClass', { name: tr.name, price: price(tr.price ?? undefined) }) }}</p>
+        <a class="action" routerLink="/shop">{{ t('overview.seeShop') }}</a>
+      </div>
+    }
+
     @if (service(); as s) {
       <section class="step" aria-labelledby="step-where">
         <h2 id="step-where">{{ t('appointment.step2') }}</h2>

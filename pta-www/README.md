@@ -7,8 +7,9 @@ for training sessions and their seats.
 
 **Trying a class**: a business's trial (a pass tagged `TRIAL`) comes first in the shop, "Try it first", for newcomers
 only (`/api/me` tells `newcomer`: anonymous, not yet a participant, or never a customer of the business); a session
-that a trial opens offers it to them ("New here? Try it with … for CHF 10"). Someone who has already been a customer
-does not see it, and asking for it is refused.
+that a trial opens offers it to them ("New here? Try it with … for CHF 10"), and so does the booking page of an
+appointment service it opens (`/api/appointments/services` gives each service its `trial`). Someone who has already
+been a customer does not see it, and asking for it is refused.
 
 ## Run locally
 

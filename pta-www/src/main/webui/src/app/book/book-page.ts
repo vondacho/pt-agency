@@ -33,6 +33,8 @@ export class BookPage {
   /** For the sign-in links: they tell the sign-in pages the mode and the language. */
   protected readonly themes = inject(ThemeService);
   private readonly auth = inject(AuthService);
+  /** The chosen service's trial, offered to a newcomer. */
+  protected readonly trial = computed(() => (this.auth.newcomer() ? this.service()?.trial ?? null : null));
   protected readonly me = this.auth.me;
   private readonly api = inject(AppointmentService);
   private readonly myBookings = inject(MyBookings);

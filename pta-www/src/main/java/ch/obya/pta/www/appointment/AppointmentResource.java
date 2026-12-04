@@ -35,9 +35,17 @@ import ch.obya.pta.www.shop.ShoppingClient;
 @Produces(MediaType.APPLICATION_JSON)
 public class AppointmentResource {
 
-    /** A service booked as an appointment, as the SPA shows it. */
+    /**
+     * A service booked as an appointment, as the SPA shows it.
+     *
+     * @param trial the business's trial that opens the service, if one is on sale: offered to newcomers
+     */
     public record Service(UUID id, String name, String description, int durationMinutes,
-                          List<ShoppingClient.FormatPrice> formats, int maxPeople, boolean equipmentIncluded) {
+                          List<ShoppingClient.FormatPrice> formats, int maxPeople, boolean equipmentIncluded, Trial trial) {
+    }
+
+    /** A pass to try the business (profile tag TRIAL), for newcomers only. */
+    public record Trial(UUID id, String name, Double price) {
     }
 
     /** @param address, postcode for a home session · venue for a gym session · people the client and companions */
@@ -65,18 +73,29 @@ public class AppointmentResource {
     @Inject
     Participant participant;
 
-    /** The services booked as appointments, on sale today. */
+    /** The services booked as appointments, on sale today, each with the trial that opens it, if any. */
     @GET
     @Path("/services")
     public Uni<List<Service>> services() {
-        return shopping.articles(List.of("SESSION"), true)
-                .map(list -> list.stream()
+        return Uni.combine().all().unis(shopping.articles(List.of("SESSION"), true),
+                        shopping.articles(List.of("SUBSCRIPTION", "PASS"), true)
+                                .onFailure().recoverWithItem(List.of())) // the trial is a nicety
+                .with((list, offers) -> list.stream()
                         .filter(a -> a.appointment() != null)
                         .map(a -> new Service(a.id().id(), a.name().content(), a.description() == null ? null : a.description().content(),
                                 a.appointment().durationMinutes(), a.appointment().formats(), a.appointment().maxPeople(),
-                                a.appointment().equipmentIncluded()))
+                                a.appointment().equipmentIncluded(), trialFor(a, offers)))
                         .toList())
                 .onFailure().transform(f -> Problems.relay(f, status -> null, "Appointments are temporarily unavailable."));
+    }
+
+    /** The trial on sale that opens the service (the booking's rule: its grants cover the service's profile). */
+    private static Trial trialFor(ShoppingClient.Article service, List<ShoppingClient.Article> offers) {
+        return offers.stream()
+                .filter(o -> o.hasProfile("TRIAL") && o.grants() != null && o.grants().containsAll(service.profile()))
+                .findFirst()
+                .map(o -> new Trial(o.id().id(), o.name().content(), o.price() == null ? null : o.price().value()))
+                .orElse(null);
     }
 
     /** The free slots of the service in the format, by default the coming week. */

@@ -19,6 +19,8 @@ export interface Service {
   formats: { format: Format; price: number }[];
   maxPeople: number;
   equipmentIncluded: boolean;
+  /** The business's trial that opens it, if one is on sale: offered to newcomers. */
+  trial?: { id: string; name: string; price?: number | null } | null;
 }
 
 export interface Slot {
