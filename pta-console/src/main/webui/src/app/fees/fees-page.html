@@ -1,22 +1,22 @@
 <div class="page-head">
-  <h1>Fees</h1>
-  <span class="muted">What the businesses took online, and the platform's fees on it.</span>
+  <h1>{{ t('fees.title') }}</h1>
+  <span class="muted">{{ t('fees.lead') }}</span>
 </div>
 
 <form class="form" (submit)="$event.preventDefault(); load()">
-  <label class="field"><span>From</span><input type="date" [value]="from()" (change)="from.set($any($event.target).value)"></label>
-  <label class="field"><span>To (included)</span><input type="date" [value]="to()" (change)="to.set($any($event.target).value)"></label>
-  <div class="actions"><button type="submit" class="button">Show</button></div>
+  <label class="field"><span>{{ t('common.from') }}</span><input type="date" [value]="from()" (change)="from.set($any($event.target).value)"></label>
+  <label class="field"><span>{{ t('common.toIncluded') }}</span><input type="date" [value]="to()" (change)="to.set($any($event.target).value)"></label>
+  <div class="actions"><button type="submit" class="button">{{ t('common.show') }}</button></div>
 </form>
 
 @if (error(); as message) {
   <p class="message" role="alert">{{ message }}</p>
 } @else if (fees(); as f) {
   @if (f.businesses.length === 0) {
-    <p class="empty">No payment taken online in this period.</p>
+    <p class="empty">{{ t('fees.none') }}</p>
   } @else {
     <table class="list">
-      <thead><tr><th>Business</th><th>Payments</th><th>Taken</th><th>Refunded</th><th>Fees</th><th>Given back</th><th>Platform keeps</th></tr></thead>
+      <thead><tr><th>{{ t('businesses.business') }}</th><th>{{ t('fees.payments') }}</th><th>{{ t('fees.taken') }}</th><th>{{ t('fees.refunded') }}</th><th>{{ t('fees.fees') }}</th><th>{{ t('fees.givenBack') }}</th><th>{{ t('fees.keeps') }}</th></tr></thead>
       <tbody>
         @for (l of f.businesses; track l.business + l.currency) {
           <tr>
@@ -31,9 +31,8 @@
         }
       </tbody>
     </table>
-    <p class="totals">The platform keeps
-      @for (t of totals(); track t.currency; let last = $last) { <strong>{{ money(t.net, t.currency) }}</strong>@if (!last) { and } }.</p>
+    <p class="totals">{{ total() }}</p>
   }
 } @else {
-  <p class="muted">Loading…</p>
+  <p class="muted">{{ t('common.loading') }}</p>
 }

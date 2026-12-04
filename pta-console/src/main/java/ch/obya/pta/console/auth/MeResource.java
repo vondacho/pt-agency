@@ -21,15 +21,23 @@ public class MeResource {
     /** The platform's operator: the realm role every other API call requires. */
     public static final String OPERATOR = "operator";
 
-    public record Me(String name, boolean operator) {
+    /** @param languages the languages the console speaks, in the order of the switch */
+    public record Me(String name, boolean operator, java.util.List<String> languages, String defaultLanguage) {
     }
 
     @Inject
     SecurityIdentity identity;
 
+    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "pta.portal.languages", defaultValue = "fr,en,de,es,pt")
+    java.util.List<String> languages;
+
+    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "pta.portal.default-language", defaultValue = "en")
+    String defaultLanguage;
+
     @GET
     public Me me() {
-        return new Me(displayName(), identity.hasRole(OPERATOR));
+        return new Me(displayName(), identity.hasRole(OPERATOR), languages,
+                languages.contains(defaultLanguage) ? defaultLanguage : languages.getFirst());
     }
 
     private String displayName() {

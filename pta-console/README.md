@@ -9,12 +9,16 @@ the platform's businesses: it stores no data of its own.
   classes, passes), hosts per portal (customers' site, back office, coach workspace), **status** (a suspended business's
   portals answer 503). Saved in pta-tenant, keeping what the console does not edit (the brand); its sign-in follows: a
   Keycloak organization whose alias is the slug, named like it, with its hosts as domains and the groups `owner`,
-  `staff` and `coach`.
+  `staff` and `coach`. Also the **languages of its portals** and the default one (its brand's `languages` and
+  `defaultLanguage`): its customer, office and coach portals offer those.
 - **People**: who works for a business and as what (owner, staff, coach: the organization's groups). Someone the
   platform does not know gets an account and an e-mail to confirm their address and choose their password ("Invited"
   until then); someone known keeps their account. Without any role left, they no longer work for the business.
 - **Fees**: what each business took online over a period, per currency, what was refunded, and what the platform keeps
   of its fees (pta-invoicing's `/platform/fees`).
+
+**Languages**: the console's own, switched in its header: `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`
+(default `fr,en,de,es,pt` and `en`).
 
 ## Access
 

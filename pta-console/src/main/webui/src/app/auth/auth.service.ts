@@ -5,6 +5,9 @@ export interface Me {
   name: string;
   /** the platform's operator: may use the console */
   operator: boolean;
+  /** the languages the console speaks, in the order of the switch */
+  languages?: string[];
+  defaultLanguage?: string;
 }
 
 /**

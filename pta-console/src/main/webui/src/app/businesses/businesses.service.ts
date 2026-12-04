@@ -21,6 +21,9 @@ export interface Summary {
   hosts: Host[];
   /** its organization exists at the sign-in */
   signIn: boolean;
+  /** the languages its portals speak (none: all), and the default one */
+  languages?: string[];
+  defaultLanguage?: string | null;
 }
 
 /** Someone working for the business; pending: has not chosen a password or confirmed their e-mail yet. */
@@ -43,7 +46,12 @@ export interface BusinessInput {
   currency: string;
   offerings: string[];
   hosts: Host[];
+  languages: string[];
+  defaultLanguage: string;
 }
+
+/** The languages the portals speak. */
+export const LANGUAGES = ['fr', 'en', 'de', 'es', 'pt'];
 
 export interface PersonInput {
   email: string;

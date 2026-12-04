@@ -49,9 +49,13 @@ public class Businesses {
     public record Host(String host, String portal) {
     }
 
-    /** A business in the list: whether its sign-in (organization) exists. */
+    /**
+     * A business in the list: whether its sign-in (organization) exists.
+     *
+     * @param languages the languages its portals speak (its brand's), in the order of their switch; none: all
+     */
     public record Summary(String id, String name, String status, String currency, List<String> offerings,
-                         List<Host> hosts, boolean signIn) {
+                         List<Host> hosts, boolean signIn, List<String> languages, String defaultLanguage) {
     }
 
     /** Someone working for the business, with their roles in it; pending: has not confirmed their e-mail yet (invited). */
@@ -60,12 +64,22 @@ public class Businesses {
     }
 
     public record Business(String id, String name, String status, String currency, List<String> offerings,
-                           List<Host> hosts, boolean signIn, List<Person> people) {
+                           List<Host> hosts, boolean signIn, List<String> languages, String defaultLanguage,
+                           List<Person> people) {
     }
 
-    /** What the operator sets; the rest of the registration (the brand) is kept. */
-    public record Input(String name, String status, String currency, List<String> offerings, List<Host> hosts) {
+    /**
+     * What the operator sets; the rest of the registration (the brand's words and pictures) is kept.
+     *
+     * @param languages       the languages its portals speak, among fr, en, de, es, pt
+     * @param defaultLanguage one of them, for a visitor whose browser speaks none
+     */
+    public record Input(String name, String status, String currency, List<String> offerings, List<Host> hosts,
+                        List<String> languages, String defaultLanguage) {
     }
+
+    /** The languages the portals speak. */
+    public static final List<String> LANGUAGES = List.of("fr", "en", "de", "es", "pt");
 
     /** @param roles the person's roles in the business; none: they no longer work for it */
     public record PersonInput(String email, String firstName, String lastName, List<String> roles) {
@@ -94,7 +108,7 @@ public class Businesses {
                         .map(people -> {
                             var s = summary(t, org.isPresent());
                             return new Business(s.id(), s.name(), s.status(), s.currency(), s.offerings(), s.hosts(),
-                                    s.signIn(), people);
+                                    s.signIn(), s.languages(), s.defaultLanguage(), people);
                         })));
     }
 
@@ -105,6 +119,15 @@ public class Businesses {
     public Uni<Business> save(String id, Input input) {
         if (input == null || input.name() == null || input.name().isBlank()) {
             return Uni.createFrom().failure(Problems.problem(400, "The business needs a name."));
+        }
+        if (input.languages() != null) {
+            var unknown = input.languages().stream().filter(l -> !LANGUAGES.contains(l)).toList();
+            if (input.languages().isEmpty() || !unknown.isEmpty()) {
+                return Uni.createFrom().failure(Problems.problem(400, "The portals speak some of %s.".formatted(LANGUAGES)));
+            }
+            if (input.defaultLanguage() != null && !input.languages().contains(input.defaultLanguage())) {
+                return Uni.createFrom().failure(Problems.problem(400, "The default language must be one of the business's."));
+            }
         }
         return tenants.one(id)
                 .onFailure(Businesses::notFound).recoverWithItem(() -> json.createObjectNode().put("id", id))
@@ -117,6 +140,11 @@ public class Businesses {
                     if (input.offerings() != null) tenant.set("offerings", json.valueToTree(input.offerings()));
                     if (input.hosts() != null) tenant.set("hosts", json.valueToTree(input.hosts().stream()
                             .filter(h -> h.host() != null && !h.host().isBlank()).toList()));
+                    if (input.languages() != null) {
+                        var brand = tenant.get("brand") instanceof ObjectNode b ? b : tenant.putObject("brand");
+                        brand.set("languages", json.valueToTree(input.languages()));
+                        brand.put("defaultLanguage", input.defaultLanguage() != null ? input.defaultLanguage() : input.languages().getFirst());
+                    }
                     return tenants.put(id, tenant).onFailure().transform(f -> Problems.relay(f, TENANT_UNAVAILABLE));
                 })
                 .flatMap(saved -> signIn(id, saved.path("name").asText(), hosts(saved)))
@@ -252,8 +280,11 @@ public class Businesses {
         offerings.sort(null);
         var hosts = new ArrayList<Host>();
         t.path("hosts").forEach(h -> hosts.add(new Host(h.path("host").asText(), h.path("portal").asText())));
+        var languages = new ArrayList<String>();
+        t.path("brand").path("languages").forEach(l -> languages.add(l.asText()));
         return new Summary(t.path("id").asText(), t.path("name").asText(), t.path("status").asText("ACTIVE"),
-                t.path("currency").asText(null), offerings, hosts, signIn);
+                t.path("currency").asText(null), offerings, hosts, signIn, languages,
+                t.path("brand").path("defaultLanguage").asText(null));
     }
 
     private static boolean notFound(Throwable f) {

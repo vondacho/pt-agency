@@ -145,6 +145,35 @@ class ConsoleTest {
 
     @Test
     @TestSecurity(user = "olga", roles = "operator")
+    void the_languages_of_a_business_s_portals_go_to_its_brand() {
+        wiremock.register(get(urlPathEqualTo("/tenants/francois-marques")).willReturn(okJson(FRANCOIS)));
+        wiremock.register(put(urlPathEqualTo("/tenants/francois-marques")).willReturn(okJson(FRANCOIS)));
+        wiremock.register(get(urlPathEqualTo(ADMIN + "/organizations"))
+                .willReturn(okJson("[{\"id\":\"o1\",\"name\":\"François Marques\",\"alias\":\"francois-marques\",\"domains\":[{\"name\":\"francois-marques.localhost\"}]}]")));
+        wiremock.register(get(urlPathMatching(ADMIN + "/organizations/o1/(groups|members)")).willReturn(okJson("[]")));
+        wiremock.register(post(urlPathEqualTo(ADMIN + "/organizations/o1/groups")).willReturn(aResponse().withStatus(201)));
+        given().header("X-PTA-Request", "1").contentType("application/json")
+                .body("{\"name\":\"François Marques\",\"languages\":[\"pt\",\"en\"],\"defaultLanguage\":\"pt\"}")
+                .when().put("/api/businesses/francois-marques").then().statusCode(200);
+        wiremock.verifyThat(putRequestedFor(urlPathEqualTo("/tenants/francois-marques"))
+                .withRequestBody(equalToJson("{\"brand\":{\"languages\":[\"pt\",\"en\"],\"defaultLanguage\":\"pt\"}}", true, true)));
+        given().header("X-PTA-Request", "1").contentType("application/json")
+                .body("{\"name\":\"François Marques\",\"languages\":[\"pt\",\"it\"]}")
+                .when().put("/api/businesses/francois-marques").then().statusCode(400);
+        given().header("X-PTA-Request", "1").contentType("application/json")
+                .body("{\"name\":\"François Marques\",\"languages\":[\"pt\"],\"defaultLanguage\":\"fr\"}")
+                .when().put("/api/businesses/francois-marques").then().statusCode(400);
+    }
+
+    @Test
+    @TestSecurity(user = "olga", roles = "operator")
+    void the_console_tells_its_languages() {
+        given().when().get("/api/me").then().statusCode(200)
+                .body("operator", equalTo(true), "languages", contains("fr", "en", "de", "es", "pt"), "defaultLanguage", equalTo("en"));
+    }
+
+    @Test
+    @TestSecurity(user = "olga", roles = "operator")
     void someone_new_gets_an_account_an_invitation_and_their_roles() {
         wiremock.register(get(urlPathEqualTo("/tenants/francois-marques")).willReturn(okJson(FRANCOIS)));
         wiremock.register(get(urlPathEqualTo(ADMIN + "/organizations"))

@@ -40,7 +40,15 @@ describe('BusinessPage', () => {
     const page = fixture.nativeElement as HTMLElement;
     input(page, 'Slug (its id, for good)', 'studio-nord');
     input(page, 'Name', 'Studio Nord');
-    check(page, 'GROUP_CLASSES');
+    check(page, 'Group classes');
+    // its languages: French and English, French first
+    for (const off of ['de', 'es', 'pt']) {
+      const box = page.querySelector<HTMLInputElement>(`[data-language="${off}"]`)!;
+      box.checked = false;
+      box.dispatchEvent(new Event('change'));
+    }
+    fixture.detectChanges();
+    input(page, 'Default language', 'fr');
     [...page.querySelectorAll('button')].find(b => b.textContent === 'Add a host')!.click();
     fixture.detectChanges();
     input(page, 'Host', 'studio-nord.ch');
@@ -49,7 +57,7 @@ describe('BusinessPage', () => {
     const put = http.expectOne('/api/businesses/studio-nord');
     expect(put.request.method).toBe('PUT');
     expect(put.request.body).toEqual({ name: 'Studio Nord', status: 'ACTIVE', currency: 'CHF', offerings: ['GROUP_CLASSES'],
-      hosts: [{ host: 'studio-nord.ch', portal: 'WWW' }] });
+      hosts: [{ host: 'studio-nord.ch', portal: 'WWW' }], languages: ['fr', 'en'], defaultLanguage: 'fr' });
     put.flush({ ...luisa, id: 'studio-nord', name: 'Studio Nord', people: [] });
     await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith(['/businesses', 'studio-nord']);

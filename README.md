@@ -156,6 +156,7 @@ Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and,
 |---|---|---|
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
 | `PTA_TENANT` | www, backoffice, workspace | the business the portal always serves (its slug; www: brand from `pta.brand.*`), named to the services in `X-PTA-Tenant`; empty: the business whose portal answers at the host, from pta-tenant |
+| `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | backoffice, workspace, console | the languages a portal offers (default `fr,en,de,es,pt`, `en`) when its business has none of its own in pta-tenant (`brand.languages`, set in pta-console); the console's own |
 | `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www, backoffice, workspace | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
 | `PTA_TENANT_MONGODB_URL`, `PTA_TENANT_IMPORT_DIR` | tenant | see [pta-tenant/README.md](pta-tenant/README.md) |
 | `PTA_TENANT_LEGACY` | booking, customer, shopping, invoicing | the business the data stored before tenants belongs to (default `francois-marques`) |

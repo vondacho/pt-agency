@@ -2,11 +2,10 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { Router, RouterLink } from '@angular/router';
 
 import { problemDetail } from '../api';
-import { Business, BusinessesService, BusinessInput, Host, OFFERINGS, Person, Portal, Role, ROLES } from './businesses.service';
+import { Key, LANG_NAMES, t } from '../i18n/i18n';
+import { Business, BusinessesService, BusinessInput, Host, LANGUAGES, OFFERINGS, Person, Portal, Role, ROLES } from './businesses.service';
 
-const PORTALS: { value: Portal; label: string }[] = [
-  { value: 'WWW', label: 'Customers (www)' }, { value: 'BACKOFFICE', label: 'Back office' }, { value: 'WORKSPACE', label: 'Coach workspace' },
-];
+const PORTALS: Portal[] = ['WWW', 'BACKOFFICE', 'WORKSPACE'];
 
 /**
  * A business: registering it (its slug, for good) or changing its name, status, currency, offer and the hosts of its
@@ -27,7 +26,7 @@ export class BusinessPage {
   protected readonly isNew = computed(() => !this.id());
   protected readonly business = signal<Business | null>(null);
   protected readonly draft = signal<BusinessInput & { slug: string }>({
-    slug: '', name: '', status: 'ACTIVE', currency: 'CHF', offerings: [], hosts: [],
+    slug: '', name: '', status: 'ACTIVE', currency: 'CHF', offerings: [], hosts: [], languages: [...LANGUAGES], defaultLanguage: 'en',
   });
   protected readonly person = signal<{ email: string; firstName: string; lastName: string; roles: Role[] }>({
     email: '', firstName: '', lastName: '', roles: [],
@@ -38,6 +37,20 @@ export class BusinessPage {
   protected readonly offerings = OFFERINGS;
   protected readonly portals = PORTALS;
   protected readonly roles = ROLES;
+  protected readonly languages = LANGUAGES;
+  protected readonly langNames = LANG_NAMES as Record<string, string>;
+  protected readonly t = t;
+
+  protected label(group: 'offerings' | 'portals' | 'roles', value: string): string {
+    return t(`${group}.${value}` as Key);
+  }
+
+  protected toggleLanguage(language: string, on: boolean) {
+    const kept = this.draft().languages.filter(l => l !== language);
+    const languages = on ? LANGUAGES.filter(l => l === language || kept.includes(l)) : kept;
+    const defaultLanguage = languages.includes(this.draft().defaultLanguage) ? this.draft().defaultLanguage : languages[0] ?? '';
+    this.set({ languages, defaultLanguage });
+  }
 
   constructor() {
     effect(() => {
@@ -48,8 +61,10 @@ export class BusinessPage {
 
   private show(b: Business) {
     this.business.set(b);
+    const languages = b.languages?.length ? [...b.languages] : [...LANGUAGES];
     this.draft.set({ slug: b.id, name: b.name, status: b.status, currency: b.currency ?? 'CHF',
-      offerings: [...b.offerings], hosts: b.hosts.map(h => ({ ...h })) });
+      offerings: [...b.offerings], hosts: b.hosts.map(h => ({ ...h })), languages,
+      defaultLanguage: b.defaultLanguage && languages.includes(b.defaultLanguage) ? b.defaultLanguage : languages[0] });
   }
 
   protected set(changes: Partial<BusinessInput & { slug: string }>) {
@@ -79,7 +94,7 @@ export class BusinessPage {
       const saved = await this.service.save(slug.trim(), { ...input, hosts: input.hosts.filter(h => h.host.trim()) });
       this.show(saved);
       if (this.isNew()) await this.router.navigate(['/businesses', saved.id]);
-      return `${saved.name} is saved.`;
+      return t('business.saved', { name: saved.name });
     });
   }
 
@@ -97,7 +112,7 @@ export class BusinessPage {
     await this.run(async () => {
       this.show(await this.service.person(this.business()!.id, p));
       this.person.set({ email: '', firstName: '', lastName: '', roles: [] });
-      return `${p.email} works for the business now.`;
+      return t('business.worksNow', { email: p.email });
     });
   }
 
@@ -106,7 +121,9 @@ export class BusinessPage {
     const roles = on ? [...person.roles, role] : person.roles.filter(r => r !== role);
     await this.run(async () => {
       this.show(await this.service.person(this.business()!.id, { email: person.email!, roles }));
-      return roles.length ? `${person.email}: ${roles.join(', ')}.` : `${person.email} no longer works for the business.`;
+      return roles.length
+        ? t('business.hasRoles', { email: person.email!, roles: roles.map(r => this.label('roles', r)).join(', ') })
+        : t('business.leftBusiness', { email: person.email! });
     });
   }
 

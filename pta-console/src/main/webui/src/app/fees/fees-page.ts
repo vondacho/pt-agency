@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { money, problemDetail, today } from '../api';
+import { t } from '../i18n/i18n';
 
 export interface FeesLine {
   business: string;
@@ -35,12 +36,16 @@ export class FeesPage {
   protected readonly fees = signal<Fees | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly money = money;
+  protected readonly t = t;
   /** the platform's net fees per currency */
   protected readonly totals = computed(() => {
     const totals = new Map<string, number>();
     for (const l of this.fees()?.businesses ?? []) totals.set(l.currency, (totals.get(l.currency) ?? 0) + l.netFees);
     return [...totals.entries()].map(([currency, net]) => ({ currency, net }));
   });
+  /** "The platform keeps CHF 7.50 and €4.00." */
+  protected readonly total = computed(() =>
+    t('fees.total', { amounts: this.totals().map(x => money(x.net, x.currency)).join(` ${t('fees.and')} `) }));
 
   constructor() {
     void this.load();
