@@ -1,0 +1,22 @@
+# 0002 A registry of businesses; portals find their business by host
+
+**Status:** Accepted, 2026-12-03
+
+## Context
+
+A business's identity (name, currency, languages, brand, what it offers, its domain names) lived in per-instance
+configuration files read at start.
+
+## Decision
+
+**pta-tenant** registers the businesses: name, status, currency, offer (appointments, group classes, passes), brand and
+brand files, and the hosts its portals answer at (one host may serve several portals). The portals (pta-www,
+pta-backoffice, pta-workspace) find the business of each request by its host (`GET /tenants/by-host/{host}?portal=`),
+cached a minute (pta-common `tenant.edge`, build property `pta.tenant.edge=true`); a host nobody registered answers 404,
+a suspended business's portals 503. A portal may still serve one fixed business (`pta.tenant`).
+
+## Consequences
+
+- No code names a brand; a new business needs no deployment, only its registration and its DNS.
+- `instances/` stays the source of the dev businesses, imported at pta-tenant's start.
+- pta-invoicing asks pta-tenant a business's currency.

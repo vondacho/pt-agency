@@ -1,0 +1,13 @@
+# Architecture decisions
+
+The decisions that made PT Agency one platform for several movement professionals' businesses, December 2026. Each
+record says what was decided, why, and what follows from it; a later decision that changes one supersedes it by a new
+record.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-shared-services-tenant-per-record.md) | Shared services, every record names its business | Accepted |
+| [0002](0002-registry-and-portals-by-host.md) | A registry of businesses; portals find their business by host | Accepted |
+| [0003](0003-three-portals-per-business.md) | Three portals per business, and the operator's console | Accepted |
+| [0004](0004-one-sign-in-organizations.md) | One sign-in for the platform, a business per Keycloak organization | Accepted |
+| [0005](0005-stripe-connect-direct-charges.md) | Stripe Connect: each business paid on its own account | Accepted |
