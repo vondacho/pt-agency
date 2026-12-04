@@ -7,6 +7,7 @@ import { CustomersPage } from './customers/customers-page';
 import { RequestsPage } from './requests/requests-page';
 import { SessionFormPage } from './sessions/session-form-page';
 import { SessionsPage } from './sessions/sessions-page';
+import { PaymentsPage } from './payments/payments-page';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'requests' },
@@ -19,5 +20,6 @@ export const routes: Routes = [
   { path: 'sessions', component: SessionsPage, title: 'Sessions · Back office' },
   { path: 'sessions/new', component: SessionFormPage, title: 'New session · Back office' },
   { path: 'sessions/:id', component: SessionFormPage, title: 'Session · Back office' },
+  { path: 'payments', component: PaymentsPage, title: 'Payments · Back office' },
   { path: '**', redirectTo: 'requests' },
 ];

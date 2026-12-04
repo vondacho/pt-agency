@@ -9,6 +9,8 @@ its API calls (`/api/**`) to pta-shopping, pta-customer and pta-booking. It stor
   starts on the chosen day) or turn down. The menu shows how many are waiting.
 - **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.
 - **Sessions**: a week's planning with seats; schedule, change or cancel a session, see who is booked or waiting.
+- **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); set it up, or
+  go on setting it up, on Stripe's pages (country, who the business is, its bank account), back here afterwards.
 
 ## Access
 
@@ -38,4 +40,6 @@ To work on the SPA alone, `npm start` in `src/main/webui` serves it on :4200 and
 | `PTA_SHOPPING_URL` | `http://localhost:8083` | pta-shopping |
 | `PTA_CUSTOMER_URL` | `http://localhost:8082` | pta-customer |
 | `PTA_BOOKING_URL` | `http://localhost:8080` | pta-booking |
+| `PTA_INVOICING_URL` | `http://localhost:8084` | pta-invoicing (payments) |
+| `PTA_BACKOFFICE_PUBLIC_URL` | `http://localhost:8085` | its address when it serves one business (`PTA_TENANT`): Stripe sends the user back there |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | (prod) | realm URL and secret of the client `pta-backoffice` |

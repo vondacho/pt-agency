@@ -26,10 +26,10 @@ describe('App', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  it('offers the staff the four areas, with the number of requests waiting', async () => {
+  it('offers the staff the five areas, with the number of requests waiting', async () => {
     const page = await render({ name: 'Dana Weber', staff: true }, 2);
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.replace(/\s+/g, ' ').trim()))
-      .toEqual(['Articles', 'Requests 2', 'Customers', 'Sessions']);
+      .toEqual(['Articles', 'Requests 2', 'Customers', 'Sessions', 'Payments']);
     expect(page.querySelector('.account .me')?.textContent).toBe('Dana Weber');
     expect(page.querySelector('.no-access')).toBeNull();
   });
