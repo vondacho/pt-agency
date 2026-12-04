@@ -18,13 +18,13 @@ class MembershipsTest {
     void roles_per_business_from_the_organization_claim() {
         var claim = Json.createReader(new java.io.StringReader("""
                 {"francois-marques": {"groups": ["/coach"]},
-                 "luisa-castaneda": {"groups": ["/staff", "/coach", "/admins"]},
+                 "luisa-castaneda": {"groups": ["/owner", "/staff", "/coach", "/admins"]},
                  "elsewhere": {}}""")).readObject();
         var memberships = Memberships.of(claim);
         assertEquals(Set.of("francois-marques", "luisa-castaneda", "elsewhere"), memberships.businesses());
         assertEquals(Set.of("coach"), memberships.roles("francois-marques"));
         // only the business roles
-        assertEquals(Set.of("staff", "coach"), memberships.roles("luisa-castaneda"));
+        assertEquals(Set.of("owner", "staff", "coach"), memberships.roles("luisa-castaneda"));
         assertEquals(Set.of(), memberships.roles("elsewhere"));
         assertEquals(Set.of(), memberships.roles("nowhere"));
         assertEquals(Set.of("francois-marques", "luisa-castaneda"), memberships.withRole("coach"));

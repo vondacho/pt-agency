@@ -47,7 +47,11 @@ public class BusinessRoles implements SecurityIdentityAugmentor {
         return business(identity, attributes).map(business -> {
             var roles = new HashSet<>(identity.getRoles());
             roles.removeAll(Memberships.BUSINESS_ROLES);
-            business.ifPresent(id -> roles.addAll(memberships.roles(id)));
+            business.ifPresent(id -> {
+                roles.addAll(memberships.roles(id));
+                // an owner runs the business: its back office too
+                if (roles.contains("owner")) roles.add("staff");
+            });
             if (roles.equals(identity.getRoles())) return identity;
             return QuarkusSecurityIdentity.builder()
                     .setPrincipal(identity.getPrincipal())

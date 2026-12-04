@@ -13,8 +13,8 @@ import jakarta.json.JsonValue;
 
 /**
  * The businesses a person works for and their roles in each, as the platform's identity provider tells them: Keycloak
- * organizations, one per business (alias = the business's slug), with groups named after the roles ({@code staff},
- * {@code coach}). The {@value #CLAIM} claim, asked for with the scope {@value #SCOPE}, reads e.g.
+ * organizations, one per business (alias = the business's slug), with groups named after the roles ({@code owner},
+ * {@code staff}, {@code coach}). The {@value #CLAIM} claim, asked for with the scope {@value #SCOPE}, reads e.g.
  * <pre>{"francois-marques": {"groups": ["/coach"]}, "luisa-castaneda": {"groups": ["/staff", "/coach"]}}</pre>
  * or, without groups, the list of the businesses' slugs.
  */
@@ -22,8 +22,11 @@ public final class Memberships {
 
     public static final String CLAIM = "organization";
     public static final String SCOPE = "organization:*";
-    /** The roles a business gives; nobody has them but through a business. */
-    public static final Set<String> BUSINESS_ROLES = Set.of("staff", "coach");
+    /**
+     * The roles a business gives; nobody has them but through a business: {@code owner} (its money and settings, e.g.
+     * its payments), {@code staff} (its back office), {@code coach} (its coach workspace).
+     */
+    public static final Set<String> BUSINESS_ROLES = Set.of("owner", "staff", "coach");
 
     private final Map<String, Set<String>> roles;
 

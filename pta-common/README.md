@@ -46,8 +46,9 @@ currency, offer, brand, brand files); `TenantHeadersFactory` names it to the ser
 #### Who may do what, per business
 
 People sign in once for the whole platform (one Keycloak realm). Each business is a Keycloak **organization** (alias
-= the business's slug) whose groups are the roles it gives: `staff` (its back office) and `coach` (its coach
-workspace). The portals ask for the scope `organization:*`; the `organization` claim then reads
+= the business's slug) whose groups are the roles it gives: `owner` (its money and settings, e.g. its payments; an
+owner is staff too), `staff` (its back office) and `coach` (its coach workspace). A suspended business's portals
+answer 503. The portals ask for the scope `organization:*`; the `organization` claim then reads
 `{"francois-marques": {"groups": ["/coach"]}, "luisa-castaneda": {"groups": ["/staff", "/coach"]}}`.
 
 `edge.BusinessRoles` (a security identity augmentor) gives a signed-in person the roles they have in **the business
@@ -55,5 +56,8 @@ of the request** only, before the HTTP permissions are checked: `roles-allowed=s
 that business. `staff` or `coach` granted any other way (realm roles of an older realm) are dropped.
 `edge.Memberships` reads the claim, e.g. every business a coach works for. A REST client method may name the business
 itself (`@HeaderParam(TenantContext.HEADER)`); `TenantHeadersFactory` then keeps it.
+
+Paths under `/webhooks/` (they find their tenant in what they receive) and `/platform/` (the operator's queries across
+businesses, e.g. pta-invoicing's fees) need no tenant.
 
 pta-common is a bean archive (`META-INF/beans.xml`): the services discover its beans and providers.
