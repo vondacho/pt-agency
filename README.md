@@ -21,23 +21,24 @@ to the session.
 
 ## What the agency's staff can do
 
-On **pta-backoffice** (http://localhost:8085 in dev), staff members (realm role `staff`) manage the shop's articles,
+On **pta-backoffice** (http://localhost:8085 in dev), staff members (group `staff` of the business's organization) manage the shop's articles,
 confirm the subscription requests paid at the desk (or turn them down), look up customers with their subscriptions,
 and schedule, change or cancel sessions and see who is booked. Open invoices and payments will follow with online
 payment.
 
 ## What coaches can do
 
-On **pta-workspace** (http://<business>.localhost:8087 in dev), coaches (realm role `coach`) see their day in the
-business: the classes and appointments they lead, in their order, each with who comes (booked, paid with a pass and to
-confirm, or waiting), how to reach them and the business's notes about them. A coach may work for several businesses
-with one account: in each, pta-booking's instructor names their account (the token's subject).
+On **pta-workspace** (http://<business>.localhost:8087 in dev), coaches (group `coach` of the business's organization) see
+their day across every business they coach for: the classes and appointments they lead, in their order, each with who
+comes (booked, paid with a pass and to confirm, or waiting), how to reach them and the business's notes about them;
+they tell who came, and set when clients can book appointments with them. A coach works for several businesses with one
+account: in each, pta-booking's instructor names their account (the token's subject).
 
 | Module | Role | Dev port |
 |---|---|---|
 | pta-www | Participant web front (Angular SPA), sign-in (OpenID Connect), relays to pta-booking | 8081 |
-| pta-backoffice | Staff back office (Angular SPA), sign-in with the `staff` role: articles, desk requests, customers, sessions | 8085 |
-| pta-workspace | Coach workspace (Angular SPA), sign-in with the `coach` role: the coach's day and who comes | 8087 |
+| pta-backoffice | Staff back office (Angular SPA), for the business's staff: articles, desk requests, customers, sessions | 8085 |
+| pta-workspace | Coach workspace (Angular SPA), for the business's coaches: their day across businesses, who came, availability | 8087 |
 | pta-tenant | The businesses on the platform: their portals' hosts, offer, currency and brand | 8086 |
 | pta-auth | Sign-in: the Keycloak realm, the agency's sign-in pages (theme), the production Keycloak image | 8180 (dev) |
 | pta-booking | Sessions and bookings, source of truth | 8080 |
@@ -59,10 +60,15 @@ Then open http://localhost:8081 and sign in with one of the development users of
 
 | User | Situation |
 |---|---|
-| alice | holds an "Unlimited pass": can book every session |
-| bob | holds no subscription: bookings are refused |
+| alice | a participant of François holding an "Unlimited pass": can book every session (at Luisa's, she can sign up) |
+| bob | a participant of François holding no subscription: bookings are refused |
 | carol | account not linked to a participant |
-| dana | agency staff: may use the back office (http://localhost:8085) |
+| dana | staff of both businesses: may use their back offices (:8085) |
+| lea | coach of both businesses (:8087) |
+| marco | coach of François |
+| luisa | staff and coach of her own business |
+
+Passwords are in the realm file. Once an account is linked (sign-up), its user name becomes its e-mail address.
 
 Anyone can also sign up on pta-www ("Create an account" on the sign-in page): the verification e-mail lands in
 GreenMail (http://localhost:8090), then the new participant completes their profile and can book.
@@ -93,7 +99,11 @@ The services (pta-booking, pta-customer, pta-shopping, pta-invoicing) run once f
 `francois-marques`).
 
 Each business has three portals: pta-www (its customers), pta-backoffice (its owner and staff) and pta-workspace (its
-coaches), each serving every business by host name (below), or one with `pta.tenant` (`PTA_TENANT`). Nothing in the
+coaches), each serving every business by host name (below), or one with `pta.tenant` (`PTA_TENANT`). People sign in
+once for the platform: each business is a Keycloak organization whose groups `staff` and `coach` say who works for it
+and as what, so that one coach can work for several businesses and staff of one is nobody at another (see
+[pta-auth](pta-auth/README.md#one-sign-in-several-businesses)); a customer account is a participant of each business on
+its own. Nothing in the
 code names the brand: pta-www serves it to its SPA (`GET /api/brand`) before it starts, from pta-tenant or, serving
 one business, from `pta.brand.*` (see `BrandConfig`).
 

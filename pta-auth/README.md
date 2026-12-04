@@ -9,8 +9,8 @@ it with the OpenID Connect code flow and PKCE: passwords never reach the apps.
 | Path | What |
 |---|---|
 | `themes/pta/login` | The sign-in pages: Keycloak's base pages in the apps' frame and colours, the agency's own sign-in and sign-up forms and wording, daylight or night (`?pta_mode=light\|dark`, passed by the apps) |
-| `realm/dev/pta-realm.json` | The development realm, **test credentials only**: clients `pta-www` (:8081), `pta-backoffice` (:8085), `pta-workspace` (:8087) and `pta-registration`, roles `staff` and `coach`, users alice, bob, carol (participants), dana (staff), lea and marco (coaches) and luisa (coach and staff); the businesses' dev hosts (`<slug>.localhost`) allowed; e-mails to GreenMail |
-| `realm/prod/pta-realm.json` | The production realm: the same clients, role and `customer_id` claim, no people; client URLs, secrets and SMTP server from the environment |
+| `realm/dev/pta-realm.json` | The development realm, **test credentials only**: clients `pta-www` (:8081), `pta-backoffice` (:8085), `pta-workspace` (:8087) and `pta-registration`; the organizations `francois-marques` and `luisa-castaneda`; users alice, bob (participants of François), carol (no participant yet), dana (staff of both), lea (coach of both), marco (coach of François), luisa (staff and coach of her own); the businesses' dev hosts (`<slug>.localhost`) allowed; e-mails to GreenMail |
+| `realm/prod/pta-realm.json` | The production realm: the same clients, mappers and sign-in flow, organizations on, no organization and no people; client URLs, secrets and SMTP server from the environment |
 | `Dockerfile` | Keycloak (same version as the Dev Services) with the theme, built for PostgreSQL, importing the production realm |
 
 ## Sign-up
@@ -19,14 +19,32 @@ Participants create their account themselves (the realm allows registration, the
 sign-up page they give their names and e-mail; Keycloak sends a verification e-mail whose link lets them choose their
 password (with e-mail verification on, Keycloak asks for the password only then, so nobody sets a password on an
 address they do not own). Back on pta-www, they complete their profile (birth date, gender, address): pta-www finds the
-participant pta-customer already knows by this verified e-mail, or creates it, and sets the account's `customer_id`
-through Keycloak's admin API as the client **`pta-registration`** (a service account with the realm-management roles
-`view-users` and `manage-users`; `customer_id` stays editable by administrators only, so a participant cannot set it).
-Password reset works the same way, by e-mail.
+participant pta-customer already knows by this verified e-mail **in the site's business**, or creates it, and adds
+`<business>/<customer id>` to the account's `customers` through Keycloak's admin API as the client
+**`pta-registration`** (a service account with the realm-management roles `view-users` and `manage-users`; `customers`
+stays editable by administrators only, so a participant cannot set it). One account is a participant of each business
+on its own: signing up at another business's site adds that business's participant. Password reset works the same way,
+by e-mail.
 
-What the apps rely on, kept here: the realm roles `staff` (pta-backoffice) and `coach` (pta-workspace) in the access
-token, a coach's account id (`sub`) which pta-booking's instructors name in each business they work for, the user attribute
-and claim `customer_id` linking an account to a participant (pta-www), the clients' redirect and logout URLs.
+## One sign-in, several businesses
+
+The realm serves the whole platform. Each business is a Keycloak **organization** whose alias is the business's slug
+(as pta-tenant registers it), with two groups: **`staff`** (its back office) and **`coach`** (its coach workspace). A
+person who works for a business is a member of its organization, in the groups of their roles there: Léa can be a
+coach of two businesses, Luisa staff and coach of her own. pta-backoffice and pta-workspace ask for the scope
+`organization:*` and get the claim `organization`, e.g.
+`{"francois-marques": {"groups": ["/coach"]}, "luisa-castaneda": {"groups": ["/staff", "/coach"]}}`; they grant the
+roles of the business they serve the request for, and only those (pta-common's `BusinessRoles`).
+
+With organizations on, Keycloak's browser flow would ask for the user name first and the password on a second page
+(to send members to their organization's own identity provider, which the platform does not use): the realm binds its
+own flow, **`pta browser`**, the usual single form with a second factor for who has configured one.
+
+What the apps rely on, kept here: the organizations and their groups `staff` and `coach` with the `organization` claim
+(pta-backoffice, pta-workspace), a coach's account id (`sub`) which pta-booking's instructors name in each business
+they work for, the user attribute and claim `customers` (`<business>/<customer id>`) linking an account to its
+participants (pta-www), the clients' redirect and logout URLs. The attribute and claim `customer_id` remain for accounts
+linked before the platform: pta-www reads them for the business `PTA_TENANT_LEGACY` only.
 
 ## Development
 
@@ -66,5 +84,16 @@ The realm is imported at the first start only (`--import-realm` leaves an existi
 `realm/prod` are applied in the admin console or with a new import. A theme change only needs the new image.
 The apps then use `PTA_OIDC_URL=<KC_HOSTNAME>/realms/pta` and their client's secret as `PTA_OIDC_SECRET`.
 
-Staff and participants are created in the admin console: a staff member gets the realm role `staff`; a participant's
-account gets the attribute `customer_id` = their customer id in pta-customer.
+A new business gets its organization in the admin console (Organizations): its name, its slug as alias, a domain
+(required by Keycloak; any of its hosts), and the groups `staff` and `coach`. Its owner and staff are then added as
+members (Members, add realm user) and to the group `staff`; its coaches as members and to `coach` (and pta-booking's
+instructor names their account id). A participant's account gets a `customers` value `<business>/<customer id>`;
+participants sign up themselves anyway.
+
+**Upgrading a realm from before the platform** (realm roles `staff` and `coach`, attribute `customer_id`): the import
+does not change an existing realm, so in the admin console turn Organizations on (Realm settings), add the clients'
+mappers (`organization`, `organization groups` on `pta-backoffice` and `pta-workspace`; `customers` on `pta-www`), the
+user profile attribute `customers`, and the flow `pta browser` bound as browser flow, as `realm/prod` has them; create
+the existing business's organization and put its staff in its group `staff`. The realm roles `staff` and `coach` then
+count for nothing and can be removed; `customer_id` keeps working for that business with `PTA_TENANT_LEGACY` set to
+its slug on pta-www.

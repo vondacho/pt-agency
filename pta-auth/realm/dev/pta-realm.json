@@ -5,6 +5,8 @@
   "supportedLocales": ["en", "fr", "de", "es", "pt"],
   "defaultLocale": "en",
   "enabled": true,
+  "organizationsEnabled": true,
+  "browserFlow": "pta browser",
   "sslRequired": "none",
   "registrationAllowed": true,
   "registrationEmailAsUsername": true,
@@ -18,18 +20,6 @@
     "from": "noreply@ptagency.test",
     "fromDisplayName": "PT Agency"
   },
-  "roles": {
-    "realm": [
-      {
-        "name": "staff",
-        "description": "Agency staff: may use the back office"
-      },
-      {
-        "name": "coach",
-        "description": "A coach: may use the coach workspace of the businesses they work for"
-      }
-    ]
-  },
   "components": {
     "org.keycloak.userprofile.UserProfileProvider": [
       {
@@ -37,7 +27,7 @@
         "subComponents": {},
         "config": {
           "kc.user.profile.config": [
-            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 255}, \"username-prohibited-characters\": {}, \"up-username-not-idn-homograph\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}, \"length\": {\"max\": 255}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"customer_id\", \"displayName\": \"Customer id\", \"validations\": {\"pattern\": {\"pattern\": \"^[0-9a-fA-F-]{36}$\", \"error-message\": \"Not a customer id\"}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}], \"groups\": [{\"name\": \"user-metadata\", \"displayHeader\": \"User metadata\", \"displayDescription\": \"Attributes, which refer to user metadata\"}]}"
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 255}, \"username-prohibited-characters\": {}, \"up-username-not-idn-homograph\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}, \"length\": {\"max\": 255}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"customer_id\", \"displayName\": \"Customer id (before the platform: of pta.tenant.legacy)\", \"validations\": {\"pattern\": {\"pattern\": \"^[0-9a-fA-F-]{36}$\", \"error-message\": \"Not a customer id\"}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"customers\", \"displayName\": \"Customers (business/customer id)\", \"validations\": {\"pattern\": {\"pattern\": \"^[a-z0-9-]+/[0-9a-fA-F-]{36}$\", \"error-message\": \"Not a business/customer id\"}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": true}], \"groups\": [{\"name\": \"user-metadata\", \"displayHeader\": \"User metadata\", \"displayDescription\": \"Attributes, which refer to user metadata\"}]}"
           ]
         }
       }
@@ -83,6 +73,21 @@
             "userinfo.token.claim": "true",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "customers",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "customers",
+            "claim.name": "customers",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
         }
       ]
     },
@@ -109,7 +114,34 @@
       "attributes": {
         "post.logout.redirect.uris": "http://localhost:8085/*##http://francois-marques.localhost:8085/*##http://luisa-castaneda.localhost:8085/*",
         "pkce.code.challenge.method": "S256"
-      }
+      },
+      "protocolMappers": [
+        {
+          "name": "organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-organization-membership-mapper",
+          "config": {
+            "claim.name": "organization",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "organization groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-organization-group-membership-mapper",
+          "config": {
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
     },
     {
       "clientId": "pta-workspace",
@@ -134,7 +166,34 @@
       "attributes": {
         "post.logout.redirect.uris": "http://localhost:8087/*##http://francois-marques.localhost:8087/*##http://luisa-castaneda.localhost:8087/*",
         "pkce.code.challenge.method": "S256"
-      }
+      },
+      "protocolMappers": [
+        {
+          "name": "organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-organization-membership-mapper",
+          "config": {
+            "claim.name": "organization",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "organization groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-organization-group-membership-mapper",
+          "config": {
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
     },
     {
       "clientId": "pta-registration",
@@ -165,8 +224,8 @@
         }
       ],
       "attributes": {
-        "customer_id": [
-          "20000000-0000-0000-0000-00000000000a"
+        "customers": [
+          "francois-marques/20000000-0000-0000-0000-00000000000a"
         ]
       }
     },
@@ -185,8 +244,8 @@
         }
       ],
       "attributes": {
-        "customer_id": [
-          "20000000-0000-0000-0000-00000000000b"
+        "customers": [
+          "francois-marques/20000000-0000-0000-0000-00000000000b"
         ]
       }
     },
@@ -218,9 +277,6 @@
           "value": "dana-Z87EVW1eIAa5",
           "temporary": false
         }
-      ],
-      "realmRoles": [
-        "staff"
       ]
     },
     {
@@ -237,9 +293,6 @@
           "value": "lea-Q4m8TzR2wKs6",
           "temporary": false
         }
-      ],
-      "realmRoles": [
-        "coach"
       ]
     },
     {
@@ -256,9 +309,6 @@
           "value": "marco-H7v3NpX9cLe1",
           "temporary": false
         }
-      ],
-      "realmRoles": [
-        "coach"
       ]
     },
     {
@@ -275,10 +325,6 @@
           "value": "luisa-B5j2YwG8uFo4",
           "temporary": false
         }
-      ],
-      "realmRoles": [
-        "coach",
-        "staff"
       ]
     },
     {
@@ -291,6 +337,169 @@
           "manage-users"
         ]
       }
+    }
+  ],
+  "organizations": [
+    {
+      "name": "François Marques",
+      "alias": "francois-marques",
+      "enabled": true,
+      "description": "The business francois-marques: its staff (back office) and coaches (coach workspace)",
+      "domains": [
+        {
+          "name": "francois-marques.localhost"
+        }
+      ],
+      "groups": [
+        {
+          "id": "0a000000-0000-0000-0000-000000000001",
+          "name": "staff"
+        },
+        {
+          "id": "0a000000-0000-0000-0000-000000000002",
+          "name": "coach"
+        }
+      ],
+      "members": [
+        {
+          "username": "dana",
+          "groups": [
+            "0a000000-0000-0000-0000-000000000001"
+          ]
+        },
+        {
+          "username": "lea",
+          "groups": [
+            "0a000000-0000-0000-0000-000000000002"
+          ]
+        },
+        {
+          "username": "marco",
+          "groups": [
+            "0a000000-0000-0000-0000-000000000002"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Luisa Castañeda",
+      "alias": "luisa-castaneda",
+      "enabled": true,
+      "description": "The business luisa-castaneda: its staff (back office) and coaches (coach workspace)",
+      "domains": [
+        {
+          "name": "luisa-castaneda.localhost"
+        }
+      ],
+      "groups": [
+        {
+          "id": "0b000000-0000-0000-0000-000000000001",
+          "name": "staff"
+        },
+        {
+          "id": "0b000000-0000-0000-0000-000000000002",
+          "name": "coach"
+        }
+      ],
+      "members": [
+        {
+          "username": "dana",
+          "groups": [
+            "0b000000-0000-0000-0000-000000000001"
+          ]
+        },
+        {
+          "username": "luisa",
+          "groups": [
+            "0b000000-0000-0000-0000-000000000001",
+            "0b000000-0000-0000-0000-000000000002"
+          ]
+        },
+        {
+          "username": "lea",
+          "groups": [
+            "0b000000-0000-0000-0000-000000000002"
+          ]
+        }
+      ]
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "pta browser",
+      "description": "Sign-in in one form (no organization identity-first step)",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "identity-provider-redirector",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 25,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "flowAlias": "pta browser forms",
+          "requirement": "ALTERNATIVE",
+          "priority": 30,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "pta browser forms",
+      "description": "Username, password and, when configured, a second factor",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "flowAlias": "pta browser conditional otp",
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "pta browser conditional otp",
+      "description": "A second factor for who has configured one",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-configured",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
     }
   ]
 }
