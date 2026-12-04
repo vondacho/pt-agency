@@ -70,8 +70,15 @@ public class BrandAssets {
         return candidates.stream().filter(this::exists).findFirst().map(name -> "/brand/" + name);
     }
 
+    /** {@code /brand/logo}: the business's logo, whatever its kind (SVG first, else PNG), for pages elsewhere (sign-in). */
+    static final List<String> LOGOS = List.of("logo.svg", "logo.png");
+
     private void serve(RoutingContext rc) {
         var name = rc.pathParam("file");
+        if ("logo".equals(name)) {
+            logo(rc);
+            return;
+        }
         if (!FILE_NAME.matcher(name).matches()) {
             rc.response().setStatusCode(404).end();
             return;
@@ -86,6 +93,27 @@ public class BrandAssets {
                         ? registry.asset(business.get().id(), name).map(r -> Optional.of(r.getEntity()))
                         : Uni.createFrom().item(business.isPresent() ? builtIn(name) : Optional.<byte[]>empty()))
                 .subscribe().with(content -> send(rc, name, content, 300), failure -> {
+                    if (!rc.response().ended()) rc.response().setStatusCode(502).end();
+                });
+    }
+
+    private void logo(RoutingContext rc) {
+        if (resolver.fixed().isPresent()) {
+            var found = LOGOS.stream().filter(n -> own(n).isPresent() || builtIn(n).isPresent()).findFirst();
+            send(rc, found.orElse("logo.svg"), found.flatMap(this::read), 3600);
+            return;
+        }
+        resolver.byHost(rc.request().host())
+                .flatMap(business -> {
+                    var found = business.flatMap(b -> LOGOS.stream().filter(n -> b.asset(n).isPresent()).findFirst());
+                    return found.isEmpty() ? Uni.createFrom().item(new Object[]{"logo.svg", Optional.<byte[]>empty()})
+                            : registry.asset(business.get().id(), found.get())
+                                    .map(r -> new Object[]{found.get(), Optional.of(r.getEntity())});
+                })
+                .subscribe().with(found -> {
+                    @SuppressWarnings("unchecked") var content = (Optional<byte[]>) found[1];
+                    send(rc, (String) found[0], content, 300);
+                }, failure -> {
                     if (!rc.response().ended()) rc.response().setStatusCode(502).end();
                 });
     }

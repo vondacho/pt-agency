@@ -96,6 +96,12 @@ class BrandByHostTest {
     }
 
     @Test
+    void the_logo_whatever_its_kind_for_the_sign_in_pages() {
+        given().header("Host", LUISA).when().get("/brand/logo").then().statusCode(200).contentType("image/png");
+        given().header("Host", "nobody.example").when().get("/brand/logo").then().statusCode(404);
+    }
+
+    @Test
     void a_host_no_business_answers_at_has_no_site() {
         given().header("Host", "nobody.example").when().get("/api/brand").then().statusCode(404)
                 .contentType("application/problem+json");

@@ -11,6 +11,11 @@ that a trial opens offers it to them ("New here? Try it with … for CHF 10"), a
 appointment service it opens (`/api/appointments/services` gives each service its `trial`). Someone who has already
 been a customer does not see it, and asking for it is refused.
 
+**Signing in**: the platform's one sign-in, in the colours of the business: the site asks for its organization
+(`organization:<slug>`, one OIDC tenant per business, `BusinessSignIn`), whose name, logo, colours, site and languages the
+sign-in pages show (see [pta-auth](../pta-auth/README.md#the-businesss-sign-in-pages)); `/brand/logo` serves its logo
+whatever its kind.
+
 ## Run locally
 
 ```sh
