@@ -1,22 +1,22 @@
 <div class="page-head">
-  <h1>Customers</h1>
+  <h1>{{ t('customers.title') }}</h1>
   <label class="field inline">
-    <span>Search</span>
-    <input type="search" placeholder="Name, e-mail or phone" (input)="search($any($event.target).value)">
+    <span>{{ t('customers.search') }}</span>
+    <input type="search" [placeholder]="t('customers.searchPlaceholder')" (input)="search($any($event.target).value)">
   </label>
 </div>
 
 @if (customers.error()) {
-  <p class="message" role="alert">The customers are temporarily unavailable.</p>
+  <p class="message" role="alert">{{ t('customers.unavailable') }}</p>
 } @else if (customers.isLoading() && !customers.hasValue()) {
-  <p class="muted">Loading…</p>
+  <p class="muted">{{ t('common.loading') }}</p>
 } @else if (customers.hasValue() && customers.value().length === 0) {
-  <p class="empty">{{ q() ? 'No customer matches “' + q() + '”.' : 'No customer yet.' }}</p>
+  <p class="empty">{{ q() ? t('customers.noMatch', { q: q() }) : t('customers.none') }}</p>
 } @else if (customers.hasValue()) {
-  <p class="muted">{{ customers.value().length }} customer{{ customers.value().length === 1 ? '' : 's' }}</p>
+  <p class="muted">{{ tp('customers.count', customers.value().length) }}</p>
   <table class="list">
     <thead>
-      <tr><th>Name</th><th>E-mail</th><th>Phone</th><th>City</th></tr>
+      <tr><th>{{ t('common.name') }}</th><th>{{ t('customers.email') }}</th><th>{{ t('customers.phone') }}</th><th>{{ t('customers.city') }}</th></tr>
     </thead>
     <tbody>
       @for (customer of customers.value(); track customer.id) {

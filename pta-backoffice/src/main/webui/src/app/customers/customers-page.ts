@@ -1,6 +1,7 @@
 import { Component, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
+import { t, tp } from '../i18n/i18n';
 import { CustomerRow, CustomersService } from './customers.service';
 
 /** The customers by name, found by part of their name, e-mail or phone. */
@@ -14,6 +15,8 @@ export class CustomersPage {
   private readonly router = inject(Router);
 
   protected readonly q = signal('');
+  protected readonly t = t;
+  protected readonly tp = tp;
   protected readonly customers = resource({ params: () => ({ q: this.q().trim() }), loader: ({ params }) => this.service.list(params.q) });
 
   private timer?: ReturnType<typeof setTimeout>;

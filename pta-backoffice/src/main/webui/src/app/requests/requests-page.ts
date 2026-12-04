@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { moment, problemDetail, today } from '../api';
+import { t } from '../i18n/i18n';
 import { DeskRequest, RequestsService } from './requests.service';
 
 /**
@@ -22,6 +23,7 @@ export class RequestsPage {
   protected readonly done = signal('');
 
   protected moment = moment;
+  protected readonly t = t;
 
   protected startOf(request: DeskRequest): string {
     return this.starts()[request.id] ?? today();
@@ -33,12 +35,12 @@ export class RequestsPage {
 
   protected async confirm(request: DeskRequest) {
     await this.run(request, () => this.requests.confirm(request, this.startOf(request)),
-      `${request.articleName ?? 'The subscription'} of ${request.customerName} is confirmed.`);
+      t('requests.confirmed', { article: request.articleName ?? t('requests.theSubscription'), name: request.customerName }));
   }
 
   protected async turnDown(request: DeskRequest) {
-    if (!confirm(`Turn down the request of ${request.customerName} for ${request.articleName ?? 'this article'}?`)) return;
-    await this.run(request, () => this.requests.turnDown(request), `The request of ${request.customerName} is turned down.`);
+    if (!confirm(t('requests.confirmTurnDown', { name: request.customerName, article: request.articleName ?? t('requests.thisArticle') }))) return;
+    await this.run(request, () => this.requests.turnDown(request), t('requests.turnedDown', { name: request.customerName }));
   }
 
   private async run(request: DeskRequest, action: () => Promise<void>, success: string) {

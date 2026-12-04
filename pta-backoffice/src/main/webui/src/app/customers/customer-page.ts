@@ -2,6 +2,7 @@ import { Component, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { day, moment } from '../api';
+import { t } from '../i18n/i18n';
 import { Address, CustomersService } from './customers.service';
 
 /** A customer: contact details, subscriptions (current and past) and subscription requests. */
@@ -18,6 +19,7 @@ export class CustomerPage {
 
   protected day = day;
   protected moment = moment;
+  protected readonly t = t;
 
   protected address(a?: Address): string {
     if (!a) return '';

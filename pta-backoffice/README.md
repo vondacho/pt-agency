@@ -15,6 +15,11 @@ its API calls (`/api/**`) to pta-shopping, pta-customer and pta-booking. It stor
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here
   afterwards.
 
+**Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser), with the
+business's currency for its prices; the business's own languages (`brand.languages` in pta-tenant, set in
+pta-console), else `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`. Its sign-in pages follow (see
+[pta-auth](../pta-auth/README.md#languages-of-the-sign-in-pages)).
+
 ## Access
 
 Every page needs a signed-in user (OpenID Connect code flow, client `pta-backoffice`; the session is an HttpOnly

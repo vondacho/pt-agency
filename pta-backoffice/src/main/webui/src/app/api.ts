@@ -1,5 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 
+import { locale, t } from './i18n/i18n';
+
 /** State-changing API calls carry the header the back office requires (protection from CSRF). */
 export const ptaRequestHeader: HttpInterceptorFn = (request, next) =>
   request.method === 'GET' || !request.url.startsWith('/api/')
@@ -9,25 +11,25 @@ export const ptaRequestHeader: HttpInterceptorFn = (request, next) =>
 /** The message to show for a failed call: the problem's detail, when the back office gives one. */
 export function problemDetail(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
-    if (error.status === 401) return 'Your session has expired. Please reload the page to sign in again.';
-    if (error.status === 403) return 'You are not allowed to do this.';
+    if (error.status === 401) return t('errors.expired');
+    if (error.status === 403) return t('errors.forbidden');
     const detail = (error.error as { detail?: unknown } | null)?.detail;
     if (typeof detail === 'string' && detail) return detail;
   }
-  return 'Something went wrong. Please try again.';
+  return t('errors.generic');
 }
 
-/** CHF 1,200.00 */
-export function chf(amount: number | null | undefined): string {
+/** 1200 in CHF → CHF 1,200.00, in the language's way */
+export function money(amount: number | null | undefined, currency: string): string {
   if (amount == null) return '';
-  return new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF' }).format(amount);
+  return new Intl.NumberFormat(locale(), { style: 'currency', currency: currency.toUpperCase() }).format(amount);
 }
 
 /** 2026-12-01 → Tue 1 Dec 2026 */
 export function day(iso: string | null | undefined, weekday = false): string {
   if (!iso) return '';
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale(), {
     timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric', ...(weekday ? { weekday: 'short' } : {}),
   });
 }
@@ -35,7 +37,7 @@ export function day(iso: string | null | undefined, weekday = false): string {
 /** 2026-11-27T09:00:00Z → 27 Nov 2026, 10:00 (local time) */
 export function moment(iso: string | null | undefined): string {
   if (!iso) return '';
-  return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 /** 18:00:00 → 18:00 */

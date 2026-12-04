@@ -1,24 +1,24 @@
 <div class="page-head">
-  <h1>Sessions</h1>
+  <h1>{{ t('sessions.title') }}</h1>
   <div class="row-actions">
-    <button type="button" class="button" (click)="week(-1)">‹ Previous week</button>
-    <button type="button" class="button" (click)="week(0)">This week</button>
-    <button type="button" class="button" (click)="week(1)">Next week ›</button>
+    <button type="button" class="button" (click)="week(-1)">{{ t('sessions.previous') }}</button>
+    <button type="button" class="button" (click)="week(0)">{{ t('sessions.thisWeek') }}</button>
+    <button type="button" class="button" (click)="week(1)">{{ t('sessions.next') }}</button>
   </div>
-  <a class="button is-primary" routerLink="/sessions/new">New session</a>
+  <a class="button is-primary" routerLink="/sessions/new">{{ t('sessions.create') }}</a>
 </div>
-<p class="muted">Week of {{ day(monday()) }} to {{ day(sunday()) }}</p>
+<p class="muted">{{ t('sessions.week', { from: day(monday()), to: day(sunday()) }) }}</p>
 
 @if (sessions.error()) {
-  <p class="message" role="alert">The sessions are temporarily unavailable.</p>
+  <p class="message" role="alert">{{ t('sessions.unavailable') }}</p>
 } @else if (sessions.isLoading() && !sessions.hasValue()) {
-  <p class="muted">Loading…</p>
+  <p class="muted">{{ t('common.loading') }}</p>
 } @else if (days().length === 0) {
-  <p class="empty">No session this week.</p>
+  <p class="empty">{{ t('sessions.none') }}</p>
 } @else {
   <table class="list">
     <thead>
-      <tr><th>Day</th><th>Time</th><th>Session</th><th>Instructor</th><th>Location</th><th class="num">Seats</th><th>Status</th></tr>
+      <tr><th>{{ t('common.day') }}</th><th>{{ t('sessions.time') }}</th><th>{{ t('sessions.session') }}</th><th>{{ t('sessions.instructor') }}</th><th>{{ t('sessions.location') }}</th><th class="num">{{ t('sessions.seats') }}</th><th>{{ t('common.status') }}</th></tr>
     </thead>
     <tbody>
       @for (group of days(); track group.day) {
@@ -29,10 +29,10 @@
             <td><a [routerLink]="['/sessions', s.id]" (click)="$event.stopPropagation()">{{ s.title }}</a></td>
             <td>{{ s.instructor }}</td>
             <td>{{ s.location }}</td>
-            <td class="num">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> +{{ s.waitlisted }} waiting</span> }</td>
+            <td class="num">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> {{ t('common.waiting', { n: s.waitlisted }) }}</span> }</td>
             <td>
-              @if (s.confirmed) { <span class="badge is-ok">Confirmed</span> }
-              @else { <span class="badge is-caution">Minimum {{ s.minSeats }} not reached</span> }
+              @if (s.confirmed) { <span class="badge is-ok">{{ t('common.confirmed') }}</span> }
+              @else { <span class="badge is-caution">{{ t('common.minimumNotReached', { n: s.minSeats ?? 0 }) }}</span> }
             </td>
           </tr>
         }

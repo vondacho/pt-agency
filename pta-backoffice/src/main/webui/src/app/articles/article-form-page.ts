@@ -3,6 +3,8 @@ import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 
 import { problemDetail, today } from '../api';
+import { AuthService } from '../auth/auth.service';
+import { t } from '../i18n/i18n';
 import { Article, ArticlesService } from './articles.service';
 
 /**
@@ -23,6 +25,9 @@ export class ArticleFormPage {
   readonly id = input<string>();
 
   protected readonly tags = this.service.tags;
+  protected readonly t = t;
+  /** the business's currency, for the price */
+  protected readonly currency = inject(AuthService).currency;
   protected readonly loading = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
@@ -102,7 +107,7 @@ export class ArticleFormPage {
   protected async save() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error.set('Name, description, first day on sale and price are required.');
+      this.error.set(t('article.required'));
       return;
     }
     const v = this.form.getRawValue();
@@ -117,14 +122,14 @@ export class ArticleFormPage {
     };
     await this.run(async () => {
       const result = await this.service.save(article);
-      this.saved.set(`${result.name} is saved.`);
+      this.saved.set(t('article.saved', { name: result.name }));
       if (!article.id) await this.router.navigate(['/articles', result.id]);
       else this.onSale.set(result.onSale ?? null);
     });
   }
 
   protected async close() {
-    if (!confirm('Close this article? It will no longer be on sale; the subscriptions holding it are kept.')) return;
+    if (!confirm(t('article.confirmClose'))) return;
     await this.run(async () => {
       await this.service.remove(this.id()!, false);
       await this.router.navigate(['/articles']);
@@ -132,7 +137,7 @@ export class ArticleFormPage {
   }
 
   protected async remove() {
-    if (!confirm('Remove this article for good? Prefer closing it when customers hold it.')) return;
+    if (!confirm(t('article.confirmRemove'))) return;
     await this.run(async () => {
       await this.service.remove(this.id()!, true);
       await this.router.navigate(['/articles']);

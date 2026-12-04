@@ -1,15 +1,17 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, TitleStrategy } from '@angular/router';
 
 import { ptaRequestHeader } from './api';
 import { App } from './app';
+import { configure, setLang } from './i18n/i18n';
+import { I18nTitleStrategy } from './i18n/i18n-title.strategy';
 
 describe('App', () => {
   let http: HttpTestingController;
 
-  async function render(me: { name: string; staff: boolean; business?: { id: string; name: string } }, pending = 0) {
+  async function render(me: { name: string; staff: boolean; business?: { id: string; name: string }; languages?: string[]; defaultLanguage?: string }, pending = 0) {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     http.expectOne('/api/me').flush(me);
@@ -19,9 +21,15 @@ describe('App', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  afterEach(() => {
+    configure(null, 'en');
+    setLang('en');
+    localStorage.removeItem('pta-lang');
+  });
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
+      providers: [provideRouter([]), { provide: TitleStrategy, useClass: I18nTitleStrategy }, provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -38,6 +46,9 @@ describe('App', () => {
     const page = await render({ name: 'Dana Weber', staff: true, business: { id: 'luisa-castaneda', name: 'Luisa Castañeda' } });
     expect(page.querySelector('.brand-name')?.textContent).toContain('Luisa Castañeda');
     expect(page.querySelector('.logo')?.textContent?.trim()).toBe('LC');
+    // the page title (I18nTitleStrategy): the business's name, in the language
+    TestBed.inject(TitleStrategy);
+    TestBed.tick();
     expect(document.title).toBe('Back office · Luisa Castañeda');
   });
 
@@ -45,5 +56,18 @@ describe('App', () => {
     const page = await render({ name: 'Alice Martin', staff: false });
     expect(page.querySelector('.no-access h1')?.textContent).toBe('No access to the back office');
     expect(page.querySelector('.main-nav')).toBeNull();
+  });
+  it('speaks the business\'s languages, switched in the header', async () => {
+    const page = await render({ name: 'Dana Weber', staff: true, business: { id: 'luisa-castaneda', name: 'Luisa Castañeda' },
+      languages: ['fr', 'de'], defaultLanguage: 'fr' }, 1);
+    expect([...page.querySelectorAll('.langs .lang')].map(b => b.textContent)).toEqual(['FR', 'DE']);
+    // the browser's English is not offered: the business's default
+    expect(page.querySelector('.lang[aria-pressed="true"]')?.textContent).toBe('FR');
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.replace(/\s+/g, ' ').trim()))
+      .toEqual(['Articles', 'Demandes 1', 'Clients', 'Séances', 'Paiements']);
+    (page.querySelector('.lang[lang="de"]') as HTMLButtonElement).click();
+    await new Promise(r => setTimeout(r));
+    TestBed.tick();
+    expect(page.querySelector('.sign')?.textContent).toBe('Abmelden');
   });
 });

@@ -7,7 +7,10 @@ export interface Me {
   /** the business's owner: may set up its payments */
   owner?: boolean;
   /** the business whose back office this is */
-  business?: { id: string; name: string };
+  business?: { id: string; name: string; currency?: string | null };
+  /** the languages the back office speaks for the business, in the order of the switch */
+  languages?: string[];
+  defaultLanguage?: string;
 }
 
 /**
@@ -24,6 +27,8 @@ export class AuthService {
   readonly owner = computed(() => this.me()?.owner === true);
   /** the business's name, until known the platform's */
   readonly business = computed(() => this.me()?.business?.name ?? 'PT Agency');
+  /** the business's currency (ISO), CHF until known */
+  readonly currency = computed(() => this.me()?.business?.currency ?? 'CHF');
   /** its initials, for the logo */
   readonly initials = computed(() =>
     this.business()

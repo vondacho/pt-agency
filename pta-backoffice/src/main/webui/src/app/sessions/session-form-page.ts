@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { day, moment, plusDays, problemDetail, time, today } from '../api';
+import { t, tp } from '../i18n/i18n';
 import { BookingRow, SessionInput, SessionsService } from './sessions.service';
 
 /**
@@ -45,7 +46,11 @@ export class SessionFormPage {
 
   protected day = day;
   protected moment = moment;
-  protected readonly statusLabel: Record<BookingRow['status'], string> = { DONE: 'Booked', PREBOOKED: 'Pre-booked', WAITING: 'Waiting list' };
+  protected readonly t = t;
+
+  protected statusLabel(status: BookingRow['status']): string {
+    return t(status === 'DONE' ? 'session.statusDone' : status === 'PREBOOKED' ? 'session.statusPrebooked' : 'session.statusWaiting');
+  }
 
   constructor() {
     // a new session takes its article's name as title, until the title is typed
@@ -83,7 +88,7 @@ export class SessionFormPage {
     const v = this.form.getRawValue();
     if (this.form.invalid || (this.isNew() && !v.articleId)) {
       this.form.markAllAsTouched();
-      this.error.set('Article, title, day, start, end and location are required.');
+      this.error.set(t('session.required'));
       return;
     }
     const input: SessionInput = {
@@ -93,7 +98,7 @@ export class SessionFormPage {
     };
     await this.run(async () => {
       const session = await this.service.save(this.id(), input);
-      this.saved.set(`${session.title} on ${day(session.day)} is saved.`);
+      this.saved.set(t('session.saved', { title: session.title, day: day(session.day) }));
       if (this.isNew()) await this.router.navigate(['/sessions', session.id]);
       // a higher maximum gives seats to the waiting list: show who got one
       else this.bookings.set((await this.service.get(session.id)).bookings);
@@ -102,8 +107,8 @@ export class SessionFormPage {
 
   protected async cancel() {
     const booked = this.bookings().length;
-    const warning = booked > 0 ? ` ${booked} participant${booked === 1 ? ' is' : 's are'} booked or waiting: tell them.` : '';
-    if (!confirm(`Cancel this session? It is removed with its bookings.${warning}`)) return;
+    const warning = booked > 0 ? ` ${tp('session.tellThem', booked)}` : '';
+    if (!confirm(`${t('session.confirmCancel')}${warning}`)) return;
     await this.run(async () => {
       await this.service.remove(this.id()!);
       await this.router.navigate(['/sessions']);

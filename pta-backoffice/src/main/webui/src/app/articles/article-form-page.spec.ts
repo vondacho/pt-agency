@@ -1,9 +1,11 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { ptaRequestHeader } from '../api';
+import { AuthService } from '../auth/auth.service';
 import { ArticleFormPage } from './article-form-page';
 
 describe('ArticleFormPage', () => {
@@ -11,7 +13,9 @@ describe('ArticleFormPage', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting(),
+        // François' business: prices in euros
+        { provide: AuthService, useValue: { currency: signal('EUR') } }],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -30,6 +34,7 @@ describe('ArticleFormPage', () => {
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
 
+    expect(page.querySelector('[formcontrolname=price]')?.parentElement?.textContent).toContain('Price (EUR)');
     set(page, 'name', 'Pilates');
     set(page, 'description', 'Core and posture');
     set(page, 'price', '25');

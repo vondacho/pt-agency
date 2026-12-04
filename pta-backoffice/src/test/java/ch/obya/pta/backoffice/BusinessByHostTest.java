@@ -84,7 +84,10 @@ class BusinessByHostTest {
     void the_back_office_is_the_business_of_the_host() {
         given().header("Host", LUISA + ":8085").when().get("/api/me").then().statusCode(200)
                 .body("business.id", org.hamcrest.Matchers.equalTo("luisa-castaneda"),
-                        "business.name", org.hamcrest.Matchers.equalTo("Luisa Castañeda"));
+                        "business.name", org.hamcrest.Matchers.equalTo("Luisa Castañeda"),
+                        "business.currency", org.hamcrest.Matchers.equalTo("CHF"),
+                        // the business's own languages (its brand): French only
+                        "languages", org.hamcrest.Matchers.contains("fr"), "defaultLanguage", org.hamcrest.Matchers.equalTo("fr"));
     }
 
     @Test

@@ -1,7 +1,9 @@
 import { Component, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { chf, day } from '../api';
+import { day, money } from '../api';
+import { AuthService } from '../auth/auth.service';
+import { t } from '../i18n/i18n';
 import { Article, ArticlesService, KINDS } from './articles.service';
 
 /** The shop's articles by name: sessions, subscriptions and passes, on sale or closed. */
@@ -18,7 +20,11 @@ export class ArticlesPage {
   protected readonly kind = signal<string | null>(null);
   protected readonly articles = resource({ params: () => ({ kind: this.kind() }), loader: ({ params }) => this.service.list(params.kind) });
 
-  protected chf = chf;
+  private readonly currency = inject(AuthService).currency;
+  protected readonly t = t;
+  protected price(amount: number | null | undefined): string {
+    return money(amount, this.currency());
+  }
   protected day = day;
 
   protected open(article: Article) {

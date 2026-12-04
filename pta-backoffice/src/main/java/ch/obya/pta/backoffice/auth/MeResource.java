@@ -26,12 +26,19 @@ public class MeResource {
     /** The business's owner: its money and settings (e.g. where its customers' payments go). */
     public static final String OWNER = "owner";
 
-    /** @param business the business whose back office this is */
-    public record Me(String name, boolean staff, boolean owner, Business business) {
+    /**
+     * @param business  the business whose back office this is
+     * @param languages the languages it speaks for the business, in the order of the switch
+     */
+    public record Me(String name, boolean staff, boolean owner, Business business, java.util.List<String> languages,
+                     String defaultLanguage) {
     }
 
-    /** @param id its slug on the platform */
-    public record Business(String id, String name) {
+    /**
+     * @param id       its slug on the platform
+     * @param currency its prices' currency (ISO), when pta-tenant knows the business
+     */
+    public record Business(String id, String name, String currency) {
     }
 
     @Inject
@@ -47,7 +54,10 @@ public class MeResource {
     public Me me() {
         var id = tenant.current().value();
         var name = current.business().map(b -> b.tenant().name()).orElse(id);
-        return new Me(displayName(), identity.hasRole(STAFF), identity.hasRole(OWNER), new Business(id, name));
+        var currency = current.business().map(b -> b.tenant().currency()).orElse(null);
+        var langs = current.languages();
+        return new Me(displayName(), identity.hasRole(STAFF), identity.hasRole(OWNER), new Business(id, name, currency),
+                langs.languages(), langs.defaultLanguage());
     }
 
     /** The full name, or the user name when the token has none. */

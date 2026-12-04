@@ -1,6 +1,6 @@
 <div class="page-head">
-  <h1>Payments</h1>
-  <span class="muted">Customers pay online on the business's own Stripe account: the money is the business's.</span>
+  <h1>{{ t('payments.title') }}</h1>
+  <span class="muted">{{ t('payments.lead') }}</span>
 </div>
 
 @if (error(); as message) {
@@ -13,49 +13,45 @@
   <section class="panel">
     @switch (s.mode) {
       @case ('CONNECTED') {
-        <p class="message is-ok" role="status">Online payments are on: customers pay on the business's Stripe account
-          ({{ s.account }}), in {{ (s.currency ?? '').toUpperCase() }}.</p>
+        <p class="message is-ok" role="status">{{ t('payments.connected', { account: s.account ?? '', currency: (s.currency ?? '').toUpperCase() }) }}</p>
         @if (!s.payoutsEnabled) {
-          <p>Stripe does not pay out to the bank account yet: it still needs some details.</p>
-          @if (owner()) { <button type="button" class="button" [disabled]="busy()" (click)="setUp()">Complete on Stripe</button> }
+          <p>{{ t('payments.noPayouts') }}</p>
+          @if (owner()) { <button type="button" class="button" [disabled]="busy()" (click)="setUp()">{{ t('payments.complete') }}</button> }
         }
       }
       @case ('OWN_ACCOUNT') {
-        <p class="message is-ok" role="status">Online payments are on, on the platform's Stripe account: there is
-          nothing to set up here.</p>
+        <p class="message is-ok" role="status">{{ t('payments.ownAccount') }}</p>
       }
       @default {
         @if (s.account) {
           @if (back && s.detailsSubmitted) {
-            <p class="message" role="status">Thank you: Stripe is checking the details. Payments open as soon as it lets
-              the account take them; come back later.</p>
+            <p class="message" role="status">{{ t('payments.checking') }}</p>
           } @else {
-            <p>The Stripe account is created, but Stripe still needs details before customers can pay online.</p>
+            <p>{{ t('payments.needsDetails') }}</p>
           }
-          @if (expired) { <p class="muted">The link to Stripe had expired: here is a new one.</p> }
-          @if (owner()) { <button type="button" class="button is-primary" [disabled]="busy()" (click)="setUp()">Continue on Stripe</button> }
+          @if (expired) { <p class="muted">{{ t('payments.expired') }}</p> }
+          @if (owner()) { <button type="button" class="button is-primary" [disabled]="busy()" (click)="setUp()">{{ t('payments.continue') }}</button> }
         } @else {
-          <p>Online payments are off: customers can only pay at the desk. Set up the business's own Stripe account (or
-            connect an existing one) on Stripe's pages: who the business is and where to pay the money out.</p>
+          <p>{{ t('payments.off') }}</p>
           @if (owner()) {
           <div class="form">
-            <label class="field"><span>The business's country</span>
+            <label class="field"><span>{{ t('payments.country') }}</span>
               <select (change)="country.set($any($event.target).value)">
-                @for (c of countries; track c.code) { <option [value]="c.code" [selected]="c.code === country()">{{ c.name }}</option> }
+                @for (c of countries; track c) { <option [value]="c" [selected]="c === country()">{{ countryName(c) }}</option> }
               </select>
             </label>
           </div>
           <div class="actions">
-            <button type="button" class="button is-primary" [disabled]="busy()" (click)="setUp()">Set up online payments</button>
+            <button type="button" class="button is-primary" [disabled]="busy()" (click)="setUp()">{{ t('payments.setUp') }}</button>
           </div>
           }
         }
       }
     }
     @if (!owner() && s.mode === 'NONE') {
-      <p class="muted">Only the business's owner can set up where its payments go.</p>
+      <p class="muted">{{ t('payments.ownerOnly') }}</p>
     }
   </section>
 } @else {
-  <p class="muted">Loading…</p>
+  <p class="muted">{{ t('common.loading') }}</p>
 }

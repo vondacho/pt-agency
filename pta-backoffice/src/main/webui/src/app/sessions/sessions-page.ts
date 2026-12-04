@@ -2,6 +2,7 @@ import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { day, mondayOf, plusDays, time, today } from '../api';
+import { t } from '../i18n/i18n';
 import { Session, SessionsService } from './sessions.service';
 
 /** A week of sessions, Monday to Sunday, with their seats; the previous and next weeks. */
@@ -30,6 +31,7 @@ export class SessionsPage {
   });
 
   protected day = day;
+  protected readonly t = t;
   protected time = time;
 
   protected week(offset: number) {
@@ -41,6 +43,6 @@ export class SessionsPage {
   }
 
   protected seats(s: Session): string {
-    return s.maxSeats == null ? `${s.bookedSeats} booked` : `${s.bookedSeats} / ${s.maxSeats}`;
+    return s.maxSeats == null ? t('common.booked', { n: s.bookedSeats }) : `${s.bookedSeats} / ${s.maxSeats}`;
   }
 }
