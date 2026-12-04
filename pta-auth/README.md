@@ -79,6 +79,21 @@ its own (`KC_HTTPS_CERTIFICATE_FILE`, `KC_HTTPS_CERTIFICATE_KEY_FILE`) or a reve
 | `PTA_DEFAULT_LOCALE` | the sign-in pages' language when neither the site nor the browser tells one: `en`, `fr`, `de`, `es` or `pt` |
 | `PTA_BRAND_LOGO_URL`, `PTA_BRAND_CSS_URL` | optional: the instance's logo and colours, as its site serves them, e.g. `https://<site>/brand/logo.svg` and `https://<site>/brand/theme.css`; without them, the brand's initials and the built-in colours |
 
+## The business's sign-in pages
+
+A customer signing in on a business's site sees **the business's** sign-in pages: its name, logo and colours, a way back
+to its site and its site's languages; the platform's brand otherwise (staff portals, a host of no business).
+
+- **Which business**: the site asks Keycloak for the scope `organization:<slug>` (pta-www's `BusinessSignIn`, from the
+  host it is reached at). Keycloak resolves that organization for the sign-in and gives it to the theme as `org`, even to
+  someone who is not its member (a customer): it only names the business, the token is the same.
+- **Its brand**: the organization's name, and its attributes, which pta-console keeps up to date when it saves the
+  business: `ptaSite`, the address of its customer site (`PTA_CUSTOMER_SITE` with its host), from which the pages take
+  `/brand/theme.css` (its colours) and `/brand/logo` (its logo, else its initials) and link back; `ptaLanguages`, its
+  site's languages, the only ones the language switch offers.
+- **Without an organization**: the realm's display name, and the logo and colours of `PTA_BRAND_LOGO_URL` and
+  `PTA_BRAND_CSS_URL` if set.
+
 ## Languages of the sign-in pages
 
 The sign-in pages are Keycloak's, drawn by the theme `pta` (`themes/pta/login`), and speak English, French, German,

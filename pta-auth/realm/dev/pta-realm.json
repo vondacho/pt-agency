@@ -460,7 +460,18 @@
             "0a000000-0000-0000-0000-000000000002"
           ]
         }
-      ]
+      ],
+      "attributes": {
+        "ptaSite": [
+          "http://francois-marques.localhost:8081"
+        ],
+        "ptaLanguages": [
+          "pt",
+          "fr",
+          "de",
+          "en"
+        ]
+      }
     },
     {
       "name": "Luisa Castañeda",
@@ -507,7 +518,17 @@
             "0b000000-0000-0000-0000-000000000002"
           ]
         }
-      ]
+      ],
+      "attributes": {
+        "ptaSite": [
+          "http://luisa-castaneda.localhost:8081"
+        ],
+        "ptaLanguages": [
+          "fr",
+          "en",
+          "es"
+        ]
+      }
     }
   ],
   "authenticationFlows": [

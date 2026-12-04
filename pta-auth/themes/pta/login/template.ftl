@@ -3,13 +3,33 @@
   a centered panel (title, messages, form, info), a footer. Keycloak's pages call it with
   <@layout.registrationLayout ...; section>; any parameter this frame does not use is accepted (others...).
 -->
+<#--
+  The business the sign-in is for: the organization it names (scope organization:<slug>, asked by the business's
+  customer site), with its name and its site's address (attribute ptaSite), which serves its logo and colours, and the
+  languages of its site (attribute ptaLanguages). Without one, the platform's brand (realm display name).
+-->
+<#function ptaBrandName>
+  <#if org?? && org.name?has_content><#return org.name></#if>
+  <#return (realm.displayName?has_content)?then(realm.displayName, "PT Agency")>
+</#function>
+<#function ptaBrandSite>
+  <#if org?? && org.attributes?? && org.attributes["ptaSite"]??><#return org.attributes["ptaSite"][0]></#if>
+  <#return "">
+</#function>
+<#function ptaBrandHome>
+  <#if ptaBrandSite()?has_content><#return ptaBrandSite()></#if>
+  <#if client?? && client.baseUrl?has_content><#return client.baseUrl></#if>
+  <#return "/">
+</#function>
 <#macro registrationLayout bodyClass="" displayInfo=false displayMessage=true displayRequiredFields=false showAnotherWayIfPresent=true others...>
 <#-- the portal signing in, named under the brand: the office's, the coaches', the operator's (none for the customers') -->
 <#assign clientId = (client?? && client.clientId??)?then(client.clientId, "")>
 <#assign portalKeys = {"pta-backoffice": "ptaPortalOffice", "pta-workspace": "ptaPortalCoach", "pta-console": "ptaPortalAdmin"}>
 <#assign portal = (portalKeys[clientId]??)?then(msg(portalKeys[clientId]), "")>
-<#-- the brand of this instance: the realm's display name, its logo and colours from the environment (theme.properties) -->
-<#assign brandName = (realm.displayName?has_content)?then(realm.displayName, "PT Agency")>
+<#-- the brand: the business's (its organization), else the platform's with its logo and colours from the environment -->
+<#assign brandName = ptaBrandName()>
+<#assign site = ptaBrandSite()>
+<#assign brandLanguages = (org?? && org.attributes?? && org.attributes["ptaLanguages"]??)?then(org.attributes["ptaLanguages"], [])>
 <#assign brandWords = brandName?split(" ")?filter(w -> w?has_content)>
 <#-- "François Marques" → FM; a leading acronym stays as it is: "PT Agency" → PT -->
 <#if brandWords?size gt 0 && brandWords[0]?matches("[A-Z]{2,3}")>
@@ -36,7 +56,9 @@
       <link href="${url.resourcesPath}/${style}" rel="stylesheet">
     </#list>
   </#if>
-  <#if properties.ptaBrandCss?has_content>
+  <#if site?has_content>
+    <link href="${site}/brand/theme.css" rel="stylesheet">
+  <#elseif properties.ptaBrandCss?has_content>
     <link href="${properties.ptaBrandCss}" rel="stylesheet">
   </#if>
   <#if scripts??>
@@ -49,8 +71,13 @@
 <div class="canvas">
   <header class="site-header">
     <div class="bar container">
-      <a class="brand" href="<#if client?? && client.baseUrl?has_content>${client.baseUrl}<#else>/</#if>">
-        <#if properties.ptaLogo?has_content>
+      <a class="brand" href="${ptaBrandHome()}">
+        <#if site?has_content>
+          <#-- its logo, if it has one; else its initials -->
+          <img class="logo is-image" src="${site}/brand/logo" alt="" aria-hidden="true"
+               onerror="this.hidden = true; this.nextElementSibling.hidden = false">
+          <span class="logo" aria-hidden="true" hidden>${brandInitials}</span>
+        <#elseif properties.ptaLogo?has_content>
           <img class="logo is-image" src="${properties.ptaLogo}" alt="" aria-hidden="true">
         <#else>
           <span class="logo" aria-hidden="true">${brandInitials}</span>
@@ -101,6 +128,8 @@
       <#if realm.internationalizationEnabled && locale?? && locale.supported?size gt 1>
         <nav class="langs" aria-label="${msg("ptaLanguage")}">
           <#list locale.supported as l>
+            <#-- the business's languages only, when it has its own -->
+            <#if brandLanguages?size gt 0 && !brandLanguages?seq_contains(l.languageTag)><#continue></#if>
             <a href="${l.url}" lang="${l.languageTag}"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>>${l.languageTag?upper_case}</a>
           </#list>
         </nav>

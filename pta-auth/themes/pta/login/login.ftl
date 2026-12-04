@@ -8,7 +8,7 @@
 <#assign staffPortal = portals[clientId]!"">
 <@layout.registrationLayout displayMessage=!messagesPerField.existsError('username','password') displayInfo=false; section>
   <#if section = "header">
-    <#if staffPortal?has_content>${msg("ptaSignIn" + staffPortal)}<#else>${msg("ptaSignInTo", (realm.displayName?has_content)?then(realm.displayName, "PT Agency"))}</#if>
+    <#if staffPortal?has_content>${msg("ptaSignIn" + staffPortal)}<#else>${msg("ptaSignInTo", layout.ptaBrandName())}</#if>
   <#elseif section = "form">
     <#if realm.password>
       <form id="kc-form-login" class="pta-form" action="${url.loginAction}" method="post"
@@ -57,10 +57,10 @@
       </form>
     </#if>
     <#if realm.password && realm.registrationAllowed && !registrationDisabled?? && !staffPortal?has_content>
-      <p class="signup">${msg("ptaNewHere", (realm.displayName?has_content)?then(realm.displayName, "PT Agency"))} <a href="${url.registrationUrl}">${msg("ptaCreateAccount")}</a></p>
+      <p class="signup">${msg("ptaNewHere", layout.ptaBrandName())} <a href="${url.registrationUrl}">${msg("ptaCreateAccount")}</a></p>
     </#if>
-    <#if client?? && client.baseUrl?has_content>
-      <p class="back"><a href="${client.baseUrl}"><#if staffPortal?has_content>${msg("ptaBackTo" + staffPortal)}<#else>${msg("ptaBackToSite")}</#if></a></p>
+    <#if layout.ptaBrandHome() != "/">
+      <p class="back"><a href="${layout.ptaBrandHome()}"><#if staffPortal?has_content>${msg("ptaBackTo" + staffPortal)}<#else>${msg("ptaBackToSite")}</#if></a></p>
     </#if>
   </#if>
 </@layout.registrationLayout>

@@ -20,6 +20,8 @@ organizations would otherwise ask for the user name first. The platform's operat
 ## Consequences
 
 - pta-console creates a business's organization and groups, and invites its people, through Keycloak's admin API.
+- A customer site asks for its business's organization (`organization:<slug>`): the sign-in pages are the business's,
+  from the organization's name and attributes (its site, its languages), though customers are not members.
 - The coach workspace asks each business the coach works for and merges their days.
 - A realm from before the platform is upgraded by hand (pta-auth README); `customer_id` still counts for the legacy
   business.
