@@ -110,6 +110,9 @@
                     @if (o.youHoldOne === false) {
                       <p class="caution">{{ t('overview.youHoldNone') }}</p>
                     }
+                    @if (trial(); as tr) {
+                      <p class="try">{{ t('overview.tryClass', { name: tr.name, price: price(tr.price ?? undefined) }) }}</p>
+                    }
                     @if (onSale()) {
                       <a class="link" routerLink="/shop" (click)="closed.emit()">{{ t('overview.seeShop') }}</a>
                     }

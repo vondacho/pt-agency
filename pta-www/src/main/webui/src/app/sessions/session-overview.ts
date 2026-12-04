@@ -7,6 +7,7 @@ import { availabilityLabel, availabilityOf, Me, shortTime } from './session.mode
 import { cancellationLabel, seatsRules, SessionOverviewService } from './session-overview.model';
 import { longDay } from './calendar';
 import { Key, t } from '../i18n/i18n';
+import { price } from '../me/my-space.model';
 
 export type OverviewTab = 'about' | 'place' | 'join';
 
@@ -66,9 +67,14 @@ export class SessionOverviewDialog {
     const v = this.value();
     return v ? cancellationLabel(v) : '';
   });
-  protected readonly onSale = computed(() => this.value()?.access.some(a => a.onSale) ?? false);
-  protected readonly heldNames = computed(() => (this.value()?.access ?? []).filter(a => a.held).map(a => a.name).join(', '));
-  protected readonly accessNames = computed(() => (this.value()?.access ?? []).map(a => a.name).join(', '));
+  /** What gives access, the trial only for a newcomer. */
+  private readonly access = computed(() => (this.value()?.access ?? []).filter(a => !a.trial || a.held || this.me().newcomer !== false));
+  protected readonly onSale = computed(() => this.access().some(a => a.onSale));
+  protected readonly heldNames = computed(() => this.access().filter(a => a.held).map(a => a.name).join(', '));
+  protected readonly accessNames = computed(() => this.access().map(a => a.name).join(', '));
+  /** A trial on sale for this session, offered to a newcomer: "try it for CHF 10". */
+  protected readonly trial = computed(() => this.access().find(a => a.trial && a.onSale && !a.held) ?? null);
+  protected readonly price = price;
 
   constructor() {
     afterNextRender(() => {

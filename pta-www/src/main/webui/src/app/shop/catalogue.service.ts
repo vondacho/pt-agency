@@ -1,5 +1,7 @@
 import { httpResource } from '@angular/common/http';
-import { computed, Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
+
+import { AuthService } from '../auth/auth.service';
 
 import { CatalogueItem } from '../me/my-space.model';
 import { t } from '../i18n/i18n';
@@ -13,10 +15,15 @@ export class CatalogueService {
   private readonly payment = httpResource<{ online: boolean }>(() => '/api/catalogue/payment');
   readonly online = computed(() => this.payment.hasValue() && this.payment.value().online);
 
-  /** Subscriptions and passes, in the catalogue's order. */
+  private readonly auth = inject(AuthService);
+
+  /** The trial (to newcomers only), then subscriptions and passes, in the catalogue's order. */
   readonly groups = computed(() => {
-    const items = this.items.hasValue() ? this.items.value() : [];
+    const all = this.items.hasValue() ? this.items.value() : [];
+    const trials = this.auth.newcomer() ? all.filter(i => i.trial) : [];
+    const items = all.filter(i => !i.trial);
     return [
+      { kind: 'TRIAL' as const, title: t('shop.trial'), intro: t('shop.trialIntro'), items: trials },
       { kind: 'SUBSCRIPTION' as const, title: t('shop.subscriptions'), intro: t('shop.subscriptionsIntro'), items: items.filter(i => i.kind === 'SUBSCRIPTION') },
       { kind: 'PASS' as const, title: t('shop.passes'), intro: t('shop.passesIntro'), items: items.filter(i => i.kind === 'PASS') },
     ].filter(g => g.items.length > 0);

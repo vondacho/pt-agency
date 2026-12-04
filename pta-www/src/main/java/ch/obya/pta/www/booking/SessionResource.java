@@ -121,7 +121,8 @@ public class SessionResource {
                     return all.stream()
                             .filter(a -> eligible.stream().anyMatch(e -> e.id().equals(a.id().id())))
                             .map(a -> new SessionOverview.Access(a.id().id(), a.name().content(),
-                                    saleIds.contains(a.id().id()), holds.contains(a.id().id())))
+                                    saleIds.contains(a.id().id()), holds.contains(a.id().id()), a.hasProfile("TRIAL"),
+                                    a.price() == null ? null : a.price().value()))
                             .filter(a -> a.onSale() || a.held())
                             .sorted(Comparator.comparing(SessionOverview.Access::held).reversed()
                                     .thenComparing(SessionOverview.Access::name))

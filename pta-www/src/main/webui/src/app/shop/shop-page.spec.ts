@@ -19,10 +19,10 @@ describe('ShopPage', () => {
     { id: 'pt', kind: 'PASS', name: 'Personal training 10x', price: 800, duration: '1 year', sessions: 10, opens: ['Personal training'] },
   ];
 
-  async function render(me: object, mine?: MySubscriptions, online = false): Promise<ComponentFixture<ShopPage>> {
+  async function render(me: object, mine?: MySubscriptions, online = false, items = catalogue): Promise<ComponentFixture<ShopPage>> {
     const fixture = TestBed.createComponent(ShopPage);
     fixture.detectChanges();
-    http.expectOne('/api/catalogue').flush(catalogue);
+    http.expectOne('/api/catalogue').flush(items);
     http.expectOne('/api/catalogue/payment').flush({ online });
     http.expectOne('/api/me').flush(me);
     await settle(fixture);
@@ -68,6 +68,27 @@ describe('ShopPage', () => {
     expect([...monthly.querySelectorAll('.opens li')].map(l => l.textContent)).toEqual(['Bootcamp', 'Small group hiit']);
     expect(card(fixture, 'card').querySelector('.facts')?.textContent).toContain('10 sessions');
     expect(monthly.querySelector('a.action')?.textContent?.trim()).toBe('Sign in to request');
+  });
+
+  describe('the trial', () => {
+    const trial: CatalogueItem = { id: 'trial', kind: 'PASS', name: "Cours d'essai", price: 10, duration: '1 month', sessions: 1,
+      opens: ['Zumba'], trial: true };
+
+    it('is offered first to a newcomer', async () => {
+      const fixture = await render({ authenticated: false, linked: false }, undefined, false, [trial, ...catalogue]);
+      const page = fixture.nativeElement as HTMLElement;
+      expect([...page.querySelectorAll('.group h2')].map(h => h.textContent)).toEqual(['Try it first', 'Subscriptions', 'Passes']);
+      expect(card(fixture, 'trial').querySelector('.facts')?.textContent).toContain('1 session');
+      // a trial is no ordinary pass
+      expect([...page.querySelectorAll('#group-PASS ~ .items [data-article]')].map(e => e.getAttribute('data-article'))).not.toContain('trial');
+    });
+
+    it('is not offered to who has already been a customer', async () => {
+      const fixture = await render({ authenticated: true, name: 'Camille', linked: true, newcomer: false },
+        { subscriptions: [], requests: [] }, false, [trial, ...catalogue]);
+      expect(card(fixture, 'trial')).toBeNull();
+      expect([...(fixture.nativeElement as HTMLElement).querySelectorAll('.group h2')].map(h => h.textContent)).toEqual(['Subscriptions', 'Passes']);
+    });
   });
 
   it('lets a participant request a subscription, which then shows as requested', async () => {

@@ -19,7 +19,7 @@ export interface SessionOverview {
   cancellableUntil?: string;
   cancellationOpen: boolean;
   /** Subscriptions and passes giving access: those on sale, and those the participant holds. */
-  access: { id: string; name: string; onSale: boolean; held: boolean }[];
+  access: { id: string; name: string; onSale: boolean; held: boolean; trial?: boolean; price?: number | null }[];
   /** Whether the signed-in participant holds one valid on the session's day; absent when not signed in. */
   youHoldOne?: boolean;
   /** A part could not be fetched (catalogue or subscriptions). */

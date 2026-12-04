@@ -3,7 +3,7 @@ import { computed, Injectable } from '@angular/core';
 
 import { Me } from '../sessions/session.model';
 
-const ANONYMOUS: Me = { authenticated: false, linked: false };
+const ANONYMOUS: Me = { authenticated: false, linked: false, newcomer: true };
 
 /**
  * Who is signed in. Sign-in and sign-out are full-page navigations to the server
@@ -16,4 +16,6 @@ export class AuthService {
   /** Anonymous until known, and when /api/me fails: the page stays usable for browsing. */
   readonly me = computed(() => (this.meResource.hasValue() ? this.meResource.value() : ANONYMOUS));
   readonly loaded = computed(() => !this.meResource.isLoading());
+  /** offered the business's trial: anonymous, or never its customer */
+  readonly newcomer = computed(() => this.me().newcomer !== false);
 }

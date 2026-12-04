@@ -38,6 +38,8 @@ export interface Me {
   name?: string;
   /** The account is linked to a participant, i.e. may book. */
   linked: boolean;
+  /** Never a customer of the business: offered its trial (anonymous: true). */
+  newcomer?: boolean;
 }
 
 export type BookingAction =

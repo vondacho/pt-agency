@@ -15,6 +15,8 @@ export interface CatalogueItem {
   sessions?: number;
   /** Sessions it gives access to, e.g. "Bootcamp". */
   opens: string[];
+  /** A pass to try the business: for newcomers only. */
+  trial?: boolean;
 }
 
 export interface MySubscription {

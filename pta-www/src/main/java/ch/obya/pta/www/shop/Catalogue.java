@@ -26,9 +26,10 @@ public class Catalogue {
      * @param duration e.g. "1 month", "1 year"
      * @param sessions sessions included, absent when unlimited
      * @param opens    the sessions it gives access to, e.g. "Bootcamp", "Personal training"
+     * @param trial    a pass to try the business (profile tag TRIAL): for newcomers only
      */
     public record Item(UUID id, String kind, String name, String description, Double price,
-                       String duration, Integer sessions, List<String> opens) {
+                       String duration, Integer sessions, List<String> opens, boolean trial) {
     }
 
     private static final Map<String, String> DURATIONS = Map.of(
@@ -41,13 +42,14 @@ public class Catalogue {
     @RestClient
     ShoppingClient shopping;
 
-    /** Subscriptions first, then passes; cheapest first within each kind. */
+    /** The trial first, then subscriptions, then passes; cheapest first within each kind. */
     public Uni<List<Item>> items() {
         return shopping.articles(KINDS, true)
                 .flatMap(offers -> shopping.articles(List.of("SESSION"), true).map(sessions ->
                         offers.stream()
                                 .map(offer -> toItem(offer, sessions))
-                                .sorted(Comparator.comparing((Item i) -> KINDS.indexOf(i.kind()))
+                                .sorted(Comparator.comparing((Item i) -> !i.trial())
+                                        .thenComparing(i -> KINDS.indexOf(i.kind()))
                                         .thenComparing(i -> i.price() == null ? 0 : i.price()))
                                 .toList()));
     }
@@ -73,6 +75,6 @@ public class Catalogue {
         return new Item(offer.id().id(), kind, offer.name().content(),
                 offer.description() == null ? null : offer.description().content(),
                 offer.price() == null ? null : offer.price().value(),
-                duration, included, opens);
+                duration, included, opens, offer.hasProfile("TRIAL"));
     }
 }

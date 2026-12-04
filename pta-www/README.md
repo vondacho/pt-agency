@@ -5,6 +5,11 @@ Public web front of the agency. It hosts the participant SPA (Angular, in `src/m
 and relays its API calls (`/api/**`) to the backing services. It stores no data: **pta-booking is the source of truth**
 for training sessions and their seats.
 
+**Trying a class**: a business's trial (a pass tagged `TRIAL`) comes first in the shop, "Try it first", for newcomers
+only (`/api/me` tells `newcomer`: anonymous, not yet a participant, or never a customer of the business); a session
+that a trial opens offers it to them ("New here? Try it with … for CHF 10"). Someone who has already been a customer
+does not see it, and asking for it is refused.
+
 ## Run locally
 
 ```sh

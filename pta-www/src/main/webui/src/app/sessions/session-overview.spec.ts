@@ -107,6 +107,24 @@ describe('SessionOverviewDialog', () => {
     expect(map.rel).toContain('noopener');
   });
 
+  const withTrial = () => overview({ access: [
+    { id: 't', name: "Cours d'essai", onSale: true, held: false, trial: true, price: 10 },
+    { id: 'u', name: 'Unlimited pass', onSale: true, held: false },
+  ] });
+
+  it('offers a newcomer to try first', async () => {
+    const { fixture, dialog } = await render(withTrial(), { ...alice, newcomer: true });
+    expect(panel(fixture, 'How to join')).toContain("New here? Try it with Cours d'essai, for");
+    expect(dialog.querySelector('.try')?.textContent).toContain('10');
+  });
+
+  it('does not offer the trial to who has already been a customer', async () => {
+    const { fixture, dialog } = await render(withTrial(), { ...alice, newcomer: false });
+    const text = panel(fixture, 'How to join');
+    expect(dialog.querySelector('.try')).toBeNull();
+    expect(text).toContain('Included in Unlimited pass.');
+  });
+
   it('tells how to join', async () => {
     const { fixture, dialog } = await render(overview());
     const text = panel(fixture, 'How to join');

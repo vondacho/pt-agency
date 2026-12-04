@@ -25,7 +25,9 @@ public record SessionOverview(SessionView session, Course course, BookingClient.
     /**
      * @param onSale it can be requested in the shop
      * @param held   the signed-in participant holds it, valid on the session's day
+     * @param trial  a pass to try the business, for newcomers (profile tag TRIAL)
+     * @param price  its price, if any
      */
-    public record Access(UUID id, String name, boolean onSale, boolean held) {
+    public record Access(UUID id, String name, boolean onSale, boolean held, boolean trial, Double price) {
     }
 }

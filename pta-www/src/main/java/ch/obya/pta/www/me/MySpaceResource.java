@@ -120,8 +120,13 @@ public class MySpaceResource {
                     if (item.isEmpty()) {
                         return Uni.createFrom().failure(Problems.problem(422, "This subscription cannot be requested."));
                     }
+                    var trial = item.get().trial();
                     return customers.request(id, new CustomerClient.NewRequest(request.articleId()))
-                            .map(r -> toRequest(r, Map.of(item.get().id(), item.get().name())));
+                            .map(r -> toRequest(r, Map.of(item.get().id(), item.get().name())))
+                            // a trial refused: the participant has already been a customer (or has asked for it already)
+                            .onFailure().transform(f -> trial ? Problems.relay(f, status -> status == 409
+                                    ? "The trial is for newcomers: you have already been a customer, or asked for it." : null,
+                                    "Requests are temporarily unavailable.") : f);
                 })
                 .onFailure().transform(f -> Problems.relay(f, status -> switch (status) {
                     case 409 -> "You have already requested this subscription.";

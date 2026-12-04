@@ -5,6 +5,8 @@ The agency staff's back office. It hosts the staff SPA (Angular, in `src/main/we
 its API calls (`/api/**`) to pta-shopping, pta-customer and pta-booking. It stores no data.
 
 - **Articles**: the shop's sessions, subscriptions and passes; create, change, close (no longer on sale) or remove.
+  To let newcomers try the business, sell a pass tagged `TRIAL` (e.g. one class at a reduced price): only someone who
+  has never been a customer may buy it.
 - **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription
   starts on the chosen day) or turn down. The menu shows how many are waiting.
 - **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.

@@ -68,6 +68,14 @@ public interface CustomerClient {
     Uni<Customer> customer(@RestPath UUID id);
 
     /** All the customer's subscriptions, past ones included. */
+    /** @param newcomer never a customer of the business: may take its trial */
+    record Newcomer(boolean newcomer) {
+    }
+
+    @GET
+    @Path("/purchases/newcomer")
+    Uni<Newcomer> newcomer(@RestPath UUID id);
+
     @GET
     @Path("/subscriptions")
     Uni<List<Subscription>> subscriptions(@RestPath UUID id);
