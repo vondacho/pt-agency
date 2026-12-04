@@ -30,4 +30,11 @@ public interface OrderRepository {
 
     /** The businesses having paid orders still to activate. Not scoped to the current tenant. */
     Uni<List<String>> tenantsAwaitingActivation();
+
+    /** A paid order of some business, for the platform's reports. */
+    record Paid(String tenant, Order order) {
+    }
+
+    /** The orders paid in {@code [from, to)}, across businesses (refunded since included). */
+    Uni<List<Paid>> paidBetween(java.time.Instant from, java.time.Instant to);
 }

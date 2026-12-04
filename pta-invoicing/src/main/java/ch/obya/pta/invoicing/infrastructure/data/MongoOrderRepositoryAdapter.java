@@ -80,6 +80,13 @@ public class MongoOrderRepositoryAdapter implements OrderRepository {
                 .collect().asList();
     }
 
+    @Override
+    public Uni<List<Paid>> paidBetween(java.time.Instant from, java.time.Instant to) {
+        return MongoOrderEntity.<MongoOrderEntity>find(Filters.and(Filters.gte("paidAt", from), Filters.lt("paidAt", to)),
+                        Sorts.ascending("paidAt"))
+                .list().map(list -> list.stream().map(e -> new Paid(e.tenantId, e.toDomain())).toList());
+    }
+
     private static Uni<Long> insert(MongoOrderEntity document) {
         document.version = 0;
         return MongoOrderEntity.<MongoOrderEntity>mongoCollection().insertOne(document)

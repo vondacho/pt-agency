@@ -60,3 +60,12 @@ databaseChangeLog:
             collectionName: merchant
             keys: '{ "account": 1 }'
             options: '{ "name": "merchant_account", "unique": true }'
+  - changeSet:
+      id: 3.1.0-paid-at
+      author: pt-agency
+      comment: The platform's fees report reads the orders paid in a period, across businesses.
+      changes:
+        - createIndex:
+            collectionName: order
+            keys: '{ "paidAt": 1 }'
+            options: '{ "name": "order_paid_at", "sparse": true }'

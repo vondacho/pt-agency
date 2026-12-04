@@ -99,5 +99,9 @@ with.
 - `account.updated` (Connect webhook): the account's state follows (`charges_enabled`, `details_submitted`,
   `payouts_enabled`); `checkouts/availability` is true once the account takes payments.
 
+`GET /platform/fees?from=&to=` (no `X-PTA-Tenant`: the platform's own query, across businesses; default this month):
+per business and currency, the payments taken, their total, the platform's fees, and what was refunded since (fees
+given back included); pta-console shows it.
+
 Checkouts of a business with no account taking payments fail with 503 (`PaymentsNotConnected`), and the shop offers the
 desk only.

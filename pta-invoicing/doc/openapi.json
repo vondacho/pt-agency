@@ -10,6 +10,54 @@
           }
         }
       },
+      "BusinessFees" : {
+        "type" : "object",
+        "properties" : {
+          "business" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "payments" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "refunded" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "feesBack" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "Fees" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "businesses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessFees"
+            }
+          }
+        }
+      },
       "HttpProblem" : {
         "description" : "HTTP Problem Response according to RFC9457 and RFC7807",
         "additionalProperties" : true,
@@ -617,6 +665,46 @@
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
         } ]
+      }
+    },
+    "/platform/fees" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Fees"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Fees",
+        "tags" : [ "Platform Resource" ]
       }
     },
     "/webhooks/stripe" : {
