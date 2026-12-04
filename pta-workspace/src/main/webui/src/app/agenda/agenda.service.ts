@@ -16,8 +16,16 @@ export interface Participant {
   notes?: string | null;
 }
 
+/** A business the coach works for. */
+export interface BusinessRef {
+  id: string;
+  name: string;
+}
+
 export interface AgendaSession {
   id: string;
+  /** the business the session is of: the coach's agenda spans every business they coach for */
+  business?: BusinessRef | null;
   title: string;
   start: string;
   stop: string;
@@ -39,6 +47,8 @@ export interface AgendaSession {
 export interface Agenda {
   day: string;
   instructor?: { id: string; name: string } | null;
+  /** the businesses the coach leads sessions for */
+  businesses?: (BusinessRef & { instructor?: { id: string; name: string } | null })[];
   sessions: AgendaSession[];
 }
 
@@ -51,9 +61,11 @@ export class AgendaService {
   }
 
   /** Tells whether the participant came (null: not told); answers what is recorded. */
-  async attendance(session: string, participant: string, attendance: Attendance | null): Promise<Attendance | null> {
+  async attendance(session: string, participant: string, attendance: Attendance | null,
+                   business?: string | null): Promise<Attendance | null> {
     const recorded = await firstValueFrom(this.http.put<{ attendance?: Attendance | null }>(
-      `/api/agenda/sessions/${session}/participants/${participant}/attendance`, { attendance }));
+      `/api/agenda/sessions/${session}/participants/${participant}/attendance`, { attendance },
+      business ? { params: { business } } : {}));
     return recorded.attendance ?? null;
   }
 }

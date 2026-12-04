@@ -4,8 +4,8 @@
 The coaches' workspace. It hosts the coaches' SPA (Angular, in `src/main/webui`, served by Quinoa) and relays its API
 calls (`/api/**`) to pta-booking and pta-customer. It stores no data.
 
-- **Agenda**: the coach's day in the business, the days before and after: the classes and appointments they lead, in
-  their order, with their seats (or an appointment's format and video room), and who comes (booked, paid with a pass
+- **Agenda**: the coach's day, the days before and after, **across every business they coach for**: the classes and
+  appointments they lead, in their order (each with its business when the day spans several), with their seats (or an appointment's format and video room), and who comes (booked, paid with a pass
   and to confirm, or waiting), with their phone, e-mail and the business's notes about them.
 
 - **Attendance**: once a session has started, the coach tells who came (Came / No-show; again to clear it) for each
@@ -21,10 +21,14 @@ Coming next: a participant's history.
 
 ## Who is a coach
 
-Signing in needs the realm role `coach`. A coach is the same account in every business they work for: in each, an
-instructor of pta-booking names that account (`GET /instructors?account=<sub>`, the token's subject). A coach sees
-their own sessions and the participants booked in them only; one who does not coach for the business of the host is
-told so.
+One account signs in to the whole platform; a coach of a business is in the group `coach` of its organization (see
+[pta-auth](../pta-auth/README.md#one-sign-in-several-businesses)), and the workspace of a business lets in its coaches
+only. In each business, an instructor of pta-booking names the coach's account (`GET /instructors?account=<sub>`, the
+token's subject). The agenda asks each business the coach coaches for (the claim `organization`) about their sessions
+and their participants, naming the business on each call; telling who came names the session's business
+(`PUT /api/agenda/sessions/{id}/participants/{participant}/attendance?business=<slug>`), which must be one of theirs.
+A coach sees their own sessions and the participants booked in them only; one who does not coach for the business of
+the host is told so. The availability is the host's business's.
 
 ## Business
 

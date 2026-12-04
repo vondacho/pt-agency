@@ -18,6 +18,8 @@ export class AgendaPage {
     loader: ({ params }) => this.service.day(params.day),
   });
   protected readonly sessions = computed(() => (this.agenda.hasValue() ? this.agenda.value().sessions : []));
+  /** the day spans several businesses: each session says whose it is */
+  protected readonly several = computed(() => (this.agenda.hasValue() ? this.agenda.value().businesses?.length ?? 0 : 0) > 1);
 
   /** what the coach told since the day was loaded, by session and participant */
   private readonly told = signal<Record<string, Attendance | null>>({});
@@ -52,7 +54,7 @@ export class AgendaPage {
     this.saving.set(key);
     this.error.set(null);
     try {
-      const recorded = await this.service.attendance(s.id, p.id, value);
+      const recorded = await this.service.attendance(s.id, p.id, value, s.business?.id);
       this.told.update(told => ({ ...told, [key]: recorded }));
     } catch (e) {
       this.error.set(problemDetail(e));

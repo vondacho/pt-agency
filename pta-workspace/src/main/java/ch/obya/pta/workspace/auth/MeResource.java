@@ -30,8 +30,10 @@ public class MeResource {
      * @param coach    has the coach role
      * @param business the business whose workspace this is
      * @param instructor the coach as an instructor of this business; absent when they do not work for it
+     * @param businesses every business they coach for (their agenda spans them), this one first
      */
-    public record Me(String name, boolean coach, Business business, Instructor instructor) {
+    public record Me(String name, boolean coach, Business business, Instructor instructor,
+                     java.util.List<Coach.Business> businesses) {
     }
 
     /** @param offerings what it offers (APPOINTMENTS, GROUP_CLASSES, PASSES); absent: not known, all */
@@ -59,9 +61,11 @@ public class MeResource {
         var registered = current.business().map(b -> b.tenant());
         var business = new Business(id, registered.map(t -> t.name()).orElse(id), registered.map(t -> t.offerings()).orElse(null));
         var isCoach = identity.hasRole(COACH);
-        if (!isCoach) return Uni.createFrom().item(new Me(displayName(), false, business, null));
-        return coach.instructor().map(i -> new Me(displayName(), true, business,
-                i.map(found -> new Instructor(found.id(), found.name())).orElse(null)));
+        if (!isCoach) return Uni.createFrom().item(new Me(displayName(), false, business, null, java.util.List.of()));
+        return io.smallrye.mutiny.Multi.createFrom().iterable(coach.businesses())
+                .onItem().transformToUniAndConcatenate(coach::business).collect().asList()
+                .flatMap(businesses -> coach.instructor().map(i -> new Me(displayName(), true, business,
+                        i.map(found -> new Instructor(found.id(), found.name())).orElse(null), businesses)));
     }
 
     /** The full name, or the user name when the token has none. */

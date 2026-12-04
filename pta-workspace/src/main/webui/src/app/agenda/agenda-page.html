@@ -24,6 +24,7 @@
         <div class="session-head">
           <span class="when">{{ time(s.start) }}–{{ time(s.stop) }}</span>
           <h2>{{ s.title }}</h2>
+          @if (several() && s.business) { <span class="badge business">{{ s.business.name }}</span> }
           <span class="seats">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> +{{ s.waitlisted }} waiting</span> }</span>
           @if (!s.format) {
             @if (s.confirmed) { <span class="badge is-ok">Confirmed</span> }

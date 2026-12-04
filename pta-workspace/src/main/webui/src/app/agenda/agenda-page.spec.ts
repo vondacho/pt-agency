@@ -29,10 +29,10 @@ describe('AgendaPage', () => {
     ],
   });
 
-  async function render() {
+  async function render(answer: Agenda = agenda(today())) {
     const fixture = TestBed.createComponent(AgendaPage);
     fixture.detectChanges();
-    http.expectOne(r => r.url === '/api/agenda' && r.params.get('day') === today()).flush(agenda(today()));
+    http.expectOne(r => r.url === '/api/agenda' && r.params.get('day') === today()).flush(answer);
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture;
@@ -113,5 +113,26 @@ describe('AgendaPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(page.querySelector('.message')?.textContent).toContain('has not started yet');
+  });
+  it('says whose each session is when the day spans several businesses, and tells who came to that business', async () => {
+    const day = agenda(today());
+    const luisa = { id: 'luisa-castaneda', name: 'Luisa Castañeda' };
+    const francois = { id: 'francois-marques', name: 'François Marques' };
+    const fixture = await render({
+      ...day, businesses: [luisa, francois],
+      sessions: [{ ...day.sessions[0], business: francois }, { ...day.sessions[1], business: luisa }],
+    });
+    const page = fixture.nativeElement as HTMLElement;
+    expect([...page.querySelectorAll('.badge.business')].map(b => b.textContent)).toEqual(['François Marques', 'Luisa Castañeda']);
+
+    [...page.querySelectorAll('button')].find(b => b.textContent === 'Came')!.click();
+    const put = http.expectOne(r => r.url === '/api/agenda/sessions/s1/participants/p1/attendance');
+    expect(put.request.params.get('business')).toBe('francois-marques');
+    put.flush({ attendance: 'ATTENDED' });
+  });
+
+  it('names no business when the day is one business\'s', async () => {
+    const page = (await render()).nativeElement as HTMLElement;
+    expect(page.querySelector('.badge.business')).toBeNull();
   });
 });

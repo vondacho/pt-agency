@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 
@@ -17,12 +18,17 @@ import org.jboss.resteasy.reactive.RestQuery;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.common.tenant.TenantHeadersFactory;
 
 /** A coach's sessions and who booked them, as held by pta-booking (in the request's business). */
 @RegisterRestClient(configKey = "booking")
 @RegisterClientHeaders(TenantHeadersFactory.class)
 @Path("/")
+/*
+ * The calls about a coach's sessions name their business ({@code business}, a slug): a coach's agenda spans every
+ * business they coach for. The availability is the request's business's.
+ */
 public interface BookingClient {
 
     /** pta-booking's view of a session; an appointment has a format, its number of people and its video room. */
@@ -72,22 +78,22 @@ public interface BookingClient {
     /** The sessions an instructor leads, appointments included. */
     @GET
     @Path("/sessions")
-    Uni<List<Session>> sessions(@RestQuery LocalDate from, @RestQuery LocalDate to, @RestQuery UUID instructor,
+    Uni<List<Session>> sessions(@HeaderParam(TenantContext.HEADER) String business, @RestQuery LocalDate from, @RestQuery LocalDate to, @RestQuery UUID instructor,
                                 @RestQuery boolean appointments);
 
     @GET
     @Path("/sessions/{id}/bookings")
-    Uni<List<Booking>> bookings(@RestPath UUID id);
+    Uni<List<Booking>> bookings(@HeaderParam(TenantContext.HEADER) String business, @RestPath UUID id);
 
     /** The session with its instructor, appointments included. */
     @GET
     @Path("/sessions/{id}/details")
-    Uni<SessionDetails> details(@RestPath UUID id, @RestQuery boolean appointments);
+    Uni<SessionDetails> details(@HeaderParam(TenantContext.HEADER) String business, @RestPath UUID id, @RestQuery boolean appointments);
 
     /** Tells whether the participant came, once the session has started. */
     @PUT
     @Path("/sessions/{id}/bookings/{participant}/attendance")
-    Uni<Booking> attendance(@RestPath UUID id, @RestPath UUID participant, AttendanceInput input);
+    Uni<Booking> attendance(@HeaderParam(TenantContext.HEADER) String business, @RestPath UUID id, @RestPath UUID participant, AttendanceInput input);
 
     /** 404 when the instructor has defined none. */
     @GET
@@ -102,5 +108,5 @@ public interface BookingClient {
     /** The instructor a coach's platform account is in this business: none or one. */
     @GET
     @Path("/instructors")
-    Uni<List<Instructor>> instructors(@RestQuery String account);
+    Uni<List<Instructor>> instructors(@HeaderParam(TenantContext.HEADER) String business, @RestQuery String account);
 }
