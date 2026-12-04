@@ -27,10 +27,10 @@ class ArticleResourceTest {
     static final String PT_10X = "50000000-0000-0000-0000-000000000002";
 
     @Test
-    void personal_training_should_be_accessible_with_both_passes() {
+    void personal_training_should_be_accessible_with_its_passes_and_its_trial() {
         as(FRANCOIS).when().get("/{id}/subscriptions", PERSONAL_TRAINING)
                 .then().statusCode(200)
-                .body("id", containsInAnyOrder(UNLIMITED_PASS, PT_10X));
+                .body("id", containsInAnyOrder(UNLIMITED_PASS, PT_10X, "50000000-0000-0000-0000-000000000007"));
     }
 
     @Test
@@ -102,7 +102,7 @@ class ArticleResourceTest {
                 .then().statusCode(200)
                 .body("id.id", containsInAnyOrder(UNLIMITED_PASS, PT_10X,
                         "50000000-0000-0000-0000-000000000003", "50000000-0000-0000-0000-000000000004",
-                        "50000000-0000-0000-0000-000000000005"));
+                        "50000000-0000-0000-0000-000000000005", "50000000-0000-0000-0000-000000000007"));
     }
 
     @Test

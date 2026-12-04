@@ -3,8 +3,9 @@
 The articles of each business: sessions, appointments, subscriptions and passes, with what each gives access to.
 Every call names its business in the `X-PTA-Tenant` header (see [pta-common](../pta-common/README.md#tenants)); a
 business never sees another's articles, and an article's name is unique within its business. In dev and test,
-`DevSeed` writes François Marques' catalogue (personal training) and Luisa Castañeda's (Zumba classes and cards, and
-"Cours d'essai", her trial).
+`DevSeed` writes François Marques' catalogue (personal training, and two trials: "Trial week" for his group courses,
+"Personal training trial", one session at 20) and Luisa Castañeda's (Zumba classes and cards, and "Cours d'essai", her
+trial).
 
 **A trial**: a pass whose profile has the tag `TRIAL` (e.g. one class, at a reduced price) lets someone try the
 business; pta-customer sells it to newcomers only, and the shop of pta-www shows it first, to them only.

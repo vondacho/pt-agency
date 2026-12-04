@@ -96,9 +96,13 @@ public class DevSeed {
         all.add(article("50000000-0000-0000-0000-000000000004", "10-session group card",
                 "Ten group courses, to use within a year", from, null, 220.0, 0, 10,
                 Set.of("PASS", "ONE_YEAR"), Set.of("SESSION", "COURSE")));
+        // to try: for who has never been his customer
         all.add(article("50000000-0000-0000-0000-000000000005", "Trial week",
                 "Discover our group courses for one week", from, null, 29.0, null, null,
-                Set.of("SUBSCRIPTION", "ONE_WEEK"), Set.of("SESSION", "COURSE")));
+                Set.of("SUBSCRIPTION", "ONE_WEEK", "TRIAL"), Set.of("SESSION", "COURSE")));
+        all.add(article("50000000-0000-0000-0000-000000000007", "Personal training trial",
+                "One personal training session to try, within a month", from, null, 20.0, 0, 1,
+                Set.of("PASS", "ONE_MONTH", "TRIAL"), Set.of("SESSION", "PERSONAL_TRAINING")));
         // no longer on sale: must not appear in the shop
         all.add(article("50000000-0000-0000-0000-000000000006", "Summer pass",
                 "Group courses all summer long", from, today.minusDays(30), 249.0, null, null,
