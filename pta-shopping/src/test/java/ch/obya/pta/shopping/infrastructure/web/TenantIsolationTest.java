@@ -48,7 +48,8 @@ class TenantIsolationTest {
     void passes_give_access_within_their_business() {
         as(LUISA).when().get("/{id}/subscriptions", ZUMBA)
                 .then().statusCode(200)
-                .body("id", containsInAnyOrder("51000000-0000-0000-0000-000000000001", "51000000-0000-0000-0000-000000000002"));
+                .body("id", containsInAnyOrder("51000000-0000-0000-0000-000000000001", "51000000-0000-0000-0000-000000000002",
+                        "51000000-0000-0000-0000-000000000003"));
     }
 
     @Test

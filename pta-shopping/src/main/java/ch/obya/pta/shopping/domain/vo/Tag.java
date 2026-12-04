@@ -8,6 +8,8 @@ public record Tag(String name) {
     public enum Default {
         SESSION, COURSE, PERSONAL_TRAINING,
         SUBSCRIPTION, PASS,
+        /** a pass to try: for someone who has never been a customer of the business */
+        TRIAL,
         ONE_YEAR, THREE_MONTHS, TWO_MONTHS, ONE_MONTH, ONE_WEEK, ONE_DAY, ONE_SESSION,
         DRINK, SNACK, MASS_GAINER,
         WELLNESS, SAUNA, HAMMAM, SWIMMING, MASSAGE,

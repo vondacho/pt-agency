@@ -132,6 +132,10 @@ public class DevSeed {
                 "Une tenue confortable, des chaussures stables, une gourde.",
                 "Bouger en douceur et garder la forme",
                 "Équilibre, mobilité et mémoire des pas"));
+        // to try a class: for who has never been her customer
+        all.add(article("51000000-0000-0000-0000-000000000003", "Cours d'essai",
+                "Un cours de Zumba pour essayer, à utiliser dans le mois", from, null, 10.0, 0, 1,
+                Set.of("PASS", "TRIAL", "ONE_MONTH"), Set.of("SESSION", "COURSE", "ZUMBA")));
         all.add(article("51000000-0000-0000-0000-000000000001", "Carte 10 cours",
                 "Dix cours de Zumba, à utiliser dans l'année", from, null, 170.0, 0, 10,
                 Set.of("PASS", "ONE_YEAR"), Set.of("SESSION", "COURSE", "ZUMBA")));
