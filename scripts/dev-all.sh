@@ -2,7 +2,7 @@
 # Starts the participant booking stack in dev mode, each service with its own MongoDB database (Dev Services):
 #   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-www :8081 (+ Keycloak :8180)
 #   pta-backoffice :8085   pta-tenant :8086 (the businesses, registered from instances/ at its start)
-#   pta-workspace :8087 (the coaches)
+#   pta-workspace :8087 (the coaches)   pta-console :8088 (the platform's operator)
 #   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025, read them on :8090)
 # Logs go to <module>/target/dev.log; Ctrl-C stops everything.
 # Online payment needs Stripe test keys in pta-invoicing/.env (see pta-invoicing/README.md); without them, the shop
@@ -87,12 +87,15 @@ start pta-backoffice 5009
 wait_for pta-backoffice http://localhost:8085/api/me
 start pta-workspace 5012
 wait_for pta-workspace http://localhost:8087/api/me
+start pta-console 5013
+wait_for pta-console http://localhost:8088/api/me
 
 echo
 echo "Open http://francois-marques.localhost:8081 (or http://localhost:8081) and sign in as alice (has a pass), bob (no"
 echo "subscription) or carol (account not linked); Luisa's Zumba site: http://luisa-castaneda.localhost:8081."
 echo "Back offices: http://francois-marques.localhost:8085, http://luisa-castaneda.localhost:8085; sign in as dana (staff)."
 echo "Coach workspaces: http://<slug>.localhost:8087; sign in as lea (coaches for both), marco (François) or luisa."
+echo "Owners (payments, back office): francois, luisa. The platform's console: http://localhost:8088; sign in as olga."
 echo "E-mails sent by Keycloak (sign-up, password): http://localhost:8090 (GreenMail; API /api/user/<e-mail>/messages/INBOX/)."
 echo "Test credentials: pta-auth/realm/dev/pta-realm.json"
 wait

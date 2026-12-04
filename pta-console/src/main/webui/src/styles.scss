@@ -1,0 +1,372 @@
+/*
+ * The back office shares pta-www's design tokens (copied: no shared library yet).
+ *
+ * Design tokens: daylight by default, night when the participant's system asks for it, unless they chose a mode
+ * (data-theme="light" or "dark" on <html>, see ThemeService).
+ */
+@mixin night {
+  color-scheme: dark;
+
+  --bg: #101216;
+  --surface: #181b21;
+  --border: #2a2f38;
+  --track: #262a32;
+  --text: #eceef2;
+  --text-secondary: #9aa2b1;
+
+  --accent: #7c9cff;
+  --on-accent: #0d1220;
+  --positive: #5cc98f;
+  --positive-tint: #15291f;
+  --caution: #f0b252;
+  --caution-tint: #2d2312;
+  --muted: #9aa2b1;
+  --muted-tint: #23272e;
+}
+
+:root {
+  color-scheme: light;
+
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --border: #e2e5ea;
+  --track: #eceef2;
+  --text: #17191d;
+  --text-secondary: #5c6370;
+
+  --accent: #2f5bd3;
+  --on-accent: #ffffff;
+  --positive: #1f7a4d;
+  --positive-tint: #e3f3ea;
+  --caution: #a15c00;
+  --caution-tint: #fdf1de;
+  --muted: #6b7280;
+  --muted-tint: #eef0f3;
+
+  --radius: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include night;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include night;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Larger text: every size is in rem, so the whole page follows (18px on wide screens, 17px on narrow ones). */
+html {
+  -webkit-text-size-adjust: 100%;
+  font-size: 106.25%;
+}
+
+@media (min-width: 720px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Back office building blocks: pages, tables, forms, buttons, messages. */
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  h1 {
+    margin: 0 auto 0 0;
+  }
+}
+
+.panel {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+table.list {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.95rem;
+
+  th,
+  td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  td.num,
+  th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody tr.link:hover {
+    background: var(--track);
+    cursor: pointer;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--track);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  &.is-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: var(--accent);
+    }
+  }
+
+  &.is-danger {
+    border-color: var(--caution);
+    color: var(--caution);
+  }
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.9rem 1.25rem;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+
+  > span {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+
+  textarea {
+    min-height: 4.5rem;
+    resize: vertical;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--muted-tint);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+
+  &.is-ok {
+    background: var(--positive-tint);
+    color: var(--positive);
+  }
+
+  &.is-caution {
+    background: var(--caution-tint);
+    color: var(--caution);
+  }
+}
+
+.message {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.5rem;
+  background: var(--caution-tint);
+  color: var(--caution);
+
+  &.is-ok {
+    background: var(--positive-tint);
+    color: var(--positive);
+  }
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.empty {
+  padding: 1.5rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.objectives {
+  margin-top: 1rem;
+
+  .objective {
+    display: flex;
+    gap: 0.5rem;
+
+    input {
+      flex: 1;
+    }
+  }
+}
+
+.field.inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.45rem 1.25rem;
+  margin: 0;
+
+  dt {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+/* The console: a business's hosts, one per row. */
+.host-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem 1rem;
+  padding: 0.4rem 0;
+}
+
+fieldset.field {
+  border: 0;
+  margin: 0;
+  padding: 0;
+
+  legend {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+}

@@ -1,0 +1,116 @@
+<div class="page-head">
+  <h1>{{ isNew() ? 'New business' : (business()?.name ?? 'Business') }}</h1>
+  <a class="button" routerLink="/businesses">All businesses</a>
+</div>
+
+@if (error(); as message) {
+  <p class="message" role="alert">{{ message }}</p>
+}
+@if (done(); as message) {
+  <p class="message is-ok" role="status">{{ message }}</p>
+}
+
+@if (isNew() || business()) {
+  <form class="panel" (submit)="$event.preventDefault(); save()">
+    <div class="form">
+      <label class="field"><span>Slug (its id, for good)</span>
+        <input [value]="draft().slug" (input)="set({ slug: $any($event.target).value })" [disabled]="!isNew()"
+               pattern="[a-z0-9][a-z0-9-]*[a-z0-9]" placeholder="e.g. studio-nord" required>
+      </label>
+      <label class="field"><span>Name</span>
+        <input [value]="draft().name" (input)="set({ name: $any($event.target).value })" required>
+      </label>
+      <label class="field"><span>Currency</span>
+        <input [value]="draft().currency" (input)="set({ currency: $any($event.target).value })" maxlength="3" required>
+      </label>
+      <label class="field"><span>Status</span>
+        <select (change)="set({ status: $any($event.target).value })">
+          <option value="ACTIVE" [selected]="draft().status === 'ACTIVE'">Active</option>
+          <option value="SUSPENDED" [selected]="draft().status === 'SUSPENDED'">Suspended: its portals closed</option>
+        </select>
+      </label>
+      <fieldset class="field wide">
+        <legend>Offer</legend>
+        @for (o of offerings; track o) {
+          <label class="field inline"><input type="checkbox" [checked]="draft().offerings.includes(o)"
+                 (change)="toggleOffering(o, $any($event.target).checked)">{{ o }}</label>
+        }
+      </fieldset>
+    </div>
+
+    <h2>Hosts of its portals</h2>
+    @for (h of draft().hosts; track $index; let i = $index) {
+      <div class="host-row">
+        <label class="field"><span>Host</span>
+          <input [value]="h.host" (input)="setHost(i, { host: $any($event.target).value })" placeholder="e.g. studio-nord.ch">
+        </label>
+        <label class="field"><span>Portal</span>
+          <select (change)="setHost(i, { portal: $any($event.target).value })">
+            @for (p of portals; track p.value) { <option [value]="p.value" [selected]="p.value === h.portal">{{ p.label }}</option> }
+          </select>
+        </label>
+        <button type="button" class="button" (click)="removeHost(i)" [attr.aria-label]="'Remove host ' + (i + 1)">Remove</button>
+      </div>
+    }
+    <p><button type="button" class="button" (click)="addHost()">Add a host</button></p>
+
+    <div class="actions">
+      <button type="submit" class="button is-primary" [disabled]="busy()">{{ isNew() ? 'Register the business' : 'Save' }}</button>
+      @if (business(); as b) {
+        @if (!b.signIn) { <span class="badge is-caution">Its sign-in is missing: saving creates it</span> }
+      }
+    </div>
+  </form>
+
+  @if (business(); as b) {
+    <section class="panel">
+      <h2>People</h2>
+      @if (b.people.length === 0) {
+        <p class="empty">Nobody works for the business yet.</p>
+      } @else {
+        <table class="list">
+          <thead><tr><th>Person</th>@for (r of roles; track r) { <th>{{ r }}</th> }</tr></thead>
+          <tbody>
+            @for (p of b.people; track p.id) {
+              <tr>
+                <td>{{ name(p) }} <span class="muted">{{ p.email }}</span>
+                  @if (p.pending) { <span class="badge is-caution">Invited</span> }</td>
+                @for (r of roles; track r) {
+                  <td><input type="checkbox" [checked]="p.roles.includes(r)" [disabled]="busy()"
+                             [attr.aria-label]="r + ' of the business: ' + p.email"
+                             (change)="toggleRole(p, r, $any($event.target).checked)"></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <h3>Add someone</h3>
+      <form class="form" (submit)="$event.preventDefault(); addPerson()">
+        <label class="field"><span>E-mail</span>
+          <input type="email" [value]="person().email" (input)="setPerson({ email: $any($event.target).value })" required>
+        </label>
+        <label class="field"><span>First name (if new)</span>
+          <input [value]="person().firstName" (input)="setPerson({ firstName: $any($event.target).value })">
+        </label>
+        <label class="field"><span>Last name (if new)</span>
+          <input [value]="person().lastName" (input)="setPerson({ lastName: $any($event.target).value })">
+        </label>
+        <fieldset class="field">
+          <legend>Roles</legend>
+          @for (r of roles; track r) {
+            <label class="field inline"><input type="checkbox" [checked]="person().roles.includes(r)"
+                   (change)="toggleNewRole(r, $any($event.target).checked)">{{ r }}</label>
+          }
+        </fieldset>
+        <div class="actions wide">
+          <button type="submit" class="button is-primary" [disabled]="busy() || person().roles.length === 0">Add</button>
+          <span class="muted">Someone new gets an account and an e-mail to choose their password.</span>
+        </div>
+      </form>
+    </section>
+  }
+} @else if (!error()) {
+  <p class="muted">Loading…</p>
+}

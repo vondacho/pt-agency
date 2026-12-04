@@ -1,0 +1,61 @@
+<div class="canvas">
+  <header class="site-header">
+    <div class="bar container">
+      <a class="brand" routerLink="/" aria-label="PT Agency console, home">
+        <span class="logo" aria-hidden="true">PT</span>
+        <span class="brand-name">PT Agency <span class="sub">Console</span></span>
+      </a>
+
+      @if (auth.operator()) {
+        <nav class="main-nav" aria-label="Main">
+          <a routerLink="/businesses" routerLinkActive="is-active" ariaCurrentWhenActive="page">Businesses</a>
+          <a routerLink="/fees" routerLinkActive="is-active" ariaCurrentWhenActive="page">Fees</a>
+        </nav>
+      }
+
+      <button type="button" class="theme" (click)="themes.toggle()"
+              [attr.aria-label]="themes.theme() === 'dark' ? 'Switch to daylight mode' : 'Switch to night mode'"
+              [attr.title]="themes.theme() === 'dark' ? 'Daylight mode' : 'Night mode'">
+        @if (themes.theme() === 'dark') {
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+          </svg>
+        }
+      </button>
+
+      @if (auth.me(); as me) {
+        <nav class="account" aria-label="Account">
+          <span class="me">{{ me.name }}</span>
+          <a class="sign" href="/logout">Sign out</a>
+        </nav>
+      }
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="container">
+      @if (!auth.loaded()) {
+        <p class="muted">Loading…</p>
+      } @else if (auth.operator()) {
+        <router-outlet />
+      } @else {
+        <section class="no-access panel">
+          <h1>No access to the console</h1>
+          <p>The console is the platform operator's. Your account is not theirs.</p>
+          <p><a class="button" href="/logout">Sign out</a></p>
+        </section>
+      }
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="copyright">© {{ year }} PT Agency · Console</p>
+    </div>
+  </footer>
+</div>

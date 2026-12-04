@@ -39,6 +39,7 @@ account: in each, pta-booking's instructor names their account (the token's subj
 | pta-www | Participant web front (Angular SPA), sign-in (OpenID Connect), relays to pta-booking | 8081 |
 | pta-backoffice | Staff back office (Angular SPA), for the business's staff: articles, desk requests, customers, sessions | 8085 |
 | pta-workspace | Coach workspace (Angular SPA), for the business's coaches: their day across businesses, who came, availability | 8087 |
+| pta-console | The platform operator's console (Angular SPA): businesses (registration, status, sign-in, people and roles), the platform's fees | 8088 |
 | pta-tenant | The businesses on the platform: their portals' hosts, offer, currency and brand | 8086 |
 | pta-auth | Sign-in: the Keycloak realm, the agency's sign-in pages (theme), the production Keycloak image | 8180 (dev) |
 | pta-booking | Sessions and bookings, source of truth | 8080 |
@@ -66,7 +67,9 @@ Then open http://localhost:8081 and sign in with one of the development users of
 | dana | staff of both businesses: may use their back offices (:8085) |
 | lea | coach of both businesses (:8087) |
 | marco | coach of François |
-| luisa | staff and coach of her own business |
+| francois | owner of his business: sets up its payments |
+| luisa | owner, staff and coach of her own business |
+| olga | the platform's operator: the console (http://localhost:8088) |
 
 Passwords are in the realm file. Once an account is linked (sign-up), its user name becomes its e-mail address.
 
@@ -91,6 +94,8 @@ daylight/night choice, which the apps pass as `?pta_mode=light|dark` (Quarkus OI
 language (`ui_locales`); pta-backoffice signs in in English.
 
 ## Several coaches on one platform
+
+The decisions behind it are recorded in [docs/architecture](docs/architecture/README.md).
 
 The services (pta-booking, pta-customer, pta-shopping, pta-invoicing) run once for every coach or studio: each is a
 **tenant**, named by a slug (`francois-marques`, `luisa-castaneda`), and every document, call (header

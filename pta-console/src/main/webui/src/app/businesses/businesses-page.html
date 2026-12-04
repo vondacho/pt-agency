@@ -1,0 +1,30 @@
+<div class="page-head">
+  <h1>Businesses</h1>
+  <a class="button is-primary" routerLink="/businesses/new">New business</a>
+</div>
+
+@if (error(); as message) {
+  <p class="message" role="alert">{{ message }}</p>
+} @else if (businesses(); as list) {
+  @if (list.length === 0) {
+    <p class="empty">No business yet.</p>
+  } @else {
+    <table class="list">
+      <thead><tr><th>Business</th><th>Status</th><th>Currency</th><th>Offer</th><th>Hosts</th><th>Sign-in</th></tr></thead>
+      <tbody>
+        @for (b of list; track b.id) {
+          <tr>
+            <td><a [routerLink]="['/businesses', b.id]">{{ b.name }}</a> <span class="muted">{{ b.id }}</span></td>
+            <td><span class="badge" [class.is-ok]="b.status === 'ACTIVE'" [class.is-caution]="b.status !== 'ACTIVE'">{{ b.status === 'ACTIVE' ? 'Active' : 'Suspended' }}</span></td>
+            <td>{{ b.currency }}</td>
+            <td>{{ b.offerings.join(', ') }}</td>
+            <td>{{ hosts(b) }}</td>
+            <td>@if (b.signIn) { Ready } @else { <span class="badge is-caution">Missing</span> }</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+} @else {
+  <p class="muted">Loading…</p>
+}

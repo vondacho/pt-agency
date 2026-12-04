@@ -1,0 +1,57 @@
+import { HttpClient } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+import { money, problemDetail, today } from '../api';
+
+export interface FeesLine {
+  business: string;
+  name: string;
+  currency: string;
+  payments: number;
+  amount: number;
+  fees: number;
+  refunded: number;
+  feesBack: number;
+  netFees: number;
+}
+
+export interface Fees {
+  from: string;
+  to: string;
+  businesses: FeesLine[];
+}
+
+/** What the businesses took online over a period, and what the platform keeps of it, per currency. */
+@Component({
+  selector: 'pta-fees-page',
+  templateUrl: './fees-page.html',
+})
+export class FeesPage {
+  private readonly http = inject(HttpClient);
+
+  protected readonly from = signal(today().slice(0, 8) + '01');
+  protected readonly to = signal(today());
+  protected readonly fees = signal<Fees | null>(null);
+  protected readonly error = signal<string | null>(null);
+  protected readonly money = money;
+  /** the platform's net fees per currency */
+  protected readonly totals = computed(() => {
+    const totals = new Map<string, number>();
+    for (const l of this.fees()?.businesses ?? []) totals.set(l.currency, (totals.get(l.currency) ?? 0) + l.netFees);
+    return [...totals.entries()].map(([currency, net]) => ({ currency, net }));
+  });
+
+  constructor() {
+    void this.load();
+  }
+
+  protected async load() {
+    this.error.set(null);
+    try {
+      this.fees.set(await firstValueFrom(this.http.get<Fees>('/api/fees', { params: { from: this.from(), to: this.to() } })));
+    } catch (e) {
+      this.error.set(problemDetail(e));
+    }
+  }
+}
