@@ -195,6 +195,31 @@
       ]
     },
     {
+      "clientId": "pta-console",
+      "name": "PT Agency console",
+      "baseUrl": "${PTA_CONSOLE_URL}",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${PTA_CONSOLE_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "redirectUris": [
+        "${PTA_CONSOLE_URL}/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "${PTA_CONSOLE_URL}/*",
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [],
+      "description": "The platform operator's console: its sign-in, and its service account for the admin API (organizations, people)"
+    },
+    {
       "clientId": "pta-registration",
       "name": "PT Agency sign-up (pta-www links accounts to participants)",
       "enabled": true,
@@ -216,6 +241,18 @@
         "realm-management": [
           "view-users",
           "manage-users"
+        ]
+      }
+    },
+    {
+      "username": "service-account-pta-console",
+      "enabled": true,
+      "serviceAccountClientId": "pta-console",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users",
+          "manage-realm"
         ]
       }
     }
@@ -297,5 +334,13 @@
         }
       ]
     }
-  ]
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "operator",
+        "description": "The platform's operator: the console (businesses, their sign-in and people, the platform's fees)"
+      }
+    ]
+  }
 }

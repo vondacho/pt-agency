@@ -196,6 +196,32 @@
       ]
     },
     {
+      "clientId": "pta-console",
+      "name": "PT Agency console",
+      "baseUrl": "http://localhost:8088",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "ndwNpBfpw3In8mM6uGdbrSKUC8dGZm1O",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "redirectUris": [
+        "http://localhost:8088/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8088/*",
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [],
+      "description": "The platform operator's console: its sign-in, and its service account for the admin API (organizations, people)",
+      "rootUrl": null
+    },
+    {
       "clientId": "pta-registration",
       "name": "PT Agency sign-up (pta-www links accounts to participants)",
       "enabled": true,
@@ -312,6 +338,21 @@
       ]
     },
     {
+      "username": "francois",
+      "enabled": true,
+      "email": "francois@example.ch",
+      "emailVerified": true,
+      "firstName": "François",
+      "lastName": "Marques",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "francois-G5bACIlpHce0",
+          "temporary": false
+        }
+      ]
+    },
+    {
       "id": "c0000000-0000-0000-0000-000000000003",
       "username": "luisa",
       "enabled": true,
@@ -328,6 +369,24 @@
       ]
     },
     {
+      "username": "olga",
+      "enabled": true,
+      "email": "olga@example.ch",
+      "emailVerified": true,
+      "firstName": "Olga",
+      "lastName": "Brun",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "olga-yNuwY6asTOYq",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "operator"
+      ]
+    },
+    {
       "username": "service-account-pta-registration",
       "enabled": true,
       "serviceAccountClientId": "pta-registration",
@@ -337,6 +396,18 @@
           "manage-users"
         ]
       }
+    },
+    {
+      "username": "service-account-pta-console",
+      "enabled": true,
+      "serviceAccountClientId": "pta-console",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users",
+          "manage-realm"
+        ]
+      }
     }
   ],
   "organizations": [
@@ -344,13 +415,17 @@
       "name": "François Marques",
       "alias": "francois-marques",
       "enabled": true,
-      "description": "The business francois-marques: its staff (back office) and coaches (coach workspace)",
+      "description": "The business francois-marques: its owner, staff (back office) and coaches (coach workspace)",
       "domains": [
         {
           "name": "francois-marques.localhost"
         }
       ],
       "groups": [
+        {
+          "id": "0a000000-0000-0000-0000-000000000003",
+          "name": "owner"
+        },
         {
           "id": "0a000000-0000-0000-0000-000000000001",
           "name": "staff"
@@ -361,6 +436,12 @@
         }
       ],
       "members": [
+        {
+          "username": "francois",
+          "groups": [
+            "0a000000-0000-0000-0000-000000000003"
+          ]
+        },
         {
           "username": "dana",
           "groups": [
@@ -385,13 +466,17 @@
       "name": "Luisa Castañeda",
       "alias": "luisa-castaneda",
       "enabled": true,
-      "description": "The business luisa-castaneda: its staff (back office) and coaches (coach workspace)",
+      "description": "The business luisa-castaneda: its owner, staff (back office) and coaches (coach workspace)",
       "domains": [
         {
           "name": "luisa-castaneda.localhost"
         }
       ],
       "groups": [
+        {
+          "id": "0b000000-0000-0000-0000-000000000003",
+          "name": "owner"
+        },
         {
           "id": "0b000000-0000-0000-0000-000000000001",
           "name": "staff"
@@ -411,6 +496,7 @@
         {
           "username": "luisa",
           "groups": [
+            "0b000000-0000-0000-0000-000000000003",
             "0b000000-0000-0000-0000-000000000001",
             "0b000000-0000-0000-0000-000000000002"
           ]
@@ -501,5 +587,13 @@
         }
       ]
     }
-  ]
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "operator",
+        "description": "The platform's operator: the console (businesses, their sign-in and people, the platform's fees)"
+      }
+    ]
+  }
 }
