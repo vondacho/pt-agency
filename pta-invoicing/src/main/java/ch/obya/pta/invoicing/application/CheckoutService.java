@@ -95,9 +95,11 @@ public class CheckoutService {
                     if (!a.offered()) throw InvoicingProblem.NotForSale.toException(a.name(), "not on sale").get();
                     if (a.price() == null || a.price() <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "no price").get();
                 })
-                .call(a -> customers.heldUntil(customer, article, from).invoke(held -> held.ifPresent(until -> {
-                    throw InvoicingProblem.AlreadyHeld.toException(a.name(), DAY.format(until)).get();
-                })))
+                .call(a -> customers.eligibility(customer, article, from).invoke(e -> {
+                    if (e.possible()) return;
+                    if (e.trialTaken()) throw InvoicingProblem.TrialForNewcomers.toException(a.name()).get();
+                    if (e.heldUntil() != null) throw InvoicingProblem.AlreadyHeld.toException(a.name(), DAY.format(e.heldUntil())).get();
+                }))
                 .map(a -> {
                     var order = Order.open(customer, article, a.name(), Math.round(a.price() * 100), currency, from);
                     return order.payTo(payee.account(), payee.fee(order.amount()));

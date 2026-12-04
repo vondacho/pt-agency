@@ -250,6 +250,20 @@ class CheckoutFlowTest {
     }
 
     @Test
+    void a_trial_is_not_sold_to_who_has_already_been_a_customer() {
+        var trial = UUID.randomUUID();
+        article(trial, "Trial class", 10.0, "PASS", LocalDate.now().minusYears(1), null);
+        wiremock.register(get(urlPathEqualTo("/customers/%s/purchases/eligibility".formatted(customer)))
+                .willReturn(okJson("{\"possible\":false,\"reason\":\"TRIAL_TAKEN\"}")));
+        var detail = checkout(trial, LocalDate.now(), 409);
+        org.assertj.core.api.Assertions.assertThat(detail)
+                .isEqualTo("Trial class is for newcomers, to try: you have already been a customer.");
+        wiremock.verifyThat(0, postRequestedFor(urlPathEqualTo("/v1/checkout/sessions")));
+        as(FRANCOIS).when().get("/customers/{id}/orders", customer).then().statusCode(200)
+                .body("size()", org.hamcrest.Matchers.equalTo(0));
+    }
+
+    @Test
     void a_customer_sees_only_their_own_orders() {
         stripeCreates("cs_own");
         var order = checkout(monthly, LocalDate.now(), 201);

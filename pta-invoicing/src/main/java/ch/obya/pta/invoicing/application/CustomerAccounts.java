@@ -9,8 +9,16 @@ import io.smallrye.mutiny.Uni;
 /** Customers' subscriptions (pta-customer). */
 public interface CustomerAccounts {
 
-    /** The last day of a subscription to the article the purchase would overlap, if any. */
-    Uni<Optional<LocalDate>> heldUntil(UUID customer, UUID article, LocalDate from);
+    /**
+     * Whether the customer may buy the article from {@code from}.
+     *
+     * @param heldUntil  the last day of a subscription to the article the purchase would overlap
+     * @param trialTaken the article is the business's trial, and the customer has already been its customer
+     */
+    record Eligibility(boolean possible, LocalDate heldUntil, boolean trialTaken) {
+    }
+
+    Uni<Eligibility> eligibility(UUID customer, UUID article, LocalDate from);
 
     /** The customer's email address, if known. */
     Uni<Optional<String>> email(UUID customer);

@@ -24,7 +24,8 @@ import ch.obya.pta.invoicing.domain.InvoicingProblem;
 @ApplicationScoped
 public class CustomerAccountsAdapter implements CustomerAccounts {
 
-    public record Eligibility(boolean possible, LocalDate heldUntil) {
+    /** @param reason OVERLAP or TRIAL_TAKEN when not possible */
+    public record Eligibility(boolean possible, LocalDate heldUntil, String reason) {
     }
 
     public record Customer(Email email) {
@@ -56,9 +57,9 @@ public class CustomerAccountsAdapter implements CustomerAccounts {
     CustomerClient client;
 
     @Override
-    public Uni<Optional<LocalDate>> heldUntil(UUID customer, UUID article, LocalDate from) {
+    public Uni<CustomerAccounts.Eligibility> eligibility(UUID customer, UUID article, LocalDate from) {
         return client.eligibility(customer, article, from)
-                .map(e -> e.possible() ? Optional.<LocalDate>empty() : Optional.ofNullable(e.heldUntil()))
+                .map(e -> new CustomerAccounts.Eligibility(e.possible(), e.heldUntil(), "TRIAL_TAKEN".equals(e.reason())))
                 .onFailure().transform(f -> InvoicingProblem.ServiceUnavailable.toException("pta-customer", f.getMessage()).get());
     }
 

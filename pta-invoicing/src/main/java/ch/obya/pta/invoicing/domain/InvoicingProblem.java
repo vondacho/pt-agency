@@ -18,6 +18,7 @@ public enum InvoicingProblem implements Problem {
     NotForSale("Article %s cannot be bought online: %s."),
     StartDateInvalid("The start date %s must be between today and %s."),
     AlreadyHeld("You already hold %s until %s: choose a start after that day."),
+    TrialForNewcomers("%s is for newcomers, to try: you have already been a customer."),
     IllegalTransition("Order %s is %s: it cannot become %s."),
     PaymentUnavailable("Online payment is not available."),
     PaymentsNotConnected("Online payments are not set up yet: %s"),

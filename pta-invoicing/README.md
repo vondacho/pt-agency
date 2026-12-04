@@ -28,6 +28,9 @@ pta-customer). An abandoned checkout becomes `EXPIRED`, a refused asynchronous p
 - A paid order whose activation failed keeps the error and is retried every minute;
   `GET /orders?status=PAID` lists the ones still waiting.
 
+A trial (an article tagged `TRIAL`) is not sold to who has already been a customer of the business: the checkout fails
+with 409 (`TrialForNewcomers`) before any order or Stripe call, as pta-customer's eligibility tells.
+
 ## A session paid when booked
 
 A client without a pass pays for the session itself: pta-booking holds the slot (35 minutes), `POST
