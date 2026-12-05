@@ -55,7 +55,9 @@ answer 503. The portals ask for the scope `organization:*`; the `organization` c
 `edge.BusinessRoles` (a security identity augmentor) gives a signed-in person the roles they have in **the business
 of the request** only, before the HTTP permissions are checked: `roles-allowed=staff` on a back office means staff of
 that business. `staff` or `coach` granted any other way (realm roles of an older realm) are dropped.
-`edge.Memberships` reads the claim, e.g. every business a coach works for. A REST client method may name the business
+`edge.BusinessSignIn` (an OIDC tenant resolver) signs in for the business of the host: it asks for that business's
+organization only (`organization:<slug>`), so that the sign-in pages are the business's and the claim holds the
+person's roles there. `edge.Memberships` reads the claim, e.g. every business a coach works for. A REST client method may name the business
 itself (`@HeaderParam(TenantContext.HEADER)`); `TenantHeadersFactory` then keeps it.
 
 Paths under `/webhooks/` (they find their tenant in what they receive) and `/platform/` (the operator's queries across
