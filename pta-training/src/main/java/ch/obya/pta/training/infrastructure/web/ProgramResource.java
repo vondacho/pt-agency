@@ -1,0 +1,110 @@
+package ch.obya.pta.training.infrastructure.web;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+
+import org.jboss.resteasy.reactive.ResponseStatus;
+import org.jboss.resteasy.reactive.RestPath;
+import org.jboss.resteasy.reactive.RestQuery;
+
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.training.application.ProgramService;
+import ch.obya.pta.training.domain.Exercise;
+import ch.obya.pta.training.domain.Program;
+
+/** The business's training programmes ({@code X-PTA-Tenant}). */
+@Path("/")
+@Produces(MediaType.APPLICATION_JSON)
+public class ProgramResource {
+
+    /** What a coach writes; {@code customer} and {@code author} only when creating it. */
+    public record ProgramInput(UUID customer, String title, String notes, Integer weeks, LocalDate start,
+                               Program.Status status, List<Program.Session> sessions, String author) {
+        Program toDraft() {
+            return new Program(UUID.randomUUID(), customer, title, notes, weeks == null ? 4 : weeks, start, status,
+                    sessions, author, Instant.now());
+        }
+    }
+
+    public record CopyInput(UUID customer, String author) {
+    }
+
+    /** A programme with the exercises it names as the library has them now (a removed exercise is absent). */
+    public record ProgramView(Program program, Map<UUID, Exercise> exercises) {
+        static ProgramView of(ProgramService.Detailed d) {
+            return new ProgramView(d.program(), d.exercises());
+        }
+    }
+
+    @Inject
+    ProgramService service;
+
+    /** A client's programmes (newest first), or the templates, or all; of a status. */
+    @GET
+    @Path("/programs")
+    public Uni<List<Program>> find(@RestQuery UUID customer, @RestQuery boolean templates, @RestQuery Program.Status status) {
+        return service.find(customer, templates, status);
+    }
+
+    @GET
+    @Path("/programs/{id}")
+    public Uni<ProgramView> one(@RestPath UUID id) {
+        return service.detailed(id).map(ProgramView::of);
+    }
+
+    @POST
+    @Path("/programs")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @ResponseStatus(201)
+    public Uni<Program> create(ProgramInput input) {
+        if (input == null) throw new BadRequestException("The programme is required.");
+        return service.create(input.toDraft(), input.author());
+    }
+
+    /** Changes it; assigning it to its client is setting its status to {@code ASSIGNED}. */
+    @PUT
+    @Path("/programs/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Uni<Program> change(@RestPath UUID id, ProgramInput input) {
+        if (input == null) throw new BadRequestException("The programme is required.");
+        return service.change(id, input.toDraft());
+    }
+
+    /** A draft copy of it, for a client (none: another template). */
+    @POST
+    @Path("/programs/{id}/copy")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @ResponseStatus(201)
+    public Uni<Program> copy(@RestPath UUID id, CopyInput input) {
+        return service.copy(id, input == null ? null : input.customer(), input == null ? null : input.author());
+    }
+
+    @DELETE
+    @Path("/programs/{id}")
+    @ResponseStatus(204)
+    public Uni<Void> remove(@RestPath UUID id) {
+        return service.remove(id);
+    }
+
+    /** The programmes the client follows (assigned), with their exercises: what the client sees. */
+    @GET
+    @Path("/customers/{customer}/programs/followed")
+    public Uni<List<ProgramView>> followed(@RestPath UUID customer) {
+        return service.followedBy(customer).map(l -> l.stream().map(ProgramView::of).toList());
+    }
+}

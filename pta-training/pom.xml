@@ -9,7 +9,7 @@
         <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
     </parent>
     <artifactId>pta-training</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <description>Training: each business's exercise library (and, to come, clients' anamneses, programs and the marketplace)</description>
     <dependencies>
         <dependency>

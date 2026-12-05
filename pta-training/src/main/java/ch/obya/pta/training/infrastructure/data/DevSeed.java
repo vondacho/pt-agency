@@ -22,6 +22,7 @@ import io.quarkus.runtime.StartupEvent;
 
 import ch.obya.pta.training.domain.Anamnesis;
 import ch.obya.pta.training.domain.Exercise;
+import ch.obya.pta.training.domain.Program;
 import ch.obya.pta.training.domain.Vocabulary;
 import ch.obya.pta.training.domain.Vocabulary.Level;
 import ch.obya.pta.training.domain.Vocabulary.Pattern;
@@ -30,7 +31,7 @@ import ch.obya.pta.training.domain.Vocabulary.Visibility;
 /**
  * Development and test data only, written again at each start: the libraries of François Marques (strength and
  * personal training) and Luisa Castañeda (Zumba and conditioning), and the anamnesis of Luisa's client Camille, to
- * review. Pictures are added through the API.
+ * review, Luisa's template "Dance fit" and Alice's programme at François'. Pictures are added through the API.
  */
 @Singleton
 @IfBuildProfile(anyOf = {"dev", "test"})
@@ -40,6 +41,11 @@ public class DevSeed {
     public static final String LUISA = "luisa-castaneda";
     /** Luisa's client Camille Roux (pta-customer's), whose anamnesis is seeded, to review. */
     public static final UUID CAMILLE = UUID.fromString("21000000-0000-0000-0000-000000000001");
+    /** François' client Alice Martin (pta-customer's), who follows {@link #ALICE_PROGRAM}. */
+    public static final UUID ALICE = UUID.fromString("20000000-0000-0000-0000-00000000000a");
+    public static final UUID ALICE_PROGRAM = UUID.fromString("72000000-0000-0000-0000-000000000001");
+    /** Luisa's template "Dance fit, 4 weeks". */
+    public static final UUID DANCE_FIT = UUID.fromString("72000000-0000-0000-0000-000000000011");
     /** François' goblet squat, for the tests. */
     public static final UUID GOBLET_SQUAT = UUID.fromString("70000000-0000-0000-0000-000000000001");
 
@@ -59,6 +65,10 @@ public class DevSeed {
                 Anamnesis.CONSENT_TEXT), Instant.parse("2026-12-01T18:00:00Z"), null));
         MongoAnamnesisEntity.delete(Filters.eq("customer", CAMILLE.toString()))
                 .flatMap(deleted -> camille.persist())
+                .await().indefinitely();
+        var programs = List.of(MongoProgramEntity.of(FRANCOIS, aliceProgram()), MongoProgramEntity.of(LUISA, danceFit()));
+        MongoProgramEntity.delete(Filters.in("_id", programs.stream().map(p -> p.id).toList()))
+                .flatMap(deleted -> MongoProgramEntity.persist(programs))
                 .await().indefinitely();
     }
 
@@ -115,6 +125,31 @@ public class DevSeed {
                         "Anchor the band at chest height\nPull the elbows back, squeeze the shoulder blades\nReturn slowly",
                         null, Level.BEGINNER, Set.of(BACK, ARMS), Set.of(Pattern.PULL), Set.of(BANDS),
                         Set.of(STRENGTH, REHAB), Set.of(), Visibility.PRIVATE, coach));
+    }
+
+    static Program aliceProgram() {
+        return new Program(ALICE_PROGRAM, ALICE, "Strong back, 6 weeks", "Two sessions a week. Add 1 kg to the squat when all sets feel easy.",
+                6, java.time.LocalDate.of(2026, 12, 1), Program.Status.ASSIGNED, List.of(
+                new Program.Session("A — legs and core", "Warm up 10 minutes first.", List.of(
+                        new Program.Block(GOBLET_SQUAT, 3, 10, null, "12 kg", "3-1-1", 90, "Heels down, chest up."),
+                        new Program.Block(id(5), 3, null, 30, null, null, 60, null))),
+                new Program.Session("B — upper body", null, List.of(
+                        new Program.Block(id(3), 3, 8, null, "body weight", null, 90, "On the knees if needed."),
+                        new Program.Block(id(5), 2, null, 40, null, null, 60, null)))),
+                "francois", Instant.parse("2026-12-01T10:00:00Z"));
+    }
+
+    static Program danceFit() {
+        return new Program(DANCE_FIT, null, "Dance fit, 4 weeks", "Three short sessions a week, to the music.", 4, null,
+                Program.Status.DRAFT, List.of(new Program.Session("Warm up and steps", null, List.of(
+                        new Program.Block(id(14), 2, null, 60, null, null, 30, null),
+                        new Program.Block(id(11), 4, null, 120, null, null, 30, null),
+                        new Program.Block(id(12), 4, null, 120, null, null, 30, null)))),
+                "luisa", Instant.parse("2026-12-01T10:00:00Z"));
+    }
+
+    private static UUID id(int n) {
+        return UUID.fromString("70000000-0000-0000-0000-%012d".formatted(n));
     }
 
     private static Exercise exercise(int n, String en, String fr, String description, String steps, String video,

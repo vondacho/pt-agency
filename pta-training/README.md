@@ -1,7 +1,8 @@
 # pta-training
 
-Each business's **exercise library**, and its clients' **training profiles** (anamneses) the library is matched
-against. To come: personalised programmes, sharing and selling exercises between businesses (the marketplace).
+Each business's **exercise library**, its clients' **training profiles** (anamneses) the library is matched against,
+and the **programmes** its coaches build from both. To come: sharing and selling exercises between businesses (the
+marketplace).
 
 ## An exercise
 
@@ -26,6 +27,15 @@ seven yes/no questions — one yes, a doctor first (`doctorFirst`). The client's
 data is required the first time (its date and wording kept). Each submission is a new version, to review; a coach's
 review is another version, completing it (the screening and consent stay the client's) with their notes.
 
+## A programme
+
+A client's (they see it once it is **assigned**; a draft is the coach's, an archived one is past), or a **template**
+(no client) a coach copies for a client. A title, notes for the client, its weeks and start; its sessions (e.g. "A —
+lower body", at most 14) repeat over the weeks, each a list of exercises of the business's library (at most 30) with
+what to do: sets of reps or of seconds, load ("12 kg", "RPE 7"), tempo, rest and notes. Exercises are referenced, not
+copied: a change in the library reaches the programmes; one removed shows as no longer available. Progressing from
+week to week is said in the notes for now.
+
 **Matching**: an exercise *suits* a client when it is of their level or below and needs nothing but their equipment; it
 is *flagged* with the conditions of theirs it may not suit. Never hidden: the coach decides.
 
@@ -45,15 +55,21 @@ Every call names its business (`X-PTA-Tenant`); `/platform/` calls do not.
 | `DELETE /customers/{id}/anamnesis` | erases every version |
 | `GET /anamneses/to-review` | the latest versions not reviewed, the oldest first |
 | `GET /customers/{id}/exercises` | the library as it fits the client: `suitable`, `levelOk`, `equipmentOk`, `flags` |
+| `GET /programs?customer=&templates=&status=` | a client's programmes, or the templates, or all; the latest changed first |
+| `GET /programs/{id}` | one, with the exercises it names as the library has them now |
+| `POST /programs`, `PUT /programs/{id}`, `DELETE /programs/{id}` | a new one (a draft, `author` the coach), a change (its client and author stay; `status: ASSIGNED` assigns it), its removal |
+| `POST /programs/{id}/copy` | a draft copy for a client (`customer`, `author`), or another template |
+| `GET /customers/{id}/programs/followed` | the programmes assigned to the client, with their exercises: what the client sees |
 
 Refusals are problem documents (400, with the reason; 404 unknown in the business).
 
 ## Data
 
 MongoDB `pta-training`: `exercise` (one document per exercise, `tenantId` its business), `picture` (the images, as
-binaries, `<exercise>/<name>`) and `anamnesis` (one document per version, the latest marked). In dev and tests,
-`DevSeed` writes François Marques' and Luisa Castañeda's libraries again at each start, and Luisa's client Camille's
-profile (a knee to take care of, a yes to a health question), to review.
+binaries, `<exercise>/<name>`), `anamnesis` (one document per version, the latest marked) and `program` (one document
+per programme, its sessions within). In dev and tests, `DevSeed` writes François Marques' and Luisa Castañeda's
+libraries again at each start, Luisa's client Camille's profile (a knee to take care of, a yes to a health question),
+to review, Luisa's template "Dance fit, 4 weeks" and Alice's programme at François' "Strong back, 6 weeks".
 
 ## Run
 

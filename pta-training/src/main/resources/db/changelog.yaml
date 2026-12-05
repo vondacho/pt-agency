@@ -35,3 +35,13 @@ databaseChangeLog:
             collectionName: anamnesis
             keys: '{ "tenantId": 1, "latest": 1, "reviewedAt": 1 }'
             options: '{ "name": "anamnesis_to_review" }'
+  - changeSet:
+      id: 0.3.0-program
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: program
+        - createIndex:
+            collectionName: program
+            keys: '{ "tenantId": 1, "customer": 1, "status": 1 }'
+            options: '{ "name": "program_customer_status" }'
