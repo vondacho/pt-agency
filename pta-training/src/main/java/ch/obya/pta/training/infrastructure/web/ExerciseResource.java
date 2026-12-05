@@ -78,10 +78,12 @@ public class ExerciseResource {
      *
      * @param owner      the business whose it is, when used as it shares it (read only); absent: the library's own
      * @param copiedFrom the business it was copied from
+     * @param licensed   bought in a pack (it stays in the library)
      */
-    public record EntryView(@com.fasterxml.jackson.annotation.JsonUnwrapped Exercise exercise, String owner, String copiedFrom) {
+    public record EntryView(@com.fasterxml.jackson.annotation.JsonUnwrapped Exercise exercise, String owner, String copiedFrom,
+                            boolean licensed) {
         static EntryView of(ch.obya.pta.training.application.LibraryService.Entry e) {
-            return new EntryView(e.exercise(), e.owner(), e.copiedFrom());
+            return new EntryView(e.exercise(), e.owner(), e.copiedFrom(), e.licensed());
         }
     }
 

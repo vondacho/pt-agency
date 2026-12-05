@@ -50,6 +50,19 @@ public class MongoMarketplaceRepository implements MarketplaceRepository {
     }
 
     @Override
+    public Uni<List<Offered>> publishedPacks(String except) {
+        return MongoPackEntity.<MongoPackEntity>find(Filters.and(Filters.eq("status", "PUBLISHED"), Filters.ne(TenantScope.FIELD, except)),
+                        com.mongodb.client.model.Sorts.descending("updatedAt")).list()
+                .map(l -> l.stream().map(d -> new Offered(d.toDomain(), d.tenantId)).toList());
+    }
+
+    @Override
+    public Uni<Offered> pack(UUID id) {
+        return MongoPackEntity.<MongoPackEntity>find(Filters.eq("_id", id.toString())).firstResult()
+                .onItem().ifNotNull().transform(d -> new Offered(d.toDomain(), d.tenantId));
+    }
+
+    @Override
     public Uni<PictureStore.Content> picture(String owner, UUID exercise, String name) {
         return pictures.getOf(owner, exercise, name);
     }

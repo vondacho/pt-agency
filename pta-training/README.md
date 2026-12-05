@@ -1,8 +1,8 @@
 # pta-training
 
 Each business's **exercise library**, its clients' **training profiles** (anamneses) the library is matched against,
-the **programmes** its coaches build from both, and the **marketplace** where businesses share exercises. To come:
-selling packs of exercises to businesses, and programmes to customers.
+the **programmes** its coaches build from both, and the **marketplace** where businesses share exercises and sell
+packs of them. To come: selling programmes to customers.
 
 ## An exercise
 
@@ -15,7 +15,7 @@ selling packs of exercises to businesses, and programmes to customers.
   (knee, lower back, pregnancy, high blood pressure…) it may not suit — a client's anamnesis will name their conditions
   with the same words, to flag it for them;
 - who may use it (**visibility**): `PRIVATE` (its business), `SHARED` (every business, free), `FOR_SALE` (businesses
-  buying a pack holding it); only stored for now, used by the marketplace to come;
+  buying a pack holding it);
 - its **author**, the coach's account (set by the coach workspace).
 
 ## A training profile (anamnesis)
@@ -36,6 +36,15 @@ to its source, the copy's to change). Making it private again takes it off the m
 removing it removes it from every library (a programme naming it shows it no longer available). A business stops
 using one by removing it from its library. Nothing else of a business is ever read by another: not its private or
 for-sale exercises, nor its clients, profiles or programmes.
+
+## Selling packs
+
+A business sells its `FOR_SALE` exercises in **packs**: a title and description (platform languages), the exercises
+(its own, for sale only), a price (> 0, two decimals at most) in its currency; `DRAFT`, `PUBLISHED` (needs exercises
+and a price) or `WITHDRAWN`. A pack sold is never removed, only withdrawn. Another business buys one through
+pta-invoicing (Stripe Checkout, paid to the seller), which then grants it a **licence**: the pack's exercises as they
+were then, in its library from that day — read only, by reference (the seller's changes reach them), pictures
+included, kept even if the pack is withdrawn, and not removable. A business never buys its own pack, nor one twice.
 
 ## A programme
 
@@ -68,6 +77,11 @@ Every call names its business (`X-PTA-Tenant`); `/platform/` calls do not.
 | `GET /marketplace?q=&level=&equipment=&muscle=&goal=` | the exercises other businesses share, with their `owner`, whether the library `used` it or `copied` it |
 | `POST /marketplace/{id}/use`, `POST /marketplace/{id}/copy` (`author`) | uses it as it is; copies it as the library's own |
 | `GET /marketplace/{id}/pictures/{name}` | a picture of a shared exercise |
+| `GET /packs`, `POST /packs`, `PUT /packs/{id}`, `DELETE /packs/{id}` | the business's packs; one sold cannot be removed (400: withdraw it) |
+| `GET /packs/sales` | who bought its packs (`buyer`, the pack, when) |
+| `GET /marketplace/packs` | the packs other businesses publish, with their `seller`, the exercises' names and whether it `held` it |
+| `GET /licences`, `POST /licences` (`pack`, `order`) | the packs the business holds; granting one (pta-invoicing, once paid; again: the same) |
+| `GET /platform/packs/{id}` | any business's pack, with its `seller` |
 | `GET /programs?customer=&templates=&status=` | a client's programmes, or the templates, or all; the latest changed first |
 | `GET /programs/{id}` | one, with the exercises it names as the library has them now |
 | `POST /programs`, `PUT /programs/{id}`, `DELETE /programs/{id}` | a new one (a draft, `author` the coach), a change (its client and author stay; `status: ASSIGNED` assigns it), its removal |
@@ -80,9 +94,11 @@ Refusals are problem documents (400, with the reason; 404 unknown in the busines
 
 MongoDB `pta-training`: `exercise` (one document per exercise, `tenantId` its business), `picture` (the images, as
 binaries, `<exercise>/<name>`), `anamnesis` (one document per version, the latest marked), `program` (one document
-per programme, its sessions within) and `adoption` (what a business uses or copied of another's). In dev and tests, `DevSeed` writes François Marques' and Luisa Castañeda's
+per programme, its sessions within), `adoption` (what a business uses or copied of another's), `pack` and `licence`
+(what a business bought: the pack, its seller, the exercises, the order). In dev and tests, `DevSeed` writes François Marques' and Luisa Castañeda's
 libraries again at each start, Luisa's client Camille's profile (a knee to take care of, a yes to a health question),
-to review, Luisa's template "Dance fit, 4 weeks" and Alice's programme at François' "Strong back, 6 weeks".
+to review, Luisa's template "Dance fit, 4 weeks", Alice's programme at François' "Strong back, 6 weeks", and a
+published pack each: François' "Strength basics" (EUR 29) and Luisa's "Latin cardio" (CHF 19).
 
 ## Run
 

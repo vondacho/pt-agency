@@ -20,6 +20,15 @@ public interface MarketplaceRepository {
     /** These exercises of other businesses (used: whether still shared or not), those that still exist. */
     Uni<List<Shared>> of(Collection<UUID> ids, ExerciseRepository.Search search);
 
+    /** The packs published by every business but {@code except}, with their seller. */
+    Uni<List<Offered>> publishedPacks(String except);
+
+    /** A pack of any business, with its seller; {@code null} when unknown. */
+    Uni<Offered> pack(UUID id);
+
+    record Offered(ch.obya.pta.training.domain.Pack pack, String seller) {
+    }
+
     /** A picture of an exercise of the business {@code owner}; {@code null} when unknown. */
     Uni<PictureStore.Content> picture(String owner, UUID exercise, String name);
 }

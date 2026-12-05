@@ -211,6 +211,8 @@ components:
           type: string
         copiedFrom:
           type: string
+        licensed:
+          type: boolean
     Equipment:
       type: string
       enum:
@@ -330,6 +332,31 @@ components:
           $ref: "#/components/schemas/Visibility"
         author:
           type: string
+    ExerciseSummary:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        name:
+          type: object
+          additionalProperties:
+            type: string
+        description:
+          type: object
+          additionalProperties:
+            type: string
+        level:
+          type: string
+        muscles:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+        equipment:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
     FittingView:
       type: object
       properties:
@@ -358,6 +385,13 @@ components:
       - REHAB
       - WEIGHT_LOSS
       - COORDINATION
+    GrantInput:
+      type: object
+      properties:
+        pack:
+          $ref: "#/components/schemas/UUID"
+        order:
+          $ref: "#/components/schemas/UUID"
     Instant:
       type: string
       format: date-time
@@ -369,6 +403,28 @@ components:
       - BEGINNER
       - INTERMEDIATE
       - ADVANCED
+    Licence:
+      type: object
+      properties:
+        pack:
+          $ref: "#/components/schemas/UUID"
+        seller:
+          type: string
+        title:
+          type: object
+          additionalProperties:
+            type: string
+        exercises:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+            pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+        order:
+          $ref: "#/components/schemas/UUID"
+        at:
+          $ref: "#/components/schemas/Instant"
     LocalDate:
       type: string
       format: date
@@ -388,6 +444,41 @@ components:
       - CALVES
       - FULL_BODY
     OfferView:
+      type: object
+      properties:
+        exercises:
+          type: array
+          items:
+            type: string
+            format: uuid
+            pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+        price:
+          type: number
+        description:
+          type: object
+          additionalProperties:
+            type: string
+        currency:
+          type: string
+        id:
+          $ref: "#/components/schemas/UUID"
+        title:
+          type: object
+          additionalProperties:
+            type: string
+        status:
+          $ref: "#/components/schemas/Status"
+        updatedAt:
+          $ref: "#/components/schemas/Instant"
+        seller:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExerciseSummary"
+        held:
+          type: boolean
+    OfferView1:
       type: object
       properties:
         instructions:
@@ -449,6 +540,56 @@ components:
           type: boolean
         copied:
           type: boolean
+    Pack:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        title:
+          type: object
+          additionalProperties:
+            type: string
+        description:
+          type: object
+          additionalProperties:
+            type: string
+        exercises:
+          type: array
+          items:
+            type: string
+            format: uuid
+            pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+        price:
+          type: number
+        currency:
+          type: string
+        status:
+          $ref: "#/components/schemas/Status"
+        updatedAt:
+          $ref: "#/components/schemas/Instant"
+    PackInput:
+      type: object
+      properties:
+        title:
+          type: object
+          additionalProperties:
+            type: string
+        description:
+          type: object
+          additionalProperties:
+            type: string
+        exercises:
+          type: array
+          items:
+            type: string
+            format: uuid
+            pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+        price:
+          type: number
+        currency:
+          type: string
+        status:
+          $ref: "#/components/schemas/Status"
     Pattern:
       type: string
       enum:
@@ -472,6 +613,35 @@ components:
         size:
           type: integer
           format: int64
+    PlatformPackView:
+      type: object
+      properties:
+        exercises:
+          type: array
+          items:
+            type: string
+            format: uuid
+            pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+        price:
+          type: number
+        description:
+          type: object
+          additionalProperties:
+            type: string
+        currency:
+          type: string
+        id:
+          $ref: "#/components/schemas/UUID"
+        title:
+          type: object
+          additionalProperties:
+            type: string
+        status:
+          $ref: "#/components/schemas/Status"
+        updatedAt:
+          $ref: "#/components/schemas/Instant"
+        seller:
+          type: string
     Program:
       type: object
       properties:
@@ -489,7 +659,7 @@ components:
         start:
           $ref: "#/components/schemas/LocalDate"
         status:
-          $ref: "#/components/schemas/Status"
+          $ref: "#/components/schemas/Status1"
         sessions:
           type: array
           items:
@@ -513,7 +683,7 @@ components:
         start:
           $ref: "#/components/schemas/LocalDate"
         status:
-          $ref: "#/components/schemas/Status"
+          $ref: "#/components/schemas/Status1"
         sessions:
           type: array
           items:
@@ -538,6 +708,24 @@ components:
           $ref: "#/components/schemas/Instant"
         notes:
           type: string
+    SaleView:
+      type: object
+      properties:
+        buyer:
+          type: string
+        pack:
+          $ref: "#/components/schemas/UUID"
+        title:
+          type: object
+          additionalProperties:
+            type: string
+        exercises:
+          type: integer
+          format: int32
+        order:
+          $ref: "#/components/schemas/UUID"
+        at:
+          $ref: "#/components/schemas/Instant"
     Session:
       type: object
       properties:
@@ -550,6 +738,12 @@ components:
           items:
             $ref: "#/components/schemas/Block"
     Status:
+      type: string
+      enum:
+      - DRAFT
+      - PUBLISHED
+      - WITHDRAWN
+    Status1:
       type: string
       enum:
       - DRAFT
@@ -1024,6 +1218,55 @@ paths:
       summary: Picture
       tags:
       - Exercise Resource
+  /licences:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Licence"
+      summary: Licences
+      tags:
+      - Pack Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GrantInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Licence"
+        "400":
+          description: Bad Request
+      summary: Grant
+      tags:
+      - Pack Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
   /marketplace:
     get:
       parameters:
@@ -1064,10 +1307,32 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/OfferView"
+                  $ref: "#/components/schemas/OfferView1"
       summary: Offers
       tags:
       - Marketplace Resource
+  /marketplace/packs:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OfferView"
+      summary: Packs
+      tags:
+      - Marketplace Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
   /marketplace/{id}/copy:
     post:
       parameters:
@@ -1156,6 +1421,179 @@ paths:
       summary: Use
       tags:
       - Marketplace Resource
+  /packs:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pack"
+      summary: Packs
+      tags:
+      - Pack Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pack"
+        "400":
+          description: Bad Request
+      summary: Create
+      tags:
+      - Pack Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /packs/sales:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SaleView"
+      summary: Sales
+      tags:
+      - Pack Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /packs/{id}:
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "204":
+          description: No Content
+      summary: Remove
+      tags:
+      - Pack Resource
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pack"
+      summary: Pack
+      tags:
+      - Pack Resource
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pack"
+        "400":
+          description: Bad Request
+      summary: Change
+      tags:
+      - Pack Resource
+  /platform/packs/{id}:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformPackView"
+      summary: Any Pack
+      tags:
+      - Pack Resource
   /platform/vocabulary:
     get:
       responses:
@@ -1190,7 +1628,7 @@ paths:
       - name: status
         in: query
         schema:
-          $ref: "#/components/schemas/Status"
+          $ref: "#/components/schemas/Status1"
       - name: templates
         in: query
         schema:

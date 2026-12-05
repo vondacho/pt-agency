@@ -22,6 +22,7 @@ import io.quarkus.runtime.StartupEvent;
 
 import ch.obya.pta.training.domain.Anamnesis;
 import ch.obya.pta.training.domain.Exercise;
+import ch.obya.pta.training.domain.Pack;
 import ch.obya.pta.training.domain.Program;
 import ch.obya.pta.training.domain.Vocabulary;
 import ch.obya.pta.training.domain.Vocabulary.Level;
@@ -31,7 +32,7 @@ import ch.obya.pta.training.domain.Vocabulary.Visibility;
 /**
  * Development and test data only, written again at each start: the libraries of François Marques (strength and
  * personal training) and Luisa Castañeda (Zumba and conditioning), and the anamnesis of Luisa's client Camille, to
- * review, Luisa's template "Dance fit" and Alice's programme at François'. Pictures are added through the API.
+ * review, Luisa's template "Dance fit", Alice's programme at François', and a published pack each. Pictures are added through the API.
  */
 @Singleton
 @IfBuildProfile(anyOf = {"dev", "test"})
@@ -46,6 +47,9 @@ public class DevSeed {
     public static final UUID ALICE_PROGRAM = UUID.fromString("72000000-0000-0000-0000-000000000001");
     /** Luisa's template "Dance fit, 4 weeks". */
     public static final UUID DANCE_FIT = UUID.fromString("72000000-0000-0000-0000-000000000011");
+    /** François' pack "Strength basics" (EUR 29), Luisa's "Latin cardio" (CHF 19): published. */
+    public static final UUID STRENGTH_PACK = UUID.fromString("73000000-0000-0000-0000-000000000001");
+    public static final UUID LATIN_PACK = UUID.fromString("73000000-0000-0000-0000-000000000011");
     /** François' goblet squat, for the tests. */
     public static final UUID GOBLET_SQUAT = UUID.fromString("70000000-0000-0000-0000-000000000001");
 
@@ -65,6 +69,16 @@ public class DevSeed {
                 Anamnesis.CONSENT_TEXT), Instant.parse("2026-12-01T18:00:00Z"), null));
         MongoAnamnesisEntity.delete(Filters.eq("customer", CAMILLE.toString()))
                 .flatMap(deleted -> camille.persist())
+                .await().indefinitely();
+        var packs = List.of(
+                MongoPackEntity.of(FRANCOIS, new Pack(STRENGTH_PACK, Map.of("en", "Strength basics", "fr", "Bases de la force", "pt", "Bases da força"),
+                        Map.of("en", "Hip hinge and full-body strength, for clients who start lifting."), List.of(id(2), id(6)),
+                        new java.math.BigDecimal("29.00"), "EUR", Pack.Status.PUBLISHED, Instant.parse("2026-12-01T10:00:00Z"))),
+                MongoPackEntity.of(LUISA, new Pack(LATIN_PACK, Map.of("fr", "Cardio latino", "en", "Latin cardio", "es", "Cardio latino"),
+                        Map.of("fr", "Des pas de danse qui font monter le cardio.", "en", "Dance steps that raise the heart rate."), List.of(id(13)),
+                        new java.math.BigDecimal("19.00"), "CHF", Pack.Status.PUBLISHED, Instant.parse("2026-12-01T10:00:00Z"))));
+        MongoPackEntity.delete(Filters.in("_id", packs.stream().map(p -> p.id).toList()))
+                .flatMap(deleted -> MongoPackEntity.persist(packs))
                 .await().indefinitely();
         var programs = List.of(MongoProgramEntity.of(FRANCOIS, aliceProgram()), MongoProgramEntity.of(LUISA, danceFit()));
         MongoProgramEntity.delete(Filters.in("_id", programs.stream().map(p -> p.id).toList()))

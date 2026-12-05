@@ -44,6 +44,17 @@ public class MarketplaceResource {
     @Inject
     MarketplaceService marketplace;
 
+    @Inject
+    ch.obya.pta.training.application.PackService packs;
+
+    /** The packs other businesses publish, with what they hold and whether the business holds them already. */
+    @GET
+    @Path("/packs")
+    public Uni<List<PackResource.OfferView>> packs() {
+        return packs.offers().map(l -> l.stream().map(o -> new PackResource.OfferView(o.pack(), o.seller(),
+                o.exercises().stream().map(PackResource.ExerciseSummary::of).toList(), o.held())).toList());
+    }
+
     @GET
     public Uni<List<OfferView>> offers(@RestQuery String q, @RestQuery Vocabulary.Level level,
                                        @RestQuery List<Vocabulary.Equipment> equipment, @RestQuery Vocabulary.Muscle muscle,

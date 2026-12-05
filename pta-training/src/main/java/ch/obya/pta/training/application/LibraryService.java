@@ -31,7 +31,11 @@ public class LibraryService {
      * @param owner      the business whose it is, when another's used as it is; {@code null}: the library's own
      * @param copiedFrom the business it was copied from, for a copy
      */
-    public record Entry(Exercise exercise, String owner, String copiedFrom) {
+    public record Entry(Exercise exercise, String owner, String copiedFrom, boolean licensed) {
+        public Entry(Exercise exercise, String owner, String copiedFrom) {
+            this(exercise, owner, copiedFrom, false);
+        }
+
         public boolean own() {
             return owner == null;
         }
@@ -49,17 +53,42 @@ public class LibraryService {
     @Inject
     MarketplaceRepository marketplace;
 
-    /** Its own exercises and those it uses (not when searching by visibility: the visibility is the owner's say), by name. */
-    public Uni<List<Entry>> entries(ExerciseRepository.Search search) {
-        return adoptions.all().flatMap(all -> {
+    @Inject
+    LicenceRepository licences;
+
+    /** Other businesses' exercises the library holds: used (shared) or bought (in a pack), by owner. */
+    private record Theirs(java.util.Map<UUID, String> used, java.util.Map<UUID, String> bought, java.util.Map<UUID, String> copies) {
+        String owner(UUID id) {
+            return used.containsKey(id) ? used.get(id) : bought.get(id);
+        }
+
+        java.util.Set<UUID> ids() {
+            var all = new java.util.HashSet<>(used.keySet());
+            all.addAll(bought.keySet());
+            return all;
+        }
+    }
+
+    private Uni<Theirs> theirs() {
+        return adoptions.all().flatMap(all -> licences.held().map(held -> {
             var copies = new java.util.HashMap<UUID, String>();
             var uses = new java.util.HashMap<UUID, String>();
             all.forEach(a -> (a.kind() == Adoption.Kind.COPY ? copies : uses).put(a.exercise(), a.owner()));
-            var used = search.visibility() != null ? Uni.createFrom().item(List.<Shared>of()) : marketplace.of(uses.keySet(), search);
+            var bought = new java.util.HashMap<UUID, String>();
+            held.forEach(l -> l.exercises().forEach(e -> bought.put(e, l.seller())));
+            return new Theirs(uses, bought, copies);
+        }));
+    }
+
+    /** Its own exercises and those it uses (not when searching by visibility: the visibility is the owner's say), by name. */
+    public Uni<List<Entry>> entries(ExerciseRepository.Search search) {
+        return theirs().flatMap(t -> {
+            var used = search.visibility() != null ? Uni.createFrom().item(List.<Shared>of()) : marketplace.of(t.ids(), search);
             return exercises.find(search).flatMap(own -> used.map(theirs -> {
                 var entries = new ArrayList<Entry>();
-                own.forEach(e -> entries.add(new Entry(e, null, copies.get(e.id()))));
-                theirs.forEach(s -> entries.add(new Entry(s.exercise(), s.owner(), null)));
+                own.forEach(e -> entries.add(new Entry(e, null, t.copies().get(e.id()))));
+                theirs.forEach(s -> entries.add(new Entry(s.exercise(), s.owner(), null,
+                        t.bought().containsKey(s.exercise().id()))));
                 entries.sort(java.util.Comparator.comparing((Entry e) -> e.exercise().nameIn("en"), String.CASE_INSENSITIVE_ORDER));
                 return (List<Entry>) entries;
             }));
@@ -72,14 +101,13 @@ public class LibraryService {
     }
 
     public Uni<Entry> entry(UUID id) {
-        return exercises.findOne(id).flatMap(own -> own != null
-                ? adoptions.all().map(all -> new Entry(own, null, all.stream()
-                        .filter(a -> a.kind() == Adoption.Kind.COPY && a.exercise().equals(id)).map(Adoption::owner).findFirst().orElse(null)))
-                : used(id).flatMap(owner -> owner == null
+        return theirs().flatMap(t -> exercises.findOne(id).flatMap(own -> own != null
+                ? Uni.createFrom().item(new Entry(own, null, t.copies().get(id)))
+                : t.owner(id) == null
                         ? Uni.createFrom().failure(new NotFoundException("No exercise " + id))
                         : marketplace.of(List.of(id), ExerciseRepository.Search.all()).map(l -> {
                             if (l.isEmpty()) throw new NotFoundException("No exercise " + id);
-                            return new Entry(l.get(0).exercise(), owner, null);
+                            return new Entry(l.get(0).exercise(), t.owner(id), null, t.bought().containsKey(id));
                         })));
     }
 
@@ -92,10 +120,9 @@ public class LibraryService {
                 }));
     }
 
-    /** The business whose exercise the library uses; {@code null}: none it uses. */
+    /** The business whose exercise the library uses or bought; {@code null}: none of another's. */
     private Uni<String> used(UUID id) {
-        return adoptions.all().map(all -> all.stream().filter(a -> a.kind() == Adoption.Kind.USE && a.exercise().equals(id))
-                .map(Adoption::owner).findFirst().orElse(null));
+        return theirs().map(t -> t.owner(id));
     }
 
     /** A new exercise, by the coach {@code author}. */
@@ -119,7 +146,10 @@ public class LibraryService {
         return exercises.remove(id).flatMap(removed -> {
             if (removed) return pictures.removeAll(id).flatMap(x -> adoptions.forget(id));
             return adoptions.removeUse(id).flatMap(stopped -> stopped ? Uni.createFrom().voidItem()
-                    : Uni.createFrom().failure(new NotFoundException("No exercise " + id)));
+                    : theirs().map(t -> {
+                        if (t.bought().containsKey(id)) throw new IllegalArgumentException("Bought in a pack, it stays in the library.");
+                        throw new NotFoundException("No exercise " + id);
+                    }).replaceWithVoid());
         });
     }
 

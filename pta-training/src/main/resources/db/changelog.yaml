@@ -55,3 +55,19 @@ databaseChangeLog:
             collectionName: adoption
             keys: '{ "tenantId": 1, "exercise": 1 }'
             options: '{ "name": "adoption_exercise" }'
+  - changeSet:
+      id: 0.5.0-pack-licence
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: pack
+        - createIndex:
+            collectionName: pack
+            keys: '{ "status": 1, "tenantId": 1 }'
+            options: '{ "name": "pack_status" }'
+        - createCollection:
+            collectionName: licence
+        - createIndex:
+            collectionName: licence
+            keys: '{ "seller": 1, "at": -1 }'
+            options: '{ "name": "licence_seller" }'
