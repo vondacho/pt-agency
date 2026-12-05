@@ -18,6 +18,9 @@
           <a routerLink="/customers" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('nav.customers') }}</a>
           <a routerLink="/sessions" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('nav.sessions') }}</a>
           <a routerLink="/payments" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('nav.payments') }}</a>
+          @if (auth.owner()) {
+            <a routerLink="/marketplace" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('nav.marketplace') }}</a>
+          }
         </nav>
       }
 

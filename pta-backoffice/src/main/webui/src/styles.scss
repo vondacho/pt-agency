@@ -348,3 +348,59 @@ table.list {
     margin: 0;
   }
 }
+
+/* The marketplace: packs sold and offered. */
+.packs,
+.offers,
+.sales,
+.licences {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pack,
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+
+  .actions {
+    margin-left: auto;
+  }
+}
+
+.offer {
+  display: grid;
+
+  .offer-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+
+  .price {
+    margin-left: auto;
+    font-weight: 700;
+  }
+
+  .items {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.pack-editor {
+  margin-bottom: 1rem;
+}

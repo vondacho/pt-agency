@@ -2,7 +2,7 @@
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-backoffice.yml/badge.svg)
 
 The agency staff's back office. It hosts the staff SPA (Angular, in `src/main/webui`, served by Quinoa) and relays
-its API calls (`/api/**`) to pta-shopping, pta-customer and pta-booking. It stores no data.
+its API calls (`/api/**`) to pta-shopping, pta-customer, pta-booking, pta-invoicing and pta-training. It stores no data.
 
 - **Articles**: the shop's sessions, subscriptions and passes; create, change, close (no longer on sale) or remove.
   To let newcomers try the business, sell a pass tagged `TRIAL` (e.g. one class at a reduced price): only someone who
@@ -14,6 +14,12 @@ its API calls (`/api/**`) to pta-shopping, pta-customer and pta-booking. It stor
 - **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here
   afterwards.
+- **Marketplace** (its **owner** only): the packs of its exercises for sale it sells to other businesses — title and
+  description in the portal's language, the exercises (those its coaches marked for sale), a price in the business's
+  currency; a draft, published or withdrawn (one sold is withdrawn, not removed) — and who bought them. The packs
+  other businesses sell, with what they hold: **buying** one opens Stripe Checkout, paid to the seller's Stripe account
+  (pta-invoicing, a licence order in the seller's business); back here, the page follows the order until the pack is
+  held, and the business's coaches find its exercises in their library, read only, as the seller keeps them.
 
 **Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser), with the
 business's currency for its prices; the business's own languages (`brand.languages` in pta-tenant, set in
@@ -48,6 +54,7 @@ To work on the SPA alone, `npm start` in `src/main/webui` serves it on :4200 and
 | `PTA_SHOPPING_URL` | `http://localhost:8083` | pta-shopping |
 | `PTA_CUSTOMER_URL` | `http://localhost:8082` | pta-customer |
 | `PTA_BOOKING_URL` | `http://localhost:8080` | pta-booking |
-| `PTA_INVOICING_URL` | `http://localhost:8084` | pta-invoicing (payments) |
+| `PTA_INVOICING_URL` | `http://localhost:8084` | pta-invoicing (payments, packs bought) |
+| `PTA_TRAINING_URL` | `http://localhost:8089` | pta-training (packs, the marketplace) |
 | `PTA_BACKOFFICE_PUBLIC_URL` | `http://localhost:8085` | its address when it serves one business (`PTA_TENANT`): Stripe sends the user back there |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | (prod) | realm URL and secret of the client `pta-backoffice` |

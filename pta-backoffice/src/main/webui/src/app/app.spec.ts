@@ -11,7 +11,7 @@ import { I18nTitleStrategy } from './i18n/i18n-title.strategy';
 describe('App', () => {
   let http: HttpTestingController;
 
-  async function render(me: { name: string; staff: boolean; business?: { id: string; name: string }; languages?: string[]; defaultLanguage?: string }, pending = 0) {
+  async function render(me: { name: string; staff: boolean; owner?: boolean; business?: { id: string; name: string }; languages?: string[]; defaultLanguage?: string }, pending = 0) {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     http.expectOne('/api/me').flush(me);
@@ -40,6 +40,12 @@ describe('App', () => {
       .toEqual(['Articles', 'Requests 2', 'Customers', 'Sessions', 'Payments']);
     expect(page.querySelector('.account .me')?.textContent).toBe('Dana Weber');
     expect(page.querySelector('.no-access')).toBeNull();
+  });
+
+  it('offers the owner the marketplace too', async () => {
+    const page = await render({ name: 'François Marques', staff: true, owner: true }, 0);
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.replace(/\s+/g, ' ').trim()))
+      .toEqual(['Articles', 'Requests', 'Customers', 'Sessions', 'Payments', 'Marketplace']);
   });
 
   it('names the business whose back office it is', async () => {
