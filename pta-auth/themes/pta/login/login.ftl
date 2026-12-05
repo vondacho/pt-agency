@@ -59,7 +59,7 @@
     <#if realm.password && realm.registrationAllowed && !registrationDisabled?? && !staffPortal?has_content>
       <p class="signup">${msg("ptaNewHere", layout.ptaBrandName())} <a href="${url.registrationUrl}">${msg("ptaCreateAccount")}</a></p>
     </#if>
-    <#if layout.ptaBrandHome() != "/">
+    <#if layout.ptaBrandHome()?has_content && layout.ptaBrandHome() != "/">
       <p class="back"><a href="${layout.ptaBrandHome()}"><#if staffPortal?has_content>${msg("ptaBackTo" + staffPortal)}<#else>${msg("ptaBackToSite")}</#if></a></p>
     </#if>
   </#if>

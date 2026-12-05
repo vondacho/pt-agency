@@ -81,18 +81,24 @@ its own (`KC_HTTPS_CERTIFICATE_FILE`, `KC_HTTPS_CERTIFICATE_KEY_FILE`) or a reve
 
 ## The business's sign-in pages
 
-A customer signing in on a business's site sees **the business's** sign-in pages: its name, logo and colours, a way back
-to its site and its site's languages; the platform's brand otherwise (staff portals, a host of no business).
+Whoever signs in on a business's portal sees **the business's** sign-in pages: its name, logo, colours and header
+picture, and its site's languages; a customer also gets a way back to its site and the sign-up. The office and coach
+portals name themselves under the brand, without links (their pages need signing in). The platform's brand otherwise
+(the console, a host of no business).
 
-- **Which business**: the site asks Keycloak for the scope `organization:<slug>` (pta-www's `BusinessSignIn`, from the
-  host it is reached at). Keycloak resolves that organization for the sign-in and gives it to the theme as `org`, even to
+- **Which business**: the portal asks Keycloak for the scope `organization:<slug>` (pta-common's `BusinessSignIn`, from
+  the host it is reached at; one organization scope only, Keycloak refuses two). Keycloak resolves that organization for the sign-in and gives it to the theme as `org`, even to
   someone who is not its member (a customer): it only names the business, the token is the same.
 - **Its brand**: the organization's name, and its attributes, which pta-console keeps up to date when it saves the
   business: `ptaSite`, the address of its customer site (`PTA_CUSTOMER_SITE` with its host), from which the pages take
-  `/brand/theme.css` (its colours) and `/brand/logo` (its logo, else its initials) and link back; `ptaLanguages`, its
+  `/brand/theme.css` (its colours and header), `/brand/logo` (its logo, else its initials) and `/brand/banner` (its header
+  picture), and link back; `ptaLanguages`, its
   site's languages, the only ones the language switch offers.
 - **Without an organization**: the realm's display name, and the logo and colours of `PTA_BRAND_LOGO_URL` and
   `PTA_BRAND_CSS_URL` if set.
+
+Keycloak caches the theme's templates and resources: after an edit, restart its container (the stack), and reload the
+page without the browser's cache.
 
 ## Languages of the sign-in pages
 

@@ -16,8 +16,11 @@
   <#if org?? && org.attributes?? && org.attributes["ptaSite"]??><#return org.attributes["ptaSite"][0]></#if>
   <#return "">
 </#function>
+<#-- where the brand and "back" lead: the business's customer site for its customers; a staff portal (office, coaches)
+     of a business: nowhere, its pages need signing in; otherwise the client's own address -->
 <#function ptaBrandHome>
-  <#if ptaBrandSite()?has_content><#return ptaBrandSite()></#if>
+  <#local staff = client?? && client.clientId?? && ["pta-backoffice", "pta-workspace"]?seq_contains(client.clientId)>
+  <#if ptaBrandSite()?has_content><#return staff?then("", ptaBrandSite())></#if>
   <#if client?? && client.baseUrl?has_content><#return client.baseUrl></#if>
   <#return "/">
 </#function>
@@ -69,9 +72,10 @@
 </head>
 <body class="pta ${bodyClass}">
 <div class="canvas">
-  <header class="site-header">
+  <#-- the business's header, as on its site: its picture under its shade and colour (its theme.css) -->
+  <header class="site-header<#if site?has_content> has-banner</#if>"<#if site?has_content> style="--pta-banner: url('${site}/brand/banner')"</#if>>
     <div class="bar container">
-      <a class="brand" href="${ptaBrandHome()}">
+      <#if ptaBrandHome()?has_content><a class="brand" href="${ptaBrandHome()}"><#else><span class="brand"></#if>
         <#if site?has_content>
           <#-- its logo, if it has one; else its initials -->
           <img class="logo is-image" src="${site}/brand/logo" alt="" aria-hidden="true"
@@ -83,7 +87,7 @@
           <span class="logo" aria-hidden="true">${brandInitials}</span>
         </#if>
         <span class="brand-name">${brandName}<#if portal?has_content> <span class="sub">${portal}</span></#if></span>
-      </a>
+      <#if ptaBrandHome()?has_content></a><#else></span></#if>
     </div>
   </header>
 

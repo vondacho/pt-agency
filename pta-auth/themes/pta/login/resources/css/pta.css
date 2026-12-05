@@ -107,7 +107,22 @@ a {
 
 .site-header {
   color: #ffffff;
-  background: #1d2350;
+  /* a business's header (its theme.css, its first picture), else the platform's navy */
+  background-color: var(--header-bg, #1d2350);
+  background-image: var(--header-overlay, none), var(--pta-banner, none);
+  background-size: cover;
+  background-position: var(--banner-position, center);
+  background-repeat: no-repeat;
+}
+
+/* the business's initials only when its logo cannot be shown (the logo's own rule would show them too) */
+.logo[hidden] {
+  display: none;
+}
+
+/* more of the business's picture */
+.site-header.has-banner .bar {
+  height: 7rem;
 }
 
 .bar {
@@ -132,7 +147,7 @@ a {
   height: 2.1rem;
   border-radius: 0.55rem;
   background: #ffffff;
-  color: #1d2350;
+  color: var(--header-bg, #1d2350);
   font-size: 0.8rem;
   font-weight: 750;
   letter-spacing: 0.02em;
