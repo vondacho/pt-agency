@@ -20,5 +20,6 @@
         <module>../pta-tenant</module>
         <module>../pta-workspace</module>
         <module>../pta-console</module>
+        <module>../pta-training</module>
     </modules>
 </project>

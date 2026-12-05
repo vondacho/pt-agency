@@ -2,7 +2,7 @@
 # Starts the participant booking stack in dev mode, each service with its own MongoDB database (Dev Services):
 #   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-www :8081 (+ Keycloak :8180)
 #   pta-backoffice :8085   pta-tenant :8086 (the businesses, registered from instances/ at its start)
-#   pta-workspace :8087 (the coaches)   pta-console :8088 (the platform's operator)
+#   pta-workspace :8087 (the coaches)   pta-console :8088 (the platform's operator)   pta-training :8089 (exercises)
 #   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025, read them on :8090)
 # Logs go to <module>/target/dev.log; Ctrl-C stops everything.
 # Online payment needs Stripe test keys in pta-invoicing/.env (see pta-invoicing/README.md); without them, the shop
@@ -72,6 +72,7 @@ start pta-shopping 5007
 start pta-booking 5005
 start pta-invoicing 5010
 start pta-tenant 5011
+start pta-training 5014
 start pta-www 5008
 
 # readiness probed on seeded records (health endpoints live on the management ports)
@@ -79,6 +80,7 @@ wait_for pta-shopping http://localhost:8083/articles/50000000-0000-0000-0000-000
 wait_for pta-booking http://localhost:8080/sessions
 wait_for pta-invoicing http://localhost:8084/checkouts/availability
 wait_for pta-tenant http://localhost:8086/tenants/by-host/localhost
+wait_for pta-training http://localhost:8089/platform/vocabulary
 wait_for pta-www http://localhost:8081/api/me
 # only once pta-www is up: pta-backoffice then finds and shares the Keycloak that pta-www started (and its realm);
 # started together, both would start a Keycloak on :8180 and one would fail

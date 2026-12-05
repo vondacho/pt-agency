@@ -45,6 +45,7 @@ account: in each, pta-booking's instructor names their account (the token's subj
 | pta-booking | Sessions and bookings, source of truth | 8080 |
 | pta-customer | Participants and their subscriptions | 8082 |
 | pta-shopping | Articles: sessions, passes and what they give access to | 8083 |
+| pta-training | Each business's exercise library (pictures, linked videos, what they train and need, contraindications) | 8089 |
 
 ## Run locally
 
@@ -165,9 +166,9 @@ Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and,
 | `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the client `pta-registration`, with which pta-www links new accounts to their participant |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | www, backoffice, workspace | the realm URL of pta-auth's Keycloak (`<KC_HOSTNAME>/realms/pta`) and the client secret of `pta-www`, resp. `pta-backoffice`, `pta-workspace` (the `PTA_*_CLIENT_SECRET` given to pta-auth) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |
-| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL` | workspace | base URLs of the services |
+| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL` | workspace | base URLs of the services |
 | `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | booking | base URLs of pta-customer and pta-shopping |
-| `PTA_<MODULE>_MONGODB_URL` | booking, customer, shopping | MongoDB connection string (`mongodb://…` or `mongodb+srv://…`); the databases are `pta-booking`, `pta-customer` and `pta-shopping` |
+| `PTA_<MODULE>_MONGODB_URL` | booking, customer, shopping, training | MongoDB connection string (`mongodb://…` or `mongodb+srv://…`); the databases are `pta-booking`, `pta-customer`, `pta-shopping` and `pta-training` |
 | `PTA_RABBITMQ_HOST`, `PTA_RABBITMQ_PORT`, `PTA_RABBITMQ_USERNAME`, `PTA_RABBITMQ_PASSWORD`, `PTA_RABBITMQ_SSL` | booking, customer | the RabbitMQ broker of the domain events: pta-booking publishes on the `pta.booking` topic exchange (routing key: the event's type), pta-customer consumes the sessions paid with a pass from its queue `pta-customer.booking-events` (dead letters: `pta-customer.booking-events.dlq`) |
 
 The production Keycloak is pta-auth's image: its realm has the clients, the `staff` role and the `customer_id` claim
