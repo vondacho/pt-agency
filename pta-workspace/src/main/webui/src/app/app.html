@@ -1,8 +1,13 @@
 <div class="canvas">
-  <header class="site-header">
+  <!-- the business's header, as on its sign-in pages: its picture under its shade and colour (its theme.css) -->
+  <header class="site-header has-banner" style="--pta-banner: url('/brand/banner')">
     <div class="bar container">
       <a class="brand" routerLink="/" [attr.aria-label]="t('app.home', { business: auth.business() })">
-        <span class="logo" aria-hidden="true">{{ auth.initials() }}</span>
+        @if (logo()) {
+          <img class="logo is-image" src="/brand/logo" alt="" aria-hidden="true" (error)="logo.set(false)">
+        } @else {
+          <span class="logo" aria-hidden="true">{{ auth.initials() }}</span>
+        }
         <span class="brand-name">{{ auth.business() }} <span class="sub">{{ t('app.sub') }}</span></span>
       </a>
 

@@ -42,6 +42,14 @@ describe('App', () => {
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Profiles', 'Programmes', 'Library']);
     expect(page.querySelector('.account .me')?.textContent).toBe('Léa Dubois');
     expect(page.querySelector('.brand-name')?.textContent).toContain('Luisa Castañeda');
+    // the business's header, as on its sign-in pages: its picture and its logo; its initials when it has no logo
+    expect(page.querySelector<HTMLElement>('.site-header.has-banner')?.style.getPropertyValue('--pta-banner')).toContain('/brand/banner');
+    const logo = page.querySelector<HTMLImageElement>('img.logo')!;
+    expect(logo.getAttribute('src')).toBe('/brand/logo');
+    logo.dispatchEvent(new Event('error'));
+    await new Promise(r => setTimeout(r));
+    TestBed.tick();
+    expect(page.querySelector('img.logo')).toBeNull();
     expect(page.querySelector('.logo')?.textContent?.trim()).toBe('LC');
     expect(document.title).toBe('Coach workspace · Luisa Castañeda');
     expect(page.querySelector('.no-access')).toBeNull();

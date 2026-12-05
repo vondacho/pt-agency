@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './auth/auth.service';
@@ -16,6 +16,8 @@ import { ThemeService } from './theme/theme.service';
   templateUrl: './app.html',
 })
 export class App {
+  /** the business's logo, until it cannot be shown: then its initials */
+  protected readonly logo = signal(true);
   protected readonly auth = inject(AuthService);
   protected readonly themes = inject(ThemeService);
   protected readonly year = new Date().getFullYear();

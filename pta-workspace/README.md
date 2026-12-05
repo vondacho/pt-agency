@@ -19,6 +19,10 @@ calls (`/api/**`) to pta-booking and pta-customer. It stores no data.
 
 Coming next: a participant's history.
 
+**Header**: the business's, as on its sign-in pages: its picture under its shade and colours, its logo (else its
+initials), the portal's name; the menu under them. Drawn with the business's brand files in pta-tenant, served at
+`/brand/logo`, `/brand/banner` and `/brand/theme.css` (its colours, for the whole portal).
+
 **Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser); the
 business's own (`brand.languages` and `brand.defaultLanguage` in pta-tenant, set in pta-console), else
 `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE` (default `fr,en,de,es,pt` and `en`). Its sign-in pages follow
