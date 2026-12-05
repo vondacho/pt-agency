@@ -11,3 +11,4 @@ record.
 | [0003](0003-three-portals-per-business.md) | Three portals per business, and the operator's console | Accepted |
 | [0004](0004-one-sign-in-organizations.md) | One sign-in for the platform, a business per Keycloak organization | Accepted |
 | [0005](0005-stripe-connect-direct-charges.md) | Stripe Connect: each business paid on its own account | Accepted |
+| [0006](0006-health-data-anamnesis.md) | Clients' training profiles are health data, kept per business | Accepted |
