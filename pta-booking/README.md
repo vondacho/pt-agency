@@ -23,3 +23,10 @@ Once a session has started, the coach tells who came: `PUT /sessions/{id}/bookin
 `{"attendance": "ATTENDED"}`, `"NO_SHOW"`, or `null` to clear it; only for a participant who had a seat (422 before
 the start or for the waiting list). The bookings (`GET /sessions/{id}/bookings`) carry it. Seeded: yesterday's small
 group (`…0011`, one came, one did not) and this morning's mobility (`…0012`).
+
+## Where a coach coaches
+
+`GET /platform/instructors?account=<sub>` (no `X-PTA-Tenant`: the platform's own query, across businesses): every
+business whose instructor names the platform account, with that instructor (`business`, `id`, `name`). The coach
+workspace builds a coach's agenda across businesses from it.
+

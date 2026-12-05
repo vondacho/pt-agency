@@ -53,4 +53,16 @@ class CoachAgendaTest {
         as(FRANCOIS).queryParam("from", from).queryParam("to", to).queryParam("instructor", LEA_AT_LUISA)
                 .when().get("/sessions").then().statusCode(200).body("$", hasSize(0));
     }
+
+    @Test
+    void where_a_coach_coaches_across_businesses() {
+        // the platform's query: no business named
+        io.restassured.RestAssured.given().queryParam("account", DevSeed.LEA_ACCOUNT).when().get("/platform/instructors")
+                .then().statusCode(200)
+                .body("business", org.hamcrest.Matchers.contains("francois-marques", "luisa-castaneda"),
+                        "id", org.hamcrest.Matchers.contains("60000000-0000-0000-0000-000000000001", "61000000-0000-0000-0000-000000000002"));
+        io.restassured.RestAssured.given().queryParam("account", "nobody").when().get("/platform/instructors")
+                .then().statusCode(200).body("size()", org.hamcrest.Matchers.equalTo(0));
+        io.restassured.RestAssured.given().when().get("/platform/instructors").then().statusCode(400);
+    }
 }

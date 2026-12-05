@@ -44,6 +44,13 @@ public class MongoRegistryAdapter implements InstructorRepository, VenueReposito
     }
 
     @Override
+    public Uni<List<Engagement>> engagementsOf(String account) {
+        // across businesses: the platform's own query (no tenant)
+        return MongoInstructorEntity.<MongoInstructorEntity>find(Filters.eq("account", account), com.mongodb.client.model.Sorts.ascending("tenantId"))
+                .list().map(l -> l.stream().map(e -> new Engagement(e.tenantId, e.toDomain())).toList());
+    }
+
+    @Override
     public Uni<List<Venue>> findAllVenues() {
         return MongoVenueEntity.<MongoVenueEntity>find(tenant.filter(Filters.empty())).list()
                 .map(l -> l.stream().map(MongoVenueEntity::toDomain).toList());

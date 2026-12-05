@@ -17,4 +17,11 @@ public interface InstructorRepository {
 
     /** The instructor the platform account is, in this business, or a null item. */
     Uni<Instructor> findByAccount(String account);
+
+    /** An instructor of some business. */
+    record Engagement(String business, Instructor instructor) {
+    }
+
+    /** The instructors the platform account is, across businesses: where the coach coaches. */
+    Uni<java.util.List<Engagement>> engagementsOf(String account);
 }
