@@ -22,6 +22,6 @@ describe('routes', () => {
   });
 
   it('offer home, sessions, shop, profile and the agency pages', () => {
-    expect(routes.map(r => r.path)).toEqual(['', 'book', 'sessions', 'shop', 'shop/payment', 'me/profile', 'me/complete', 'contact', 'terms', 'privacy', '**']);
+    expect(routes.map(r => r.path)).toEqual(['', 'book', 'sessions', 'shop', 'shop/payment', 'me/profile', 'me/complete', 'me/training', 'contact', 'terms', 'privacy', '**']);
   });
 });

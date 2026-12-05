@@ -8,6 +8,7 @@ import { CompleteProfilePage } from './me/complete-profile-page';
 import { ProfilePage } from './me/profile-page';
 import { SessionsPage } from './sessions/sessions-page';
 import { PaymentPage } from './shop/payment-page';
+import { TrainingProfilePage } from './training/training-profile-page';
 import { ShopPage } from './shop/shop-page';
 
 /** The planning used to live at the root: links with its parameters still lead to it. */
@@ -27,6 +28,7 @@ export const routes: Routes = [
   { path: 'shop/payment', component: PaymentPage, title: 'titles.payment' },
   { path: 'me/profile', component: ProfilePage, title: 'titles.profile' },
   { path: 'me/complete', component: CompleteProfilePage, title: 'titles.complete' },
+  { path: 'me/training', component: TrainingProfilePage, title: 'titles.training' },
   { path: 'contact', component: InfoPage, data: { topic: 'contact' }, title: 'titles.contact' },
   { path: 'terms', component: InfoPage, data: { topic: 'terms' }, title: 'titles.terms' },
   { path: 'privacy', component: InfoPage, data: { topic: 'privacy' }, title: 'titles.privacy' },

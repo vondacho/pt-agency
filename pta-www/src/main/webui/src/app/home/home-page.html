@@ -149,5 +149,13 @@
         <div class="skeleton is-small" aria-busy="true"></div>
       }
     </section>
+
+    <section class="panel profile training" aria-labelledby="training-title">
+      <header>
+        <h2 id="training-title">{{ t('home.trainingProfile') }}</h2>
+        <a routerLink="/me/training">{{ t('home.trainingOpen') }}</a>
+      </header>
+      <p>{{ t('home.trainingLead') }}</p>
+    </section>
   </div>
 }

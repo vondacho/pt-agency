@@ -30,11 +30,18 @@ Then open http://localhost:8081.
 
 To work on the SPA alone, `npm start` in `src/main/webui` serves it on :4200 and proxies `/api` to :8081.
 
+**My training profile** (`/me/training`, `/api/me/training-profile`): the participant's anamnesis in this business,
+pta-training's — their goals, habits, equipment, what to take care of and a health screening (a yes: see a doctor
+first). Sent with their consent to the processing of these health data (asked the first time), for their coach to
+review; they change it, or erase it (every version). Their own only; the coaches' notes are not shown. See
+[ADR 0006](../docs/architecture/0006-health-data-anamnesis.md).
+
 ## Configuration
 
 | Property / variable | Default | Purpose |
 |---|---|---|
 | `PTA_BOOKING_URL` | `http://localhost:8080` | Base URL of pta-booking |
+| `PTA_TRAINING_URL` | `http://localhost:8089` | Base URL of pta-training (training profiles) |
 | `PTA_TENANT_LEGACY` | (none) | the business whose participants' accounts were linked before the platform (claim `customer_id`); elsewhere an account's participant is its `customers` value of the site's business (see [pta-auth](../pta-auth/README.md#sign-up)) |
 
 ## API
