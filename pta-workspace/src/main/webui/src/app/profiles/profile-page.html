@@ -114,6 +114,32 @@
       </ol>
     </section>
   }
+
+  @if (here) {
+    <section class="panel client-programs">
+      <h2>{{ t('programs.titlePage') }}</h2>
+      @if (programs(); as list) {
+        @if (list.length === 0) { <p class="empty">{{ t('programs.noneForClient') }}</p> }
+        <ul>
+          @for (pr of list; track pr.id) {
+            <li><a [routerLink]="['/programs', pr.id]">{{ pr.title }}</a>
+              <span class="badge" [class.is-ok]="pr.status === 'ASSIGNED'">{{ programStatus(pr) }}</span></li>
+          }
+        </ul>
+        <div class="actions">
+          <a class="button is-primary" routerLink="/programs/new" [queryParams]="{ customer: p.customer }">{{ t('programs.newForClient') }}</a>
+          @if (templates().length) {
+            <label class="field inline"><span>{{ t('programs.fromTemplate') }}</span>
+              <select name="template" (change)="fromTemplate($any($event.target).value)">
+                <option value="">—</option>
+                @for (tp of templates(); track tp.id) { <option [value]="tp.id">{{ tp.title }}</option> }
+              </select>
+            </label>
+          }
+        </div>
+      }
+    </section>
+  }
 } @else {
   <p class="muted">{{ t('common.loading') }}</p>
 }

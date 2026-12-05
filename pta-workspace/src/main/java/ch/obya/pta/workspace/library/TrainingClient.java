@@ -94,6 +94,35 @@ public interface TrainingClient {
     @Path("/customers/{customer}/exercises")
     Uni<List<Map<String, Object>>> fittings(@HeaderParam(TenantContext.HEADER) String business, @RestPath UUID customer);
 
+    // programmes, in the request's business
+
+    @GET
+    @Path("/programs")
+    Uni<List<Map<String, Object>>> programs(@RestQuery UUID customer, @RestQuery Boolean templates, @RestQuery String status);
+
+    @GET
+    @Path("/programs/{id}")
+    Uni<Map<String, Object>> program(@RestPath UUID id);
+
+    @POST
+    @Path("/programs")
+    @Consumes(MediaType.APPLICATION_JSON)
+    Uni<Map<String, Object>> createProgram(Map<String, Object> program);
+
+    @PUT
+    @Path("/programs/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    Uni<Map<String, Object>> changeProgram(@RestPath UUID id, Map<String, Object> program);
+
+    @POST
+    @Path("/programs/{id}/copy")
+    @Consumes(MediaType.APPLICATION_JSON)
+    Uni<Map<String, Object>> copyProgram(@RestPath UUID id, Map<String, Object> copy);
+
+    @DELETE
+    @Path("/programs/{id}")
+    Uni<Void> removeProgram(@RestPath UUID id);
+
     @GET
     @Path("/platform/vocabulary")
     Uni<Map<String, List<String>>> vocabulary();

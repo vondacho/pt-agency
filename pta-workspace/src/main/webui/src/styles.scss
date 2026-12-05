@@ -623,3 +623,95 @@ ol.agenda {
   list-style: none;
 }
 
+/* The programme builder. */
+.program-builder .panel,
+.program-list,
+.client-programs {
+  margin-bottom: 1rem;
+}
+
+.program-list ul,
+.client-programs ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session-head,
+.block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.blocks {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding-left: 1.5rem;
+}
+
+.block {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.block-tools {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.block-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.6rem 0.9rem;
+  margin-top: 0.6rem;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.picker {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.5rem;
+
+  .choices {
+    display: grid;
+    gap: 0.3rem;
+    max-height: 18rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &.is-flagged {
+      border-style: dashed;
+    }
+  }
+}
+

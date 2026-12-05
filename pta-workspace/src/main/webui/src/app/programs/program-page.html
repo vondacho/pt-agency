@@ -1,0 +1,144 @@
+@if (draft()?.customer; as customer) {
+  <p><a [routerLink]="['/profiles', customer]">{{ t('programs.backToClient', { name: clientName() || t('agenda.unknown') }) }}</a></p>
+} @else {
+  <p><a routerLink="/programs">{{ t('programs.back') }}</a></p>
+}
+
+@if (loadError(); as message) {
+  <p class="message" role="alert">{{ message }}</p>
+} @else if (draft(); as p) {
+  <div class="page-head">
+    <h1>{{ p.title || t('programs.new') }}</h1>
+    <span class="badge" [class.is-ok]="p.status === 'ASSIGNED'">{{ p.customer ? statusName(p.status) : t('programs.template') }}</span>
+  </div>
+  @if (p.customer) {
+    <p class="muted">{{ t('programs.forClient', { name: clientName() || t('agenda.unknown') }) }}</p>
+  }
+
+  <form class="program-builder" (submit)="$event.preventDefault(); save()">
+    <section class="panel">
+      <div class="form">
+        <label class="field wide"><span>{{ t('programs.title') }}</span>
+          <input name="title" maxlength="120" [value]="p.title" (input)="set({ title: $any($event.target).value })">
+        </label>
+        <label class="field"><span>{{ t('programs.weeks') }}</span>
+          <input name="weeks" type="number" min="1" max="52" [value]="p.weeks" (input)="set({ weeks: number($any($event.target).value) ?? 1 })">
+        </label>
+        @if (p.customer) {
+          <label class="field"><span>{{ t('programs.start') }}</span>
+            <input name="start" type="date" [value]="p.start ?? ''" (change)="set({ start: $any($event.target).value || null })">
+          </label>
+        }
+        <label class="field wide"><span>{{ t('programs.notes') }}</span>
+          <textarea name="notes" rows="2" maxlength="4000" [value]="p.notes ?? ''" (input)="set({ notes: text($any($event.target).value) })"></textarea>
+        </label>
+      </div>
+    </section>
+
+    @for (s of p.sessions; track $index; let si = $index) {
+      <section class="panel program-session">
+        <div class="session-head">
+          <label class="field"><span>{{ t('programs.session') }}</span>
+            <input [attr.aria-label]="t('programs.sessionName', { n: si + 1 })" maxlength="80" [value]="s.name" (input)="setSession(si, { name: $any($event.target).value })">
+          </label>
+          <button type="button" class="button is-danger" (click)="removeSession(si)">{{ t('programs.removeSession') }}</button>
+        </div>
+        <label class="field"><span>{{ t('programs.sessionNotes') }}</span>
+          <input maxlength="1000" [value]="s.notes ?? ''" (input)="setSession(si, { notes: text($any($event.target).value) })">
+        </label>
+
+        @if (s.blocks.length === 0) { <p class="empty">{{ t('programs.noExercise') }}</p> }
+        <ol class="blocks">
+          @for (b of s.blocks; track $index; let bi = $index) {
+            <li class="block">
+              <div class="block-head">
+                <strong>{{ name(b.exercise) }}</strong>
+                @if (flags(b.exercise); as f) { <span class="badge is-caution">{{ t('library.notFor') }} {{ f }}</span> }
+                <span class="block-tools">
+                  <button type="button" class="button" (click)="move(si, bi, -1)" [disabled]="bi === 0" [attr.aria-label]="t('programs.up')">↑</button>
+                  <button type="button" class="button" (click)="move(si, bi, 1)" [disabled]="bi === s.blocks.length - 1" [attr.aria-label]="t('programs.down')">↓</button>
+                  <button type="button" class="button is-danger" (click)="removeBlock(si, bi)">{{ t('common.remove') }}</button>
+                </span>
+              </div>
+              <div class="block-fields">
+                <label class="field"><span>{{ t('programs.sets') }}</span>
+                  <input type="number" min="1" max="20" [value]="b.sets" (input)="setBlock(si, bi, { sets: number($any($event.target).value) ?? 1 })">
+                </label>
+                <label class="field"><span>
+                  <select [attr.aria-label]="t('programs.measure')" (change)="measure(si, bi, $any($event.target).value)">
+                    <option value="reps" [selected]="b.reps != null">{{ t('programs.reps') }}</option>
+                    <option value="seconds" [selected]="b.seconds != null">{{ t('programs.seconds') }}</option>
+                  </select></span>
+                  @if (b.reps != null) {
+                    <input type="number" min="1" max="100" [attr.aria-label]="t('programs.reps')" [value]="b.reps" (input)="setBlock(si, bi, { reps: number($any($event.target).value) })">
+                  } @else {
+                    <input type="number" min="5" max="3600" step="5" [attr.aria-label]="t('programs.seconds')" [value]="b.seconds" (input)="setBlock(si, bi, { seconds: number($any($event.target).value) })">
+                  }
+                </label>
+                <label class="field"><span>{{ t('programs.load') }}</span>
+                  <input maxlength="40" [placeholder]="t('programs.loadPlaceholder')" [value]="b.load ?? ''" (input)="setBlock(si, bi, { load: text($any($event.target).value) })">
+                </label>
+                <label class="field"><span>{{ t('programs.tempo') }}</span>
+                  <input maxlength="20" placeholder="3-1-1" [value]="b.tempo ?? ''" (input)="setBlock(si, bi, { tempo: text($any($event.target).value) })">
+                </label>
+                <label class="field"><span>{{ t('programs.rest') }}</span>
+                  <input type="number" min="0" max="900" step="15" [value]="b.restSeconds ?? ''" (input)="setBlock(si, bi, { restSeconds: number($any($event.target).value) })">
+                </label>
+                <label class="field wide"><span>{{ t('programs.blockNotes') }}</span>
+                  <input maxlength="500" [value]="b.notes ?? ''" (input)="setBlock(si, bi, { notes: text($any($event.target).value) })">
+                </label>
+              </div>
+            </li>
+          }
+        </ol>
+
+        @if (picking() === si) {
+          <div class="picker">
+            <label class="field"><span>{{ t('programs.findExercise') }}</span>
+              <input type="search" [value]="query()" (input)="query.set($any($event.target).value)">
+            </label>
+            <ul class="choices">
+              @for (c of shown(); track c.exercise.id) {
+                <li>
+                  <button type="button" class="choice" [class.is-flagged]="c.fit && !c.fit.suitable" (click)="pick(si, c.exercise)">
+                    {{ inLang(c.exercise.name, lang()) }}
+                    @if (why(c); as reason) { <span class="badge is-caution">{{ reason }}</span> }
+                  </button>
+                </li>
+              }
+            </ul>
+            <button type="button" class="button" (click)="picking.set(null)">{{ t('programs.close') }}</button>
+          </div>
+        } @else {
+          <p><button type="button" class="button" (click)="picking.set(si); query.set('')">{{ t('programs.addExercise') }}</button></p>
+        }
+      </section>
+    }
+    <p><button type="button" class="button" (click)="addSession()">{{ t('programs.addSession') }}</button></p>
+
+    @if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
+    @if (saved()) { <p class="message is-ok" role="status">{{ p.status === 'ASSIGNED' ? t('programs.assignedSaved') : t('common.saved') }}</p> }
+
+    <div class="actions">
+      <button type="submit" class="button" [class.is-primary]="!p.customer || p.status !== 'DRAFT'" [disabled]="saving()">{{ t('common.save') }}</button>
+      @if (p.customer && p.status === 'DRAFT') {
+        <button type="button" class="button is-primary" [disabled]="saving()" (click)="save('ASSIGNED')">{{ t('programs.assign') }}</button>
+      }
+      @if (p.customer && p.status === 'ASSIGNED') {
+        <button type="button" class="button" [disabled]="saving()" (click)="save('DRAFT')">{{ t('programs.unassign') }}</button>
+        <button type="button" class="button" [disabled]="saving()" (click)="save('ARCHIVED')">{{ t('programs.archive') }}</button>
+      }
+      @if (id()) {
+        @if (confirmingRemove()) {
+          <span class="message" role="alert">{{ t('programs.removeConfirm') }}</span>
+          <button type="button" class="button is-danger" (click)="remove()">{{ t('library.removeYes') }}</button>
+          <button type="button" class="button" (click)="confirmingRemove.set(false)">{{ t('library.removeNo') }}</button>
+        } @else {
+          <button type="button" class="button is-danger" (click)="confirmingRemove.set(true)">{{ t('programs.remove') }}</button>
+        }
+      }
+    </div>
+  </form>
+} @else {
+  <p class="muted">{{ t('common.loading') }}</p>
+}

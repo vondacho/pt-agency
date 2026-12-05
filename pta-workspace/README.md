@@ -65,3 +65,11 @@ shows the client's answers, a warning when they answered yes to a health questio
 completes it and marks it reviewed, with notes for the coaches only. Health data:
 [ADR 0006](../docs/architecture/0006-health-data-anamnesis.md).
 
+## Programmes
+
+**Programmes** (`/programs`): the business's templates, and its clients' programmes with their client and status. The
+builder: a title, weeks, start and notes for the client; sessions, each a list of exercises picked from the library —
+for a client, matched against their profile (suitable first; the others with why: their conditions, above their level,
+other equipment) — with sets of reps or seconds, load, tempo, rest and notes, in the order the coach sets. Assigned,
+the client sees it on the site; back to draft, they no longer do. A client's profile lists their programmes and starts
+one, new or from a template. The coach who creates one is its author.
