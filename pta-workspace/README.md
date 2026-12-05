@@ -26,10 +26,10 @@ business's own (`brand.languages` and `brand.defaultLanguage` in pta-tenant, set
 
 ## Who is a coach
 
-One account signs in to the whole platform; a coach of a business is in the group `coach` of its organization (see
+One account signs in to the whole platform, on the business's sign-in pages; a coach of a business is in the group `coach` of its organization (see
 [pta-auth](../pta-auth/README.md#one-sign-in-several-businesses)), and the workspace of a business lets in its coaches
 only. In each business, an instructor of pta-booking names the coach's account (`GET /instructors?account=<sub>`, the
-token's subject). The agenda asks each business the coach coaches for (the claim `organization`) about their sessions
+token's subject). The agenda asks each business the coach coaches for (pta-booking's `/platform/instructors?account=`: every business whose instructor names their account) about their sessions
 and their participants, naming the business on each call; telling who came names the session's business
 (`PUT /api/agenda/sessions/{id}/participants/{participant}/attendance?business=<slug>`), which must be one of theirs.
 A coach sees their own sessions and the participants booked in them only; one who does not coach for the business of

@@ -9,14 +9,14 @@
     <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
   </parent>
   <artifactId>pta-workspace</artifactId>
-  <version>0.6.1</version>
+  <version>0.7.0</version>
   <packaging>jar</packaging>
   <description>Back office of the agency's staff: hosts the staff SPA and relays its API calls to the backing services</description>
   <dependencies>
     <dependency>
       <groupId>${project.groupId}</groupId>
       <artifactId>pta-common</artifactId>
-      <version>0.12.0</version>
+      <version>0.13.0</version>
     </dependency>
     <dependency>
       <groupId>io.quarkiverse.quinoa</groupId>
@@ -59,7 +59,7 @@
     <dependency>
       <groupId>${project.groupId}</groupId>
       <artifactId>pta-common</artifactId>
-      <version>0.12.0</version>
+      <version>0.13.0</version>
     </dependency>
     <dependency>
       <groupId>io.quarkiverse.quinoa</groupId>

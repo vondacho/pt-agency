@@ -60,10 +60,10 @@ class AgendaAcrossBusinessesTest {
     @BeforeEach
     void services() {
         wiremock.resetToDefaultMappings();
-        wiremock.register(of("luisa-castaneda", get(urlPathEqualTo("/instructors")).withQueryParam("account", equalTo(LEA)))
-                .willReturn(okJson("[{\"id\":\"%s\",\"name\":\"Léa Dubois\"}]".formatted(AT_LUISA))));
-        wiremock.register(of("francois-marques", get(urlPathEqualTo("/instructors")).withQueryParam("account", equalTo(LEA)))
-                .willReturn(okJson("[{\"id\":\"%s\",\"name\":\"Léa Dubois\"}]".formatted(AT_FRANCOIS))));
+        // where Léa coaches: pta-booking's query across businesses
+        wiremock.register(get(urlPathEqualTo("/platform/instructors")).withQueryParam("account", equalTo(LEA)).willReturn(okJson("""
+                [{"business":"francois-marques","id":"%s","name":"Léa Dubois"},{"business":"luisa-castaneda","id":"%s","name":"Léa Dubois"}]"""
+                .formatted(AT_FRANCOIS, AT_LUISA))));
         wiremock.register(of("luisa-castaneda", get(urlPathEqualTo("/sessions")).withQueryParam("instructor", equalTo(AT_LUISA)))
                 .willReturn(okJson("[" + session(ZUMBA, "Zumba Gold", "10:00:00", "11:00:00") + "]")));
         wiremock.register(of("francois-marques", get(urlPathEqualTo("/sessions")).withQueryParam("instructor", equalTo(AT_FRANCOIS)))

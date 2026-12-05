@@ -45,9 +45,9 @@ class AvailabilityResourceTest {
     @BeforeEach
     void services() {
         wiremock.resetToDefaultMappings();
-        wiremock.register(get(urlPathEqualTo("/instructors")).withQueryParam("account", equalTo(LEA))
-                .willReturn(okJson("[{\"id\":\"%s\",\"name\":\"Léa Dubois\"}]".formatted(LEA_HERE))));
-        wiremock.register(get(urlPathEqualTo("/instructors")).withQueryParam("account", equalTo(MARCO)).willReturn(okJson("[]")));
+        wiremock.register(get(urlPathEqualTo("/platform/instructors")).withQueryParam("account", equalTo(LEA))
+                .willReturn(okJson("[{\"business\":\"luisa-castaneda\",\"id\":\"%s\",\"name\":\"Léa Dubois\"}]".formatted(LEA_HERE))));
+        wiremock.register(get(urlPathEqualTo("/platform/instructors")).withQueryParam("account", equalTo(MARCO)).willReturn(okJson("[]")));
     }
 
     @Test

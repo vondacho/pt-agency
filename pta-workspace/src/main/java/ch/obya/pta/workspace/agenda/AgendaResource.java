@@ -101,7 +101,7 @@ public class AgendaResource {
     @GET
     public Uni<Agenda> day(@RestQuery LocalDate day) {
         var date = Optional.ofNullable(day).orElseGet(LocalDate::now);
-        return Multi.createFrom().iterable(coach.businesses())
+        return coach.businesses().onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
                 .onItem().transformToUniAndConcatenate(business -> part(business, date))
                 .collect().asList()
                 .map(parts -> {
@@ -156,8 +156,8 @@ public class AgendaResource {
                                            @RestQuery String business, AttendanceInput input) {
         var attendance = input == null ? null : input.attendance();
         var of = business == null || business.isBlank() ? coach.here() : business;
-        if (!coach.coaches(of)) return Uni.createFrom().failure(Problems.problem(404, "Not one of your sessions."));
-        return coach.instructorIn(of).flatMap(found -> found.isEmpty()
+        return coach.coaches(of).flatMap(coaches -> !coaches ? Uni.createFrom().<AttendanceInput>failure(Problems.problem(404, "Not one of your sessions."))
+                : coach.instructorIn(of).flatMap(found -> found.isEmpty()
                 ? Uni.createFrom().failure(Problems.problem(404, "Not one of your sessions."))
                 : booking.details(of, session, true)
                         .onFailure().transform(f -> Problems.relay(f, "Your agenda is temporarily unavailable."))
@@ -165,7 +165,7 @@ public class AgendaResource {
                                 ? Uni.createFrom().<AttendanceInput>failure(Problems.problem(404, "Not one of your sessions."))
                                 : booking.attendance(of, session, participant, new BookingClient.AttendanceInput(attendance))
                                         .onFailure().transform(f -> Problems.relay(f, "Your agenda is temporarily unavailable."))
-                                        .map(b -> new AttendanceInput(b.attendance()))));
+                                        .map(b -> new AttendanceInput(b.attendance())))));
     }
 
     /** Who booked, as pta-customer knows them; a participant it cannot tell about keeps its booking. */

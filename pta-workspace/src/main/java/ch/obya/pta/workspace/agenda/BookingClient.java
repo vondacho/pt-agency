@@ -105,6 +105,15 @@ public interface BookingClient {
     @Path("/instructors/{id}/availability")
     Uni<Availability> define(@RestPath UUID id, Availability availability);
 
+    /** @param business where the coach coaches, as which instructor (id, name) */
+    record Engagement(String business, UUID id, String name) {
+    }
+
+    /** Where the platform account is an instructor, across businesses (the platform's query: no business). */
+    @GET
+    @Path("/platform/instructors")
+    Uni<List<Engagement>> engagements(@RestQuery String account);
+
     /** The instructor a coach's platform account is in this business: none or one. */
     @GET
     @Path("/instructors")

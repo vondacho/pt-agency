@@ -65,7 +65,7 @@ public class MeResource {
         var langs = current.languages();
         if (!isCoach) return Uni.createFrom().item(new Me(displayName(), false, business, null, java.util.List.of(),
                 langs.languages(), langs.defaultLanguage()));
-        return io.smallrye.mutiny.Multi.createFrom().iterable(coach.businesses())
+        return coach.businesses().onItem().transformToMulti(list -> io.smallrye.mutiny.Multi.createFrom().iterable(list))
                 .onItem().transformToUniAndConcatenate(coach::business).collect().asList()
                 .flatMap(businesses -> coach.instructor().map(i -> new Me(displayName(), true, business,
                         i.map(found -> new Instructor(found.id(), found.name())).orElse(null), businesses,
