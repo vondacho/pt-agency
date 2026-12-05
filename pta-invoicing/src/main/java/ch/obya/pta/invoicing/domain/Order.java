@@ -56,6 +56,11 @@ public class Order {
     private String merchantAccount;
     /** The platform's fee on a connected account, in the currency's minor unit. */
     private long applicationFee;
+    /**
+     * For a pack of exercises bought by another business (a licence): the buying business (its slug). The order's
+     * {@code customer} then stands for that business ({@link #businessAsCustomer}), its {@code article} is the pack.
+     */
+    private String buyer;
 
     public Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
                  Instant createdAt, Status status, String checkoutSession, String checkoutUrl, Instant paidAt,
@@ -109,6 +114,27 @@ public class Order {
 
     public boolean isAppointment() {
         return appointment != null;
+    }
+
+    /** The order of a pack bought by another business, as stored. */
+    public Order licence(String buyer) {
+        this.buyer = buyer;
+        return this;
+    }
+
+    /** A new order for a pack of exercises the business {@code buyer} buys, waiting for its checkout. */
+    public static Order forLicence(String buyer, UUID pack, String title, long amount, String currency) {
+        ifNullThrow(buyer, CommonProblem.AttributeNotNull.toException("Order.buyer"));
+        return open(businessAsCustomer(buyer), pack, title, amount, currency, LocalDate.now()).licence(buyer);
+    }
+
+    /** The customer a business buying a pack stands as: a name-based UUID of its slug, the same for each order. */
+    public static UUID businessAsCustomer(String business) {
+        return UUID.nameUUIDFromBytes(("business:" + business).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    public boolean isLicence() {
+        return buyer != null;
     }
 
     /** The payment was given back. Idempotent; only a paid order can be refunded. */

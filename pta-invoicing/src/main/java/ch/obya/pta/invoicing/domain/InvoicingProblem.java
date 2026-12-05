@@ -25,6 +25,9 @@ public enum InvoicingProblem implements Problem {
     OwnAccount("Payments of %s go to the platform's own Stripe account: there is nothing to connect."),
     InvalidNotification("The payment notification is not valid: %s"),
     ServiceUnavailable("Service %s is unavailable: %s"),
+    UnknownPack("Pack %s does not exist."),
+    PackNotOffered("Pack %s is not offered: %s."),
+    PackHeld("%s already holds pack %s."),
     ConcurrentModification("Order %s was changed meanwhile: try again.");
 
     private final String text;

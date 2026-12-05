@@ -170,6 +170,21 @@ components:
           type: string
         language:
           type: string
+    NewLicenceCheckout:
+      type: object
+      properties:
+        buyer:
+          type: string
+        pack:
+          $ref: "#/components/schemas/UUID"
+        email:
+          type: string
+        successUrl:
+          type: string
+        cancelUrl:
+          type: string
+        language:
+          type: string
     Onboarding:
       type: object
       properties:
@@ -217,6 +232,8 @@ components:
           type: string
         refundedAt:
           $ref: "#/components/schemas/Instant"
+        buyer:
+          type: string
     Status:
       type: string
       enum:
@@ -355,6 +372,37 @@ paths:
         schema:
           type: string
           pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /checkouts/licences:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewLicenceCheckout"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/OrderDto"
+        "400":
+          description: Bad Request
+      summary: Checkout Licence
+      tags:
+      - Checkout Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
   /customers/{id}/orders:
     get:
       parameters:
@@ -426,6 +474,10 @@ paths:
         required: true
         schema:
           $ref: "#/components/schemas/UUID"
+      - name: buyer
+        in: query
+        schema:
+          type: string
       - name: customer
         in: query
         schema:

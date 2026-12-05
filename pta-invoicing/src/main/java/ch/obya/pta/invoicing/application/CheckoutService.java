@@ -68,6 +68,18 @@ public class CheckoutService {
     @Inject
     PaymentAccounts accounts;
 
+    @Inject
+    Licences licences;
+
+    @Inject
+    ch.obya.pta.common.tenant.TenantContext tenant;
+
+    /** What a pack's checkout says, in its language. */
+    private static final java.util.Map<String, String> LICENCE = java.util.Map.of(
+            "en", "Exercises for your library, for good", "fr", "Des exercices pour votre bibliothèque, pour de bon",
+            "de", "Übungen für Ihre Bibliothek, auf Dauer", "es", "Ejercicios para tu biblioteca, para siempre",
+            "pt", "Exercícios para a sua biblioteca, para sempre");
+
     @ConfigProperty(name = "pta.payment.checkout-expiry")
     Duration expiry;
 
@@ -145,6 +157,47 @@ public class CheckoutService {
                         .onFailure().call(f -> {
                             order.failed();
                             return orders.save(order).call(() -> appointments.release(session, customer));
+                        })
+                        .call(c -> orders.save(order)))));
+    }
+
+    /**
+     * Opens a checkout for the business {@code buyer} to buy a pack of exercises of the current business (the seller):
+     * its price, in the seller's currency, paid to the seller's account with the platform's fee. Granted once paid.
+     * {@code email} pre-fills the buyer's address.
+     */
+    public Uni<Order> checkoutLicence(String buyer, UUID pack, String email, String successUrl, String cancelUrl, String language) {
+        var lang = language == null ? null : language.toLowerCase(Locale.ROOT);
+        var checkoutLanguage = lang != null && LICENCE.containsKey(lang) ? lang : null;
+        var seller = tenant.current().value();
+        return accounts.payee().flatMap(payee -> accounts.currency().flatMap(currency -> licences.pack(pack)
+                .invoke(p -> {
+                    if (!seller.equals(p.seller())) throw InvoicingProblem.UnknownPack.toException(pack).get();
+                    if (seller.equals(buyer)) throw InvoicingProblem.PackNotOffered.toException(pack, "it is the business's own").get();
+                    if (!p.published()) throw InvoicingProblem.PackNotOffered.toException(pack, "not published").get();
+                    if (p.price() == null || p.price().signum() <= 0) throw InvoicingProblem.PackNotOffered.toException(pack, "no price").get();
+                    if (!currency.equalsIgnoreCase(p.currency())) {
+                        throw InvoicingProblem.PackNotOffered.toException(pack, "priced in " + p.currency() + ", the business is paid in " + currency).get();
+                    }
+                })
+                .call(p -> licences.holds(buyer, pack).invoke(held -> {
+                    if (held) throw InvoicingProblem.PackHeld.toException(buyer, p.titleIn(checkoutLanguage == null ? "en" : checkoutLanguage)).get();
+                }))
+                .map(p -> {
+                    var order = Order.forLicence(buyer, pack, p.titleIn(checkoutLanguage == null ? "en" : checkoutLanguage),
+                            p.price().movePointRight(2).longValueExact(), currency);
+                    return order.payTo(payee.account(), payee.fee(order.amount()));
+                })
+                .call(orders::save)
+                .call(order -> gateway.createCheckout(order, email, checkoutLanguage,
+                                LICENCE.get(checkoutLanguage == null ? "en" : checkoutLanguage),
+                                successUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
+                                cancelUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
+                                Instant.now().plus(expiry))
+                        .invoke(c -> order.checkout(c.session(), c.url()))
+                        .onFailure().call(f -> {
+                            order.failed();
+                            return orders.save(order);
                         })
                         .call(c -> orders.save(order)))));
     }
@@ -231,7 +284,9 @@ public class CheckoutService {
 
     /** Creates the subscription in pta-customer; on failure, the error is kept for a later attempt. */
     Uni<Order> activate(Order order) {
-        var attempt = order.isAppointment()
+        var attempt = order.isLicence()
+                ? licences.grant(order.buyer(), order.article(), order.id())
+                : order.isAppointment()
                 ? appointments.confirm(order.appointment(), order.customer(), order.id())
                 : customers.purchase(order.customer(), order.article(), order.startDate(), order.id());
         return attempt

@@ -44,6 +44,13 @@ public class CheckoutResource {
                                          String successUrl, String cancelUrl, String language) {
     }
 
+    /**
+     * @param buyer the business buying the pack (its slug)
+     * @param email the buyer's address, to pre-fill the checkout
+     */
+    public record NewLicenceCheckout(String buyer, UUID pack, String email, String successUrl, String cancelUrl, String language) {
+    }
+
     public record Availability(boolean available) {
     }
 
@@ -70,6 +77,21 @@ public class CheckoutResource {
                 input.successUrl(), input.cancelUrl(), input.language()).map(OrderDto::from);
     }
 
+    /**
+     * Opens a checkout for another business to buy a pack of exercises of this one (the seller, {@code X-PTA-Tenant}):
+     * paid to the seller, the pack granted once paid.
+     */
+    @POST
+    @Path("checkouts/licences")
+    @ResponseStatus(201)
+    public Uni<OrderDto> checkoutLicence(NewLicenceCheckout input) {
+        if (input == null || isBlank(input.buyer()) || input.pack() == null || isBlank(input.successUrl()) || isBlank(input.cancelUrl())) {
+            throw new BadRequestException("buyer, pack, successUrl and cancelUrl are required");
+        }
+        return service.checkoutLicence(input.buyer(), input.pack(), input.email(), input.successUrl(), input.cancelUrl(),
+                input.language()).map(OrderDto::from);
+    }
+
     /** Opens a checkout: the order is pending until paid; the customer pays at {@code checkoutUrl}. */
     @POST
     @Path("checkouts")
@@ -84,11 +106,11 @@ public class CheckoutResource {
                 .map(OrderDto::from);
     }
 
-    /** An order; with {@code customer}, only if it is that customer's. */
+    /** An order; with {@code customer}, only if it is that customer's; with {@code buyer}, only if that business's. */
     @GET
     @Path("orders/{id}")
-    public Uni<OrderDto> order(@RestPath UUID id, @RestQuery UUID customer) {
-        return service.order(id, customer).map(OrderDto::from);
+    public Uni<OrderDto> order(@RestPath UUID id, @RestQuery UUID customer, @RestQuery String buyer) {
+        return service.order(id, buyer != null && !buyer.isBlank() ? Order.businessAsCustomer(buyer) : customer).map(OrderDto::from);
     }
 
     /** Orders in a status, e.g. PAID orders still waiting for their subscription. */

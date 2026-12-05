@@ -19,9 +19,9 @@ public class ProblemExceptionMapper {
     @ServerExceptionMapper(priority = BEFORE_LIBRARY_MAPPERS)
     public Response map(Problem.Exception problem) {
         var status = switch (problem.code()) {
-            case "NoOrder", "EntityNotFound" -> 404;
-            case "UnknownArticle", "NotForSale", "StartDateInvalid", "AmountInvalid" -> 422;
-            case "AlreadyHeld", "TrialForNewcomers", "IllegalTransition", "ConcurrentModification", "OwnAccount" -> 409;
+            case "NoOrder", "EntityNotFound", "UnknownPack" -> 404;
+            case "UnknownArticle", "NotForSale", "StartDateInvalid", "AmountInvalid", "PackNotOffered" -> 422;
+            case "AlreadyHeld", "TrialForNewcomers", "IllegalTransition", "ConcurrentModification", "OwnAccount", "PackHeld" -> 409;
             case "PaymentUnavailable", "PaymentsNotConnected" -> 503;
             case "ServiceUnavailable" -> 502;
             default -> 400; // InvalidNotification and invalid attributes

@@ -28,6 +28,16 @@ pta-customer). An abandoned checkout becomes `EXPIRED`, a refused asynchronous p
 - A paid order whose activation failed keeps the error and is retried every minute;
   `GET /orders?status=PAID` lists the ones still waiting.
 
+## A pack of exercises bought by a business
+
+A **licence order** (`POST /checkouts/licences`: `buyer`, `pack`, `email`, `successUrl` — `{order}` replaced by the
+order's id —, `cancelUrl`, `language`) is made in the **seller's** business: the money goes to its Stripe account,
+like its customers' payments, less the platform's fee. Before any payment, the pack is checked with pta-training
+(`PTA_TRAINING_URL`): the seller's, published, priced in the seller's currency, not the buyer's own and not held by it
+already (problems `UnknownPack` 404, `PackNotOffered` 422, `PackHeld` 409). Its customer is the buying business (an id
+derived from its slug); `GET /orders/{id}?buyer=<slug>` is its order. Once paid, it is `ACTIVATED` when pta-training
+has granted the buyer the licence (retried like any activation).
+
 A trial (an article tagged `TRIAL`) is not sold to who has already been a customer of the business: the checkout fails
 with 409 (`TrialForNewcomers`) before any order or Stripe call, as pta-customer's eligibility tells.
 
@@ -73,7 +83,7 @@ In production: `STRIPE_SECRET_KEY` (the platform's), `STRIPE_WEBHOOK_SECRET` (of
 dashboard for `https://<host>/webhooks/stripe`, with the four events above), `STRIPE_CONNECT_WEBHOOK_SECRET` (of a
 second endpoint, at the same address, **listening to events on connected accounts**: the same four checkout events and
 `account.updated`), `PTA_PAYMENT_FEE_PERCENT`, `PTA_INVOICING_MONGODB_URL`, `PTA_TENANT_URL`, `PTA_SHOPPING_URL`,
-`PTA_CUSTOMER_URL`; `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` for a deployment from before the platform whose key is the
+`PTA_CUSTOMER_URL`, `PTA_TRAINING_URL`; `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` for a deployment from before the platform whose key is the
 coach's own.
 
 ## Several businesses
