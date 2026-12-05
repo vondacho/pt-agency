@@ -21,6 +21,10 @@ its API calls (`/api/**`) to pta-shopping, pta-customer, pta-booking, pta-invoic
   (pta-invoicing, a licence order in the seller's business); back here, the page follows the order until the pack is
   held, and the business's coaches find its exercises in their library, read only, as the seller keeps them.
 
+**Header**: the business's, as on its sign-in pages: its picture under its shade and colours, its logo (else its
+initials), the portal's name; the menu under them. Drawn with the business's brand files in pta-tenant, served at
+`/brand/logo`, `/brand/banner` and `/brand/theme.css` (its colours, for the whole portal).
+
 **Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser), with the
 business's currency for its prices; the business's own languages (`brand.languages` in pta-tenant, set in
 pta-console), else `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`. Its sign-in pages follow (see

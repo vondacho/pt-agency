@@ -9,7 +9,7 @@
     <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
   </parent>
   <artifactId>pta-backoffice</artifactId>
-  <version>0.8.0</version>
+  <version>0.9.0</version>
   <packaging>jar</packaging>
   <description>Back office of the agency's staff: hosts the staff SPA and relays its API calls to the backing services</description>
   <dependencies>

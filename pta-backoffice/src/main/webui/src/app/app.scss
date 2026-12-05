@@ -15,11 +15,21 @@
   margin: 0 auto;
 }
 
-/* Header: plain, in the agency's dark blue (no banner in the back office). */
+/* Header: the business's, as on its sign-in pages — its picture (/brand/banner) under its shade and colour (its
+   theme.css), else the platform's navy. */
 .site-header {
   position: relative;
   color: #ffffff;
-  background: #1d2350;
+  background-color: var(--header-bg, #1d2350);
+  background-image: var(--header-overlay, none), var(--pta-banner, none);
+  background-size: cover;
+  background-position: var(--banner-position, center);
+  background-repeat: no-repeat;
+}
+
+/* more of the business's picture */
+.site-header.has-banner .bar {
+  min-height: 7rem;
 }
 
 .bar {
@@ -45,10 +55,20 @@
   height: 2.1rem;
   border-radius: 0.55rem;
   background: #ffffff;
-  color: #1d2350;
+  color: var(--header-bg, #1d2350);
   font-size: 0.8rem;
   font-weight: 750;
   letter-spacing: 0.02em;
+}
+
+/* its own logo, in place of its initials */
+.logo.is-image {
+  display: block;
+  width: auto;
+  max-width: 8rem;
+  height: 2.4rem;
+  padding: 0.15rem;
+  object-fit: contain;
 }
 
 .main-nav {
@@ -355,5 +375,47 @@
   &[aria-pressed='true'] {
     background: var(--accent);
     color: #ffffff;
+  }
+}
+
+/* As on the sign-in pages: the brand on one line, the controls at its right; the menu on its own row under them. */
+.site-header .bar {
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 0.35rem;
+  padding: 0.6rem 0;
+}
+
+.site-header .main-nav {
+  order: 3;
+  width: 100%;
+
+  /* its first item's text under the logo */
+  @media (min-width: 720px) {
+    margin-left: -0.8rem;
+  }
+}
+
+.brand-name,
+.account {
+  white-space: nowrap;
+}
+
+/* the languages on the business's picture: white, like the other controls */
+.site-header .langs {
+  border-color: rgb(255 255 255 / 0.45);
+  background: rgb(255 255 255 / 0.12);
+}
+
+.site-header .lang {
+  color: rgb(255 255 255 / 0.85);
+
+  &:hover {
+    color: #ffffff;
+  }
+
+  &[aria-pressed='true'] {
+    background: #ffffff;
+    color: var(--header-bg, #1d2350);
   }
 }
