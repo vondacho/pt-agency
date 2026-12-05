@@ -22,6 +22,7 @@ import org.jboss.resteasy.reactive.RestResponse;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.common.tenant.TenantHeadersFactory;
 
 /**
@@ -69,6 +70,29 @@ public interface TrainingClient {
     @DELETE
     @Path("/exercises/{id}/pictures/{name}")
     Uni<Void> removePicture(@RestPath UUID id, @RestPath String name);
+
+    // clients' training profiles (health data), in the business named
+
+    @GET
+    @Path("/anamneses/to-review")
+    Uni<List<Map<String, Object>>> toReview(@HeaderParam(TenantContext.HEADER) String business);
+
+    @GET
+    @Path("/customers/{customer}/anamnesis")
+    Uni<Map<String, Object>> anamnesis(@HeaderParam(TenantContext.HEADER) String business, @RestPath UUID customer);
+
+    @GET
+    @Path("/customers/{customer}/anamnesis/history")
+    Uni<List<Map<String, Object>>> history(@HeaderParam(TenantContext.HEADER) String business, @RestPath UUID customer);
+
+    @POST
+    @Path("/customers/{customer}/anamnesis/review")
+    @Consumes(MediaType.APPLICATION_JSON)
+    Uni<Map<String, Object>> review(@HeaderParam(TenantContext.HEADER) String business, @RestPath UUID customer, Map<String, Object> review);
+
+    @GET
+    @Path("/customers/{customer}/exercises")
+    Uni<List<Map<String, Object>>> fittings(@HeaderParam(TenantContext.HEADER) String business, @RestPath UUID customer);
 
     @GET
     @Path("/platform/vocabulary")

@@ -56,3 +56,12 @@ relays it, in the request's business). Coaches search it (words, level at most, 
 who may use it), write exercises in the languages they choose (they are their author), add up to 6 pictures and link a
 YouTube or Vimeo video. `PTA_TRAINING_URL`: pta-training's base URL (dev: `http://localhost:8089`).
 
+## Profiles
+
+**Profiles** (`/profiles`): the business's clients' training profiles waiting for a review, the oldest first; a
+participant's name in the agenda opens theirs (in the session's business, when the coach coaches there). A profile
+shows the client's answers, a warning when they answered yes to a health question, the library as it fits them
+(suitable, flagged for their conditions, above their level or needing other equipment) and its history; the coach
+completes it and marks it reviewed, with notes for the coaches only. Health data:
+[ADR 0006](../docs/architecture/0006-health-data-anamnesis.md).
+

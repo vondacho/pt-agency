@@ -1,4 +1,5 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { day, plusDays, problemDetail, time, today } from '../api';
 import { Key, t, tp } from '../i18n/i18n';
@@ -7,6 +8,7 @@ import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.
 /** The coach's day: their sessions in order, each with who comes and how to reach them; the days before and after. */
 @Component({
   selector: 'pta-agenda-page',
+  imports: [RouterLink],
   templateUrl: './agenda-page.html',
 })
 export class AgendaPage {

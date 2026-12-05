@@ -590,3 +590,36 @@ ol.agenda {
   }
 }
 
+/* A client's training profile. */
+.profile-answers dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+
+  dt {
+    color: var(--text-secondary);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.pre {
+  white-space: pre-line;
+}
+
+.flagged,
+.history {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.flagged {
+  padding: 0;
+  list-style: none;
+}
+
