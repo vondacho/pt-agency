@@ -31,6 +31,18 @@ public class MongoExerciseRepository implements ExerciseRepository {
 
     @Override
     public Uni<List<Exercise>> find(Search search) {
+        return MongoExerciseEntity.<MongoExerciseEntity>find(tenant.filter(criteria(search)), Sorts.ascending("updatedAt")).list()
+                .map(list -> byName(list.stream().map(MongoExerciseEntity::toDomain).toList()));
+    }
+
+    static List<Exercise> byName(List<Exercise> exercises) {
+        return exercises.stream()
+                .sorted(java.util.Comparator.comparing((Exercise e) -> e.nameIn("en"), String.CASE_INSENSITIVE_ORDER))
+                .toList();
+    }
+
+    /** The search as a filter, in any business. */
+    static Bson criteria(Search search) {
         var filters = new ArrayList<Bson>();
         if (search.text() != null && !search.text().isBlank()) {
             var text = Pattern.compile(Pattern.quote(search.text().strip()), Pattern.CASE_INSENSITIVE);
@@ -48,11 +60,7 @@ public class MongoExerciseRepository implements ExerciseRepository {
         if (search.muscle() != null) filters.add(Filters.eq("muscles", search.muscle().name()));
         if (search.goal() != null) filters.add(Filters.eq("goals", search.goal().name()));
         if (search.visibility() != null) filters.add(Filters.eq("visibility", search.visibility().name()));
-        var filter = filters.isEmpty() ? Filters.empty() : Filters.and(filters);
-        return MongoExerciseEntity.<MongoExerciseEntity>find(tenant.filter(filter), Sorts.ascending("updatedAt")).list()
-                .map(list -> list.stream().map(MongoExerciseEntity::toDomain)
-                        .sorted(java.util.Comparator.comparing((Exercise e) -> e.nameIn("en"), String.CASE_INSENSITIVE_ORDER))
-                        .toList());
+        return filters.isEmpty() ? Filters.empty() : Filters.and(filters);
     }
 
     @Override

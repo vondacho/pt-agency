@@ -142,9 +142,74 @@ components:
     CopyInput:
       type: object
       properties:
+        author:
+          type: string
+    CopyInput1:
+      type: object
+      properties:
         customer:
           $ref: "#/components/schemas/UUID"
         author:
+          type: string
+    EntryView:
+      type: object
+      properties:
+        instructions:
+          type: object
+          additionalProperties:
+            type: string
+        contraindications:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Contraindication"
+        visibility:
+          $ref: "#/components/schemas/Visibility"
+        level:
+          $ref: "#/components/schemas/Level"
+        author:
+          type: string
+        patterns:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Pattern"
+        description:
+          type: object
+          additionalProperties:
+            type: string
+        equipment:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Equipment"
+        pictures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Picture"
+        muscles:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Muscle"
+        videoUrl:
+          type: string
+        name:
+          type: object
+          additionalProperties:
+            type: string
+        id:
+          $ref: "#/components/schemas/UUID"
+        goals:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Goal"
+        updatedAt:
+          $ref: "#/components/schemas/Instant"
+        owner:
+          type: string
+        copiedFrom:
           type: string
     Equipment:
       type: string
@@ -322,6 +387,68 @@ components:
       - HAMSTRINGS
       - CALVES
       - FULL_BODY
+    OfferView:
+      type: object
+      properties:
+        instructions:
+          type: object
+          additionalProperties:
+            type: string
+        contraindications:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Contraindication"
+        visibility:
+          $ref: "#/components/schemas/Visibility"
+        level:
+          $ref: "#/components/schemas/Level"
+        author:
+          type: string
+        patterns:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Pattern"
+        description:
+          type: object
+          additionalProperties:
+            type: string
+        equipment:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Equipment"
+        pictures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Picture"
+        muscles:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Muscle"
+        videoUrl:
+          type: string
+        name:
+          type: object
+          additionalProperties:
+            type: string
+        id:
+          $ref: "#/components/schemas/UUID"
+        goals:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Goal"
+        updatedAt:
+          $ref: "#/components/schemas/Instant"
+        owner:
+          type: string
+        used:
+          type: boolean
+        copied:
+          type: boolean
     Pattern:
       type: string
       enum:
@@ -696,7 +823,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Exercise"
+                  $ref: "#/components/schemas/EntryView"
       summary: Find
       tags:
       - Exercise Resource
@@ -768,7 +895,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Exercise"
+                $ref: "#/components/schemas/EntryView"
       summary: One
       tags:
       - Exercise Resource
@@ -897,6 +1024,138 @@ paths:
       summary: Picture
       tags:
       - Exercise Resource
+  /marketplace:
+    get:
+      parameters:
+      - name: equipment
+        in: query
+        schema:
+          type: array
+          items:
+            $ref: "#/components/schemas/Equipment"
+      - name: goal
+        in: query
+        schema:
+          $ref: "#/components/schemas/Goal"
+      - name: level
+        in: query
+        schema:
+          $ref: "#/components/schemas/Level"
+      - name: muscle
+        in: query
+        schema:
+          $ref: "#/components/schemas/Muscle"
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OfferView"
+      summary: Offers
+      tags:
+      - Marketplace Resource
+  /marketplace/{id}/copy:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopyInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntryView"
+        "400":
+          description: Bad Request
+      summary: Copy
+      tags:
+      - Marketplace Resource
+  /marketplace/{id}/pictures/{name}:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            image/jpeg: {}
+            image/png: {}
+            image/webp: {}
+      summary: Picture
+      tags:
+      - Marketplace Resource
+  /marketplace/{id}/use:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntryView"
+      summary: Use
+      tags:
+      - Marketplace Resource
   /platform/vocabulary:
     get:
       responses:
@@ -1078,7 +1337,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CopyInput"
+              $ref: "#/components/schemas/CopyInput1"
         required: true
       responses:
         "200":

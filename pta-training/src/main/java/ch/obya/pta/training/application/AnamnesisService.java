@@ -40,7 +40,7 @@ public class AnamnesisService {
     AnamnesisRepository anamneses;
 
     @Inject
-    ExerciseRepository exercises;
+    LibraryService library;
 
     public Uni<Anamnesis> current(UUID customer) {
         return anamneses.current(customer).onItem().ifNull().failWith(() -> new NotFoundException("No anamnesis for " + customer));
@@ -95,7 +95,7 @@ public class AnamnesisService {
 
     /** The library as it fits the client: suitable exercises first. */
     public Uni<List<Fitting>> fittings(UUID customer) {
-        return current(customer).flatMap(a -> exercises.find(ExerciseRepository.Search.all()).map(list -> list.stream()
+        return current(customer).flatMap(a -> library.exercises(ExerciseRepository.Search.all()).map(list -> list.stream()
                 .map(e -> new Fitting(e, Matching.of(e, a)))
                 .sorted(java.util.Comparator.comparing((Fitting f) -> !f.fit().suitable()))
                 .toList()));

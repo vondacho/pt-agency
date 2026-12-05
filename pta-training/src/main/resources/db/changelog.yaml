@@ -45,3 +45,13 @@ databaseChangeLog:
             collectionName: program
             keys: '{ "tenantId": 1, "customer": 1, "status": 1 }'
             options: '{ "name": "program_customer_status" }'
+  - changeSet:
+      id: 0.4.0-adoption
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: adoption
+        - createIndex:
+            collectionName: adoption
+            keys: '{ "tenantId": 1, "exercise": 1 }'
+            options: '{ "name": "adoption_exercise" }'

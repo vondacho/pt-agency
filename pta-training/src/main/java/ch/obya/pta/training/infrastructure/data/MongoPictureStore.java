@@ -50,7 +50,12 @@ public class MongoPictureStore implements PictureStore {
 
     @Override
     public Uni<Content> get(UUID exercise, String name) {
-        return pictures().find(tenant.byId(key(exercise, name))).collect().first()
+        return getOf(tenant.id(), exercise, name);
+    }
+
+    /** A picture of an exercise of the business {@code owner}. */
+    Uni<Content> getOf(String owner, UUID exercise, String name) {
+        return pictures().find(Filters.and(Filters.eq(TenantScope.FIELD, owner), Filters.eq("_id", key(exercise, name)))).collect().first()
                 .onItem().ifNotNull().transform(d -> new Content(new Picture(d.getString("name"), d.getString("contentType"),
                         ((Number) d.get("size")).longValue()), d.get("data", Binary.class).getData()));
     }

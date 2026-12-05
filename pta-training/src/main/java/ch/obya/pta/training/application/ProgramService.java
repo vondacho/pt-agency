@@ -32,7 +32,7 @@ public class ProgramService {
     ProgramRepository programs;
 
     @Inject
-    ExerciseRepository exercises;
+    LibraryService library;
 
     public Uni<List<Program>> find(UUID customer, boolean templates, Program.Status status) {
         return programs.find(customer, templates, status);
@@ -79,10 +79,10 @@ public class ProgramService {
                 : Uni.createFrom().failure(new NotFoundException("No programme " + id)));
     }
 
-    /** Refuses exercises the business's library does not have. */
+    /** Refuses exercises the business's library does not have (its own, or one it uses). */
     private Uni<Program> known(Program program) {
         if (program.exercises().isEmpty()) return Uni.createFrom().item(program);
-        return exercises.find(ExerciseRepository.Search.all()).map(all -> {
+        return library.exercises(ExerciseRepository.Search.all()).map(all -> {
             var ids = all.stream().map(Exercise::id).collect(Collectors.toSet());
             var unknown = program.exercises().stream().filter(e -> !ids.contains(e)).toList();
             if (!unknown.isEmpty()) throw new IllegalArgumentException("Not exercises of the library: " + unknown);
@@ -92,7 +92,7 @@ public class ProgramService {
 
     private Uni<Detailed> detailed(Program program) {
         if (program.exercises().isEmpty()) return Uni.createFrom().item(new Detailed(program, Map.of()));
-        return exercises.find(ExerciseRepository.Search.all()).map(all -> new Detailed(program, all.stream()
+        return library.exercises(ExerciseRepository.Search.all()).map(all -> new Detailed(program, all.stream()
                 .filter(e -> program.exercises().contains(e.id()))
                 .collect(Collectors.toMap(Exercise::id, Function.identity()))));
     }

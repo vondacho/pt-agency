@@ -58,17 +58,31 @@ public class ExerciseResource {
      * needing nothing else), a muscle, a goal, a visibility.
      */
     @GET
-    public Uni<List<Exercise>> find(@RestQuery String q, @RestQuery Vocabulary.Level level,
-                                    @RestQuery List<Vocabulary.Equipment> equipment, @RestQuery Vocabulary.Muscle muscle,
-                                    @RestQuery Vocabulary.Goal goal, @RestQuery Vocabulary.Visibility visibility) {
-        return library.find(new ExerciseRepository.Search(q, level,
-                equipment == null || equipment.isEmpty() ? null : Set.copyOf(equipment), muscle, goal, visibility));
+    public Uni<List<EntryView>> find(@RestQuery String q, @RestQuery Vocabulary.Level level,
+                                     @RestQuery List<Vocabulary.Equipment> equipment, @RestQuery Vocabulary.Muscle muscle,
+                                     @RestQuery Vocabulary.Goal goal, @RestQuery Vocabulary.Visibility visibility) {
+        return library.entries(new ExerciseRepository.Search(q, level,
+                equipment == null || equipment.isEmpty() ? null : Set.copyOf(equipment), muscle, goal, visibility))
+                .map(l -> l.stream().map(EntryView::of).toList());
     }
 
+    /** One of the library's, its own or one it uses. */
     @GET
     @Path("/{id}")
-    public Uni<Exercise> one(@RestPath UUID id) {
-        return library.one(id);
+    public Uni<EntryView> one(@RestPath UUID id) {
+        return library.entry(id).map(EntryView::of);
+    }
+
+    /**
+     * An exercise of the library and whose it is.
+     *
+     * @param owner      the business whose it is, when used as it shares it (read only); absent: the library's own
+     * @param copiedFrom the business it was copied from
+     */
+    public record EntryView(@com.fasterxml.jackson.annotation.JsonUnwrapped Exercise exercise, String owner, String copiedFrom) {
+        static EntryView of(ch.obya.pta.training.application.LibraryService.Entry e) {
+            return new EntryView(e.exercise(), e.owner(), e.copiedFrom());
+        }
     }
 
     @POST
@@ -87,6 +101,7 @@ public class ExerciseResource {
         return library.change(id, input.toDraft());
     }
 
+    /** Removes one of its own; one it uses, it stops using. */
     @DELETE
     @Path("/{id}")
     @ResponseStatus(204)
