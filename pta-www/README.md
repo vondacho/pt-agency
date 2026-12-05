@@ -36,6 +36,11 @@ first). Sent with their consent to the processing of these health data (asked th
 review; they change it, or erase it (every version). Their own only; the coaches' notes are not shown. See
 [ADR 0006](../docs/architecture/0006-health-data-anamnesis.md).
 
+**My programme** (`/me/programs`, `/api/me/programs`): the programmes their coach assigned them in this business, each
+session with its exercises — what to do (sets, reps or seconds, load, tempo, rest, the coach's notes), the description,
+steps, pictures (`/api/me/programs/exercises/{id}/pictures/{name}`, only of their programmes' exercises) and a link to
+the video — printable. Not how the library classifies the exercises, nor who wrote them.
+
 ## Configuration
 
 | Property / variable | Default | Purpose |

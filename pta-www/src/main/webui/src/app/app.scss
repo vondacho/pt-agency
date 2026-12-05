@@ -466,3 +466,11 @@
     padding-top: 1.25rem;
   }
 }
+
+/* A printed page is its content: no header, no footer. */
+@media print {
+  .site-header,
+  .site-footer {
+    display: none;
+  }
+}
