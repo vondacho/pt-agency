@@ -27,6 +27,9 @@ pta-customer). An abandoned checkout becomes `EXPIRED`, a refused asynchronous p
 - A participant coming back before the notification gets the order settled by asking Stripe.
 - A paid order whose activation failed keeps the error and is retried every minute;
   `GET /orders?status=PAID` lists the ones still waiting.
+- A **programme** (an article tagged `PROGRAM`, its `program` the template it sells) is not a subscription:
+  pta-customer is not asked; the order keeps the template (`program`) and, once paid, is `ACTIVATED` when pta-training
+  has made the customer's own copy, assigned to them (`POST /programs/{template}/sold`; the same order: the same copy).
 
 ## A pack of exercises bought by a business
 

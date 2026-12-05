@@ -61,6 +61,8 @@ public class Order {
      * {@code customer} then stands for that business ({@link #businessAsCustomer}), its {@code article} is the pack.
      */
     private String buyer;
+    /** For a programme bought by a customer: the template (pta-training's) their own copy is made of, once paid. */
+    private UUID program;
 
     public Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
                  Instant createdAt, Status status, String checkoutSession, String checkoutUrl, Instant paidAt,
@@ -135,6 +137,16 @@ public class Order {
 
     public boolean isLicence() {
         return buyer != null;
+    }
+
+    /** The programme template an order sells (as stored, or once the article is known). */
+    public Order program(UUID template) {
+        this.program = template;
+        return this;
+    }
+
+    public boolean isProgram() {
+        return program != null;
     }
 
     /** The payment was given back. Idempotent; only a paid order can be refunded. */

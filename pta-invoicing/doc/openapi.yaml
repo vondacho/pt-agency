@@ -234,6 +234,8 @@ components:
           $ref: "#/components/schemas/Instant"
         buyer:
           type: string
+        program:
+          $ref: "#/components/schemas/UUID"
     Status:
       type: string
       enum:

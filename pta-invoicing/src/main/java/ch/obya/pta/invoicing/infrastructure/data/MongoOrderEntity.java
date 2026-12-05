@@ -43,6 +43,7 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
     public long applicationFee;
     /** For a pack bought by another business: that business. */
     public String buyer;
+    public String program;
     public long version;
 
     /** An order read from the database: it remembers the version it was read at. */
@@ -56,6 +57,7 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
             appointment(e.appointment == null ? null : UUID.fromString(e.appointment), e.format, e.refundedAt);
             payTo(e.merchantAccount, e.applicationFee);
             licence(e.buyer);
+            program(e.program == null ? null : UUID.fromString(e.program));
             this.version = e.version;
         }
     }
@@ -82,6 +84,7 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
         merchantAccount = order.merchantAccount();
         applicationFee = order.applicationFee();
         buyer = order.buyer();
+        program = order.program() == null ? null : order.program().toString();
         return this;
     }
 

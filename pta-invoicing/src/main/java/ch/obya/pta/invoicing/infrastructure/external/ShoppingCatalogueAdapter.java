@@ -23,7 +23,8 @@ import ch.obya.pta.invoicing.domain.InvoicingProblem;
 public class ShoppingCatalogueAdapter implements Catalogue {
 
     /** The part of pta-shopping's article representation needed here. */
-    public record ArticleView(Ref id, Content name, Validity validity, Price price, Set<Tag> profile, Appointment appointment) {
+    public record ArticleView(Ref id, Content name, Validity validity, Price price, Set<Tag> profile, Appointment appointment,
+                              UUID program) {
     }
 
     public record Appointment(java.util.List<FormatPrice> formats) {
@@ -64,17 +65,23 @@ public class ShoppingCatalogueAdapter implements Catalogue {
         return client.article(id)
                 .map(a -> new Article(id, a.name().content(), a.price() == null ? null : a.price().value(), offered(a),
                         a.appointment() == null || !onSale(a) ? java.util.Map.of() : a.appointment().formats().stream()
-                                .collect(java.util.stream.Collectors.toMap(FormatPrice::format, FormatPrice::price))))
+                                .collect(java.util.stream.Collectors.toMap(FormatPrice::format, FormatPrice::price)),
+                        isProgram(a) ? a.program() : null))
                 .onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
                         ? InvoicingProblem.UnknownArticle.toException(id).get()
                         : InvoicingProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
     }
 
-    /** A subscription or a pass, on sale today. */
+    /** A subscription, a pass or a programme, on sale today. */
     private static boolean offered(ArticleView article) {
         var kind = article.profile() != null
-                && (article.profile().contains(new Tag("SUBSCRIPTION")) || article.profile().contains(new Tag("PASS")));
+                && (article.profile().contains(new Tag("SUBSCRIPTION")) || article.profile().contains(new Tag("PASS")) || isProgram(article));
         return kind && onSale(article);
+    }
+
+    /** A programme: one of the business's templates, the customer's own once bought. */
+    private static boolean isProgram(ArticleView article) {
+        return article.profile() != null && article.profile().contains(new Tag("PROGRAM")) && article.program() != null;
     }
 
     private static boolean onSale(ArticleView article) {

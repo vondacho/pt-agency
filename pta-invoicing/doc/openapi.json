@@ -303,6 +303,9 @@
           },
           "buyer" : {
             "type" : "string"
+          },
+          "program" : {
+            "$ref" : "#/components/schemas/UUID"
           }
         }
       },

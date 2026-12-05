@@ -72,6 +72,9 @@ public class CheckoutService {
     Licences licences;
 
     @Inject
+    Programmes programmes;
+
+    @Inject
     ch.obya.pta.common.tenant.TenantContext tenant;
 
     /** What a pack's checkout says, in its language. */
@@ -107,13 +110,14 @@ public class CheckoutService {
                     if (!a.offered()) throw InvoicingProblem.NotForSale.toException(a.name(), "not on sale").get();
                     if (a.price() == null || a.price() <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "no price").get();
                 })
-                .call(a -> customers.eligibility(customer, article, from).invoke(e -> {
+                // a programme is not a subscription: the customer's own copy, whatever they hold
+                .call(a -> a.program() != null ? Uni.createFrom().voidItem() : customers.eligibility(customer, article, from).invoke(e -> {
                     if (e.possible()) return;
                     if (e.trialTaken()) throw InvoicingProblem.TrialForNewcomers.toException(a.name()).get();
                     if (e.heldUntil() != null) throw InvoicingProblem.AlreadyHeld.toException(a.name(), DAY.format(e.heldUntil())).get();
                 }))
                 .map(a -> {
-                    var order = Order.open(customer, article, a.name(), Math.round(a.price() * 100), currency, from);
+                    var order = Order.open(customer, article, a.name(), Math.round(a.price() * 100), currency, from).program(a.program());
                     return order.payTo(payee.account(), payee.fee(order.amount()));
                 })
                 .call(orders::save)
@@ -286,6 +290,8 @@ public class CheckoutService {
     Uni<Order> activate(Order order) {
         var attempt = order.isLicence()
                 ? licences.grant(order.buyer(), order.article(), order.id())
+                : order.isProgram()
+                ? programmes.assign(order.customer(), order.program(), order.id())
                 : order.isAppointment()
                 ? appointments.confirm(order.appointment(), order.customer(), order.id())
                 : customers.purchase(order.customer(), order.article(), order.startDate(), order.id());
