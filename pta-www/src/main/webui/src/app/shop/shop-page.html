@@ -34,8 +34,12 @@
                 <p class="price">{{ price(item.price) }}</p>
               </header>
               <ul class="facts">
-                <li>{{ item.duration }}</li>
-                <li>{{ item.sessions ? tp('shop.sessions', item.sessions) : t('shop.unlimited') }}</li>
+                @if (item.kind === 'PROGRAM') {
+                  <li>{{ t('shop.programFact') }}</li>
+                } @else {
+                  <li>{{ item.duration }}</li>
+                  <li>{{ item.sessions ? tp('shop.sessions', item.sessions) : t('shop.unlimited') }}</li>
+                }
               </ul>
               @if (item.description) {
                 <p class="description">{{ item.description }}</p>
@@ -49,6 +53,16 @@
                 </ul>
               }
               <footer>
+                @if (item.kind === 'PROGRAM' && o.kind !== 'sign-in' && o.kind !== 'not-linked') {
+                  <!-- a programme: bought online, theirs at once; never requested at the desk -->
+                  @if (catalogue.online()) {
+                    <button type="button" class="action is-primary" [disabled]="pending() === item.id" (click)="payNow(item)">
+                      {{ t(pending() === item.id ? 'shop.opening' : 'shop.buyOnline', { price: price(item.price) }) }}
+                    </button>
+                  } @else {
+                    <span class="state">{{ t('shop.onlineOnly') }}</span>
+                  }
+                } @else {
                 @switch (o.kind) {
                   @case ('sign-in') {
                     <a class="action is-link" [href]="themes.signInUrl()">{{ t('shop.signInToRequest') }}</a>
@@ -84,6 +98,7 @@
                       }
                     }
                   }
+                }
                 }
                 @if (buying() === item.id) {
                   <form class="buy" (submit)="$event.preventDefault(); pay(item)">

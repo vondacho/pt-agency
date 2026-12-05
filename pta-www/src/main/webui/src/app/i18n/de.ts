@@ -204,6 +204,10 @@ export const de: Messages = {
     and: ' und ',
   },
   shop: {
+    programs: "Programme",
+    programsIntro: "Übungen für zu Hause, Einheit für Einheit: einmal bezahlt Ihres, unter «Mein Programm».",
+    programFact: "Zum Mitmachen unter «Mein Programm»",
+    onlineOnly: "Nur online erhältlich.",
     title: 'Shop',
     lead: 'Wählen Sie, wie Sie mit uns trainieren. Fragen Sie hier ein Abo an und bezahlen Sie vor Ort: es beginnt, sobald wir es bestätigen.',
     failed: 'Der Katalog konnte nicht geladen werden.',
@@ -301,6 +305,8 @@ export const de: Messages = {
     missing: 'Bitte geben Sie Geburtsdatum, Geschlecht und Adresse (PLZ, Ort, Land) an.',
   },
   payment: {
+    programReady: "{name} gehört Ihnen: Öffnen Sie es unter «Mein Programm». Sie haben {amount} bezahlt; Stripe sendet die Quittung per E-Mail.",
+    myProgram: "Mein Programm",
     title: 'Zahlung',
     none: 'Keine Zahlung anzuzeigen.',
     backToShop: 'Zurück zum Shop',

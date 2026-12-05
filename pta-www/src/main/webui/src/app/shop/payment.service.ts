@@ -19,6 +19,8 @@ export interface MyPayment {
   status: 'PENDING' | 'PAID' | 'ACTIVATED' | 'EXPIRED' | 'FAILED' | 'REFUNDED';
   /** A session paid when booked, rather than a subscription or a pass. */
   appointment?: boolean;
+  /** A programme of exercises: theirs to follow in "My programme". */
+  program?: boolean;
   createdAt: string;
   paidAt?: string;
 }

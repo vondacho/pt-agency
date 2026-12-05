@@ -207,6 +207,31 @@ describe('ShopPage', () => {
       expect(card(fixture, 'monthly').querySelector('form.buy')).toBeNull();
     });
 
+    it('sells a programme online only, with no start to choose', async () => {
+      const program: CatalogueItem = { id: 'dance', kind: 'PROGRAM', name: 'Programme Dance fit', price: 39, opens: [] };
+      const fixture = await render(bob, none, true, [...catalogue, program]);
+      const page = fixture.nativeElement as HTMLElement;
+      expect(page.querySelector('#group-PROGRAM')?.textContent).toBe('Programmes');
+      const dance = card(fixture, 'dance');
+      expect(dance.querySelector('.facts')?.textContent).toContain('My programme');
+      expect([...dance.querySelectorAll('button')].map(b => b.textContent?.trim())).toEqual([`Buy online · ${price(39)}`]);
+
+      buyButton(fixture, 'dance').click();
+      const request = http.expectOne('/api/me/payments');
+      expect(request.request.body).toEqual({ articleId: 'dance', startDate: today(), language: 'en' });
+      request.flush({ id: 'o2', checkoutUrl: 'https://checkout.stripe.test/c/pay/cs_2' });
+      await settle(fixture);
+      expect(leftFor).toBe('https://checkout.stripe.test/c/pay/cs_2');
+    });
+
+    it('does not let a programme be requested at the desk', async () => {
+      const program: CatalogueItem = { id: 'dance', kind: 'PROGRAM', name: 'Programme Dance fit', price: 39, opens: [] };
+      const fixture = await render(bob, none, false, [...catalogue, program]);
+      const dance = card(fixture, 'dance');
+      expect(dance.querySelectorAll('button').length).toBe(0);
+      expect(dance.querySelector('.state')?.textContent).toBe('Bought online only.');
+    });
+
     it('lets a pending desk request be paid online', async () => {
       const fixture = await render(bob, {
         subscriptions: [],

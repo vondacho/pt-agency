@@ -202,6 +202,10 @@ export const en = {
     and: ' and ',
   },
   shop: {
+    programs: "Programmes",
+    programsIntro: "Exercises to do at home, session by session: yours once paid, in “My programme”.",
+    programFact: "Yours to follow, in “My programme”",
+    onlineOnly: "Bought online only.",
     title: 'Shop',
     lead: 'Choose how you train with us. Request a subscription here and pay at the agency: it starts once we confirm it.',
     failed: 'The catalogue could not be loaded.',
@@ -299,6 +303,8 @@ export const en = {
     missing: 'Please give your birth date, your gender and your address (postcode, town, country).',
   },
   payment: {
+    programReady: "{name} is yours: open it in “My programme”. You paid {amount}; Stripe sends the receipt by e-mail.",
+    myProgram: "My programme",
     title: 'Payment',
     none: 'No payment to show.',
     backToShop: 'Back to the shop',

@@ -4,13 +4,13 @@ import { locale } from '../i18n/i18n';
 /** A subscription or pass of the shop's catalogue, as served by `GET /api/catalogue`. */
 export interface CatalogueItem {
   id: string;
-  /** SUBSCRIPTION: unlimited for a period · PASS: a number of sessions */
-  kind: 'SUBSCRIPTION' | 'PASS';
+  /** SUBSCRIPTION: unlimited for a period · PASS: a number of sessions · PROGRAM: a programme, bought online */
+  kind: 'SUBSCRIPTION' | 'PASS' | 'PROGRAM';
   name: string;
   description?: string;
   price?: number;
-  /** e.g. "1 month" */
-  duration: string;
+  /** e.g. "1 month"; absent for a programme */
+  duration?: string | null;
   /** Sessions included, absent when unlimited. */
   sessions?: number;
   /** Sessions it gives access to, e.g. "Bootcamp". */

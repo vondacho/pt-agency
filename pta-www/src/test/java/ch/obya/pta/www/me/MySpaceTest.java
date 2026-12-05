@@ -63,6 +63,9 @@ class MySpaceTest {
     @RestClient
     ParticipantBookingsClient bookings;
 
+    /** What the shop sells: subscriptions, passes and programmes. */
+    static final List<String> CATALOGUE = List.of("SUBSCRIPTION", "PASS", "PROGRAM");
+
     private static Set<Tag> tags(String... names) {
         return java.util.Arrays.stream(names).map(Tag::new).collect(java.util.stream.Collectors.toSet());
     }
@@ -80,7 +83,7 @@ class MySpaceTest {
         var bootcamp = article(UUID.randomUUID(), "Bootcamp", 20, tags("SESSION", "COURSE"), Set.of(), null);
         var hiit = article(UUID.randomUUID(), "Small group hiit", 25, tags("SESSION", "COURSE"), Set.of(), null);
         var personal = article(UUID.randomUUID(), "Personal training", 90, tags("SESSION", "PERSONAL_TRAINING"), Set.of(), null);
-        when(shopping.articles(eq(List.of("SUBSCRIPTION", "PASS")), eq(true))).thenReturn(Uni.createFrom().item(List.of(card, monthly)));
+        when(shopping.articles(eq(CATALOGUE), eq(true))).thenReturn(Uni.createFrom().item(List.of(card, monthly)));
         when(shopping.articles(eq(List.of("SUBSCRIPTION", "PASS")), eq(false))).thenReturn(Uni.createFrom().item(List.of(card, monthly, summer)));
         when(shopping.articles(eq(List.of("SESSION")), anyBoolean())).thenReturn(Uni.createFrom().item(List.of(bootcamp, hiit, personal)));
     }
@@ -100,12 +103,28 @@ class MySpaceTest {
     }
 
     @Test
+    @TestSecurity(user = "alice")
+    @OidcSecurity(claims = @Claim(key = "customer_id", value = ALICE))
+    void a_programme_is_sold_after_the_rest_online_only() {
+        var monthly = article(MONTHLY, "Monthly group pass", 139, tags("SUBSCRIPTION", "ONE_MONTH"), tags("SESSION", "COURSE"), null);
+        var program = article(UUID.randomUUID(), "Programme Dance fit", 39, tags("PROGRAM"), Set.of(), null);
+        when(shopping.articles(eq(CATALOGUE), eq(true))).thenReturn(Uni.createFrom().item(List.of(program, monthly)));
+        given().when().get("/api/catalogue").then().statusCode(200)
+                .body("name", contains("Monthly group pass", "Programme Dance fit"),
+                        "[1].kind", equalTo("PROGRAM"), "[1].duration", nullValue(), "[1].opens", org.hamcrest.Matchers.empty());
+        given().header("X-PTA-Request", "1").contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(program.id().id()))
+                .when().post("/api/me/subscription-requests")
+                .then().statusCode(422).body("detail", equalTo("A programme is bought online."));
+        org.mockito.Mockito.verify(customers, org.mockito.Mockito.never()).request(any(), any());
+    }
+
+    @Test
     void the_trial_comes_first_marked_as_such() {
         var trial = article(UUID.randomUUID(), "Trial class", 10, tags("PASS", "TRIAL", "ONE_MONTH"), tags("SESSION", "COURSE"),
                 new ShoppingClient.Quota(0, 1));
         var card = article(CARD, "10-session group card", 220, tags("PASS", "ONE_YEAR"), tags("SESSION", "COURSE"), new ShoppingClient.Quota(0, 10));
         var monthly = article(MONTHLY, "Monthly group pass", 139, tags("SUBSCRIPTION", "ONE_MONTH"), tags("SESSION", "COURSE"), null);
-        when(shopping.articles(eq(List.of("SUBSCRIPTION", "PASS")), eq(true))).thenReturn(Uni.createFrom().item(List.of(card, monthly, trial)));
+        when(shopping.articles(eq(CATALOGUE), eq(true))).thenReturn(Uni.createFrom().item(List.of(card, monthly, trial)));
         given().when().get("/api/catalogue").then().statusCode(200)
                 .body("name", contains("Trial class", "Monthly group pass", "10-session group card"),
                         "trial", contains(true, false, false), "[0].sessions", equalTo(1));
@@ -127,7 +146,7 @@ class MySpaceTest {
     void a_trial_refused_says_it_is_for_newcomers() {
         var trial = article(UUID.randomUUID(), "Trial class", 10, tags("PASS", "TRIAL", "ONE_MONTH"), tags("SESSION", "COURSE"),
                 new ShoppingClient.Quota(0, 1));
-        when(shopping.articles(eq(List.of("SUBSCRIPTION", "PASS")), eq(true))).thenReturn(Uni.createFrom().item(List.of(trial)));
+        when(shopping.articles(eq(CATALOGUE), eq(true))).thenReturn(Uni.createFrom().item(List.of(trial)));
         when(customers.request(eq(ALICE_ID), any())).thenReturn(Uni.createFrom().failure(
                 new jakarta.ws.rs.WebApplicationException(jakarta.ws.rs.core.Response.status(409).build())));
         given().header("X-PTA-Request", "1").contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(trial.id().id()))
@@ -142,7 +161,7 @@ class MySpaceTest {
 
     @Test
     void unavailable_catalogue_answers_502() {
-        when(shopping.articles(eq(List.of("SUBSCRIPTION", "PASS")), eq(true)))
+        when(shopping.articles(eq(CATALOGUE), eq(true)))
                 .thenReturn(Uni.createFrom().failure(new ProcessingException("Connection refused")));
         given().when().get("/api/catalogue").then().statusCode(502)
                 .body("detail", equalTo("The catalogue is temporarily unavailable."));

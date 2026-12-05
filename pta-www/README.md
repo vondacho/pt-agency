@@ -36,6 +36,9 @@ first). Sent with their consent to the processing of these health data (asked th
 review; they change it, or erase it (every version). Their own only; the coaches' notes are not shown. See
 [ADR 0006](../docs/architecture/0006-health-data-anamnesis.md).
 
+**Programmes in the shop**: articles tagged `PROGRAM` show in their own group, bought online only (no start date, no
+desk request: 422); once paid, the payment page leads to "My programme", where the participant's own copy is.
+
 **My programme** (`/me/programs`, `/api/me/programs`): the programmes their coach assigned them in this business, each
 session with its exercises — what to do (sets, reps or seconds, load, tempo, rest, the coach's notes), the description,
 steps, pictures (`/api/me/programs/exercises/{id}/pictures/{name}`, only of their programmes' exercises) and a link to

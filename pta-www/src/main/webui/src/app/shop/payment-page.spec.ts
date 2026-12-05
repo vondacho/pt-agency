@@ -52,6 +52,13 @@ describe('PaymentPage', () => {
     expect(page.querySelector('a[href="/sessions"]')?.textContent).toContain('Book a session');
   });
 
+  it('leads to the programme bought', async () => {
+    const { page } = await render({ ...payment('ACTIVATED'), name: 'Programme Dance fit', program: true });
+    expect(page.textContent).toContain('Programme Dance fit is yours');
+    expect(page.querySelector('a[href="/me/programs"]')?.textContent).toContain('My programme');
+    expect(page.querySelector('a[href="/sessions"]')).toBeNull();
+  });
+
   it('says nothing was charged when the payment did not go through', async () => {
     const expired = await render(payment('EXPIRED'));
     expect(expired.page.querySelector('h1')?.textContent).toBe('Payment not completed');

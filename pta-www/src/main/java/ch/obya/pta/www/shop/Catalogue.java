@@ -16,14 +16,15 @@ import ch.obya.pta.www.shop.ShoppingClient.Article;
 import ch.obya.pta.www.shop.ShoppingClient.Tag;
 
 /**
- * The subscriptions and passes on sale, shaped for participants.
+ * The subscriptions, passes and programmes on sale, shaped for participants.
  */
 @ApplicationScoped
 public class Catalogue {
 
     /**
-     * @param kind     SUBSCRIPTION (unlimited for a period) or PASS (a number of sessions)
-     * @param duration e.g. "1 month", "1 year"
+     * @param kind     SUBSCRIPTION (unlimited for a period), PASS (a number of sessions) or PROGRAM (a programme of
+     *                 exercises, the customer's own once bought online)
+     * @param duration e.g. "1 month", "1 year"; absent for a programme
      * @param sessions sessions included, absent when unlimited
      * @param opens    the sessions it gives access to, e.g. "Bootcamp", "Personal training"
      * @param trial    a pass to try the business (profile tag TRIAL): for newcomers only
@@ -37,7 +38,7 @@ public class Catalogue {
             "ONE_MONTH", "1 month", "ONE_WEEK", "1 week", "ONE_DAY", "1 day", "ONE_SESSION", "1 session");
     /** What pta-customer applies to an article without a duration tag. */
     private static final String DEFAULT_DURATION = "1 year";
-    private static final List<String> KINDS = List.of("SUBSCRIPTION", "PASS");
+    private static final List<String> KINDS = List.of("SUBSCRIPTION", "PASS", "PROGRAM");
 
     @RestClient
     ShoppingClient shopping;
@@ -59,7 +60,12 @@ public class Catalogue {
     }
 
     private static Item toItem(Article offer, List<Article> sessions) {
-        var kind = offer.hasProfile("SUBSCRIPTION") ? "SUBSCRIPTION" : "PASS";
+        var kind = offer.hasProfile("SUBSCRIPTION") ? "SUBSCRIPTION" : offer.hasProfile("PROGRAM") ? "PROGRAM" : "PASS";
+        if ("PROGRAM".equals(kind)) {
+            return new Item(offer.id().id(), kind, offer.name().content(),
+                    offer.description() == null ? null : offer.description().content(),
+                    offer.price() == null ? null : offer.price().value(), null, null, List.of(), false);
+        }
         var duration = offer.profile().stream()
                 .map(Tag::name).map(DURATIONS::get)
                 .filter(java.util.Objects::nonNull)

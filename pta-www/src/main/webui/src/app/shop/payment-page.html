@@ -12,11 +12,19 @@
       @case ('ACTIVATED') {
         <p class="icon is-ok" aria-hidden="true">✓</p>
         <h1 id="payment-title">{{ t('payment.thanks') }}</h1>
-        <p>{{ t(p.appointment ? 'payment.sessionBooked' : 'payment.startsOn', { name: p.name, date: shortDate(p.startDate), amount: amount(p.amount, p.currency) }) }}</p>
-        <p class="links">
-          <a class="action is-primary" routerLink="/sessions">{{ t('payment.bookSession') }}</a>
-          <a class="action" routerLink="/">{{ t('payment.mySpace') }}</a>
-        </p>
+        @if (p.program) {
+          <p>{{ t('payment.programReady', { name: p.name, amount: amount(p.amount, p.currency) }) }}</p>
+          <p class="links">
+            <a class="action is-primary" routerLink="/me/programs">{{ t('payment.myProgram') }}</a>
+            <a class="action" routerLink="/">{{ t('payment.mySpace') }}</a>
+          </p>
+        } @else {
+          <p>{{ t(p.appointment ? 'payment.sessionBooked' : 'payment.startsOn', { name: p.name, date: shortDate(p.startDate), amount: amount(p.amount, p.currency) }) }}</p>
+          <p class="links">
+            <a class="action is-primary" routerLink="/sessions">{{ t('payment.bookSession') }}</a>
+            <a class="action" routerLink="/">{{ t('payment.mySpace') }}</a>
+          </p>
+        }
       }
       @case ('REFUNDED') {
         <h1 id="payment-title">{{ t('payment.refundedTitle') }}</h1>

@@ -120,6 +120,9 @@ public class MySpaceResource {
                     if (item.isEmpty()) {
                         return Uni.createFrom().failure(Problems.problem(422, "This subscription cannot be requested."));
                     }
+                    if ("PROGRAM".equals(item.get().kind())) {
+                        return Uni.createFrom().failure(Problems.problem(422, "A programme is bought online."));
+                    }
                     var trial = item.get().trial();
                     return customers.request(id, new CustomerClient.NewRequest(request.articleId()))
                             .map(r -> toRequest(r, Map.of(item.get().id(), item.get().name())))

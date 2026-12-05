@@ -34,7 +34,13 @@ public interface InvoicingClient {
     /** pta-invoicing's order; {@code amount} in centimes; {@code appointment}: the session, for a session paid when booked. */
     record Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
                  String status, String checkoutUrl, Instant createdAt, Instant paidAt, Instant activatedAt,
-                 UUID appointment) {
+                 UUID appointment, UUID program) {
+        /** An order for a subscription, a pass or a session. */
+        public Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
+                     String status, String checkoutUrl, Instant createdAt, Instant paidAt, Instant activatedAt, UUID appointment) {
+            this(id, customer, article, articleName, amount, currency, startDate, status, checkoutUrl, createdAt, paidAt,
+                    activatedAt, appointment, null);
+        }
     }
 
     record Availability(boolean available) {

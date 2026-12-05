@@ -204,6 +204,10 @@ export const pt: Messages = {
     and: ' e ',
   },
   shop: {
+    programs: "Programas",
+    programsIntro: "Exercícios para fazer em casa, sessão a sessão: seus depois de pagos, em «O meu programa».",
+    programFact: "Para seguir em «O meu programa»",
+    onlineOnly: "Só se compra online.",
     title: 'Loja',
     lead: 'Escolha como treinar connosco. Peça uma assinatura aqui e pague na agência: começa assim que a confirmarmos.',
     failed: 'Não foi possível carregar o catálogo.',
@@ -301,6 +305,8 @@ export const pt: Messages = {
     missing: 'Indique a sua data de nascimento, o seu género e a sua morada (código postal, localidade, país).',
   },
   payment: {
+    programReady: "{name} é seu: abra-o em «O meu programa». Pagou {amount}; a Stripe envia o recibo por e-mail.",
+    myProgram: "O meu programa",
     title: 'Pagamento',
     none: 'Nenhum pagamento a mostrar.',
     backToShop: 'Voltar à loja',
