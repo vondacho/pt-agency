@@ -74,6 +74,21 @@ public class ProgramService {
                 source.sessions(), author, Instant.now())));
     }
 
+    /**
+     * The customer's own copy of a template they bought (pta-invoicing, once paid), assigned to them from today: they
+     * follow it on the site, their coach may adapt it. The same order again: the same copy.
+     */
+    public Uni<Program> sold(UUID template, UUID customer, UUID order) {
+        if (customer == null || order == null) return Uni.createFrom().failure(new IllegalArgumentException("A programme sold names its customer and order."));
+        var id = UUID.nameUUIDFromBytes(("sold:" + order).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return programs.findOne(id).flatMap(existing -> existing != null ? Uni.createFrom().item(existing)
+                : one(template).flatMap(source -> {
+                    if (!source.template()) return Uni.createFrom().failure(new NotFoundException("No template " + template));
+                    return programs.save(new Program(id, customer, source.title(), source.notes(), source.weeks(),
+                            LocalDate.now(), Program.Status.ASSIGNED, source.sessions(), source.author(), Instant.now()));
+                }));
+    }
+
     public Uni<Void> remove(UUID id) {
         return programs.remove(id).flatMap(removed -> removed ? Uni.createFrom().voidItem()
                 : Uni.createFrom().failure(new NotFoundException("No programme " + id)));

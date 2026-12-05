@@ -2,7 +2,7 @@
 
 Each business's **exercise library**, its clients' **training profiles** (anamneses) the library is matched against,
 the **programmes** its coaches build from both, and the **marketplace** where businesses share exercises and sell
-packs of them. To come: selling programmes to customers.
+packs of them, and the programme templates the business sells to its customers.
 
 ## An exercise
 
@@ -86,6 +86,7 @@ Every call names its business (`X-PTA-Tenant`); `/platform/` calls do not.
 | `GET /programs/{id}` | one, with the exercises it names as the library has them now |
 | `POST /programs`, `PUT /programs/{id}`, `DELETE /programs/{id}` | a new one (a draft, `author` the coach), a change (its client and author stay; `status: ASSIGNED` assigns it), its removal |
 | `POST /programs/{id}/copy` | a draft copy for a client (`customer`, `author`), or another template |
+| `POST /programs/{id}/sold` (`customer`, `order`) | the customer's own copy of a template they bought (pta-invoicing, once paid), assigned from today; the same order again: the same copy |
 | `GET /customers/{id}/programs/followed` | the programmes assigned to the client, with their exercises: what the client sees |
 
 Refusals are problem documents (400, with the reason; 404 unknown in the business).

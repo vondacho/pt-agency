@@ -737,6 +737,13 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Block"
+    SoldInput:
+      type: object
+      properties:
+        customer:
+          $ref: "#/components/schemas/UUID"
+        order:
+          $ref: "#/components/schemas/UUID"
     Status:
       type: string
       enum:
@@ -1787,6 +1794,39 @@ paths:
         "400":
           description: Bad Request
       summary: Copy
+      tags:
+      - Program Resource
+  /programs/{id}/sold:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SoldInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+        "400":
+          description: Bad Request
+      summary: Sold
       tags:
       - Program Resource
 servers:

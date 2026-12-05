@@ -85,4 +85,20 @@ class ProgramResourceTest {
                 "blocks", List.of(Map.of("exercise", SALSA, "sets", 1, "reps", 8)))))).put("/programs/" + DevSeed.DANCE_FIT)
                 .then().statusCode(400);
     }
+
+    @Test
+    void a_template_bought_becomes_the_customer_s_own_programme_once_per_order() {
+        var client = UUID.randomUUID().toString();
+        var order = UUID.randomUUID().toString();
+        var sold = Map.of("customer", client, "order", order);
+        String id = as(DevSeed.LUISA).body(sold).post("/programs/" + DevSeed.DANCE_FIT + "/sold").then().statusCode(200)
+                .body("customer", equalTo(client), "status", equalTo("ASSIGNED"), "title", equalTo("Dance fit, 4 weeks"))
+                .extract().path("id");
+        // the same order again (a retried activation): the same copy
+        as(DevSeed.LUISA).body(sold).post("/programs/" + DevSeed.DANCE_FIT + "/sold").then().statusCode(200).body("id", equalTo(id));
+        as(DevSeed.LUISA).get("/customers/" + client + "/programs/followed").then().statusCode(200).body("program.id", contains(id));
+        // only a template is sold, in its business
+        as(DevSeed.LUISA).body(Map.of("customer", client, "order", UUID.randomUUID().toString())).post("/programs/" + id + "/sold").then().statusCode(404);
+        as(DevSeed.FRANCOIS).body(Map.of("customer", client, "order", UUID.randomUUID().toString())).post("/programs/" + DevSeed.DANCE_FIT + "/sold").then().statusCode(404);
+    }
 }

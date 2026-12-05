@@ -41,6 +41,10 @@ public class ProgramResource {
         }
     }
 
+    /** A template bought by a customer: the order paying for it. */
+    public record SoldInput(UUID customer, UUID order) {
+    }
+
     public record CopyInput(UUID customer, String author) {
     }
 
@@ -83,6 +87,14 @@ public class ProgramResource {
     public Uni<Program> change(@RestPath UUID id, ProgramInput input) {
         if (input == null) throw new BadRequestException("The programme is required.");
         return service.change(id, input.toDraft());
+    }
+
+    /** The customer's own copy of the template they bought, assigned to them (pta-invoicing, once paid). */
+    @POST
+    @Path("/programs/{id}/sold")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Uni<Program> sold(@RestPath UUID id, SoldInput input) {
+        return service.sold(id, input == null ? null : input.customer(), input == null ? null : input.order());
     }
 
     /** A draft copy of it, for a client (none: another template). */
