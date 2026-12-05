@@ -26,6 +26,7 @@ public class VocabularyResource {
                 "goals", names(Vocabulary.Goal.values()),
                 "contraindications", names(Vocabulary.Contraindication.values()),
                 "visibilities", names(Vocabulary.Visibility.values()),
+                "questions", names(ch.obya.pta.training.domain.Anamnesis.Question.values()),
                 "languages", Vocabulary.LANGUAGES);
     }
 

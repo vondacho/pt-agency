@@ -1,0 +1,59 @@
+package ch.obya.pta.training.infrastructure.data;
+
+import java.util.List;
+import java.util.UUID;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Sorts;
+import com.mongodb.client.model.Updates;
+
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.training.application.AnamnesisRepository;
+import ch.obya.pta.training.domain.Anamnesis;
+
+/** The anamneses in MongoDB, every query scoped to the current business; the latest version marked. */
+@ApplicationScoped
+public class MongoAnamnesisRepository implements AnamnesisRepository {
+
+    @Inject
+    TenantScope tenant;
+
+    @Override
+    public Uni<Anamnesis> current(UUID customer) {
+        return MongoAnamnesisEntity.<MongoAnamnesisEntity>find(tenant.filter(Filters.and(
+                        Filters.eq("customer", customer.toString()), Filters.eq("latest", true)))).firstResult()
+                .onItem().ifNotNull().transform(MongoAnamnesisEntity::toDomain);
+    }
+
+    @Override
+    public Uni<List<Anamnesis>> history(UUID customer) {
+        return MongoAnamnesisEntity.<MongoAnamnesisEntity>find(tenant.filter(Filters.eq("customer", customer.toString())),
+                        Sorts.descending("version")).list()
+                .map(l -> l.stream().map(MongoAnamnesisEntity::toDomain).toList());
+    }
+
+    @Override
+    public Uni<List<Anamnesis>> toReview() {
+        return MongoAnamnesisEntity.<MongoAnamnesisEntity>find(tenant.filter(Filters.and(
+                        Filters.eq("latest", true), Filters.eq("reviewedAt", null))), Sorts.ascending("submittedAt")).list()
+                .map(l -> l.stream().map(MongoAnamnesisEntity::toDomain).toList());
+    }
+
+    @Override
+    public Uni<Anamnesis> add(Anamnesis anamnesis) {
+        var document = MongoAnamnesisEntity.of(tenant.id(), anamnesis);
+        return MongoAnamnesisEntity.mongoCollection()
+                .updateMany(tenant.filter(Filters.eq("customer", document.customer)), Updates.set("latest", false))
+                .flatMap(x -> MongoAnamnesisEntity.mongoCollection().insertOne(document))
+                .replaceWith(anamnesis);
+    }
+
+    @Override
+    public Uni<Long> erase(UUID customer) {
+        return MongoAnamnesisEntity.delete(tenant.filter(Filters.eq("customer", customer.toString())));
+    }
+}

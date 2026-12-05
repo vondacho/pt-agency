@@ -2,6 +2,152 @@
   "openapi" : "3.1.0",
   "components" : {
     "schemas" : {
+      "AnamnesisInput" : {
+        "type" : "object",
+        "properties" : {
+          "goals" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Goal"
+            }
+          },
+          "level" : {
+            "$ref" : "#/components/schemas/Level"
+          },
+          "sessionsPerWeek" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minutesPerSession" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "equipment" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Equipment"
+            }
+          },
+          "conditions" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Contraindication"
+            }
+          },
+          "injuries" : {
+            "type" : "string"
+          },
+          "screening" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
+            }
+          },
+          "medications" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "consent" : {
+            "type" : "boolean"
+          },
+          "coach" : {
+            "type" : "string"
+          },
+          "reviewNotes" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AnamnesisView" : {
+        "type" : "object",
+        "properties" : {
+          "customer" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "goals" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Goal"
+            }
+          },
+          "level" : {
+            "$ref" : "#/components/schemas/Level"
+          },
+          "sessionsPerWeek" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minutesPerSession" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "equipment" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Equipment"
+            }
+          },
+          "conditions" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Contraindication"
+            }
+          },
+          "injuries" : {
+            "type" : "string"
+          },
+          "screening" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
+            }
+          },
+          "medications" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "consent" : {
+            "$ref" : "#/components/schemas/Consent"
+          },
+          "submittedAt" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "review" : {
+            "$ref" : "#/components/schemas/Review"
+          },
+          "doctorFirst" : {
+            "type" : "boolean"
+          },
+          "reviewed" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "Consent" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        }
+      },
       "Contraindication" : {
         "type" : "string",
         "enum" : [ "KNEE", "LOWER_BACK", "SHOULDER", "NECK", "HIP", "ANKLE", "WRIST", "PREGNANCY", "HYPERTENSION", "HEART", "OSTEOPOROSIS" ]
@@ -162,6 +308,30 @@
           }
         }
       },
+      "FittingView" : {
+        "type" : "object",
+        "properties" : {
+          "exercise" : {
+            "$ref" : "#/components/schemas/Exercise"
+          },
+          "suitable" : {
+            "type" : "boolean"
+          },
+          "levelOk" : {
+            "type" : "boolean"
+          },
+          "equipmentOk" : {
+            "type" : "boolean"
+          },
+          "flags" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Contraindication"
+            }
+          }
+        }
+      },
       "Goal" : {
         "type" : "string",
         "enum" : [ "STRENGTH", "HYPERTROPHY", "ENDURANCE", "CARDIO", "MOBILITY", "BALANCE", "REHAB", "WEIGHT_LOSS", "COORDINATION" ]
@@ -198,6 +368,20 @@
           }
         }
       },
+      "Review" : {
+        "type" : "object",
+        "properties" : {
+          "coach" : {
+            "type" : "string"
+          },
+          "at" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "notes" : {
+            "type" : "string"
+          }
+        }
+      },
       "UUID" : {
         "type" : "string",
         "format" : "uuid",
@@ -210,6 +394,268 @@
     }
   },
   "paths" : {
+    "/anamneses/to-review" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AnamnesisView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "To Review",
+        "tags" : [ "Anamnesis Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
+    "/customers/{customer}/anamnesis" : {
+      "put" : {
+        "parameters" : [ {
+          "name" : "customer",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnamnesisInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnamnesisView"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Submit",
+        "tags" : [ "Anamnesis Resource" ]
+      },
+      "delete" : {
+        "parameters" : [ {
+          "name" : "customer",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Erase",
+        "tags" : [ "Anamnesis Resource" ]
+      },
+      "get" : {
+        "parameters" : [ {
+          "name" : "customer",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnamnesisView"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Current",
+        "tags" : [ "Anamnesis Resource" ]
+      }
+    },
+    "/customers/{customer}/anamnesis/history" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "customer",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AnamnesisView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "History",
+        "tags" : [ "Anamnesis Resource" ]
+      }
+    },
+    "/customers/{customer}/anamnesis/review" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "customer",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnamnesisInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnamnesisView"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Review",
+        "tags" : [ "Anamnesis Resource" ]
+      }
+    },
+    "/customers/{customer}/exercises" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "customer",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FittingView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Fittings",
+        "tags" : [ "Anamnesis Resource" ]
+      }
+    },
     "/exercises" : {
       "get" : {
         "parameters" : [ {

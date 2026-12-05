@@ -1,7 +1,7 @@
 # pta-training
 
-Each business's **exercise library**: the exercises its coaches write, illustrate and use. To come (see the plan):
-clients' anamneses, personalised programs, sharing and selling exercises between businesses (the marketplace).
+Each business's **exercise library**, and its clients' **training profiles** (anamneses) the library is matched
+against. To come: personalised programmes, sharing and selling exercises between businesses (the marketplace).
 
 ## An exercise
 
@@ -10,12 +10,24 @@ clients' anamneses, personalised programs, sharing and selling exercises between
 - its **demonstration**: up to 6 **pictures** stored with it (JPEG, PNG or WebP, at most 5 MB each, their first bytes
   checked against their type) and a **video linked** (YouTube or Vimeo, https): no video is hosted;
 - what it is, in a fixed vocabulary (`GET /platform/vocabulary`): its **level** (beginner, intermediate, advanced),
-  **muscles**, **movements**, **equipment** needed (none: body weight), **goals**, and the **contraindications**
+  **muscles**, **movements**, **equipment** it needs, all of it (none: body weight), **goals**, and the **contraindications**
   (knee, lower back, pregnancy, high blood pressure…) it may not suit — a client's anamnesis will name their conditions
   with the same words, to flag it for them;
 - who may use it (**visibility**): `PRIVATE` (its business), `SHARED` (every business, free), `FOR_SALE` (businesses
   buying a pack holding it); only stored for now, used by the marketplace to come;
 - its **author**, the coach's account (set by the coach workspace).
+
+## A training profile (anamnesis)
+
+Health data: see [ADR 0006](../docs/architecture/0006-health-data-anamnesis.md). A client's, in a business: their
+goals, level, sessions a week and their length, the equipment they have (body weight always), the conditions to take
+care of (the contraindications' words), injuries, medication and notes in their own words, and a health screening of
+seven yes/no questions — one yes, a doctor first (`doctorFirst`). The client's **consent** to the processing of these
+data is required the first time (its date and wording kept). Each submission is a new version, to review; a coach's
+review is another version, completing it (the screening and consent stay the client's) with their notes.
+
+**Matching**: an exercise *suits* a client when it is of their level or below and needs nothing but their equipment; it
+is *flagged* with the conditions of theirs it may not suit. Never hidden: the coach decides.
 
 ## API
 
@@ -26,15 +38,22 @@ Every call names its business (`X-PTA-Tenant`); `/platform/` calls do not.
 | `GET /exercises?q=&level=&equipment=&muscle=&goal=&visibility=` | the library, by name; `q`: words of its name (any language), `level`: at most this level, `equipment` (repeated): the equipment there is — only exercises needing nothing else |
 | `GET /exercises/{id}`, `POST /exercises`, `PUT /exercises/{id}`, `DELETE /exercises/{id}` | one exercise; a change keeps its author and pictures; removing it removes its pictures |
 | `POST /exercises/{id}/pictures` (body: the image, `Content-Type` its type), `GET`/`DELETE /exercises/{id}/pictures/{name}` | its pictures |
-| `GET /platform/vocabulary` | the words exercises are described with |
+| `GET /platform/vocabulary` | the words exercises and profiles are described with (with the health `questions`) |
+| `GET /customers/{id}/anamnesis`, `…/history` | the client's current version (404: none), every version the latest first |
+| `PUT /customers/{id}/anamnesis` | the client's answers, `consent: true` the first time: a new version, to review |
+| `POST /customers/{id}/anamnesis/review` | a coach's review (`coach`, `reviewNotes`, the profile completed): a new version, reviewed |
+| `DELETE /customers/{id}/anamnesis` | erases every version |
+| `GET /anamneses/to-review` | the latest versions not reviewed, the oldest first |
+| `GET /customers/{id}/exercises` | the library as it fits the client: `suitable`, `levelOk`, `equipmentOk`, `flags` |
 
 Refusals are problem documents (400, with the reason; 404 unknown in the business).
 
 ## Data
 
-MongoDB `pta-training`: `exercise` (one document per exercise, `tenantId` its business) and `picture` (the images, as
-binaries, `<exercise>/<name>`). In dev and tests, `DevSeed` writes François Marques' and Luisa Castañeda's libraries
-again at each start.
+MongoDB `pta-training`: `exercise` (one document per exercise, `tenantId` its business), `picture` (the images, as
+binaries, `<exercise>/<name>`) and `anamnesis` (one document per version, the latest marked). In dev and tests,
+`DevSeed` writes François Marques' and Luisa Castañeda's libraries again at each start, and Luisa's client Camille's
+profile (a knee to take care of, a yes to a health question), to review.
 
 ## Run
 

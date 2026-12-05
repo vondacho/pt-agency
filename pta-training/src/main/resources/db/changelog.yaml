@@ -21,3 +21,17 @@ databaseChangeLog:
             collectionName: picture
             keys: '{ "tenantId": 1, "exercise": 1 }'
             options: '{ "name": "picture_tenant_exercise" }'
+  - changeSet:
+      id: 0.2.0-anamnesis
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: anamnesis
+        - createIndex:
+            collectionName: anamnesis
+            keys: '{ "tenantId": 1, "customer": 1, "version": -1 }'
+            options: '{ "name": "anamnesis_customer_version", "unique": true }'
+        - createIndex:
+            collectionName: anamnesis
+            keys: '{ "tenantId": 1, "latest": 1, "reviewedAt": 1 }'
+            options: '{ "name": "anamnesis_to_review" }'

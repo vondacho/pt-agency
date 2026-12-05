@@ -20,6 +20,7 @@ import com.mongodb.client.model.Filters;
 import io.quarkus.arc.profile.IfBuildProfile;
 import io.quarkus.runtime.StartupEvent;
 
+import ch.obya.pta.training.domain.Anamnesis;
 import ch.obya.pta.training.domain.Exercise;
 import ch.obya.pta.training.domain.Vocabulary;
 import ch.obya.pta.training.domain.Vocabulary.Level;
@@ -28,7 +29,8 @@ import ch.obya.pta.training.domain.Vocabulary.Visibility;
 
 /**
  * Development and test data only, written again at each start: the libraries of François Marques (strength and
- * personal training) and Luisa Castañeda (Zumba and conditioning). Their pictures are added through the API.
+ * personal training) and Luisa Castañeda (Zumba and conditioning), and the anamnesis of Luisa's client Camille, to
+ * review. Pictures are added through the API.
  */
 @Singleton
 @IfBuildProfile(anyOf = {"dev", "test"})
@@ -36,6 +38,8 @@ public class DevSeed {
 
     public static final String FRANCOIS = "francois-marques";
     public static final String LUISA = "luisa-castaneda";
+    /** Luisa's client Camille Roux (pta-customer's), whose anamnesis is seeded, to review. */
+    public static final UUID CAMILLE = UUID.fromString("21000000-0000-0000-0000-000000000001");
     /** François' goblet squat, for the tests. */
     public static final UUID GOBLET_SQUAT = UUID.fromString("70000000-0000-0000-0000-000000000001");
 
@@ -46,15 +50,25 @@ public class DevSeed {
         MongoExerciseEntity.delete(Filters.in("_id", all.stream().map(e -> e.id).toList()))
                 .flatMap(deleted -> MongoExerciseEntity.persist(all))
                 .await().indefinitely();
+        // Camille's anamnesis: submitted, a knee to take care of, to review
+        var camille = MongoAnamnesisEntity.of(LUISA, new Anamnesis(CAMILLE, 1,
+                Set.of(CARDIO, WEIGHT_LOSS), Level.BEGINNER, 2, 60, Set.of(MAT, BANDS), Set.of(KNEE),
+                "Operated on the left knee (meniscus) in 2023; it hurts when I jump.",
+                Map.of(Anamnesis.Question.BONE_OR_JOINT, true, Anamnesis.Question.HEART_OR_BLOOD_PRESSURE, false),
+                null, "I'd like to dance without pain.", new Anamnesis.Consent(Instant.parse("2026-12-01T18:00:00Z"),
+                Anamnesis.CONSENT_TEXT), Instant.parse("2026-12-01T18:00:00Z"), null));
+        MongoAnamnesisEntity.delete(Filters.eq("customer", CAMILLE.toString()))
+                .flatMap(deleted -> camille.persist())
+                .await().indefinitely();
     }
 
     static List<Exercise> francois() {
         var coach = "francois";
         return List.of(
-                exercise(1, "Goblet squat", "Squat goblet", "Squat holding a kettlebell or dumbbell against the chest.",
+                exercise(1, "Goblet squat", "Squat goblet", "Squat holding a dumbbell against the chest.",
                         "Feet shoulder-width apart\nHold the weight against the chest, elbows down\nSit back and down, chest up\nPush through the heels to stand",
                         "https://www.youtube.com/watch?v=MeIiIdhvXT4", Level.BEGINNER, Set.of(QUADRICEPS, GLUTES, CORE),
-                        Set.of(Pattern.SQUAT), Set.of(KETTLEBELL, DUMBBELLS), Set.of(STRENGTH, HYPERTROPHY), Set.of(KNEE),
+                        Set.of(Pattern.SQUAT), Set.of(DUMBBELLS), Set.of(STRENGTH, HYPERTROPHY), Set.of(KNEE),
                         Visibility.SHARED, coach),
                 exercise(2, "Romanian deadlift", "Soulevé de terre roumain", "Hip hinge with a barbell, knees softly bent.",
                         "Hold the bar at hip height\nPush the hips back, bar close to the legs\nStop when the back would round\nDrive the hips forward to stand",
@@ -74,7 +88,7 @@ public class DevSeed {
                         Set.of(STRENGTH, BALANCE), Set.of(PREGNANCY), Visibility.PRIVATE, coach),
                 exercise(6, "Farmer's carry", "Marche du fermier", "Walk tall with a heavy weight in each hand.",
                         "Pick up the weights with a flat back\nWalk with short steps, shoulders down\nPut them down with a flat back",
-                        null, Level.INTERMEDIATE, Set.of(FULL_BODY, CORE), Set.of(Pattern.CARRY), Set.of(KETTLEBELL, DUMBBELLS),
+                        null, Level.INTERMEDIATE, Set.of(FULL_BODY, CORE), Set.of(Pattern.CARRY), Set.of(DUMBBELLS),
                         Set.of(STRENGTH, ENDURANCE), Set.of(LOWER_BACK, HYPERTENSION), Visibility.FOR_SALE, coach));
     }
 
