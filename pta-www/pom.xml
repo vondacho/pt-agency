@@ -9,14 +9,14 @@
     <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
   </parent>
   <artifactId>pta-www</artifactId>
-  <version>0.22.0</version>
+  <version>0.23.0</version>
   <packaging>jar</packaging>
   <description>Public web front of the agency: hosts the participant SPA and relays its API calls to the backing services</description>
   <dependencies>
     <dependency>
       <groupId>${project.groupId}</groupId>
       <artifactId>pta-common</artifactId>
-      <version>0.11.0</version>
+      <version>0.13.0</version>
     </dependency>
     <dependency>
       <groupId>io.quarkiverse.quinoa</groupId>

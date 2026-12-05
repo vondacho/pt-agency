@@ -12,9 +12,9 @@ appointment service it opens (`/api/appointments/services` gives each service it
 been a customer does not see it, and asking for it is refused.
 
 **Signing in**: the platform's one sign-in, in the colours of the business: the site asks for its organization
-(`organization:<slug>`, one OIDC tenant per business, `BusinessSignIn`), whose name, logo, colours, site and languages the
-sign-in pages show (see [pta-auth](../pta-auth/README.md#the-businesss-sign-in-pages)); `/brand/logo` serves its logo
-whatever its kind.
+(`organization:<slug>`, one OIDC tenant per business, pta-common's `BusinessSignIn`), whose name, logo, colours, site
+and languages the sign-in pages show (see [pta-auth](../pta-auth/README.md#the-businesss-sign-in-pages));
+`/brand/logo` and `/brand/banner` serve its logo and first header picture whatever their kind.
 
 ## Run locally
 

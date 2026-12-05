@@ -1,5 +1,7 @@
 package ch.obya.pta.www.auth;
 
+import ch.obya.pta.common.tenant.edge.BusinessSignIn;
+
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;

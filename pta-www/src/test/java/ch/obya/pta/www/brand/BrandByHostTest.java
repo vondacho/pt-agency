@@ -98,6 +98,8 @@ class BrandByHostTest {
     @Test
     void the_logo_whatever_its_kind_for_the_sign_in_pages() {
         given().header("Host", LUISA).when().get("/brand/logo").then().statusCode(200).contentType("image/png");
+        when(registry.asset("luisa-castaneda", "banner.jpg")).thenReturn(Uni.createFrom().item(RestResponse.ok(new byte[]{4, 5})));
+        given().header("Host", LUISA).when().get("/brand/banner").then().statusCode(200).contentType("image/jpeg");
         given().header("Host", "nobody.example").when().get("/brand/logo").then().statusCode(404);
     }
 

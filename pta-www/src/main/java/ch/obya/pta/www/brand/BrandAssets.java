@@ -70,13 +70,19 @@ public class BrandAssets {
         return candidates.stream().filter(this::exists).findFirst().map(name -> "/brand/" + name);
     }
 
-    /** {@code /brand/logo}: the business's logo, whatever its kind (SVG first, else PNG), for pages elsewhere (sign-in). */
-    static final List<String> LOGOS = List.of("logo.svg", "logo.png");
+    /**
+     * Stable names for pages elsewhere (the sign-in pages), whatever the business's files are: {@code /brand/logo} (SVG
+     * first, else PNG) and {@code /brand/banner} (its first header picture).
+     */
+    static final Map<String, List<String>> ALIASES = Map.of(
+            "logo", List.of("logo.svg", "logo.png"),
+            "banner", java.util.stream.Stream.of("banner-1", "banner")
+                    .flatMap(n -> java.util.stream.Stream.of("jpg", "webp", "png", "svg").map(ext -> n + "." + ext)).toList());
 
     private void serve(RoutingContext rc) {
         var name = rc.pathParam("file");
-        if ("logo".equals(name)) {
-            logo(rc);
+        if (ALIASES.containsKey(name)) {
+            alias(rc, ALIASES.get(name));
             return;
         }
         if (!FILE_NAME.matcher(name).matches()) {
@@ -97,16 +103,17 @@ public class BrandAssets {
                 });
     }
 
-    private void logo(RoutingContext rc) {
+    /** The first of the business's files among the candidates (its own; a business with none: 404). */
+    private void alias(RoutingContext rc, List<String> candidates) {
         if (resolver.fixed().isPresent()) {
-            var found = LOGOS.stream().filter(n -> own(n).isPresent() || builtIn(n).isPresent()).findFirst();
-            send(rc, found.orElse("logo.svg"), found.flatMap(this::read), 3600);
+            var found = candidates.stream().filter(n -> own(n).isPresent() || builtIn(n).isPresent()).findFirst();
+            send(rc, found.orElse(candidates.getFirst()), found.flatMap(this::read), 3600);
             return;
         }
         resolver.byHost(rc.request().host())
                 .flatMap(business -> {
-                    var found = business.flatMap(b -> LOGOS.stream().filter(n -> b.asset(n).isPresent()).findFirst());
-                    return found.isEmpty() ? Uni.createFrom().item(new Object[]{"logo.svg", Optional.<byte[]>empty()})
+                    var found = business.flatMap(b -> candidates.stream().filter(n -> b.asset(n).isPresent()).findFirst());
+                    return found.isEmpty() ? Uni.createFrom().item(new Object[]{candidates.getFirst(), Optional.<byte[]>empty()})
                             : registry.asset(business.get().id(), found.get())
                                     .map(r -> new Object[]{found.get(), Optional.of(r.getEntity())});
                 })
