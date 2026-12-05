@@ -40,7 +40,9 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             /* what a course (session article) is about; absent for other articles */
             CourseDetails course,
             /* booked as an appointment in the coach's free slots (personal training); absent for other articles */
-            AppointmentDetails appointment) {
+            AppointmentDetails appointment,
+            /* the programme template sold (pta-training's), for a PROGRAM article; absent for other articles */
+            java.util.UUID program) {
 
         public State {
             ifNullThrow(name, CommonProblem.AttributeNotNull.toException("Article.name"));
@@ -51,12 +53,19 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
     }
 
     public Article(ArticleId id, Name name, Text description, Validity validity, Set<Tag> profile, Set<Tag> grants, Quota quota, Price price) {
-        super(id, new State(name, description, validity, price, profile, grants, quota, null, null));
+        super(id, new State(name, description, validity, price, profile, grants, quota, null, null, null));
         andEvent(new ArticleCreated(id));
     }
 
     public Article(Name name, Text description, Validity validity, Set<Tag> profile, Set<Tag> grants, Quota quota, Price price) {
         this(ArticleId.create(), name, description, validity, profile, grants, quota, price);
+    }
+
+    /** A PROGRAM article names the template it sells; no other article does. */
+    public static void checkProgram(Set<Tag> profile, java.util.UUID program) {
+        var isProgram = profile != null && profile.contains(Tag.Default.PROGRAM.toTag());
+        if (isProgram && program == null) throw ch.obya.pta.shopping.domain.util.ArticleProblem.ProgramInvalid.toException("names the template it sells").get();
+        if (!isProgram && program != null) throw ch.obya.pta.shopping.domain.util.ArticleProblem.ProgramInvalid.toException("article is tagged PROGRAM").get();
     }
 
     @Override
@@ -121,13 +130,21 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             return this;
         }
 
+        /** Makes the article a programme sold (a template of pta-training's), or a regular one again (null). */
+        public Modifier sells(java.util.UUID program) {
+            stateBuilder.program(program);
+            return this;
+        }
+
         public Modifier consume(int count) {
             stateBuilder.quota(state.quota.consume(count));
             return this;
         }
 
         public void done() {
-            state = stateBuilder.build();
+            var next = stateBuilder.build();
+            checkProgram(next.profile(), next.program());
+            state = next;
             andEvent(new ArticleModified(id));
         }
     }

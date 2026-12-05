@@ -164,4 +164,31 @@ class ArticleResourceTest {
                 .when().post()
                 .then().statusCode(400); // refused while reading the input: the rules are in AppointmentDetailsTest
     }
+
+    @Test
+    void a_programme_sells_one_of_the_business_s_templates() {
+        as(ch.obya.pta.shopping.Tenancy.LUISA).when().get("/61000000-0000-0000-0000-000000000001").then().statusCode(200)
+                .body("profile.name", contains("PROGRAM"), "program", equalTo("72000000-0000-0000-0000-000000000011"));
+
+        var name = "Strong back " + System.nanoTime();
+        var template = UUID.randomUUID().toString();
+        var id = as(FRANCOIS).contentType("application/json").body("""
+                        {"name":{"content":"%s"},"description":{"content":"Six weeks"},
+                         "validity":{"from":"2026-01-01"},"price":{"value":49.0},"profile":[{"name":"PROGRAM"}],"grants":[],
+                         "program":"%s"}""".formatted(name, template))
+                .when().post()
+                .then().statusCode(201).extract().path("id");
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200).body("program", equalTo(template));
+
+        // a programme names its template; nothing else names one
+        as(FRANCOIS).contentType("application/json").body("""
+                        {"name":{"content":"No template %s"},"description":{"content":"-"},
+                         "validity":{"from":"2026-01-01"},"price":{"value":49.0},"profile":[{"name":"PROGRAM"}],"grants":[]}""".formatted(name))
+                .when().post().then().statusCode(400).body("code", equalTo("ProgramInvalid"));
+        as(FRANCOIS).contentType("application/json").body("""
+                        {"name":{"content":"A pass %s"},"description":{"content":"-"},
+                         "validity":{"from":"2026-01-01"},"price":{"value":49.0},"profile":[{"name":"PASS"}],"grants":[],
+                         "program":"%s"}""".formatted(name, template))
+                .when().post().then().statusCode(400).body("code", equalTo("ProgramInvalid"));
+    }
 }

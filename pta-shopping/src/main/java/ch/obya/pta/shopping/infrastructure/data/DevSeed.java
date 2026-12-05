@@ -146,6 +146,12 @@ public class DevSeed {
         all.add(article("51000000-0000-0000-0000-000000000002", "Abonnement mensuel",
                 "Tous les cours de Zumba pendant un mois", from, null, 79.0, null, null,
                 Set.of("SUBSCRIPTION", "ONE_MONTH"), Set.of("SESSION", "COURSE", "ZUMBA")));
+        // her template "Dance fit, 4 weeks" (pta-training's DevSeed.DANCE_FIT), the customer's own once bought
+        var danceFit = article("61000000-0000-0000-0000-000000000001", "Programme Dance fit",
+                "Quatre semaines d'exercices à la maison entre les cours, à votre nom", from, null, 39.0, null, null,
+                Set.of("PROGRAM"), Set.of());
+        danceFit.program = "72000000-0000-0000-0000-000000000011";
+        all.add(danceFit);
         return all;
     }
 

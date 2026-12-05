@@ -23,7 +23,9 @@ public record ArticleDto(
         Set<Tag> grants,
         Quota quota,
         CourseDetails course,
-        ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment
+        ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment,
+        /* the programme template sold, for a PROGRAM article */
+        java.util.UUID program
 ) {
     public static ArticleDto from(Article article) {
         var state = article.state();
@@ -38,6 +40,7 @@ public record ArticleDto(
                 .quota(state.quota())
                 .course(state.course())
                 .appointment(state.appointment())
+                .program(state.program())
                 .build();
     }
 }

@@ -48,11 +48,13 @@ public class ArticleService {
                                  Quota quota,
                                  Price price,
                                  CourseDetails course,
-                                 ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment) {
+                                 ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment,
+                                 java.util.UUID program) {
         return checkUniqueness(null, name, validity).replaceWith(
                 Uni.createFrom().item(() -> {
+                            Article.checkProgram(profile, program);
                             var article = new Article(name.standardize(), description, validity, profile, grants, quota, price);
-                            if (course != null || appointment != null) article.modify().describe(course).offer(appointment).done();
+                            if (course != null || appointment != null || program != null) article.modify().describe(course).offer(appointment).sells(program).done();
                             return article;
                         })
                         .flatMap(a -> repository.save(a).replaceWith(a))

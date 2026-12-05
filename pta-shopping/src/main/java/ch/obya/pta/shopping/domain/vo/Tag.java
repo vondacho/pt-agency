@@ -13,7 +13,9 @@ public record Tag(String name) {
         ONE_YEAR, THREE_MONTHS, TWO_MONTHS, ONE_MONTH, ONE_WEEK, ONE_DAY, ONE_SESSION,
         DRINK, SNACK, MASS_GAINER,
         WELLNESS, SAUNA, HAMMAM, SWIMMING, MASSAGE,
-        FREE, CHARGEABLE;
+        FREE, CHARGEABLE,
+        /** a programme of exercises (one of the business's templates, pta-training's), the customer's own once bought */
+        PROGRAM;
 
         public Tag toTag() {
             return from(this);

@@ -58,6 +58,8 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
 
     // appointment details, for services booked in the coach's free slots
     public Integer appointmentMinutes;
+    /** the programme template sold, for a PROGRAM article */
+    public String program;
     public List<FormatDocument> appointmentFormats;
     public Integer maxPeople;
     public Boolean equipmentIncluded;
@@ -105,8 +107,9 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse() || appointmentMinutes != null) {
+        if (hasCourse() || appointmentMinutes != null || program != null) {
             article.modify()
+                    .sells(program == null ? null : UUID.fromString(program))
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
                             appointmentFormats == null ? List.of() : appointmentFormats.stream()
@@ -146,6 +149,7 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
         }).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
         this.maxPeople = appointment == null ? null : appointment.maxPeople();
         this.equipmentIncluded = appointment == null ? null : appointment.equipmentIncluded();
+        this.program = state.program() == null ? null : state.program().toString();
         return this;
     }
 

@@ -9,3 +9,8 @@ trial).
 
 **A trial**: a pass whose profile has the tag `TRIAL` (e.g. one class, at a reduced price) lets someone try the
 business; pta-customer sells it to newcomers only, and the shop of pta-www shows it first, to them only.
+
+**A programme**: an article whose profile has the tag `PROGRAM` names the template it sells (`program`, one of the
+business's programme templates in pta-training); no other article names one (problem `ProgramInvalid`). Bought online
+only, the customer then gets their own copy of the template (pta-invoicing, pta-training). Luisa's dev catalogue sells
+"Programme Dance fit" (CHF 39).

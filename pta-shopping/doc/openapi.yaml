@@ -46,6 +46,8 @@ components:
           $ref: "#/components/schemas/CourseDetails"
         appointment:
           $ref: "#/components/schemas/AppointmentDetails"
+        program:
+          $ref: "#/components/schemas/UUID"
     ArticleId:
       type: object
       properties:

@@ -64,6 +64,9 @@
           },
           "appointment" : {
             "$ref" : "#/components/schemas/AppointmentDetails"
+          },
+          "program" : {
+            "$ref" : "#/components/schemas/UUID"
           }
         }
       },

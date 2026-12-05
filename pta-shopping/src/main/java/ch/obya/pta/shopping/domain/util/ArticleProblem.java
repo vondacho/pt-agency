@@ -15,7 +15,8 @@ public enum ArticleProblem implements Problem {
     NoCustomer("Article %s does not exist."),
     AlreadyExisting("Article (%s) already exists in the period (%s,%s)."),
     CancellationHoursInvalid("Cancellation hours (%s) must not be negative."),
-    AppointmentInvalid("An appointment service needs %s.");
+    AppointmentInvalid("An appointment service needs %s."),
+    ProgramInvalid("A programme %s.");
 
     private final String text;
 }
