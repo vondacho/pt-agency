@@ -350,5 +350,7 @@ export const de: Messages = {
     copiedDone: "{name} ist in Ihre Bibliothek kopiert: Sie können sie ändern.",
     usedHint: "Von ihrem Eigentümer geteilt: in Programmen nutzen; zum Ändern vom Marktplatz kopieren.",
     stopUsing: "Nicht mehr nutzen",
+    bought: "Gekauft",
+    boughtHint: "In einem Paket gekauft: für Ihre Programme, so wie der Eigentümer sie führt.",
   },
 };

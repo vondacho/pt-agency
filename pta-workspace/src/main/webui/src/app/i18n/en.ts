@@ -349,5 +349,7 @@ export const en = {
     copiedDone: "{name} is copied into your library: it is yours to change.",
     usedHint: "Shared by its owner: use it in programmes; copy it from the marketplace to change it.",
     stopUsing: "Stop using it",
+    bought: "Bought",
+    boughtHint: "Bought in a pack: yours to use in programmes, as its owner keeps it.",
   },
 };

@@ -350,5 +350,7 @@ export const es: Messages = {
     copiedDone: "{name} se ha copiado en tu biblioteca: puedes cambiarlo.",
     usedHint: "Compartido por su propietario: úsalo en programas; cópialo desde el mercado para cambiarlo.",
     stopUsing: "Dejar de usarlo",
+    bought: "Comprado",
+    boughtHint: "Comprado en un pack: tuyo para tus programas, tal como lo mantiene su dueño.",
   },
 };

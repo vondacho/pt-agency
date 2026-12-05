@@ -61,6 +61,9 @@ business sharing each, searched like the library. A coach uses one as it is (it 
 only; "Stop using it" takes it out) or copies it into the library as the business's own, to change it ("Copied from
 …"); the coach copying it is the copy's author. See [pta-training](../pta-training/README.md#sharing).
 
+**Bought**: the exercises of a pack the business bought (its owner, in the back office) show in the library "From …"
+and "Bought", read only and kept: no "Stop using it". See [pta-training](../pta-training/README.md#selling-packs).
+
 ## Profiles
 
 **Profiles** (`/profiles`): the business's clients' training profiles waiting for a review, the oldest first; a

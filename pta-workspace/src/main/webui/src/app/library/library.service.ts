@@ -53,6 +53,8 @@ export interface Exercise extends ExerciseInput {
   /** The business it was copied from. */
   copiedFrom?: string | null;
   copiedFromName?: string | null;
+  /** Bought in a pack of its owner's: kept in the library, read only. */
+  licensed?: boolean;
 }
 
 /** An exercise another business shares, with whether the library already uses it or holds a copy of it. */

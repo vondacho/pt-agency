@@ -64,6 +64,14 @@ describe('LibraryPage', () => {
     http.expectOne('/api/library/exercises').flush([copy]);
   });
 
+  it('shows an exercise bought in a pack as bought, kept in the library', async () => {
+    const swing: Exercise = { ...squat, id: 'b1', name: { en: 'Kettlebell swing' }, visibility: 'FOR_SALE', owner: 'francois-marques', ownerName: 'François Marques', licensed: true };
+    const card = (await render([swing])).nativeElement.querySelector('.exercise-card') as HTMLElement;
+    expect(card.querySelector('.badges')?.textContent).toContain('Bought');
+    expect(card.querySelector<HTMLButtonElement>('.exercise-open')?.disabled).toBe(true);
+    expect([...card.querySelectorAll('button')].some(b => b.textContent?.includes('Stop using it'))).toBe(false);
+  });
+
   it('searches by the equipment there is', async () => {
     const fixture = await render([squat]);
     const mat = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLLabelElement>('.library-search .tags label')]
