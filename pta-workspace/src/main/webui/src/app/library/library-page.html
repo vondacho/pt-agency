@@ -1,7 +1,10 @@
 <div class="page-head">
   <h1>{{ t('library.title') }}</h1>
   @if (!editing()) {
-    <button type="button" class="button is-primary" (click)="create()">{{ t('library.new') }}</button>
+    <span class="actions">
+      <a class="button" routerLink="/marketplace">{{ t('marketplace.open') }}</a>
+      <button type="button" class="button is-primary" (click)="create()">{{ t('library.new') }}</button>
+    </span>
   }
 </div>
 
@@ -159,8 +162,8 @@
     } @else {
       <ul class="exercise-list">
         @for (x of list; track x.id) {
-          <li class="panel exercise-card">
-            <button type="button" class="exercise-open" (click)="edit(x)">
+          <li class="panel exercise-card" [class.is-used]="x.owner">
+            <button type="button" class="exercise-open" (click)="x.owner ? null : edit(x)" [disabled]="!!x.owner">
               @if (x.pictures.length) {
                 <img [src]="pictureUrl(x, x.pictures[0])" alt="" loading="lazy">
               } @else {
@@ -170,12 +173,21 @@
             </button>
             <p class="badges">
               <span class="badge">{{ word('levels', x.level) }}</span>
-              <span class="badge" [class.is-ok]="x.visibility === 'SHARED'">{{ word('visibilities', x.visibility) }}</span>
+              @if (x.owner) {
+                <span class="badge is-ok">{{ t('marketplace.from', { name: x.ownerName || x.owner }) }}</span>
+              } @else {
+                <span class="badge" [class.is-ok]="x.visibility === 'SHARED'">{{ word('visibilities', x.visibility) }}</span>
+              }
               @if (x.videoUrl) { <span class="badge">{{ t('library.hasVideo') }}</span> }
             </p>
             <p class="muted">{{ joined('muscles', x.muscles) }}</p>
             @if (x.contraindications.length) {
               <p class="contra"><span class="badge is-caution">{{ t('library.notFor') }}</span> {{ joined('contraindications', x.contraindications) }}</p>
+            }
+            @if (x.copiedFrom) { <p class="muted">{{ t('marketplace.copiedFrom', { name: x.copiedFromName || x.copiedFrom }) }}</p> }
+            @if (x.owner) {
+              <p class="muted">{{ t('marketplace.usedHint') }}</p>
+              <p><button type="button" class="button" (click)="stopUsing(x)">{{ t('marketplace.stopUsing') }}</button></p>
             }
           </li>
         }

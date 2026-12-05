@@ -47,6 +47,19 @@ export interface Exercise extends ExerciseInput {
   author: string;
   pictures: Picture[];
   updatedAt: string;
+  /** The business whose it is, when used as it shares it (read only); absent: the library's own. */
+  owner?: string | null;
+  ownerName?: string | null;
+  /** The business it was copied from. */
+  copiedFrom?: string | null;
+  copiedFromName?: string | null;
+}
+
+/** An exercise another business shares, with whether the library already uses it or holds a copy of it. */
+export interface Offer extends Exercise {
+  owner: string;
+  used: boolean;
+  copied: boolean;
 }
 
 /** What the library is searched by; empty criteria keep every exercise. */
@@ -88,6 +101,27 @@ export class LibraryService {
     return firstValueFrom(this.http.delete<void>(`/api/library/exercises/${id}`));
   }
 
+  /** What other businesses share. */
+  marketplace(search: Search): Promise<Offer[]> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(search)) {
+      if (key === 'visibility') continue;
+      if (Array.isArray(value)) value.forEach(v => (params = params.append(key, v)));
+      else if (value) params = params.set(key, value);
+    }
+    return firstValueFrom(this.http.get<Offer[]>('/api/marketplace', { params }));
+  }
+
+  /** Uses a shared exercise as it is. */
+  use(id: string): Promise<Exercise> {
+    return firstValueFrom(this.http.post<Exercise>(`/api/marketplace/${id}/use`, null));
+  }
+
+  /** Copies a shared exercise as the library's own. */
+  copy(id: string): Promise<Exercise> {
+    return firstValueFrom(this.http.post<Exercise>(`/api/marketplace/${id}/copy`, null));
+  }
+
   addPicture(id: string, file: File): Promise<Picture> {
     return firstValueFrom(this.http.post<Picture>(`/api/library/exercises/${id}/pictures`, file,
       { headers: { 'Content-Type': file.type } }));
@@ -107,4 +141,9 @@ export function pictureUrl(exercise: Pick<Exercise, 'id'>, picture: Picture): st
 export function inLang(texts: Texts | null | undefined, lang: string): string {
   if (!texts) return '';
   return texts[lang as ExerciseLang] ?? Object.values(texts).find(v => !!v) ?? '';
+}
+
+/** The picture of a shared exercise, in the marketplace. */
+export function sharedPictureUrl(exercise: Pick<Exercise, 'id'>, picture: Picture): string {
+  return `/api/marketplace/${exercise.id}/pictures/${picture.name}`;
 }

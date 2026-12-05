@@ -1,0 +1,78 @@
+<p><a routerLink="/library">{{ t('marketplace.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t('marketplace.title') }}</h1>
+</div>
+<p class="muted">{{ t('marketplace.lead') }}</p>
+
+@if (vocabulary(); as v) {
+  <form class="panel library-search" role="search" (submit)="$event.preventDefault(); load()">
+    <div class="form">
+      <label class="field"><span>{{ t('library.search') }}</span>
+        <input type="search" name="q" [value]="search().q" (input)="filter({ q: $any($event.target).value })">
+      </label>
+      <label class="field"><span>{{ t('library.levelAtMost') }}</span>
+        <select name="level" (change)="filter({ level: $any($event.target).value })">
+          <option value="">{{ t('library.any') }}</option>
+          @for (l of v.levels; track l) { <option [value]="l">{{ word('levels', l) }}</option> }
+        </select>
+      </label>
+      <label class="field"><span>{{ t('library.tag.muscles') }}</span>
+        <select name="muscle" (change)="filter({ muscle: $any($event.target).value })">
+          <option value="">{{ t('library.any') }}</option>
+          @for (m of v.muscles; track m) { <option [value]="m">{{ word('muscles', m) }}</option> }
+        </select>
+      </label>
+      <label class="field"><span>{{ t('library.tag.goals') }}</span>
+        <select name="goal" (change)="filter({ goal: $any($event.target).value })">
+          <option value="">{{ t('library.any') }}</option>
+          @for (g of v.goals; track g) { <option [value]="g">{{ word('goals', g) }}</option> }
+        </select>
+      </label>
+    </div>
+  </form>
+}
+
+@if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
+@if (done(); as message) { <p class="message is-ok" role="status">{{ message }}</p> }
+
+@if (offers(); as list) {
+  @if (list.length === 0) {
+    <p class="empty">{{ filtered() ? t('library.noneFound') : t('marketplace.none') }}</p>
+  } @else {
+    <ul class="exercise-list">
+      @for (o of list; track o.id) {
+        <li class="panel exercise-card offer">
+          <div class="exercise-open">
+            @if (o.pictures.length) {
+              <img [src]="pictureUrl(o, o.pictures[0])" alt="" loading="lazy">
+            } @else {
+              <span class="no-picture" aria-hidden="true">{{ inLang(o.name, lang()).slice(0, 1) }}</span>
+            }
+            <span class="exercise-name">{{ inLang(o.name, lang()) }}</span>
+          </div>
+          <p class="badges">
+            <span class="badge">{{ word('levels', o.level) }}</span>
+            <span class="badge is-ok">{{ t('marketplace.from', { name: o.ownerName || o.owner }) }}</span>
+            @if (o.videoUrl) { <span class="badge">{{ t('library.hasVideo') }}</span> }
+          </p>
+          @if (inLang(o.description, lang()); as d) { <p>{{ d }}</p> }
+          @if (o.contraindications.length) {
+            <p class="contra"><span class="badge is-caution">{{ t('library.notFor') }}</span>
+              @for (c of o.contraindications; track c; let last = $last) { {{ word('contraindications', c) }}@if (!last) {,} }</p>
+          }
+          <p class="actions">
+            @if (o.used) {
+              <span class="badge is-ok">{{ t('marketplace.inLibrary') }}</span>
+            } @else {
+              <button type="button" class="button is-primary" [disabled]="busy() === o.id" (click)="use(o)">{{ t('marketplace.use') }}</button>
+            }
+            <button type="button" class="button" [disabled]="busy() === o.id" (click)="copy(o)">{{ o.copied ? t('marketplace.copyAgain') : t('marketplace.copy') }}</button>
+          </p>
+          @if (o.copied) { <p class="muted">{{ t('marketplace.youHaveACopy') }}</p> }
+        </li>
+      }
+    </ul>
+  }
+} @else {
+  <p class="muted">{{ t('common.loading') }}</p>
+}

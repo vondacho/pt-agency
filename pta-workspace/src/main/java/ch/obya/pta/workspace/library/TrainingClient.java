@@ -39,6 +39,27 @@ public interface TrainingClient {
     Uni<List<Map<String, Object>>> exercises(@RestQuery String q, @RestQuery String level, @RestQuery List<String> equipment,
                                              @RestQuery String muscle, @RestQuery String goal, @RestQuery String visibility);
 
+    // the marketplace: what other businesses share, for the request's business
+
+    @GET
+    @Path("/marketplace")
+    Uni<List<Map<String, Object>>> marketplace(@RestQuery String q, @RestQuery String level, @RestQuery List<String> equipment,
+                                               @RestQuery String muscle, @RestQuery String goal);
+
+    @POST
+    @Path("/marketplace/{id}/use")
+    Uni<Map<String, Object>> use(@RestPath UUID id);
+
+    @POST
+    @Path("/marketplace/{id}/copy")
+    @Consumes(MediaType.APPLICATION_JSON)
+    Uni<Map<String, Object>> copy(@RestPath UUID id, Map<String, Object> copy);
+
+    @GET
+    @Path("/marketplace/{id}/pictures/{name}")
+    @Produces({"image/jpeg", "image/png", "image/webp"})
+    Uni<RestResponse<byte[]>> sharedPicture(@RestPath UUID id, @RestPath String name);
+
     @GET
     @Path("/exercises/{id}")
     Uni<Map<String, Object>> exercise(@RestPath UUID id);

@@ -56,6 +56,11 @@ relays it, in the request's business). Coaches search it (words, level at most, 
 who may use it), write exercises in the languages they choose (they are their author), add up to 6 pictures and link a
 YouTube or Vimeo video. `PTA_TRAINING_URL`: pta-training's base URL (dev: `http://localhost:8089`).
 
+**Marketplace** (`/marketplace`, from the library): the exercises other businesses share, with the name of the
+business sharing each, searched like the library. A coach uses one as it is (it shows in the library "From …", read
+only; "Stop using it" takes it out) or copies it into the library as the business's own, to change it ("Copied from
+…"); the coach copying it is the copy's author. See [pta-training](../pta-training/README.md#sharing).
+
 ## Profiles
 
 **Profiles** (`/profiles`): the business's clients' training profiles waiting for a review, the oldest first; a

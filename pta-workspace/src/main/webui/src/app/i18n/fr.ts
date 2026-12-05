@@ -150,7 +150,7 @@ export const fr: Messages = {
     nameRequired: "Donnez un nom à l’exercice.",
     visibilityHint: {
       PRIVATE: "Cette entreprise seulement.",
-      SHARED: "Toutes les entreprises de la plateforme, gratuitement.",
+      SHARED: "Toutes les entreprises de la plateforme, gratuitement : elles l’utilisent tel quel ou le copient. Le rendre privé à nouveau le retire du marché, pas à celles qui l’utilisent déjà.",
       FOR_SALE: "Les entreprises qui achètent un pack qui le contient.",
     },
     tag: {
@@ -332,5 +332,23 @@ export const fr: Messages = {
       ASSIGNED: "Attribué",
       ARCHIVED: "Archivé",
     },
+  },
+  marketplace: {
+    open: "Marché",
+    back: "‹ Bibliothèque",
+    title: "Marché",
+    lead: "Des exercices que d’autres entreprises de la plateforme partagent, gratuitement. Utilisez-en un tel quel — il reste le leur, leurs modifications vous parviennent — ou copiez-le dans votre bibliothèque pour le modifier.",
+    none: "Aucune entreprise ne partage d’exercices pour l’instant.",
+    "from": "De {name}",
+    copiedFrom: "Copié de la bibliothèque de {name}.",
+    use: "L’utiliser tel quel",
+    copy: "Copier dans ma bibliothèque",
+    copyAgain: "Copier à nouveau",
+    inLibrary: "Dans votre bibliothèque",
+    youHaveACopy: "Votre bibliothèque en a une copie.",
+    usedDone: "{name} est dans votre bibliothèque.",
+    copiedDone: "{name} est copié dans votre bibliothèque : à vous de le modifier.",
+    usedHint: "Partagé par son propriétaire : utilisez-le dans vos programmes ; copiez-le depuis le marché pour le modifier.",
+    stopUsing: "Ne plus l’utiliser",
   },
 };

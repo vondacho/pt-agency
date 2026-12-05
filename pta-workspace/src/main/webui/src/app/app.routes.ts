@@ -4,6 +4,7 @@ import { AgendaPage } from './agenda/agenda-page';
 import { AvailabilityPage } from './availability/availability-page';
 import { LibraryPage } from './library/library-page';
 import { ProfilePage } from './profiles/profile-page';
+import { MarketplacePage } from './library/marketplace-page';
 import { ProgramPage } from './programs/program-page';
 import { ProgramsPage } from './programs/programs-page';
 import { ProfilesPage } from './profiles/profiles-page';
@@ -17,5 +18,6 @@ export const routes: Routes = [
   { path: 'profiles/:customer', component: ProfilePage, title: 'Profile · Coach workspace' },
   { path: 'programs', component: ProgramsPage, title: 'Programmes · Coach workspace' },
   { path: 'programs/:id', component: ProgramPage, title: 'Programme · Coach workspace' },
+  { path: 'marketplace', component: MarketplacePage, title: 'Marketplace · Coach workspace' },
   { path: '**', redirectTo: 'agenda' },
 ];

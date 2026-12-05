@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -31,7 +32,7 @@ describe('LibraryPage', () => {
   }
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -42,6 +43,25 @@ describe('LibraryPage', () => {
     expect(card.textContent).toContain('Beginner');
     expect(card.textContent).toContain('Shared');
     expect(card.querySelector('.contra')!.textContent).toContain('Knee');
+  });
+
+  it('shows another business\'s exercise it uses as theirs, read only, and stops using it', async () => {
+    const pushUp: Exercise = { ...squat, id: 'p1', name: { en: 'Push-up' }, owner: 'francois-marques', ownerName: 'François Marques' };
+    const copy: Exercise = { ...squat, id: 'c1', name: { en: 'Plank' }, visibility: 'PRIVATE', copiedFrom: 'francois-marques', copiedFromName: 'François Marques' };
+    const fixture = await render([pushUp, copy]);
+    const page = fixture.nativeElement as HTMLElement;
+    const [used, copied] = [...page.querySelectorAll<HTMLElement>('.exercise-card')];
+    expect(used.querySelector('.badges')?.textContent).toContain('From François Marques');
+    expect(used.querySelector<HTMLButtonElement>('.exercise-open')?.disabled).toBe(true);
+    expect(copied.textContent).toContain('Copied from François Marques');
+    expect(copied.querySelector<HTMLButtonElement>('.exercise-open')?.disabled).toBe(false);
+
+    [...used.querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent?.includes('Stop using it'))!.click();
+    const stop = http.expectOne('/api/library/exercises/p1');
+    expect(stop.request.method).toBe('DELETE');
+    stop.flush(null);
+    await new Promise(r => setTimeout(r));
+    http.expectOne('/api/library/exercises').flush([copy]);
   });
 
   it('searches by the equipment there is', async () => {
@@ -61,7 +81,7 @@ describe('LibraryPage', () => {
   it('writes a new exercise in the chosen language', async () => {
     const fixture = await render([]);
     const page = fixture.nativeElement as HTMLElement;
-    (page.querySelector('.page-head .button') as HTMLButtonElement).click();
+    (page.querySelector('.page-head button.is-primary') as HTMLButtonElement).click();
     fixture.detectChanges();
     const fr = [...page.querySelectorAll<HTMLButtonElement>('.writing .lang')].find(b => b.textContent!.includes('FR'))!;
     fr.click();
@@ -84,7 +104,7 @@ describe('LibraryPage', () => {
   it('refuses an exercise without a name', async () => {
     const fixture = await render([]);
     const page = fixture.nativeElement as HTMLElement;
-    (page.querySelector('.page-head .button') as HTMLButtonElement).click();
+    (page.querySelector('.page-head button.is-primary') as HTMLButtonElement).click();
     fixture.detectChanges();
     (page.querySelector('form.exercise-editor') as HTMLFormElement).dispatchEvent(new Event('submit'));
     fixture.detectChanges();

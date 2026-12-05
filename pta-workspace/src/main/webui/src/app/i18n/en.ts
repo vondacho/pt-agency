@@ -149,7 +149,7 @@ export const en = {
     nameRequired: "Give the exercise a name.",
     visibilityHint: {
       PRIVATE: "Only this business.",
-      SHARED: "Every business of the platform, free.",
+      SHARED: "Every business of the platform, free: they use it as it is or copy it. Making it private again takes it off the marketplace, not from those already using it.",
       FOR_SALE: "Businesses that buy a pack holding it.",
     },
     tag: {
@@ -331,5 +331,23 @@ export const en = {
       ASSIGNED: "Assigned",
       ARCHIVED: "Archived",
     },
+  },
+  marketplace: {
+    open: "Marketplace",
+    back: "‹ Library",
+    title: "Marketplace",
+    lead: "Exercises other businesses of the platform share, free. Use one as it is — it stays theirs, their changes reach you — or copy it into your library to change it.",
+    none: "No business shares exercises yet.",
+    "from": "From {name}",
+    copiedFrom: "Copied from {name}’s library.",
+    use: "Use it as it is",
+    copy: "Copy to my library",
+    copyAgain: "Copy again",
+    inLibrary: "In your library",
+    youHaveACopy: "Your library holds a copy of it.",
+    usedDone: "{name} is in your library.",
+    copiedDone: "{name} is copied into your library: it is yours to change.",
+    usedHint: "Shared by its owner: use it in programmes; copy it from the marketplace to change it.",
+    stopUsing: "Stop using it",
   },
 };

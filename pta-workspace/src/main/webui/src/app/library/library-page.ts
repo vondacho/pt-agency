@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { problemDetail } from '../api';
 import { Key, lang, t } from '../i18n/i18n';
@@ -19,6 +20,7 @@ type Tag = 'muscles' | 'patterns' | 'equipment' | 'goals' | 'contraindications';
  */
 @Component({
   selector: 'pta-library-page',
+  imports: [RouterLink],
   templateUrl: './library-page.html',
 })
 export class LibraryPage {
@@ -65,6 +67,16 @@ export class LibraryPage {
     this.service.find(this.search())
       .then(list => this.exercises.set(list))
       .catch(e => this.loadError.set(problemDetail(e)));
+  }
+
+  /** Stops using another business's exercise: it leaves the library, theirs stays. */
+  protected async stopUsing(x: Exercise) {
+    try {
+      await this.service.remove(x.id);
+      this.load();
+    } catch (e) {
+      this.loadError.set(problemDetail(e));
+    }
   }
 
   protected filter(changes: Partial<Search>) {

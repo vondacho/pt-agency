@@ -150,7 +150,7 @@ export const de: Messages = {
     nameRequired: "Geben Sie der Übung einen Namen.",
     visibilityHint: {
       PRIVATE: "Nur dieses Unternehmen.",
-      SHARED: "Alle Unternehmen der Plattform, kostenlos.",
+      SHARED: "Alle Unternehmen der Plattform, kostenlos: Sie nutzen die Übung, wie sie ist, oder kopieren sie. Wieder privat gemacht, verschwindet sie vom Marktplatz, nicht bei denen, die sie schon nutzen.",
       FOR_SALE: "Unternehmen, die ein Paket mit ihr kaufen.",
     },
     tag: {
@@ -332,5 +332,23 @@ export const de: Messages = {
       ASSIGNED: "Zugewiesen",
       ARCHIVED: "Archiviert",
     },
+  },
+  marketplace: {
+    open: "Marktplatz",
+    back: "‹ Bibliothek",
+    title: "Marktplatz",
+    lead: "Übungen, die andere Unternehmen der Plattform teilen, kostenlos. Nutzen Sie eine, wie sie ist – sie bleibt deren, ihre Änderungen erreichen Sie – oder kopieren Sie sie in Ihre Bibliothek, um sie zu ändern.",
+    none: "Noch teilt kein Unternehmen Übungen.",
+    "from": "Von {name}",
+    copiedFrom: "Aus der Bibliothek von {name} kopiert.",
+    use: "So nutzen",
+    copy: "In meine Bibliothek kopieren",
+    copyAgain: "Nochmals kopieren",
+    inLibrary: "In Ihrer Bibliothek",
+    youHaveACopy: "Ihre Bibliothek hat eine Kopie davon.",
+    usedDone: "{name} ist in Ihrer Bibliothek.",
+    copiedDone: "{name} ist in Ihre Bibliothek kopiert: Sie können sie ändern.",
+    usedHint: "Von ihrem Eigentümer geteilt: in Programmen nutzen; zum Ändern vom Marktplatz kopieren.",
+    stopUsing: "Nicht mehr nutzen",
   },
 };

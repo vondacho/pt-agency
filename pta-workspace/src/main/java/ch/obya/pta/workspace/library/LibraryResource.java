@@ -44,6 +44,9 @@ public class LibraryResource {
     @Inject
     Coach coach;
 
+    @Inject
+    BusinessNames names;
+
     /** The words exercises are described with. */
     @GET
     @Path("/vocabulary")
@@ -57,13 +60,13 @@ public class LibraryResource {
                                                     @RestQuery List<String> equipment, @RestQuery String muscle,
                                                     @RestQuery String goal, @RestQuery String visibility) {
         return relay(training.exercises(blank(q), blank(level), equipment == null || equipment.isEmpty() ? null : equipment,
-                blank(muscle), blank(goal), blank(visibility)));
+                blank(muscle), blank(goal), blank(visibility))).flatMap(names::named);
     }
 
     @GET
     @Path("/exercises/{id}")
     public Uni<Map<String, Object>> exercise(@RestPath UUID id) {
-        return relay(training.exercise(id));
+        return relay(training.exercise(id)).flatMap(names::named);
     }
 
     /** A new exercise, by the signed-in coach. */
