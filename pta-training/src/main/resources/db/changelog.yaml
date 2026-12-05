@@ -1,0 +1,23 @@
+# Collections and indexes of pta-training, applied at start by Liquibase MongoDB. Never edit an applied changeset:
+# add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 0.1.0-exercise
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: exercise
+        - createIndex:
+            collectionName: exercise
+            keys: '{ "tenantId": 1, "level": 1 }'
+            options: '{ "name": "exercise_tenant_level" }'
+        - createIndex:
+            collectionName: exercise
+            keys: '{ "visibility": 1 }'
+            options: '{ "name": "exercise_visibility" }'
+        - createCollection:
+            collectionName: picture
+        - createIndex:
+            collectionName: picture
+            keys: '{ "tenantId": 1, "exercise": 1 }'
+            options: '{ "name": "picture_tenant_exercise" }'

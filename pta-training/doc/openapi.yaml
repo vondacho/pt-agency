@@ -1,0 +1,485 @@
+---
+openapi: 3.1.0
+components:
+  schemas:
+    Contraindication:
+      type: string
+      enum:
+      - KNEE
+      - LOWER_BACK
+      - SHOULDER
+      - NECK
+      - HIP
+      - ANKLE
+      - WRIST
+      - PREGNANCY
+      - HYPERTENSION
+      - HEART
+      - OSTEOPOROSIS
+    Equipment:
+      type: string
+      enum:
+      - NONE
+      - MAT
+      - DUMBBELLS
+      - KETTLEBELL
+      - BARBELL
+      - BANDS
+      - TRX
+      - BENCH
+      - PULL_UP_BAR
+      - BOX
+      - BALL
+      - MACHINE
+    Exercise:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        name:
+          type: object
+          additionalProperties:
+            type: string
+        description:
+          type: object
+          additionalProperties:
+            type: string
+        instructions:
+          type: object
+          additionalProperties:
+            type: string
+        videoUrl:
+          type: string
+        level:
+          $ref: "#/components/schemas/Level"
+        muscles:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Muscle"
+        patterns:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Pattern"
+        equipment:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Equipment"
+        goals:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Goal"
+        contraindications:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Contraindication"
+        visibility:
+          $ref: "#/components/schemas/Visibility"
+        author:
+          type: string
+        pictures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Picture"
+        updatedAt:
+          $ref: "#/components/schemas/Instant"
+    ExerciseInput:
+      type: object
+      properties:
+        name:
+          type: object
+          additionalProperties:
+            type: string
+        description:
+          type: object
+          additionalProperties:
+            type: string
+        instructions:
+          type: object
+          additionalProperties:
+            type: string
+        videoUrl:
+          type: string
+        level:
+          $ref: "#/components/schemas/Level"
+        muscles:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Muscle"
+        patterns:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Pattern"
+        equipment:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Equipment"
+        goals:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Goal"
+        contraindications:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Contraindication"
+        visibility:
+          $ref: "#/components/schemas/Visibility"
+        author:
+          type: string
+    Goal:
+      type: string
+      enum:
+      - STRENGTH
+      - HYPERTROPHY
+      - ENDURANCE
+      - CARDIO
+      - MOBILITY
+      - BALANCE
+      - REHAB
+      - WEIGHT_LOSS
+      - COORDINATION
+    Instant:
+      type: string
+      format: date-time
+      examples:
+      - 2022-03-10T16:15:50Z
+    Level:
+      type: string
+      enum:
+      - BEGINNER
+      - INTERMEDIATE
+      - ADVANCED
+    Muscle:
+      type: string
+      enum:
+      - CHEST
+      - BACK
+      - SHOULDERS
+      - ARMS
+      - CORE
+      - GLUTES
+      - QUADRICEPS
+      - HAMSTRINGS
+      - CALVES
+      - FULL_BODY
+    Pattern:
+      type: string
+      enum:
+      - SQUAT
+      - HINGE
+      - LUNGE
+      - PUSH
+      - PULL
+      - CARRY
+      - ROTATION
+      - LOCOMOTION
+      - ISOMETRIC
+      - DANCE
+    Picture:
+      type: object
+      properties:
+        name:
+          type: string
+        contentType:
+          type: string
+        size:
+          type: integer
+          format: int64
+    UUID:
+      type: string
+      format: uuid
+      pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+    Visibility:
+      type: string
+      enum:
+      - PRIVATE
+      - SHARED
+      - FOR_SALE
+paths:
+  /exercises:
+    get:
+      parameters:
+      - name: equipment
+        in: query
+        schema:
+          type: array
+          items:
+            $ref: "#/components/schemas/Equipment"
+      - name: goal
+        in: query
+        schema:
+          $ref: "#/components/schemas/Goal"
+      - name: level
+        in: query
+        schema:
+          $ref: "#/components/schemas/Level"
+      - name: muscle
+        in: query
+        schema:
+          $ref: "#/components/schemas/Muscle"
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: visibility
+        in: query
+        schema:
+          $ref: "#/components/schemas/Visibility"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exercise"
+      summary: Find
+      tags:
+      - Exercise Resource
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExerciseInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercise"
+        "400":
+          description: Bad Request
+      summary: Create
+      tags:
+      - Exercise Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /exercises/{id}:
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "204":
+          description: No Content
+      summary: Remove
+      tags:
+      - Exercise Resource
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercise"
+      summary: One
+      tags:
+      - Exercise Resource
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExerciseInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercise"
+        "400":
+          description: Bad Request
+      summary: Change
+      tags:
+      - Exercise Resource
+  /exercises/{id}/pictures:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+      summary: Add Picture
+      tags:
+      - Exercise Resource
+  /exercises/{id}/pictures/{name}:
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "204":
+          description: No Content
+      summary: Remove Picture
+      tags:
+      - Exercise Resource
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            image/jpeg: {}
+            image/png: {}
+            image/webp: {}
+      summary: Picture
+      tags:
+      - Exercise Resource
+  /platform/vocabulary:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
+      summary: Vocabulary
+      tags:
+      - Vocabulary Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+info:
+  title: Training API
+  version: 1.0.0
+  description: Each business's exercise library
+servers:
+- url: http://localhost:8080
+  description: Auto generated value
+- url: http://0.0.0.0:8080
+  description: Auto generated value
