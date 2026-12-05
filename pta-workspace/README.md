@@ -48,3 +48,11 @@ herself (test credentials in `pta-auth/realm/dev/pta-realm.json`).
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL` | base URLs of the services |
 | `PTA_TENANT`, `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | the business served, see the [root README](../README.md) |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | the realm URL of pta-auth's Keycloak and the secret of the client `pta-workspace` |
+
+## Library
+
+**Library** (`/library`): the business's exercises, from [pta-training](../pta-training/README.md) (`/api/library/…`
+relays it, in the request's business). Coaches search it (words, level at most, the equipment there is, muscle, goal,
+who may use it), write exercises in the languages they choose (they are their author), add up to 6 pictures and link a
+YouTube or Vimeo video. `PTA_TRAINING_URL`: pta-training's base URL (dev: `http://localhost:8089`).
+

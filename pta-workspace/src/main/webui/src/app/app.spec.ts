@@ -39,7 +39,7 @@ describe('App', () => {
   it('offers a coach of the business their agenda, in the business it is', async () => {
     const page = await render({ name: 'Léa Dubois', coach: true, business: luisa, instructor: { id: 'i1', name: 'Léa Dubois' } });
     // Luisa's business offers no appointments: nothing to be available for
-    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda']);
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Library']);
     expect(page.querySelector('.account .me')?.textContent).toBe('Léa Dubois');
     expect(page.querySelector('.brand-name')?.textContent).toContain('Luisa Castañeda');
     expect(page.querySelector('.logo')?.textContent?.trim()).toBe('LC');
@@ -61,7 +61,7 @@ describe('App', () => {
   it('offers the availability where the business takes appointments', async () => {
     const page = await render({ name: 'Léa Dubois', coach: true, instructor: { id: 'i1', name: 'Léa Dubois' },
       business: { id: 'francois-marques', name: 'François Marques', offerings: ['APPOINTMENTS', 'PASSES'] } });
-    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Availability']);
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Availability', 'Library']);
   });
   it('speaks the business\'s languages, switched in the header and kept', async () => {
     const fixture = TestBed.createComponent(App);
@@ -79,7 +79,7 @@ describe('App', () => {
     switches[0].click();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Disponibilités']);
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Disponibilités', 'Bibliothèque']);
     expect(page.querySelector('.sign')?.textContent).toBe('Se déconnecter');
     expect(page.querySelector('.lang[aria-pressed="true"]')?.textContent).toBe('FR');
     expect(localStorage.getItem('pta-lang')).toBe('fr');
@@ -90,7 +90,7 @@ describe('App', () => {
     const page = await render({ name: 'Léa Dubois', coach: true, business: luisa, instructor: { id: 'i1', name: 'Léa Dubois' },
       languages: ['de'], defaultLanguage: 'de' });
     expect(page.querySelector('.langs')).toBeNull();
-    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda']);
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Bibliothek']);
     expect(page.querySelector('.sign')?.textContent).toBe('Abmelden');
     expect(document.title).toBe('Coach-Bereich · Luisa Castañeda');
   });

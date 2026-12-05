@@ -441,3 +441,152 @@ ol.agenda {
     }
   }
 }
+
+/* The exercise library: cards to open, the editor's tags and pictures. */
+.library-search {
+  margin-bottom: 1rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+
+  legend {
+    padding: 0 0.3rem;
+    color: var(--text-secondary);
+  }
+
+  .hint {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  &.is-caution {
+    border-color: var(--caution);
+  }
+}
+
+.exercise-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise-card {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+
+  p {
+    margin: 0;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+}
+
+.exercise-open {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  img,
+  .no-picture {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    object-fit: cover;
+  }
+
+  .no-picture {
+    display: grid;
+    place-items: center;
+    background: var(--muted-tint);
+    color: var(--muted);
+    font-size: 2.5rem;
+    font-weight: 700;
+  }
+
+  &:hover .exercise-name,
+  &:focus-visible .exercise-name {
+    text-decoration: underline;
+  }
+}
+
+.exercise-name {
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+
+.exercise-editor {
+  h2 {
+    margin-top: 0;
+  }
+
+  .writing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+
+    .lang[aria-pressed='true'] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+
+  .lang {
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+.pictures {
+  margin-top: 1.25rem;
+}
+
+.picture-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: start;
+  }
+
+  img {
+    width: 10rem;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    object-fit: cover;
+  }
+}
+
