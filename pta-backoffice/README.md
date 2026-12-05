@@ -4,7 +4,9 @@
 The agency staff's back office. It hosts the staff SPA (Angular, in `src/main/webui`, served by Quinoa) and relays
 its API calls (`/api/**`) to pta-shopping, pta-customer, pta-booking, pta-invoicing and pta-training. It stores no data.
 
-- **Articles**: the shop's sessions, subscriptions and passes; create, change, close (no longer on sale) or remove.
+- **Articles**: the shop's sessions, subscriptions, passes and programmes; create, change, close (no longer on sale) or
+  remove. A programme (`PROGRAM`) sells one of the business's templates (pta-training's, chosen in the form): once
+  paid online, the customer gets their own copy, assigned to them, which their coach may adapt.
   To let newcomers try the business, sell a pass tagged `TRIAL` (e.g. one class at a reduced price): only someone who
   has never been a customer may buy it.
 - **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription

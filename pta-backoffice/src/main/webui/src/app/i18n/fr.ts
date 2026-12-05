@@ -76,6 +76,12 @@ export const fr: Messages = {
     closed: 'Fermé',
   },
   article: {
+    programme: "Le programme vendu",
+    programmeNote: "Une fois payé en ligne, le client reçoit sa propre copie du modèle, qui lui est attribuée : il la suit dans « Mon programme » sur le site, son coach peut l’adapter.",
+    template: "Modèle",
+    chooseTemplate: "Choisissez le modèle vendu.",
+    noTemplate: "Aucun modèle pour l’instant : les coachs les écrivent dans l’espace coach (Programmes).",
+    weeks: "{n} semaines",
     title: 'Article',
     newTitle: 'Nouvel article',
     back: 'Retour aux articles',

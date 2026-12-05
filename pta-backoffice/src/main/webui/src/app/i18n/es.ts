@@ -76,6 +76,12 @@ export const es: Messages = {
     closed: 'Cerrado',
   },
   article: {
+    programme: "El programa vendido",
+    programmeNote: "Una vez pagado en línea, el cliente recibe su propia copia de la plantilla, asignada a él: la sigue en «Mi programa» en el sitio, su entrenador puede adaptarla.",
+    template: "Plantilla",
+    chooseTemplate: "Elige la plantilla que se vende.",
+    noTemplate: "Aún no hay plantillas: los entrenadores las escriben en su espacio (Programas).",
+    weeks: "{n} semanas",
     title: 'Artículo',
     newTitle: 'Nuevo artículo',
     back: 'Volver a los artículos',

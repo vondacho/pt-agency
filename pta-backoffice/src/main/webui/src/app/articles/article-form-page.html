@@ -40,6 +40,20 @@
       }
     </div>
 
+    @if (isProgram()) {
+      <h2>{{ t('article.programme') }}</h2>
+      <p class="muted">{{ t('article.programmeNote') }}</p>
+      <label class="field wide"><span>{{ t('article.template') }}</span>
+        <select formControlName="program">
+          <option value="">{{ t('article.chooseTemplate') }}</option>
+          @for (tpl of templates() ?? []; track tpl.id) {
+            <option [value]="tpl.id">{{ tpl.title }}@if (tpl.weeks) { · {{ t('article.weeks', { n: tpl.weeks }) }} }</option>
+          }
+        </select>
+      </label>
+      @if (templates()?.length === 0) { <p class="muted">{{ t('article.noTemplate') }}</p> }
+    }
+
     @if (isSession()) {
       <h2>{{ t('article.course') }}</h2>
       <div class="form">

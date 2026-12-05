@@ -23,6 +23,15 @@ export interface Article {
   quotaMax?: number | null;
   course?: Course | null;
   onSale?: boolean;
+  /** For a programme (PROGRAM): the template it sells, the customer's own copy once bought. */
+  program?: string | null;
+}
+
+/** A programme template of the business, for a programme article to sell. */
+export interface Template {
+  id: string;
+  title: string;
+  weeks?: number | null;
 }
 
 /** The kinds the list filters on. */
@@ -33,6 +42,11 @@ export class ArticlesService {
   private readonly http = inject(HttpClient);
 
   readonly tags = httpResource<string[]>(() => '/api/articles/tags', { defaultValue: [] });
+
+  /** The business's programme templates (asked when a programme is written). */
+  templates(): Promise<Template[]> {
+    return firstValueFrom(this.http.get<Template[]>('/api/articles/programs'));
+  }
 
   list(kind: string | null): Promise<Article[]> {
     return firstValueFrom(this.http.get<Article[]>('/api/articles', { params: kind ? { tag: kind } : {} }));

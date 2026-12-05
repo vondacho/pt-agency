@@ -14,10 +14,11 @@ import java.util.stream.Collectors;
  * @param grants  the kinds of articles a subscription or pass gives access to
  * @param course  for session articles: objectives, level, prerequisites, what to bring, cancellation deadline
  * @param onSale  whether the article is on sale today (computed)
+ * @param program for a programme (PROGRAM): the template it sells, pta-training's; the customer's own copy once bought
  */
 public record ArticleView(UUID id, String name, String description, LocalDate validFrom, LocalDate validTo, Double price,
                           Set<String> profile, Set<String> grants, Integer quotaMin, Integer quotaMax, Course course,
-                          Boolean onSale) {
+                          Boolean onSale, UUID program) {
 
     public record Course(List<String> objectives, String level, String prerequisites, String whatToBring, Integer cancellationHours) {
     }
@@ -30,7 +31,7 @@ public record ArticleView(UUID id, String name, String description, LocalDate va
                 a.price() == null ? null : a.price().value(), names(a.profile()), names(a.grants()),
                 a.quota() == null ? null : a.quota().min(), a.quota() == null ? null : a.quota().max(),
                 c == null ? null : new Course(c.objectives(), c.level(), c.prerequisites(), c.whatToBring(), c.cancellationHours()),
-                from != null && !from.isAfter(today) && (to == null || !to.isBefore(today)));
+                from != null && !from.isAfter(today) && (to == null || !to.isBefore(today)), a.program());
     }
 
     /** pta-shopping's representation; a quota without minimum nor maximum, or an empty course, is left out. */
@@ -45,7 +46,8 @@ public record ArticleView(UUID id, String name, String description, LocalDate va
                 tags(profile), tags(grants),
                 quotaMin == null && quotaMax == null ? null : new ShoppingClient.Quota(quotaMin, quotaMax),
                 hasCourse ? new ShoppingClient.Course(course.objectives() == null ? List.of() : course.objectives(), course.level(),
-                        course.prerequisites(), course.whatToBring(), course.cancellationHours()) : null);
+                        course.prerequisites(), course.whatToBring(), course.cancellationHours()) : null,
+                program);
     }
 
     private static String text(ShoppingClient.Content content) {

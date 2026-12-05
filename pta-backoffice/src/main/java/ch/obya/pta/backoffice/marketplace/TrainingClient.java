@@ -31,6 +31,11 @@ public interface TrainingClient {
     @Path("/packs")
     Uni<List<Map<String, Object>>> packs();
 
+    /** The business's programmes; {@code templates}: its templates only. */
+    @GET
+    @Path("/programs")
+    Uni<List<Map<String, Object>>> programs(@RestQuery boolean templates);
+
     @POST
     @Path("/packs")
     @Consumes(MediaType.APPLICATION_JSON)

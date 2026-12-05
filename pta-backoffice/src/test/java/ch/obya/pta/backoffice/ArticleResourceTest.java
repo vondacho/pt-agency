@@ -116,4 +116,24 @@ class ArticleResourceTest {
         given().when().get("/api/articles").then().statusCode(502).body("detail", equalTo("The articles are temporarily unavailable."));
         given().when().get("/api/articles/tags").then().statusCode(200).body("$", hasItem("PERSONAL_TRAINING"));
     }
+
+    @Test
+    void a_programme_sells_one_of_the_business_s_templates() {
+        wiremock.register(get(urlPathEqualTo("/programs")).withQueryParam("templates", com.github.tomakehurst.wiremock.client.WireMock.equalTo("true"))
+                .willReturn(okJson("[{\"id\":\"72000000-0000-0000-0000-000000000011\",\"title\":\"Dance fit, 4 weeks\",\"weeks\":4}]")));
+        given().when().get("/api/articles/programs").then().statusCode(200)
+                .body("title", contains("Dance fit, 4 weeks"), "[0].weeks", equalTo(4));
+
+        wiremock.register(post(urlPathEqualTo("/articles")).willReturn(okJson("{\"id\":\"61000000-0000-0000-0000-000000000009\"}").withStatus(201)));
+        wiremock.register(get(urlPathEqualTo("/articles/61000000-0000-0000-0000-000000000009")).willReturn(okJson("""
+                {"id":{"id":"61000000-0000-0000-0000-000000000009"},"name":{"content":"Dance fit"},"description":{"content":"4 weeks"},
+                 "validity":{"from":"2026-01-01"},"price":{"value":39.0},"profile":[{"name":"PROGRAM"}],"grants":[],
+                 "program":"72000000-0000-0000-0000-000000000011"}""")));
+        given().header("X-PTA-Request", "1").contentType("application/json").body("""
+                        {"name":"Dance fit","description":"4 weeks","validFrom":"2026-01-01","price":39,"profile":["PROGRAM"],"grants":[],
+                         "program":"72000000-0000-0000-0000-000000000011"}""")
+                .when().post("/api/articles").then().statusCode(201).body("program", equalTo("72000000-0000-0000-0000-000000000011"));
+        wiremock.verifyThat(postRequestedFor(urlPathEqualTo("/articles")).withRequestBody(
+                com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath("$.program", com.github.tomakehurst.wiremock.client.WireMock.equalTo("72000000-0000-0000-0000-000000000011"))));
+    }
 }

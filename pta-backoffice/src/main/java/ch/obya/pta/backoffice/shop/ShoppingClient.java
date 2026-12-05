@@ -25,7 +25,7 @@ public interface ShoppingClient {
 
     /** pta-shopping's representation, value objects included. */
     record Article(Ref id, Content name, Content description, Validity validity, Price price,
-                   Set<Tag> profile, Set<Tag> grants, Quota quota, Course course) {
+                   Set<Tag> profile, Set<Tag> grants, Quota quota, Course course, UUID program) {
     }
 
     record Ref(UUID id) {

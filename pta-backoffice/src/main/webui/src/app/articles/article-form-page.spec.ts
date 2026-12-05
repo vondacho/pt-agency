@@ -66,4 +66,37 @@ describe('ArticleFormPage', () => {
     http.expectNone('/api/articles');
     expect(page.querySelector('.message[role=alert]')?.textContent).toContain('required');
   });
+
+  it('sells one of the business\'s programme templates', async () => {
+    const fixture = TestBed.createComponent(ArticleFormPage);
+    fixture.detectChanges();
+    http.expectOne('/api/articles/tags').flush(['PASS', 'PROGRAM']);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    set(page, 'name', 'Programme Dance fit');
+    set(page, 'description', 'Four weeks at home');
+    set(page, 'price', '39');
+    page.querySelectorAll<HTMLInputElement>('.tags')[0].querySelectorAll('input')[1].click(); // PROGRAM
+    http.expectOne('/api/articles/programs').flush([{ id: 't1', title: 'Dance fit, 4 weeks', weeks: 4 }]);
+    await new Promise(r => setTimeout(r));
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(page.textContent).toContain('The programme sold');
+
+    // a programme names its template
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    http.expectNone('/api/articles');
+    expect(page.querySelector('.message[role=alert]')?.textContent).toContain('Choose the template');
+
+    const select = page.querySelector<HTMLSelectElement>('[formcontrolname=program]')!;
+    expect([...select.options].map(o => o.textContent?.trim())).toEqual(['Choose the template it sells.', 'Dance fit, 4 weeks · 4 weeks']);
+    select.value = 't1';
+    select.dispatchEvent(new Event('change'));
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    const create = http.expectOne('/api/articles');
+    expect(create.request.body).toEqual(expect.objectContaining({ profile: ['PROGRAM'], program: 't1', course: null }));
+    create.flush({ id: 'a10', name: 'Programme Dance fit', onSale: true });
+  });
 });

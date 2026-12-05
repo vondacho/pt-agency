@@ -34,10 +34,18 @@ public class ArticleResource {
     static final List<String> KNOWN_TAGS = List.of(
             "SESSION", "COURSE", "PERSONAL_TRAINING", "SUBSCRIPTION", "PASS",
             "ONE_YEAR", "THREE_MONTHS", "TWO_MONTHS", "ONE_MONTH", "ONE_WEEK", "ONE_DAY", "ONE_SESSION",
-            "DRINK", "SNACK", "MASS_GAINER", "WELLNESS", "SAUNA", "HAMMAM", "SWIMMING", "MASSAGE", "FREE", "CHARGEABLE");
+            "DRINK", "SNACK", "MASS_GAINER", "WELLNESS", "SAUNA", "HAMMAM", "SWIMMING", "MASSAGE", "FREE", "CHARGEABLE",
+            "PROGRAM");
 
     @RestClient
     ShoppingClient shopping;
+
+    @RestClient
+    ch.obya.pta.backoffice.marketplace.TrainingClient training;
+
+    /** A template a programme article may sell. */
+    public record Template(UUID id, String title, Integer weeks) {
+    }
 
     /** Articles by name; with {@code tag}, those of these kinds (any of them). */
     @GET
@@ -54,6 +62,17 @@ public class ArticleResource {
     @Path("/tags")
     public List<String> tags() {
         return KNOWN_TAGS;
+    }
+
+    /** The business's programme templates (pta-training's), for a programme article to sell. */
+    @GET
+    @Path("/programs")
+    public Uni<List<Template>> templates() {
+        return training.programs(true)
+                .map(list -> list.stream().map(p -> new Template(UUID.fromString(String.valueOf(p.get("id"))),
+                                String.valueOf(p.get("title")), p.get("weeks") instanceof Number n ? n.intValue() : null))
+                        .sorted(Comparator.comparing(Template::title, String.CASE_INSENSITIVE_ORDER)).toList())
+                .onFailure().transform(f -> Problems.relay(f, "The programmes are temporarily unavailable."));
     }
 
     @GET

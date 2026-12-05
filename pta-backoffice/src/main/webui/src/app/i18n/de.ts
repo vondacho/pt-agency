@@ -76,6 +76,12 @@ export const de: Messages = {
     closed: 'Geschlossen',
   },
   article: {
+    programme: "Das verkaufte Programm",
+    programmeNote: "Nach der Online-Zahlung erhält der Kunde seine eigene Kopie der Vorlage, ihm zugewiesen: Er folgt ihr unter «Mein Programm» auf der Website, sein Coach kann sie anpassen.",
+    template: "Vorlage",
+    chooseTemplate: "Wählen Sie die verkaufte Vorlage.",
+    noTemplate: "Noch keine Vorlage: Coaches erstellen sie im Coach-Bereich (Programme).",
+    weeks: "{n} Wochen",
     title: 'Artikel',
     newTitle: 'Neuer Artikel',
     back: 'Zurück zu den Artikeln',

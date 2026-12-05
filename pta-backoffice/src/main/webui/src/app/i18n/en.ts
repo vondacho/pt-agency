@@ -75,6 +75,12 @@ export const en = {
     closed: 'Closed',
   },
   article: {
+    programme: "The programme sold",
+    programmeNote: "Once paid online, the customer gets their own copy of the template, assigned to them: they follow it in “My programme” on the site, their coach may adapt it.",
+    template: "Template",
+    chooseTemplate: "Choose the template it sells.",
+    noTemplate: "No template yet: coaches write them in the coach workspace (Programmes).",
+    weeks: "{n} weeks",
     title: 'Article',
     newTitle: 'New article',
     back: 'Back to the articles',
