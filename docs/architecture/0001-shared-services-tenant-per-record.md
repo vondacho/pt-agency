@@ -1,6 +1,6 @@
 # 0001 Shared services, every record names its business
 
-**Status:** Accepted, 2026-12-03
+**Status:** Accepted, 2026-12-03; storage amended by [0007](0007-postgresql-documents.md)
 
 ## Context
 

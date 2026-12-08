@@ -30,7 +30,7 @@ them, and erased on request.
 - Removing a customer in pta-customer does not erase their anamnesis yet: pta-customer's events are not published.
   Until they are (`CustomerRemoved` on the broker, consumed by pta-training), the business erases it through
   pta-training's `DELETE /customers/{id}/anamnesis`.
-- Backups and logs must not hold anamneses longer than the business keeps them; MongoDB's encryption at rest is
-  expected in production.
+- Backups and logs must not hold anamneses longer than the business keeps them; the database's encryption at rest is
+  expected in production (PostgreSQL since [0007](0007-postgresql-documents.md)).
 - The exercises' contraindications and the anamnesis's conditions share one vocabulary, so the library is flagged for
   each client (pta-training's `GET /customers/{id}/exercises`).

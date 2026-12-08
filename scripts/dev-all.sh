@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts the participant booking stack in dev mode, each service with its own MongoDB database (Dev Services):
+# Starts the participant booking stack in dev mode, each service with its own PostgreSQL database (Dev Services):
 #   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-www :8081 (+ Keycloak :8180)
 #   pta-backoffice :8085   pta-tenant :8086 (the businesses, registered from instances/ at its start)
 #   pta-workspace :8087 (the coaches)   pta-console :8088 (the platform's operator)   pta-training :8089 (exercises)
