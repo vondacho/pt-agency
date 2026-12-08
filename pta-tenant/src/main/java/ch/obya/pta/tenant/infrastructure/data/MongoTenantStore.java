@@ -1,10 +1,8 @@
 package ch.obya.pta.tenant.infrastructure.data;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -34,8 +32,10 @@ import ch.obya.pta.tenant.domain.Tenant;
  * Tenants in MongoDB ({@code tenant}): one document each, shaped as the API's JSON, its id the slug; {@code hostKeys}
  * ({@code PORTAL|host}, uniquely indexed) makes a portal's host belong to one tenant only. Brand files in {@code asset},
  * one document each (id {@code tenant/name}), with their content.
+ * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
  */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoTenantStore implements TenantStore {
 
     private final ReactiveMongoCollection<Document> tenants;
@@ -88,7 +88,7 @@ public class MongoTenantStore implements TenantStore {
 
     @Override
     public Uni<Asset> saveAsset(String tenant, String name, byte[] bytes) {
-        var size = dimensions(name, bytes);
+        var size = Pictures.dimensions(name, bytes);
         var asset = new Asset(name, Asset.typeOf(name).orElseThrow(), bytes.length,
                 size.map(s -> s[0]).orElse(null), size.map(s -> s[1]).orElse(null));
         var document = new Document("_id", tenant + "/" + name)
@@ -139,23 +139,5 @@ public class MongoTenantStore implements TenantStore {
 
     private static boolean duplicate(Throwable f) {
         return f instanceof MongoWriteException e && e.getError().getCategory() == ErrorCategory.DUPLICATE_KEY;
-    }
-
-    /** A picture's width and height, read from its header; absent for other files (and SVG). */
-    static Optional<int[]> dimensions(String name, byte[] bytes) {
-        if (!name.matches(".*\\.(png|jpg|webp)$")) return Optional.empty();
-        try (var input = javax.imageio.ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
-            var readers = javax.imageio.ImageIO.getImageReaders(input);
-            if (!readers.hasNext()) return Optional.empty();
-            var reader = readers.next();
-            try {
-                reader.setInput(input, true, true);
-                return Optional.of(new int[]{reader.getWidth(0), reader.getHeight(0)});
-            } finally {
-                reader.dispose();
-            }
-        } catch (IOException | RuntimeException e) {
-            return Optional.empty();
-        }
     }
 }

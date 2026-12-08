@@ -32,5 +32,5 @@ test the repository's `instances/` are registered again at each start, each busi
 
 | Variable | Purpose |
 |---|---|
-| `PTA_TENANT_MONGODB_URL` | MongoDB connection string; the database is `pta-tenant` |
+| `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_TENANT_DB_USER`, `PTA_TENANT_DB_PASSWORD` | the platform's PostgreSQL database and this service's user; its schema is `tenant`: `tenant` (a row per business, its settings a JSONB document), `tenant_host` (a host of a portal per row: one business each), `asset` (the files, as `bytea`). See [pta-storage](../pta-storage/README.md) |
 | `PTA_TENANT_IMPORT_DIR` | a folder of instance folders to register at start (optional) |
