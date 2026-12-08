@@ -52,6 +52,9 @@ class BookingEventsTest {
     @Inject
     OutboxRelay relay;
 
+    @Inject
+    Outbox outbox;
+
     @InjectMock
     CustomerProfile customerProfile;
 
@@ -118,13 +121,13 @@ class BookingEventsTest {
     void a_message_kept_in_the_outbox_is_sent_then_removed() {
         var kept = new BookingEventMessage(UUID.randomUUID(), "SubscriptionCredited", Instant.now(), UUID.randomUUID(),
                 UUID.randomUUID(), UUID.randomUUID()).in("luisa-castaneda");
-        OutboxEntity.keep(kept).await().indefinitely();
+        outbox.keep(kept).await().indefinitely();
 
         relay.flush().await().indefinitely();
 
         assertThat(sink.received()).filteredOn(m -> m.getPayload().id().equals(kept.id()))
                 .extracting(m -> m.getPayload().tenant()).containsExactly("luisa-castaneda");
-        assertThat(OutboxEntity.findById(kept.id().toString()).await().indefinitely()).isNull();
+        assertThat(outbox.kept().await().indefinitely()).extracting(BookingEventMessage::id).doesNotContain(kept.id());
     }
 
     @Test

@@ -1,0 +1,60 @@
+# Tables and indexes of pta-booking in PostgreSQL (schema booking), applied at start by Liquibase. Each aggregate is
+# one row: its id, its business, a version raised by each write (sessions: concurrent changes are refused) and its
+# state as a JSONB document. Never edit an applied changeset: add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 1.0.0-booking
+      author: pt-agency
+      changes:
+        - sql:
+            sql: >
+              create table session (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index session_tenant_day on session (tenant_id, (data->>'day'), (data->>'startTime'));
+              create index session_bookings on session using gin ((data->'bookings') jsonb_path_ops);
+              create table instructor (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index instructor_account on instructor ((data->>'account'));
+              create table venue (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create table availability (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create table agenda (
+                tenant_id text not null,
+                instructor_id text not null,
+                day date not null,
+                version bigint not null,
+                primary key (tenant_id, instructor_id, day)
+              );
+  - changeSet:
+      id: 1.0.0-outbox
+      author: pt-agency
+      comment: The messages the broker did not take, sent again later (OutboxRelay); not a business's own data.
+      changes:
+        - sql:
+            sql: >
+              create table outbox (
+                id text primary key,
+                kept_at timestamptz not null,
+                message jsonb not null
+              );

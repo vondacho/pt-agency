@@ -7,11 +7,14 @@ import org.bson.codecs.pojo.annotations.BsonId;
 
 import io.quarkus.mongodb.panache.common.MongoEntity;
 import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase;
+import io.quarkus.arc.profile.IfBuildProfile;
 import io.smallrye.mutiny.Uni;
 
-/** A message the broker did not take: kept to be sent again ({@code outbox} collection). */
+import jakarta.enterprise.context.ApplicationScoped;
+
+/** A message the broker did not take: kept to be sent again ({@code outbox} collection). Kept for later: MongoDB only. */
 @MongoEntity(collection = "outbox")
-public class OutboxEntity extends ReactivePanacheMongoEntityBase {
+public class MongoOutboxEntity extends ReactivePanacheMongoEntityBase {
 
     @BsonId
     public String id;
@@ -24,8 +27,8 @@ public class OutboxEntity extends ReactivePanacheMongoEntityBase {
     public String tenant;
     public Instant keptAt;
 
-    static Uni<Void> keep(BookingEventMessage message) {
-        var entity = new OutboxEntity();
+    static Uni<Void> keepIt(BookingEventMessage message) {
+        var entity = new MongoOutboxEntity();
         entity.id = message.id().toString();
         entity.type = message.type();
         entity.occurredAt = message.occurredAt();
@@ -48,5 +51,27 @@ public class OutboxEntity extends ReactivePanacheMongoEntityBase {
 
     private static UUID uuid(String id) {
         return id == null ? null : UUID.fromString(id);
+    }
+
+    /** The outbox in MongoDB. */
+    @ApplicationScoped
+    @IfBuildProfile("mongodb")
+    public static class Store implements Outbox {
+
+        @Override
+        public Uni<Void> keep(BookingEventMessage message) {
+            return keepIt(message);
+        }
+
+        @Override
+        public Uni<java.util.List<BookingEventMessage>> kept() {
+            return MongoOutboxEntity.<MongoOutboxEntity>listAll(io.quarkus.panache.common.Sort.ascending("keptAt"))
+                    .map(l -> l.stream().map(MongoOutboxEntity::toMessage).toList());
+        }
+
+        @Override
+        public Uni<Void> sent(UUID message) {
+            return MongoOutboxEntity.deleteById(message.toString()).replaceWithVoid();
+        }
     }
 }

@@ -1,5 +1,6 @@
 package ch.obya.pta.booking.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.util.List;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -17,12 +18,14 @@ import ch.obya.pta.booking.domain.repository.AvailabilityRepository;
 import ch.obya.pta.booking.domain.vo.InstructorId;
 import ch.obya.pta.common.domain.util.CommonProblem;
 
-/** Availabilities in MongoDB, one document per instructor, scoped to the current tenant. */
+/** Availabilities in MongoDB, one document per instructor, scoped to the current tenant. * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
+ */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoAvailabilityRepositoryAdapter implements AvailabilityRepository {
 
     @Inject
-    TenantScope tenant;
+    MongoTenantScope tenant;
 
     @Override
     public Uni<Availability> findOne(InstructorId instructor) {

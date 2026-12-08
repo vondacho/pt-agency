@@ -36,7 +36,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 /**
- * Appointments through the real service and repositories (MongoDB from Dev Services), in the free slots of the seeded
+ * Appointments through the real service and repositories (the storage from Dev Services), in the free slots of the seeded
  * coach (Léa: weekdays 07:00-12:00 and 14:00-20:00, 30 minutes between sessions, home visits at 10xx), with the
  * participant's subscriptions (pta-customer) and the services' terms (pta-shopping) mocked. Each test books on its own
  * Monday, far from the seeded sessions.
@@ -51,6 +51,9 @@ class AppointmentFlowTest {
 
     @InjectMock
     CustomerProfile customerProfile;
+
+    @jakarta.inject.Inject
+    ch.obya.pta.booking.infrastructure.data.SeedWriter seeds;
 
     @InjectMock
     ArticleStore articleStore;
@@ -228,8 +231,7 @@ class AppointmentFlowTest {
         var day = monday(26);
         var late = UUID.randomUUID();
         var session = hold(late, day + "T18:00:00").statusCode(201).extract().<String>path("id");
-        ch.obya.pta.booking.infrastructure.data.MongoSessionEntity.update("heldUntil", java.time.Instant.now().minusSeconds(60))
-                .where("_id", session).await().indefinitely();
+        seeds.holdUntil(FRANCOIS, session, java.time.Instant.now().minusSeconds(60)).await().indefinitely();
 
         // the slot is free again: still free when paid, the hold is booked
         slots(PERSONAL_TRAINING, "REMOTE", day).body("start", hasItem(day + "T18:00:00"));
@@ -238,8 +240,7 @@ class AppointmentFlowTest {
         // taken meanwhile by someone else: refused (the payment is refunded)
         var slow = UUID.randomUUID();
         var other = hold(slow, day + "T07:00:00").statusCode(201).extract().<String>path("id");
-        ch.obya.pta.booking.infrastructure.data.MongoSessionEntity.update("heldUntil", java.time.Instant.now().minusSeconds(60))
-                .where("_id", other).await().indefinitely();
+        seeds.holdUntil(FRANCOIS, other, java.time.Instant.now().minusSeconds(60)).await().indefinitely();
         book(holdsPack(day), PERSONAL_TRAINING, "REMOTE", day + "T07:00:00", 1, "").statusCode(201);
         confirm(other, slow, "order-3").statusCode(409).body("code", equalTo("SlotNotFree"));
     }

@@ -37,6 +37,9 @@ public class RabbitEventPublisher implements EventPublisher {
     @Inject
     TenantContext tenant;
 
+    @Inject
+    Outbox outbox;
+
     @Override
     public Uni<Void> publish(Collection<Event> events) {
         List<BookingEventMessage> messages = events.isEmpty() ? List.of() : events.stream()
@@ -45,7 +48,7 @@ public class RabbitEventPublisher implements EventPublisher {
                 .onItem().transformToUniAndConcatenate(message -> send(message)
                         .onFailure().call(f -> {
                             LOG.warnf("event %s %s not sent (%s): kept in the outbox", message.type(), message.id(), f.getMessage());
-                            return OutboxEntity.keep(message);
+                            return outbox.keep(message);
                         })
                         .onFailure().recoverWithNull())
                 .collect().last()

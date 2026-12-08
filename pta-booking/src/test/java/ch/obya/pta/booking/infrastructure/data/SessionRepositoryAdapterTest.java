@@ -1,5 +1,6 @@
 package ch.obya.pta.booking.infrastructure.data;
 
+import ch.obya.pta.booking.domain.repository.SessionRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -27,11 +28,12 @@ import static ch.obya.pta.common.util.search.AttributeFilter.greaterThanOrEqual;
 import static ch.obya.pta.common.util.search.AttributeFilter.lessThanOrEqual;
 import static org.assertj.core.api.Assertions.assertThat;
 
+/** The storage built (PostgreSQL; MongoDB with the Maven profile mongodb): the same behaviour. */
 @QuarkusTest
-class MongoSessionRepositoryAdapterTest {
+class SessionRepositoryAdapterTest {
 
     @Inject
-    MongoSessionRepositoryAdapter repository;
+    SessionRepository repository;
 
     @Inject
     Tenants tenants;

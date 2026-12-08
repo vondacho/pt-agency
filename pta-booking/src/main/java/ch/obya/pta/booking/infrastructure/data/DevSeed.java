@@ -7,13 +7,18 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
-import com.mongodb.client.model.Filters;
 
 import io.quarkus.arc.profile.IfBuildProfile;
 import io.quarkus.runtime.StartupEvent;
-import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.booking.domain.repository.AvailabilityRepository;
+import ch.obya.pta.booking.infrastructure.data.postgresql.InstructorDocument;
+import ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument;
+import ch.obya.pta.booking.infrastructure.data.postgresql.VenueDocument;
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
 
 import ch.obya.pta.booking.domain.entity.Booking;
 
@@ -53,6 +58,16 @@ public class DevSeed {
     static final String ZUMBA = "11000000-0000-0000-0000-000000000001";
     static final String ZUMBA_GOLD = "11000000-0000-0000-0000-000000000002";
 
+    @Inject
+    SeedWriter seeds;
+
+    @Inject
+    AvailabilityRepository availabilities;
+
+    @Inject
+    Tenants tenants;
+
+    /** Written through the seed writer and the repositories: the same with either storage. */
     void onStart(@Observes StartupEvent event) {
         var today = LocalDate.now();
         var instructors = new ArrayList<>(instructors());
@@ -65,19 +80,16 @@ public class DevSeed {
                 "Salle au rez-de-chaussée, vestiaires sur place.", null)));
         var sessions = new ArrayList<>(sessions(today));
         sessions.addAll(zumba(today));
-        replace(instructors, venues, sessions).await().indefinitely();
-        var availability = new MongoAvailabilityEntity().set(availability());
-        availability.tenantId = FRANCOIS;
-        MongoAvailabilityEntity.delete(Filters.eq("_id", availability.id))
-                .flatMap(n -> availability.persist()).await().indefinitely();
+        seeds.registry(instructors, venues).flatMap(x -> seeds.sessions(sessions)).await().indefinitely();
+        tenants.run(TenantId.of(FRANCOIS), () -> availabilities.save(availability())).await().indefinitely();
     }
 
     /**
      * Luisa's classes: Zumba on Tuesday and Thursday evenings, Zumba Gold on Wednesday mornings, over the coming two
      * weeks; her participants {@code 2100…000n} book with their card {@code 3100…000n}.
      */
-    static List<MongoSessionEntity> zumba(LocalDate today) {
-        var all = new ArrayList<MongoSessionEntity>();
+    static List<SessionDocument> zumba(LocalDate today) {
+        var all = new ArrayList<SessionDocument>();
         for (int d = 1, n = 1; d <= 14; d++) {
             var day = today.plusDays(d);
             switch (day.getDayOfWeek()) {
@@ -92,7 +104,7 @@ public class DevSeed {
             var first = all.getFirst();
             var bookedAt = first.day.minusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
             for (int p = 1; p <= 2; p++) {
-                var b = new MongoSessionEntity.BookingDocument();
+                var b = new SessionDocument.BookingDocument();
                 b.participantId = "21000000-0000-0000-0000-%012d".formatted(p);
                 b.subscriptionId = "31000000-0000-0000-0000-%012d".formatted(p);
                 b.status = Booking.Status.PREBOOKED;
@@ -125,17 +137,7 @@ public class DevSeed {
                 java.time.Duration.ofMinutes(30), java.time.Duration.ofHours(12), java.time.Duration.ofMinutes(30), java.util.Set.of("10"));
     }
 
-    /** Deletes the seeded documents, then writes them again. */
-    public static Uni<Void> replace(List<MongoInstructorEntity> instructors, List<MongoVenueEntity> venues, List<MongoSessionEntity> sessions) {
-        return MongoInstructorEntity.delete(Filters.in("_id", instructors.stream().map(i -> i.id).toList()))
-                .flatMap(n -> MongoInstructorEntity.persist(instructors))
-                .flatMap(n -> MongoVenueEntity.delete(Filters.in("_id", venues.stream().map(v -> v.id).toList())))
-                .flatMap(n -> MongoVenueEntity.persist(venues))
-                .flatMap(n -> MongoSessionEntity.delete(Filters.in("_id", sessions.stream().map(s -> s.id).toList())))
-                .flatMap(n -> MongoSessionEntity.persist(sessions));
-    }
-
-    static List<MongoInstructorEntity> instructors() {
+    static List<InstructorDocument> instructors() {
         return Stream.of(
                 account(LEA_ACCOUNT, instructor(LEA, "Léa Dubois",
                         "Certified personal trainer for ten years, Léa builds programmes around your goals, from strength to return after an injury.")),
@@ -144,7 +146,7 @@ public class DevSeed {
                 .map(i -> of(FRANCOIS, i)).toList();
     }
 
-    static List<MongoVenueEntity> venues() {
+    static List<VenueDocument> venues() {
         return Stream.of(
                 venue(STUDIO, "PT Agency studio", "Rue du Lac 12, 1003 Lausanne",
                         "Ground floor, entrance on the courtyard. Studio A on the left, Studio B at the end of the corridor. Changing rooms and showers on site.",
@@ -155,8 +157,8 @@ public class DevSeed {
                 .map(v -> of(FRANCOIS, v)).toList();
     }
 
-    static List<MongoSessionEntity> sessions(LocalDate today) {
-        var all = new ArrayList<MongoSessionEntity>();
+    static List<SessionDocument> sessions(LocalDate today) {
+        var all = new ArrayList<SessionDocument>();
         // personal training on day +1: full
         all.add(book(session(1, PERSONAL, "Personal training", today.plusDays(1), "07:00", "08:00", 60, "Studio A", 1, 1),
                 1, Booking.Status.DONE));
@@ -196,14 +198,14 @@ public class DevSeed {
     }
 
     /** A seeded session, its id ending with {@code number}. */
-    static MongoSessionEntity session(int number, String article, String title, LocalDate day, String start, String stop,
+    static SessionDocument session(int number, String article, String title, LocalDate day, String start, String stop,
                                       int minutes, String location, int quotaMin, int quotaMax) {
         return session("00000000-0000-0000-0000-%012d".formatted(number), article, title, day, start, stop, minutes, location, quotaMin, quotaMax);
     }
 
-    public static MongoSessionEntity session(String id, String article, String title, LocalDate day, String start, String stop,
+    public static SessionDocument session(String id, String article, String title, LocalDate day, String start, String stop,
                                              int minutes, String location, int quotaMin, int quotaMax) {
-        var s = new MongoSessionEntity();
+        var s = new SessionDocument();
         s.id = id;
         s.tenantId = FRANCOIS;
         s.articleId = article;
@@ -222,10 +224,10 @@ public class DevSeed {
      * Books seeded participants {@code 2000…000n}, with their subscription {@code 3000…000n}: (n, status) pairs, in the
      * order they booked (a minute apart, a day before the session).
      */
-    private static MongoSessionEntity book(MongoSessionEntity session, Object... participants) {
+    private static SessionDocument book(SessionDocument session, Object... participants) {
         var first = session.day.minusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
         for (int i = 0; i < participants.length; i += 2) {
-            var b = new MongoSessionEntity.BookingDocument();
+            var b = new SessionDocument.BookingDocument();
             b.participantId = "20000000-0000-0000-0000-%012d".formatted((int) participants[i]);
             b.subscriptionId = "30000000-0000-0000-0000-%012d".formatted((int) participants[i]);
             b.status = (Booking.Status) participants[i + 1];
@@ -235,31 +237,31 @@ public class DevSeed {
         return session;
     }
 
-    private static MongoInstructorEntity of(String tenant, MongoInstructorEntity instructor) {
+    private static InstructorDocument of(String tenant, InstructorDocument instructor) {
         instructor.tenantId = tenant;
         return instructor;
     }
 
-    private static MongoVenueEntity of(String tenant, MongoVenueEntity venue) {
+    private static VenueDocument of(String tenant, VenueDocument venue) {
         venue.tenantId = tenant;
         return venue;
     }
 
-    private static MongoInstructorEntity account(String account, MongoInstructorEntity instructor) {
+    private static InstructorDocument account(String account, InstructorDocument instructor) {
         instructor.account = account;
         return instructor;
     }
 
-    private static MongoInstructorEntity instructor(String id, String name, String bio) {
-        var i = new MongoInstructorEntity();
+    private static InstructorDocument instructor(String id, String name, String bio) {
+        var i = new InstructorDocument();
         i.id = id;
         i.name = name;
         i.bio = bio;
         return i;
     }
 
-    private static MongoVenueEntity venue(String id, String name, String address, String accessNotes, String mapUrl) {
-        var v = new MongoVenueEntity();
+    private static VenueDocument venue(String id, String name, String address, String accessNotes, String mapUrl) {
+        var v = new VenueDocument();
         v.id = id;
         v.name = name;
         v.address = address;

@@ -30,3 +30,12 @@ group (`…0011`, one came, one did not) and this morning's mobility (`…0012`)
 business whose instructor names the platform account, with that instructor (`business`, `id`, `name`). The coach
 workspace builds a coach's agenda across businesses from it.
 
+
+## Storage
+
+PostgreSQL, schema `booking` (see [pta-storage](../pta-storage/README.md)): `session` (a session and its bookings, a
+JSONB document saved only if unchanged since read), `instructor`, `venue`, `availability`, `agenda` (an instructor's
+day, claimed by raising its version) and `outbox` (the messages the broker did not take). In production:
+`PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_BOOKING_DB_USER`, `PTA_BOOKING_DB_PASSWORD`. The seeds (`DevSeed`,
+and the tests' `TestSeed`) go through `SeedWriter`, the same with either storage; `mvn verify -Pmongodb` builds and
+tests the MongoDB adapters instead.

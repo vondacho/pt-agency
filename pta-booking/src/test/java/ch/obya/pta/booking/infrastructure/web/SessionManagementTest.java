@@ -15,7 +15,7 @@ import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 
-/** Scheduling and changing sessions, with the real service and MongoDB (seeded). */
+/** Scheduling and changing sessions, with the real service and storage (seeded). */
 @QuarkusTest
 class SessionManagementTest {
 

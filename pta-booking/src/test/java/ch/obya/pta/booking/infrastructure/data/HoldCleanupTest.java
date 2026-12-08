@@ -10,7 +10,6 @@ import jakarta.inject.Inject;
 
 import org.junit.jupiter.api.Test;
 
-import com.mongodb.client.model.Filters;
 
 import io.quarkus.test.junit.QuarkusTest;
 
@@ -21,24 +20,36 @@ class HoldCleanupTest {
     @Inject
     HoldCleanup cleanup;
 
+    @Inject
+    SeedWriter seeds;
+
+    @Inject
+    ch.obya.pta.booking.domain.repository.SessionRepository sessions;
+
+    @Inject
+    ch.obya.pta.common.tenant.Tenants tenants;
+
     @Test
     void expired_holds_of_each_business_are_removed() {
         var day = LocalDate.now().plusDays(40);
         var francois = hold("e0000000-0000-0000-0000-000000000001", DevSeed.FRANCOIS, day, Instant.now().minusSeconds(60));
         var luisa = hold("e0000000-0000-0000-0000-000000000002", DevSeed.LUISA, day, Instant.now().minusSeconds(60));
         var running = hold("e0000000-0000-0000-0000-000000000003", DevSeed.LUISA, day, Instant.now().plusSeconds(600));
-        var ids = List.of(francois.id, luisa.id, running.id);
-        MongoSessionEntity.delete(Filters.in("_id", ids))
-                .flatMap(n -> MongoSessionEntity.persist(List.of(francois, luisa, running)))
-                .await().indefinitely();
+        seeds.sessions(List.of(francois, luisa, running)).await().indefinitely();
 
         cleanup.run().await().indefinitely();
 
-        assertThat(MongoSessionEntity.<MongoSessionEntity>find(Filters.in("_id", ids)).list().await().indefinitely())
-                .extracting(s -> s.id).containsExactly(running.id);
+        assertThat(find(DevSeed.FRANCOIS, francois.id)).isNull();
+        assertThat(find(DevSeed.LUISA, luisa.id)).isNull();
+        assertThat(find(DevSeed.LUISA, running.id)).isNotNull();
     }
 
-    private static MongoSessionEntity hold(String id, String tenant, LocalDate day, Instant until) {
+    private Object find(String business, String id) {
+        return tenants.run(ch.obya.pta.common.tenant.TenantId.of(business),
+                () -> sessions.findOne(new ch.obya.pta.booking.domain.vo.SessionId(java.util.UUID.fromString(id)))).await().indefinitely();
+    }
+
+    private static ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument hold(String id, String tenant, LocalDate day, Instant until) {
         var s = DevSeed.session(id, DevSeed.PERSONAL, "Held", day, "07:00", "08:00", 60, "Studio A", 1, 1);
         s.tenantId = tenant;
         s.instructorId = DevSeed.LEA;

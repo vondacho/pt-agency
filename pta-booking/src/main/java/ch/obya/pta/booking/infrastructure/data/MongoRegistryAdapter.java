@@ -1,5 +1,6 @@
 package ch.obya.pta.booking.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.util.List;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -18,12 +19,14 @@ import ch.obya.pta.booking.domain.vo.VenueId;
 
 /**
  * Instructors and venues of the current tenant, read from the database.
+ * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
  */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoRegistryAdapter implements InstructorRepository, VenueRepository {
 
     @Inject
-    TenantScope tenant;
+    MongoTenantScope tenant;
 
     @Override
     public Uni<Instructor> findOne(InstructorId id) {

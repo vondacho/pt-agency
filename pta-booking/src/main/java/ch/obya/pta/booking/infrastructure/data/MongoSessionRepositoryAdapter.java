@@ -1,5 +1,6 @@
 package ch.obya.pta.booking.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -28,12 +29,14 @@ import ch.obya.pta.common.util.search.AttributeFilter;
  * Sessions in MongoDB. A session and its bookings are one document: a save replaces it only if its version is still
  * the one read (optimistic locking), so a session changed by a concurrent booking is never silently overwritten;
  * such a save fails with {@link BookingProblem#ConcurrentModification}. Every query is scoped to the current tenant.
+ * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
  */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoSessionRepositoryAdapter implements SessionRepository {
 
     @Inject
-    TenantScope tenant;
+    MongoTenantScope tenant;
 
     @Override
     public Uni<Session> findOne(SessionId id) {
@@ -118,9 +121,10 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
     }
 
     /** The tenants having holds whose time is over: the cleanup runs for each of them. */
+    @Override
     public Uni<List<String>> tenantsWithExpiredHolds(java.time.Instant now) {
         return MongoSessionEntity.<MongoSessionEntity>mongoCollection()
-                .distinct(TenantScope.FIELD, expiredHolds(now), String.class).collect().asList();
+                .distinct(MongoTenantScope.FIELD, expiredHolds(now), String.class).collect().asList();
     }
 
     private static org.bson.conversions.Bson expiredHolds(java.time.Instant now) {
@@ -138,7 +142,7 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
     private static Uni<Long> replace(MongoSessionEntity document, long version) {
         document.version = version + 1;
         return MongoSessionEntity.<MongoSessionEntity>mongoCollection()
-                .replaceOne(Filters.and(Filters.eq(TenantScope.FIELD, document.tenantId), Filters.eq("_id", document.id),
+                .replaceOne(Filters.and(Filters.eq(MongoTenantScope.FIELD, document.tenantId), Filters.eq("_id", document.id),
                         Filters.eq("version", version)), document)
                 .map(result -> {
                     if (result.getMatchedCount() == 0) throw conflict(document);

@@ -5,9 +5,8 @@ import java.util.List;
 
 import jakarta.annotation.Priority;
 import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
-import com.mongodb.client.model.Filters;
 
 import io.quarkus.runtime.StartupEvent;
 
@@ -18,6 +17,9 @@ import io.quarkus.runtime.StartupEvent;
 @Singleton
 public class TestSeed {
 
+    @Inject
+    SeedWriter seeds;
+
     void onStart(@Observes @Priority(jakarta.interceptor.Interceptor.Priority.APPLICATION + 100) StartupEvent event) {
         var day = LocalDate.now().plusDays(30);
         var sessions = List.of(
@@ -26,8 +28,6 @@ public class TestSeed {
                 DevSeed.session("f0000000-0000-0000-0000-000000000003", DevSeed.HIIT, "Group (customer down)", day, "19:00", "20:00", 60, "Studio B", 2, 5),
                 DevSeed.session("f0000000-0000-0000-0000-000000000004", DevSeed.BOOTCAMP, "Bootcamp (pre-booking)", day, "10:00", "11:00", 60, "City park", 3, 20),
                 DevSeed.session("f0000000-0000-0000-0000-000000000005", DevSeed.BOOTCAMP, "Bootcamp (cancellation)", day, "12:00", "13:00", 60, "City park", 1, 10));
-        MongoSessionEntity.delete(Filters.in("_id", sessions.stream().map(s -> s.id).toList()))
-                .flatMap(n -> MongoSessionEntity.persist(sessions))
-                .await().indefinitely();
+        seeds.sessions(sessions).await().indefinitely();
     }
 }

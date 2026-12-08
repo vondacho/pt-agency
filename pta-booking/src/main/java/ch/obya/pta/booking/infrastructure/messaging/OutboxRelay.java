@@ -21,13 +21,16 @@ public class OutboxRelay {
     @Inject
     RabbitEventPublisher publisher;
 
+    @Inject
+    Outbox outbox;
+
     @Scheduled(every = "${pta.messaging.outbox-retry-every:30s}", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     public Uni<Void> flush() {
-        return OutboxEntity.<OutboxEntity>listAll(io.quarkus.panache.common.Sort.ascending("keptAt"))
+        return outbox.kept()
                 .onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
-                .onItem().transformToUniAndConcatenate(kept -> publisher.send(kept.toMessage())
-                        .call(() -> kept.delete())
-                        .onFailure().invoke(f -> LOG.debugf("outbox: %s still not sent (%s)", kept.id, f.getMessage()))
+                .onItem().transformToUniAndConcatenate(kept -> publisher.send(kept)
+                        .call(() -> outbox.sent(kept.id()))
+                        .onFailure().invoke(f -> LOG.debugf("outbox: %s still not sent (%s)", kept.id(), f.getMessage()))
                         .onFailure().recoverWithNull())
                 .collect().last()
                 .replaceWithVoid();

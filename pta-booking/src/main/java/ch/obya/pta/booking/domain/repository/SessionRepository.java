@@ -22,5 +22,8 @@ public interface SessionRepository extends EntityRepository<Session, SessionId, 
     /** Holds whose time is over and that nobody booked. */
     Uni<List<Session>> findExpiredHolds(java.time.Instant now);
 
+    /** The businesses having holds whose time is over: the cleanup runs for each of them. Not scoped to the current one. */
+    Uni<List<String>> tenantsWithExpiredHolds(java.time.Instant now);
+
     Uni<List<Session>> findInAgendaOf(ch.obya.pta.booking.domain.vo.InstructorId instructor, LocalDate from, LocalDate to);
 }

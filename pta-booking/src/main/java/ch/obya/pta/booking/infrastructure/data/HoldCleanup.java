@@ -10,6 +10,7 @@ import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.booking.application.AppointmentService;
+import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 
@@ -18,7 +19,7 @@ import ch.obya.pta.common.tenant.Tenants;
 public class HoldCleanup {
 
     @Inject
-    MongoSessionRepositoryAdapter sessions;
+    SessionRepository sessions;
 
     @Inject
     AppointmentService appointments;
