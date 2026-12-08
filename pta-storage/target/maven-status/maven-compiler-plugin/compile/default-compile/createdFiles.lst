@@ -1,0 +1,6 @@
+ch/obya/pta/storage/Documents$Versioned.class
+ch/obya/pta/storage/Documents.class
+ch/obya/pta/storage/Where.class
+ch/obya/pta/storage/Documents$Owned.class
+ch/obya/pta/storage/Documents$ConcurrentChangeException.class
+ch/obya/pta/storage/Documents$IdTakenException.class
