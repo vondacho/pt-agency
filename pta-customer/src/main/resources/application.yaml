@@ -1,13 +1,18 @@
 quarkus:
-  # MongoDB; collections and indexes managed by Liquibase MongoDB in every profile. Dev and test also get seed data.
-  mongodb:
-    database: pta-customer
-  liquibase-mongodb:
+  # PostgreSQL, schema customer (pta-storage: one row per aggregate, its state a JSONB document); tables and indexes
+  # managed by Liquibase (db/postgresql/changelog.yaml) in every profile. Dev and test run against Dev Services (a
+  # container started automatically) and get seed data. MongoDB, kept for later: application-mongodb.yaml.
+  datasource:
+    db-kind: postgresql
+    devservices:
+      init-script-path: db/postgresql/dev-schema.sql
+    jdbc:
+      min-size: 0
+  liquibase:
     migrate-at-start: true
-    change-log: db/changelog.yaml
-    # the business whose documents were stored before tenants existed: they become its own (changeset 2.0.0-tenant)
-    change-log-parameters:
-      "pta.tenant.legacy": ${pta.tenant.legacy}
+    change-log: db/postgresql/changelog.yaml
+    default-schema-name: customer
+    liquibase-schema-name: customer
   management:
     enabled: true
     port: 9000

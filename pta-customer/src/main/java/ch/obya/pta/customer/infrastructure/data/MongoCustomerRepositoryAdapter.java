@@ -1,5 +1,6 @@
 package ch.obya.pta.customer.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.util.List;
 import java.util.Map;
 
@@ -21,12 +22,14 @@ import ch.obya.pta.customer.domain.vo.CustomerId;
 /**
  * Customers in MongoDB: a customer with its subscriptions and requests is one document, so each save is atomic. Every
  * query is scoped to the current tenant: another tenant's customer is never found, changed nor removed, even by its id.
+ * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
  */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoCustomerRepositoryAdapter implements CustomerRepository {
 
     @Inject
-    TenantScope tenant;
+    MongoTenantScope tenant;
 
     @Override
     public Uni<Customer> findOne(CustomerId id) {

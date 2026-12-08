@@ -1,4 +1,4 @@
-# Local development: MongoDB from Dev Services (a container started automatically) with seeded customers.
+# Local development: PostgreSQL from Dev Services (a container started automatically) with seeded customers.
 quarkus:
   http:
     port: 8082

@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.tuple;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 /**
- * The customer API of the packaged application (a black box over HTTP), against MongoDB from Dev Services: the
+ * The customer API of the packaged application (a black box over HTTP), against the storage from Dev Services: the
  * jar starts, applies its Liquibase changelog and serves the whole lifecycle of a customer.
  */
 @TestHTTPEndpoint(CustomerResource.class)

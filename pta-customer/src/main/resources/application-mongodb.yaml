@@ -1,0 +1,18 @@
+# MongoDB instead of PostgreSQL, kept for later: built with the Maven profile mongodb (mvn -Pmongodb …) and run with
+# the Quarkus profile mongodb added (-Dquarkus.profile=prod,mongodb; its tests run so). Collections and indexes managed
+# by Liquibase MongoDB (db/changelog.yaml); in production the connection string is QUARKUS_MONGODB_CONNECTION_STRING.
+quarkus:
+  mongodb:
+    database: pta-customer
+  liquibase-mongodb:
+    migrate-at-start: true
+    change-log: db/changelog.yaml
+    # the business whose documents were stored before tenants existed: they become its own (changeset 2.0.0-tenant)
+    change-log-parameters:
+      "pta.tenant.legacy": ${pta.tenant.legacy}
+  datasource:
+    active: false
+    devservices:
+      enabled: false
+  liquibase:
+    migrate-at-start: false

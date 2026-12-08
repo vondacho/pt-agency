@@ -1,0 +1,172 @@
+package ch.obya.pta.customer.infrastructure.data.postgresql;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import ch.obya.pta.common.domain.vo.Name;
+import ch.obya.pta.common.domain.vo.Quota;
+import ch.obya.pta.common.domain.vo.Validity;
+import ch.obya.pta.common.util.search.AttributeFilter;
+import ch.obya.pta.customer.domain.aggregate.Customer;
+import ch.obya.pta.customer.domain.entity.Subscription;
+import ch.obya.pta.customer.domain.entity.SubscriptionRequest;
+import ch.obya.pta.customer.domain.vo.*;
+
+/**
+ * A customer with its subscriptions and subscription requests: one document, so that they are saved atomically.
+ * Its id is the customer's (a UUID, as a string).
+ */
+public class CustomerDocument {
+    public String id;
+    public String salutation;
+    public String firstName;
+    public String lastName;
+    public LocalDate birth;
+    public Person.Gender gender;
+    public String streetNo;
+    public String zip;
+    public String city;
+    public String region;
+    public String country;
+    public String billingStreetNo;
+    public String billingZip;
+    public String billingCity;
+    public String billingRegion;
+    public String billingCountry;
+    public String email;
+    public String phone;
+    public String notes;
+    public List<SubscriptionDocument> subscriptions = new ArrayList<>();
+    public List<RequestDocument> requests = new ArrayList<>();
+
+    /** A subscription of the customer to an article (pass, subscription) of pta-shopping. */
+    public static class SubscriptionDocument {
+        public String id;
+        public String articleId;
+        public LocalDate validFrom;
+        public LocalDate validTo;
+        public Integer quotaMin;
+        public Integer quotaMax;
+        public int credits;
+        /** the sessions it paid for (pta-booking's ids) */
+        public List<String> charges = new ArrayList<>();
+    }
+
+    /** A request of the customer for a subscription article, confirmed by the agency. */
+    public static class RequestDocument {
+        public String id;
+        public String articleId;
+        public Instant requestedAt;
+        public SubscriptionRequest.Status status;
+        public String subscriptionId;
+        /** pta-invoicing's order, when bought online */
+        public String payment;
+    }
+
+    /** An attribute's value as stored. */
+    public static Object toParameter(Object value) {
+        return switch (value) {
+            case CustomerId id -> id.id().toString();
+            case UUID id -> id.toString();
+            case Name name -> name.content();
+            case PhoneNumber phoneNumber -> phoneNumber.number();
+            case EmailAddress emailAddress -> emailAddress.address();
+            case Person.Birth birth -> birth.date();
+            case Enum<?> e -> e.name();
+            default -> value;
+        };
+    }
+
+    public Customer toDomain() {
+        var customer = new Customer(
+                new CustomerId(UUID.fromString(id)),
+                new Person(salutation,
+                        new Name(firstName),
+                        new Name(lastName),
+                        new Person.Birth(birth),
+                        gender),
+                new PhysicalAddress(streetNo, zip, city, region, country),
+                billingZip == null ? null : new PhysicalAddress(billingStreetNo, billingZip, billingCity, billingRegion, billingCountry),
+                email == null ? null : new EmailAddress(email),
+                phone == null ? null : new PhoneNumber(phone),
+                notes);
+        subscriptions.forEach(s -> customer.add(new Subscription(
+                new SubscriptionId(UUID.fromString(s.id)),
+                new Validity(s.validFrom, s.validTo),
+                s.quotaMin == null && s.quotaMax == null ? null : new Quota(s.quotaMin, s.quotaMax),
+                s.credits,
+                new ArticleId(UUID.fromString(s.articleId))).restoreCharges(s.charges)));
+        requests.stream()
+                .sorted(Comparator.comparing((RequestDocument r) -> r.requestedAt))
+                .forEach(r -> customer.restore(new SubscriptionRequest(
+                        new SubscriptionRequestId(UUID.fromString(r.id)),
+                        new ArticleId(UUID.fromString(r.articleId)),
+                        r.requestedAt,
+                        r.status,
+                        r.subscriptionId == null ? null : new SubscriptionId(UUID.fromString(r.subscriptionId)),
+                        r.payment)));
+        // Rehydration is not a creation: drop the CustomerCreated event raised by the constructor.
+        customer.domainEvents();
+        return customer;
+    }
+
+    /** Copies the customer's state, subscriptions and requests. */
+    public CustomerDocument set(Customer customer) {
+        set(customer.id(), customer.state());
+        subscriptions = customer.subscriptions().stream().map(s -> {
+            var state = s.state();
+            var document = new SubscriptionDocument();
+            document.id = s.id().id().toString();
+            document.articleId = s.articleId().id().toString();
+            document.validFrom = state.validity().from();
+            document.validTo = state.validity().to();
+            document.quotaMin = state.quota() == null ? null : state.quota().min();
+            document.quotaMax = state.quota() == null ? null : state.quota().max();
+            document.credits = state.credits();
+            document.charges = new ArrayList<>(s.charges());
+            return document;
+        }).collect(Collectors.toCollection(ArrayList::new));
+        requests = customer.requests().stream().map(r -> {
+            var document = new RequestDocument();
+            document.id = r.id().id().toString();
+            document.articleId = r.articleId().id().toString();
+            document.requestedAt = r.requestedAt();
+            document.status = r.status();
+            document.subscriptionId = r.subscription() == null ? null : r.subscription().id().toString();
+            document.payment = r.payment();
+            return document;
+        }).collect(Collectors.toCollection(ArrayList::new));
+        return this;
+    }
+
+    /** Copies the customer's state; subscriptions and requests are left as they are. */
+    public CustomerDocument set(CustomerId id, Customer.State state) {
+        this.id = id.id().toString();
+        salutation = state.person().salutation();
+        firstName = state.person().firstName().content();
+        lastName = state.person().lastName().content();
+        birth = state.person().birth().date();
+        gender = state.person().gender();
+        streetNo = state.deliveryAddress().streetNo();
+        zip = state.deliveryAddress().zip();
+        city = state.deliveryAddress().city();
+        region = state.deliveryAddress().region();
+        country = state.deliveryAddress().country();
+        var billing = state.billingAddress();
+        billingStreetNo = billing == null ? null : billing.streetNo();
+        billingZip = billing == null ? null : billing.zip();
+        billingCity = billing == null ? null : billing.city();
+        billingRegion = billing == null ? null : billing.region();
+        billingCountry = billing == null ? null : billing.country();
+        email = state.emailAddress() == null ? null : state.emailAddress().address();
+        phone = state.phoneNumber() == null ? null : state.phoneNumber().number();
+        notes = state.notes();
+        return this;
+    }
+}

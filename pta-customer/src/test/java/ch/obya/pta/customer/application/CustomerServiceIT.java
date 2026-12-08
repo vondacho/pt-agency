@@ -21,7 +21,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Creating a customer through the service, with the real repository (MongoDB from Dev Services). */
+/** Creating a customer through the service, with the real repository (the storage from Dev Services). */
 @QuarkusTest
 public class CustomerServiceIT {
 

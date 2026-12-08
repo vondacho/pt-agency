@@ -4,14 +4,19 @@ import java.time.LocalDate;
 import java.util.List;
 
 import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
-import com.mongodb.client.model.Filters;
 
 import io.quarkus.arc.profile.IfBuildProfile;
 import io.quarkus.runtime.StartupEvent;
+import io.smallrye.mutiny.Multi;
+import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
+import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import ch.obya.pta.customer.domain.vo.Person;
+import ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument;
 
 /**
  * Development and test data only, written again at each start, for two businesses. François Marques'
@@ -26,19 +31,27 @@ public class DevSeed {
     public static final String FRANCOIS = "francois-marques";
     public static final String LUISA = "luisa-castaneda";
 
+    @Inject
+    CustomerRepository repository;
+
+    @Inject
+    Tenants tenants;
+
+    /** Written through the repository: the same with either storage. */
     void onStart(@Observes StartupEvent event) {
-        var customers = new java.util.ArrayList<MongoCustomerEntity>();
-        customers.addAll(of(FRANCOIS, customers(LocalDate.now())));
-        customers.addAll(of(LUISA, zumba(LocalDate.now())));
-        MongoCustomerEntity.delete(Filters.in("_id", customers.stream().map(c -> c.id).toList()))
-                .flatMap(n -> MongoCustomerEntity.persist(customers))
-                .await().indefinitely();
+        save(FRANCOIS, customers(LocalDate.now())).flatMap(x -> save(LUISA, zumba(LocalDate.now()))).await().indefinitely();
     }
 
-    static List<MongoCustomerEntity> customers(LocalDate today) {
+    private Uni<Void> save(String business, List<CustomerDocument> customers) {
+        return tenants.run(TenantId.of(business), () -> Multi.createFrom().iterable(customers)
+                .onItem().transformToUniAndConcatenate(c -> repository.save(c.toDomain()))
+                .collect().last().replaceWithVoid());
+    }
+
+    static List<CustomerDocument> customers(LocalDate today) {
         var alice = customer("20000000-0000-0000-0000-00000000000a", "Ms", "Alice", "Martin", LocalDate.of(1990, 4, 12),
                 Person.Gender.FEMALE, "Rue du Lac 12", "1003", "Lausanne", "VD", "alice@example.ch", "+41791234567");
-        var pass = new MongoCustomerEntity.SubscriptionDocument();
+        var pass = new CustomerDocument.SubscriptionDocument();
         pass.id = "40000000-0000-0000-0000-000000000001";
         pass.articleId = "50000000-0000-0000-0000-000000000001";
         pass.validFrom = today.minusDays(30);
@@ -55,7 +68,7 @@ public class DevSeed {
      * François' regulars, the participants pta-booking's seeded sessions are booked by ({@code 2000…000n}), each with
      * the unlimited pass {@code 3000…000n} they book with.
      */
-    static List<MongoCustomerEntity> regulars(LocalDate today) {
+    static List<CustomerDocument> regulars(LocalDate today) {
         var regulars = List.of(
                 customer("20000000-0000-0000-0000-000000000001", "Ms", "Nora", "Fischer", LocalDate.of(1979, 6, 3),
                         Person.Gender.FEMALE, "Avenue d'Ouchy 21", "1006", "Lausanne", "VD", "nora@example.ch", "+41791000001"),
@@ -74,7 +87,7 @@ public class DevSeed {
         regulars.get(0).notes = "Knee surgery in 2025: no deep squats, no jumps.";
         regulars.get(3).notes = "Back pain: core work before any lifting.";
         for (var c : regulars) {
-            var pass = new MongoCustomerEntity.SubscriptionDocument();
+            var pass = new CustomerDocument.SubscriptionDocument();
             pass.id = "30" + c.id.substring(2);
             pass.articleId = "50000000-0000-0000-0000-000000000001";
             pass.validFrom = today.minusDays(60);
@@ -85,13 +98,13 @@ public class DevSeed {
     }
 
     /** Luisa's participants, each with a 10-class card (pta-shopping's 51000000-…-1). */
-    static List<MongoCustomerEntity> zumba(LocalDate today) {
+    static List<CustomerDocument> zumba(LocalDate today) {
         var camille = customer("21000000-0000-0000-0000-000000000001", "Ms", "Camille", "Roux", LocalDate.of(1994, 2, 8),
                 Person.Gender.FEMALE, "Avenue de Cour 30", "1007", "Lausanne", "VD", "camille@example.ch", "+41791112233");
         var sofia = customer("21000000-0000-0000-0000-000000000002", "Ms", "Sofia", "Mendes", LocalDate.of(1988, 11, 21),
                 Person.Gender.FEMALE, "Chemin des Roses 4", "1020", "Renens", "VD", "sofia@example.ch", "+41794445566");
         for (var c : List.of(camille, sofia)) {
-            var card = new MongoCustomerEntity.SubscriptionDocument();
+            var card = new CustomerDocument.SubscriptionDocument();
             card.id = "31" + c.id.substring(2);
             card.articleId = "51000000-0000-0000-0000-000000000001";
             card.validFrom = today.minusDays(10);
@@ -104,15 +117,11 @@ public class DevSeed {
         return List.of(camille, sofia);
     }
 
-    private static List<MongoCustomerEntity> of(String tenant, List<MongoCustomerEntity> customers) {
-        customers.forEach(c -> c.tenantId = tenant);
-        return customers;
-    }
 
-    private static MongoCustomerEntity customer(String id, String salutation, String firstName, String lastName, LocalDate birth,
+    private static CustomerDocument customer(String id, String salutation, String firstName, String lastName, LocalDate birth,
                                                 Person.Gender gender, String streetNo, String zip, String city, String region,
                                                 String email, String phone) {
-        var c = new MongoCustomerEntity();
+        var c = new CustomerDocument();
         c.id = id;
         c.salutation = salutation;
         c.firstName = firstName;

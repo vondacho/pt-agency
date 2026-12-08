@@ -13,3 +13,10 @@ at the desk is refused otherwise (409 `TrialForNewcomers`), and `GET /customers/
 `possible: false, reason: TRIAL_TAKEN` (pta-invoicing asks it before a payment; `OVERLAP` for an overlapping
 subscription). A trial already paid for is recorded anyway. `GET /customers/{id}/purchases/newcomer` tells whether the
 customer may still take it.
+
+## Storage
+
+PostgreSQL, schema `customer` (see [pta-storage](../pta-storage/README.md)): `customer`, a customer with their
+subscriptions and requests as one JSONB document. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`),
+`PTA_CUSTOMER_DB_USER`, `PTA_CUSTOMER_DB_PASSWORD`. `mvn verify -Pmongodb` builds and tests the MongoDB adapter
+instead.

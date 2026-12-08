@@ -1,5 +1,6 @@
 package ch.obya.pta.customer.infrastructure.data;
 
+import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
@@ -18,13 +19,14 @@ import ch.obya.pta.customer.domain.vo.EmailAddress;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/** The storage built (PostgreSQL; MongoDB with the Maven profile mongodb): the same behaviour. */
 @QuarkusTest
-class MongoCustomerRepositoryAdapterTest {
+class CustomerRepositoryAdapterTest {
 
     static final CustomerId ALICE = new CustomerId(UUID.fromString("20000000-0000-0000-0000-00000000000a"));
 
     @Inject
-    MongoCustomerRepositoryAdapter repository;
+    CustomerRepository repository;
 
     @Inject
     ch.obya.pta.common.tenant.Tenants tenants;

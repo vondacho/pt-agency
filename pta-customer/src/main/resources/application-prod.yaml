@@ -1,7 +1,12 @@
-# Production: MongoDB connection string from the environment
+# Production: the platform's PostgreSQL database, schema customer, with the service's own user (pta-storage/README.md)
 quarkus:
-  mongodb:
-    connection-string: ${PTA_CUSTOMER_MONGODB_URL}
+  datasource:
+    username: ${PTA_CUSTOMER_DB_USER:customer}
+    password: ${PTA_CUSTOMER_DB_PASSWORD}
+    reactive:
+      url: postgresql://${PTA_POSTGRESQL_HOST}:${PTA_POSTGRESQL_PORT:5432}/${PTA_POSTGRESQL_DATABASE:pta}
+    jdbc:
+      url: jdbc:postgresql://${PTA_POSTGRESQL_HOST}:${PTA_POSTGRESQL_PORT:5432}/${PTA_POSTGRESQL_DATABASE:pta}
 
 # RabbitMQ from the environment
 rabbitmq-host: ${PTA_RABBITMQ_HOST}
