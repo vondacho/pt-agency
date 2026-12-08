@@ -1,5 +1,6 @@
 package ch.obya.pta.training.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -22,12 +23,14 @@ import ch.obya.pta.training.application.ExerciseRepository;
 import ch.obya.pta.training.domain.Exercise;
 import ch.obya.pta.training.domain.Vocabulary;
 
-/** The exercises in MongoDB, every query scoped to the current business. */
+/** The exercises in MongoDB, every query scoped to the current business. * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
+ */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoExerciseRepository implements ExerciseRepository {
 
     @Inject
-    TenantScope tenant;
+    MongoTenantScope tenant;
 
     @Override
     public Uni<List<Exercise>> find(Search search) {

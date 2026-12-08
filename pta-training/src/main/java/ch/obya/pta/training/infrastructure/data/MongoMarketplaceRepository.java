@@ -1,5 +1,6 @@
 package ch.obya.pta.training.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -20,8 +21,10 @@ import ch.obya.pta.training.domain.Vocabulary;
 /**
  * Exercises across businesses, in MongoDB: the one place that reads another business's library, and only what it
  * shares or what the current business uses of it.
+ * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
  */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoMarketplaceRepository implements MarketplaceRepository {
 
     @Inject
@@ -30,14 +33,14 @@ public class MongoMarketplaceRepository implements MarketplaceRepository {
     @Override
     public Uni<List<Shared>> shared(ExerciseRepository.Search search, String except) {
         var filter = Filters.and(MongoExerciseRepository.criteria(search), Filters.eq("visibility", Vocabulary.Visibility.SHARED.name()),
-                Filters.ne(TenantScope.FIELD, except));
+                Filters.ne(MongoTenantScope.FIELD, except));
         return MongoExerciseEntity.<MongoExerciseEntity>find(filter).list().map(MongoMarketplaceRepository::shared);
     }
 
     @Override
     public Uni<Shared> sharedOne(UUID id, String except) {
         return MongoExerciseEntity.<MongoExerciseEntity>find(Filters.and(Filters.eq("_id", id.toString()),
-                        Filters.eq("visibility", Vocabulary.Visibility.SHARED.name()), Filters.ne(TenantScope.FIELD, except)))
+                        Filters.eq("visibility", Vocabulary.Visibility.SHARED.name()), Filters.ne(MongoTenantScope.FIELD, except)))
                 .firstResult().onItem().ifNotNull().transform(d -> new Shared(d.toDomain(), d.tenantId));
     }
 
@@ -51,7 +54,7 @@ public class MongoMarketplaceRepository implements MarketplaceRepository {
 
     @Override
     public Uni<List<Offered>> publishedPacks(String except) {
-        return MongoPackEntity.<MongoPackEntity>find(Filters.and(Filters.eq("status", "PUBLISHED"), Filters.ne(TenantScope.FIELD, except)),
+        return MongoPackEntity.<MongoPackEntity>find(Filters.and(Filters.eq("status", "PUBLISHED"), Filters.ne(MongoTenantScope.FIELD, except)),
                         com.mongodb.client.model.Sorts.descending("updatedAt")).list()
                 .map(l -> l.stream().map(d -> new Offered(d.toDomain(), d.tenantId)).toList());
     }

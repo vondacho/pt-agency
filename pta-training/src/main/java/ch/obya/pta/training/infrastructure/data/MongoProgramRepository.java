@@ -1,5 +1,6 @@
 package ch.obya.pta.training.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -18,12 +19,14 @@ import io.smallrye.mutiny.Uni;
 import ch.obya.pta.training.application.ProgramRepository;
 import ch.obya.pta.training.domain.Program;
 
-/** The programmes in MongoDB, every query scoped to the current business. */
+/** The programmes in MongoDB, every query scoped to the current business. * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
+ */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoProgramRepository implements ProgramRepository {
 
     @Inject
-    TenantScope tenant;
+    MongoTenantScope tenant;
 
     @Override
     public Uni<List<Program>> find(UUID customer, boolean templates, Program.Status status) {

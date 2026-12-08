@@ -1,0 +1,69 @@
+# Tables and indexes of pta-training in PostgreSQL (schema training), applied at start by Liquibase. Each aggregate is
+# one row: its id, its business, a version raised by each write and its state as a JSONB document; a picture a row with
+# its bytes. Anamneses are health data: only their business reads them. Never edit an applied changeset: add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 1.0.0-training
+      author: pt-agency
+      changes:
+        - sql:
+            sql: >
+              create table exercise (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index exercise_tenant_visibility on exercise (tenant_id, (data->>'visibility'));
+              create table pack (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index pack_status on pack ((data->>'status'));
+              create table licence (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index licence_tenant_pack on licence (tenant_id, (data->>'pack'));
+              create index licence_seller on licence ((data->>'seller'));
+              create table adoption (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index adoption_tenant_exercise on adoption (tenant_id, (data->>'exercise'));
+              create table program (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index program_tenant_customer on program (tenant_id, (data->>'customer'));
+              create table anamnesis (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index anamnesis_tenant_customer on anamnesis (tenant_id, (data->>'customer'));
+              create table picture (
+                tenant_id text not null,
+                exercise text not null,
+                name text not null,
+                content_type text not null,
+                size bigint not null,
+                content bytea not null,
+                updated_at timestamptz not null,
+                primary key (tenant_id, exercise, name)
+              );

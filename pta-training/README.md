@@ -93,8 +93,9 @@ Refusals are problem documents (400, with the reason; 404 unknown in the busines
 
 ## Data
 
-MongoDB `pta-training`: `exercise` (one document per exercise, `tenantId` its business), `picture` (the images, as
-binaries, `<exercise>/<name>`), `anamnesis` (one document per version, the latest marked), `program` (one document
+PostgreSQL, schema `training` (a row per aggregate, its state a JSONB document, `tenant_id` its business; see
+[pta-storage](../pta-storage/README.md)): `exercise`, `picture` (the images, as `bytea`, per business, exercise and
+name), `anamnesis` (a row per version, the latest marked in the same transaction as a new one is added), `program` (one document
 per programme, its sessions within), `adoption` (what a business uses or copied of another's), `pack` and `licence`
 (what a business bought: the pack, its seller, the exercises, the order). In dev and tests, `DevSeed` writes François Marques' and Luisa Castañeda's
 libraries again at each start, Luisa's client Camille's profile (a knee to take care of, a yes to a health question),
@@ -103,4 +104,4 @@ published pack each: François' "Strength basics" (EUR 29) and Luisa's "Latin ca
 
 ## Run
 
-`mvn quarkus:dev` (port 8089; or `scripts/dev-all.sh`). In production: `PTA_TRAINING_MONGODB_URL`.
+`mvn quarkus:dev` (port 8089; or `scripts/dev-all.sh`). In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_TRAINING_DB_USER`, `PTA_TRAINING_DB_PASSWORD`.

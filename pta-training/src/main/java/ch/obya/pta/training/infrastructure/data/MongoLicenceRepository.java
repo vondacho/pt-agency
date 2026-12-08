@@ -1,5 +1,6 @@
 package ch.obya.pta.training.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,12 +16,14 @@ import io.smallrye.mutiny.Uni;
 import ch.obya.pta.training.application.LicenceRepository;
 import ch.obya.pta.training.domain.Licence;
 
-/** The licences in MongoDB: the current business's (bought), and those on its packs (sold). */
+/** The licences in MongoDB: the current business's (bought), and those on its packs (sold). * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
+ */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoLicenceRepository implements LicenceRepository {
 
     @Inject
-    TenantScope tenant;
+    MongoTenantScope tenant;
 
     @Override
     public Uni<List<Licence>> held() {

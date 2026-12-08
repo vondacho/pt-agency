@@ -6,19 +6,26 @@ import static ch.obya.pta.training.domain.Vocabulary.Goal.*;
 import static ch.obya.pta.training.domain.Vocabulary.Muscle.*;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
-import com.mongodb.client.model.Filters;
 
 import io.quarkus.arc.profile.IfBuildProfile;
 import io.quarkus.runtime.StartupEvent;
+import io.smallrye.mutiny.Multi;
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
+import ch.obya.pta.training.application.AnamnesisRepository;
+import ch.obya.pta.training.application.ExerciseRepository;
+import ch.obya.pta.training.application.PackRepository;
+import ch.obya.pta.training.application.ProgramRepository;
 
 import ch.obya.pta.training.domain.Anamnesis;
 import ch.obya.pta.training.domain.Exercise;
@@ -53,37 +60,49 @@ public class DevSeed {
     /** François' goblet squat, for the tests. */
     public static final UUID GOBLET_SQUAT = UUID.fromString("70000000-0000-0000-0000-000000000001");
 
+    @Inject
+    ExerciseRepository exercises;
+
+    @Inject
+    AnamnesisRepository anamneses;
+
+    @Inject
+    PackRepository packs;
+
+    @Inject
+    ProgramRepository programs;
+
+    @Inject
+    Tenants tenants;
+
+    /** Written through the repositories: the same with either storage. */
     void onStart(@Observes StartupEvent event) {
-        var all = new ArrayList<MongoExerciseEntity>();
-        francois().forEach(e -> all.add(MongoExerciseEntity.of(FRANCOIS, e)));
-        luisa().forEach(e -> all.add(MongoExerciseEntity.of(LUISA, e)));
-        MongoExerciseEntity.delete(Filters.in("_id", all.stream().map(e -> e.id).toList()))
-                .flatMap(deleted -> MongoExerciseEntity.persist(all))
-                .await().indefinitely();
+        in(FRANCOIS, () -> each(francois(), exercises::save)).await().indefinitely();
+        in(LUISA, () -> each(luisa(), exercises::save)).await().indefinitely();
         // Camille's anamnesis: submitted, a knee to take care of, to review
-        var camille = MongoAnamnesisEntity.of(LUISA, new Anamnesis(CAMILLE, 1,
+        var camille = new Anamnesis(CAMILLE, 1,
                 Set.of(CARDIO, WEIGHT_LOSS), Level.BEGINNER, 2, 60, Set.of(MAT, BANDS), Set.of(KNEE),
                 "Operated on the left knee (meniscus) in 2023; it hurts when I jump.",
                 Map.of(Anamnesis.Question.BONE_OR_JOINT, true, Anamnesis.Question.HEART_OR_BLOOD_PRESSURE, false),
                 null, "I'd like to dance without pain.", new Anamnesis.Consent(Instant.parse("2026-12-01T18:00:00Z"),
-                Anamnesis.CONSENT_TEXT), Instant.parse("2026-12-01T18:00:00Z"), null));
-        MongoAnamnesisEntity.delete(Filters.eq("customer", CAMILLE.toString()))
-                .flatMap(deleted -> camille.persist())
-                .await().indefinitely();
-        var packs = List.of(
-                MongoPackEntity.of(FRANCOIS, new Pack(STRENGTH_PACK, Map.of("en", "Strength basics", "fr", "Bases de la force", "pt", "Bases da força"),
+                Anamnesis.CONSENT_TEXT), Instant.parse("2026-12-01T18:00:00Z"), null);
+        in(LUISA, () -> anamneses.erase(CAMILLE).flatMap(n -> anamneses.add(camille))).await().indefinitely();
+        in(FRANCOIS, () -> packs.save(new Pack(STRENGTH_PACK, Map.of("en", "Strength basics", "fr", "Bases de la force", "pt", "Bases da força"),
                         Map.of("en", "Hip hinge and full-body strength, for clients who start lifting."), List.of(id(2), id(6)),
-                        new java.math.BigDecimal("29.00"), "EUR", Pack.Status.PUBLISHED, Instant.parse("2026-12-01T10:00:00Z"))),
-                MongoPackEntity.of(LUISA, new Pack(LATIN_PACK, Map.of("fr", "Cardio latino", "en", "Latin cardio", "es", "Cardio latino"),
+                        new java.math.BigDecimal("29.00"), "EUR", Pack.Status.PUBLISHED, Instant.parse("2026-12-01T10:00:00Z")))).await().indefinitely();
+        in(LUISA, () -> packs.save(new Pack(LATIN_PACK, Map.of("fr", "Cardio latino", "en", "Latin cardio", "es", "Cardio latino"),
                         Map.of("fr", "Des pas de danse qui font monter le cardio.", "en", "Dance steps that raise the heart rate."), List.of(id(13)),
-                        new java.math.BigDecimal("19.00"), "CHF", Pack.Status.PUBLISHED, Instant.parse("2026-12-01T10:00:00Z"))));
-        MongoPackEntity.delete(Filters.in("_id", packs.stream().map(p -> p.id).toList()))
-                .flatMap(deleted -> MongoPackEntity.persist(packs))
-                .await().indefinitely();
-        var programs = List.of(MongoProgramEntity.of(FRANCOIS, aliceProgram()), MongoProgramEntity.of(LUISA, danceFit()));
-        MongoProgramEntity.delete(Filters.in("_id", programs.stream().map(p -> p.id).toList()))
-                .flatMap(deleted -> MongoProgramEntity.persist(programs))
-                .await().indefinitely();
+                        new java.math.BigDecimal("19.00"), "CHF", Pack.Status.PUBLISHED, Instant.parse("2026-12-01T10:00:00Z")))).await().indefinitely();
+        in(FRANCOIS, () -> programs.save(aliceProgram())).await().indefinitely();
+        in(LUISA, () -> programs.save(danceFit())).await().indefinitely();
+    }
+
+    private <T> Uni<T> in(String business, java.util.function.Supplier<Uni<T>> work) {
+        return tenants.run(TenantId.of(business), work);
+    }
+
+    private static <T> Uni<Void> each(List<T> items, java.util.function.Function<T, Uni<T>> save) {
+        return Multi.createFrom().iterable(items).onItem().transformToUniAndConcatenate(save::apply).collect().last().replaceWithVoid();
     }
 
     static List<Exercise> francois() {
