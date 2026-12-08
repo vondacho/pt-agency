@@ -6,18 +6,24 @@ import java.util.List;
 import java.util.Set;
 
 import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
-import com.mongodb.client.model.Filters;
 
 import io.quarkus.arc.profile.IfBuildProfile;
 import io.quarkus.runtime.StartupEvent;
+import io.smallrye.mutiny.Multi;
+import io.smallrye.mutiny.Uni;
+
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
+import ch.obya.pta.shopping.domain.repository.ArticleRepository;
+import ch.obya.pta.shopping.infrastructure.data.postgresql.ArticleDocument;
 
 /**
  * Development and test data only, written again at each start (dates are relative to today), for two businesses:
  * François Marques (personal training, {@link #FRANCOIS}) and Luisa Castañeda (Zumba classes, {@link #LUISA}).
  * Session article ids match the articleId of pta-booking's seeded sessions; subscription article ids match the
- * articleId of pta-customer's seeded subscriptions.
+ * articleId of pta-customer's seeded subscriptions. Written through the repository: the same with either storage.
  */
 @Singleton
 @IfBuildProfile(anyOf = {"dev", "test"})
@@ -26,19 +32,33 @@ public class DevSeed {
     public static final String FRANCOIS = "francois-marques";
     public static final String LUISA = "luisa-castaneda";
 
+    @Inject
+    ArticleRepository repository;
+
+    @Inject
+    Tenants tenants;
+
     void onStart(@Observes StartupEvent event) {
         var today = LocalDate.now();
-        var articles = new ArrayList<MongoArticleEntity>();
-        articles.addAll(of(FRANCOIS, articles(today)));
-        articles.addAll(of(LUISA, zumba(today)));
-        MongoArticleEntity.delete(Filters.in("_id", articles.stream().map(a -> a.id).toList()))
-                .flatMap(deleted -> MongoArticleEntity.persist(articles))
-                .await().indefinitely();
+        save(FRANCOIS, articles(today)).flatMap(x -> save(LUISA, zumba(today))).await().indefinitely();
     }
 
-    static List<MongoArticleEntity> articles(LocalDate today) {
+    private Uni<Void> save(String business, List<Seeded> articles) {
+        return tenants.run(TenantId.of(business), () -> Multi.createFrom().iterable(articles)
+                .onItem().transformToUniAndConcatenate(a -> {
+                    var article = a.document().toDomain(a.id());
+                    return repository.save(article.id(), article.state());
+                })
+                .collect().last().replaceWithVoid());
+    }
+
+    /** An article to seed: its id and its document. */
+    record Seeded(String id, ArticleDocument document) {
+    }
+
+    static List<Seeded> articles(LocalDate today) {
         var from = today.minusDays(365);
-        var all = new ArrayList<MongoArticleEntity>();
+        var all = new ArrayList<Seeded>();
         all.add(course(article("10000000-0000-0000-0000-000000000001", "Personal training", "One-to-one coaching session",
                         from, null, 90.0, null, null, Set.of("SESSION", "PERSONAL_TRAINING"), Set.of()),
                 "All levels", 24,
@@ -110,15 +130,10 @@ public class DevSeed {
         return all;
     }
 
-    private static List<MongoArticleEntity> of(String tenant, List<MongoArticleEntity> articles) {
-        articles.forEach(a -> a.tenantId = tenant);
-        return articles;
-    }
-
     /** Luisa's catalogue: Zumba classes open to all, paid per class or with her cards and passes. */
-    static List<MongoArticleEntity> zumba(LocalDate today) {
+    static List<Seeded> zumba(LocalDate today) {
         var from = today.minusDays(365);
-        var all = new ArrayList<MongoArticleEntity>();
+        var all = new ArrayList<Seeded>();
         all.add(course(article("11000000-0000-0000-0000-000000000001", "Zumba",
                         "Un cours de danse fitness sur des rythmes latins, ouvert à tous", from, null, 20.0, null, null,
                         Set.of("SESSION", "COURSE", "ZUMBA"), Set.of()),
@@ -150,16 +165,15 @@ public class DevSeed {
         var danceFit = article("61000000-0000-0000-0000-000000000001", "Programme Dance fit",
                 "Quatre semaines d'exercices à la maison entre les cours, à votre nom", from, null, 39.0, null, null,
                 Set.of("PROGRAM"), Set.of());
-        danceFit.program = "72000000-0000-0000-0000-000000000011";
+        danceFit.document().program = java.util.UUID.fromString("72000000-0000-0000-0000-000000000011");
         all.add(danceFit);
         return all;
     }
 
-    private static MongoArticleEntity article(String id, String name, String description, LocalDate from, LocalDate to,
-                                              double price, Integer quotaMin, Integer quotaMax,
-                                              Set<String> profile, Set<String> grants) {
-        var a = new MongoArticleEntity();
-        a.id = id;
+    private static Seeded article(String id, String name, String description, LocalDate from, LocalDate to,
+                                  double price, Integer quotaMin, Integer quotaMax,
+                                  Set<String> profile, Set<String> grants) {
+        var a = new ArticleDocument();
         a.name = name;
         a.description = description;
         a.validFrom = from;
@@ -169,32 +183,33 @@ public class DevSeed {
         a.quotaMax = quotaMax;
         a.profile = new java.util.HashSet<>(profile);
         a.grants = new java.util.HashSet<>(grants);
-        return a;
+        return new Seeded(id, a);
     }
 
     /** Booked as an appointment: duration, people, equipment, then format and price pairs. */
-    private static MongoArticleEntity appointment(MongoArticleEntity a, int minutes, int maxPeople, boolean equipment,
-                                                  Object... formatsAndPrices) {
+    private static Seeded appointment(Seeded seeded, int minutes, int maxPeople, boolean equipment,
+                                      Object... formatsAndPrices) {
+        var a = seeded.document();
         a.appointmentMinutes = minutes;
         a.maxPeople = maxPeople;
         a.equipmentIncluded = equipment;
         a.appointmentFormats = new ArrayList<>();
         for (int i = 0; i < formatsAndPrices.length; i += 2) {
-            var f = new MongoArticleEntity.FormatDocument();
-            f.format = ch.obya.pta.shopping.domain.vo.AppointmentDetails.Format.valueOf((String) formatsAndPrices[i]);
-            f.price = (Double) formatsAndPrices[i + 1];
-            a.appointmentFormats.add(f);
+            a.appointmentFormats.add(new ArticleDocument.Format(
+                    ch.obya.pta.shopping.domain.vo.AppointmentDetails.Format.valueOf((String) formatsAndPrices[i]),
+                    (Double) formatsAndPrices[i + 1]));
         }
-        return a;
+        return seeded;
     }
 
-    private static MongoArticleEntity course(MongoArticleEntity a, String level, int cancellationHours,
-                                             String prerequisites, String whatToBring, String... objectives) {
+    private static Seeded course(Seeded seeded, String level, int cancellationHours,
+                                 String prerequisites, String whatToBring, String... objectives) {
+        var a = seeded.document();
         a.level = level;
         a.cancellationHours = cancellationHours;
         a.prerequisites = prerequisites;
         a.whatToBring = whatToBring;
         a.objectives = new ArrayList<>(List.of(objectives));
-        return a;
+        return seeded;
     }
 }

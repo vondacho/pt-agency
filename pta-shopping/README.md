@@ -14,3 +14,9 @@ business; pta-customer sells it to newcomers only, and the shop of pta-www shows
 business's programme templates in pta-training); no other article names one (problem `ProgramInvalid`). Bought online
 only, the customer then gets their own copy of the template (pta-invoicing, pta-training). Luisa's dev catalogue sells
 "Programme Dance fit" (CHF 39).
+
+## Storage
+
+PostgreSQL, schema `shopping` (see [pta-storage](../pta-storage/README.md)): `article`, an article as a JSONB
+document. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_SHOPPING_DB_USER`,
+`PTA_SHOPPING_DB_PASSWORD`. `mvn verify -Pmongodb` builds and tests the MongoDB adapter instead.

@@ -23,6 +23,7 @@ import ch.obya.pta.common.domain.vo.Validity;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.shopping.domain.aggregate.Article;
+import ch.obya.pta.shopping.domain.repository.ArticleRepository;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
@@ -30,14 +31,15 @@ import ch.obya.pta.shopping.domain.vo.Tag;
 import static ch.obya.pta.common.util.search.AttributeFilter.equal;
 import static org.assertj.core.api.Assertions.assertThat;
 
+/** The storage built (PostgreSQL; MongoDB with the profile mongodb): same behaviour. */
 @QuarkusTest
-class MongoArticleRepositoryAdapterTest {
+class ArticleRepositoryAdapterTest {
 
     static final ArticleId UNLIMITED_PASS = new ArticleId(java.util.UUID.fromString("50000000-0000-0000-0000-000000000001"));
     static final ArticleId PT_10X = new ArticleId(java.util.UUID.fromString("50000000-0000-0000-0000-000000000002"));
 
     @Inject
-    MongoArticleRepositoryAdapter repository;
+    ArticleRepository repository;
 
     @Inject
     Tenants tenants;

@@ -13,6 +13,7 @@ import org.bson.conversions.Bson;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.ReplaceOptions;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.common.tenant.TenantContext;
@@ -24,9 +25,11 @@ import ch.obya.pta.shopping.domain.vo.Tag;
 
 /**
  * Articles in MongoDB: an article is one document, so each save is atomic. Every query is scoped to the current
- * tenant: another tenant's article is never found, changed nor removed, even by its id.
+ * tenant: another tenant's article is never found, changed nor removed, even by its id. Kept for later: active with the
+ * build profile {@code mongodb} only (PostgreSQL otherwise).
  */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoArticleRepositoryAdapter implements ArticleRepository {
 
     @Inject

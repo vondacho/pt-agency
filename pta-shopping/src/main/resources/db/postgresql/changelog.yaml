@@ -1,0 +1,19 @@
+# Tables and indexes of pta-shopping in PostgreSQL (schema shopping), applied at start by Liquibase. Each aggregate is
+# one row: its id, its business, a version raised by each write and its state as a JSONB document. Never edit an
+# applied changeset: add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 1.0.0-article
+      author: pt-agency
+      changes:
+        - sql:
+            sql: >
+              create table article (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index article_tenant_name on article (tenant_id, (data->>'name'));
+              create index article_profile on article using gin ((data->'profile'));
