@@ -1,5 +1,6 @@
 package ch.obya.pta.invoicing.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -11,12 +12,14 @@ import io.smallrye.mutiny.Uni;
 import ch.obya.pta.invoicing.application.MerchantRepository;
 import ch.obya.pta.invoicing.domain.Merchant;
 
-/** The businesses' merchant accounts in MongoDB; scoped to the current business but to find whose an account is. */
+/** The businesses' merchant accounts in MongoDB; scoped to the current business but to find whose an account is. * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
+ */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoMerchantRepositoryAdapter implements MerchantRepository {
 
     @Inject
-    TenantScope tenant;
+    MongoTenantScope tenant;
 
     @Override
     public Uni<Merchant> find() {

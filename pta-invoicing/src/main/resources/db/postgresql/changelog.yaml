@@ -1,0 +1,28 @@
+# Tables and indexes of pta-invoicing in PostgreSQL (schema invoicing), applied at start by Liquibase. Each aggregate is
+# one row: its id, its business, a version raised by each write (orders: concurrent changes are refused) and its state
+# as a JSONB document. Never edit an applied changeset: add a new one.
+databaseChangeLog:
+  - changeSet:
+      id: 1.0.0-orders
+      author: pt-agency
+      changes:
+        - sql:
+            sql: >
+              create table orders (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index orders_tenant_customer on orders (tenant_id, (data->>'customerId'));
+              create index orders_tenant_status on orders (tenant_id, (data->>'status'));
+              create index orders_session on orders ((data->>'checkoutSession'));
+              create table merchant (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index merchant_account on merchant ((data->>'account'));

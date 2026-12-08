@@ -1,5 +1,6 @@
 package ch.obya.pta.invoicing.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,12 +23,14 @@ import ch.obya.pta.invoicing.domain.Order;
  * (optimistic locking): a change made meanwhile fails with {@link InvoicingProblem#ConcurrentModification}, and the
  * caller reads again and retries. Every query is scoped to the current tenant, but the two that find which tenant a
  * notification or a retry acts for.
+ * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
  */
 @ApplicationScoped
+@IfBuildProfile("mongodb")
 public class MongoOrderRepositoryAdapter implements OrderRepository {
 
     @Inject
-    TenantScope tenant;
+    MongoTenantScope tenant;
 
     @Override
     public Uni<Order> save(Order order) {
@@ -76,7 +79,7 @@ public class MongoOrderRepositoryAdapter implements OrderRepository {
     @Override
     public Uni<List<String>> tenantsAwaitingActivation() {
         return MongoOrderEntity.<MongoOrderEntity>mongoCollection()
-                .distinct(TenantScope.FIELD, Filters.eq("status", Order.Status.PAID.name()), String.class)
+                .distinct(MongoTenantScope.FIELD, Filters.eq("status", Order.Status.PAID.name()), String.class)
                 .collect().asList();
     }
 
@@ -97,7 +100,7 @@ public class MongoOrderRepositoryAdapter implements OrderRepository {
     private static Uni<Long> replace(MongoOrderEntity document, long version) {
         document.version = version + 1;
         return MongoOrderEntity.<MongoOrderEntity>mongoCollection()
-                .replaceOne(Filters.and(Filters.eq(TenantScope.FIELD, document.tenantId), Filters.eq("_id", document.id),
+                .replaceOne(Filters.and(Filters.eq(MongoTenantScope.FIELD, document.tenantId), Filters.eq("_id", document.id),
                         Filters.eq("version", version)), document)
                 .map(result -> {
                     if (result.getMatchedCount() == 0) throw conflict(document);

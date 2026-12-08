@@ -2,9 +2,9 @@
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-invoicing.yml/badge.svg)
 
 Subscriptions and passes bought online, paid through [Stripe Checkout](https://docs.stripe.com/payments/checkout):
-the participant pays on Stripe's hosted page, so no card data reaches the coach. Orders live in MongoDB (database
-`pta-invoicing`, collections and indexes by Liquibase MongoDB); an order is one document, saved only if unchanged
-since read, so a notification and a reconciliation settling it at once cannot both win: the loser reads again.
+the participant pays on Stripe's hosted page, so no card data reaches the coach. Orders live in PostgreSQL (schema
+`invoicing`, a row per order, its state a JSONB document; tables by Liquibase, see pta-storage); an order is saved
+only if unchanged since read, so a notification and a reconciliation settling it at once cannot both win: the loser reads again.
 
 ## Currency and payment methods, per business
 
@@ -85,7 +85,7 @@ Stripe account (Connect must be enabled in its dashboard), and Stripe's onboardi
 In production: `STRIPE_SECRET_KEY` (the platform's), `STRIPE_WEBHOOK_SECRET` (of a webhook endpoint created in the
 dashboard for `https://<host>/webhooks/stripe`, with the four events above), `STRIPE_CONNECT_WEBHOOK_SECRET` (of a
 second endpoint, at the same address, **listening to events on connected accounts**: the same four checkout events and
-`account.updated`), `PTA_PAYMENT_FEE_PERCENT`, `PTA_INVOICING_MONGODB_URL`, `PTA_TENANT_URL`, `PTA_SHOPPING_URL`,
+`account.updated`), `PTA_PAYMENT_FEE_PERCENT`, `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_INVOICING_DB_USER`, `PTA_INVOICING_DB_PASSWORD`, `PTA_TENANT_URL`, `PTA_SHOPPING_URL`,
 `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL`; `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` for a deployment from before the platform whose key is the
 coach's own.
 

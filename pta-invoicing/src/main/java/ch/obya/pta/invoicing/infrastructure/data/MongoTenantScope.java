@@ -1,5 +1,6 @@
 package ch.obya.pta.invoicing.infrastructure.data;
 
+import io.quarkus.arc.profile.IfBuildProfile;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -9,9 +10,11 @@ import com.mongodb.client.model.Filters;
 
 import ch.obya.pta.common.tenant.TenantContext;
 
-/** The current tenant in queries: every filter of the adapters goes through {@link #filter}. */
+/** The current tenant in queries: every filter of the adapters goes through {@link #filter}. * Kept for later: active with the build profile {@code mongodb} only (PostgreSQL otherwise).
+ */
 @ApplicationScoped
-class TenantScope {
+@IfBuildProfile("mongodb")
+class MongoTenantScope {
 
     static final String FIELD = "tenantId";
 

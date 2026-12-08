@@ -9,13 +9,23 @@
     <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
   </parent>
   <artifactId>pta-invoicing</artifactId>
-  <version>0.10.0</version>
+  <version>0.11.0</version>
   <packaging>jar</packaging>
+  <properties>
+    <!-- MongoDB adapters (Mongo*.java), kept for later: compiled with the Maven profile mongodb only -->
+    <pta.storage.mongodb.sources>**/Mongo*.java</pta.storage.mongodb.sources>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>${project.groupId}</groupId>
       <artifactId>pta-common</artifactId>
       <version>0.11.0</version>
+    </dependency>
+    <!-- storage: PostgreSQL (pta-storage), each aggregate a JSONB document -->
+    <dependency>
+        <groupId>ch.obya</groupId>
+        <artifactId>pta-storage</artifactId>
+        <version>0.1.0</version>
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>
@@ -40,14 +50,6 @@
     <dependency>
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-smallrye-health</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-mongodb-panache</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-liquibase-mongodb</artifactId>
     </dependency>
     <!-- pta-booking's events (sessions cancelled, to refund), through RabbitMQ -->
     <dependency>
@@ -77,6 +79,11 @@
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-test-vertx</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
       <artifactId>quarkus-junit5</artifactId>
       <scope>test</scope>
     </dependency>
@@ -97,4 +104,64 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <excludes>
+            <exclude>${pta.storage.mongodb.sources}</exclude>
+          </excludes>
+          <testExcludes>
+            <exclude>${pta.storage.mongodb.sources}</exclude>
+          </testExcludes>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+  <profiles>
+    <!-- MongoDB instead of PostgreSQL (kept for later): mvn -Pmongodb …; run it with the Quarkus profile mongodb added
+      (-Dquarkus.profile=prod,mongodb, done for its build and tests) -->
+    <profile>
+      <id>mongodb</id>
+      <properties>
+        <pta.storage.mongodb.sources>none</pta.storage.mongodb.sources>
+        <!-- the application built and its integration tests: with the Quarkus profile mongodb -->
+        <quarkus.profile>prod,mongodb</quarkus.profile>
+      </properties>
+      <dependencies>
+        <dependency>
+          <groupId>io.quarkus</groupId>
+          <artifactId>quarkus-mongodb-panache</artifactId>
+        </dependency>
+        <dependency>
+          <groupId>io.quarkus</groupId>
+          <artifactId>quarkus-liquibase-mongodb</artifactId>
+        </dependency>
+      </dependencies>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <systemPropertyVariables>
+                <quarkus.test.profile>test,mongodb</quarkus.test.profile>
+              </systemPropertyVariables>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <configuration>
+              <systemPropertyVariables>
+                <quarkus.test.integration-test-profile>prod,mongodb</quarkus.test.integration-test-profile>
+              </systemPropertyVariables>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
