@@ -205,8 +205,8 @@ class SubscriptionRequestFlowTest {
     }
 
     @jakarta.inject.Inject
-    @jakarta.enterprise.inject.Any
-    io.smallrye.reactive.messaging.memory.InMemoryConnector connector;
+    @org.eclipse.microprofile.reactive.messaging.spi.Connector(io.smallrye.reactive.messaging.memory.TestingConnector.CONNECTOR)
+    io.smallrye.reactive.messaging.memory.TestingConnector connector;
 
     private int creditsOf(String subscription) {
         return as(FRANCOIS).queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
@@ -231,15 +231,15 @@ class SubscriptionRequestFlowTest {
         var pass = as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(twoSessions))
                 .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
                 .then().statusCode(200).extract().<String>path("subscription");
-        var events = connector.source("booking-events");
+        var events = connector.incoming("booking-events");
         var session = UUID.randomUUID().toString();
 
-        events.send(event("SubscriptionCharged", session, pass));
-        events.send(event("SubscriptionCharged", session, pass)); // delivered again: counted once
+        events.deliver(event("SubscriptionCharged", session, pass));
+        events.deliver(event("SubscriptionCharged", session, pass)); // delivered again: counted once
         creditsBecome(pass, 1);
 
-        events.send(event("SessionBooked", session, null)); // not about a pass: ignored
-        events.send(event("SubscriptionCredited", session, pass));
+        events.deliver(event("SessionBooked", session, null)); // not about a pass: ignored
+        events.deliver(event("SubscriptionCredited", session, pass));
         creditsBecome(pass, 2);
     }
 
@@ -249,11 +249,11 @@ class SubscriptionRequestFlowTest {
         var pass = as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(twoSessions))
                 .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
                 .then().statusCode(200).extract().<String>path("subscription");
-        var events = connector.source("booking-events");
+        var events = connector.incoming("booking-events");
 
         // Bob and his pass are not Luisa's: an event of her business leaves them unchanged
-        events.send(event("SubscriptionCharged", UUID.randomUUID().toString(), pass).put("tenant", "luisa-castaneda"));
-        events.send(event("SubscriptionCharged", UUID.randomUUID().toString(), pass).put("tenant", FRANCOIS));
+        events.deliver(event("SubscriptionCharged", UUID.randomUUID().toString(), pass).put("tenant", "luisa-castaneda"));
+        events.deliver(event("SubscriptionCharged", UUID.randomUUID().toString(), pass).put("tenant", FRANCOIS));
         creditsBecome(pass, 1);
         Thread.sleep(300);
         org.assertj.core.api.Assertions.assertThat(creditsOf(pass)).isEqualTo(1);

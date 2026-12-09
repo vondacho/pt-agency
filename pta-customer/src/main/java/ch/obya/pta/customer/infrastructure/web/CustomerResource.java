@@ -9,18 +9,18 @@ import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
-import org.zalando.problem.Problem;
-import org.zalando.problem.Status;
+import ch.obya.pta.common.infrastructure.web.HttpProblem;
 
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Produces("application/problem+json")
+@Produces(MediaType.APPLICATION_JSON)
 @Path("/customers")
 public class CustomerResource {
 
@@ -45,7 +45,7 @@ public class CustomerResource {
                 input.email(),
                 input.phone(),
                 input.notes())
-                .onFailure().transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+                .onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
     @ResponseStatus(204)
@@ -58,7 +58,7 @@ public class CustomerResource {
             .reconnect(input.email(), input.phone())
             .relocate(input.delivery(), input.billing())
             .annotate(input.notes()))
-                .onFailure().transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+                .onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
     @ResponseStatus(204)
@@ -77,7 +77,7 @@ public class CustomerResource {
             if (email != null || phone != null) customer.reconnect(email, phone);
             if (delivery != null || billing != null) customer.relocate(delivery, billing);
             if (notes != null) customer.annotate(notes);
-        }).onFailure().transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+        }).onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
     @ResponseStatus(204)
@@ -85,7 +85,7 @@ public class CustomerResource {
     @Path("/{id}/naming")
     public Uni<Void> rename(@RestPath CustomerId id, @RestQuery Name firstname, @RestQuery Name lastname) {
         return service.modify(id, customer -> customer.rename(firstname, lastname))
-                .onFailure().transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+                .onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
     @ResponseStatus(204)
@@ -93,7 +93,7 @@ public class CustomerResource {
     @Path("/{id}/definition")
     public Uni<Void> redefine(@RestPath CustomerId id, @RestQuery Person.Birth birth, @RestQuery Person.Gender gender) {
         return service.modify(id, customer -> customer.redefine(birth, gender))
-                .onFailure().transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+                .onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
     @ResponseStatus(204)
@@ -101,7 +101,7 @@ public class CustomerResource {
     @Path("/{id}/connection")
     public Uni<Void> reconnect(@RestPath CustomerId id, @RestQuery EmailAddress email, @RestQuery PhoneNumber phone) {
         return service.modify(id, customer -> customer.reconnect(email, phone))
-                .onFailure().transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+                .onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
     @ResponseStatus(204)
@@ -109,14 +109,14 @@ public class CustomerResource {
     @Path("/{id}/location")
     public Uni<Void> relocate(@RestPath CustomerId id, @RestQuery PhysicalAddress delivery, @RestQuery PhysicalAddress billing) {
         return service.modify(id, customer -> customer.relocate(delivery, billing))
-                .onFailure().transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+                .onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
     @GET
     @Path("/{id}")
     public Uni<CustomerDto> get(@RestPath CustomerId id) {
         return service.findOne(id)
-                .onFailure().transform(f -> Problem.valueOf(Status.NOT_FOUND, f.getMessage()))
+                .onFailure().transform(f -> HttpProblem.notFound(f.getMessage()))
                 .map(CustomerDto::from);
     }
 
@@ -138,19 +138,19 @@ public class CustomerResource {
 
         return repository.findByCriteria(criteria)
                 .map(l -> l.stream().map(CustomerDto::from).toList())
-                .onFailure().transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+                .onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
     @GET
     @Path("/{id}/subscriptions")
     public Multi<SubscriptionDto> validSubscriptionsOf(@RestPath CustomerId id, @RestQuery LocalDate at) {
         return service.findOne(id)
-                .onFailure().transform(f -> Problem.valueOf(Status.NOT_FOUND, f.getMessage()))
+                .onFailure().transform(f -> HttpProblem.notFound(f.getMessage()))
                 .onItem().transformToMulti(s -> Multi.createFrom().iterable(s.subscriptionsAt(at)))
                 .map(SubscriptionDto::from)
                 // keep the 404 of an unknown customer; anything else is a bad request
-                .onFailure(f -> !(f instanceof org.zalando.problem.ThrowableProblem))
-                .transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+                .onFailure(f -> !(f instanceof HttpProblem))
+                .transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
     /**
@@ -177,6 +177,6 @@ public class CustomerResource {
     @Path("/{id}")
     public Uni<Void> remove(@RestPath CustomerId id, @RestQuery Boolean force) {
         return service.remove(id, force != null && force)
-                .onFailure().transform(t -> Problem.valueOf(Status.BAD_REQUEST, t.getMessage()));
+                .onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 }

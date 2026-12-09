@@ -4,11 +4,11 @@
     <parent>
         <groupId>ch.obya</groupId>
         <artifactId>pta-quarkus-parent</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
         <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
     </parent>
     <artifactId>pta-customer</artifactId>
-    <version>0.14.0</version>
+    <version>0.15.0</version>
     <packaging>jar</packaging>
     <properties>
         <!-- MongoDB adapters (Mongo*.java), kept for later: compiled with the Maven profile mongodb only -->
@@ -18,13 +18,13 @@
         <dependency>
             <groupId>${project.groupId}</groupId>
             <artifactId>pta-common</artifactId>
-            <version>0.8.0</version>
+            <version>0.14.0</version>
         </dependency>
         <!-- storage: PostgreSQL (pta-storage), each aggregate a JSONB document -->
         <dependency>
             <groupId>ch.obya</groupId>
             <artifactId>pta-storage</artifactId>
-            <version>0.1.0</version>
+            <version>0.2.0</version>
         </dependency>
         <dependency>
             <groupId>com.googlecode.libphonenumber</groupId>
@@ -63,10 +63,6 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-openapi</artifactId>
         </dependency>
-        <dependency>
-            <groupId>io.quarkiverse.resteasy-problem</groupId>
-            <artifactId>quarkus-resteasy-problem</artifactId>
-        </dependency>
         <!-- pta-booking's events (sessions paid with a pass), through RabbitMQ (Dev Services in dev) -->
         <dependency>
             <groupId>io.quarkus</groupId>
@@ -74,16 +70,12 @@
         </dependency>
         <dependency>
             <groupId>io.smallrye.reactive</groupId>
-            <artifactId>smallrye-reactive-messaging-in-memory</artifactId>
+            <artifactId>smallrye-reactive-messaging-testing</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-hibernate-validator</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.zalando</groupId>
-            <artifactId>problem</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
@@ -92,18 +84,17 @@
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-junit5</artifactId>
+            <artifactId>quarkus-junit</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-junit5-mockito</artifactId>
+            <artifactId>quarkus-junit-mockito</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.quarkiverse.wiremock</groupId>
             <artifactId>quarkus-wiremock-test</artifactId>
-            <version>1.8.1</version>
             <scope>test</scope>
         </dependency>
         <dependency>

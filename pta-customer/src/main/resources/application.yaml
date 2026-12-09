@@ -35,6 +35,8 @@ quarkus:
     always-include: true
   jackson:
     serialization-inclusion: non-null
+    # Jackson 3 (Quarkus 4) refuses a missing primitive (a boolean left out by a portal); Jackson 2 took its default
+    fail-on-null-for-primitives: false
   # pta-shopping: terms of the articles subscribed to (duration, sessions included)
   rest-client:
     shopping:

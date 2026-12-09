@@ -1,5 +1,5 @@
 quarkus:
-  # no broker in tests: the in-memory connector
+  # no broker in tests: the testing connector
   rabbitmq:
     devservices:
       enabled: false
@@ -15,9 +15,9 @@ quarkus:
     shopping:
       url: http://localhost:${quarkus.wiremock.devservices.port}
 
-# the in-memory connector stands for RabbitMQ
+# the testing connector stands for RabbitMQ
 mp:
   messaging:
     incoming:
       booking-events:
-        connector: smallrye-in-memory
+        connector: smallrye-testing
