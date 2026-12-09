@@ -1,0 +1,120 @@
+import express, { type NextFunction, type Request, type Response } from 'express';
+import {
+  apiEnd,
+  displayName,
+  optionalDate,
+  portalApp,
+  problem,
+  problems,
+  relayDetail,
+  requireRequestHeader,
+  Service,
+  SignIn,
+  spa,
+} from '@pta/portal-kit';
+import { Businesses } from './businesses.ts';
+import type { Config } from './config.ts';
+import { KeycloakAdmin } from './keycloak.ts';
+
+/** The platform's operator: the realm role every API call but {@code /api/me} requires. */
+export const OPERATOR = 'operator';
+const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+/**
+ * The operator's console: everything behind sign-in; the API for the platform's operator only. Its businesses are
+ * pta-tenant's registrations and Keycloak's organizations; its fees pta-invoicing's.
+ */
+export function createApp(config: Config) {
+  const app = portalApp(config.behindProxy);
+  const signIn = new SignIn({
+    issuer: config.oidcUrl,
+    clientId: config.clientId,
+    clientSecret: config.clientSecret,
+    sessionSecret: config.sessionSecret,
+    secureCookies: config.secureCookies,
+  });
+  const tenants = new Service('pta-tenant', config.tenantUrl, 7000);
+  const invoicing = new Service('pta-invoicing', config.invoicingUrl, 12_000);
+  const businesses = new Businesses(tenants, new KeycloakAdmin(config.oidcUrl, config.clientId, config.clientSecret),
+    config.customerSite);
+
+  signIn.routes(app);
+  app.use(signIn.required());
+
+  const api = express.Router();
+  api.use(express.json({ limit: '1mb' }));
+
+  /** Who is signed in: someone who is not the platform's operator is told they have no access. */
+  api.get('/me', async (req, res) => {
+    const user = (await signIn.user(req, res))!;
+    res.json({
+      name: displayName(user),
+      operator: user.roles.includes(OPERATOR),
+      languages: config.languages,
+      defaultLanguage: config.languages.includes(config.defaultLanguage) ? config.defaultLanguage : config.languages[0],
+    });
+  });
+
+  api.use(async (req: Request, res: Response, next: NextFunction) => {
+    const user = await signIn.user(req, res);
+    next(user?.roles.includes(OPERATOR) ? undefined : problem(403, 'For the platform operator only.'));
+  });
+  api.use(requireRequestHeader);
+
+  api.get('/businesses', async (_req, res) => {
+    res.json(await businesses.all());
+  });
+  api.get('/businesses/:id', async (req, res) => {
+    res.json(await businesses.one(slug(req.params.id)));
+  });
+  /** Registers a new business (its slug, for good) or changes one; its sign-in follows. */
+  api.put('/businesses/:id', async (req, res) => {
+    res.json(await businesses.save(slug(req.params.id), req.body));
+  });
+  /** Gives someone roles in the business (owner, staff, coach); none: they no longer work for it. */
+  api.put('/businesses/:id/people', async (req, res) => {
+    res.json(await businesses.person(slug(req.params.id), req.body));
+  });
+
+  /** What the businesses took online from {@code from} to {@code to} (this month so far by default), and the fees. */
+  api.get('/fees', async (req, res) => {
+    const from = optionalDate(req.query.from);
+    const to = optionalDate(req.query.to);
+    const fees = await invoicing.get('/platform/fees', { query: { from, to } })
+      .catch((f) => { throw relayDetail(f, 'The payments are temporarily unavailable.'); });
+    const names = new Map<string, string>();
+    try {
+      for (const t of await tenants.get<{ id: string; name: string }[]>('/tenants')) {
+        if (!names.has(t.id)) names.set(t.id, t.name);
+      }
+    } catch {
+      // the slugs then
+    }
+    res.json({
+      from: fees.from,
+      to: fees.to,
+      businesses: (fees.businesses ?? []).map((b: Record<string, any>) => ({
+        business: b.business,
+        name: names.get(b.business) ?? b.business,
+        currency: b.currency,
+        payments: b.payments,
+        amount: b.amount,
+        fees: b.fees,
+        refunded: b.refunded,
+        feesBack: b.feesBack,
+        netFees: b.fees - b.feesBack,
+      })),
+    });
+  });
+
+  apiEnd(api);
+  app.use('/api', api);
+  spa(app, { dist: config.dist, devServer: config.devServer });
+  app.use(problems);
+  return { app, signIn };
+}
+
+function slug(id: string): string {
+  if (!SLUG.test(id)) throw problem(400, "A business's id is its slug: lower-case letters, digits and dashes.");
+  return id;
+}

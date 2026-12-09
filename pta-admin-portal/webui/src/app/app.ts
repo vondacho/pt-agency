@@ -1,0 +1,37 @@
+import { Component, effect, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+import { AuthService } from './auth/auth.service';
+import { configure, lang, LANG_NAMES, languages, multilingual, setLang, t } from './i18n/i18n';
+import { ThemeService } from './theme/theme.service';
+
+/**
+ * The console's canvas: a header with the operator's menu, their name, sign-out and the daylight/night switch; the
+ * content; a footer. Someone signed in who is not the platform's operator is told they have no access.
+ */
+@Component({
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  selector: 'app-root',
+  styleUrl: './app.scss',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly auth = inject(AuthService);
+  protected readonly themes = inject(ThemeService);
+  protected readonly year = new Date().getFullYear();
+  protected readonly t = t;
+  protected readonly lang = lang;
+  protected readonly langs = languages;
+  protected readonly langNames = LANG_NAMES;
+  protected readonly multilingual = multilingual;
+  protected readonly setLang = setLang;
+
+  constructor() {
+    // the console's languages, once known
+    effect(() => {
+      const me = this.auth.me();
+      if (me) configure(me.languages, me.defaultLanguage);
+    });
+    effect(() => (document.title = t('app.title')));
+  }
+}
