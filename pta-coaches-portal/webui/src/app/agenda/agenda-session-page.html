@@ -1,0 +1,72 @@
+<div class="agenda-session">
+  <div class="page-head">
+    <h1>{{ session()?.title ?? t('agenda.colSession') }}</h1>
+    <a class="button" routerLink="/agenda" [queryParams]="{ date }">{{ t('agenda.back') }}</a>
+  </div>
+
+  @if (error(); as message) {
+    <p class="message" role="alert">{{ message }}</p>
+  }
+
+  @if (agenda.error()) {
+    <p class="message" role="alert">{{ t('agenda.unavailable') }}</p>
+  } @else if (agenda.isLoading() && !agenda.hasValue()) {
+    <p class="muted">{{ t('common.loading') }}</p>
+  } @else if (session(); as s) {
+    <div class="session-facts">
+      <p class="muted where">
+        <span class="when">{{ day(date, true) }} · {{ time(s.start) }}–{{ time(s.stop) }}</span> · {{ where(s) }}@if (s.meetingUrl) { · <a [href]="s.meetingUrl" target="_blank" rel="noopener">{{ t('agenda.videoRoom') }}</a> }
+      </p>
+      <p class="facts-line">
+        @if (several() && s.business) { <span class="badge business">{{ s.business.name }}</span> }
+        <span class="seats">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> {{ t('agenda.waiting', { n: s.waitlisted }) }}</span> }</span>
+        @if (!s.format) {
+          @if (s.confirmed) { <span class="badge is-ok">{{ t('agenda.confirmed') }}</span> }
+          @else { <span class="badge is-caution">{{ t('agenda.minimumNotReached', { n: s.minSeats ?? 0 }) }}</span> }
+        }
+        @if (s.started && s.participants.length > 0) { <span class="attendance-summary">{{ summary(s) }}</span> }
+      </p>
+    </div>
+
+    @if (s.participants.length === 0) {
+      <p class="empty">{{ t('agenda.nobody') }}</p>
+    } @else {
+      <div class="table-scroll">
+        <table class="list participants">
+          <thead><tr><th>{{ t('agenda.participant') }}</th><th>{{ t('agenda.booking') }}</th>@if (s.started) { <th>{{ t('agenda.came') }}</th> }<th>{{ t('agenda.contact') }}</th><th>{{ t('agenda.notes') }}</th></tr></thead>
+          <tbody>
+            @for (p of s.participants; track p.id) {
+              <tr [class.is-waiting]="p.status === 'WAITING'">
+                <td><a [routerLink]="['/profiles', p.id]" [queryParams]="s.business?.id ? { business: s.business!.id } : {}"
+                       [attr.title]="t('agenda.openProfile')">{{ p.name || t('agenda.unknown') }}</a></td>
+                <td><span class="badge" [class.is-ok]="p.status === 'DONE'" [class.is-caution]="p.status !== 'DONE'">{{ status(p) }}</span></td>
+                @if (s.started) {
+                  <td class="attendance">
+                    @if (tellable(s, p)) {
+                      <div class="toggle" role="group" [attr.aria-label]="t('agenda.didCome', { name: p.name || t('agenda.theParticipant') })">
+                        <button type="button" class="button" [class.is-on]="attendance(p) === 'ATTENDED'"
+                                [attr.aria-pressed]="attendance(p) === 'ATTENDED'"
+                                [disabled]="saving() === p.id" (click)="tell(s, p, 'ATTENDED')">{{ t('agenda.yes') }}</button>
+                        <button type="button" class="button" [class.is-on]="attendance(p) === 'NO_SHOW'"
+                                [attr.aria-pressed]="attendance(p) === 'NO_SHOW'"
+                                [disabled]="saving() === p.id" (click)="tell(s, p, 'NO_SHOW')">{{ t('agenda.noShow') }}</button>
+                      </div>
+                    }
+                  </td>
+                }
+                <td>
+                  @if (p.phone) { <a [href]="'tel:' + p.phone">{{ p.phone }}</a> }
+                  @if (p.phone && p.email) { <br /> }
+                  @if (p.email) { <a [href]="'mailto:' + p.email">{{ p.email }}</a> }
+                </td>
+                <td class="notes">{{ p.notes }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else {
+    <p class="empty">{{ t('agenda.notFound') }}</p>
+  }
+</div>

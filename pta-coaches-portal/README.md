@@ -36,9 +36,10 @@ only. In each business, an instructor of pta-booking names the coach's account (
 token's subject). The agenda asks each business the coach coaches for (pta-booking's `/platform/instructors?account=`: every business whose instructor names their account) about their sessions
 and their participants, naming the business on each call; telling who came names the session's business
 (`PUT /api/agenda/sessions/{id}/participants/{participant}/attendance?business=<slug>`), which must be one of theirs.
-The agenda shows a day (`GET /api/agenda?day=`, each session with who comes), a week or a month
-(`GET /api/agenda/calendar?from=&to=`, at most 42 days: the sessions without their participants; a day opens its own
-view); the browser keeps the view the coach chose last.
+The agenda shows a day or a week as the back office's sessions, a table grouped by day, or a month as a calendar
+(`GET /api/agenda/calendar?from=&to=`, at most 42 days: the sessions without their participants; a day of the month
+opens its view); the browser keeps the view the coach chose last. A session opens its page (`/agenda/<day>/<id>`):
+who comes, how to reach them and, once it has started, who came (read from `GET /api/agenda?day=`).
 A coach sees their own sessions and the participants booked in them only; one who does not coach for the business of
 the host is told so. The availability is the host's business's.
 

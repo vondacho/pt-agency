@@ -350,36 +350,23 @@ table.list {
 }
 
 /* The coach's day: one panel per session, in their order. */
-ol.agenda {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 1rem;
-
-  .session-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
-
-    h2 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
+/* A session of the agenda: its facts, then who comes and whether they came. */
+.agenda-session {
+  .where {
+    margin: 0 0 0.4rem;
 
     .when {
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
-
-    .seats {
-      margin-left: auto;
-    }
   }
 
-  .where {
-    margin: 0.25rem 0 0.75rem;
+  .facts-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0 0 1rem;
   }
 
   .participants tr.is-waiting td {
@@ -404,6 +391,32 @@ ol.agenda {
       border-color: var(--accent);
       color: var(--accent-contrast, #fff);
     }
+  }
+}
+
+/* A table wider than a phone's screen scrolls within the page. */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  table.list {
+    min-width: 36rem;
+  }
+}
+
+/* The agenda's day or week, as the back office's sessions: today's rows marked in a week. */
+table.sessions {
+  .when {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day {
+    white-space: nowrap;
+  }
+
+  tr.is-today td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
   }
 }
 
@@ -432,108 +445,6 @@ ol.agenda {
       background: var(--accent);
       color: var(--on-accent);
     }
-  }
-}
-
-/* A week: its seven days side by side on a wide screen, one under the other on a narrower one. */
-ol.week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @media (max-width: 1023px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.week-day {
-  min-height: 8rem;
-  padding: 0.6rem;
-
-  &.is-today {
-    border-color: var(--accent);
-    box-shadow: inset 0 3px 0 var(--accent);
-  }
-
-  @media (max-width: 1023px) {
-    min-height: 0;
-  }
-}
-
-.day-link {
-  display: flex;
-  gap: 0.35rem;
-  align-items: baseline;
-  width: 100%;
-  margin-bottom: 0.4rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-weight: 650;
-  text-align: left;
-  cursor: pointer;
-
-  .weekday {
-    text-transform: capitalize;
-  }
-
-  .date {
-    color: var(--text-secondary);
-    font-weight: 500;
-  }
-
-  &:hover .date {
-    color: var(--accent);
-  }
-}
-
-.slots {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.slot {
-  display: grid;
-  gap: 0.1rem;
-  width: 100%;
-  padding: 0.4rem 0.5rem;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: 0.4rem;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  text-align: left;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--track);
-  }
-
-  .when {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .what {
-    overflow-wrap: anywhere;
-  }
-
-  .seats {
-    font-size: 0.8rem;
-  }
-
-  .badge {
-    justify-self: start;
   }
 }
 

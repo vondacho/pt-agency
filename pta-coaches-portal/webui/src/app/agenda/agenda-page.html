@@ -11,56 +11,63 @@
     <button type="button" class="button" (click)="move(1)">{{ step('next') }}</button>
   </div>
 </div>
-@if (view() === 'day') {
-<p class="muted">{{ day(date(), true) }}</p>
-}
-@if (error(); as message) {
-  <p class="message" role="alert">{{ message }}</p>
+@if (view() === 'day' && isToday()) {
+  <p class="muted">{{ day(date(), true) }}</p>
 }
 
-@if (view() !== 'day') {
-  @if (calendar.error()) {
-    <p class="message" role="alert">{{ t('agenda.unavailable') }}</p>
-  } @else if (calendar.isLoading() && !calendar.hasValue()) {
-    <p class="muted">{{ t('common.loading') }}</p>
-  } @else if (view() === 'week') {
-    @if (calendarEmpty()) {
-      <p class="empty">{{ t('agenda.noneWeek') }}</p>
-    }
-    <ol class="week">
-      @for (d of days(); track d.date) {
-        <li class="week-day panel" [class.is-today]="d.date === today()">
-          <button type="button" class="day-link" (click)="open(d.date)" [attr.aria-label]="t('agenda.openDay', { day: day(d.date, true) })">
-            <span class="weekday">{{ weekday(d.date) }}</span> <span class="date">{{ dayMonth(d.date) }}</span>
-          </button>
-          @if (d.sessions.length > 0) {
-            <ul class="slots">
-              @for (s of d.sessions; track s.id) {
-                <li>
-                  <button type="button" class="slot" (click)="open(d.date)">
-                    <span class="when">{{ time(s.start) }}–{{ time(s.stop) }}</span>
-                    <span class="what">{{ s.title }}</span>
-                    <span class="muted seats">{{ seats(s) }}</span>
-                    @if (severalInCalendar() && s.business) { <span class="badge business">{{ s.business.name }}</span> }
-                  </button>
-                </li>
-              }
-            </ul>
-          }
-        </li>
-      }
-    </ol>
+@if (calendar.error()) {
+  <p class="message" role="alert">{{ t('agenda.unavailable') }}</p>
+} @else if (calendar.isLoading() && !calendar.hasValue()) {
+  <p class="muted">{{ t('common.loading') }}</p>
+} @else if (view() !== 'month') {
+  <!-- a day or a week, as the back office's sessions: a table grouped by day, a session opening its page -->
+  @if (groups().length === 0) {
+    <p class="empty">{{ t(view() === 'day' ? 'agenda.none' : 'agenda.noneWeek') }}</p>
   } @else {
-    @if (calendarEmpty()) {
-      <p class="empty">{{ t('agenda.noneMonth') }}</p>
-    }
+    <div class="table-scroll">
+      <table class="list sessions">
+        <thead>
+          <tr>
+            @if (view() === 'week') { <th>{{ t('agenda.colDay') }}</th> }
+            <th>{{ t('agenda.colTime') }}</th><th>{{ t('agenda.colSession') }}</th>
+            @if (several()) { <th>{{ t('agenda.colBusiness') }}</th> }
+            <th>{{ t('agenda.colLocation') }}</th><th class="num">{{ t('agenda.colSeats') }}</th><th>{{ t('agenda.colStatus') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (group of groups(); track group.date) {
+            @for (s of group.sessions; track s.id; let first = $first) {
+              <tr class="link" [class.is-today]="view() === 'week' && group.date === today()" (click)="open(s)">
+                @if (view() === 'week') { <td class="day">@if (first) { <strong>{{ day(group.date, true) }}</strong> }</td> }
+                <td class="when">{{ time(s.start) }}–{{ time(s.stop) }}</td>
+                <td><a [routerLink]="link(s)" [queryParams]="query(s)" (click)="$event.stopPropagation()">{{ s.title }}</a></td>
+                @if (several()) { <td>{{ s.business?.name }}</td> }
+                <td>{{ where(s) }}</td>
+                <td class="num">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> {{ t('agenda.waiting', { n: s.waitlisted }) }}</span> }</td>
+                <td>
+                  @if (!s.format) {
+                    @if (s.confirmed) { <span class="badge is-ok">{{ t('agenda.confirmed') }}</span> }
+                    @else { <span class="badge is-caution">{{ t('agenda.minimumNotReached', { n: s.minSeats ?? 0 }) }}</span> }
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  @if (calendarEmpty()) {
+    <p class="empty">{{ t('agenda.noneMonth') }}</p>
+  }
     <div class="month">
       @for (w of weekdays(); track $index) {
         <div class="month-weekday" aria-hidden="true">{{ w }}</div>
       }
       @for (d of days(); track d.date) {
         <button type="button" class="month-day" [class.is-outside]="d.outside" [class.is-today]="d.date === today()"
-                [class.has-sessions]="d.sessions.length > 0" (click)="open(d.date)"
+                [class.has-sessions]="d.sessions.length > 0" (click)="openDay(d.date)"
                 [attr.aria-label]="t('agenda.openDay', { day: day(d.date, true) }) + (d.sessions.length ? ' · ' + sessionCount(d.sessions.length) : '')">
           <span class="num">{{ dayNumber(d.date) }}</span>
           @if (d.sessions.length > 0) {
@@ -77,65 +84,4 @@
         </button>
       }
     </div>
-  }
-} @else if (agenda.error()) {
-  <p class="message" role="alert">{{ t('agenda.unavailable') }}</p>
-} @else if (agenda.isLoading() && !agenda.hasValue()) {
-  <p class="muted">{{ t('common.loading') }}</p>
-} @else if (sessions().length === 0) {
-  <p class="empty">{{ t('agenda.none') }}</p>
-} @else {
-  <ol class="agenda">
-    @for (s of sessions(); track s.id) {
-      <li class="panel session">
-        <div class="session-head">
-          <span class="when">{{ time(s.start) }}–{{ time(s.stop) }}</span>
-          <h2>{{ s.title }}</h2>
-          @if (several() && s.business) { <span class="badge business">{{ s.business.name }}</span> }
-          <span class="seats">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> {{ t('agenda.waiting', { n: s.waitlisted }) }}</span> }</span>
-          @if (!s.format) {
-            @if (s.confirmed) { <span class="badge is-ok">{{ t('agenda.confirmed') }}</span> }
-            @else { <span class="badge is-caution">{{ t('agenda.minimumNotReached', { n: s.minSeats ?? 0 }) }}</span> }
-          }
-        </div>
-        <p class="muted where">{{ where(s) }}@if (s.meetingUrl) { · <a [href]="s.meetingUrl" target="_blank" rel="noopener">{{ t('agenda.videoRoom') }}</a> }@if (s.started && s.participants.length > 0) { · <span class="attendance-summary">{{ summary(s) }}</span> }</p>
-        @if (s.participants.length === 0) {
-          <p class="empty">{{ t('agenda.nobody') }}</p>
-        } @else {
-          <table class="list participants">
-            <thead><tr><th>{{ t('agenda.participant') }}</th><th>{{ t('agenda.booking') }}</th>@if (s.started) { <th>{{ t('agenda.came') }}</th> }<th>{{ t('agenda.contact') }}</th><th>{{ t('agenda.notes') }}</th></tr></thead>
-            <tbody>
-              @for (p of s.participants; track p.id) {
-                <tr [class.is-waiting]="p.status === 'WAITING'">
-                  <td><a [routerLink]="['/profiles', p.id]" [queryParams]="s.business?.id ? { business: s.business!.id } : {}"
-                         [attr.title]="t('agenda.openProfile')">{{ p.name || t('agenda.unknown') }}</a></td>
-                  <td><span class="badge" [class.is-ok]="p.status === 'DONE'" [class.is-caution]="p.status !== 'DONE'">{{ status(p) }}</span></td>
-                  @if (s.started) {
-                    <td class="attendance">
-                      @if (tellable(s, p)) {
-                        <div class="toggle" role="group" [attr.aria-label]="t('agenda.didCome', { name: p.name || t('agenda.theParticipant') })">
-                          <button type="button" class="button" [class.is-on]="attendance(s, p) === 'ATTENDED'"
-                                  [attr.aria-pressed]="attendance(s, p) === 'ATTENDED'"
-                                  [disabled]="saving() === s.id + ':' + p.id" (click)="tell(s, p, 'ATTENDED')">{{ t('agenda.yes') }}</button>
-                          <button type="button" class="button" [class.is-on]="attendance(s, p) === 'NO_SHOW'"
-                                  [attr.aria-pressed]="attendance(s, p) === 'NO_SHOW'"
-                                  [disabled]="saving() === s.id + ':' + p.id" (click)="tell(s, p, 'NO_SHOW')">{{ t('agenda.noShow') }}</button>
-                        </div>
-                      }
-                    </td>
-                  }
-                  <td>
-                    @if (p.phone) { <a [href]="'tel:' + p.phone">{{ p.phone }}</a> }
-                    @if (p.phone && p.email) { <br /> }
-                    @if (p.email) { <a [href]="'mailto:' + p.email">{{ p.email }}</a> }
-                  </td>
-                  <td class="notes">{{ p.notes }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        }
-      </li>
-    }
-  </ol>
 }

@@ -6,6 +6,8 @@
 .canvas {
   display: grid;
   grid-template-rows: auto 1fr auto;
+  /* the screen's width at most: a wide table scrolls within it */
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
 }
 
