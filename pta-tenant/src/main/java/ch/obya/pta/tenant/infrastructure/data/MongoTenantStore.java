@@ -10,8 +10,8 @@ import org.bson.Document;
 import org.bson.types.Binary;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.mongodb.ErrorCategory;
 import com.mongodb.MongoWriteException;
 import com.mongodb.client.model.Filters;
@@ -112,7 +112,7 @@ public class MongoTenantStore implements TenantStore {
             keyed.putAll(document);
             keyed.put("hostKeys", tenant.hosts().stream().map(h -> key(h.portal(), h.host())).toList());
             return keyed;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -123,7 +123,7 @@ public class MongoTenantStore implements TenantStore {
         copy.remove("hostKeys");
         try {
             return json.readValue(copy.toJson(), Tenant.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Tenant %s cannot be read: %s".formatted(document.get("_id"), e.getMessage()), e);
         }
     }

@@ -6,8 +6,8 @@ import java.util.List;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import io.quarkus.arc.profile.UnlessBuildProfile;
 import io.smallrye.mutiny.Uni;
@@ -134,7 +134,7 @@ public class PgTenantStore implements TenantStore {
     private String write(Tenant tenant) {
         try {
             return json.writeValueAsString(tenant);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -143,7 +143,7 @@ public class PgTenantStore implements TenantStore {
         var data = row.getString(0);
         try {
             return json.readValue(data, Tenant.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("A tenant cannot be read: " + e.getMessage(), e);
         }
     }

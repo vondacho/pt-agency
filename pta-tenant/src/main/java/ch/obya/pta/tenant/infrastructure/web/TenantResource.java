@@ -16,9 +16,9 @@ import jakarta.ws.rs.core.Response;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import io.smallrye.mutiny.Uni;
 
@@ -64,7 +64,7 @@ public class TenantResource {
     @PUT
     @Path("{id}")
     @Consumes(MediaType.APPLICATION_JSON)
-    public Uni<Response> save(@RestPath String id, ObjectNode input) throws JsonProcessingException {
+    public Uni<Response> save(@RestPath String id, ObjectNode input) throws JacksonException {
         if (input == null) throw new IllegalArgumentException("the tenant is required");
         if (input.hasNonNull("id") && !input.get("id").asText().equals(id)) throw new IllegalArgumentException("a tenant's id cannot change");
         // read here, the id from the path: the tenant's own checks then answer why it is refused
