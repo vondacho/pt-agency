@@ -1461,8 +1461,15 @@
       }
     }
   },
+  "servers" : [ {
+    "url" : "http://localhost:8080",
+    "description" : "Auto-added by management interface"
+  }, {
+    "url" : "http://0.0.0.0:8080",
+    "description" : "Auto-added by management interface"
+  } ],
   "info" : {
-    "title" : "Booking API (test)",
+    "title" : "Booking API (development)",
     "version" : "1.0.0",
     "description" : "Booking API",
     "termsOfService" : "Your terms here",

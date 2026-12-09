@@ -474,8 +474,15 @@
       }
     }
   },
+  "servers" : [ {
+    "url" : "http://localhost:8086",
+    "description" : "Auto-added by management interface"
+  }, {
+    "url" : "http://0.0.0.0:8086",
+    "description" : "Auto-added by management interface"
+  } ],
   "info" : {
-    "title" : "Tenant API",
+    "title" : "Tenant API (development)",
     "version" : "1.0.0",
     "description" : "The businesses on the platform: their portals' hosts, offer, currency and brand"
   }

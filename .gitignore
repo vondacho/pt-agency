@@ -6,4 +6,4 @@
 node_modules/
 /pta-*-portal/dist/
 /pta-*-portal/dev.log
-/pta-*-portal/webui/.vscode/
+.vscode/
