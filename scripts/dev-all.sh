@@ -35,6 +35,9 @@ trap stop EXIT INT TERM
 start() {
   local module=$1 debug=$2
   shift 2
+  # Maven compiles afresh: an IDE that builds into target/ too (VS Code's Java extension) can leave classes there that
+  # Maven takes as up to date, e.g. "Unresolved compilation problems" stubs from a stale classpath
+  rm -rf "$root/$module/target/classes" "$root/$module/target/test-classes"
   mkdir -p "$root/$module/target"
   echo "Starting $module (debug port $debug), log: $module/target/dev.log"
   (cd "$root/$module" && exec mvn -B quarkus:dev -Ddebug="$debug" -Dquarkus.console.enabled=false "$@" \
