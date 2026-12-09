@@ -16,10 +16,13 @@ import { ThemeService } from './theme/theme.service';
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
+  host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
 })
 export class App {
   /** the business's logo, until it cannot be shown: then its initials */
   protected readonly logo = signal(true);
+  /** on a phone or tablet: the menu and the controls, folded under the menu button, shown */
+  protected readonly menuOpen = signal(false);
   protected readonly auth = inject(AuthService);
   protected readonly requests = inject(RequestsService);
   protected readonly themes = inject(ThemeService);

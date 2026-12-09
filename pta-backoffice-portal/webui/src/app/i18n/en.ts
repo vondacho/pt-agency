@@ -10,6 +10,8 @@ export const en = {
     language: 'Language',
     account: 'Account',
     main: 'Main',
+    menu: 'Menu',
+    closeMenu: 'Close the menu',
     save: 'Save',
     remove: 'Remove',
     none: 'None',

@@ -11,6 +11,8 @@ export const de: Messages = {
     language: 'Sprache',
     account: 'Konto',
     main: 'Hauptmenü',
+    menu: 'Menü',
+    closeMenu: 'Menü schließen',
     save: 'Speichern',
     remove: 'Löschen',
     none: 'Keiner',

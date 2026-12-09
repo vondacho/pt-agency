@@ -1,6 +1,6 @@
 {
   "name": "pta-backoffice-portal",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "The business's back office, for its staff: articles, desk requests, customers, sessions, its payments and its marketplace.",
   "type": "module",
