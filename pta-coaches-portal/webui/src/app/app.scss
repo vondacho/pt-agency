@@ -316,13 +316,7 @@
   }
 }
 
-/* Back office: the menu's count of waiting requests, the staff member's name as text. */
-.sub {
-  margin-left: 0.35rem;
-  color: rgb(255 255 255 / 0.7);
-  font-weight: 500;
-}
-
+/* The menu's count of waiting requests, the staff member's name as text. */
 .count {
   display: inline-grid;
   place-items: center;
@@ -379,22 +373,29 @@
   }
 }
 
-/* As on the sign-in pages: the brand on one line, the controls at its right; the menu on its own row under them. */
+/* As on the customer site: the menu at the right of the business's name, the controls at the bar's right end, together
+   (where the bar is too narrow for all, they move to a second row, still at the right; on a narrow screen, the menu
+   has its own row under them, see above). */
+.tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+
+  /* on a narrow screen, they wrap among themselves */
+  @media (max-width: 719px) {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+}
 .site-header .bar {
   flex-wrap: wrap;
   align-content: center;
   row-gap: 0.35rem;
   padding: 0.6rem 0;
-}
-
-.site-header .main-nav {
-  order: 3;
-  width: 100%;
-
-  /* its first item's text under the logo */
-  @media (min-width: 720px) {
-    margin-left: -0.8rem;
-  }
 }
 
 .brand-name,

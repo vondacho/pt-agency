@@ -8,7 +8,7 @@
         } @else {
           <span class="logo" aria-hidden="true">{{ auth.initials() }}</span>
         }
-        <span class="brand-name">{{ auth.business() }} <span class="sub">{{ t('app.sub') }}</span></span>
+        <span class="brand-name">{{ auth.business() }}</span>
       </a>
 
       @if (auth.staff()) {
@@ -29,36 +29,39 @@
         </nav>
       }
 
-      <button type="button" class="theme" (click)="themes.toggle()"
-              [attr.aria-label]="t(themes.theme() === 'dark' ? 'common.toDaylight' : 'common.toNight')"
-              [attr.title]="t(themes.theme() === 'dark' ? 'common.daylight' : 'common.night')">
-        @if (themes.theme() === 'dark') {
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
-            <circle cx="12" cy="12" r="4.5" />
-            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-          </svg>
-        } @else {
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
-            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
-          </svg>
-        }
-      </button>
-
-      @if (multilingual()) {
-        <div class="langs" role="group" [attr.aria-label]="t('common.language')">
-          @for (l of langs(); track l) {
-            <button type="button" class="lang" [attr.lang]="l" [attr.aria-pressed]="lang() === l"
-                    [attr.aria-label]="langNames[l]" [attr.title]="langNames[l]" (click)="setLang(l)">{{ l.toUpperCase() }}</button>
+      <!-- the controls at the bar's right end, together -->
+      <div class="tools">
+        <button type="button" class="theme" (click)="themes.toggle()"
+                [attr.aria-label]="t(themes.theme() === 'dark' ? 'common.toDaylight' : 'common.toNight')"
+                [attr.title]="t(themes.theme() === 'dark' ? 'common.daylight' : 'common.night')">
+          @if (themes.theme() === 'dark') {
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
+              <circle cx="12" cy="12" r="4.5" />
+              <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+            </svg>
           }
-        </div>
-      }
+        </button>
 
-      @if (auth.me(); as me) {
-        <nav class="account" [attr.aria-label]="t('common.account')">
-          <span class="me">{{ me.name }}</span>
-          <a class="sign" href="/logout">{{ t('common.signOut') }}</a>
-        </nav>
-      }
+        @if (multilingual()) {
+          <div class="langs" role="group" [attr.aria-label]="t('common.language')">
+            @for (l of langs(); track l) {
+              <button type="button" class="lang" [attr.lang]="l" [attr.aria-pressed]="lang() === l"
+                      [attr.aria-label]="langNames[l]" [attr.title]="langNames[l]" (click)="setLang(l)">{{ l.toUpperCase() }}</button>
+            }
+          </div>
+        }
+
+        @if (auth.me(); as me) {
+          <nav class="account" [attr.aria-label]="t('common.account')">
+            <span class="me">{{ me.name }}</span>
+            <a class="sign" href="/logout">{{ t('common.signOut') }}</a>
+          </nav>
+        }
+      </div>
     </div>
   </header>
 
