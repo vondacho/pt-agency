@@ -28,8 +28,11 @@ A service becomes tenant-aware this way (pta-shopping is the reference):
 
 ### In a portal
 
-The portals (pta-www, pta-backoffice, pta-workspace) are not called with a tenant: they find it by the host they are
-reached at. With the build property `pta.tenant.edge=true`, `TenantRequestFilter` is off and
+**No module uses this part any longer**: the portals are Node servers since [ADR 0008](../docs/architecture/0008-node-portals.md),
+and [pta-portal-kit](../pta-portal-kit/README.md) does the same for them. The `edge` package is kept until it is
+removed; what follows describes it.
+
+The Quarkus portals were not called with a tenant: they found it by the host they were reached at. With the build property `pta.tenant.edge=true`, `TenantRequestFilter` is off and
 `edge.EdgeTenantFilter` sets the tenant of each API call instead:
 
 | Setting | Purpose |

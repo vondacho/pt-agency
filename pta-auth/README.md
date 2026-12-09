@@ -2,14 +2,14 @@
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-auth.yml/badge.svg)
 
 Sign-in of the agency's apps: the Keycloak realm **`pta`**, the agency's sign-in pages (login theme **`pta`**), and
-the Keycloak image that runs them in production. pta-www (participants), pta-backoffice (staff) and pta-workspace
+the Keycloak image that runs them in production. pta-customers-portal (participants), pta-backoffice-portal (staff) and pta-coaches-portal
 (coaches) sign in through
 it with the OpenID Connect code flow and PKCE: passwords never reach the apps.
 
 | Path | What |
 |---|---|
 | `themes/pta/login` | The sign-in pages: Keycloak's base pages in the apps' frame and colours, the agency's own sign-in and sign-up forms and wording, daylight or night (`?pta_mode=light\|dark`, passed by the apps) |
-| `realm/dev/pta-realm.json` | The development realm, **test credentials only**: clients `pta-www` (:8081), `pta-backoffice` (:8085), `pta-workspace` (:8087) and `pta-registration`; the organizations `francois-marques` and `luisa-castaneda`; users alice, bob (participants of François), carol (no participant yet), francois (owner of his), dana (staff of both), lea (coach of both), marco (coach of François), luisa (owner, staff and coach of her own), olga (the platform's operator: pta-console, :8088); the businesses' dev hosts (`<slug>.localhost`) allowed; e-mails to GreenMail |
+| `realm/dev/pta-realm.json` | The development realm, **test credentials only**: clients `pta-www` (:8081), `pta-backoffice` (:8085), `pta-workspace` (:8087) and `pta-registration`; the organizations `francois-marques` and `luisa-castaneda`; users alice, bob (participants of François), carol (no participant yet), francois (owner of his), dana (staff of both), lea (coach of both), marco (coach of François), luisa (owner, staff and coach of her own), olga (the platform's operator: pta-admin-portal, :8088); the businesses' dev hosts (`<slug>.localhost`) allowed; e-mails to GreenMail |
 | `realm/prod/pta-realm.json` | The production realm: the same clients, mappers and sign-in flow, organizations on, no organization and no people; client URLs, secrets and SMTP server from the environment |
 | `Dockerfile` | Keycloak (same version as the Dev Services) with the theme, built for PostgreSQL, importing the production realm |
 
@@ -18,7 +18,7 @@ it with the OpenID Connect code flow and PKCE: passwords never reach the apps.
 Participants create their account themselves (the realm allows registration, the e-mail is the user name): on the
 sign-up page they give their names and e-mail; Keycloak sends a verification e-mail whose link lets them choose their
 password (with e-mail verification on, Keycloak asks for the password only then, so nobody sets a password on an
-address they do not own). Back on pta-www, they complete their profile (birth date, gender, address): pta-www finds the
+address they do not own). Back on pta-customers-portal, they complete their profile (birth date, gender, address): pta-customers-portal finds the
 participant pta-customer already knows by this verified e-mail **in the site's business**, or creates it, and adds
 `<business>/<customer id>` to the account's `customers` through Keycloak's admin API as the client
 **`pta-registration`** (a service account with the realm-management roles `view-users` and `manage-users`; `customers`
@@ -32,7 +32,7 @@ The realm serves the whole platform. Each business is a Keycloak **organization*
 (as pta-tenant registers it), with three groups: **`owner`** (its money and settings, e.g. its payments; an owner is
 staff too), **`staff`** (its back office) and **`coach`** (its coach workspace). A
 person who works for a business is a member of its organization, in the groups of their roles there: Léa can be a
-coach of two businesses, Luisa staff and coach of her own. pta-backoffice and pta-workspace ask for the scope
+coach of two businesses, Luisa staff and coach of her own. pta-backoffice-portal and pta-coaches-portal ask for the scope
 `organization:*` and get the claim `organization`, e.g.
 `{"francois-marques": {"groups": ["/coach"]}, "luisa-castaneda": {"groups": ["/staff", "/coach"]}}`; they grant the
 roles of the business they serve the request for, and only those (pta-common's `BusinessRoles`).
@@ -42,16 +42,16 @@ With organizations on, Keycloak's browser flow would ask for the user name first
 own flow, **`pta browser`**, the usual single form with a second factor for who has configured one.
 
 What the apps rely on, kept here: the organizations and their groups `staff` and `coach` with the `organization` claim
-(pta-backoffice, pta-workspace), a coach's account id (`sub`) which pta-booking's instructors name in each business
+(pta-backoffice-portal, pta-coaches-portal), a coach's account id (`sub`) which pta-booking's instructors name in each business
 they work for, the user attribute and claim `customers` (`<business>/<customer id>`) linking an account to its
-participants (pta-www), the clients' redirect and logout URLs. The attribute and claim `customer_id` remain for accounts
-linked before the platform: pta-www reads them for the business `PTA_TENANT_LEGACY` only.
+participants (pta-customers-portal), the clients' redirect and logout URLs. The attribute and claim `customer_id` remain for accounts
+linked before the platform: pta-customers-portal reads them for the business `PTA_TENANT_LEGACY` only.
 
 ## Development
 
-Nothing to run: the Keycloak Dev Service of pta-www (and of pta-backoffice when it starts first) imports
-`realm/dev/pta-realm.json` and copies `themes/pta` into the container (`scripts/dev-all.sh` at the repository's root).
-Dev Keycloak does not cache themes, but the files are copied at start: restart the stack to see an edit.
+`scripts/dev-keycloak.sh` (which `scripts/dev-all.sh` at the repository's root starts) runs Keycloak on :8180 in a
+container that imports `realm/dev/pta-realm.json` at each start and mounts `themes/pta` (after a theme edit, see
+below).
 
 Keycloak's e-mails go to **GreenMail**, which `scripts/dev-all.sh` starts on the host (SMTP :3025, reached from the
 container as `host.docker.internal`; its jar is fetched into `pta-auth/target`). Read them at http://localhost:8090,
@@ -69,11 +69,11 @@ its own (`KC_HTTPS_CERTIFICATE_FILE`, `KC_HTTPS_CERTIFICATE_KEY_FILE`) or a reve
 | `KC_DB_URL`, `KC_DB_USERNAME`, `KC_DB_PASSWORD` | Keycloak's database, e.g. `jdbc:postgresql://db:5432/keycloak` |
 | `KC_HOSTNAME` | Keycloak's public URL, e.g. `https://auth.ptagency.ch` |
 | `KC_BOOTSTRAP_ADMIN_USERNAME`, `KC_BOOTSTRAP_ADMIN_PASSWORD` | the first administrator (first start only) |
-| `PTA_WWW_URL`, `PTA_WWW_CLIENT_SECRET` | pta-www's public URL (no trailing slash) and the secret of client `pta-www` |
+| `PTA_WWW_URL`, `PTA_WWW_CLIENT_SECRET` | pta-customers-portal's public URL (no trailing slash) and the secret of client `pta-www` |
 | `PTA_BACKOFFICE_URL`, `PTA_BACKOFFICE_CLIENT_SECRET` | the same for `pta-backoffice` |
 | `PTA_WORKSPACE_URL`, `PTA_WORKSPACE_CLIENT_SECRET` | the same for `pta-workspace` |
 | `PTA_CONSOLE_URL`, `PTA_CONSOLE_CLIENT_SECRET` | the same for `pta-console` (the platform operator's) |
-| `PTA_REGISTRATION_CLIENT_SECRET` | the secret of client `pta-registration` (pta-www's `PTA_REGISTRATION_CLIENT_SECRET` too) |
+| `PTA_REGISTRATION_CLIENT_SECRET` | the secret of client `pta-registration` (pta-customers-portal's `PTA_REGISTRATION_CLIENT_SECRET` too) |
 | `PTA_SMTP_HOST`, `PTA_SMTP_PORT`, `PTA_SMTP_FROM`, `PTA_SMTP_USERNAME`, `PTA_SMTP_PASSWORD` | the SMTP server of the sign-up and password e-mails (STARTTLS, authenticated) |
 | `PTA_BRAND_NAME` | the instance's name on the sign-in pages and in the e-mails' sender, e.g. `François Marques` (realm display name) |
 | `PTA_DEFAULT_LOCALE` | the sign-in pages' language when neither the site nor the browser tells one: `en`, `fr`, `de`, `es` or `pt` |
@@ -89,7 +89,7 @@ portals name themselves under the brand, without links (their pages need signing
 - **Which business**: the portal asks Keycloak for the scope `organization:<slug>` (pta-common's `BusinessSignIn`, from
   the host it is reached at; one organization scope only, Keycloak refuses two). Keycloak resolves that organization for the sign-in and gives it to the theme as `org`, even to
   someone who is not its member (a customer): it only names the business, the token is the same.
-- **Its brand**: the organization's name, and its attributes, which pta-console keeps up to date when it saves the
+- **Its brand**: the organization's name, and its attributes, which pta-admin-portal keeps up to date when it saves the
   business: `ptaSite`, the address of its customer site (`PTA_CUSTOMER_SITE` with its host), from which the pages take
   `/brand/theme.css` (its colours and header), `/brand/logo` (its logo, else its initials) and `/brand/banner` (its header
   picture), and link back; `ptaLanguages`, its
@@ -97,7 +97,7 @@ portals name themselves under the brand, without links (their pages need signing
 - **Without an organization**: the realm's display name, and the logo and colours of `PTA_BRAND_LOGO_URL` and
   `PTA_BRAND_CSS_URL` if set.
 
-Keycloak caches the theme's templates and resources: after an edit, restart its container (the stack), and reload the
+Keycloak caches the theme's templates and resources: after an edit, restart its container (`scripts/dev-keycloak.sh`, or the stack), and reload the
 page without the browser's cache.
 
 ## Languages of the sign-in pages
@@ -112,7 +112,7 @@ Spanish and Portuguese:
 - **The languages offered**: the realm's `supportedLocales` (`en, fr, de, es, pt`), which the theme declares too
   (`theme.properties`, `locales=`); the realm's `defaultLocale` when nothing else tells one.
 - **The language shown**: the one the portal asks for (`ui_locales`: every portal forwards it from `/login?ui_locales=…`;
-  pta-www passes its current language), else the one picked in the pages' footer (Keycloak keeps it in a cookie), else
+  pta-customers-portal passes its current language), else the one picked in the pages' footer (Keycloak keeps it in a cookie), else
   the browser's.
 - **Adding a language**: a `messages_<lang>.properties` (Keycloak's own messages for it come with Keycloak), the
   language in `theme.properties` `locales` and in the realm's `supportedLocales`; the portals' dictionaries too.
@@ -123,7 +123,7 @@ The realm is imported at the first start only (`--import-realm` leaves an existi
 `realm/prod` are applied in the admin console or with a new import. A theme change only needs the new image.
 The apps then use `PTA_OIDC_URL=<KC_HOSTNAME>/realms/pta` and their client's secret as `PTA_OIDC_SECRET`.
 
-A new business gets its organization from **pta-console** (the platform operator's, realm role **`operator`**):
+A new business gets its organization from **pta-admin-portal** (the platform operator's, realm role **`operator`**):
 registering the business creates it, with its hosts as domains and the groups `owner`, `staff` and `coach`, and the
 console adds its people in their roles (inviting by e-mail who has no account yet). It acts as the client
 **`pta-console`**, whose service account has the realm-management roles view-users, manage-users and manage-realm.
@@ -136,4 +136,4 @@ mappers (`organization`, `organization groups` on `pta-backoffice` and `pta-work
 user profile attribute `customers`, and the flow `pta browser` bound as browser flow, as `realm/prod` has them; create
 the existing business's organization and put its staff in its group `staff`. The realm roles `staff` and `coach` then
 count for nothing and can be removed; `customer_id` keeps working for that business with `PTA_TENANT_LEGACY` set to
-its slug on pta-www.
+its slug on pta-customers-portal.

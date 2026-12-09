@@ -111,13 +111,13 @@ with.
 - `POST /payments/account/onboarding` `{email, country, returnUrl, refreshUrl}`: creates the business's account once
   (idempotent per business), then answers a one-time link to **Stripe's onboarding**, where the business tells who it
   is and where to pay the money out; Stripe sends it back to `returnUrl` (or `refreshUrl` once the link expired).
-  pta-backoffice's Payments page drives it.
+  pta-backoffice-portal's Payments page drives it.
 - `account.updated` (Connect webhook): the account's state follows (`charges_enabled`, `details_submitted`,
   `payouts_enabled`); `checkouts/availability` is true once the account takes payments.
 
 `GET /platform/fees?from=&to=` (no `X-PTA-Tenant`: the platform's own query, across businesses; default this month):
 per business and currency, the payments taken, their total, the platform's fees, and what was refunded since (fees
-given back included); pta-console shows it.
+given back included); pta-admin-portal shows it.
 
 Checkouts of a business with no account taking payments fail with 503 (`PaymentsNotConnected`), and the shop offers the
 desk only.

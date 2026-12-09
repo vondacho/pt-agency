@@ -5,9 +5,10 @@
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-invoicing.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-designer.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-common.yml/badge.svg)
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-www.yml/badge.svg)
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-backoffice.yml/badge.svg)
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-workspace.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-customers-portal.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-backoffice-portal.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-coaches-portal.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-admin-portal.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-tenant.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-auth.yml/badge.svg)
 
@@ -15,20 +16,20 @@ A system which supports the daily business of a personal training agency
 
 ## What participants can do
 
-On **pta-www**, participants browse the training sessions of the coming weeks with their seat availability,
+On **pta-customers-portal**, participants browse the training sessions of the coming weeks with their seat availability,
 sign up (account, e-mail confirmation, profile) or sign in, and book a session, join its waiting list or cancel. A booking needs an active subscription giving access
 to the session.
 
 ## What the agency's staff can do
 
-On **pta-backoffice** (http://localhost:8085 in dev), staff members (group `staff` of the business's organization) manage the shop's articles,
+On **pta-backoffice-portal** (http://localhost:8085 in dev), staff members (group `staff` of the business's organization) manage the shop's articles,
 confirm the subscription requests paid at the desk (or turn them down), look up customers with their subscriptions,
 and schedule, change or cancel sessions and see who is booked. Open invoices and payments will follow with online
 payment.
 
 ## What coaches can do
 
-On **pta-workspace** (http://<business>.localhost:8087 in dev), coaches (group `coach` of the business's organization) see
+On **pta-coaches-portal** (http://<business>.localhost:8087 in dev), coaches (group `coach` of the business's organization) see
 their day across every business they coach for: the classes and appointments they lead, in their order, each with who
 comes (booked, paid with a pass and to confirm, or waiting), how to reach them and the business's notes about them;
 they tell who came, and set when clients can book appointments with them. A coach works for several businesses with one
@@ -36,10 +37,11 @@ account: in each, pta-booking's instructor names their account (the token's subj
 
 | Module | Role | Dev port |
 |---|---|---|
-| pta-www | Participant web front (Angular SPA), sign-in (OpenID Connect), relays to pta-booking | 8081 |
-| pta-backoffice | Staff back office (Angular SPA), for the business's staff: articles, desk requests, customers, sessions | 8085 |
-| pta-workspace | Coach workspace (Angular SPA), for the business's coaches: their day across businesses, who came, availability | 8087 |
-| pta-console | The platform operator's console (Angular SPA): businesses (registration, status, sign-in, people and roles), the platform's fees | 8088 |
+| pta-customers-portal | The business's site for its customers (Node server, Angular SPA): sessions, booking, appointments, the shop, the customer's own space | 8081 |
+| pta-backoffice-portal | Staff back office (Node server, Angular SPA), for the business's staff: articles, desk requests, customers, sessions | 8085 |
+| pta-coaches-portal | Coach workspace (Node server, Angular SPA), for the business's coaches: their day across businesses, who came, availability | 8087 |
+| pta-admin-portal | The platform operator's console (Node server, Angular SPA): businesses (registration, status, sign-in, people and roles), the platform's fees | 8088 |
+| pta-portal-kit | What every portal's server does (a Node package): sign-in, session, the business by host, relays | – |
 | pta-tenant | The businesses on the platform: their portals' hosts, offer, currency and brand | 8086 |
 | pta-auth | Sign-in: the Keycloak realm, the agency's sign-in pages (theme), the production Keycloak image | 8180 (dev) |
 | pta-booking | Sessions and bookings, source of truth | 8080 |
@@ -50,7 +52,10 @@ account: in each, pta-booking's instructor names their account (the token's subj
 
 ## Run locally
 
-Requirements: Java 21+, Maven 3.9, Docker (each service starts its own PostgreSQL database, pta-www a Keycloak shared with pta-backoffice, via Quarkus Dev Services).
+Requirements: Java 21+, Maven 3.9, Node 24 (`.nvmrc`), Docker (each service starts its own PostgreSQL database via
+Quarkus Dev Services; Keycloak runs in a container, `scripts/dev-keycloak.sh`). The portals are Node servers in front of
+their Angular apps ([ADR 0008](docs/architecture/0008-node-portals.md)), one npm workspace: `npm install` at the root,
+`npm test -w <portal>`.
 
 ```sh
 scripts/dev-all.sh
@@ -75,7 +80,7 @@ Then open http://localhost:8081 and sign in with one of the development users of
 
 Passwords are in the realm file. Once an account is linked (sign-up), its user name becomes its e-mail address.
 
-Anyone can also sign up on pta-www ("Create an account" on the sign-in page): the verification e-mail lands in
+Anyone can also sign up on pta-customers-portal ("Create an account" on the sign-in page): the verification e-mail lands in
 GreenMail (http://localhost:8090), then the new participant completes their profile and can book.
 
 Each service stores its data in PostgreSQL, in a schema of its own: a row per aggregate, its state a JSONB document
@@ -92,11 +97,11 @@ a service on MongoDB (see pta-storage's README).
 
 ## Sign-in
 
-Both apps sign in through Keycloak (OpenID Connect code flow with PKCE: passwords never reach the apps), on the
+The portals sign in through Keycloak (OpenID Connect code flow with PKCE: passwords never reach the apps), on the
 agency's own sign-in pages. **pta-auth** holds the realm (dev and production), the login theme `pta` and the
 production Keycloak image; see [pta-auth/README.md](pta-auth/README.md). The theme follows the participant's
-daylight/night choice, which the apps pass as `?pta_mode=light|dark` (Quarkus OIDC `forward-params`), and pta-www's
-language (`ui_locales`); pta-backoffice signs in in English.
+daylight/night choice, which the apps pass as `?pta_mode=light|dark` (pta-portal-kit passes them on), and pta-customers-portal's
+language (`ui_locales`); the other portals in theirs.
 
 ## Several coaches on one platform
 
@@ -108,14 +113,16 @@ The services (pta-booking, pta-customer, pta-shopping, pta-invoicing) run once f
 [pta-common](pta-common/README.md#tenants)). Data stored before belongs to `PTA_TENANT_LEGACY` (default
 `francois-marques`).
 
-Each business has three portals: pta-www (its customers), pta-backoffice (its owner and staff) and pta-workspace (its
+Each business has three portals: pta-customers-portal (its customers), pta-backoffice-portal (its owner and staff) and pta-coaches-portal (its
 coaches), each serving every business by host name (below), or one with `pta.tenant` (`PTA_TENANT`). People sign in
 once for the platform: each business is a Keycloak organization whose groups `staff` and `coach` say who works for it
 and as what, so that one coach can work for several businesses and staff of one is nobody at another (see
 [pta-auth](pta-auth/README.md#one-sign-in-several-businesses)); a customer account is a participant of each business on
 its own. Nothing in the
-code names the brand: pta-www serves it to its SPA (`GET /api/brand`) before it starts, from pta-tenant or, serving
-one business, from `pta.brand.*` (see `BrandConfig`).
+code names the brand: pta-customers-portal serves it to its SPA (`GET /api/brand`) before it starts, from pta-tenant or, serving
+one business, from an instance's `pta.brand.*` (`PTA_BRAND_PROPERTIES=<its application.properties>`), each setting
+overridable by a variable (`pta.brand.contact.email` is `PTA_BRAND_CONTACT_EMAIL`; see
+[pta-customers-portal](pta-customers-portal/README.md#configuration)).
 
 | Setting | Purpose |
 |---|---|
@@ -128,7 +135,7 @@ one business, from `pta.brand.*` (see `BrandConfig`).
 | `pta.brand.links.<label>` | footer links, e.g. `pta.brand.links.Instagram=https://…` |
 | `pta.brand.assets-dir` (`PTA_BRAND_ASSETS_DIR`) | a folder served at `/brand/`: `logo.svg` or `logo.png`, `banner.jpg`/`.webp`/`.png`/`.svg` (or several: `banner-1.jpg`, `banner-2.jpg`…, fading into each other), `favicon.png`/`.ico`/`.svg`, `theme.css` (overrides of the tokens of `styles.scss`: colours, `--header-bg`, `--header-overlay`, `--banner-position`, `--hero-height` and `--hero-height-narrow` for the banner's height on wide and narrow screens), `messages.json` (the site's words said otherwise, per language, nested like the dictionaries: `{"fr": {"home": {"title": "…"}}}`); a file it lacks is the built-in one |
 
-For example, `config/application.properties` next to pta-www's jar:
+For example, an instance's `application.properties`, given as `PTA_BRAND_PROPERTIES`:
 
 ```properties
 pta.brand.name=François Marques
@@ -145,30 +152,34 @@ Instances live in `instances/<name>/` (e.g. [instances/francois-marques](instanc
 [instances/luisa-castaneda](instances/luisa-castaneda/README.md)). A setting left empty in an instance's file
 (`pta.brand.contact.address=`) removes the built-in one.
 
-**One site for every business.** With `PTA_TENANT` left empty, pta-www serves the business whose site answers at the
+**One site for every business.** With `PTA_TENANT` left empty, pta-customers-portal serves the business whose site answers at the
 host it is reached at, with its brand, as [pta-tenant](pta-tenant/README.md) registers it (from the instance folders,
 which it imports at start). The back office likewise, its business named in its header. `scripts/dev-all.sh` runs
 them so: http://francois-marques.localhost:8081 (also http://localhost:8081) and http://luisa-castaneda.localhost:8081,
-the back offices on :8085. A host no business answers at gets 404. The portals share this in pta-common
-(`ch.obya.pta.common.tenant.edge`, enabled by the build property `pta.tenant.edge=true`, the portal in `pta.portal`).
+the back offices on :8085. A host no business answers at gets 404. The portals share this in
+[pta-portal-kit](pta-portal-kit/README.md).
 
 Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and, for the logo and colours,
 `PTA_BRAND_LOGO_URL` and `PTA_BRAND_CSS_URL` pointing at the site's `/brand/` files.
 
 ## Configuration in production
 
+In the module column, www is pta-customers-portal, backoffice pta-backoffice-portal, workspace pta-coaches-portal and
+console pta-admin-portal.
+
 | Variable | Module | Purpose |
 |---|---|---|
+| `PTA_SESSION_SECRET` | www, backoffice, workspace, console | seals the portal's session cookie; the same on all its instances (default: its client secret) |
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
-| `PTA_TENANT` | www, backoffice, workspace | the business the portal always serves (its slug; www: brand from `pta.brand.*`), named to the services in `X-PTA-Tenant`; empty: the business whose portal answers at the host, from pta-tenant |
-| `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | backoffice, workspace, console | the languages a portal offers (default `fr,en,de,es,pt`, `en`) when its business has none of its own in pta-tenant (`brand.languages`, set in pta-console); the console's own |
+| `PTA_TENANT` | www, backoffice, workspace | the business the portal always serves (its slug; www: brand from `PTA_BRAND_PROPERTIES` and `PTA_BRAND_*`), named to the services in `X-PTA-Tenant`; empty: the business whose portal answers at the host, from pta-tenant |
+| `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | backoffice, workspace, console | the languages a portal offers (default `fr,en,de,es,pt`, `en`) when its business has none of its own in pta-tenant (`brand.languages`, set in pta-admin-portal); the console's own |
 | `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www, backoffice, workspace | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
 | `PTA_TENANT_IMPORT_DIR` | tenant | see [pta-tenant/README.md](pta-tenant/README.md) |
 | `PTA_TENANT_LEGACY` | customer, invoicing (and the MongoDB builds) | the business of the messages that name none, and of the MongoDB data stored before tenants (default `francois-marques`) |
 | `PTA_TRAINING_URL` | www | base URL of pta-training (participants' training profiles) |
-| `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-www's public URL, where Stripe sends participants back |
+| `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-customers-portal's public URL, where Stripe sends participants back |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_WEBHOOK_SECRET`, `PTA_PAYMENT_FEE_PERCENT`, `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` | invoicing | online payment, each business on its own Stripe account (Stripe Connect), in its currency (pta-tenant's), see [pta-invoicing/README.md](pta-invoicing/README.md) |
-| `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the client `pta-registration`, with which pta-www links new accounts to their participant |
+| `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the client `pta-registration`, with which pta-customers-portal links new accounts to their participant |
 | `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | www, backoffice, workspace | the realm URL of pta-auth's Keycloak (`<KC_HOSTNAME>/realms/pta`) and the client secret of `pta-www`, resp. `pta-backoffice`, `pta-workspace` (the `PTA_*_CLIENT_SECRET` given to pta-auth) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL` | workspace | base URLs of the services |
