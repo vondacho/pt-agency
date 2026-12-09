@@ -17,10 +17,6 @@ quarkus:
   management:
     enabled: true
     port: 9000
-  quinoa:
-    package-manager-install:
-      ~: true
-      node-version: 24.22.3
   smallrye-openapi:
     info-contact-email: techsupport@ptagency.ch
     info-contact-name: Example API Support

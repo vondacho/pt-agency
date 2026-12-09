@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A portal in development: its server (tsx watch, restarted on change) in front of the Angular dev server (live
-// reload), as Quinoa did. Usage, from the portal's folder: pta-portal-dev <Angular dev server port>.
+// reload). Usage, from the portal's folder: pta-portal-dev <Angular dev server port>.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 

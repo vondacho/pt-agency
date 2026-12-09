@@ -6,11 +6,11 @@
     <parent>
         <groupId>ch.obya</groupId>
         <artifactId>pta-quarkus-parent</artifactId>
-        <version>0.4.0</version>
+        <version>0.5.0</version>
         <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
     </parent>
     <artifactId>pta-storage</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <packaging>jar</packaging>
     <description>The services' storage in PostgreSQL: each aggregate a JSONB document in a table of its service's schema.</description>
     <dependencies>
