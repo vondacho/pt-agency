@@ -15,12 +15,8 @@
         <module>../pta-customer</module>
         <module>../pta-common</module>
         <module>../pta-storage</module>
-        <module>../pta-www</module>
-        <module>../pta-backoffice</module>
         <module>../pta-invoicing</module>
         <module>../pta-tenant</module>
-        <module>../pta-workspace</module>
-        <module>../pta-console</module>
         <module>../pta-training</module>
     </modules>
 </project>
