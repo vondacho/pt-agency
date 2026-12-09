@@ -1,5 +1,5 @@
 # PT Agency's Keycloak for production: Keycloak with the agency's sign-in pages (theme pta) and the realm pta,
-# imported at the first start. The same Keycloak version as the Dev Services of pta-www and pta-backoffice.
+# imported at the first start. The same Keycloak version as in development (compose-devservices.yml).
 #
 # Runtime configuration (environment), see README.md:
 #   KC_DB_URL, KC_DB_USERNAME, KC_DB_PASSWORD     Keycloak's PostgreSQL database
