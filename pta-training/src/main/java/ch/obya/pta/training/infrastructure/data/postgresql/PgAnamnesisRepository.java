@@ -58,7 +58,7 @@ public class PgAnamnesisRepository implements AnamnesisRepository {
         String data;
         try {
             data = tables.json().writeValueAsString(d);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             return Uni.createFrom().failure(new IllegalStateException(e));
         }
         return tables.pool().withTransaction(tx -> tx.preparedQuery("""

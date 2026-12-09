@@ -6,8 +6,8 @@ import jakarta.ws.rs.core.Response;
 
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.ValueInstantiationException;
 
 
 /** What is refused (400) or unknown (404): as problem details. */
@@ -25,7 +25,7 @@ public class ProblemMappers {
     }
 
     @ServerExceptionMapper
-    public Response unreadable(JsonProcessingException e) {
+    public Response unreadable(JacksonException e) {
         return problem(400, "Bad Request", e.getOriginalMessage());
     }
 
