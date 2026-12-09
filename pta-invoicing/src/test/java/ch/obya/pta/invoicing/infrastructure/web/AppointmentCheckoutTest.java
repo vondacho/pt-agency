@@ -14,7 +14,7 @@ import com.github.tomakehurst.wiremock.client.WireMock;
 
 import io.quarkiverse.wiremock.devservice.ConnectWireMock;
 import io.quarkus.test.junit.QuarkusTest;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 import io.vertx.core.json.JsonObject;
 
 import ch.obya.pta.invoicing.infrastructure.external.StripeGatewayAccess;
@@ -47,8 +47,8 @@ class AppointmentCheckoutTest {
     WireMock wiremock;
 
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @org.eclipse.microprofile.reactive.messaging.spi.Connector(io.smallrye.reactive.messaging.memory.TestingConnector.CONNECTOR)
+    TestingConnector connector;
 
     UUID customer;
     UUID personal;
@@ -152,11 +152,11 @@ class AppointmentCheckoutTest {
         notify("checkout.session.completed", "cs_cancel", "paid");
         orderIs(order, "ACTIVATED");
 
-        var events = connector.source("booking-events");
+        var events = connector.incoming("booking-events");
         var message = new JsonObject().put("id", UUID.randomUUID().toString()).put("type", "PaidBookingCancelled")
                 .put("session", session.toString()).put("participant", customer.toString()).put("payment", order);
-        events.send(message);
-        events.send(message.copy().put("id", UUID.randomUUID().toString())); // delivered again
+        events.deliver(message);
+        events.deliver(message.copy().put("id", UUID.randomUUID().toString())); // delivered again
         for (int i = 0; i < 50 && !"REFUNDED".equals(as(FRANCOIS).queryParam("customer", customer).when().get("/orders/{id}", order)
                 .then().extract().path("status")); i++) Thread.sleep(100);
 
