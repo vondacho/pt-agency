@@ -3,8 +3,8 @@ package ch.obya.pta.storage;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import io.smallrye.mutiny.Uni;
 import io.vertx.mutiny.sqlclient.Pool;
@@ -199,7 +199,7 @@ public final class Documents<T> {
     private String write(T data) {
         try {
             return json.writeValueAsString(data);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Cannot write a " + type.getSimpleName() + " as JSON", e);
         }
     }
@@ -207,7 +207,7 @@ public final class Documents<T> {
     private T read(String data) {
         try {
             return json.readValue(data, type);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Cannot read a " + type.getSimpleName() + " from " + table, e);
         }
     }

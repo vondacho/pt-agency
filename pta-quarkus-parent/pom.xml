@@ -6,7 +6,7 @@
 
     <groupId>ch.obya</groupId>
     <artifactId>pta-quarkus-parent</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
     <packaging>pom</packaging>
 
     <properties>
@@ -15,7 +15,9 @@
 
         <maven.compiler.release>21</maven.compiler.release>
         <version.lombok>1.18.48</version.lombok>
-        <version.quinoa>2.9.3</version.quinoa>
+        <version.quinoa>4.0.1</version.quinoa>
+        <version.wiremock>2.0.0</version.wiremock>
+        <version.nats-jetstream>4.0.1</version.nats-jetstream>
         <maven.min.version>3.2.5</maven.min.version>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -23,7 +25,7 @@
 
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.group-id>io.quarkus</quarkus.platform.group-id>
-        <quarkus.platform.version>3.40.1</quarkus.platform.version>
+        <quarkus.platform.version>4.0.1</quarkus.platform.version>
 
         <version.checkstyle.plugin>3.1.1</version.checkstyle.plugin>
         <version.enforcer.plugin>3.0.0-M3</version.enforcer.plugin>
@@ -80,7 +82,7 @@
             <dependency>
                 <groupId>io.quarkiverse.cucumber</groupId>
                 <artifactId>quarkus-cucumber</artifactId>
-                <version>1.5.0</version>
+                <version>2.0.0</version>
             </dependency>
             <dependency>
                 <groupId>io.quarkiverse.quinoa</groupId>
@@ -93,14 +95,14 @@
                 <version>${version.quinoa}</version>
             </dependency>
             <dependency>
-                <groupId>io.quarkiverse.resteasy-problem</groupId>
-                <artifactId>quarkus-resteasy-problem</artifactId>
-                <version>3.32.1</version>
+                <groupId>io.quarkiverse.wiremock</groupId>
+                <artifactId>quarkus-wiremock-test</artifactId>
+                <version>${version.wiremock}</version>
             </dependency>
             <dependency>
-                <groupId>org.zalando</groupId>
-                <artifactId>problem</artifactId>
-                <version>0.27.1</version>
+                <groupId>io.quarkiverse.reactivemessaging.nats-jetstream</groupId>
+                <artifactId>quarkus-messaging-nats-jetstream</artifactId>
+                <version>${version.nats-jetstream}</version>
             </dependency>
             <dependency>
                 <groupId>org.assertj</groupId>
