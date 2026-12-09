@@ -165,6 +165,20 @@ the back offices on :8085. A host no business answers at gets 404. The portals s
 Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and, for the logo and colours,
 `PTA_BRAND_LOGO_URL` and `PTA_BRAND_CSS_URL` pointing at the site's `/brand/` files.
 
+## Images
+
+Each deployable module's CI workflow (`.github/workflows/ci-<module>.yml`: the services, pta-auth and the four portals)
+builds its image on every run, with the shared action `.github/actions/container-image`, so a broken Dockerfile fails
+the build. The image is published to the GitHub Container Registry as `ghcr.io/vondacho/pt-agency/<module>`:
+
+| Pushed | Tags |
+|---|---|
+| to `main` | `main`, `sha-<commit>` |
+| a module's version tag, e.g. `v0.4.0-pta-coaches-portal` | `0.4.0`, `latest` |
+
+Each published image carries a build provenance attestation. The libraries (pta-common, pta-storage) publish their
+jars to GitHub Packages from their version tags instead; the services' CI builds resolve them there.
+
 ## Configuration in production
 
 In the module column, www is pta-customers-portal, backoffice pta-backoffice-portal, workspace pta-coaches-portal and
