@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Starts the participant booking stack in dev mode, each service with its own PostgreSQL database (Dev Services):
-#   Keycloak :8180 (scripts/dev-keycloak.sh)   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025,
+#   Keycloak :8180 (scripts/dev-keycloak.sh)   NATS :4222 (scripts/dev-nats.sh; JetStream, pta-booking's events)
+#   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025,
 #   read them on :8090)
 #   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-tenant :8086 (the businesses,
 #   registered from instances/ at its start)   pta-training :8089 (exercises)
@@ -11,7 +12,7 @@
 # Online payment needs Stripe test keys in pta-invoicing/.env (see pta-invoicing/README.md); without them, the shop
 # only offers requests confirmed by the coach.
 #
-# Needs Docker (Dev Services, Keycloak) and Node 24 (see .nvmrc; e.g. nvm use). With Rancher Desktop, if /var/run/docker.sock is not available:
+# Needs Docker (Dev Services, Keycloak, NATS) and Node 24 (see .nvmrc; e.g. nvm use). With Rancher Desktop, if /var/run/docker.sock is not available:
 #   DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
 #
 # Every business's site, on one pta-customers-portal: http://<slug>.localhost:8081 (e.g. luisa-castaneda;
@@ -89,11 +90,14 @@ echo "Starting Keycloak, log: pta-auth/target/keycloak.log"
 ("$root/scripts/dev-keycloak.sh" > "$root/pta-auth/target/keycloak.log" 2>&1) &
 pids+=($!)
 
+echo "Starting NATS, log: pta-auth/target/nats.log"
+("$root/scripts/dev-nats.sh" > "$root/pta-auth/target/nats.log" 2>&1) &
+pids+=($!)
+# the services declare their stream and consumers on NATS at their start
+wait_for NATS "http://localhost:8222/healthz?js-enabled-only=true"
+
 # pta-booking and pta-invoicing need pta-customer and pta-shopping; the portals need them all.
-# pta-customer first, alone: its Dev Services start the RabbitMQ broker the other services then find and share
-# (started together, each would start a broker of its own and their messages would not meet)
 start pta-customer 5006
-wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00000000000a
 start pta-shopping 5007
 start pta-booking 5005
 start pta-invoicing 5010
@@ -101,6 +105,7 @@ start pta-tenant 5011
 start pta-training 5014
 
 # readiness probed on seeded records (health endpoints live on the management ports)
+wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00000000000a
 wait_for pta-shopping http://localhost:8083/articles/50000000-0000-0000-0000-000000000001
 wait_for pta-booking http://localhost:8080/sessions
 wait_for pta-invoicing http://localhost:8084/checkouts/availability

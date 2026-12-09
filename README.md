@@ -53,7 +53,7 @@ account: in each, pta-booking's instructor names their account (the token's subj
 ## Run locally
 
 Requirements: Java 21+, Maven 3.9, Node 24 (`.nvmrc`), Docker (each service starts its own PostgreSQL database via
-Quarkus Dev Services; Keycloak runs in a container, `scripts/dev-keycloak.sh`). The portals are Node servers in front of
+Quarkus Dev Services; Keycloak and NATS run in containers, `scripts/dev-keycloak.sh` and `scripts/dev-nats.sh`). The portals are Node servers in front of
 their Angular apps ([ADR 0008](docs/architecture/0008-node-portals.md)), one npm workspace: `npm install` at the root,
 `npm test -w <portal>`.
 
@@ -85,7 +85,9 @@ GreenMail (http://localhost:8090), then the new participant completes their prof
 
 Each service stores its data in PostgreSQL, in a schema of its own: a row per aggregate, its state a JSONB document
 ([pta-storage](pta-storage/README.md), [ADR 0007](docs/architecture/0007-postgresql-documents.md)); Dev Services start
-a database per service in dev and test. Tables and indexes are versioned Liquibase changesets in each module's
+a database per service in dev and test. pta-booking's domain events reach pta-customer and pta-invoicing through NATS
+JetStream ([ADR 0009](docs/architecture/0009-nats-jetstream-events.md)); in tests, the extension's Dev Service starts
+NATS. Tables and indexes are versioned Liquibase changesets in each module's
 `src/main/resources/db/postgresql/changelog.yaml`. Seed data (sessions, articles, customers), dated from today, is
 written again at each start in dev and test by each module's `infrastructure/data/DevSeed.java`, through its
 repositories. The MongoDB adapters are kept for later, out of the default build: `mvn verify -Pmongodb` builds and tests
@@ -186,7 +188,7 @@ console pta-admin-portal.
 | `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | booking | base URLs of pta-customer and pta-shopping |
 | `PTA_POSTGRESQL_HOST`, `PTA_POSTGRESQL_PORT`, `PTA_POSTGRESQL_DATABASE` | booking, customer, invoicing, shopping, tenant, training | the platform's PostgreSQL database (port `5432`, database `pta` by default) |
 | `PTA_<MODULE>_DB_USER`, `PTA_<MODULE>_DB_PASSWORD` | booking, customer, invoicing, shopping, tenant, training | the service's user, owner of its schema only (default user: the schema's name: `booking`, `customer`, `invoicing`, `shopping`, `tenant`, `training`); see [pta-storage/README.md](pta-storage/README.md) |
-| `PTA_RABBITMQ_HOST`, `PTA_RABBITMQ_PORT`, `PTA_RABBITMQ_USERNAME`, `PTA_RABBITMQ_PASSWORD`, `PTA_RABBITMQ_SSL` | booking, customer | the RabbitMQ broker of the domain events: pta-booking publishes on the `pta.booking` topic exchange (routing key: the event's type), pta-customer consumes the sessions paid with a pass from its queue `pta-customer.booking-events` (dead letters: `pta-customer.booking-events.dlq`) |
+| `PTA_NATS_URL`, `PTA_NATS_USERNAME`, `PTA_NATS_PASSWORD` | booking, customer, invoicing | the NATS server (JetStream) of the domain events (`nats://host:4222`, or `tls://host:4222`): pta-booking publishes on the stream `PTA_BOOKING` (subject `pta.booking.<the event's type>`), pta-customer and pta-invoicing consume through their durable consumers `pta-customer` and `pta-invoicing`; messages given up on are named in the stream `PTA_DEAD`, see [ADR 0009](docs/architecture/0009-nats-jetstream-events.md) |
 
 The production Keycloak is pta-auth's image: its realm has the clients, the `staff` role and the `customer_id` claim
 the apps rely on (see [pta-auth/README.md](pta-auth/README.md)).

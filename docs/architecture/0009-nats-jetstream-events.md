@@ -1,0 +1,53 @@
+# 0009 Domain events on NATS JetStream
+
+**Status:** Accepted, 2026-12-09.
+
+## Context
+
+pta-booking's domain events reach the services that act on them: pta-customer counts the sessions of a pass
+(`SubscriptionCharged`, `SubscriptionCredited`), pta-invoicing refunds a paid session cancelled in time
+(`PaidBookingCancelled`). They went through RabbitMQ: a topic exchange `pta.booking` (routing key: the event's type), a
+queue per consumer with a dead-letter queue. pta-booking keeps what it could not send in an outbox and sends it again;
+the consumers apply a message once however often it comes. NATS is lighter to run (one binary, no Erlang), and its
+JetStream persistence gives what the events need. Its Quarkus extension (Quarkiverse
+`quarkus-messaging-nats-jetstream`) is built on Quarkus 4, to which the services moved first.
+
+## Decision
+
+- **JetStream**, not core NATS: an event is a credit counted or a payment refunded, so it is stored and given to each
+  consumer until acknowledged, including after the consumer was down.
+- One **stream `PTA_BOOKING`**, subjects `pta.booking.>`, file storage, retention by limits (**14 days**), a
+  **duplicate window of 2 minutes**. Each event goes on **`pta.booking.<type>`** (e.g. `pta.booking.SubscriptionCharged`)
+  with **`Nats-Msg-Id`** = the event's id: an outbox resend within the window is stored once. The message body is
+  unchanged (`BookingEventMessage`, with `tenant`).
+- pta-booking publishes through its channel `booking-events` on the `quarkus-jetstream` connector, the subject and
+  message id set per message (`PublishHeaders`); a publish completes once JetStream stored the message
+  (`no-ack=false`), else the event goes to the outbox, as before.
+- Each consumer is a **durable pull consumer** with a filter: `pta-customer` on `pta.booking.SubscriptionCharged` and
+  `pta.booking.SubscriptionCredited`, `pta-invoicing` on `pta.booking.PaidBookingCancelled`; `acknowledge-wait` 60 s,
+  **`max-deliver` 5**. The consumers keep their idempotence and their retries at once.
+- **Failures.** A failure that may pass (a database, Stripe) is nacked with a delay of 30 s: JetStream gives the message
+  again, up to 5 times. One a retry cannot solve (no session left, unknown customer, pass or order) is logged with the
+  event's id and acknowledged (the extension cannot terminate a message); it stays in `PTA_BOOKING` for its 14 days.
+  A message given up on after 5 deliveries is named by JetStream's advisory
+  `$JS.EVENT.ADVISORY.CONSUMER.MAX_DELIVERIES.PTA_BOOKING.<consumer>`, kept 30 days in the stream **`PTA_DEAD`**: its
+  stream sequence leads to the message (`nats stream get PTA_BOOKING <seq>`), to replay once the cause is fixed.
+- The stream is **declared by the three services alike** (the first one up creates it; the same settings); `PTA_DEAD` by
+  the two consumers. Production can create them beforehand with the same settings.
+- **Configuration**: `PTA_NATS_URL` (`nats://host:4222`, or `tls://` for TLS), `PTA_NATS_USERNAME`,
+  `PTA_NATS_PASSWORD`, in place of the `PTA_RABBITMQ_*` variables. In development NATS is a container of its own
+  (`scripts/dev-nats.sh`, started by `scripts/dev-all.sh`), so the services no longer wait for pta-customer's broker; in
+  tests, the extension's Dev Service (the channels themselves on SmallRye's testing connector, but for a test per
+  side on the real stream).
+
+## Consequences
+
+- Retention is by age, not by consumption: a consumer down for more than 14 days misses events (with RabbitMQ they
+  waited in its queue). Production's monitoring watches the consumers' pending counts (`nats consumer info`).
+- A dead letter is no longer a message in a queue but an advisory pointing to one: replaying means reading it from
+  `PTA_BOOKING` by sequence and publishing it again (its `Nats-Msg-Id` is outside the duplicate window by then).
+- The connector stops a consumer's subscription, and retries it, on a body it cannot read as JSON: only pta-booking
+  publishes on `pta.booking.>`.
+- **Cutover**: stop pta-booking (its events then wait in its outbox); let pta-customer and pta-invoicing empty their
+  RabbitMQ queues, and look at the dead-letter queues; deploy NATS, then the three services with `PTA_NATS_URL`;
+  pta-booking's outbox sends what was kept meanwhile. RabbitMQ is removed afterwards.

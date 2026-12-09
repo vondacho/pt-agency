@@ -14,3 +14,4 @@ record.
 | [0006](0006-health-data-anamnesis.md) | Clients' training profiles are health data, kept per business | Accepted |
 | [0007](0007-postgresql-documents.md) | PostgreSQL, each aggregate a JSONB document | Accepted |
 | [0008](0008-node-portals.md) | The portals are Node servers in front of their Angular apps | Accepted |
+| [0009](0009-nats-jetstream-events.md) | Domain events on NATS JetStream | Accepted |
