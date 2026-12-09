@@ -1,0 +1,119 @@
+# pta-coaches-portal
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-coaches-portal.yml/badge.svg)
+
+The coaches' workspace (replaces pta-workspace). A Node server (backend for frontend) serves the Angular SPA and
+relays its API calls (`/api/**`) to pta-booking, pta-customer and pta-training. It stores no data.
+
+- **Agenda**: the coach's day, the days before and after, **across every business they coach for**: the classes and
+  appointments they lead, in their order (each with its business when the day spans several), with their seats (or an appointment's format and video room), and who comes (booked, paid with a pass
+  and to confirm, or waiting), with their phone, e-mail and the business's notes about them.
+
+- **Attendance**: once a session has started, the coach tells who came (Came / No-show; again to clear it) for each
+  participant who had a seat, the roll call in alphabetical order; the session shows how many came, did not, or are
+  still to tell. Recorded in pta-booking, on the coach's own sessions only.
+
+- **Availability** (where the business takes appointments): the coach's opening hours per day of the week, with the
+  formats taken then (at home, in the gym, online), days off, the free time kept between two sessions, how long ahead
+  clients must book, how often appointments start and the postcodes of home visits. Saved as a whole in pta-booking;
+  clients' free slots follow at once.
+
+Coming next: a participant's history.
+
+**Header**: the business's, as on its sign-in pages: its picture under its shade and colours, its logo (else its
+initials), the portal's name; the menu under them. Drawn with the business's brand files in pta-tenant, served at
+`/brand/logo`, `/brand/banner` and `/brand/theme.css` (its colours, for the whole portal).
+
+**Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser); the
+business's own (`brand.languages` and `brand.defaultLanguage` in pta-tenant, set in pta-console), else
+`PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE` (default `fr,en,de,es,pt` and `en`). Its sign-in pages follow
+(see [pta-auth](../pta-auth/README.md#languages-of-the-sign-in-pages)).
+
+## Who is a coach
+
+One account signs in to the whole platform, on the business's sign-in pages; a coach of a business is in the group `coach` of its organization (see
+[pta-auth](../pta-auth/README.md#one-sign-in-several-businesses)), and the workspace of a business lets in its coaches
+only. In each business, an instructor of pta-booking names the coach's account (`GET /instructors?account=<sub>`, the
+token's subject). The agenda asks each business the coach coaches for (pta-booking's `/platform/instructors?account=`: every business whose instructor names their account) about their sessions
+and their participants, naming the business on each call; telling who came names the session's business
+(`PUT /api/agenda/sessions/{id}/participants/{participant}/attendance?business=<slug>`), which must be one of theirs.
+A coach sees their own sessions and the participants booked in them only; one who does not coach for the business of
+the host is told so. The availability is the host's business's.
+
+## Business
+
+Like the other portals, the workspace serves the business whose workspace answers at the host it is reached at, as
+pta-tenant registers it (portal `WORKSPACE`), or the one of `PTA_TENANT` (see
+[pta-portal-kit](../pta-portal-kit/README.md)). In development: http://francois-marques.localhost:8087 and
+http://luisa-castaneda.localhost:8087; Léa (`lea`) coaches for both, Marco (`marco`) for François, Luisa (`luisa`) for
+herself (test credentials in `pta-auth/realm/dev/pta-realm.json`).
+
+| Variable | Purpose |
+|---|---|
+| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL` | base URLs of the services |
+| `PTA_TENANT`, `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | the business served, see the [root README](../README.md) |
+| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | the realm URL of pta-auth's Keycloak and the secret of the client `pta-workspace` |
+
+## Library
+
+**Library** (`/library`): the business's exercises, from [pta-training](../pta-training/README.md) (`/api/library/…`
+relays it, in the request's business). Coaches search it (words, level at most, the equipment there is, muscle, goal,
+who may use it), write exercises in the languages they choose (they are their author), add up to 6 pictures and link a
+YouTube or Vimeo video. `PTA_TRAINING_URL`: pta-training's base URL (dev: `http://localhost:8089`).
+
+**Marketplace** (`/marketplace`, from the library): the exercises other businesses share, with the name of the
+business sharing each, searched like the library. A coach uses one as it is (it shows in the library "From …", read
+only; "Stop using it" takes it out) or copies it into the library as the business's own, to change it ("Copied from
+…"); the coach copying it is the copy's author. See [pta-training](../pta-training/README.md#sharing).
+
+**Bought**: the exercises of a pack the business bought (its owner, in the back office) show in the library "From …"
+and "Bought", read only and kept: no "Stop using it". See [pta-training](../pta-training/README.md#selling-packs).
+
+## Profiles
+
+**Profiles** (`/profiles`): the business's clients' training profiles waiting for a review, the oldest first; a
+participant's name in the agenda opens theirs (in the session's business, when the coach coaches there). A profile
+shows the client's answers, a warning when they answered yes to a health question, the library as it fits them
+(suitable, flagged for their conditions, above their level or needing other equipment) and its history; the coach
+completes it and marks it reviewed, with notes for the coaches only. Health data:
+[ADR 0006](../docs/architecture/0006-health-data-anamnesis.md).
+
+## Programmes
+
+**Programmes** (`/programs`): the business's templates, and its clients' programmes with their client and status. The
+builder: a title, weeks, start and notes for the client; sessions, each a list of exercises picked from the library —
+for a client, matched against their profile (suitable first; the others with why: their conditions, above their level,
+other equipment) — with sets of reps or seconds, load, tempo, rest and notes, in the order the coach sets. Assigned,
+the client sees it on the site; back to draft, they no longer do. A client's profile lists their programmes and starts
+one, new or from a template. The coach who creates one is its author.
+
+## Run locally
+
+`scripts/dev-all.sh` at the repository's root starts it on http://<slug>.localhost:8087 with the rest of the stack (Keycloak on :8180, the
+realm and theme of pta-auth); sign in as `lea` (coaches for both businesses), `marco` or `luisa` (test credentials in `pta-auth/realm/dev/pta-realm.json`). Alone, with Node 24
+(`.nvmrc`), once `npm install` has run at the root:
+
+```sh
+npm run dev -w pta-coaches-portal     # its server (restarted on change) in front of ng serve on :4202 (live reload)
+npm test -w pta-coaches-portal        # type check and tests (vitest, the services stubbed)
+npm run build -w pta-coaches-portal   # webui/dist and dist/server.mjs, one bundle: no node_modules needed to run it
+```
+
+The services and Keycloak must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
+[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
+
+## Image
+
+`Dockerfile`, from the build (CI: `ci-coaches-portal.yml`, pushed for a tag `vX.Y.Z-pta-coaches-portal`): Node 24 on Alpine, the site on
+:8080, its health checks (`/q/health`) on :9000. `NODE_ENV=production`: the secrets are then required.
+
+## Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL` | `http://localhost:` 8080, 8082, 8089 | the services |
+| `PORT`, `PTA_MANAGEMENT_PORT` | `8087`, `9007` (image: 8080, 9000) | the site's port, the health checks' |
+| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180/realms/pta`, its dev secret | the realm and the secret of the client `pta-workspace` (`PTA_OIDC_CLIENT_ID`) |
+| `PTA_SESSION_SECRET` | the client secret | seals the session cookie; the same on every instance |
+| `PTA_TENANT`, `PTA_TENANT_URL` | (by host), `http://localhost:8086` | the business served (else the host's, as pta-tenant registers it), pta-tenant |
+| `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers; secure cookies) |
+| `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | `fr,en,de,es,pt`, `en` | the languages, when the business has none of its own |

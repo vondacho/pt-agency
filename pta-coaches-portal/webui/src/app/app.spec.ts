@@ -1,0 +1,105 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { ptaRequestHeader } from './api';
+import { App } from './app';
+import { Me } from './auth/auth.service';
+import { configure, setLang } from './i18n/i18n';
+
+describe('App', () => {
+  let http: HttpTestingController;
+
+  async function render(me: Me) {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http.expectOne('/api/me').flush(me);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const luisa = { id: 'luisa-castaneda', name: 'Luisa Castañeda', offerings: ['GROUP_CLASSES', 'PASSES'] };
+
+  afterEach(() => {
+    // back to English for the other specs
+    configure(null, 'en');
+    setLang('en');
+    localStorage.removeItem('pta-lang');
+  });
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  it('offers a coach of the business their agenda, in the business it is', async () => {
+    const page = await render({ name: 'Léa Dubois', coach: true, business: luisa, instructor: { id: 'i1', name: 'Léa Dubois' } });
+    // Luisa's business offers no appointments: nothing to be available for
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Profiles', 'Programmes', 'Library']);
+    expect(page.querySelector('.account .me')?.textContent).toBe('Léa Dubois');
+    expect(page.querySelector('.brand-name')?.textContent).toContain('Luisa Castañeda');
+    // the business's header, as on its sign-in pages: its picture and its logo; its initials when it has no logo
+    expect(page.querySelector<HTMLElement>('.site-header.has-banner')?.style.getPropertyValue('--pta-banner')).toContain('/brand/banner');
+    const logo = page.querySelector<HTMLImageElement>('img.logo')!;
+    expect(logo.getAttribute('src')).toBe('/brand/logo');
+    logo.dispatchEvent(new Event('error'));
+    await new Promise(r => setTimeout(r));
+    TestBed.tick();
+    expect(page.querySelector('img.logo')).toBeNull();
+    expect(page.querySelector('.logo')?.textContent?.trim()).toBe('LC');
+    expect(document.title).toBe('Coach workspace · Luisa Castañeda');
+    expect(page.querySelector('.no-access')).toBeNull();
+  });
+
+  it('tells a coach who does not coach for this business so', async () => {
+    const page = await render({ name: 'Marco Rossi', coach: true, business: luisa, instructor: null });
+    expect(page.querySelector('.no-access h1')?.textContent).toBe('Not a coach of Luisa Castañeda');
+    expect(page.querySelector('.main-nav')).toBeNull();
+  });
+
+  it('tells someone who is not a coach they have no access', async () => {
+    const page = await render({ name: 'Alice Martin', coach: false, business: luisa });
+    expect(page.querySelector('.no-access h1')?.textContent).toBe('No access to the coach workspace');
+    expect(page.querySelector('.main-nav')).toBeNull();
+  });
+  it('offers the availability where the business takes appointments', async () => {
+    const page = await render({ name: 'Léa Dubois', coach: true, instructor: { id: 'i1', name: 'Léa Dubois' },
+      business: { id: 'francois-marques', name: 'François Marques', offerings: ['APPOINTMENTS', 'PASSES'] } });
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Availability', 'Profiles', 'Programmes', 'Library']);
+  });
+  it('speaks the business\'s languages, switched in the header and kept', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http.expectOne('/api/me').flush({ name: 'Léa Dubois', coach: true, business: { ...luisa, offerings: ['APPOINTMENTS'] },
+      instructor: { id: 'i1', name: 'Léa Dubois' }, languages: ['fr', 'en'], defaultLanguage: 'fr' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const switches = [...page.querySelectorAll<HTMLButtonElement>('.langs .lang')];
+    expect(switches.map(b => b.textContent)).toEqual(['FR', 'EN']);
+    // the browser's language, as it is offered
+    expect(page.querySelector('.lang[aria-pressed="true"]')?.textContent).toBe('EN');
+
+    switches[0].click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Disponibilités', 'Profils', 'Programmes', 'Bibliothèque']);
+    expect(page.querySelector('.sign')?.textContent).toBe('Se déconnecter');
+    expect(page.querySelector('.lang[aria-pressed="true"]')?.textContent).toBe('FR');
+    expect(localStorage.getItem('pta-lang')).toBe('fr');
+    expect(document.documentElement.lang).toBe('fr');
+  });
+
+  it('shows no switch for a business with one language', async () => {
+    const page = await render({ name: 'Léa Dubois', coach: true, business: luisa, instructor: { id: 'i1', name: 'Léa Dubois' },
+      languages: ['de'], defaultLanguage: 'de' });
+    expect(page.querySelector('.langs')).toBeNull();
+    expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Agenda', 'Profile', 'Programme', 'Bibliothek']);
+    expect(page.querySelector('.sign')?.textContent).toBe('Abmelden');
+    expect(document.title).toBe('Coach-Bereich · Luisa Castañeda');
+  });
+});

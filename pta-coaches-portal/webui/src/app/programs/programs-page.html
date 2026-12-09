@@ -1,0 +1,34 @@
+<div class="page-head">
+  <h1>{{ t('programs.titlePage') }}</h1>
+  <a class="button is-primary" routerLink="/programs/new">{{ t('programs.newTemplate') }}</a>
+</div>
+<p class="muted">{{ t('programs.lead') }}</p>
+
+@if (error(); as message) {
+  <p class="message" role="alert">{{ message }}</p>
+} @else if (templates(); as list) {
+  <section class="panel program-list">
+    <h2>{{ t('programs.templates') }}</h2>
+    @if (list.length === 0) { <p class="empty">{{ t('programs.noTemplate') }}</p> }
+    <ul>
+      @for (p of list; track p.id) {
+        <li><a [routerLink]="['/programs', p.id]">{{ p.title }}</a> <span class="muted">· {{ t('programs.weeksN', { n: p.weeks }) }}</span></li>
+      }
+    </ul>
+  </section>
+  <section class="panel program-list">
+    <h2>{{ t('programs.clientsPrograms') }}</h2>
+    @if (clients()!.length === 0) { <p class="empty">{{ t('programs.noClientProgram') }}</p> }
+    <ul>
+      @for (p of clients(); track p.id) {
+        <li>
+          <a [routerLink]="['/programs', p.id]">{{ p.title }}</a>
+          <span class="muted">· {{ p.customerName || t('agenda.unknown') }}@if (p.start) { · {{ day(p.start) }} }</span>
+          <span class="badge" [class.is-ok]="p.status === 'ASSIGNED'">{{ statusName(p) }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+} @else {
+  <p class="muted">{{ t('common.loading') }}</p>
+}

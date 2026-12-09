@@ -1,0 +1,89 @@
+name: ci-coaches-portal
+
+on:
+  push:
+    paths:
+      - 'pta-coaches-portal/**'
+      - 'pta-portal-kit/**'
+      - 'package.json'
+      - 'package-lock.json'
+    tags:
+      - 'v*.*.*-pta-coaches-portal'
+    branches:
+      - 'main'
+  workflow_dispatch:
+
+env:
+  MODULE_NAME: pta-coaches-portal
+  DOCKER_REGISTRY: ghcr.io
+  DOCKER_IMAGE_NAME: ${{ github.repository }}/pta-coaches-portal
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+
+    steps:
+    - name: Checkout latest code
+      uses: actions/checkout@v4
+
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: '.nvmrc'
+        cache: 'npm'
+        cache-dependency-path: |
+          package-lock.json
+          ${{ env.MODULE_NAME }}/webui/package-lock.json
+
+    - name: Install
+      run: |
+        npm ci
+        npm --prefix ${{ env.MODULE_NAME }}/webui ci
+
+    - name: Test
+      run: npm test -w ${{ env.MODULE_NAME }}
+
+    - name: Build
+      run: npm run build -w ${{ env.MODULE_NAME }}
+
+    - name: Log in to the Container registry
+      if: startsWith(github.ref, 'refs/tags/v') && endsWith(github.ref, env.MODULE_NAME)
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.DOCKER_REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Sanitize tag name
+      if: startsWith(github.ref, 'refs/tags/v') && endsWith(github.ref, env.MODULE_NAME)
+      uses: actions/github-script@v7
+      id: sanitized_tag
+      with:
+        result-encoding: string
+        script: return '${{ github.ref }}'.replace('refs/tags/', '').replace('-${{ env.MODULE_NAME }}', '').trim()
+
+    - name: Build and push Docker image
+      if: startsWith(github.ref, 'refs/tags/v') && endsWith(github.ref, env.MODULE_NAME)
+      id: push
+      uses: docker/build-push-action@v5
+      with:
+        context: '${{ env.MODULE_NAME }}'
+        file: '${{ env.MODULE_NAME }}/Dockerfile'
+        push: true
+        tags: |
+          ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE_NAME }}:latest
+          ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE_NAME }}:${{ steps.sanitized_tag.outputs.result }}
+
+    - name: Generate artifact attestation
+      if: startsWith(github.ref, 'refs/tags/v') && endsWith(github.ref, env.MODULE_NAME)
+      uses: actions/attest-build-provenance@v1
+      with:
+        subject-name: ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE_NAME}}
+        subject-digest: ${{ steps.push.outputs.digest }}
+        push-to-registry: true

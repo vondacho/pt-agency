@@ -1,0 +1,20 @@
+{
+  "name": "pta-coaches-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The coach's workspace: their agenda across businesses, availability, exercise library, programmes and clients' training profiles.",
+  "type": "module",
+  "scripts": {
+    "dev": "pta-portal-dev 4202",
+    "build": "npm run build:webui && npm run build:server",
+    "build:webui": "npm --prefix webui run build",
+    "build:server": "pta-portal-build",
+    "start": "NODE_ENV=production node --enable-source-maps dist/server.mjs",
+    "test": "tsc --noEmit && vitest run",
+    "test:webui": "npm --prefix webui test"
+  },
+  "dependencies": {
+    "@pta/portal-kit": "0.1.0",
+    "express": "^5.1.0"
+  }
+}

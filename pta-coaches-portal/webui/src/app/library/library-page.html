@@ -1,0 +1,202 @@
+<div class="page-head">
+  <h1>{{ t('library.title') }}</h1>
+  @if (!editing()) {
+    <span class="actions">
+      <a class="button" routerLink="/marketplace">{{ t('marketplace.open') }}</a>
+      <button type="button" class="button is-primary" (click)="create()">{{ t('library.new') }}</button>
+    </span>
+  }
+</div>
+
+@if (loadError(); as message) {
+  <p class="message" role="alert">{{ message }}</p>
+} @else if (editing(); as e) {
+  <!-- writing an exercise -->
+  <form class="panel exercise-editor" (submit)="$event.preventDefault(); save()">
+    <h2>{{ e.id ? inLang(e.name, lang()) || t('library.untitled') : t('library.new') }}</h2>
+
+    @if (vocabulary(); as v) {
+      <div class="writing" role="group" [attr.aria-label]="t('library.writingIn')">
+        <span class="muted">{{ t('library.writingIn') }}</span>
+        @for (l of v.languages; track l) {
+          <button type="button" class="lang" [attr.lang]="l" [attr.aria-pressed]="writing() === l" (click)="writing.set(l)">
+            {{ l.toUpperCase() }}@if (writtenIn(e).includes(l)) {<span aria-hidden="true"> ✓</span>}
+          </button>
+        }
+      </div>
+
+      <div class="form">
+        <label class="field wide"><span>{{ t('library.name') }}</span>
+          <input name="name" [attr.lang]="writing()" [value]="e.name[writing()] ?? ''" maxlength="120"
+                 (input)="setText('name', $any($event.target).value)">
+        </label>
+        <label class="field wide"><span>{{ t('library.description') }}</span>
+          <textarea name="description" rows="2" [attr.lang]="writing()" maxlength="2000" [value]="e.description[writing()] ?? ''"
+                    (input)="setText('description', $any($event.target).value)"></textarea>
+        </label>
+        <label class="field wide"><span>{{ t('library.instructions') }} <span class="muted">{{ t('library.onePerLine') }}</span></span>
+          <textarea name="instructions" rows="5" [attr.lang]="writing()" maxlength="4000" [value]="e.instructions[writing()] ?? ''"
+                    (input)="setText('instructions', $any($event.target).value)"></textarea>
+        </label>
+        <label class="field"><span>{{ t('library.level') }}</span>
+          <select name="level" (change)="set({ level: $any($event.target).value })">
+            @for (l of v.levels; track l) { <option [value]="l" [selected]="l === e.level">{{ word('levels', l) }}</option> }
+          </select>
+        </label>
+        <label class="field"><span>{{ t('library.visibility') }}</span>
+          <select name="visibility" (change)="set({ visibility: $any($event.target).value })">
+            @for (s of v.visibilities; track s) { <option [value]="s" [selected]="s === e.visibility">{{ word('visibilities', s) }}</option> }
+          </select>
+          <small class="muted">{{ t($any('library.visibilityHint.' + e.visibility)) }}</small>
+        </label>
+        <label class="field wide"><span>{{ t('library.video') }}</span>
+          <input name="videoUrl" type="url" inputmode="url" [value]="e.videoUrl ?? ''" [placeholder]="t('library.videoPlaceholder')"
+                 (input)="set({ videoUrl: $any($event.target).value })">
+        </label>
+
+        @for (tag of tags; track tag) {
+          <fieldset class="tags wide" [class.is-caution]="tag === 'contraindications'">
+            <legend>{{ t($any('library.tag.' + tag)) }}</legend>
+            @if (tag === 'contraindications') { <p class="muted hint">{{ t('library.contraindicationsHint') }}</p> }
+            @for (value of v[tag]; track value) {
+              <label class="field inline">
+                <input type="checkbox" [checked]="e[tag].includes(value)" (change)="toggle(tag, value, $any($event.target).checked)">
+                {{ word(tag, value) }}
+              </label>
+            }
+          </fieldset>
+        }
+      </div>
+    }
+
+    <section class="pictures">
+      <h3>{{ t('library.pictures') }}</h3>
+      @if (!e.id) {
+        <p class="muted">{{ t('library.picturesAfterSaving') }}</p>
+      } @else {
+        <ul class="picture-list">
+          @for (p of e.pictures ?? []; track p.name) {
+            <li>
+              <img [src]="pictureUrl({ id: e.id }, p)" [alt]="t('library.pictureOf', { name: inLang(e.name, lang()) })" loading="lazy">
+              <button type="button" class="button is-danger" (click)="removePicture(p.name)">{{ t('common.remove') }}</button>
+            </li>
+          }
+        </ul>
+        @if ((e.pictures ?? []).length < pictureCount) {
+          <label class="button">{{ t('library.addPicture') }}
+            <input type="file" class="visually-hidden" accept="image/jpeg,image/png,image/webp" (change)="upload($any($event.target))">
+          </label>
+          <small class="muted"> {{ t('library.pictureRules') }}</small>
+        }
+      }
+    </section>
+
+    @if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
+    @if (saved()) { <p class="message is-ok" role="status">{{ t('common.saved') }}</p> }
+
+    <div class="actions">
+      <button type="submit" class="button is-primary" [disabled]="saving()">{{ t('common.save') }}</button>
+      <button type="button" class="button" (click)="close()">{{ t('library.back') }}</button>
+      @if (e.id) {
+        @if (confirming()) {
+          <span class="message" role="alert">{{ t('library.removeConfirm') }}</span>
+          <button type="button" class="button is-danger" (click)="remove()">{{ t('library.removeYes') }}</button>
+          <button type="button" class="button" (click)="confirming.set(false)">{{ t('library.removeNo') }}</button>
+        } @else {
+          <button type="button" class="button is-danger" (click)="confirming.set(true)">{{ t('library.remove') }}</button>
+        }
+      }
+    </div>
+  </form>
+} @else {
+  <!-- searching the library -->
+  @if (vocabulary(); as v) {
+    <form class="panel library-search" role="search" (submit)="$event.preventDefault(); load()">
+      <div class="form">
+        <label class="field"><span>{{ t('library.search') }}</span>
+          <input type="search" name="q" [value]="search().q" (input)="filter({ q: $any($event.target).value })">
+        </label>
+        <label class="field"><span>{{ t('library.levelAtMost') }}</span>
+          <select name="level" (change)="filter({ level: $any($event.target).value })">
+            <option value="" [selected]="!search().level">{{ t('library.any') }}</option>
+            @for (l of v.levels; track l) { <option [value]="l" [selected]="search().level === l">{{ word('levels', l) }}</option> }
+          </select>
+        </label>
+        <label class="field"><span>{{ t('library.tag.muscles') }}</span>
+          <select name="muscle" (change)="filter({ muscle: $any($event.target).value })">
+            <option value="" [selected]="!search().muscle">{{ t('library.any') }}</option>
+            @for (m of v.muscles; track m) { <option [value]="m" [selected]="search().muscle === m">{{ word('muscles', m) }}</option> }
+          </select>
+        </label>
+        <label class="field"><span>{{ t('library.tag.goals') }}</span>
+          <select name="goal" (change)="filter({ goal: $any($event.target).value })">
+            <option value="" [selected]="!search().goal">{{ t('library.any') }}</option>
+            @for (g of v.goals; track g) { <option [value]="g" [selected]="search().goal === g">{{ word('goals', g) }}</option> }
+          </select>
+        </label>
+        <label class="field"><span>{{ t('library.visibility') }}</span>
+          <select name="visibility" (change)="filter({ visibility: $any($event.target).value })">
+            <option value="" [selected]="!search().visibility">{{ t('library.any') }}</option>
+            @for (s of v.visibilities; track s) { <option [value]="s" [selected]="search().visibility === s">{{ word('visibilities', s) }}</option> }
+          </select>
+        </label>
+        <fieldset class="tags wide">
+          <legend>{{ t('library.equipmentThere') }}</legend>
+          @for (item of v.equipment; track item) {
+            <label class="field inline">
+              <input type="checkbox" [checked]="search().equipment?.includes(item)" (change)="toggleEquipment(item, $any($event.target).checked)">
+              {{ word('equipment', item) }}
+            </label>
+          }
+        </fieldset>
+      </div>
+      @if (filtered()) {
+        <p><button type="button" class="button" (click)="clear()">{{ t('library.clear') }}</button></p>
+      }
+    </form>
+  }
+
+  @if (exercises(); as list) {
+    @if (list.length === 0) {
+      <p class="empty">{{ filtered() ? t('library.noneFound') : t('library.none') }}</p>
+    } @else {
+      <ul class="exercise-list">
+        @for (x of list; track x.id) {
+          <li class="panel exercise-card" [class.is-used]="x.owner">
+            <button type="button" class="exercise-open" (click)="x.owner ? null : edit(x)" [disabled]="!!x.owner">
+              @if (x.pictures.length) {
+                <img [src]="pictureUrl(x, x.pictures[0])" alt="" loading="lazy">
+              } @else {
+                <span class="no-picture" aria-hidden="true">{{ inLang(x.name, lang()).slice(0, 1) }}</span>
+              }
+              <span class="exercise-name">{{ inLang(x.name, lang()) }}</span>
+            </button>
+            <p class="badges">
+              <span class="badge">{{ word('levels', x.level) }}</span>
+              @if (x.owner) {
+                <span class="badge is-ok">{{ t('marketplace.from', { name: x.ownerName || x.owner }) }}</span>
+                @if (x.licensed) { <span class="badge">{{ t('marketplace.bought') }}</span> }
+              } @else {
+                <span class="badge" [class.is-ok]="x.visibility === 'SHARED'">{{ word('visibilities', x.visibility) }}</span>
+              }
+              @if (x.videoUrl) { <span class="badge">{{ t('library.hasVideo') }}</span> }
+            </p>
+            <p class="muted">{{ joined('muscles', x.muscles) }}</p>
+            @if (x.contraindications.length) {
+              <p class="contra"><span class="badge is-caution">{{ t('library.notFor') }}</span> {{ joined('contraindications', x.contraindications) }}</p>
+            }
+            @if (x.copiedFrom) { <p class="muted">{{ t('marketplace.copiedFrom', { name: x.copiedFromName || x.copiedFrom }) }}</p> }
+            @if (x.licensed) {
+              <p class="muted">{{ t('marketplace.boughtHint') }}</p>
+            } @else if (x.owner) {
+              <p class="muted">{{ t('marketplace.usedHint') }}</p>
+              <p><button type="button" class="button" (click)="stopUsing(x)">{{ t('marketplace.stopUsing') }}</button></p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p class="muted">{{ t('common.loading') }}</p>
+  }
+}
