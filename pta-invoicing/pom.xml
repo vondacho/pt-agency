@@ -9,7 +9,7 @@
     <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
   </parent>
   <artifactId>pta-invoicing</artifactId>
-  <version>0.12.0</version>
+  <version>0.13.0</version>
   <packaging>jar</packaging>
   <properties>
     <!-- MongoDB adapters (Mongo*.java), kept for later: compiled with the Maven profile mongodb only -->
@@ -51,10 +51,10 @@
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-smallrye-health</artifactId>
     </dependency>
-    <!-- pta-booking's events (sessions cancelled, to refund), through RabbitMQ -->
+    <!-- pta-booking's events (sessions cancelled, to refund), on NATS JetStream -->
     <dependency>
-      <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-messaging-rabbitmq</artifactId>
+      <groupId>io.quarkiverse.reactivemessaging.nats-jetstream</groupId>
+      <artifactId>quarkus-messaging-nats-jetstream</artifactId>
     </dependency>
     <dependency>
       <groupId>io.smallrye.reactive</groupId>

@@ -52,8 +52,9 @@ slot (`POST /appointments/{id}/confirm` on pta-booking). Nothing to do by hand:
 
 - the slot lost meanwhile (the hold expired and someone booked it): the payment is refunded at once (Stripe refund);
 - the checkout abandoned: the hold is set free;
-- the session cancelled in time: pta-booking publishes `PaidBookingCancelled` on RabbitMQ (exchange `pta.booking`),
-  consumed here from the queue `pta-invoicing.booking-events`: the payment is refunded, once.
+- the session cancelled in time: pta-booking publishes `PaidBookingCancelled` on NATS JetStream (stream `PTA_BOOKING`,
+  subject `pta.booking.PaidBookingCancelled`), consumed here by the durable consumer `pta-invoicing`: the payment is
+  refunded, once.
 
 ## Running it with Stripe test mode
 
