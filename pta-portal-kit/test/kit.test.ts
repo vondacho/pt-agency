@@ -1,0 +1,305 @@
+import express from 'express';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  businessOfRequest,
+  businessRoles,
+  languagesOf,
+  Memberships,
+  portalApp,
+  problem,
+  problems,
+  relay,
+  relayDetail,
+  requireRequestHeader,
+  Service,
+  ServiceError,
+  SessionCodec,
+  SignIn,
+  TenantRegistry,
+  TenantResolver,
+  withoutNulls,
+} from '../src/index.ts';
+import { Stub, tenantJson } from '../src/testing.ts';
+import { FakeIdp } from './fake-idp.ts';
+
+describe('problems', () => {
+  it('relays a client error with the message for its status, a generic one otherwise', () => {
+    const messages = (status: number) => (status === 409 ? 'Already done.' : null);
+    expect(relay(new ServiceError('booking', 409, {}), messages, 'Down.').body())
+      .toEqual({ title: 'Conflict', status: 409, detail: 'Already done.' });
+    expect(relay(new ServiceError('booking', 400, {}), messages, 'Down.').detail).toBe('The request is not valid.');
+  });
+
+  it('keeps a problem of ours, and calls anything else unavailable', () => {
+    expect(relay(problem(422, 'No.'), () => null, 'Down.').detail).toBe('No.');
+    expect(relay(new ServiceError('booking', 503, {}), () => null, 'Down.').body())
+      .toEqual({ title: 'Bad Gateway', status: 502, detail: 'Down.' });
+    expect(relay(new Error('socket hang up'), () => null, 'Down.').status).toBe(502);
+  });
+
+  it('relays the service own detail', () => {
+    expect(relayDetail(new ServiceError('customer', 422, { detail: 'The quota cannot go down.' }), 'Down.').detail)
+      .toBe('The quota cannot go down.');
+    expect(relayDetail(new ServiceError('customer', 404, 'not json'), 'Down.').detail).toBe('Not found.');
+  });
+
+  it('answers problem documents', async () => {
+    const app = express();
+    app.get('/x', () => {
+      throw problem(422, 'Unprocessable.', 'Code');
+    });
+    app.use(problems);
+    const res = await request(app).get('/x');
+    expect(res.status).toBe(422);
+    expect(res.type).toBe('application/problem+json');
+    expect(res.body).toEqual({ title: 'Unprocessable Content', status: 422, detail: 'Unprocessable.', code: 'Code' });
+  });
+});
+
+describe('JSON answered', () => {
+  it('leaves nulls out, as Jackson non-null did', async () => {
+    const app = portalApp(false);
+    app.get('/x', (_req, res) => res.json({ a: 1, b: null, c: { d: null, e: [null, 2] } }));
+    expect((await request(app).get('/x')).text).toBe('{"a":1,"c":{"e":[null,2]}}');
+    expect(JSON.stringify({ x: null }, withoutNulls)).toBe('{}');
+  });
+
+  it('refuses a state-changing call without the request header', async () => {
+    const app = portalApp(false);
+    app.use(requireRequestHeader);
+    app.post('/x', (_req, res) => res.status(204).end());
+    app.get('/x', (_req, res) => res.status(204).end());
+    app.use(problems);
+    expect((await request(app).post('/x')).body.detail).toBe('Missing X-PTA-Request header.');
+    expect((await request(app).post('/x').set('X-PTA-Request', '1')).status).toBe(204);
+    expect((await request(app).get('/x')).status).toBe(204);
+  });
+});
+
+describe('memberships', () => {
+  const claim = { 'francois-marques': { groups: ['/coach'] }, 'luisa-castaneda': { groups: ['/staff', '/coach', '/other'] } };
+
+  it('reads the roles per business', () => {
+    const m = Memberships.of(claim);
+    expect(m.businesses()).toEqual(['francois-marques', 'luisa-castaneda']);
+    expect([...m.roles('luisa-castaneda')].sort()).toEqual(['coach', 'staff']);
+    expect(m.withRole('coach')).toEqual(['francois-marques', 'luisa-castaneda']);
+    expect(Memberships.of(['a', 'b']).member('b')).toBe(true);
+    expect(Memberships.of(undefined).businesses()).toEqual([]);
+  });
+
+  it('gives the roles of the business only; an owner is staff too', () => {
+    expect([...businessRoles(['staff', 'offline_access'], claim, 'francois-marques')].sort()).toEqual(['coach', 'offline_access']);
+    expect([...businessRoles([], { x: { groups: ['/owner'] } }, 'x')].sort()).toEqual(['owner', 'staff']);
+    expect([...businessRoles(['operator'], claim, undefined)]).toEqual(['operator']);
+  });
+
+  it('speaks the business languages, else the configured ones', () => {
+    const business = { tenant: { id: 'x', name: 'X', brand: { languages: ['de', 'fr'], defaultLanguage: 'fr' } }, assets: [] };
+    expect(languagesOf(business, ['en'], 'en')).toEqual({ languages: ['de', 'fr'], defaultLanguage: 'fr' });
+    expect(languagesOf(undefined, ['fr', 'en'], 'it')).toEqual({ languages: ['fr', 'en'], defaultLanguage: 'fr' });
+  });
+});
+
+describe('session codec', () => {
+  it('seals and opens; another key or a change opens nothing', () => {
+    const codec = new SessionCodec('secret');
+    const sealed = codec.seal({ a: 1 });
+    expect(codec.open(sealed)).toEqual({ a: 1 });
+    expect(new SessionCodec('other').open(sealed)).toBeUndefined();
+    expect(codec.open(`${sealed.slice(0, -2)}AA`)).toBeUndefined();
+  });
+});
+
+describe('the business by host', () => {
+  let tenant: Stub;
+  beforeAll(async () => {
+    tenant = await Stub.start();
+  });
+  afterAll(() => tenant.close());
+  beforeEach(() => tenant.reset());
+
+  function app(resolver: TenantResolver) {
+    const a = portalApp(false);
+    a.use('/api', businessOfRequest(resolver), (req, res) => res.json(req.pta));
+    a.use(problems);
+    return a;
+  }
+
+  it('serves the business of the host, asked once', async () => {
+    tenant.on('GET', '/tenants/by-host/luisa.example.ch', { json: tenantJson('luisa-castaneda', 'Luisa') }, { portal: 'WWW' });
+    tenant.on('GET', '/tenants/luisa-castaneda/assets', { json: [] });
+    const resolver = new TenantResolver(new TenantRegistry(new Service('tenant', tenant.url)), 'WWW', undefined);
+    const a = app(resolver);
+    const res = await request(a).get('/api/x').set('Host', 'Luisa.example.ch:8081');
+    expect(res.status).toBe(200);
+    expect(res.body.tenant).toBe('luisa-castaneda');
+    expect(res.body.origin).toBe('http://Luisa.example.ch:8081');
+    await request(a).get('/api/x').set('Host', 'luisa.example.ch');
+    expect(tenant.received('GET', '/tenants/by-host/luisa.example.ch')).toHaveLength(1);
+  });
+
+  it('answers 404 at a host of no business, 503 for a suspended one', async () => {
+    tenant.on('GET', '/tenants/by-host/closed.example.ch', { json: tenantJson('closed', 'Closed Gym', { status: 'SUSPENDED' }) });
+    tenant.on('GET', '/tenants/closed/assets', { json: [] });
+    const a = app(new TenantResolver(new TenantRegistry(new Service('tenant', tenant.url)), 'WWW', undefined));
+    const unknown = await request(a).get('/api/x').set('Host', 'nobody.example.ch');
+    expect(unknown.status).toBe(404);
+    expect(unknown.body.detail).toBe("No business's portal at nobody.example.ch");
+    const closed = await request(a).get('/api/x').set('Host', 'closed.example.ch');
+    expect(closed.status).toBe(503);
+    expect(closed.body).toMatchObject({ code: 'BusinessSuspended', detail: 'Closed Gym is closed for the moment.' });
+  });
+
+  it('does not keep a failure', async () => {
+    const resolver = new TenantResolver(new TenantRegistry(new Service('tenant', tenant.url)), 'WWW', undefined);
+    tenant.on('GET', '/tenants/by-host/x.ch', { status: 500 });
+    expect((await request(app(resolver)).get('/api/x').set('Host', 'x.ch')).status).toBe(502);
+    tenant.on('GET', '/tenants/by-host/x.ch', { json: tenantJson('x', 'X') });
+    tenant.on('GET', '/tenants/x/assets', { json: [] });
+    expect((await request(app(resolver)).get('/api/x').set('Host', 'x.ch')).body.tenant).toBe('x');
+  });
+
+  it('serves the fixed business whatever the host', async () => {
+    const a = app(new TenantResolver(new TenantRegistry(new Service('tenant', tenant.url)), 'WWW', ' fixed '));
+    expect((await request(a).get('/api/x').set('Host', 'any.ch')).body).toEqual({ tenant: 'fixed' });
+    expect(tenant.requests).toHaveLength(0);
+  });
+});
+
+describe('sign-in', () => {
+  let idp: FakeIdp;
+  let signIn: SignIn;
+  let app: express.Express;
+
+  beforeAll(async () => {
+    idp = await FakeIdp.start();
+  });
+  afterAll(() => idp.close());
+
+  beforeEach(() => {
+    idp.expiresIn = 300;
+    idp.roles = ['operator'];
+    signIn = new SignIn({
+      issuer: idp.issuer, clientId: 'pta-test', clientSecret: 'secret', secureCookies: false,
+      businessOf: async () => 'luisa-castaneda',
+    });
+    app = portalApp(false);
+    signIn.routes(app);
+    app.get('/me', async (req, res) => res.json((await signIn.user(req, res)) ?? { anonymous: true }));
+    app.use('/staff', signIn.required(), (_req, res) => res.send('inside'));
+    app.use(problems);
+  });
+
+  function cookieHeader(res: request.Response, jar: Map<string, string> = new Map()): Map<string, string> {
+    for (const c of ([] as string[]).concat(res.headers['set-cookie'] ?? [])) {
+      const [pair] = c.split(';');
+      const [name, ...value] = pair.split('=');
+      if (/Expires=Thu, 01 Jan 1970/.test(c)) jar.delete(name);
+      else jar.set(name, value.join('='));
+    }
+    return jar;
+  }
+
+  const header = (jar: Map<string, string>) => [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+
+  async function signedIn(returnFrom = '/login?ui_locales=fr&pta_mode=dark&other=x') {
+    const start = await request(app).get(returnFrom);
+    expect(start.status).toBe(302);
+    const jar = cookieHeader(start);
+    const { code, state } = idp.authorize(start.headers.location);
+    const back = await request(app).get(`/login?code=${code}&state=${state}`).set('Cookie', header(jar));
+    cookieHeader(back, jar);
+    return { start, back, jar };
+  }
+
+  it('sends to the provider with PKCE, the business organization and the forwarded parameters', async () => {
+    const start = await request(app).get('/login?ui_locales=fr&pta_mode=dark&other=x');
+    const url = new URL(start.headers.location);
+    expect(url.origin + url.pathname).toBe(`${idp.issuer}/protocol/openid-connect/auth`);
+    expect(url.searchParams.get('scope')).toBe('openid organization:luisa-castaneda');
+    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(url.searchParams.get('redirect_uri')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/login$/);
+    expect(url.searchParams.get('ui_locales')).toBe('fr');
+    expect(url.searchParams.get('pta_mode')).toBe('dark');
+    expect(url.searchParams.has('other')).toBe(false);
+  });
+
+  it('opens the session from the code, with the claims and roles', async () => {
+    const { back, jar } = await signedIn();
+    expect(back.status).toBe(302);
+    expect(back.headers.location).toBe('/');
+    const me = await request(app).get('/me').set('Cookie', header(jar));
+    expect(me.body).toMatchObject({ sub: 'u-1', roles: ['operator'], claims: { name: 'Alice Martin' } });
+    const cookie = String(back.headers['set-cookie']);
+    expect(cookie).toMatch(/HttpOnly/);
+    expect(cookie).toMatch(/SameSite=Lax/);
+  });
+
+  it('refuses a code without the sign-in it answers', async () => {
+    const start = await request(app).get('/login');
+    const { code, state } = idp.authorize(start.headers.location);
+    expect((await request(app).get(`/login?code=${code}&state=${state}`)).status).toBe(401);
+  });
+
+  it('sends a page asked for anonymously to the sign-in, back to it afterwards; the API answers 401', async () => {
+    const page = await request(app).get('/staff/customers?x=1');
+    expect(page.status).toBe(302);
+    const jar = cookieHeader(page);
+    const { code, state } = idp.authorize(page.headers.location);
+    const back = await request(app).get(`/login?code=${code}&state=${state}`).set('Cookie', header(jar));
+    expect(back.headers.location).toBe('/staff/customers?x=1');
+    expect((await request(app).get('/staff/api/x')).status).toBe(401);
+    const api = portalApp(false);
+    api.use(signIn.required(), (_req, res) => res.send('x'));
+    api.use(problems);
+    expect((await request(api).get('/api/me')).status).toBe(401);
+  });
+
+  it('refreshes expired tokens, and ends a session the provider ended', async () => {
+    idp.expiresIn = 5;
+    const { jar } = await signedIn();
+    idp.claims = { sub: 'u-1', name: 'Alice M.' };
+    const refreshed = await request(app).get('/me').set('Cookie', header(jar));
+    expect(refreshed.body.claims.name).toBe('Alice M.');
+    expect(idp.tokenRequests.at(-1)!.get('grant_type')).toBe('refresh_token');
+    cookieHeader(refreshed, jar);
+    idp.refreshTokens.clear();
+    const ended = await request(app).get('/me').set('Cookie', header(jar));
+    expect(ended.body).toEqual({ anonymous: true });
+    expect(String(ended.headers['set-cookie'])).toMatch(/pta_session=;/);
+  });
+
+  it('signs out at the provider, back home', async () => {
+    const { jar } = await signedIn();
+    const out = await request(app).get('/logout').set('Cookie', header(jar));
+    const url = new URL(out.headers.location);
+    expect(url.pathname).toBe('/realms/pta/protocol/openid-connect/logout');
+    expect(url.searchParams.get('id_token_hint')).toBeTruthy();
+    expect(url.searchParams.get('post_logout_redirect_uri')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+    expect(String(out.headers['set-cookie'])).toMatch(/pta_session=;/);
+    expect((await request(app).get('/logout')).headers.location).toBe('/');
+  });
+
+  it('takes test sessions', async () => {
+    const cookie = signIn.sessionCookie({ sub: 'u-2', name: 'Bob' }, ['staff']);
+    const me = await request(app).get('/me').set('Cookie', cookie);
+    expect(me.body).toMatchObject({ sub: 'u-2', roles: ['staff'] });
+  });
+});
+
+describe('the SPA', () => {
+  it('is served from a folder given relative to the working directory', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const path = await import('node:path');
+    const dir = mkdtempSync(path.join(tmpdir(), 'spa-'));
+    writeFileSync(path.join(dir, 'index.html'), '<app-root></app-root>');
+    const { spa } = await import('../src/portal.ts');
+    const app = express();
+    spa(app, { dist: path.relative(process.cwd(), dir) });
+    const page = await request(app).get('/some/route');
+    expect([page.status, page.text]).toEqual([200, '<app-root></app-root>']);
+  });
+});

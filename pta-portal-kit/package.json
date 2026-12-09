@@ -1,0 +1,23 @@
+{
+  "name": "@pta/portal-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What every portal's server does: sign-in, session, the business by host, relays to the services, the SPA.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "tsc --noEmit && vitest run"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "http-proxy-middleware": "^4.2.2",
+    "openid-client": "^6.9.1"
+  },
+  "bin": {
+    "pta-portal-dev": "bin/dev.mjs",
+    "pta-portal-build": "bin/build.mjs"
+  }
+}

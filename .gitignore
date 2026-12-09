@@ -2,3 +2,7 @@
 
 ### Mac OS ###
 .DS_Store
+### Node (the portals' servers) ###
+node_modules/
+/pta-*-portal/dist/
+/pta-*-portal/dev.log

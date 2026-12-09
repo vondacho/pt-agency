@@ -1,0 +1,25 @@
+{
+  "name": "pt-agency",
+  "private": true,
+  "description": "The portals' servers (Node): pta-portal-kit and the portals using it. Each portal's Angular app has its own package in <portal>/webui.",
+  "workspaces": [
+    "pta-portal-kit",
+    "pta-admin-portal",
+    "pta-backoffice-portal",
+    "pta-coaches-portal",
+    "pta-customers-portal"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.4",
+    "@types/supertest": "^7.2.1",
+    "esbuild": "^0.28.2",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
+  }
+}

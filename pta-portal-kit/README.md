@@ -1,0 +1,42 @@
+# pta-portal-kit
+
+What every portal's server does, in one place. The portals are Node servers in TypeScript (Express), each serving its
+Angular SPA as a backend for frontend: [pta-customers-portal](../pta-customers-portal/README.md),
+[pta-backoffice-portal](../pta-backoffice-portal/README.md), [pta-coaches-portal](../pta-coaches-portal/README.md) and
+[pta-admin-portal](../pta-admin-portal/README.md). See [ADR 0008](../docs/architecture/0008-node-portals.md).
+
+The kit is a workspace package of the repository (`@pta/portal-kit`, the root `package.json`), imported as TypeScript
+source: each portal's build bundles it.
+
+## What it gives
+
+- **Sign-in** (`SignIn`, openid-client): the OpenID Connect code flow with PKCE as a confidential client, at `/login`
+  (back to a local path only) and `/logout` (the identity provider's session ended too). The session is an HttpOnly,
+  SameSite=Lax cookie, sealed (AES-GCM) with `PTA_SESSION_SECRET` (else the client secret): no token reaches the
+  browser; it is refreshed with the refresh token when the access token expires. A portal serving a business asks for
+  its Keycloak organization (scope `organization:<slug>`), so that the sign-in pages are the business's and the
+  `organization` claim holds the person's groups there; `pta_mode` and `ui_locales` are passed on to the sign-in pages.
+- **The business of the request** (`TenantResolver`, `businessOfRequest`): the one of `PTA_TENANT`, else the one
+  pta-tenant registers for the host and the portal (cached a minute per host); an unknown host answers 404, a suspended
+  business 503 (`BusinessSuspended`). `businessPortal()` puts it together with the sign-in.
+- **Roles** (`businessRoles`, `rolesHere`, `requireRole`): owner, staff, coach of the business served, from the groups
+  of its organization (owner implies staff); a role in another business counts for nothing.
+- **Relays** (`Service`): calls to the services with the business (`X-PTA-Tenant`), timeouts, JSON or bytes; their
+  refusals become problem documents for the SPA (`relay`, `relayDetail`, `problems`), an unreachable service a 502.
+- **Requests**: path and query readers (`uuid`, `optionalDate`, `text`, `list`, `flag`: a malformed one is a 404, as
+  JAX-RS did) and body readers (`bodyDate`, `bodyTime`, `bodyUuid`, `bodyNumber`, `bodyText`, `bodyTexts`: a 400);
+  `requireRequestHeader`: state-changing calls need `X-PTA-Request: 1`, which the SPA sends (CSRF protection with the
+  Lax cookie). JSON answers leave nulls out.
+- **The SPA** (`spa`): the Angular build with its client-side routes (the content-named files cached for good), or, in
+  development, the Angular dev server behind the portal (`PTA_DEV_SERVER`, websockets included, for live reload).
+- **Brand files** (`brandFiles`): `/brand/logo`, `/brand/banner`, `/brand/theme.css`… of the business, from pta-tenant.
+- **Running** (`serve`, `portalConfig`): the settings from the environment (development defaults; required ones in
+  production), the site on `PORT` and health checks on `PTA_MANAGEMENT_PORT` (`/q/health`, `/live`, `/ready`), stopped
+  cleanly on SIGTERM.
+- **Tests** (`@pta/portal-kit/testing`): `Stub`, a fake of the services (as WireMock), and `signIn.sessionCookie()`, a
+  session for given claims.
+
+## Commands
+
+The portals' `package.json` run them: `pta-portal-dev <ng port>` (the server with `tsx watch` in front of `ng serve`)
+and `pta-portal-build` (esbuild: `dist/server.mjs`, one file). In the kit: `npm test -w pta-portal-kit`.
