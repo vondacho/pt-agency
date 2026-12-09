@@ -1,0 +1,85 @@
+<div class="page-head">
+  <h1>{{ isNew() ? t('article.newTitle') : (form.controls.name.value || t('article.title')) }}</h1>
+  @if (onSale() === true) { <span class="badge is-ok">{{ t('articles.onSale') }}</span> }
+  @if (onSale() === false) { <span class="badge">{{ t('articles.closed') }}</span> }
+  <a class="button" routerLink="/articles">{{ t('article.back') }}</a>
+</div>
+
+@if (error()) {
+  <p class="message" role="alert">{{ error() }}</p>
+}
+@if (saved()) {
+  <p class="message is-ok" role="status">{{ saved() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">{{ t('common.loading') }}</p>
+} @else {
+  <form class="panel" [formGroup]="form" (ngSubmit)="save()">
+    <div class="form">
+      <label class="field"><span>{{ t('common.name') }}</span><input formControlName="name" required></label>
+      <label class="field"><span>{{ t('article.priceIn', { currency: currency() }) }}</span><input type="number" min="0" step="0.05" formControlName="price" required></label>
+      <label class="field wide"><span>{{ t('article.description') }}</span><textarea formControlName="description" required></textarea></label>
+      <label class="field"><span>{{ t('article.validFrom') }}</span><input type="date" formControlName="validFrom" required></label>
+      <label class="field"><span>{{ t('article.validTo') }}</span><input type="date" formControlName="validTo"></label>
+      <label class="field"><span>{{ t('article.quotaMin') }}</span><input type="number" min="0" formControlName="quotaMin"></label>
+      <label class="field"><span>{{ t('article.quotaMax') }}</span><input type="number" min="0" formControlName="quotaMax"></label>
+    </div>
+
+    <h2>{{ t('article.whatItIs') }}</h2>
+    <div class="tags" role="group" [attr.aria-label]="t('article.profileTags')">
+      @for (tag of tags.value(); track tag) {
+        <label class="tag"><input type="checkbox" [checked]="hasTag('profile', tag)" (change)="toggleTag('profile', tag)"> {{ tag }}</label>
+      }
+    </div>
+
+    <h2>{{ t('article.givesAccess') }} <span class="muted">{{ t('article.givesAccessNote') }}</span></h2>
+    <div class="tags" role="group" [attr.aria-label]="t('article.grantTags')">
+      @for (tag of tags.value(); track tag) {
+        <label class="tag"><input type="checkbox" [checked]="hasTag('grants', tag)" (change)="toggleTag('grants', tag)"> {{ tag }}</label>
+      }
+    </div>
+
+    @if (isProgram()) {
+      <h2>{{ t('article.programme') }}</h2>
+      <p class="muted">{{ t('article.programmeNote') }}</p>
+      <label class="field wide"><span>{{ t('article.template') }}</span>
+        <select formControlName="program">
+          <option value="">{{ t('article.chooseTemplate') }}</option>
+          @for (tpl of templates() ?? []; track tpl.id) {
+            <option [value]="tpl.id">{{ tpl.title }}@if (tpl.weeks) { · {{ t('article.weeks', { n: tpl.weeks }) }} }</option>
+          }
+        </select>
+      </label>
+      @if (templates()?.length === 0) { <p class="muted">{{ t('article.noTemplate') }}</p> }
+    }
+
+    @if (isSession()) {
+      <h2>{{ t('article.course') }}</h2>
+      <div class="form">
+        <label class="field"><span>{{ t('article.level') }}</span><input formControlName="level" [placeholder]="t('article.levelPlaceholder')"></label>
+        <label class="field"><span>{{ t('article.cancellation') }}</span><input type="number" min="0" formControlName="cancellationHours"></label>
+        <label class="field wide"><span>{{ t('article.prerequisites') }}</span><textarea formControlName="prerequisites"></textarea></label>
+        <label class="field wide"><span>{{ t('article.whatToBring') }}</span><textarea formControlName="whatToBring"></textarea></label>
+      </div>
+      <div class="field wide objectives" formArrayName="objectives">
+        <span>{{ t('article.objectives') }}</span>
+        @for (objective of objectives.controls; track $index) {
+          <div class="objective">
+            <input [formControlName]="$index" [attr.aria-label]="t('article.objective', { n: $index + 1 })">
+            <button type="button" class="button" (click)="removeObjective($index)" [attr.aria-label]="t('article.removeObjective', { n: $index + 1 })">{{ t('common.remove') }}</button>
+          </div>
+        }
+        <div><button type="button" class="button" (click)="addObjective()">{{ t('article.addObjective') }}</button></div>
+      </div>
+    }
+
+    <div class="actions">
+      <button type="submit" class="button is-primary" [disabled]="busy()">{{ isNew() ? t('article.create') : t('common.save') }}</button>
+      @if (!isNew()) {
+        <button type="button" class="button" [disabled]="busy() || onSale() === false" (click)="close()">{{ t('article.close') }}</button>
+        <button type="button" class="button is-danger" [disabled]="busy()" (click)="remove()">{{ t('common.remove') }}</button>
+      }
+    </div>
+  </form>
+}

@@ -1,0 +1,42 @@
+<div class="page-head">
+  <h1>{{ t('articles.title') }}</h1>
+  <label class="field inline">
+    <span>{{ t('articles.kind') }}</span>
+    <select [value]="kind() ?? ''" (change)="kind.set($any($event.target).value || null)">
+      <option value="">{{ t('common.all') }}</option>
+      @for (k of kinds; track k) {
+        <option [value]="k">{{ k }}</option>
+      }
+    </select>
+  </label>
+  <a class="button is-primary" routerLink="/articles/new">{{ t('articles.create') }}</a>
+</div>
+
+@if (articles.error()) {
+  <p class="message" role="alert">{{ t('articles.unavailable') }}</p>
+} @else if (articles.isLoading() && !articles.hasValue()) {
+  <p class="muted">{{ t('common.loading') }}</p>
+} @else if (articles.hasValue() && articles.value().length === 0) {
+  <p class="empty">{{ t('articles.none') }}</p>
+} @else if (articles.hasValue()) {
+  <table class="list">
+    <thead>
+      <tr><th>{{ t('common.name') }}</th><th>{{ t('articles.kind') }}</th><th class="num">{{ t('articles.price') }}</th><th>{{ t('articles.onSaleColumn') }}</th><th>{{ t('common.status') }}</th></tr>
+    </thead>
+    <tbody>
+      @for (article of articles.value(); track article.id) {
+        <tr class="link" (click)="open(article)">
+          <td><a [routerLink]="['/articles', article.id]" (click)="$event.stopPropagation()">{{ article.name }}</a></td>
+          <td>
+            @for (tag of article.profile; track tag) { <span class="badge">{{ tag }}</span> }
+          </td>
+          <td class="num">{{ price(article.price) }}</td>
+          <td>{{ t('articles.fromTo', { from: day(article.validFrom) }) }}@if (article.validTo) {{{ t('articles.to', { to: day(article.validTo) }) }}}</td>
+          <td>
+            @if (article.onSale) { <span class="badge is-ok">{{ t('articles.onSale') }}</span> } @else { <span class="badge">{{ t('articles.closed') }}</span> }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

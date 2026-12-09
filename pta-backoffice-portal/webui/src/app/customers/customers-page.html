@@ -1,0 +1,32 @@
+<div class="page-head">
+  <h1>{{ t('customers.title') }}</h1>
+  <label class="field inline">
+    <span>{{ t('customers.search') }}</span>
+    <input type="search" [placeholder]="t('customers.searchPlaceholder')" (input)="search($any($event.target).value)">
+  </label>
+</div>
+
+@if (customers.error()) {
+  <p class="message" role="alert">{{ t('customers.unavailable') }}</p>
+} @else if (customers.isLoading() && !customers.hasValue()) {
+  <p class="muted">{{ t('common.loading') }}</p>
+} @else if (customers.hasValue() && customers.value().length === 0) {
+  <p class="empty">{{ q() ? t('customers.noMatch', { q: q() }) : t('customers.none') }}</p>
+} @else if (customers.hasValue()) {
+  <p class="muted">{{ tp('customers.count', customers.value().length) }}</p>
+  <table class="list">
+    <thead>
+      <tr><th>{{ t('common.name') }}</th><th>{{ t('customers.email') }}</th><th>{{ t('customers.phone') }}</th><th>{{ t('customers.city') }}</th></tr>
+    </thead>
+    <tbody>
+      @for (customer of customers.value(); track customer.id) {
+        <tr class="link" (click)="open(customer)">
+          <td><a [routerLink]="['/customers', customer.id]" (click)="$event.stopPropagation()">{{ customer.lastName }} {{ customer.firstName }}</a></td>
+          <td>{{ customer.email }}</td>
+          <td>{{ customer.phone }}</td>
+          <td>{{ customer.city }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

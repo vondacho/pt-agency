@@ -1,0 +1,63 @@
+import express from 'express';
+import {
+  apiEnd, brandFiles, businessPortal, displayName, languagesOf, problems, requireRequestHeader, requireRole, rolesHere,
+  spa, tenantOf,
+} from '@pta/portal-kit';
+import type { Config } from './config.ts';
+import { customerRoutes } from './customers.ts';
+import { moneyRoutes } from './marketplace.ts';
+import { Services } from './services.ts';
+import { sessionRoutes } from './sessions.ts';
+import { shopRoutes } from './shop.ts';
+
+/** The role every API call but {@code /api/me} requires. */
+export const STAFF = 'staff';
+/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace. */
+export const OWNER = 'owner';
+
+/**
+ * The business's back office, for its staff: everything behind sign-in; the API for the business's staff only (its
+ * owner's for its payments' setup and its marketplace). The business is the host's, as pta-tenant registers it.
+ */
+export function createApp(config: Config) {
+  const portal = businessPortal(config, 'BACKOFFICE', true);
+  const { app, signIn } = portal;
+  const services = new Services(config);
+
+  app.get('/brand/:file', brandFiles(portal.resolver));
+
+  const api = express.Router();
+  api.use(express.json({ limit: '1mb' }));
+
+  /** Who is signed in: someone who is not staff is told they have no access instead of getting errors. */
+  api.get('/me', async (req, res) => {
+    const user = (await signIn.user(req, res))!;
+    const roles = await rolesHere(signIn, req, res);
+    const business = await portal.business(req);
+    const id = tenantOf(req);
+    const languages = languagesOf(business, config.languages, config.defaultLanguage);
+    res.json({
+      name: displayName(user),
+      staff: roles.has(STAFF),
+      owner: roles.has(OWNER),
+      business: { id, name: business?.tenant.name ?? id, currency: business?.tenant.currency ?? null },
+      languages: languages.languages,
+      defaultLanguage: languages.defaultLanguage,
+    });
+  });
+
+  api.use(['/payments/onboarding', '/marketplace'], requireRole(signIn, OWNER));
+  api.use(requireRole(signIn, STAFF));
+  api.use(requireRequestHeader);
+
+  shopRoutes(api, services);
+  customerRoutes(api, services);
+  sessionRoutes(api, services);
+  moneyRoutes(api, services, signIn, config.publicUrl);
+
+  apiEnd(api);
+  app.use('/api', api);
+  spa(app, { dist: config.dist, devServer: config.devServer });
+  app.use(problems);
+  return { app, signIn, resolver: portal.resolver };
+}

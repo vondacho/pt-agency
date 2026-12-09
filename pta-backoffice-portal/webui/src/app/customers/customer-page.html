@@ -1,0 +1,66 @@
+@if (customer.error()) {
+  <p class="message" role="alert">{{ t('customer.cannotShow') }}</p>
+  <a class="button" routerLink="/customers">{{ t('customer.back') }}</a>
+} @else if (!customer.hasValue()) {
+  <p class="muted">{{ t('common.loading') }}</p>
+} @else {
+  @let c = customer.value();
+  <div class="page-head">
+    <h1>{{ c.salutation }} {{ c.firstName }} {{ c.lastName }}</h1>
+    <a class="button" routerLink="/customers">{{ t('customer.back') }}</a>
+  </div>
+
+  <section class="panel">
+    <dl class="facts">
+      <dt>{{ t('customers.email') }}</dt><dd>@if (c.email) { <a [href]="'mailto:' + c.email">{{ c.email }}</a> }</dd>
+      <dt>{{ t('customers.phone') }}</dt><dd>@if (c.phone) { <a [href]="'tel:' + c.phone">{{ c.phone }}</a> }</dd>
+      <dt>{{ t('customer.born') }}</dt><dd>{{ day(c.birth) }}</dd>
+      <dt>{{ t('customer.address') }}</dt><dd>{{ address(c.delivery) }}</dd>
+      @if (c.billing) { <dt>{{ t('customer.billing') }}</dt><dd>{{ address(c.billing) }}</dd> }
+      @if (c.notes) { <dt>{{ t('customer.notes') }}</dt><dd>{{ c.notes }}</dd> }
+    </dl>
+  </section>
+
+  <h2>{{ t('customer.subscriptions') }}</h2>
+  @if (c.subscriptions.length === 0) {
+    <p class="empty">{{ t('customer.noSubscription') }}</p>
+  } @else {
+    <table class="list">
+      <thead><tr><th>{{ t('common.article') }}</th><th>{{ t('customer.valid') }}</th><th class="num">{{ t('customer.used') }}</th><th>{{ t('common.status') }}</th></tr></thead>
+      <tbody>
+        @for (s of c.subscriptions; track s.id) {
+          <tr>
+            <td>{{ s.articleName ?? t('common.unknownArticle') }}</td>
+            <td>{{ day(s.from) }} – {{ s.to ? day(s.to) : t('customer.open') }}</td>
+            <td class="num">{{ s.credits ?? 0 }}@if (s.quotaMax != null) { / {{ s.quotaMax }} }</td>
+            <td>@if (s.active) { <span class="badge is-ok">{{ t('customer.active') }}</span> } @else { <span class="badge">{{ t('customer.notActive') }}</span> }</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <h2>{{ t('customer.requests') }}</h2>
+  @if (c.requests.length === 0) {
+    <p class="empty">{{ t('customer.noRequest') }}</p>
+  } @else {
+    <table class="list">
+      <thead><tr><th>{{ t('common.requested') }}</th><th>{{ t('common.article') }}</th><th>{{ t('common.status') }}</th></tr></thead>
+      <tbody>
+        @for (r of c.requests; track r.id) {
+          <tr>
+            <td>{{ moment(r.requestedAt) }}</td>
+            <td>{{ r.articleName ?? t('common.unknownArticle') }}</td>
+            <td>
+              @switch (r.status) {
+                @case ('PENDING') { <a class="badge is-caution" routerLink="/requests">{{ t('customer.atDesk') }}</a> }
+                @case ('CONFIRMED') { <span class="badge is-ok">{{ t('common.confirmed') }}</span> }
+                @default { <span class="badge">{{ t('customer.cancelled') }}</span> }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}

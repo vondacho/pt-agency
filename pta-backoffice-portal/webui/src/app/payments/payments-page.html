@@ -1,0 +1,57 @@
+<div class="page-head">
+  <h1>{{ t('payments.title') }}</h1>
+  <span class="muted">{{ t('payments.lead') }}</span>
+</div>
+
+@if (error(); as message) {
+  <p class="message" role="alert">{{ message }}</p>
+}
+
+@if (loadError(); as message) {
+  <p class="message" role="alert">{{ message }}</p>
+} @else if (status(); as s) {
+  <section class="panel">
+    @switch (s.mode) {
+      @case ('CONNECTED') {
+        <p class="message is-ok" role="status">{{ t('payments.connected', { account: s.account ?? '', currency: (s.currency ?? '').toUpperCase() }) }}</p>
+        @if (!s.payoutsEnabled) {
+          <p>{{ t('payments.noPayouts') }}</p>
+          @if (owner()) { <button type="button" class="button" [disabled]="busy()" (click)="setUp()">{{ t('payments.complete') }}</button> }
+        }
+      }
+      @case ('OWN_ACCOUNT') {
+        <p class="message is-ok" role="status">{{ t('payments.ownAccount') }}</p>
+      }
+      @default {
+        @if (s.account) {
+          @if (back && s.detailsSubmitted) {
+            <p class="message" role="status">{{ t('payments.checking') }}</p>
+          } @else {
+            <p>{{ t('payments.needsDetails') }}</p>
+          }
+          @if (expired) { <p class="muted">{{ t('payments.expired') }}</p> }
+          @if (owner()) { <button type="button" class="button is-primary" [disabled]="busy()" (click)="setUp()">{{ t('payments.continue') }}</button> }
+        } @else {
+          <p>{{ t('payments.off') }}</p>
+          @if (owner()) {
+          <div class="form">
+            <label class="field"><span>{{ t('payments.country') }}</span>
+              <select (change)="country.set($any($event.target).value)">
+                @for (c of countries; track c) { <option [value]="c" [selected]="c === country()">{{ countryName(c) }}</option> }
+              </select>
+            </label>
+          </div>
+          <div class="actions">
+            <button type="button" class="button is-primary" [disabled]="busy()" (click)="setUp()">{{ t('payments.setUp') }}</button>
+          </div>
+          }
+        }
+      }
+    }
+    @if (!owner() && s.mode === 'NONE') {
+      <p class="muted">{{ t('payments.ownerOnly') }}</p>
+    }
+  </section>
+} @else {
+  <p class="muted">{{ t('common.loading') }}</p>
+}

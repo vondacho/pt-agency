@@ -1,0 +1,5 @@
+# Only what the image needs: the server bundle and the built SPA (npm run build first).
+*
+!dist/server.mjs
+!dist/server.mjs.map
+!webui/dist/webui/browser

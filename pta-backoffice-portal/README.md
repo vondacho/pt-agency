@@ -1,0 +1,76 @@
+# pta-backoffice-portal
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-backoffice-portal.yml/badge.svg)
+
+The business staff's back office (replaces pta-backoffice). A Node server (backend for frontend) serves the Angular
+SPA and relays its API calls (`/api/**`) to pta-shopping, pta-customer, pta-booking, pta-invoicing and pta-training, in
+the business it serves. It stores no data.
+
+- **Articles**: the shop's sessions, subscriptions, passes and programmes; create, change, close (no longer on sale) or
+  remove. A programme (`PROGRAM`) sells one of the business's templates (pta-training's, chosen in the form): once
+  paid online, the customer gets their own copy, assigned to them, which their coach may adapt.
+  To let newcomers try the business, sell a pass tagged `TRIAL` (e.g. one class at a reduced price): only someone who
+  has never been a customer may buy it.
+- **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription
+  starts on the chosen day) or turn down. The menu shows how many are waiting.
+- **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.
+- **Sessions**: a week's planning with seats; schedule, change or cancel a session, see who is booked or waiting.
+- **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
+  sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here
+  afterwards.
+- **Marketplace** (its **owner** only): the packs of its exercises for sale it sells to other businesses — title and
+  description in the portal's language, the exercises (those its coaches marked for sale), a price in the business's
+  currency; a draft, published or withdrawn (one sold is withdrawn, not removed) — and who bought them. The packs
+  other businesses sell, with what they hold: **buying** one opens Stripe Checkout, paid to the seller's Stripe account
+  (pta-invoicing, a licence order in the seller's business); back here, the page follows the order until the pack is
+  held, and the business's coaches find its exercises in their library, read only, as the seller keeps them.
+
+**Header**: the business's, as on its sign-in pages: its picture under its shade and colours, its logo (else its
+initials), the portal's name; the menu under them. Drawn with the business's brand files in pta-tenant, served at
+`/brand/logo`, `/brand/banner` and `/brand/theme.css` (its colours, for the whole portal).
+
+**Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser), with the
+business's currency for its prices; the business's own languages (`brand.languages` in pta-tenant, set in
+pta-console), else `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`. Its sign-in pages follow (see
+[pta-auth](../pta-auth/README.md#languages-of-the-sign-in-pages)).
+
+## Access
+
+Every page needs a signed-in user (OpenID Connect code flow, client `pta-backoffice`; the session is an HttpOnly
+cookie, no token reaches the browser). The API needs the role **`staff` of the business it serves**: the group `staff` of
+that business's organization (see [pta-auth](../pta-auth/README.md#one-sign-in-several-businesses)); staff of another
+business is nobody here. Except `/api/me`,
+which tells the SPA whether the user is staff: others see "No access to the back office". State-changing calls need
+the `X-PTA-Request: 1` header, which the SPA sends (protection from CSRF, with the Lax session cookie).
+
+## Run locally
+
+`scripts/dev-all.sh` at the repository's root starts it on http://<slug>.localhost:8085 with the rest of the stack (Keycloak on :8180, the
+realm and theme of pta-auth); sign in as `dana` (staff), `francois` or `luisa` (owners) (test credentials in `pta-auth/realm/dev/pta-realm.json`). Alone, with Node 24
+(`.nvmrc`), once `npm install` has run at the root:
+
+```sh
+npm run dev -w pta-backoffice-portal     # its server (restarted on change) in front of ng serve on :4201 (live reload)
+npm test -w pta-backoffice-portal        # type check and tests (vitest, the services stubbed)
+npm run build -w pta-backoffice-portal   # webui/dist and dist/server.mjs, one bundle: no node_modules needed to run it
+```
+
+The services and Keycloak must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
+[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
+
+## Image
+
+`Dockerfile`, from the build (CI: `ci-backoffice-portal.yml`, pushed for a tag `vX.Y.Z-pta-backoffice-portal`): Node 24 on Alpine, the site on
+:8080, its health checks (`/q/health`) on :9000. `NODE_ENV=production`: the secrets are then required.
+
+## Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PTA_SHOPPING_URL`, `PTA_CUSTOMER_URL`, `PTA_BOOKING_URL`, `PTA_INVOICING_URL`, `PTA_TRAINING_URL` | `http://localhost:` 8083, 8082, 8080, 8084, 8089 | the services |
+| `PTA_BACKOFFICE_PUBLIC_URL` | dev: `http://localhost:8085` | its address when it serves one business (`PTA_TENANT`): Stripe sends the user back there |
+| `PORT`, `PTA_MANAGEMENT_PORT` | `8085`, `9005` (image: 8080, 9000) | the site's port, the health checks' |
+| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180/realms/pta`, its dev secret | the realm and the secret of the client `pta-backoffice` (`PTA_OIDC_CLIENT_ID`) |
+| `PTA_SESSION_SECRET` | the client secret | seals the session cookie; the same on every instance |
+| `PTA_TENANT`, `PTA_TENANT_URL` | (by host), `http://localhost:8086` | the business served (else the host's, as pta-tenant registers it), pta-tenant |
+| `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers; secure cookies) |
+| `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | `fr,en,de,es,pt`, `en` | the languages, when the business has none of its own |

@@ -1,0 +1,134 @@
+import type { Router } from 'express';
+import {
+  bodyDate, bodyNumber, bodyText, bodyTexts, bodyUuid, flag, list, problem, relayDetail, today, uuid,
+} from '@pta/portal-kit';
+import { compareIgnoringCase, inBusiness, type Json, type Services } from './services.ts';
+
+const UNAVAILABLE = 'The articles are temporarily unavailable.';
+/** The tags pta-shopping knows, to choose from in the forms; others may be typed. */
+export const KNOWN_TAGS = [
+  'SESSION', 'COURSE', 'PERSONAL_TRAINING', 'SUBSCRIPTION', 'PASS',
+  'ONE_YEAR', 'THREE_MONTHS', 'TWO_MONTHS', 'ONE_MONTH', 'ONE_WEEK', 'ONE_DAY', 'ONE_SESSION',
+  'DRINK', 'SNACK', 'MASS_GAINER', 'WELLNESS', 'SAUNA', 'HAMMAM', 'SWIMMING', 'MASSAGE', 'FREE', 'CHARGEABLE',
+  'PROGRAM',
+];
+
+/** An article as the back office shows and edits it; onSale: whether it is on sale today. */
+export function articleView(a: Json, day: string): Json {
+  const from = a.validity?.from ?? null;
+  const to = a.validity?.to ?? null;
+  const c = a.course;
+  return {
+    id: a.id?.id ?? null,
+    name: a.name?.content ?? null,
+    description: a.description?.content ?? null,
+    validFrom: from,
+    validTo: to,
+    price: a.price?.value ?? null,
+    profile: names(a.profile),
+    grants: names(a.grants),
+    quotaMin: a.quota?.min ?? null,
+    quotaMax: a.quota?.max ?? null,
+    course: c == null ? null : {
+      objectives: c.objectives ?? null, level: c.level ?? null, prerequisites: c.prerequisites ?? null,
+      whatToBring: c.whatToBring ?? null, cancellationHours: c.cancellationHours ?? null,
+    },
+    onSale: from != null && from <= day && (to == null || to >= day),
+    program: a.program ?? null,
+  };
+}
+
+/** pta-shopping's representation; a quota without minimum nor maximum, or an empty course, is left out. */
+function toArticle(input: Json): Json {
+  const course = input.course;
+  const objectives = course == null ? undefined : bodyTexts(course.objectives);
+  const hasCourse = course != null && (course.level != null || course.prerequisites != null || course.whatToBring != null
+    || course.cancellationHours != null || (objectives != null && objectives.length > 0));
+  return {
+    name: { content: input.name.trim() },
+    description: { content: input.description.trim() },
+    validity: { from: input.validFrom, to: input.validTo },
+    price: { value: input.price },
+    profile: tags(input.profile),
+    grants: tags(input.grants),
+    quota: input.quotaMin == null && input.quotaMax == null ? null : { min: input.quotaMin, max: input.quotaMax },
+    course: hasCourse ? {
+      objectives: objectives ?? [], level: bodyText(course.level), prerequisites: bodyText(course.prerequisites),
+      whatToBring: bodyText(course.whatToBring), cancellationHours: bodyNumber(course.cancellationHours),
+    } : null,
+    program: input.program,
+  };
+}
+
+function names(tags: Json[] | null | undefined): string[] {
+  return [...new Set((tags ?? []).map((t) => String(t.name)))].sort();
+}
+
+function tags(values: string[] | undefined): Json[] {
+  return [...new Set((values ?? []).map((n) => n.trim()).filter((n) => n).map((n) => n.toUpperCase()))]
+    .map((name) => ({ name }));
+}
+
+function required(body: unknown): Json {
+  if (body == null || typeof body !== 'object') throw problem(400, 'Name, description, first day on sale and price are required.');
+  const b = body as Json;
+  const input = {
+    name: bodyText(b.name), description: bodyText(b.description), validFrom: bodyDate(b.validFrom),
+    validTo: bodyDate(b.validTo), price: bodyNumber(b.price), profile: bodyTexts(b.profile), grants: bodyTexts(b.grants),
+    quotaMin: bodyNumber(b.quotaMin), quotaMax: bodyNumber(b.quotaMax), course: b.course, program: bodyUuid(b.program),
+  };
+  if (!input.name?.trim() || !input.description?.trim() || input.validFrom == null || input.price == null) {
+    throw problem(400, 'Name, description, first day on sale and price are required.');
+  }
+  if (input.price < 0) throw problem(400, 'The price cannot be negative.');
+  if (input.validTo != null && input.validTo < input.validFrom) {
+    throw problem(400, 'The last day on sale cannot be before the first one.');
+  }
+  return input;
+}
+
+/** The shop's articles: list, read, create, change, close or remove. */
+export function shopRoutes(api: Router, services: Services): void {
+  const shopping = services.shopping;
+  const relay = (f: unknown) => { throw relayDetail(f, UNAVAILABLE); };
+
+  /** Articles by name; with {@code tag}, those of these kinds (any of them). */
+  api.get('/articles', async (req, res) => {
+    const day = today();
+    const all = await shopping.get<Json[]>('/articles', inBusiness(req, { query: { tag: list(req.query.tag) } })).catch(relay);
+    res.json(all.map((a) => articleView(a, day))
+      .sort((a, b) => (a.name == null ? (b.name == null ? 0 : 1) : b.name == null ? -1 : compareIgnoringCase(a.name, b.name))));
+  });
+  api.get('/articles/tags', (_req, res) => {
+    res.json(KNOWN_TAGS);
+  });
+  /** The business's programme templates (pta-training's), for a programme article to sell. */
+  api.get('/articles/programs', async (req, res) => {
+    const programs = await services.training.get<Json[]>('/programs', inBusiness(req, { query: { templates: true } }))
+      .catch((f) => { throw relayDetail(f, 'The programmes are temporarily unavailable.'); });
+    res.json(programs.map((p) => ({ id: String(p.id), title: String(p.title), weeks: typeof p.weeks === 'number' ? Math.trunc(p.weeks) : null }))
+      .sort((a, b) => compareIgnoringCase(a.title, b.title)));
+  });
+  api.get('/articles/:id', async (req, res) => {
+    const id = uuid(req.params.id);
+    res.json(articleView(await shopping.get(`/articles/${id}`, inBusiness(req)).catch(relay), today()));
+  });
+  api.post('/articles', async (req, res) => {
+    const article = toArticle(required(req.body));
+    const ref = await shopping.post<Json>('/articles', inBusiness(req, { body: article })).catch(relay);
+    const id = ref?.id?.id ?? ref?.id;
+    res.status(201).json(articleView(await shopping.get(`/articles/${id}`, inBusiness(req)).catch(relay), today()));
+  });
+  api.put('/articles/:id', async (req, res) => {
+    const id = uuid(req.params.id);
+    const article = toArticle(required(req.body));
+    await shopping.put(`/articles/${id}`, inBusiness(req, { body: article })).catch(relay);
+    res.json(articleView(await shopping.get(`/articles/${id}`, inBusiness(req)).catch(relay), today()));
+  });
+  /** Closes the article (no longer on sale, kept for the subscriptions holding it); {@code force}: removes it. */
+  api.delete('/articles/:id', async (req, res) => {
+    const id = uuid(req.params.id);
+    await shopping.delete(`/articles/${id}`, inBusiness(req, { query: { force: flag(req.query.force) } })).catch(relay);
+    res.status(204).end();
+  });
+}
