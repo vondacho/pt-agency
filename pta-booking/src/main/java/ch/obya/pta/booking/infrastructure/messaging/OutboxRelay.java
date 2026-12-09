@@ -19,7 +19,7 @@ public class OutboxRelay {
     private static final Logger LOG = Logger.getLogger(OutboxRelay.class);
 
     @Inject
-    RabbitEventPublisher publisher;
+    NatsEventPublisher publisher;
 
     @Inject
     Outbox outbox;

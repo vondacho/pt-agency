@@ -9,7 +9,7 @@
     <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
   </parent>
   <artifactId>pta-booking</artifactId>
-  <version>0.17.0</version>
+  <version>0.18.0</version>
   <packaging>jar</packaging>
   <properties>
     <!-- MongoDB adapters (Mongo*.java), kept for later: compiled with the Maven profile mongodb only -->
@@ -59,10 +59,10 @@
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-smallrye-health</artifactId>
     </dependency>
-    <!-- domain events to the other services, through RabbitMQ (Dev Services in dev) -->
+    <!-- domain events to the other services, on NATS JetStream -->
     <dependency>
-      <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-messaging-rabbitmq</artifactId>
+      <groupId>io.quarkiverse.reactivemessaging.nats-jetstream</groupId>
+      <artifactId>quarkus-messaging-nats-jetstream</artifactId>
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>

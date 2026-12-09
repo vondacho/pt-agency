@@ -31,11 +31,18 @@ business whose instructor names the platform account, with that instructor (`bus
 workspace builds a coach's agenda across businesses from it.
 
 
+## Events
+
+pta-booking's domain events go to the other services on NATS JetStream
+([ADR 0009](../docs/architecture/0009-nats-jetstream-events.md)): stream `PTA_BOOKING`, subject
+`pta.booking.<the event's type>`, `Nats-Msg-Id` the event's id (a resend within 2 minutes is stored once). In
+production: `PTA_NATS_URL`, `PTA_NATS_USERNAME`, `PTA_NATS_PASSWORD`.
+
 ## Storage
 
 PostgreSQL, schema `booking` (see [pta-storage](../pta-storage/README.md)): `session` (a session and its bookings, a
 JSONB document saved only if unchanged since read), `instructor`, `venue`, `availability`, `agenda` (an instructor's
-day, claimed by raising its version) and `outbox` (the messages the broker did not take). In production:
+day, claimed by raising its version) and `outbox` (the events JetStream did not store, sent again every 30 seconds). In production:
 `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_BOOKING_DB_USER`, `PTA_BOOKING_DB_PASSWORD`. The seeds (`DevSeed`,
 and the tests' `TestSeed`) go through `SeedWriter`, the same with either storage; `mvn verify -Pmongodb` builds and
 tests the MongoDB adapters instead.

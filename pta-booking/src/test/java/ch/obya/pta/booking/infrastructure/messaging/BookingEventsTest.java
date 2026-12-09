@@ -20,7 +20,7 @@ import io.smallrye.mutiny.Uni;
 import io.smallrye.reactive.messaging.memory.TestOutgoing;
 import io.smallrye.reactive.messaging.memory.TestingConnector;
 import org.eclipse.microprofile.reactive.messaging.spi.Connector;
-import io.smallrye.reactive.messaging.rabbitmq.OutgoingRabbitMQMetadata;
+import io.quarkiverse.reactive.messaging.nats.jetstream.client.message.PublishHeaders;
 
 import ch.obya.pta.booking.application.ArticleStore;
 import ch.obya.pta.booking.application.CustomerProfile;
@@ -38,7 +38,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-/** pta-booking's events on the pta.booking exchange (the testing connector stands for RabbitMQ). */
+/** pta-booking's events on the PTA_BOOKING stream (the testing connector stands for NATS JetStream). */
 @QuarkusTest
 class BookingEventsTest {
 
@@ -93,7 +93,9 @@ class BookingEventsTest {
         assertThat(charged.getPayload().subscription()).isEqualTo(pass.id());
         assertThat(charged.getPayload().tenant()).isEqualTo(FRANCOIS);
         assertThat(sink.sent()).extracting(m -> m.getPayload().tenant()).containsOnly(FRANCOIS);
-        assertThat(charged.getMetadata(OutgoingRabbitMQMetadata.class).orElseThrow().getRoutingKey()).isEqualTo("SubscriptionCharged");
+        var headers = charged.getMetadata(PublishHeaders.class).orElseThrow();
+        assertThat(headers.subject()).contains("pta.booking.SubscriptionCharged");
+        assertThat(headers.messageId()).contains(charged.getPayload().id().toString());
         assertThat(sink.sent()).extracting(m -> m.getPayload().type()).contains("SessionCreated", "SessionBooked");
 
         sink.clear();
