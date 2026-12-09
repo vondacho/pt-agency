@@ -8,9 +8,10 @@ quarkus:
     jdbc:
       url: jdbc:postgresql://${PTA_POSTGRESQL_HOST}:${PTA_POSTGRESQL_PORT:5432}/${PTA_POSTGRESQL_DATABASE:pta}
 
-# RabbitMQ from the environment
-rabbitmq-host: ${PTA_RABBITMQ_HOST}
-rabbitmq-port: ${PTA_RABBITMQ_PORT:5672}
-rabbitmq-username: ${PTA_RABBITMQ_USERNAME}
-rabbitmq-password: ${PTA_RABBITMQ_PASSWORD}
-rabbitmq-ssl: ${PTA_RABBITMQ_SSL:false}
+  # NATS from the environment: PTA_NATS_URL nats://host:4222 or tls://host:4222
+  messaging:
+    nats:
+      connection:
+        servers: ${PTA_NATS_URL}
+        username: ${PTA_NATS_USERNAME:}
+        password: ${PTA_NATS_PASSWORD:}

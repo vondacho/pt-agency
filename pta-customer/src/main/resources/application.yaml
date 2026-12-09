@@ -46,13 +46,44 @@ quarkus:
 
 # The business that ran alone before several shared the platform: its documents, and the messages that name no
 # business, are its own.
+  # pta-booking's events on NATS JetStream (the connection: application-dev.yaml, application-prod.yaml; a Dev Service
+  # in tests). The stream is declared alike by pta-booking, pta-customer and pta-invoicing: the first one up creates it.
+  messaging:
+    nats:
+      streams:
+        booking:
+          name: PTA_BOOKING
+          subjects: pta.booking.>
+          storage-type: file
+          retention-policy: limits
+          max-age: 14d
+          duplicate-window: 2m
+          no-ack: false
+        # JetStream's advisory naming a message given up on (delivered max-deliver times): kept 30 days, to look at
+        # and replay (docs/adr/0009)
+        dead:
+          name: PTA_DEAD
+          subjects: $JS.EVENT.ADVISORY.CONSUMER.MAX_DELIVERIES.PTA_BOOKING.*
+          storage-type: file
+          retention-policy: limits
+          max-age: 30d
+          no-ack: false
+      consumers:
+        # durable: pta-customer gets what was published while it was down
+        customer:
+          stream: PTA_BOOKING
+          name: pta-customer
+          durable: true
+          filter-subjects: pta.booking.SubscriptionCharged,pta.booking.SubscriptionCredited
+          acknowledge-wait: 60s
+          max-deliver: 5
 pta:
   tenant:
     legacy: ${PTA_TENANT_LEGACY:francois-marques}
 
-# pta-booking's events: the sessions paid with a pass (SubscriptionCharged) and given back (SubscriptionCredited).
-# A queue of our own on the pta.booking topic exchange; a message that can never be applied (no session left, unknown
-# customer or pass) goes to the dead-letter queue instead of coming back. Dev Services start the broker in dev.
+# pta-booking's events: the sessions paid with a pass (SubscriptionCharged) and given back (SubscriptionCredited),
+# through the durable consumer pta-customer on the stream PTA_BOOKING. A message that failed is given again later, up
+# to 5 times; one that can never be applied (no session left, unknown customer or pass) is logged and not given again.
 mp:
   # every call names its business: the X-PTA-Tenant header (pta-common)
   openapi:
@@ -60,16 +91,7 @@ mp:
   messaging:
     incoming:
       booking-events:
-        connector: smallrye-rabbitmq
-        exchange:
-          name: pta.booking
-          type: topic
-        queue:
-          name: pta-customer.booking-events
-        routing-keys: SubscriptionCharged,SubscriptionCredited
-        auto-bind-dlq: true
-        dead-letter-exchange: pta-customer.dlx
-        dlx:
-          declare: true
-        dead-letter-queue-name: pta-customer.booking-events.dlq
-        failure-strategy: reject
+        connector: quarkus-jetstream
+        stream: PTA_BOOKING
+        consumer: pta-customer
+        payload-type: io.vertx.core.json.JsonObject

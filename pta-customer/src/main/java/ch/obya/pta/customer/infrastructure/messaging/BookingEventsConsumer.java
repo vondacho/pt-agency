@@ -9,8 +9,11 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import org.eclipse.microprofile.reactive.messaging.Incoming;
+import org.eclipse.microprofile.reactive.messaging.Message;
+import org.eclipse.microprofile.reactive.messaging.Metadata;
 import org.jboss.logging.Logger;
 
+import io.quarkiverse.reactive.messaging.nats.jetstream.client.message.NotAcknowledgeMetadata;
 import io.smallrye.mutiny.Uni;
 import io.vertx.core.json.JsonObject;
 
@@ -26,15 +29,17 @@ import ch.obya.pta.customer.domain.vo.SubscriptionId;
 /**
  * pta-booking's events about the sessions of a pass: a session booked with it costs a session (SubscriptionCharged),
  * a cancelled one gives it back (SubscriptionCredited). Applied once per session, however often a message comes.
- * A failure of our own (database) is retried; a message that can never be applied fails, and the broker sets it
- * aside (dead-letter queue) rather than giving it again. Each is applied in the business it names.
+ * A failure of our own (database) is retried at once, then the message is given again later by JetStream (up to the
+ * consumer's max-deliver; then its advisory lands in the stream PTA_DEAD). A message that can never be applied is
+ * logged with its id and acknowledged: it stays in the stream PTA_BOOKING, not given again. Each is applied in the
+ * business it names.
  */
 @ApplicationScoped
 public class BookingEventsConsumer {
 
     private static final Logger LOG = Logger.getLogger(BookingEventsConsumer.class);
 
-    /** Problems a retry cannot solve: the message goes to the dead-letter queue at once. */
+    /** Problems a retry cannot solve: the message is set aside at once. */
     private static final Set<String> PERMANENT = Set.of("SubscriptionWithoutCredit", "EntityNotFound", "NoCustomer");
 
     /** pta-booking's message (BookingEventMessage); {@code tenant} the business it happened in. */
@@ -48,12 +53,27 @@ public class BookingEventsConsumer {
     @Inject
     Tenants tenants;
 
+    /** How long JetStream waits before giving a failed message again. */
+    static final Duration REDELIVERY = Duration.ofSeconds(30);
+
     /** The business of a message sent before messages named theirs. */
     @ConfigProperty(name = "pta.tenant.legacy")
     String legacy;
 
     @Incoming("booking-events")
-    public Uni<Void> on(JsonObject json) {
+    public Uni<Void> on(Message<JsonObject> message) {
+        return Uni.createFrom().deferred(() -> apply(message.getPayload())).onItemOrFailure().transformToUni((done, failure) -> {
+            if (failure == null) return Uni.createFrom().completionStage(message.ack());
+            if (permanent(failure)) {
+                LOG.errorf("booking event %s set aside: %s", message.getPayload().getString("id"), failure.getMessage());
+                return Uni.createFrom().completionStage(message.ack());
+            }
+            return Uni.createFrom().completionStage(message.nack(failure, Metadata.of(NotAcknowledgeMetadata.of(REDELIVERY))));
+        });
+    }
+
+    /** Applies one message; fails if it could not be. */
+    Uni<Void> apply(JsonObject json) {
         var event = json.mapTo(BookingEvent.class);
         if (event.participant() == null || event.subscription() == null || event.session() == null) {
             LOG.debugf("booking event %s %s: nothing to count", event.type(), event.id());
@@ -75,7 +95,8 @@ public class BookingEventsConsumer {
                 .replaceWithVoid();
     }
 
+    /** A problem a retry cannot solve, or a message we cannot read. */
     private static boolean permanent(Throwable f) {
-        return f instanceof Problem.Exception p && PERMANENT.contains(p.code());
+        return f instanceof Problem.Exception p && PERMANENT.contains(p.code()) || f instanceof IllegalArgumentException;
     }
 }

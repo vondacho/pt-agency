@@ -1,5 +1,12 @@
 # Local development: PostgreSQL from Dev Services (a container started automatically) with seeded customers.
 quarkus:
+  # NATS: scripts/dev-nats.sh (scripts/dev-all.sh starts it)
+  messaging:
+    nats:
+      devservices:
+        enabled: false
+      connection:
+        servers: ${PTA_NATS_URL:nats://localhost:4222}
   http:
     port: 8082
   management:

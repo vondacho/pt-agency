@@ -8,7 +8,7 @@
         <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
     </parent>
     <artifactId>pta-customer</artifactId>
-    <version>0.15.0</version>
+    <version>0.16.0</version>
     <packaging>jar</packaging>
     <properties>
         <!-- MongoDB adapters (Mongo*.java), kept for later: compiled with the Maven profile mongodb only -->
@@ -63,10 +63,10 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-openapi</artifactId>
         </dependency>
-        <!-- pta-booking's events (sessions paid with a pass), through RabbitMQ (Dev Services in dev) -->
+        <!-- pta-booking's events (sessions paid with a pass), on NATS JetStream -->
         <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-messaging-rabbitmq</artifactId>
+            <groupId>io.quarkiverse.reactivemessaging.nats-jetstream</groupId>
+            <artifactId>quarkus-messaging-nats-jetstream</artifactId>
         </dependency>
         <dependency>
             <groupId>io.smallrye.reactive</groupId>

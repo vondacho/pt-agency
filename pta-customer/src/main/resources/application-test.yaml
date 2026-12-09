@@ -1,8 +1,4 @@
 quarkus:
-  # no broker in tests: the testing connector
-  rabbitmq:
-    devservices:
-      enabled: false
   # Random test ports: tests can run next to the dev stack
   http:
     test-port: 0
@@ -15,7 +11,7 @@ quarkus:
     shopping:
       url: http://localhost:${quarkus.wiremock.devservices.port}
 
-# the testing connector stands for RabbitMQ
+# the testing connector stands for the stream (a Dev Service is the NATS server)
 mp:
   messaging:
     incoming:
