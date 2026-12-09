@@ -24,7 +24,8 @@ that work needs; the portals' code and their SPA are better in one language, wit
 - One npm workspace at the repository's root (Node 24, `.nvmrc`); each SPA is its own package (`<portal>/webui`). A
   portal builds into one file (`dist/server.mjs`, esbuild) and its SPA; the image is Node on Alpine, the site on :8080,
   health on :9000, as before.
-- In development, Keycloak is a container of its own (`scripts/dev-keycloak.sh`), no longer a Dev Service of pta-www.
+- In development, Keycloak is a container of its own (since then a service of `compose-devservices.yml`), no longer a
+  Dev Service of pta-www.
 
 ## Consequences
 

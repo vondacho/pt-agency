@@ -35,9 +35,9 @@ JetStream persistence gives what the events need. Its Quarkus extension (Quarkiv
 - The stream is **declared by the three services alike** (the first one up creates it; the same settings); `PTA_DEAD` by
   the two consumers. Production can create them beforehand with the same settings.
 - **Configuration**: `PTA_NATS_URL` (`nats://host:4222`, or `tls://` for TLS), `PTA_NATS_USERNAME`,
-  `PTA_NATS_PASSWORD`, in place of the `PTA_RABBITMQ_*` variables. In development NATS is a container of its own
-  (`scripts/dev-nats.sh`, started by `scripts/dev-all.sh`), so the services no longer wait for pta-customer's broker; in
-  tests, the extension's Dev Service (the channels themselves on SmallRye's testing connector, but for a test per
+  `PTA_NATS_PASSWORD`, in place of the `PTA_RABBITMQ_*` variables. In development NATS is a service of the
+  Compose project the services share (`compose-devservices.yml`, Quarkus' Compose Dev Services, which configure the
+  connection); in tests, the extension's Dev Service (the channels themselves on SmallRye's testing connector, but for a test per
   side on the real stream).
 
 ## Consequences

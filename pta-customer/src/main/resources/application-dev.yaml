@@ -1,12 +1,9 @@
-# Local development: PostgreSQL from Dev Services (a container started automatically) with seeded customers.
+# Local development: the services share PostgreSQL (with seeded customers), NATS and Keycloak, started by Compose Dev
+# Services from ../compose-devservices.yml; Quarkus configures the datasource and NATS from it.
 quarkus:
-  # NATS: scripts/dev-nats.sh (scripts/dev-all.sh starts it)
-  messaging:
-    nats:
-      devservices:
-        enabled: false
-      connection:
-        servers: ${PTA_NATS_URL:nats://localhost:4222}
+  compose:
+    devservices:
+      files: ../compose-devservices.yml
   http:
     port: 8082
   management:

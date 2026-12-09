@@ -1,4 +1,8 @@
 quarkus:
+  # Dev Services of the tests' own, not the dev stack's Compose project
+  compose:
+    devservices:
+      enabled: false
   # Random test ports: tests can run next to the dev stack
   http:
     test-port: 0

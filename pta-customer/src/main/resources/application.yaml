@@ -1,7 +1,8 @@
 quarkus:
   # PostgreSQL, schema customer (pta-storage: one row per aggregate, its state a JSONB document); tables and indexes
-  # managed by Liquibase (db/postgresql/changelog.yaml) in every profile. Dev and test run against Dev Services (a
-  # container started automatically) and get seed data. MongoDB, kept for later: application-mongodb.yaml.
+  # managed by Liquibase (db/postgresql/changelog.yaml) in every profile. Dev runs against the services' shared
+  # PostgreSQL (Compose Dev Services, application-dev.yaml), tests against a Dev Services container; both get seed data.
+  # MongoDB, kept for later: application-mongodb.yaml.
   datasource:
     db-kind: postgresql
     devservices:
@@ -46,8 +47,9 @@ quarkus:
 
 # The business that ran alone before several shared the platform: its documents, and the messages that name no
 # business, are its own.
-  # pta-booking's events on NATS JetStream (the connection: application-dev.yaml, application-prod.yaml; a Dev Service
-  # in tests). The stream is declared alike by pta-booking, pta-customer and pta-invoicing: the first one up creates it.
+  # pta-booking's events on NATS JetStream (the connection: Compose Dev Services in dev, application-prod.yaml; a Dev
+  # Service in tests). The stream is declared alike by pta-booking, pta-customer and pta-invoicing: the first one up
+  # creates it.
   messaging:
     nats:
       streams:

@@ -45,8 +45,10 @@ create schema booking authorization booking;
 revoke all on schema public from booking;
 ```
 
-In development and tests each service gets its own PostgreSQL container from Quarkus Dev Services (they cannot share
-one), whose `db/postgresql/dev-schema.sql` creates the service's schema.
+In development the services share one PostgreSQL, as in production: the `postgres` service of
+`compose-devservices.yml` (Quarkus' Compose Dev Services), whose database `pta` gets every service's schema from its
+`db/postgresql/dev-schema.sql`. In tests each service gets its own container from Quarkus Dev Services, with the same
+script.
 
 ## MongoDB, kept for later
 

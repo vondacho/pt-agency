@@ -49,9 +49,10 @@ linked before the platform: pta-customers-portal reads them for the business `PT
 
 ## Development
 
-`scripts/dev-keycloak.sh` (which `scripts/dev-all.sh` at the repository's root starts) runs Keycloak on :8180 in a
-container that imports `realm/dev/pta-realm.json` at each start and mounts `themes/pta` (after a theme edit, see
-below).
+Keycloak runs on :8180 in a container of the development Compose project (`compose-devservices.yml` at the
+repository's root, started by the services' Compose Dev Services, see `scripts/dev-all.sh`; alone:
+`docker compose -f compose-devservices.yml up keycloak`). It imports `realm/dev/pta-realm.json` at each start and
+mounts `themes/pta` (after a theme edit, see below).
 
 Keycloak's e-mails go to **GreenMail**, which `scripts/dev-all.sh` starts on the host (SMTP :3025, reached from the
 container as `host.docker.internal`; its jar is fetched into `pta-auth/target`). Read them at http://localhost:8090,
@@ -97,8 +98,8 @@ portals name themselves under the brand, without links (their pages need signing
 - **Without an organization**: the realm's display name, and the logo and colours of `PTA_BRAND_LOGO_URL` and
   `PTA_BRAND_CSS_URL` if set.
 
-Keycloak caches the theme's templates and resources: after an edit, restart its container (`scripts/dev-keycloak.sh`, or the stack), and reload the
-page without the browser's cache.
+Keycloak caches the theme's templates and resources: after an edit, restart its container
+(`docker compose -p pta-dev restart keycloak`, or the stack), and reload the page without the browser's cache.
 
 ## Languages of the sign-in pages
 

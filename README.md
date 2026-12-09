@@ -52,8 +52,10 @@ account: in each, pta-booking's instructor names their account (the token's subj
 
 ## Run locally
 
-Requirements: Java 21+, Maven 3.9, Node 24 (`.nvmrc`), Docker (each service starts its own PostgreSQL database via
-Quarkus Dev Services; Keycloak and NATS run in containers, `scripts/dev-keycloak.sh` and `scripts/dev-nats.sh`). The portals are Node servers in front of
+Requirements: Java 21+, Maven 3.9, Node 24 (`.nvmrc`), Docker with Compose v2. In dev mode the services share
+PostgreSQL (a schema each), NATS and Keycloak, defined in [`compose-devservices.yml`](compose-devservices.yml) and
+started by Quarkus' [Compose Dev Services](https://quarkus.io/guides/compose-dev-services) (the first service up starts
+them, the others use them); tests have Dev Services of their own. The portals are Node servers in front of
 their Angular apps ([ADR 0008](docs/architecture/0008-node-portals.md)), one npm workspace: `npm install` at the root,
 `npm test -w <portal>`.
 

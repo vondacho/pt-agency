@@ -1,0 +1,66 @@
+# The services' infrastructure in development, started by Quarkus' Compose Dev Services
+# (https://quarkus.io/guides/compose-dev-services): every service's dev mode names this file
+# (quarkus.compose.devservices.files=../compose-devservices.yml), and the project name below makes them share one set of
+# containers. The first service up starts the project; the others find it running and use it; the one that started it
+# removes it when it stops (scripts/dev-all.sh therefore starts pta-customer first, alone). Nothing is kept between two
+# starts: the database and the streams are new each time. Tests do not use it (each has its own Dev Services).
+#
+# By hand: docker compose -f compose-devservices.yml up -d (the services then find it running and leave it running);
+# docker compose -p pta-dev restart keycloak after a theme edit; docker compose -p pta-dev down.
+name: pta-dev
+
+services:
+  # PostgreSQL: one database, a schema per service (as in production, see pta-storage/README.md), created from each
+  # service's dev-schema.sql; tables and seed data by each service's Liquibase. Quarkus configures every service's
+  # datasource from it (image "postgres", port 5432; host port chosen by Docker).
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: pta
+      POSTGRES_USER: pta
+      POSTGRES_PASSWORD: pta
+    ports:
+      - "5432"
+    volumes:
+      - ./pta-booking/src/main/resources/db/postgresql/dev-schema.sql:/docker-entrypoint-initdb.d/booking.sql:ro
+      - ./pta-customer/src/main/resources/db/postgresql/dev-schema.sql:/docker-entrypoint-initdb.d/customer.sql:ro
+      - ./pta-invoicing/src/main/resources/db/postgresql/dev-schema.sql:/docker-entrypoint-initdb.d/invoicing.sql:ro
+      - ./pta-shopping/src/main/resources/db/postgresql/dev-schema.sql:/docker-entrypoint-initdb.d/shopping.sql:ro
+      - ./pta-tenant/src/main/resources/db/postgresql/dev-schema.sql:/docker-entrypoint-initdb.d/tenant.sql:ro
+      - ./pta-training/src/main/resources/db/postgresql/dev-schema.sql:/docker-entrypoint-initdb.d/training.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "pta", "-d", "pta"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  # NATS with JetStream: pta-booking's events to pta-customer and pta-invoicing (stream PTA_BOOKING, declared by the
+  # services at their start). Quarkus configures the services' connection from it (image nats:2.15, port 4222, user
+  # and password the NATS extension's Dev Services defaults). Inspect on :8222
+  # (http://localhost:8222/jsz?streams=true&consumers=true) or with the nats CLI on :4222 (--user guest --password guest).
+  nats:
+    image: nats:2.15
+    command: ["--jetstream", "--user", "guest", "--pass", "guest", "--http_port", "8222"]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+
+  # Keycloak on :8180, with the `pta` realm (pta-auth/realm/dev: users, clients, test credentials), imported afresh at
+  # each start, and the sign-in theme of pta-auth/themes/pta, mounted (Keycloak caches it: restart the container after
+  # an edit). Its e-mails go to GreenMail on the host (host.docker.internal:3025, see scripts/dev-all.sh). No service
+  # waits for it (the portals sign in through it).
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./pta-auth/realm/dev:/opt/keycloak/data/import:ro
+      - ./pta-auth/themes/pta:/opt/keycloak/themes/pta:ro
+    labels:
+      io.quarkus.devservices.compose.wait_for.ports.disable: "true"
