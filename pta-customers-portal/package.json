@@ -1,6 +1,6 @@
 {
   "name": "pta-customers-portal",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "The business's site for its customers: its sessions, appointments and shop, and each customer's own space.",
   "type": "module",

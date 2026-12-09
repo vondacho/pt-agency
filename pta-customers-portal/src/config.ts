@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { csv, env, type PortalConfig, portalConfig, required } from '@pta/portal-kit';
 
 /**
@@ -41,36 +43,91 @@ export interface Config extends PortalConfig {
   brand: BrandSettings;
 }
 
-/** {@code PREFIX_KEY=value} variables as a map of KEY (as written, its case kept) → value. */
-function byKey(prefix: string, lower: boolean): Record<string, string> {
-  const found: Record<string, string> = {};
-  for (const [name, value] of Object.entries(process.env)) {
-    if (name.startsWith(prefix) && value) {
-      const key = name.substring(prefix.length);
-      found[lower ? key.toLowerCase() : key] = value;
-    }
+/**
+ * A Java properties file's entries (UTF-8, as Quarkus reads them): comments, `=`, `:` or blank separators, line
+ * continuations and escapes (\\n, \\t, \\uXXXX).
+ */
+export function parseProperties(text: string): Record<string, string> {
+  const entries: Record<string, string> = {};
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].replace(/^\s+/, '');
+    if (!line || line.startsWith('#') || line.startsWith('!')) continue;
+    // an odd number of backslashes at the end continues the line
+    while (/(^|[^\\])(\\\\)*\\$/.test(line) && i + 1 < lines.length) line = line.slice(0, -1) + lines[++i].replace(/^\s+/, '');
+    let at = 0;
+    while (at < line.length && !/[=:\s]/.test(line[at])) at += line[at] === '\\' ? 2 : 1;
+    const key = unescape(line.slice(0, at));
+    let rest = line.slice(at).replace(/^\s*/, '');
+    if (rest.startsWith('=') || rest.startsWith(':')) rest = rest.slice(1).replace(/^\s*/, '');
+    entries[key] = unescape(rest);
   }
-  return found;
+  return entries;
 }
 
-export function brandSettings(): BrandSettings {
+function unescape(value: string): string {
+  return value.replace(/\\(u[0-9a-fA-F]{4}|.)/g, (_m, c: string) => {
+    if (c.length === 5) return String.fromCharCode(parseInt(c.slice(1), 16));
+    return ({ n: '\n', t: '\t', r: '\r', f: '\f' } as Record<string, string>)[c] ?? c;
+  });
+}
+
+/**
+ * {@code pta.brand.*} properties as {@code PTA_BRAND_*} names: {@code pta.brand.contact.address} is
+ * {@code PTA_BRAND_CONTACT_ADDRESS}; a language or a link label keeps its case ({@code pta.brand.links.Instagram} is
+ * {@code PTA_BRAND_LINKS_Instagram}).
+ */
+export function brandVariables(properties: Record<string, string>): Record<string, string> {
+  const variables: Record<string, string> = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (!key.startsWith('pta.brand.')) continue;
+    const [first, ...rest] = key.substring('pta.brand.'.length).split('.');
+    const keepCase = ['tagline', 'subline', 'links'].includes(first) && rest.length > 0;
+    const name = keepCase ? `${first.toUpperCase()}_${rest.join('.')}` : [first, ...rest].join('_').replaceAll('-', '_').toUpperCase();
+    variables[`PTA_BRAND_${name}`] = value;
+  }
+  return variables;
+}
+
+/**
+ * The brand of a site serving one business, from {@code PTA_BRAND_*} variables over the {@code pta.brand.*} of an
+ * instance's properties file ({@code PTA_BRAND_PROPERTIES}, e.g. instances/luisa-castaneda/application.properties). A
+ * setting left empty in the file removes the built-in one (e.g. its contact address).
+ */
+export function brandSettings(environment: NodeJS.ProcessEnv = process.env): BrandSettings {
+  const file = environment.PTA_BRAND_PROPERTIES?.trim();
+  const settings: Record<string, string> = file ? brandVariables(parseProperties(readFileSync(file, 'utf8'))) : {};
+  for (const [name, value] of Object.entries(environment)) {
+    if (name.startsWith('PTA_BRAND_') && value?.trim()) settings[name] = value;
+  }
+  const get = (name: string, fallback?: string) => (name in settings ? settings[name].trim() || undefined : fallback);
+  const byKey = (prefix: string, lower: boolean) => {
+    const found: Record<string, string> = {};
+    for (const [name, value] of Object.entries(settings)) {
+      if (name.startsWith(prefix) && value.trim()) found[lower ? name.substring(prefix.length).toLowerCase() : name.substring(prefix.length)] = value.trim();
+    }
+    return found;
+  };
   return {
-    name: env('PTA_BRAND_NAME', 'PT Agency')!,
+    name: get('PTA_BRAND_NAME', 'PT Agency')!,
     tagline: byKey('PTA_BRAND_TAGLINE_', true),
     subline: byKey('PTA_BRAND_SUBLINE_', true),
-    currency: env('PTA_BRAND_CURRENCY', 'CHF')!,
-    bannerSeconds: Number(env('PTA_BRAND_BANNER_SECONDS', '6')),
-    bannerPositions: csv(env('PTA_BRAND_BANNER_POSITIONS')),
-    defaultLanguage: env('PTA_BRAND_DEFAULT_LANGUAGE', 'en')!,
-    languages: csv(env('PTA_BRAND_LANGUAGES', 'fr,en,es,pt,de')),
+    currency: get('PTA_BRAND_CURRENCY', 'CHF')!,
+    bannerSeconds: Number(get('PTA_BRAND_BANNER_SECONDS', '6')),
+    bannerPositions: csv(get('PTA_BRAND_BANNER_POSITIONS')),
+    defaultLanguage: get('PTA_BRAND_DEFAULT_LANGUAGE', 'en')!,
+    languages: csv(get('PTA_BRAND_LANGUAGES', 'fr,en,es,pt,de')),
     contact: {
-      place: env('PTA_BRAND_CONTACT_PLACE', 'PT Agency studio'),
-      address: env('PTA_BRAND_CONTACT_ADDRESS', 'Rue du Lac 12\\n1003 Lausanne')?.replaceAll('\\n', '\n'),
-      email: env('PTA_BRAND_CONTACT_EMAIL'),
-      phone: env('PTA_BRAND_CONTACT_PHONE'),
+      place: get('PTA_BRAND_CONTACT_PLACE', 'PT Agency studio'),
+      // a variable writes its line breaks \n
+      address: get('PTA_BRAND_CONTACT_ADDRESS', 'Rue du Lac 12\n1003 Lausanne')?.replaceAll('\\n', '\n'),
+      email: get('PTA_BRAND_CONTACT_EMAIL'),
+      phone: get('PTA_BRAND_CONTACT_PHONE'),
     },
     links: byKey('PTA_BRAND_LINKS_', false),
-    assetsDir: env('PTA_BRAND_ASSETS_DIR'),
+    // relative to the properties file's folder when given there
+    assetsDir: settings.PTA_BRAND_ASSETS_DIR?.trim() && file && !environment.PTA_BRAND_ASSETS_DIR?.trim()
+      ? path.resolve(path.dirname(file), settings.PTA_BRAND_ASSETS_DIR.trim()) : get('PTA_BRAND_ASSETS_DIR'),
   };
 }
 
