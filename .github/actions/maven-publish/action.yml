@@ -1,0 +1,45 @@
+name: maven-publish
+description: >
+  Publishes a library (pta-common, pta-storage) and its parent POM (pta-quarkus-parent) to GitHub Packages, the Maven
+  registry the services' builds resolve them from: on a push to main and on the module's version tag
+  v<x.y.z>-<module>. A release version is published once: one already in the registry is left as it is, so a new
+  version reaches the registry with the first push to main that carries it. Run after the module's build, with
+  actions/setup-java (server id github) and the job's permission packages: write.
+
+inputs:
+  module:
+    description: the library, e.g. pta-common
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Publish the parent POM and the library, the versions not yet in the registry
+      shell: bash
+      env:
+        REF: ${{ github.ref }}
+        EVENT: ${{ github.event_name }}
+        MODULE: ${{ inputs.module }}
+        GITHUB_TOKEN: ${{ github.token }}
+        REGISTRY: github::default::https://maven.pkg.github.com/${{ github.repository }}
+      run: |
+        if [[ ! ( "$REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+-${MODULE}$ || ( "$REF" == refs/heads/main && "$EVENT" == push ) ) ]]; then
+          echo "Not published from $REF"
+          exit 0
+        fi
+        # publish <pom> [-N]: deploys the project of <pom> unless its version is in the registry already
+        publish() {
+          local pom=$1; shift
+          local id version
+          id=$(mvn -B -q -N help:evaluate -Dexpression=project.artifactId -DforceStdout --file "$pom")
+          version=$(mvn -B -q -N help:evaluate -Dexpression=project.version -DforceStdout --file "$pom")
+          if mvn -B -q dependency:get -Dartifact="ch.obya:${id}:${version}:pom" -Dtransitive=false -DremoteRepositories="$REGISTRY" >/dev/null 2>&1; then
+            echo "${id} ${version} is in the registry already"
+          else
+            echo "Publishing ${id} ${version}"
+            mvn -B deploy -DskipTests "$@" --file "$pom"
+          fi
+        }
+        # consumers resolving the library from the registry need its parent there too
+        publish pta-quarkus-parent/pom.xml -N
+        publish "${MODULE}/pom.xml"

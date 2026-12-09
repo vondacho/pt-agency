@@ -176,8 +176,13 @@ the build. The image is published to the GitHub Container Registry as `ghcr.io/v
 | to `main` | `main`, `sha-<commit>` |
 | a module's version tag, e.g. `v0.4.0-pta-coaches-portal` | `0.4.0`, `latest` |
 
-Each published image carries a build provenance attestation. The libraries (pta-common, pta-storage) publish their
-jars to GitHub Packages from their version tags instead; the services' CI builds resolve them there.
+Each published image carries a build provenance attestation.
+
+The libraries (pta-common, pta-storage) and their parent POM (pta-quarkus-parent) are published to GitHub Packages,
+the Maven registry the services' CI builds resolve them from, with the shared action `.github/actions/maven-publish`:
+from `main` and from their version tags, each version once (one already in the registry is left as it is). A new
+version is published by the first push to `main` that carries it; a service's build started by that same push may
+not find it yet: run it again once the library's workflow has finished.
 
 ## Configuration in production
 
