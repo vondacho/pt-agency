@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
 # Starts the participant booking stack in dev mode, each service with its own PostgreSQL database (Dev Services):
-#   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-www :8081 (+ Keycloak :8180)
-#   pta-backoffice :8085   pta-tenant :8086 (the businesses, registered from instances/ at its start)
-#   pta-workspace :8087 (the coaches)   pta-console :8088 (the platform's operator)   pta-training :8089 (exercises)
-#   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025, read them on :8090)
-# Logs go to <module>/target/dev.log; Ctrl-C stops everything.
+#   Keycloak :8180 (scripts/dev-keycloak.sh)   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025,
+#   read them on :8090)
+#   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-tenant :8086 (the businesses,
+#   registered from instances/ at its start)   pta-training :8089 (exercises)
+#   the portals (Node, each in front of its Angular dev server): pta-customers-portal :8081 (ng :4200),
+#   pta-backoffice-portal :8085 (:4201), pta-coaches-portal :8087 (:4202), pta-admin-portal :8088 (the platform's
+#   operator, :4203)
+# Logs go to <module>/target/dev.log (a portal's: <portal>/dev.log); Ctrl-C stops everything.
 # Online payment needs Stripe test keys in pta-invoicing/.env (see pta-invoicing/README.md); without them, the shop
 # only offers requests confirmed by the coach.
 #
-# Needs Docker (Dev Services). With Rancher Desktop, if /var/run/docker.sock is not available:
+# Needs Docker (Dev Services, Keycloak) and Node 24 (see .nvmrc; e.g. nvm use). With Rancher Desktop, if /var/run/docker.sock is not available:
 #   DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
 #
-# Every business's site, on one pta-www: http://<slug>.localhost:8081 (e.g. luisa-castaneda; http://localhost:8081 is
-# the first one's, francois-marques), each with its brand from pta-tenant; its back office likewise on :8085, its coach
-# workspace on :8087.
+# Every business's site, on one pta-customers-portal: http://<slug>.localhost:8081 (e.g. luisa-castaneda;
+# http://localhost:8081 is the first one's, francois-marques), each with its brand from pta-tenant; its back office
+# likewise on :8085, its coach workspace on :8087.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -36,6 +39,14 @@ start() {
   pids+=($!)
 }
 
+# a portal: its Node server (restarted on change) in front of its Angular dev server
+start_portal() {
+  local portal=$1
+  echo "Starting $portal, log: $portal/dev.log"
+  (cd "$root" && exec npm run dev -w "$portal" > "$root/$portal/dev.log" 2>&1) &
+  pids+=($!)
+}
+
 wait_for() {
   local name=$1 url=$2
   # --fail: an error answer (e.g. a service started without its database) is not "up"; the probes read François
@@ -47,6 +58,16 @@ wait_for() {
     exit 1
   fi
 }
+
+node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+if [ "$node_major" -lt 24 ]; then
+  echo "The portals need Node 24 or later (found: $(node -v 2>/dev/null || echo none)): e.g. nvm use" >&2
+  exit 1
+fi
+if [ ! -d "$root/node_modules" ]; then
+  echo "Installing the portals' packages..."
+  (cd "$root" && npm ci)
+fi
 
 # GreenMail: Keycloak (in its container) sends the sign-up and password e-mails to host.docker.internal:3025
 greenmail_version=2.1.15
@@ -63,7 +84,12 @@ echo "Starting GreenMail, log: pta-auth/target/greenmail.log"
 pids+=($!)
 wait_for GreenMail http://localhost:8090/api/service/readiness
 
-# pta-booking and pta-invoicing need pta-customer and pta-shopping; pta-www needs them all.
+mkdir -p "$root/pta-auth/target"
+echo "Starting Keycloak, log: pta-auth/target/keycloak.log"
+("$root/scripts/dev-keycloak.sh" > "$root/pta-auth/target/keycloak.log" 2>&1) &
+pids+=($!)
+
+# pta-booking and pta-invoicing need pta-customer and pta-shopping; the portals need them all.
 # pta-customer first, alone: its Dev Services start the RabbitMQ broker the other services then find and share
 # (started together, each would start a broker of its own and their messages would not meet)
 start pta-customer 5006
@@ -73,7 +99,6 @@ start pta-booking 5005
 start pta-invoicing 5010
 start pta-tenant 5011
 start pta-training 5014
-start pta-www 5008
 
 # readiness probed on seeded records (health endpoints live on the management ports)
 wait_for pta-shopping http://localhost:8083/articles/50000000-0000-0000-0000-000000000001
@@ -81,16 +106,18 @@ wait_for pta-booking http://localhost:8080/sessions
 wait_for pta-invoicing http://localhost:8084/checkouts/availability
 wait_for pta-tenant http://localhost:8086/tenants/by-host/localhost
 wait_for pta-training http://localhost:8089/platform/vocabulary
-wait_for pta-www http://localhost:8081/api/me
-# only once pta-www is up: pta-backoffice then finds and shares the Keycloak that pta-www started (and its realm);
-# started together, both would start a Keycloak on :8180 and one would fail
-start pta-backoffice 5009
-# anonymous: redirected to the sign-in (302), which counts as up
-wait_for pta-backoffice http://localhost:8085/api/me
-start pta-workspace 5012
-wait_for pta-workspace http://localhost:8087/api/me
-start pta-console 5013
-wait_for pta-console http://localhost:8088/api/me
+wait_for Keycloak http://localhost:8180/realms/pta/.well-known/openid-configuration
+
+start_portal pta-customers-portal
+start_portal pta-backoffice-portal
+start_portal pta-coaches-portal
+start_portal pta-admin-portal
+# the customer site's SPA through its server (the Angular dev server's first build takes a while); the other portals
+# redirect anonymous visitors to the sign-in (302), which counts as up
+wait_for pta-customers-portal http://localhost:8081/
+wait_for pta-backoffice-portal http://localhost:8085/
+wait_for pta-coaches-portal http://localhost:8087/
+wait_for pta-admin-portal http://localhost:8088/
 
 echo
 echo "Open http://francois-marques.localhost:8081 (or http://localhost:8081) and sign in as alice (has a pass), bob (no"

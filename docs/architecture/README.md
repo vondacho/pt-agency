@@ -13,3 +13,4 @@ record.
 | [0005](0005-stripe-connect-direct-charges.md) | Stripe Connect: each business paid on its own account | Accepted |
 | [0006](0006-health-data-anamnesis.md) | Clients' training profiles are health data, kept per business | Accepted |
 | [0007](0007-postgresql-documents.md) | PostgreSQL, each aggregate a JSONB document | Accepted |
+| [0008](0008-node-portals.md) | The portals are Node servers in front of their Angular apps | Accepted |
