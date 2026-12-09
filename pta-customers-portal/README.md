@@ -1,0 +1,60 @@
+# pta-customers-portal
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-customers-portal.yml/badge.svg)
+
+The business's site for its customers (replaces pta-www). A Node server (backend for frontend) serves the Angular SPA
+and relays its API calls (`/api/**`) to the services, in the site's business (`X-PTA-Tenant`). It stores no data:
+**pta-booking is the source of truth** for sessions and their seats. The site is public; signed in, a customer has
+their own space (bookings, subscriptions, payments, profile, programmes). The session is an HttpOnly cookie: no token
+reaches the browser.
+
+**Trying a class**: a business's trial (a pass tagged `TRIAL`) comes first in the shop, "Try it first", for newcomers
+only (`/api/me` tells `newcomer`: anonymous, not yet a participant, or never a customer of the business); a session
+that a trial opens offers it to them ("New here? Try it with … for CHF 10"), and so does the booking page of an
+appointment service it opens (`/api/appointments/services` gives each service its `trial`). Someone who has already
+been a customer does not see it, and asking for it is refused.
+
+**Signing in**: the platform's one sign-in, in the colours of the business: the site asks for its organization
+(`organization:<slug>` in its scopes, pta-portal-kit's `SignIn`), whose name, logo, colours, site
+and languages the sign-in pages show (see [pta-auth](../pta-auth/README.md#the-businesss-sign-in-pages));
+`/brand/logo` and `/brand/banner` serve its logo and first header picture whatever their kind.
+
+## API
+
+`GET /api/sessions?from=YYYY-MM-DD&to=YYYY-MM-DD`: sessions taking place in the period, in chronological order,
+with their seat availability. Answers `502` with a problem document when pta-booking is unavailable.
+
+## Run locally
+
+`scripts/dev-all.sh` at the repository's root starts it on http://localhost:8081 (each business: http://<slug>.localhost:8081) with the rest of the stack (Keycloak on :8180, the
+realm and theme of pta-auth); sign in as `alice` (has a pass), `bob` (no subscription) or `carol` (account not linked) (test credentials in `pta-auth/realm/dev/pta-realm.json`). Alone, with Node 24
+(`.nvmrc`), once `npm install` has run at the root:
+
+```sh
+npm run dev -w pta-customers-portal     # its server (restarted on change) in front of ng serve on :4200 (live reload)
+npm test -w pta-customers-portal        # type check and tests (vitest, the services stubbed)
+npm run build -w pta-customers-portal   # webui/dist and dist/server.mjs, one bundle: no node_modules needed to run it
+```
+
+The services and Keycloak must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
+[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
+
+## Image
+
+`Dockerfile`, from the build (CI: `ci-customers-portal.yml`, pushed for a tag `vX.Y.Z-pta-customers-portal`): Node 24 on Alpine, the site on
+:8080, its health checks (`/q/health`) on :9000. `NODE_ENV=production`: the secrets are then required.
+
+## Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL`, `PTA_INVOICING_URL`, `PTA_TRAINING_URL` | `http://localhost:` 8080, 8082, 8083, 8084, 8089 | the services |
+| `PTA_WWW_PUBLIC_URL` | dev: `http://localhost:8081` | its address when it serves one business (`PTA_TENANT`): Stripe sends customers back there |
+| `PTA_TENANT_LEGACY` | (none) | the business whose participants' accounts were linked before the platform (claim `customer_id`); elsewhere an account's participant is its `customers` value of the site's business (see [pta-auth](../pta-auth/README.md#sign-up)) |
+| `PTA_REGISTRATION_CLIENT_ID`, `PTA_REGISTRATION_CLIENT_SECRET` | `pta-registration`, its dev secret | the client linking a new account to its participant (Keycloak's admin API) |
+| `PTA_BRAND_NAME`, `_CURRENCY`, `_LANGUAGES`, `_DEFAULT_LANGUAGE`, `_TAGLINE_<lang>`, `_SUBLINE_<lang>`, `_CONTACT_PLACE`, `_CONTACT_ADDRESS`, `_CONTACT_EMAIL`, `_CONTACT_PHONE`, `_LINKS_<label>`, `_BANNER_SECONDS`, `_BANNER_POSITIONS`, `_ASSETS_DIR` | PT Agency's | the brand of a site serving one business pta-tenant does not register (`PTA_TENANT`); `_ASSETS_DIR`: its logo, banners, favicon, `theme.css` and `messages.json`, the built-in ones (`brand/`) for the others |
+| `PORT`, `PTA_MANAGEMENT_PORT` | `8081`, `9001` (image: 8080, 9000) | the site's port, the health checks' |
+| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180/realms/pta`, its dev secret | the realm and the secret of the client `pta-www` (`PTA_OIDC_CLIENT_ID`) |
+| `PTA_SESSION_SECRET` | the client secret | seals the session cookie; the same on every instance |
+| `PTA_TENANT`, `PTA_TENANT_URL` | (by host), `http://localhost:8086` | the business served (else the host's, as pta-tenant registers it), pta-tenant |
+| `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers; secure cookies) |
+| `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | `fr,en,de,es,pt`, `en` | the languages, when the business has none of its own |

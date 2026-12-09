@@ -1,0 +1,88 @@
+/*
+ * Design tokens: daylight by default, night when the participant's system asks for it, unless they chose a mode
+ * (data-theme="light" or "dark" on <html>, see ThemeService).
+ */
+@mixin night {
+  color-scheme: dark;
+
+  --bg: #101216;
+  --surface: #181b21;
+  --border: #2a2f38;
+  --track: #262a32;
+  --text: #eceef2;
+  --text-secondary: #9aa2b1;
+
+  --accent: #7c9cff;
+  --on-accent: #0d1220;
+  --positive: #5cc98f;
+  --positive-tint: #15291f;
+  --caution: #f0b252;
+  --caution-tint: #2d2312;
+  --muted: #9aa2b1;
+  --muted-tint: #23272e;
+}
+
+:root {
+  color-scheme: light;
+
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --border: #e2e5ea;
+  --track: #eceef2;
+  --text: #17191d;
+  --text-secondary: #5c6370;
+
+  --accent: #2f5bd3;
+  --on-accent: #ffffff;
+  --positive: #1f7a4d;
+  --positive-tint: #e3f3ea;
+  --caution: #a15c00;
+  --caution-tint: #fdf1de;
+  --muted: #6b7280;
+  --muted-tint: #eef0f3;
+
+  --radius: 0.75rem;
+
+  /* The header, in both modes: its colour (also the text on its white buttons), the shade over the banner that keeps
+     the text readable, and the part of the banner kept in view. An instance's theme.css may override them. */
+  --header-bg: #1d2350;
+  --header-overlay: linear-gradient(90deg, rgb(10 14 34 / 0.78) 0%, rgb(10 14 34 / 0.45) 45%, rgb(10 14 34 / 0) 75%);
+  --banner-position: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include night;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include night;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Larger text: every size is in rem, so the whole page follows (18px on wide screens, 17px on narrow ones). */
+html {
+  -webkit-text-size-adjust: 100%;
+  font-size: 106.25%;
+}
+
+@media (min-width: 720px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}

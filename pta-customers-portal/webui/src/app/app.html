@@ -1,0 +1,139 @@
+<div class="canvas">
+  <header class="site-header" [class.is-expanded]="expanded() && aspect()" [style.aspect-ratio]="expanded() ? aspect() : null">
+    <!-- the banner pictures: decorative; several fade into each other (see bannerTimer) -->
+    <div class="banners" aria-hidden="true">
+      @for (b of banners(); track b.url; let i = $index) {
+        <div class="banner" [class.is-shown]="i === shown()"
+             [style.background-image]="i <= ready() ? 'url(' + b.url + ')' : null"
+             [style.background-position]="b.position ?? null"></div>
+      }
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+    @if (aspect()) {
+      <!-- the whole picture, its full height in view -->
+      <button type="button" class="picture-toggle" [attr.aria-pressed]="expanded()"
+              [attr.aria-label]="t(expanded() ? 'header.hidePicture' : 'header.showPicture')"
+              [attr.title]="t(expanded() ? 'header.hidePicture' : 'header.showPicture')"
+              (click)="expanded.set(!expanded())">
+        @if (expanded()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        }
+      </button>
+    }
+    <div class="bar container">
+      <a class="brand" routerLink="/" [attr.aria-label]="t('header.homeLabel')">
+        @if (brand().logo; as logo) {
+          <img class="logo is-image" [src]="logo" alt="" aria-hidden="true">
+        } @else {
+          <span class="logo" aria-hidden="true">{{ brandInitials() }}</span>
+        }
+        <span class="brand-name">{{ brand().name }}</span>
+      </a>
+
+      <nav class="main-nav" [attr.aria-label]="t('header.mainNav')">
+        <a routerLink="/book" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('header.book') }}</a>
+        <a routerLink="/sessions" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('header.sessions') }}</a>
+        <a routerLink="/shop" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('header.shop') }}</a>
+      </nav>
+
+      <!-- daylight or night: shows the mode it switches to -->
+      <button type="button" class="theme" (click)="themes.toggle()"
+              [attr.aria-label]="t(themes.theme() === 'dark' ? 'header.toDaylight' : 'header.toNight')"
+              [attr.title]="t(themes.theme() === 'dark' ? 'header.daylight' : 'header.night')">
+        @if (themes.theme() === 'dark') {
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+          </svg>
+        }
+      </button>
+
+      <!-- the language of the site: each one named in itself -->
+      @if (multilingual()) {
+      <div class="langs" role="group" [attr.aria-label]="t('header.language')">
+        @for (l of langs(); track l) {
+          <button type="button" class="lang" [attr.lang]="l" [attr.aria-pressed]="lang() === l"
+                  [attr.aria-label]="langNames[l]" [attr.title]="langNames[l]" (click)="setLang(l)">{{ l.toUpperCase() }}</button>
+        }
+      </div>
+      }
+
+      @if (auth.loaded()) {
+        <nav class="account" [attr.aria-label]="t('header.account')">
+          @if (auth.me().authenticated) {
+            <a class="me" routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
+               ariaCurrentWhenActive="page" [attr.aria-label]="t('header.mySpaceLabel', { name: auth.me().name ?? '' })">
+              <span class="initials" aria-hidden="true">{{ initials() }}</span>
+              <span class="name">{{ auth.me().name }}</span>
+            </a>
+            <a class="sign" href="/logout">{{ t('common.signOut') }}</a>
+          } @else {
+            <a class="sign is-primary" [href]="themes.signInUrl()">{{ t('common.signIn') }}</a>
+          }
+        </nav>
+      }
+    </div>
+
+    <div class="hero container">
+      <p class="tagline">{{ tagline() }}</p>
+      <p class="subline">{{ subline() }}</p>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="container">
+      <router-outlet />
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="columns">
+        <nav aria-labelledby="footer-training">
+          <h2 id="footer-training">{{ t('footer.training') }}</h2>
+          <ul>
+            <li><a routerLink="/sessions">{{ t('footer.sessions') }}</a></li>
+            <li><a routerLink="/shop">{{ t('common.passes') }}</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-account">
+          <h2 id="footer-account">{{ t('footer.account') }}</h2>
+          <ul>
+            @if (auth.me().authenticated) {
+              <li><a routerLink="/">{{ t('footer.mySpace') }}</a></li>
+              <li><a routerLink="/me/profile">{{ t('footer.profile') }}</a></li>
+              <li><a href="/logout">{{ t('common.signOut') }}</a></li>
+            } @else {
+              <li><a [href]="themes.signInUrl()">{{ t('common.signIn') }}</a></li>
+            }
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-agency">
+          <h2 id="footer-agency">{{ t('footer.agency') }}</h2>
+          <ul>
+            <li><a routerLink="/contact">{{ t('footer.contact') }}</a></li>
+            <li><a routerLink="/terms">{{ t('footer.terms') }}</a></li>
+            <li><a routerLink="/privacy">{{ t('footer.privacy') }}</a></li>
+          </ul>
+        </nav>
+        @if (brand().links?.length) {
+          <nav aria-labelledby="footer-follow">
+            <h2 id="footer-follow">{{ t('footer.follow') }}</h2>
+            <ul>
+              @for (link of brand().links; track link.url) {
+                <li><a [href]="link.url" rel="noopener" target="_blank">{{ link.label }}</a></li>
+              }
+            </ul>
+          </nav>
+        }
+      </div>
+      <p class="copyright">© {{ year }} {{ brand().name }}</p>
+    </div>
+  </footer>
+</div>

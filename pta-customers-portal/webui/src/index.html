@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sessions</title>
+  <meta name="description" content="Training sessions of the coming days and their available seats.">
+  <meta name="color-scheme" content="light dark">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link id="favicon" rel="icon" href="/brand/favicon.ico">
+  <!-- the mode chosen by the participant, before the first paint (see ThemeService) -->
+  <script>
+    try {
+      const theme = localStorage.getItem('pta-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset['theme'] = theme;
+    } catch {}
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

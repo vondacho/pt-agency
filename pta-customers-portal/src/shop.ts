@@ -1,0 +1,234 @@
+import type { Request, Response, Router } from 'express';
+import {
+  bodyDate, bodyText, bodyUuid, plusDays, problem, publicUrl, relay, ServiceError, today, uuid,
+} from '@pta/portal-kit';
+import type { Participant } from './participant.ts';
+import type { Services } from './services.ts';
+import { opens } from './sessions.ts';
+
+type Json = Record<string, any>;
+const KINDS = ['SUBSCRIPTION', 'PASS', 'PROGRAM'];
+const DURATIONS: Record<string, string> = {
+  ONE_YEAR: '1 year', THREE_MONTHS: '3 months', TWO_MONTHS: '2 months', ONE_MONTH: '1 month', ONE_WEEK: '1 week',
+  ONE_DAY: '1 day', ONE_SESSION: '1 session',
+};
+/** What pta-customer applies to an article without a duration tag. */
+const DEFAULT_DURATION = '1 year';
+/** Subscriptions ending within this many days are flagged. */
+const EXPIRY_WARNING_DAYS = 30;
+const REMEMBERED = 60_000;
+
+const has = (article: Json, tag: string) => (article.profile ?? []).some((t: Json) => t.name === tag);
+
+/**
+ * A subscription, pass or programme on sale, shaped for participants: SUBSCRIPTION (unlimited for a period), PASS (a
+ * number of sessions) or PROGRAM (a programme of exercises, the customer's own once bought online); what it opens.
+ */
+function toItem(offer: Json, sessions: Json[]): Json {
+  const kind = has(offer, 'SUBSCRIPTION') ? 'SUBSCRIPTION' : has(offer, 'PROGRAM') ? 'PROGRAM' : 'PASS';
+  const base = { id: offer.id.id, kind, name: offer.name?.content, description: offer.description?.content ?? null,
+    price: offer.price?.value ?? null };
+  if (kind === 'PROGRAM') return { ...base, duration: null, sessions: null, opens: [], trial: false };
+  const duration = (offer.profile ?? []).map((t: Json) => DURATIONS[t.name]).find((d: string | undefined) => d) ?? DEFAULT_DURATION;
+  const included = kind === 'PASS' && offer.quota != null ? offer.quota.max ?? null : null;
+  const opened = [...new Set(sessions.filter((s) => opens(offer, s)).map((s) => s.name?.content as string))].sort();
+  return { ...base, duration, sessions: included, opens: opened, trial: has(offer, 'TRIAL') };
+}
+
+function payment(o: Json): Json {
+  return {
+    id: o.id, articleId: o.article, name: o.articleName, amount: o.amount, currency: o.currency, startDate: o.startDate,
+    status: o.status, createdAt: o.createdAt, paidAt: o.paidAt, appointment: o.appointment != null, program: o.program != null,
+  };
+}
+
+interface Address { streetNo?: string; zip?: string; city?: string; region?: string; country?: string }
+const blank = (v: unknown) => v == null || String(v).trim() === '';
+const complete = (a: Address | undefined) => a != null && !blank(a.zip) && !blank(a.city) && !blank(a.country);
+const hasComma = (a: Address | undefined) => a != null
+  && [a.streetNo, a.zip, a.city, a.region, a.country].some((v) => v != null && String(v).includes(','));
+/** pta-customer's query parameter format: {@code street,zip,city,region,country}. */
+const asParameter = (a: Address) => [a.streetNo, a.zip, a.city, a.region, a.country].map((v) => v ?? '').join(',');
+function address(value: unknown): Address | undefined {
+  if (value == null) return undefined;
+  if (typeof value !== 'object') throw problem(400, 'The request is not valid.');
+  const a = value as Json;
+  return { streetNo: bodyText(a.streetNo), zip: bodyText(a.zip), city: bodyText(a.city), region: bodyText(a.region), country: bodyText(a.country) };
+}
+
+/**
+ * The shop's catalogue (public), buying online, and the signed-in participant's space: their bookings, subscriptions
+ * and subscription requests, their payments and their profile.
+ */
+export function shopRoutes(api: Router, services: Services, participantOf: (req: Request, res: Response) => Promise<Participant>,
+  configuredUrl: string | undefined): void {
+  const { shopping, customer, invoicing, booking } = services;
+  let known: { available: boolean; at: number } | undefined;
+
+  /** The trial first, then subscriptions, then passes, then programmes; cheapest first within each kind. */
+  async function catalogue(req: Request): Promise<Json[]> {
+    const offers = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: KINDS, onSale: true } }));
+    const sessions = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SESSION'], onSale: true } }));
+    return offers.map((o) => toItem(o, sessions))
+      .sort((a, b) => Number(!a.trial) - Number(!b.trial) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.price ?? 0) - (b.price ?? 0));
+  }
+
+  api.get('/catalogue', async (req, res) => {
+    res.json(await catalogue(req).catch((f) => { throw relay(f, () => null, 'The catalogue is temporarily unavailable.'); }));
+  });
+  /** Whether the catalogue's items can be paid online (otherwise: requested, and confirmed by the coach); remembered a minute. */
+  api.get('/catalogue/payment', async (req, res) => {
+    if (!known || known.at + REMEMBERED <= Date.now()) {
+      const available = await invoicing.get<Json>('/checkouts/availability', services.of(req)).then((a) => a.available === true, () => false);
+      known = { available, at: Date.now() };
+    }
+    res.json({ online: known.available });
+  });
+
+  /** Opens a checkout; the SPA then sends the participant to {@code checkoutUrl}. */
+  api.post('/me/payments', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinkedFromSpa();
+    const articleId = bodyUuid(req.body?.articleId);
+    if (articleId == null) throw problem(400, 'Please choose a subscription.');
+    const base = publicUrl(req, configuredUrl);
+    const checkout = {
+      customer: id, article: articleId, startDate: bodyDate(req.body.startDate), successUrl: `${base}/shop/payment?order={order}`,
+      cancelUrl: `${base}/shop?payment=cancelled`, language: bodyText(req.body.language),
+    };
+    const order = await invoicing.post<Json>('/checkouts', services.of(req, { body: checkout })).catch((f) => {
+      throw relay(f, (status) => (status === 409
+        ? (f instanceof ServiceError && f.detail()) || 'You already hold this subscription for these dates: choose a later start.'
+        : status === 422 ? 'This subscription cannot be bought online for that date.' : null),
+      'Online payment is temporarily unavailable. You can still request it.');
+    });
+    res.status(201).json({ id: order.id, checkoutUrl: order.checkoutUrl });
+  });
+  /** One of the participant's payments: its status, e.g. once back from Stripe. */
+  api.get('/me/payments/:payment', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinked();
+    const order = uuid(req.params.payment);
+    res.json(payment(await invoicing.get(`/orders/${order}`, services.of(req, { query: { customer: id } })).catch((f) => {
+      throw relay(f, (status) => (status === 404 ? 'This payment does not exist.' : null), 'Payments are temporarily unavailable.');
+    })));
+  });
+  /** The participant's payments, latest first. Those never paid are left out. */
+  api.get('/me/payments', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinked();
+    const orders = await invoicing.get<Json[]>(`/customers/${id}/orders`, services.of(req))
+      .catch((f) => { throw relay(f, () => null, 'Payments are temporarily unavailable.'); });
+    res.json(orders.filter((o) => !['EXPIRED', 'FAILED', 'PENDING'].includes(o.status)).map(payment));
+  });
+
+  /** Coming sessions the participant is booked on, pre-booked for or waiting for. */
+  api.get('/me/bookings', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinked();
+    res.json(await booking.get(`/participants/${id}/bookings`, services.of(req, { query: { from: today() } }))
+      .catch((f) => { throw relay(f, () => null, 'Your bookings are temporarily unavailable.'); }));
+  });
+
+  /** Names of every subscription and pass, including those no longer on sale. */
+  async function articleNames(req: Request): Promise<Map<string, string>> {
+    try {
+      const articles = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SUBSCRIPTION', 'PASS'], onSale: false } }));
+      const names = new Map<string, string>();
+      for (const a of articles) if (!names.has(a.id.id)) names.set(a.id.id, a.name?.content);
+      return names;
+    } catch {
+      // names are a nicety: subscriptions still show without them
+      return new Map();
+    }
+  }
+  const toRequest = (r: Json, names: Map<string, string>) => ({
+    id: r.id, articleId: r.articleId, name: names.get(r.articleId) ?? 'Subscription', requestedAt: r.requestedAt, status: r.status,
+  });
+
+  /** Current and coming subscriptions, and pending requests. */
+  api.get('/me/subscriptions', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinked();
+    const day = today();
+    const soon = plusDays(day, EXPIRY_WARNING_DAYS);
+    const unavailable = (f: unknown) => { throw relay(f, () => null, 'Your subscriptions are temporarily unavailable.'); };
+    const names = await articleNames(req);
+    const subscriptions = await customer.get<Json[]>(`/customers/${id}/subscriptions`, services.of(req)).catch(unavailable);
+    const requests = await customer.get<Json[]>(`/customers/${id}/subscription-requests`, services.of(req)).catch(unavailable);
+    res.json({
+      subscriptions: subscriptions
+        .filter((s) => s.validity.to == null || s.validity.to >= day)
+        .sort((a, b) => (a.validity.from < b.validity.from ? -1 : a.validity.from > b.validity.from ? 1 : 0))
+        .map((s) => ({
+          id: s.id.id, articleId: s.articleId.id, name: names.get(s.articleId.id) ?? 'Subscription',
+          from: s.validity.from, to: s.validity.to ?? null, sessions: s.credits == null || s.credits === 0 ? null : s.credits,
+          expiresSoon: s.validity.to != null && s.validity.to <= soon, upcoming: s.validity.from > day,
+        })),
+      requests: requests.filter((r) => r.status === 'PENDING').map((r) => toRequest(r, names)),
+    });
+  });
+  /** Requests a subscription or pass of the catalogue, to be confirmed by the business. */
+  api.post('/me/subscription-requests', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinkedFromSpa();
+    const articleId = bodyUuid(req.body?.articleId);
+    if (articleId == null) throw problem(400, 'Please choose a subscription.');
+    const outer = (f: unknown) => relay(f, (status) => (status === 409 ? 'You have already requested this subscription.'
+      : status === 422 ? 'This subscription cannot be requested.' : null), 'Requests are temporarily unavailable.');
+    const item = (await catalogue(req).catch((f) => { throw outer(f); })).find((i) => i.id === articleId);
+    if (!item) throw problem(422, 'This subscription cannot be requested.');
+    if (item.kind === 'PROGRAM') throw problem(422, 'A programme is bought online.');
+    let request: Json;
+    try {
+      request = await customer.post(`/customers/${id}/subscription-requests`, services.of(req, { body: { articleId } }));
+    } catch (failure) {
+      // a trial refused: the participant has already been a customer (or has asked for it already)
+      throw outer(item.trial ? relay(failure, (status) => (status === 409
+        ? 'The trial is for newcomers: you have already been a customer, or asked for it.' : null), 'Requests are temporarily unavailable.')
+        : failure);
+    }
+    res.status(201).json(toRequest(request, new Map([[item.id, item.name]])));
+  });
+  /** Cancels a pending request. */
+  api.delete('/me/subscription-requests/:request', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinkedFromSpa();
+    const request = uuid(req.params.request);
+    await customer.delete(`/customers/${id}/subscription-requests/${request}`, services.of(req)).catch((f) => {
+      throw relay(f, (status) => (status === 404 ? 'This request no longer exists.'
+        : status === 422 ? 'This request has already been handled by the agency.' : null), 'Requests are temporarily unavailable.');
+    });
+    res.status(204).end();
+  });
+
+  // the profile, held by pta-customer
+  const notFound = (status: number) => (status === 404 ? 'Your participant profile was not found. Please contact the agency.' : null);
+  const profileUnavailable = 'Your profile is temporarily unavailable.';
+  api.get('/me/profile', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinked();
+    const c = await customer.get<Json>(`/customers/${id}`, services.of(req)).catch((f) => { throw relay(f, notFound, profileUnavailable); });
+    res.json({
+      firstName: c.firstName?.content ?? null, lastName: c.lastName?.content ?? null, email: c.email?.address ?? null,
+      phone: c.phone?.number ?? null, delivery: c.delivery ?? null, billing: c.billing ?? null,
+    });
+  });
+  api.put('/me/profile/contact', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinkedFromSpa();
+    const email = bodyText(req.body?.email);
+    const phone = bodyText(req.body?.phone);
+    if (blank(email) || blank(phone)) throw problem(400, 'Please give an e-mail address and a phone number.');
+    await customer.patch(`/customers/${id}/connection`, services.of(req, { query: { email: email!.trim(), phone: phone!.trim() } }))
+      .catch((f) => {
+        throw relay(f, (status) => (status === 400 ? 'Please check the e-mail address and the phone number.' : notFound(status)), profileUnavailable);
+      });
+    res.status(204).end();
+  });
+  api.put('/me/profile/address', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinkedFromSpa();
+    const delivery = address(req.body?.delivery);
+    const billing = address(req.body?.billing);
+    if (!complete(delivery)) throw problem(400, 'Please give a postcode, a town and a country.');
+    if (billing != null && !complete(billing)) throw problem(400, 'Please complete the billing address, or leave it empty.');
+    // pta-customer reads an address as one comma-separated parameter
+    if (hasComma(delivery) || hasComma(billing)) throw problem(400, 'Addresses cannot contain commas.');
+    const query = { delivery: asParameter(delivery!), billing: billing == null ? undefined : asParameter(billing) };
+    await customer.patch(`/customers/${id}/location`, services.of(req, { query })).catch((f) => {
+      throw relay(f, (status) => (status === 400 ? 'Please check the address.' : notFound(status)), profileUnavailable);
+    });
+    res.status(204).end();
+  });
+}

@@ -1,0 +1,30 @@
+@if (yourBooking(); as mine) {
+  <span [class]="'mine is-' + session().participantBooking!.toLowerCase()">{{ mine }}</span>
+}
+@if (started()) {
+  <span class="hint">{{ t('booking.started') }}</span>
+} @else {
+  @switch (action().kind) {
+    @case ('sign-in') {
+      <a class="action is-link" [href]="themes.signInUrl()">{{ t('booking.signInToBook') }}</a>
+    }
+    @case ('not-linked') {
+      <a class="action is-link" routerLink="/me/complete">{{ t('booking.completeToBook') }}</a>
+    }
+    @default {
+      @let a = action();
+      @if (a.kind === 'cancel' && cancellationClosed()) {
+        <span class="hint">{{ t('booking.cancellationClosed') }}</span>
+      } @else if (a.kind === 'book' || a.kind === 'cancel') {
+        <button type="button" class="action" [class.is-primary]="a.kind === 'book'"
+                [disabled]="pending()" [attr.aria-busy]="pending()"
+                (click)="run(a.kind)">
+          {{ pending() ? t(a.kind === 'book' ? 'booking.booking' : 'common.cancelling') : a.label }}
+        </button>
+      }
+    }
+  }
+}
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}

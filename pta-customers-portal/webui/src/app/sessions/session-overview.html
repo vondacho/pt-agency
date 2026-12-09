@@ -1,0 +1,166 @@
+<dialog #dialog class="overview" aria-labelledby="overview-title" (cancel)="onCancel($event)" (click)="onClick($event)">
+  <div class="sheet">
+    <header class="top">
+      <div class="heading">
+        @if (session(); as s) {
+          <h2 id="overview-title">{{ s.title }}</h2>
+          <p class="when"><time [attr.datetime]="s.day + 'T' + s.start">{{ when() }}</time></p>
+        } @else {
+          <h2 id="overview-title">{{ t('overview.session') }}</h2>
+        }
+      </div>
+      <button type="button" class="close" [attr.aria-label]="t('overview.close')" (click)="closed.emit()">×</button>
+    </header>
+
+    @if (overview.error()) {
+      <div class="body">
+        <div class="notice is-error" role="alert">
+          <p><strong>{{ t('overview.failed') }}</strong> {{ t('overview.failedHint') }}</p>
+          <button type="button" class="button" (click)="overview.reload()">{{ t('common.tryAgain') }}</button>
+        </div>
+      </div>
+    } @else if (value(); as o) {
+      <p class="facts">
+        @if (availability(); as a) {
+          <span [class]="'badge is-' + a.kind">{{ a.label }}</span>
+        }
+        <span class="fact">{{ o.venue?.name ?? o.session.location }}</span>
+        @if (o.instructor; as instructor) {
+          <span class="fact">{{ t('overview.with', { name: instructor.name }) }}</span>
+        }
+      </p>
+
+      <div class="tabs" role="tablist" [attr.aria-label]="t('overview.details')" (keydown)="onTabKey($event)">
+        @for (tb of tabs; track tb.id) {
+          <button type="button" role="tab" class="tab" [id]="'ov-tab-' + tb.id"
+                  [attr.aria-selected]="tab() === tb.id" [attr.aria-controls]="'ov-panel-' + tb.id"
+                  [tabIndex]="tab() === tb.id ? 0 : -1" (click)="tab.set(tb.id)">{{ t(tb.label) }}</button>
+        }
+      </div>
+
+      <div class="body" role="tabpanel" [id]="'ov-panel-' + tab()" [attr.aria-labelledby]="'ov-tab-' + tab()" tabindex="0">
+        @if (o.incomplete) {
+          <p class="incomplete" role="status">{{ t('overview.incomplete') }}</p>
+        }
+
+        @switch (tab()) {
+          @case ('about') {
+            @if (o.note) {
+              <p class="note">{{ o.note }}</p>
+            }
+            @if (o.course; as course) {
+              @if (course.objectives.length) {
+                <h3>{{ t('overview.workOn') }}</h3>
+                <ul class="objectives">
+                  @for (objective of course.objectives; track $index) {
+                    <li>{{ objective }}</li>
+                  }
+                </ul>
+              }
+              @if (course.level) {
+                <p class="level"><span class="chip">{{ course.level }}</span></p>
+              }
+            } @else if (!o.note) {
+              <p class="secondary">{{ t('overview.noDescription') }}</p>
+            }
+          }
+
+          @case ('place') {
+            <div class="card">
+              <h3>{{ t('overview.venue') }}</h3>
+              @if (o.venue; as venue) {
+                <p class="name">{{ venue.name }}</p>
+                @if (venue.address) {
+                  <p>{{ venue.address }}</p>
+                }
+                @if (venue.accessNotes) {
+                  <p class="secondary">{{ venue.accessNotes }}</p>
+                }
+                @if (venue.mapUrl) {
+                  <a class="link" [href]="venue.mapUrl" target="_blank" rel="noopener noreferrer">{{ t('overview.openMap') }}<span class="visually-hidden">{{ t('overview.newTab') }}</span></a>
+                }
+              } @else {
+                <p class="name">{{ o.session.location }}</p>
+              }
+            </div>
+            @if (o.instructor; as instructor) {
+              <div class="card">
+                <h3>{{ t('overview.instructor') }}</h3>
+                <p class="name">{{ instructor.name }}</p>
+                @if (instructor.bio) {
+                  <p class="secondary">{{ instructor.bio }}</p>
+                }
+              </div>
+            }
+          }
+
+          @case ('join') {
+            <dl class="conditions">
+              <div>
+                <dt>{{ t('overview.subscription') }}</dt>
+                <dd>
+                  @if (o.youHoldOne === true) {
+                    <p class="ok">{{ t('overview.youHaveOne', { names: heldNames() }) }}</p>
+                  } @else {
+                    @if (o.access.length) {
+                      <p>{{ t('overview.includedIn', { names: accessNames() }) }}</p>
+                    } @else if (!o.incomplete) {
+                      <p>{{ t('overview.noneOnSale') }}</p>
+                    }
+                    @if (o.youHoldOne === false) {
+                      <p class="caution">{{ t('overview.youHoldNone') }}</p>
+                    }
+                    @if (trial(); as tr) {
+                      <p class="try">{{ t('overview.tryClass', { name: tr.name, price: price(tr.price ?? undefined) }) }}</p>
+                    }
+                    @if (onSale()) {
+                      <a class="link" routerLink="/shop" (click)="closed.emit()">{{ t('overview.seeShop') }}</a>
+                    }
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('overview.seats') }}</dt>
+                <dd>
+                  @for (rule of seats(); track $index) {
+                    <p>{{ rule }}</p>
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('overview.cancellation') }}</dt>
+                <dd>
+                  <p [class.caution]="!o.cancellationOpen">{{ cancellation() }}</p>
+                  <p class="secondary">{{ t('overview.leaveUntilStart') }}</p>
+                </dd>
+              </div>
+              @if (o.course?.prerequisites) {
+                <div>
+                  <dt>{{ t('overview.prerequisites') }}</dt>
+                  <dd><p>{{ o.course!.prerequisites }}</p></dd>
+                </div>
+              }
+              @if (o.course?.whatToBring) {
+                <div>
+                  <dt>{{ t('overview.whatToBring') }}</dt>
+                  <dd><p>{{ o.course!.whatToBring }}</p></dd>
+                </div>
+              }
+            </dl>
+          }
+        }
+      </div>
+
+      <footer class="bottom">
+        <pta-session-actions class="actions" [session]="o.session" [me]="me()" [started]="started()"
+                             [cancellationOpen]="o.cancellationOpen" (changed)="onChanged()" />
+        <button type="button" class="link day-link"
+                (click)="showDay.emit({ day: o.session.day, session: o.session.id })">{{ t('overview.showDay') }}</button>
+      </footer>
+    } @else {
+      <div class="body">
+        <div class="skeleton" aria-busy="true" [attr.aria-label]="t('overview.loading')"></div>
+      </div>
+    }
+  </div>
+</dialog>
