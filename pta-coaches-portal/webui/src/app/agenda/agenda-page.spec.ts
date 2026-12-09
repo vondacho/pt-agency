@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { plusDays, today } from '../api';
+import { mondayOf, plusDays, today } from '../api';
 import { Agenda } from './agenda.service';
 import { AgendaPage } from './agenda-page';
 
@@ -40,6 +40,7 @@ describe('AgendaPage', () => {
   }
 
   beforeEach(() => {
+    localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     http = TestBed.inject(HttpTestingController);
   });
@@ -135,5 +136,83 @@ describe('AgendaPage', () => {
   it('names no business when the day is one business\'s', async () => {
     const page = (await render()).nativeElement as HTMLElement;
     expect(page.querySelector('.badge.business')).toBeNull();
+  });
+  const click = (page: HTMLElement, text: string) =>
+    [...page.querySelectorAll('button')].find(b => b.textContent?.trim() === text)!.click();
+  const settle = async (fixture: { whenStable(): Promise<unknown>; detectChanges(): void }) => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  const slot = (day: string, id: string, title: string, start: string) => ({
+    id, day, title, start, stop: start.replace(/^(\d\d)/, h => String(Number(h) + 1).padStart(2, '0')), location: 'Salle',
+    maxSeats: 15, bookedSeats: 4, waitlisted: 0, confirmed: true,
+  });
+
+  it('shows the week, day by day, and opens a day with who comes', async () => {
+    const fixture = await render();
+    const page = fixture.nativeElement as HTMLElement;
+    click(page, 'Week');
+    fixture.detectChanges();
+    const from = mondayOf(today());
+    const asked = http.expectOne(r => r.url === '/api/agenda/calendar');
+    expect([asked.request.params.get('from'), asked.request.params.get('to')]).toEqual([from, plusDays(from, 6)]);
+    asked.flush({ from, to: plusDays(from, 6), sessions: [
+      slot(plusDays(from, 1), 'a', 'Zumba Gold', '10:00:00'), slot(plusDays(from, 1), 'b', 'HIIT', '18:00:00'),
+      slot(plusDays(from, 4), 'c', 'Yoga', '07:00:00')] });
+    await settle(fixture);
+    const days = [...page.querySelectorAll('li.week-day')];
+    expect(days).toHaveLength(7);
+    expect(days.map(d => d.querySelectorAll('.slot').length)).toEqual([0, 2, 0, 0, 1, 0, 0]);
+    expect(days[1].querySelector('.slot')?.textContent).toContain('10:00–11:00');
+    expect(days[1].querySelector('.slot')?.textContent).toContain('4 / 15');
+    expect(page.querySelector('.week-day.is-today')).not.toBeNull();
+    // the view is kept for the next visit
+    expect(localStorage.getItem('pta-agenda-view')).toBe('week');
+
+    (days[4].querySelector('.slot') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    http.expectOne(r => r.url === '/api/agenda' && r.params.get('day') === plusDays(from, 4)).flush({ ...agenda(plusDays(from, 4)), sessions: [] });
+    await settle(fixture);
+    expect(page.querySelector('.empty')?.textContent).toBe('No session this day.');
+    expect(page.querySelector('[aria-pressed="true"]')?.textContent).toBe('Day');
+  });
+
+  it('goes to the next week', async () => {
+    const fixture = await render();
+    const page = fixture.nativeElement as HTMLElement;
+    click(page, 'Week');
+    fixture.detectChanges();
+    const from = mondayOf(today());
+    http.expectOne('/api/agenda/calendar?from=' + from + '&to=' + plusDays(from, 6)).flush({ from, to: plusDays(from, 6), sessions: [] });
+    await settle(fixture);
+    expect(page.querySelector('.empty')?.textContent).toBe('No session this week.');
+    click(page, 'Next week ›');
+    fixture.detectChanges();
+    http.expectOne(r => r.url === '/api/agenda/calendar' && r.params.get('from') === plusDays(from, 7)).flush({ from: plusDays(from, 7), to: plusDays(from, 13), sessions: [] });
+    await settle(fixture);
+    expect(([...page.querySelectorAll('button')].find(b => b.textContent?.trim() === 'This week') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('shows the month in its weeks, Monday to Sunday, each day with its first sessions', async () => {
+    const fixture = await render();
+    const page = fixture.nativeElement as HTMLElement;
+    click(page, 'Month');
+    fixture.detectChanges();
+    const first = today().slice(0, 8) + '01';
+    const asked = http.expectOne(r => r.url === '/api/agenda/calendar');
+    const from = asked.request.params.get('from')!;
+    const to = asked.request.params.get('to')!;
+    expect(from).toBe(mondayOf(first));
+    expect(new Date(`${to}T12:00:00`).getDay()).toBe(0);
+    asked.flush({ from, to, sessions: ['a', 'b', 'c', 'd'].map((id, i) => slot(first, id, `Class ${id}`, `0${i + 6}:00:00`)) });
+    await settle(fixture);
+    const cells = [...page.querySelectorAll('.month-day')];
+    expect(cells.length % 7).toBe(0);
+    expect(page.querySelectorAll('.month-weekday')).toHaveLength(7);
+    const firstCell = cells.find(c => !c.classList.contains('is-outside'))!;
+    expect(firstCell.querySelector('.num')?.textContent).toBe('1');
+    expect([...firstCell.querySelectorAll('.chip')].map(c => c.textContent?.trim())).toEqual(['06:00 Class a', '07:00 Class b', '08:00 Class c', '+1 more']);
+    expect(firstCell.getAttribute('aria-label')).toContain('4 sessions');
+    expect(page.querySelector('h1')?.textContent).toMatch(/\d{4}/);
   });
 });

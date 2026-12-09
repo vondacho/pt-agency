@@ -52,12 +52,42 @@ export interface Agenda {
   sessions: AgendaSession[];
 }
 
+/** A session of the week or month views: what it is, without who comes. */
+export interface CalendarSession {
+  id: string;
+  business?: BusinessRef | null;
+  day: string;
+  title: string;
+  start: string;
+  stop: string;
+  location: string;
+  minSeats?: number | null;
+  maxSeats?: number | null;
+  bookedSeats: number;
+  waitlisted: number;
+  confirmed: boolean;
+  format?: string | null;
+  people?: number | null;
+}
+
+/** The coach's sessions over several days (a week, a month's six weeks), across their businesses. */
+export interface Calendar {
+  from: string;
+  to: string;
+  businesses?: (BusinessRef & { instructor?: { id: string; name: string } | null })[];
+  sessions: CalendarSession[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class AgendaService {
   private readonly http = inject(HttpClient);
 
   day(day: string): Promise<Agenda> {
     return firstValueFrom(this.http.get<Agenda>('/api/agenda', { params: { day } }));
+  }
+
+  calendar(from: string, to: string): Promise<Calendar> {
+    return firstValueFrom(this.http.get<Calendar>('/api/agenda/calendar', { params: { from, to } }));
   }
 
   /** Tells whether the participant came (null: not told); answers what is recorded. */

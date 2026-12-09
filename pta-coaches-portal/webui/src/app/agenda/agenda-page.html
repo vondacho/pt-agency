@@ -1,17 +1,84 @@
 <div class="page-head">
-  <h1>{{ isToday() ? t('agenda.today') : day(date(), true) }}</h1>
+  <h1>{{ title() }}</h1>
+  <div class="segmented views" role="group" [attr.aria-label]="t('agenda.views')">
+    @for (v of views; track v) {
+      <button type="button" class="button" [class.is-on]="view() === v" [attr.aria-pressed]="view() === v" (click)="show(v)">{{ viewName(v) }}</button>
+    }
+  </div>
   <div class="row-actions">
-    <button type="button" class="button" (click)="move(-1)">{{ t('agenda.previous') }}</button>
-    <button type="button" class="button" (click)="move(0)" [disabled]="isToday()">{{ t('agenda.today') }}</button>
-    <button type="button" class="button" (click)="move(1)">{{ t('agenda.next') }}</button>
+    <button type="button" class="button" (click)="move(-1)">{{ step('previous') }}</button>
+    <button type="button" class="button" (click)="move(0)" [disabled]="isCurrent()">{{ current() }}</button>
+    <button type="button" class="button" (click)="move(1)">{{ step('next') }}</button>
   </div>
 </div>
+@if (view() === 'day') {
 <p class="muted">{{ day(date(), true) }}</p>
+}
 @if (error(); as message) {
   <p class="message" role="alert">{{ message }}</p>
 }
 
-@if (agenda.error()) {
+@if (view() !== 'day') {
+  @if (calendar.error()) {
+    <p class="message" role="alert">{{ t('agenda.unavailable') }}</p>
+  } @else if (calendar.isLoading() && !calendar.hasValue()) {
+    <p class="muted">{{ t('common.loading') }}</p>
+  } @else if (view() === 'week') {
+    @if (calendarEmpty()) {
+      <p class="empty">{{ t('agenda.noneWeek') }}</p>
+    }
+    <ol class="week">
+      @for (d of days(); track d.date) {
+        <li class="week-day panel" [class.is-today]="d.date === today()">
+          <button type="button" class="day-link" (click)="open(d.date)" [attr.aria-label]="t('agenda.openDay', { day: day(d.date, true) })">
+            <span class="weekday">{{ weekday(d.date) }}</span> <span class="date">{{ dayMonth(d.date) }}</span>
+          </button>
+          @if (d.sessions.length > 0) {
+            <ul class="slots">
+              @for (s of d.sessions; track s.id) {
+                <li>
+                  <button type="button" class="slot" (click)="open(d.date)">
+                    <span class="when">{{ time(s.start) }}–{{ time(s.stop) }}</span>
+                    <span class="what">{{ s.title }}</span>
+                    <span class="muted seats">{{ seats(s) }}</span>
+                    @if (severalInCalendar() && s.business) { <span class="badge business">{{ s.business.name }}</span> }
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    @if (calendarEmpty()) {
+      <p class="empty">{{ t('agenda.noneMonth') }}</p>
+    }
+    <div class="month">
+      @for (w of weekdays(); track $index) {
+        <div class="month-weekday" aria-hidden="true">{{ w }}</div>
+      }
+      @for (d of days(); track d.date) {
+        <button type="button" class="month-day" [class.is-outside]="d.outside" [class.is-today]="d.date === today()"
+                [class.has-sessions]="d.sessions.length > 0" (click)="open(d.date)"
+                [attr.aria-label]="t('agenda.openDay', { day: day(d.date, true) }) + (d.sessions.length ? ' · ' + sessionCount(d.sessions.length) : '')">
+          <span class="num">{{ dayNumber(d.date) }}</span>
+          @if (d.sessions.length > 0) {
+            <span class="count" aria-hidden="true">{{ d.sessions.length }}</span>
+            <span class="chips" aria-hidden="true">
+              @for (s of d.sessions.slice(0, 3); track s.id) {
+                <span class="chip"><span class="when">{{ time(s.start) }}</span> {{ s.title }}</span>
+              }
+              @if (d.sessions.length > 3) {
+                <span class="chip more">{{ t('agenda.more', { n: d.sessions.length - 3 }) }}</span>
+              }
+            </span>
+          }
+        </button>
+      }
+    </div>
+  }
+} @else if (agenda.error()) {
   <p class="message" role="alert">{{ t('agenda.unavailable') }}</p>
 } @else if (agenda.isLoading() && !agenda.hasValue()) {
   <p class="muted">{{ t('common.loading') }}</p>

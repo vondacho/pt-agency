@@ -153,6 +153,36 @@ describe('the agenda across businesses', () => {
     expect(me.body.businesses.map((b: any) => b.id)).toEqual(['luisa-castaneda', 'francois-marques']);
   });
 
+  it('gives the week and month views every business\'s sessions over the days, without who comes', async () => {
+    const lea = ws.as(LEA, BOTH);
+    const to = plusDays(DAY, 6);
+    const res = await request(ws.app).get(`/api/agenda/calendar?from=${DAY}&to=${to}`).set('Cookie', lea);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ from: DAY, to });
+    expect(res.body.businesses.map((b: any) => b.id)).toEqual(['luisa-castaneda', 'francois-marques']);
+    // by day and start, each with its business, nobody's name
+    expect(res.body.sessions.map((s: any) => [s.day, s.start, s.title, s.business.id])).toEqual([
+      [DAY, '07:00:00', 'Small group HIIT', 'francois-marques'], [DAY, '10:00:00', 'Zumba Gold', 'luisa-castaneda']]);
+    expect(res.body.sessions[0].participants).toBeUndefined();
+    expect(ws.stub.requests.filter((r) => r.path.endsWith('/bookings'))).toHaveLength(0);
+    // each business asked for the range, its own instructor's sessions, appointments included
+    const asked = ws.stub.received('GET', '/sessions').map((r) => [r.headers['x-pta-tenant'], Object.fromEntries(r.query)]);
+    expect(asked).toEqual([
+      ['luisa-castaneda', { from: DAY, to, instructor: LEA_HERE, appointments: 'true' }],
+      ['francois-marques', { from: DAY, to, instructor: AT_FRANCOIS, appointments: 'true' }]]);
+  });
+
+  it('is a week by default and at most six weeks', async () => {
+    const lea = ws.as(LEA, BOTH);
+    const week = await request(ws.app).get('/api/agenda/calendar').set('Cookie', lea);
+    expect(week.status).toBe(200);
+    expect(new Date(`${week.body.from}T12:00:00`).getDay()).toBe(1);
+    expect(week.body.to).toBe(plusDays(week.body.from, 6));
+    expect((await request(ws.app).get(`/api/agenda/calendar?from=${DAY}&to=${plusDays(DAY, 41)}`).set('Cookie', lea)).status).toBe(200);
+    expect((await request(ws.app).get(`/api/agenda/calendar?from=${DAY}&to=${plusDays(DAY, 42)}`).set('Cookie', lea)).status).toBe(400);
+    expect((await request(ws.app).get(`/api/agenda/calendar?from=${DAY}&to=${plusDays(DAY, -1)}`).set('Cookie', lea)).status).toBe(400);
+  });
+
   it("tells who came to the session's business", async () => {
     const lea = ws.as(LEA, BOTH);
     ws.stub.on('GET', `/sessions/${HIIT}/details`, of('francois-marques', { json: { session: { id: HIIT }, instructor: { id: AT_FRANCOIS, name: 'Léa' } } }));

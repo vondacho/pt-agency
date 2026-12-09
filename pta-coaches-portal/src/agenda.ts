@@ -1,10 +1,12 @@
 import type { Request, Response, Router } from 'express';
-import { bodyNumber, isStatus, bodyText, bodyTexts, optionalDate, problem, relayDetail, type Service, text, today, uuid } from '@pta/portal-kit';
+import { bodyNumber, isStatus, bodyText, bodyTexts, optionalDate, plusDays, problem, relayDetail, type Service, text, today, uuid } from '@pta/portal-kit';
 import type { Coach, CoachBusiness } from './coach.ts';
 
 type Json = Record<string, any>;
 const UNAVAILABLE = 'Your agenda is temporarily unavailable.';
 const NOT_YOURS = 'Not one of your sessions.';
+/** The longest calendar: a month's six weeks, as its grid shows them. */
+export const CALENDAR_DAYS = 42;
 /** names in alphabetical order, accents aside; an unknown participant last */
 const ROLL_CALL = new Intl.Collator('fr');
 /** None defined yet: no opening hours, starts every 30 minutes. */
@@ -13,6 +15,12 @@ export const NONE = { week: [], daysOff: [], bufferMinutes: 0, noticeMinutes: 0,
 /** "First Last" (the parts pta-customer has). */
 export function customerName(c: Json): string {
   return [c.firstName, c.lastName].filter((p) => p != null).map((p) => p.content).join(' ');
+}
+
+/** The Monday of the week of {@code date}. */
+export function mondayOf(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return plusDays(date, -((new Date(y, m - 1, d).getDay() + 6) % 7));
 }
 
 /** Whether the session has started (server time). */
@@ -101,6 +109,39 @@ export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response)
     const here = businesses.find((b) => b.id === coach.here())?.instructor ?? null;
     const sessions = parts.flatMap((p) => p.sessions).sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
     res.json({ day, instructor: here, businesses, sessions });
+  });
+
+  /**
+   * The coach's sessions from {@code from} to {@code to} (both included, at most {@link CALENDAR_DAYS} days; default:
+   * this week), across their businesses, for the week and month views: each session without its participants, in
+   * order of day and start.
+   */
+  api.get('/agenda/calendar', async (req, res) => {
+    const coach = coachOf(req, res);
+    const from = optionalDate(req.query.from) ?? mondayOf(today());
+    const to = optionalDate(req.query.to) ?? plusDays(from, 6);
+    if (to < from) throw problem(400, 'The calendar ends before it starts.');
+    if (to > plusDays(from, CALENDAR_DAYS - 1)) throw problem(400, `The calendar spans at most ${CALENDAR_DAYS} days.`);
+    const businesses: Json[] = [];
+    const sessions: Json[] = [];
+    for (const id of await coach.businesses()) {
+      const instructor = await coach.instructorIn(id);
+      if (!instructor) continue;
+      const business = await coach.business(id);
+      businesses.push({ id, name: business.name, instructor: { id: instructor.id, name: instructor.name } });
+      const found = await booking.get<Json[]>('/sessions', {
+        tenant: id, query: { from, to, instructor: instructor.id, appointments: true } }).catch(relay);
+      for (const s of found) {
+        sessions.push({
+          id: s.id, business: { id, name: business.name }, day: s.day, title: s.title, start: s.start, stop: s.stop,
+          location: s.location, minSeats: s.minSeats, maxSeats: s.maxSeats, bookedSeats: s.bookedSeats ?? 0,
+          waitlisted: s.waitlisted ?? 0, confirmed: s.confirmed ?? false, format: s.format, people: s.people,
+        });
+      }
+    }
+    const at = (s: Json) => `${s.day}T${s.start}`;
+    sessions.sort((a, b) => (at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : 0));
+    res.json({ from, to, businesses, sessions });
   });
 
   /**

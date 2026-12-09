@@ -1,6 +1,6 @@
 <div class="canvas">
   <!-- the business's header, as on its sign-in pages: its picture under its shade and colour (its theme.css) -->
-  <header class="site-header has-banner" style="--pta-banner: url('/brand/banner')">
+  <header class="site-header has-banner" [class.is-open]="menuOpen()" style="--pta-banner: url('/brand/banner')">
     <div class="bar container">
       <a class="brand" routerLink="/" [attr.aria-label]="t('app.home', { business: auth.business() })">
         @if (logo()) {
@@ -11,8 +11,19 @@
         <span class="brand-name">{{ auth.business() }}</span>
       </a>
 
+      <!-- on a phone or tablet: the menu and the controls fold under this button -->
+      <button type="button" class="menu-toggle" [attr.aria-expanded]="menuOpen()" aria-controls="main-menu header-tools"
+              [attr.aria-label]="t(menuOpen() ? 'common.closeMenu' : 'common.menu')" [attr.title]="t(menuOpen() ? 'common.closeMenu' : 'common.menu')"
+              (click)="menuOpen.set(!menuOpen())">
+        @if (menuOpen()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        }
+      </button>
+
       @if (auth.instructor()) {
-        <nav class="main-nav" [attr.aria-label]="t('common.main')">
+        <nav class="main-nav" id="main-menu" [attr.aria-label]="t('common.main')" (click)="menuOpen.set(false)">
           <a routerLink="/agenda" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('nav.agenda') }}</a>
           @if (auth.appointments()) {
             <a routerLink="/availability" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ t('nav.availability') }}</a>
@@ -24,7 +35,7 @@
       }
 
       <!-- the controls at the bar's right end, together -->
-      <div class="tools">
+      <div class="tools" id="header-tools">
         <button type="button" class="theme" (click)="themes.toggle()"
                 [attr.aria-label]="t(themes.theme() === 'dark' ? 'common.toDaylight' : 'common.toNight')"
                 [attr.title]="t(themes.theme() === 'dark' ? 'common.daylight' : 'common.night')">

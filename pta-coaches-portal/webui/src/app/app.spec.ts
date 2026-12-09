@@ -102,4 +102,32 @@ describe('App', () => {
     expect(page.querySelector('.sign')?.textContent).toBe('Abmelden');
     expect(document.title).toBe('Coach-Bereich · Luisa Castañeda');
   });
+
+  it('folds the menu and the controls under the menu button, which opens and closes them', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http.expectOne('/api/me').flush({ name: 'Léa Dubois', coach: true, business: luisa, instructor: { id: 'i1', name: 'Léa Dubois' } });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const toggle = page.querySelector<HTMLButtonElement>('.menu-toggle')!;
+    const header = page.querySelector('.site-header')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe('main-menu header-tools');
+    expect(toggle.getAttribute('aria-label')).toBe('Menu');
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-label')).toBe('Close the menu');
+    expect(header.classList).toContain('is-open');
+    // choosing a page closes it, and so does Escape
+    page.querySelector('#main-menu')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(header.classList).not.toContain('is-open');
+    toggle.click();
+    fixture.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
 });
