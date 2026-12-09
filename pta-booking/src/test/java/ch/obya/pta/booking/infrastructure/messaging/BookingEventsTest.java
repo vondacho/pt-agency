@@ -8,7 +8,6 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.Set;
 import java.util.UUID;
 
-import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -18,8 +17,9 @@ import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySink;
+import io.smallrye.reactive.messaging.memory.TestOutgoing;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import io.smallrye.reactive.messaging.rabbitmq.OutgoingRabbitMQMetadata;
 
 import ch.obya.pta.booking.application.ArticleStore;
@@ -38,7 +38,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-/** pta-booking's events on the pta.booking exchange (the in-memory connector stands for RabbitMQ). */
+/** pta-booking's events on the pta.booking exchange (the testing connector stands for RabbitMQ). */
 @QuarkusTest
 class BookingEventsTest {
 
@@ -46,8 +46,8 @@ class BookingEventsTest {
     static final ArticleId PT_10X = new ArticleId(UUID.fromString("50000000-0000-0000-0000-000000000002"));
 
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @Connector(TestingConnector.CONNECTOR)
+    TestingConnector connector;
 
     @Inject
     OutboxRelay relay;
@@ -61,11 +61,11 @@ class BookingEventsTest {
     @InjectMock
     ArticleStore articleStore;
 
-    InMemorySink<BookingEventMessage> sink;
+    TestOutgoing<BookingEventMessage> sink;
 
     @BeforeEach
     void setUp() {
-        sink = connector.sink("booking-events");
+        sink = connector.outgoing("booking-events");
         sink.clear();
         when(articleStore.appointmentOf(PERSONAL_TRAINING)).thenReturn(Uni.createFrom().item(new ArticleStore.AppointmentTerms(
                 "Personal training", Duration.ofHours(1), Set.of(Format.REMOTE), 1)));
@@ -87,18 +87,18 @@ class BookingEventsTest {
                         .formatted(PERSONAL_TRAINING.id(), day, participant))
                 .when().post("/appointments").then().statusCode(201).extract().<String>path("id");
 
-        var charged = sink.received().stream().filter(m -> m.getPayload().type().equals("SubscriptionCharged")).findFirst().orElseThrow();
+        var charged = sink.sent().stream().filter(m -> m.getPayload().type().equals("SubscriptionCharged")).findFirst().orElseThrow();
         assertThat(charged.getPayload().session()).isEqualTo(UUID.fromString(session));
         assertThat(charged.getPayload().participant()).isEqualTo(participant);
         assertThat(charged.getPayload().subscription()).isEqualTo(pass.id());
         assertThat(charged.getPayload().tenant()).isEqualTo(FRANCOIS);
-        assertThat(sink.received()).extracting(m -> m.getPayload().tenant()).containsOnly(FRANCOIS);
+        assertThat(sink.sent()).extracting(m -> m.getPayload().tenant()).containsOnly(FRANCOIS);
         assertThat(charged.getMetadata(OutgoingRabbitMQMetadata.class).orElseThrow().getRoutingKey()).isEqualTo("SubscriptionCharged");
-        assertThat(sink.received()).extracting(m -> m.getPayload().type()).contains("SessionCreated", "SessionBooked");
+        assertThat(sink.sent()).extracting(m -> m.getPayload().type()).contains("SessionCreated", "SessionBooked");
 
         sink.clear();
         as(FRANCOIS).when().delete("/sessions/{id}/bookings/{participant}", session, participant).then().statusCode(204);
-        assertThat(sink.received()).extracting(m -> m.getPayload().type())
+        assertThat(sink.sent()).extracting(m -> m.getPayload().type())
                 .contains("BookingCancelled", "SubscriptionCredited", "SessionRemoved");
     }
 
@@ -114,7 +114,7 @@ class BookingEventsTest {
                         {"article":"%s","format":"REMOTE","start":"%sT18:00:00","participant":"%s"}"""
                         .formatted(PERSONAL_TRAINING.id(), day, participant))
                 .when().post("/appointments").then().statusCode(422);
-        assertThat(sink.received()).isEmpty();
+        assertThat(sink.sent()).isEmpty();
     }
 
     @Test
@@ -125,7 +125,7 @@ class BookingEventsTest {
 
         relay.flush().await().indefinitely();
 
-        assertThat(sink.received()).filteredOn(m -> m.getPayload().id().equals(kept.id()))
+        assertThat(sink.sent()).filteredOn(m -> m.getPayload().id().equals(kept.id()))
                 .extracting(m -> m.getPayload().tenant()).containsExactly("luisa-castaneda");
         assertThat(outbox.kept().await().indefinitely()).extracting(BookingEventMessage::id).doesNotContain(kept.id());
     }
@@ -141,12 +141,12 @@ class BookingEventsTest {
                 .when().post("/appointments/holds").then().statusCode(201).extract().<String>path("id");
         as(FRANCOIS).contentType("application/json").body("{\"participant\":\"%s\",\"payment\":\"order-9\"}".formatted(client))
                 .when().post("/appointments/{id}/confirm", session).then().statusCode(200);
-        assertThat(sink.received()).extracting(m -> m.getPayload().type()).doesNotContain("SubscriptionCharged");
+        assertThat(sink.sent()).extracting(m -> m.getPayload().type()).doesNotContain("SubscriptionCharged");
 
         sink.clear();
         as(FRANCOIS).when().delete("/sessions/{id}/bookings/{participant}", session, client).then().statusCode(204);
-        var refund = sink.received().stream().filter(m -> m.getPayload().type().equals("PaidBookingCancelled")).findFirst().orElseThrow();
+        var refund = sink.sent().stream().filter(m -> m.getPayload().type().equals("PaidBookingCancelled")).findFirst().orElseThrow();
         assertThat(refund.getPayload().payment()).isEqualTo("order-9");
-        assertThat(sink.received()).extracting(m -> m.getPayload().type()).doesNotContain("SubscriptionCredited");
+        assertThat(sink.sent()).extracting(m -> m.getPayload().type()).doesNotContain("SubscriptionCredited");
     }
 }

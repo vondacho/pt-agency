@@ -13,8 +13,7 @@ import ch.obya.pta.booking.domain.entity.Booking;
 
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestQuery;
-import org.zalando.problem.Problem;
-import org.zalando.problem.Status;
+import ch.obya.pta.common.infrastructure.web.HttpProblem;
 
 import io.quarkus.resteasy.reactive.links.InjectRestLinks;
 import io.quarkus.resteasy.reactive.links.RestLink;
@@ -68,7 +67,7 @@ public class SessionResource {
         var start = Optional.ofNullable(from).orElseGet(LocalDate::now);
         var end = Optional.ofNullable(to).orElseGet(() -> start.plusDays(DEFAULT_PERIOD_DAYS));
         if (end.isBefore(start)) {
-            return Uni.createFrom().failure(Problem.valueOf(Status.BAD_REQUEST, "'to' must not be before 'from'"));
+            return Uni.createFrom().failure(HttpProblem.badRequest("'to' must not be before 'from'"));
         }
         var participantId = participant == null ? null : new ParticipantId(participant);
         return instructorNames().flatMap(names ->
@@ -148,7 +147,7 @@ public class SessionResource {
 
         Session.TimeSlot slot() {
             if (day == null || start == null || stop == null) {
-                throw Problem.valueOf(Status.BAD_REQUEST, "day, start and stop are required");
+                throw HttpProblem.badRequest("day, start and stop are required");
             }
             return new Session.TimeSlot(day, start, stop, java.time.Duration.between(start, stop));
         }
@@ -177,7 +176,7 @@ public class SessionResource {
     @Consumes("application/json")
     public Uni<SessionDto> create(SessionInput input) {
         if (input == null || input.articleId() == null) {
-            return Uni.createFrom().failure(Problem.valueOf(Status.BAD_REQUEST, "articleId is required"));
+            return Uni.createFrom().failure(HttpProblem.badRequest("articleId is required"));
         }
         return Uni.createFrom().deferred(() -> bookingService.create(new ch.obya.pta.booking.domain.vo.ArticleId(input.articleId()),
                         input.title(), input.slot(), input.place(), input.quota(), input.instructor(), input.venue(), input.note()))
@@ -190,7 +189,7 @@ public class SessionResource {
     @Consumes("application/json")
     public Uni<SessionDto> update(SessionId id, SessionInput input) {
         if (input == null) {
-            return Uni.createFrom().failure(Problem.valueOf(Status.BAD_REQUEST, "the session's values are required"));
+            return Uni.createFrom().failure(HttpProblem.badRequest("the session's values are required"));
         }
         return Uni.createFrom().deferred(() -> {
                     var slot = input.slot();
