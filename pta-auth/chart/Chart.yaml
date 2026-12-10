@@ -1,0 +1,7 @@
+apiVersion: v2
+name: pta-auth
+description: PT Agency's sign-in, Keycloak with the agency's theme and realm (the image of pta-auth)
+type: application
+version: 0.1.0
+# the image deployed when image.tag is not given
+appVersion: "main"

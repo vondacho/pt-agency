@@ -60,7 +60,8 @@ or with its API: `GET http://localhost:8090/api/user/<e-mail>/messages/INBOX/`.
 
 ## Production
 
-The image `ghcr.io/vondacho/pt-agency/pta-auth` is published on `v*.*.*-pta-auth` tags (CI: `ci-auth`). It needs a
+The image `ghcr.io/vondacho/pt-agency/pta-auth` is published by `ci-auth` from `main` (`main`, `sha-<commit>`) and on
+`v*.*.*-pta-auth` tags (`x.y.z`, `latest`). It needs a
 PostgreSQL database for Keycloak (the agency's services use MongoDB, which Keycloak does not support) and TLS, either
 its own (`KC_HTTPS_CERTIFICATE_FILE`, `KC_HTTPS_CERTIFICATE_KEY_FILE`) or a reverse proxy (`KC_PROXY_HEADERS=xforwarded`,
 `KC_HTTP_ENABLED=true`).
@@ -79,6 +80,41 @@ its own (`KC_HTTPS_CERTIFICATE_FILE`, `KC_HTTPS_CERTIFICATE_KEY_FILE`) or a reve
 | `PTA_BRAND_NAME` | the instance's name on the sign-in pages and in the e-mails' sender, e.g. `François Marques` (realm display name) |
 | `PTA_DEFAULT_LOCALE` | the sign-in pages' language when neither the site nor the browser tells one: `en`, `fr`, `de`, `es` or `pt` |
 | `PTA_BRAND_LOGO_URL`, `PTA_BRAND_CSS_URL` | optional: the instance's logo and colours, as its site serves them, e.g. `https://<site>/brand/logo.svg` and `https://<site>/brand/theme.css`; without them, the brand's initials and the built-in colours |
+
+### On Kubernetes (Helm)
+
+The chart `chart/` runs the image behind **ingress-nginx**, which ends TLS: Keycloak serves HTTP inside and reads the
+public host and scheme from `X-Forwarded-*` (`KC_HTTP_ENABLED`, `KC_PROXY_HEADERS=xforwarded`, set by the chart).
+`scripts/deploy-auth.sh` deploys it from this machine with `helm upgrade --install`.
+
+Prerequisites:
+
+- **The cluster**: its own kubeconfig, `~/.kube/pta-remote.yaml` (never merged into `~/.kube/config`), for the
+  remote API endpoint and its access token. The token is set without being shown or kept in the shell's history:
+
+  ```sh
+  export KUBECONFIG=~/.kube/pta-remote.yaml
+  kubectl config set-cluster pta-remote --server=https://<api endpoint> --certificate-authority=<ca.crt> --embed-certs
+  read -s T && kubectl config set-credentials pta-remote --token="$T"; unset T
+  kubectl config set-context pta-remote --cluster=pta-remote --user=pta-remote --namespace=pta
+  kubectl config use-context pta-remote && chmod 600 ~/.kube/pta-remote.yaml
+  ```
+
+- **A PostgreSQL database** and user for Keycloak (an existing or managed server); its JDBC URL goes in the values.
+- **The image pull**: the package `pta-auth` on ghcr.io is private unless made public (the package's settings on
+  GitHub); otherwise a `docker-registry` Secret with a token allowed `read:packages`, named in `imagePullSecrets`.
+- **The Secret `pta-auth`** in the namespace, with the keys of `chart/secret.example.env` (the database user, the
+  first administrator, the clients' secrets, the SMTP user), from a file kept **outside** the repository:
+  `kubectl -n pta create secret generic pta-auth --from-env-file=<file>`.
+- **The values**: a copy of `chart/values-example.yaml` with the instance's public URL (`hostname`), database URL,
+  portals' URLs, brand, SMTP server and Ingress TLS (a cert-manager issuer annotation, or the certificate's Secret).
+- **DNS**: the hostname to ingress-nginx's external address.
+
+Then `scripts/deploy-auth.sh <values file> [image tag]` (default: the image of the last `ci-auth` run on `main`). It
+refuses a kubeconfig that points to a local cluster, checks the Secret's keys (not their values), and waits for
+Keycloak to be ready (`/health/ready` on the management port 9000, inside the cluster only). Upgrading is the same
+command with a new tag. The realm is imported at the first start only: later changes to `realm/prod` are made in the
+admin console (`<hostname>/admin/`, as the first administrator).
 
 ## The business's sign-in pages
 

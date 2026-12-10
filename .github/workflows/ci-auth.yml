@@ -48,6 +48,14 @@ jobs:
         assert realm['displayName'].startswith('${') and realm['defaultLocale'].startswith('${'), 'the brand must come from the environment'
         PY
 
+    - name: Set up Helm
+      uses: azure/setup-helm@v4
+
+    - name: Check the Helm chart (lint, and a rendering with the example values)
+      run: |
+        helm lint ${{ env.MODULE_NAME }}/chart -f ${{ env.MODULE_NAME }}/chart/values-example.yaml
+        helm template pta-auth ${{ env.MODULE_NAME }}/chart -f ${{ env.MODULE_NAME }}/chart/values-example.yaml --set image.tag=check > /dev/null
+
     - name: Image (built on every run; published from main and from the module's version tags)
       uses: ./.github/actions/container-image
       with:

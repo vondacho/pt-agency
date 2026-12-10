@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "pta-auth.name" . }}
+  labels:
+    {{- include "pta-auth.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "pta-auth.selector" . | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+    # health and metrics, inside the cluster only (the Ingress does not route to it)
+    - name: management
+      port: 9000
+      targetPort: management

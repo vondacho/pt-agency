@@ -1,0 +1,9 @@
+pta-auth {{ include "pta-auth.tag" . }} in namespace {{ .Release.Namespace }}.
+
+Keycloak:        {{ .Values.hostname }}
+Realm pta:       {{ .Values.hostname }}/realms/pta/.well-known/openid-configuration
+Admin console:   {{ .Values.hostname }}/admin/ (the bootstrap admin of the Secret {{ .Values.existingSecret }}, first start only)
+The portals use  PTA_OIDC_URL={{ .Values.hostname }}/realms/pta
+
+Health (inside the cluster): kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "pta-auth.name" . }} 9000 && curl localhost:9000/health/ready
+The realm is imported at the first start only: later realm changes are made in the admin console.

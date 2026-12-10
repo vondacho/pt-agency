@@ -1,0 +1,21 @@
+# An instance's values (nothing secret): copy, adapt, and pass to scripts/deploy-auth.sh.
+hostname: https://auth.example.ch
+database:
+  url: jdbc:postgresql://db.example.ch:5432/keycloak?sslmode=require
+realm:
+  wwwUrl: https://www.example.ch
+  backofficeUrl: https://office.example.ch
+  workspaceUrl: https://coach.example.ch
+  consoleUrl: https://console.example.ch
+  brandName: PT Agency
+  defaultLocale: fr
+smtp:
+  host: smtp.example.ch
+  port: "587"
+  from: no-reply@example.ch
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"
+    # cert-manager.io/cluster-issuer: letsencrypt
+  tls:
+    secretName: pta-auth-tls
