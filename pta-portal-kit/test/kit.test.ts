@@ -2,6 +2,7 @@ import express from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
+  bare,
   businessOfRequest,
   businessRoles,
   languagesOf,
@@ -109,6 +110,16 @@ describe('session codec', () => {
     expect(codec.open(sealed)).toEqual({ a: 1 });
     expect(new SessionCodec('other').open(sealed)).toBeUndefined();
     expect(codec.open(`${sealed.slice(0, -2)}AA`)).toBeUndefined();
+  });
+});
+
+describe('a host', () => {
+  it('is kept in lower case without its port; only a port is dropped after a colon', () => {
+    expect(bare(' Office.Example.CH:8085 ')).toBe('office.example.ch');
+    expect(bare('[::1]:8081')).toBe('[::1]');
+    expect(bare('[::1]')).toBe('[::1]');
+    expect(bare('www:move.example.ch')).toBe('www:move.example.ch');
+    expect(bare(undefined)).toBe('');
   });
 });
 

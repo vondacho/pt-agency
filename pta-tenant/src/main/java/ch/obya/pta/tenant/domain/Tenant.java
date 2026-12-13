@@ -20,6 +20,7 @@ public record Tenant(String id, String name, Status status, String currency, Lis
 
     public static final Pattern SLUG = Pattern.compile("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$");
     private static final Pattern HOST = Pattern.compile("^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$");
+    private static final Pattern PORT = Pattern.compile("^[0-9]{1,5}$");
     private static final Pattern CURRENCY = Pattern.compile("^[A-Z]{3}$");
     public static final List<String> LANGUAGES = List.of("fr", "en", "es", "pt", "de");
 
@@ -82,12 +83,16 @@ public record Tenant(String id, String name, Status status, String currency, Lis
         return new Tenant(id, name, status, currency, hosts, offerings, brand);
     }
 
-    /** A host as stored: lower case, without port. */
+    /**
+     * A host as stored: lower case, without port. Only a port (digits) is dropped: anything else after a colon stays,
+     * for the host name's check to refuse it (e.g. {@code www:example.ch}, a portal and a host in one).
+     */
     public static String host(String host) {
         if (host == null) return null;
         var bare = host.strip().toLowerCase(Locale.ROOT);
         var colon = bare.lastIndexOf(':');
-        return colon > 0 && bare.indexOf(']') < colon ? bare.substring(0, colon) : bare;
+        return colon > 0 && bare.indexOf(']') < colon && PORT.matcher(bare.substring(colon + 1)).matches()
+                ? bare.substring(0, colon) : bare;
     }
 
     private static IllegalArgumentException invalid(String format, Object... args) {

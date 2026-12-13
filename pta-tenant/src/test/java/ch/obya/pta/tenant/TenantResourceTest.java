@@ -83,6 +83,10 @@ class TenantResourceTest {
                 .when().put("/x-studio").then().statusCode(400);
         given().contentType("application/json").body("{\"id\":\"other\",\"name\":\"X\"}")
                 .when().put("/x-studio").then().statusCode(400);
+        // a portal and a host in one (the instance folders' notation): refused, not cut down to "www"
+        given().contentType("application/json")
+                .body("{\"name\":\"X\",\"hosts\":[{\"host\":\"www:x-studio.example\",\"portal\":\"WWW\"}]}")
+                .when().put("/x-studio").then().statusCode(400).body("detail", containsString("www:x-studio.example"));
     }
 
     @Test

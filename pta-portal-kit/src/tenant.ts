@@ -73,12 +73,13 @@ export class TenantRegistry {
   }
 }
 
-/** The host without its port, in lower case. */
+/** The host without its port, in lower case: only a port (digits) is dropped after a colon, as pta-tenant does. */
 export function bare(host: string | undefined | null): string {
   if (!host) return '';
   const lower = host.trim().toLowerCase();
   const colon = lower.lastIndexOf(':');
-  return colon > 0 && lower.indexOf(']') < colon ? lower.substring(0, colon) : lower;
+  return colon > 0 && lower.indexOf(']') < colon && /^[0-9]{1,5}$/.test(lower.substring(colon + 1))
+    ? lower.substring(0, colon) : lower;
 }
 
 const MAX_HOSTS = 1000;
