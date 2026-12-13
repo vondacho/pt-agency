@@ -3,13 +3,16 @@ import { Router, RouterLink } from '@angular/router';
 
 import { problemDetail } from '../api';
 import { Key, LANG_NAMES, t } from '../i18n/i18n';
-import { Business, BusinessesService, BusinessInput, Host, LANGUAGES, OFFERINGS, Person, Portal, Role, ROLES } from './businesses.service';
+import {
+  BRAND_FILE, BRAND_FILES, BrandFile, Business, BusinessesService, BusinessInput, Host, LANGUAGES, OFFERINGS, Person, Portal, Role, ROLES,
+} from './businesses.service';
 
 const PORTALS: Portal[] = ['WWW', 'BACKOFFICE', 'WORKSPACE'];
 
 /**
  * A business: registering it (its slug, for good) or changing its name, status, currency, offer and the hosts of its
- * portals; then the people working for it and their roles (owner, staff, coach). Its sign-in follows.
+ * portals; its brand files (logo, banners, favicon, colours, wording); then the people working for it and their roles
+ * (owner, staff, coach). Its sign-in follows.
  */
 @Component({
   selector: 'pta-business-page',
@@ -31,6 +34,13 @@ export class BusinessPage {
   protected readonly person = signal<{ email: string; firstName: string; lastName: string; roles: Role[] }>({
     email: '', firstName: '', lastName: '', roles: [],
   });
+  protected readonly files = signal<BrandFile[]>([]);
+  protected readonly upload = signal<{ name: string; file: File | null }>({ name: '', file: null });
+  /** the file whose removal waits for a second click */
+  protected readonly removing = signal<string | null>(null);
+  /** changes the previews' address once a file changed, so that the browser shows the new one */
+  private readonly version = signal(0);
+  protected readonly fileNames = BRAND_FILES;
   protected readonly error = signal<string | null>(null);
   protected readonly done = signal<string | null>(null);
   protected readonly busy = signal(false);
@@ -55,7 +65,9 @@ export class BusinessPage {
   constructor() {
     effect(() => {
       const id = this.id();
-      if (id) this.service.one(id).then(b => this.show(b)).catch(e => this.error.set(problemDetail(e)));
+      if (!id) return;
+      this.service.one(id).then(b => this.show(b)).catch(e => this.error.set(problemDetail(e)));
+      this.service.files(id).then(f => this.files.set(f)).catch(e => this.error.set(problemDetail(e)));
     });
   }
 
@@ -127,12 +139,80 @@ export class BusinessPage {
     });
   }
 
+  protected isPicture(f: BrandFile): boolean {
+    return f.contentType.startsWith('image/');
+  }
+
+  protected preview(id: string, f: BrandFile): string {
+    return `/api/businesses/${id}/files/${f.name}?v=${this.version()}`;
+  }
+
+  protected size(f: BrandFile): string {
+    const kb = f.size / 1024;
+    const weight = kb < 1024 ? `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB` : `${(kb / 1024).toFixed(1)} MB`;
+    return f.width && f.height ? `${weight} · ${f.width} × ${f.height}` : weight;
+  }
+
+  /** A file chosen to add: its name proposed from the file's own, when it is a brand file's. */
+  protected choose(file: File | undefined) {
+    const proposed = file ? file.name.toLowerCase().replace(/\.jpeg$/, '.jpg') : '';
+    this.upload.update(u => ({ file: file ?? null, name: u.name || (BRAND_FILE.test(proposed) ? proposed : '') }));
+  }
+
+  protected setUploadName(name: string) {
+    this.upload.update(u => ({ ...u, name: name.trim() }));
+  }
+
+  protected async add() {
+    const { name, file } = this.upload();
+    if (!file) return;
+    if (!BRAND_FILE.test(name)) {
+      this.error.set(t('brand.badName'));
+      return;
+    }
+    if (await this.sendFile(name, file)) this.upload.set({ name: '', file: null });
+  }
+
+  protected async replace(name: string, field: HTMLInputElement) {
+    const file = field.files?.[0];
+    field.value = '';
+    if (file) await this.sendFile(name, file);
+  }
+
+  /** Removes the file at the second click. */
+  protected async remove(name: string) {
+    if (this.removing() !== name) {
+      this.removing.set(name);
+      return;
+    }
+    const id = this.business()!.id;
+    await this.run(async () => {
+      await this.service.removeFile(id, name);
+      this.files.set(await this.service.files(id));
+      return t('brand.removed', { name });
+    });
+  }
+
+  private async sendFile(name: string, file: Blob): Promise<boolean> {
+    const id = this.business()!.id;
+    let sent = false;
+    await this.run(async () => {
+      await this.service.saveFile(id, name, file);
+      this.files.set(await this.service.files(id));
+      this.version.update(v => v + 1);
+      sent = true;
+      return t('brand.saved', { name });
+    });
+    return sent;
+  }
+
   protected name(p: Person): string {
     return [p.firstName, p.lastName].filter(Boolean).join(' ');
   }
 
   private async run(work: () => Promise<string>) {
     this.busy.set(true);
+    this.removing.set(null);
     this.error.set(null);
     this.done.set(null);
     try {

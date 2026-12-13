@@ -10,11 +10,11 @@ env:
   PTA_BOOKING_URL: http://pta-booking:8080
   PTA_TRAINING_URL: http://pta-training:8080
   PTA_TENANT_URL: http://pta-tenant:8080
-# Stripe's notifications only: https://env-4792067.jcloud.ik-server.com/pta-invoicing/webhooks/stripe (the endpoint of
+# Stripe's notifications only: https://<the cluster's name>/pta-invoicing/webhooks/stripe (the endpoint of
 # both webhooks in the Stripe Dashboard, the account's and Connect's). TLS ends at Infomaniak's shared load balancer.
 ingress:
   enabled: true
-  host: env-4792067.jcloud.ik-server.com
+  host: ${JCLOUD_HOST}
   prefix: /pta-invoicing
   paths: [/webhooks/stripe]
   annotations:

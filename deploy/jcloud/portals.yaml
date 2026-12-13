@@ -4,7 +4,7 @@
 env:
   # behind ingress-nginx: its X-Forwarded-* headers give the scheme and host (the business is found by the host)
   PTA_BEHIND_PROXY: "true"
-  PTA_OIDC_URL: https://auth.operhythm.online/realms/pta
+  PTA_OIDC_URL: https://${PTA_AUTH_HOST}/realms/pta
   PTA_TENANT_URL: http://pta-tenant:8080
 ingress:
   enabled: true

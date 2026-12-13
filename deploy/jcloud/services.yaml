@@ -1,9 +1,9 @@
-# What every service of the Jelastic cluster (env-4792067.jcloud.ik-server.com) shares; each one's own values come after,
+# What every service of the Jelastic cluster shares; each one's own values come after,
 # in jcloud/<module>.yaml. Nothing secret here: each service's Secret pta-<module> (see deploy/secrets/).
 # Deploy: scripts/deploy-services.sh [module ...]
 env:
-  # Jelastic PostgreSQL env-0153025, the primary on the private network (no TLS offered). The services' reactive
-  # client takes a single host: no automatic failover to the standby 10.100.38.94.
-  PTA_POSTGRESQL_HOST: 10.100.38.93
+  # Jelastic PostgreSQL: its primary's address on the private network (no TLS offered). The services' reactive client
+  # takes a single host: no automatic failover to a standby.
+  PTA_POSTGRESQL_HOST: ${PTA_POSTGRESQL_HOST}
   PTA_POSTGRESQL_PORT: "5432"
   PTA_POSTGRESQL_DATABASE: pta

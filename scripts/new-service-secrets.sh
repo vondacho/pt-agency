@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Makes the services' and portals' Secret files with new random passwords, outside the repository, and the SQL that
+# Makes the services' and portals' Secret files with new random passwords, in .env/secrets (ignored by git), and the SQL that
 # creates the services' PostgreSQL users and schemas with the same passwords. Prints no value. A portal's file takes its
 # Keycloak client's secret from <folder>/pta-auth.env (the Secret pta-auth's file), when there.
 #
-#   scripts/new-service-secrets.sh <folder>      e.g. ~/.pta/config/pta
+#   scripts/new-service-secrets.sh [folder]      default .env/secrets in the repository; a folder git does not
+#                                                ignore is refused
 #
 # In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services and the four portals,
 # pta-schemas.sql. A file there already is kept. Then:
@@ -13,11 +14,15 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-dir=${1:?usage: scripts/new-service-secrets.sh <folder outside the repository>}
+dir=${1:-$root/.env/secrets}
 [[ "$dir" == /* ]] || dir="$PWD/$dir"
-parent=$(cd "$(dirname "$dir")" 2>/dev/null && pwd -P) || { echo "no folder $(dirname "$dir")" >&2; exit 1; }
+mkdir -p "$(dirname "$dir")"
+parent=$(cd "$(dirname "$dir")" && pwd -P)
 dir="$parent/$(basename "$dir")"
-[[ "$dir/" != "$(cd "$root" && pwd -P)/"* ]] || { echo "$dir is inside the repository: choose a folder outside it" >&2; exit 1; }
+# inside the repository, only where git ignores it: the files must never be committed
+if [[ "$dir/" == "$(cd "$root" && pwd -P)/"* ]] && ! git -C "$root" check-ignore -q "$dir/pta-nats.env"; then
+  echo "$dir is not ignored by git: add it to .gitignore, or choose another folder" >&2; exit 1
+fi
 mkdir -p "$dir" && chmod 700 "$dir"
 umask 077
 

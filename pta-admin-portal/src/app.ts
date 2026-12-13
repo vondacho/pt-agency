@@ -12,7 +12,7 @@ import {
   SignIn,
   spa,
 } from '@pta/portal-kit';
-import { Businesses } from './businesses.ts';
+import { Businesses, MAX_FILE } from './businesses.ts';
 import type { Config } from './config.ts';
 import { KeycloakAdmin } from './keycloak.ts';
 
@@ -74,6 +74,29 @@ export function createApp(config: Config) {
   /** Gives someone roles in the business (owner, staff, coach); none: they no longer work for it. */
   api.put('/businesses/:id/people', async (req, res) => {
     res.json(await businesses.person(slug(req.params.id), req.body));
+  });
+
+  /** The files of a business's brand: its portals serve them at /brand/{name} (logo, banners, favicon, colours, wording). */
+  api.get('/businesses/:id/files', async (req, res) => {
+    res.json(await businesses.files(slug(req.params.id)));
+  });
+  /** A brand file, to look at in the console: served inert (an SVG runs no script here). */
+  api.get('/businesses/:id/files/:name', async (req, res) => {
+    const file = await businesses.file(slug(req.params.id), req.params.name);
+    res.set({
+      'Content-Type': file.contentType,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
+    }).send(file.data);
+  });
+  /** Adds or replaces a brand file: the raw bytes, its type from its name. */
+  api.put('/businesses/:id/files/:name', express.raw({ type: () => true, limit: MAX_FILE }), async (req, res) => {
+    res.json(await businesses.saveFile(slug(req.params.id), req.params.name, req.body));
+  });
+  api.delete('/businesses/:id/files/:name', async (req, res) => {
+    await businesses.removeFile(slug(req.params.id), req.params.name);
+    res.status(204).end();
   });
 
   /** What the businesses took online from {@code from} to {@code to} (this month so far by default), and the fees. */

@@ -6,8 +6,25 @@ export const ROLES = ['owner', 'staff', 'coach'];
 /** The languages the portals speak. */
 export const LANGUAGES = ['fr', 'en', 'de', 'es', 'pt'];
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/** A brand file's name, as pta-tenant takes it: its portals serve it at /brand/{name}. */
+export const FILE = /^[a-z0-9][a-z0-9_-]*\.(svg|png|jpg|webp|ico|css|json)$/;
+/** The largest brand file pta-tenant takes. */
+export const MAX_FILE = 10 * 1024 * 1024;
+const FILE_TYPES: Record<string, string> = {
+  svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', ico: 'image/x-icon',
+  css: 'text/css; charset=utf-8', json: 'application/json',
+};
 const TENANT_UNAVAILABLE = 'The registry of businesses is temporarily unavailable.';
 const SIGN_IN_UNAVAILABLE = 'The sign-in service is temporarily unavailable.';
+
+/** A file of a business's brand (logo, banners, favicon, theme.css, messages.json); a picture's size when known. */
+export interface BrandFile {
+  name: string;
+  contentType: string;
+  size: number;
+  width?: number | null;
+  height?: number | null;
+}
 
 export interface Host {
   host: string;
@@ -122,6 +139,34 @@ export class Businesses {
       .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
     await this.signIn(id, String(saved.name ?? ''), hosts(saved), this.brandOf(saved));
     return this.one(id);
+  }
+
+  /** The files of the business's brand, by name. */
+  async files(id: string): Promise<BrandFile[]> {
+    const files = await this.tenants.get<BrandFile[]>(`/tenants/${seg(id)}/assets`)
+      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+    return files.sort((a, b) => compare(a.name, b.name));
+  }
+
+  /** A file of the business's brand, its bytes and type. */
+  async file(id: string, name: string) {
+    return this.tenants.bytes(`/tenants/${seg(id)}/assets/${seg(fileName(name))}`)
+      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+  }
+
+  /** Adds or replaces a file of the business's brand; its type follows from its name. */
+  async saveFile(id: string, name: string, data: Buffer | undefined): Promise<BrandFile> {
+    const type = FILE_TYPES[fileName(name).split('.').pop()!];
+    if (!data || !Buffer.isBuffer(data) || data.length === 0) throw problem(400, 'The file is empty.');
+    if (data.length > MAX_FILE) throw problem(413, 'A brand file is 10 MB at most.');
+    return this.tenants.put<BrandFile>(`/tenants/${seg(id)}/assets/${seg(name)}`, { bytes: { contentType: type, data } })
+      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+  }
+
+  /** Removes a file of the business's brand. */
+  async removeFile(id: string, name: string): Promise<void> {
+    await this.tenants.delete(`/tenants/${seg(id)}/assets/${seg(fileName(name))}`)
+      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
   }
 
   /**
@@ -290,6 +335,13 @@ function sameSet(a: string[], b: string[]): boolean {
 }
 
 /** Attributes compared whatever their order. */
+function fileName(name: string): string {
+  if (!FILE.test(name)) {
+    throw problem(400, 'A brand file is named in lower case, e.g. logo.svg, banner-1.jpg, favicon.png, theme.css, messages.json.');
+  }
+  return name;
+}
+
 function canonical(attributes: Record<string, string[]>): string {
   return JSON.stringify(Object.keys(attributes).sort().map((k) => [k, attributes[k]]));
 }

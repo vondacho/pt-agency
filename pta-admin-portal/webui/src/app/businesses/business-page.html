@@ -76,6 +76,57 @@
 
   @if (business(); as b) {
     <section class="panel">
+      <h2>{{ t('brand.title') }}</h2>
+      <p class="muted">{{ t('brand.intro') }}</p>
+      @if (files().length === 0) {
+        <p class="empty">{{ t('brand.none') }}</p>
+      } @else {
+        <table class="list brand-files">
+          <thead><tr><th>{{ t('brand.preview') }}</th><th>{{ t('brand.file') }}</th><th>{{ t('brand.size') }}</th><th></th></tr></thead>
+          <tbody>
+            @for (f of files(); track f.name) {
+              <tr>
+                <td>
+                  @if (isPicture(f)) {
+                    <img class="brand-preview" [src]="preview(b.id, f)" [alt]="f.name" loading="lazy">
+                  } @else {
+                    <span class="muted">{{ f.contentType.split(';')[0] }}</span>
+                  }
+                </td>
+                <td><a [href]="preview(b.id, f)" target="_blank" rel="noopener">{{ f.name }}</a></td>
+                <td>{{ size(f) }}</td>
+                <td class="brand-actions">
+                  <label class="button">{{ t('brand.replace') }}
+                    <input type="file" class="visually-hidden" [attr.data-replace]="f.name" [disabled]="busy()"
+                           [attr.aria-label]="t('brand.replaceNamed', { name: f.name })" (change)="replace(f.name, $any($event.target))">
+                  </label>
+                  <button type="button" class="button" [class.is-danger]="removing() === f.name" [disabled]="busy()"
+                          [attr.data-remove]="f.name" (click)="remove(f.name)">
+                    {{ removing() === f.name ? t('brand.confirmRemove') : t('common.remove') }}</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <h3>{{ t('brand.add') }}</h3>
+      <form class="form" (submit)="$event.preventDefault(); add()">
+        <label class="field"><span>{{ t('brand.choose') }}</span>
+          <input type="file" data-add accept=".svg,.png,.jpg,.jpeg,.webp,.ico,.css,.json" (change)="choose($any($event.target).files?.[0])">
+        </label>
+        <label class="field"><span>{{ t('brand.name') }}</span>
+          <input [value]="upload().name" (input)="setUploadName($any($event.target).value)" list="brand-file-names"
+                 [placeholder]="t('brand.namePlaceholder')">
+        </label>
+        <datalist id="brand-file-names">@for (n of fileNames; track n) { <option [value]="n"></option> }</datalist>
+        <div class="actions wide">
+          <button type="submit" class="button is-primary" [disabled]="busy() || !upload().file || !upload().name">{{ t('brand.upload') }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
       <h2>{{ t('business.people') }}</h2>
       @if (b.people.length === 0) {
         <p class="empty">{{ t('business.nobody') }}</p>

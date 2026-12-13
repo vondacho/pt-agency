@@ -1,15 +1,45 @@
-# The deploy scripts' shared part (sourced, not run): the remote cluster, the published images, the Secrets.
+# The deploy scripts' shared part (sourced, not run): the remote cluster, the instance's values, the published images,
+# the Secrets.
 #
 # Environment:
-#   KUBECONFIG     the remote cluster's kubeconfig (default ~/.kube/pta-remote.yaml, see pta-auth/README.md);
-#                  ~/.kube/config is never used
-#   PTA_NAMESPACE  the namespace (default pta)
+#   KUBECONFIG        the remote cluster's kubeconfig (default ~/.kube/pta-remote.yaml, see pta-auth/README.md);
+#                     ~/.kube/config is never used
+#   PTA_NAMESPACE     the namespace (default pta)
+#   PTA_INSTANCE      the folder of deploy/ with the values (default jcloud)
+#   PTA_INSTANCE_ENV  the file of the instance's own values (default .env/deploy/.<instance>.env in the repository,
+#                     which git ignores)
 
 namespace=${PTA_NAMESPACE:-pta}
 export KUBECONFIG=${KUBECONFIG:-$HOME/.kube/pta-remote.yaml}
 
 # Rancher Desktop puts helm and kubectl here
 [[ -d "$HOME/.rd/bin" ]] && PATH="$HOME/.rd/bin:$PATH"
+
+lib_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+instance_name=${PTA_INSTANCE:-jcloud}
+instance="$lib_root/deploy/$instance_name"
+
+# Loads the instance's own values (its hosts, its database...) from its env file: deploy/<instance>/*.yaml are a
+# template whose placeholders, ${NAME}, they fill (see deploy/<instance>/<instance>.example.env). Each NAME_HOST also
+# gives NAME_HOST_TLS, the name of its certificate's Secret (the host, dots as dashes, then -tls).
+load_instance() {
+  local env_file=${PTA_INSTANCE_ENV:-$lib_root/.env/deploy/.$instance_name.env} name
+  [[ -d "$instance" ]] || { echo "no instance folder $instance" >&2; exit 1; }
+  [[ -f "$env_file" ]] || {
+    echo "no $env_file: copy deploy/$instance_name/$instance_name.example.env there and fill it in" >&2; exit 1; }
+  set -a
+  # shellcheck disable=SC1090
+  source "$env_file"
+  set +a
+  while read -r name; do
+    export "${name}_TLS=$(tr . - <<<"${!name}")-tls"
+  done < <(compgen -e | grep '_HOST$' || true)
+}
+
+# A file of the instance with its placeholders filled, on stdout; a placeholder without a value stops it.
+render() {
+  perl -pe 's/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/defined $ENV{$1} && $ENV{$1} ne "" ? $ENV{$1} : die "$ARGV: no value for $1\n"/ge' "$1"
+}
 
 # Checks the tools and the cluster (the remote one only: a local one is refused), and makes the namespace.
 k8s_init() {

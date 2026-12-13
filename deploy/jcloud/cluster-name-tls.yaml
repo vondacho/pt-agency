@@ -1,16 +1,16 @@
-# A certificate for the cluster's own name, env-4792067.jcloud.ik-server.com, served by ingress-nginx for every
+# A certificate for the cluster's own name (env-<number>.<Jelastic platform's domain>), served by ingress-nginx for every
 # Ingress of that name (/api, /grafana, the Stripe webhook, ...). Needed once a public IP is attached to the ingress
 # node: Jelastic then points the name at that IP instead of Infomaniak's shared load balancer (which brought its own
 # certificate), and kubectl reaches the API through ingress-nginx. Tied to no app, so the name keeps its certificate.
-# Apply: kubectl -n pta apply -f deploy/jcloud/cluster-name-tls.yaml
+# Apply: scripts/render-instance.sh deploy/jcloud/cluster-name-tls.yaml | kubectl -n pta apply -f -
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: cluster-name
   namespace: pta
 spec:
-  secretName: env-4792067-tls
-  dnsNames: [env-4792067.jcloud.ik-server.com]
+  secretName: ${JCLOUD_ENV}-tls
+  dnsNames: [${JCLOUD_HOST}]
   issuerRef:
     kind: Issuer
     name: letsencrypt
@@ -27,10 +27,10 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - hosts: [env-4792067.jcloud.ik-server.com]
-      secretName: env-4792067-tls
+    - hosts: [${JCLOUD_HOST}]
+      secretName: ${JCLOUD_ENV}-tls
   rules:
-    - host: env-4792067.jcloud.ik-server.com
+    - host: ${JCLOUD_HOST}
       http:
         paths:
           - path: /pta-cluster-name-tls

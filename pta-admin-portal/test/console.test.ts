@@ -183,6 +183,47 @@ describe('the console', () => {
     expect(res.body.detail).toBe('Missing X-PTA-Request header.');
   });
 
+  it("lists a business's brand files, shows one inert, adds, replaces and removes them", async () => {
+    stub.on('GET', '/tenants/luisa-castaneda/assets', { json: [
+      { name: 'theme.css', contentType: 'text/css; charset=utf-8', size: 120 },
+      { name: 'logo.png', contentType: 'image/png', size: 13045, width: 512, height: 512 }] });
+    const list = await request(app).get('/api/businesses/luisa-castaneda/files').set('Cookie', olga);
+    expect(list.status).toBe(200);
+    expect(list.body.map((f: { name: string }) => f.name)).toEqual(['logo.png', 'theme.css']);
+
+    stub.on('GET', '/tenants/luisa-castaneda/assets/logo.svg', { body: '<svg xmlns="http://www.w3.org/2000/svg"/>', type: 'image/svg+xml' });
+    const shown = await request(app).get('/api/businesses/luisa-castaneda/files/logo.svg').set('Cookie', olga);
+    expect(shown.status).toBe(200);
+    expect(shown.headers['content-type']).toContain('image/svg+xml');
+    expect(shown.headers['content-security-policy']).toContain('sandbox');
+
+    stub.on('PUT', '/tenants/luisa-castaneda/assets/banner-1.jpg', (r) => ({ json: { name: 'banner-1.jpg', contentType: 'image/jpeg', size: r.raw.length } }));
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    const added = await request(app).put('/api/businesses/luisa-castaneda/files/banner-1.jpg').set('Cookie', olga)
+      .set('X-PTA-Request', '1').set('Content-Type', 'application/octet-stream').send(jpeg);
+    expect(added.status).toBe(200);
+    expect(added.body).toMatchObject({ name: 'banner-1.jpg', size: 7 });
+    const sent = stub.received('PUT', '/tenants/luisa-castaneda/assets/banner-1.jpg')[0];
+    expect(sent.headers['content-type']).toBe('image/jpeg');
+    expect(sent.raw.equals(jpeg)).toBe(true);
+
+    stub.on('DELETE', '/tenants/luisa-castaneda/assets/banner-1.jpg', { status: 204 });
+    const removed = await request(app).delete('/api/businesses/luisa-castaneda/files/banner-1.jpg').set('Cookie', olga).set('X-PTA-Request', '1');
+    expect(removed.status).toBe(204);
+  });
+
+  it('takes only brand files named as the portals look for them, and not empty', async () => {
+    const send = (name: string, body: Buffer) => request(app).put(`/api/businesses/luisa-castaneda/files/${name}`)
+      .set('Cookie', olga).set('X-PTA-Request', '1').set('Content-Type', 'application/octet-stream').send(body);
+    expect((await send('Logo.PNG', Buffer.from('x'))).status).toBe(400);
+    expect((await send('script.js', Buffer.from('x'))).status).toBe(400);
+    expect((await send('logo.png', Buffer.alloc(0))).status).toBe(400);
+    expect(stub.received('PUT', /assets/)).toHaveLength(0);
+    // without the request header, nothing changes
+    const res = await request(app).delete('/api/businesses/luisa-castaneda/files/logo.png').set('Cookie', olga);
+    expect(res.status).toBe(403);
+  });
+
   it('gives the fees of the businesses with their names', async () => {
     stub.on('GET', '/platform/fees', { json: { from: '2026-12-01', to: '2026-12-04', businesses: [
       { business: 'luisa-castaneda', currency: 'chf', payments: 2, amount: 25000, fees: 1250, refunded: 10000, feesBack: 500 }] } });

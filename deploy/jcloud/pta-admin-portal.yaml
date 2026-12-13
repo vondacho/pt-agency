@@ -5,6 +5,6 @@ existingSecret: pta-admin-portal
 env:
   PTA_INVOICING_URL: http://pta-invoicing:8080
 ingress:
-  host: console.operhythm.online
+  host: ${PTA_CONSOLE_HOST}
   tls:
-    secretName: console-operhythm-online-tls
+    secretName: ${PTA_CONSOLE_HOST_TLS}

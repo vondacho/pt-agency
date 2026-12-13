@@ -6,6 +6,6 @@ env:
   PTA_CUSTOMER_URL: http://pta-customer:8080
   PTA_TRAINING_URL: http://pta-training:8080
 ingress:
-  host: coach.operhythm.online
+  host: ${PTA_COACH_HOST}
   tls:
-    secretName: coach-operhythm-online-tls
+    secretName: ${PTA_COACH_HOST_TLS}

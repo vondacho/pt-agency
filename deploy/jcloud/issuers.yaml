@@ -1,7 +1,7 @@
 # Let's Encrypt for the namespace pta: the cluster's ClusterIssuers (letsencrypt-prod, -staging) solve HTTP-01 with
 # the ingress class nginx-cert, which no controller serves; these solve with ingress-nginx (class nginx).
 # No contact e-mail: Let's Encrypt needs none (and sends no expiry notices any more); cert-manager renews.
-# Apply: kubectl -n pta apply -f deploy/jcloud/issuers.yaml
+# Apply: scripts/render-instance.sh deploy/jcloud/issuers.yaml | kubectl -n pta apply -f -
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:

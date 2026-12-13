@@ -370,3 +370,25 @@ fieldset.field {
     margin-bottom: 0.3rem;
   }
 }
+
+/* The console: a business's brand files, a preview of each picture on a checkerboard (transparency shows). */
+.brand-preview {
+  display: block;
+  max-width: 7rem;
+  max-height: 4rem;
+  border-radius: 0.3rem;
+  background: repeating-conic-gradient(var(--track) 0 25%, var(--surface) 0 50%) 0 0 / 12px 12px;
+}
+
+.brand-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: end;
+}
+
+/* a file picker inside a button-looking label: the label shows the keyboard focus */
+label.button:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

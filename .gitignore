@@ -1,9 +1,13 @@
 /.idea/
-
 ### Mac OS ###
 .DS_Store
 ### Node (the portals' servers) ###
 node_modules/
 /pta-*-portal/dist/
 /pta-*-portal/dev.log
-.vscode/
+**/.vscode/
+/.instances/
+### an instance's own values (deploy/<instance>/<instance>.example.env) ###
+/.*.env
+/.claude/
+/.env/

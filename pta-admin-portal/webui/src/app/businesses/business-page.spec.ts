@@ -68,6 +68,7 @@ describe('BusinessPage', () => {
     fixture.componentRef.setInput('id', 'luisa-castaneda');
     fixture.detectChanges();
     http.expectOne('/api/businesses/luisa-castaneda').flush(luisa);
+    http.expectOne('/api/businesses/luisa-castaneda/files').flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
@@ -93,5 +94,51 @@ describe('BusinessPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(page.querySelector('[role="status"]')?.textContent).toContain('luisa@example.ch: owner');
+  });
+
+  it('shows the brand files, uploads one under the name the portals look for, and removes one at the second click', async () => {
+    const fixture = TestBed.createComponent(BusinessPage);
+    fixture.componentRef.setInput('id', 'luisa-castaneda');
+    fixture.detectChanges();
+    http.expectOne('/api/businesses/luisa-castaneda').flush(luisa);
+    http.expectOne('/api/businesses/luisa-castaneda/files').flush([
+      { name: 'logo.png', contentType: 'image/png', size: 13045, width: 512, height: 512 },
+      { name: 'theme.css', contentType: 'text/css; charset=utf-8', size: 120 }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector<HTMLImageElement>('img.brand-preview')!.getAttribute('src')).toBe('/api/businesses/luisa-castaneda/files/logo.png?v=0');
+    expect(page.querySelector('.brand-files')!.textContent).toContain('13 KB · 512 × 512');
+
+    const picker = page.querySelector<HTMLInputElement>('input[data-add]')!;
+    const banner = new File([new Uint8Array([0xff, 0xd8, 0xff])], 'Banner-1.JPEG', { type: 'image/jpeg' });
+    Object.defineProperty(picker, 'files', { value: [banner] });
+    picker.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    [...page.querySelectorAll('button')].find(b => b.textContent === 'Upload')!.click();
+    const put = http.expectOne('/api/businesses/luisa-castaneda/files/banner-1.jpg');
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toBe(banner);
+    put.flush({ name: 'banner-1.jpg', contentType: 'image/jpeg', size: 3 });
+    await Promise.resolve();
+    http.expectOne('/api/businesses/luisa-castaneda/files').flush([{ name: 'theme.css', contentType: 'text/css', size: 120 }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('banner-1.jpg is saved');
+
+    const remove = page.querySelector<HTMLButtonElement>('[data-remove="theme.css"]')!;
+    remove.click();
+    fixture.detectChanges();
+    expect(remove.textContent?.trim()).toBe('Really remove');
+    http.expectNone(r => r.method === 'DELETE');
+    remove.click();
+    const del = http.expectOne('/api/businesses/luisa-castaneda/files/theme.css');
+    expect(del.request.method).toBe('DELETE');
+    del.flush(null);
+    await Promise.resolve();
+    http.expectOne('/api/businesses/luisa-castaneda/files').flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(page.querySelector('.empty')?.textContent).toContain('No brand file yet');
   });
 });
