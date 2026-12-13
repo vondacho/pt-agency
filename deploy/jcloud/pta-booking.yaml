@@ -1,0 +1,9 @@
+# pta-booking: sessions, bookings and the agenda; publishes its events on NATS
+module: pta-booking
+existingSecret: pta-booking
+env:
+  # NATS JetStream in the cluster (deploy/jcloud/nats.yaml); its password is PTA_NATS_PASSWORD in the Secret
+  PTA_NATS_URL: nats://pta-nats:4222
+  PTA_NATS_USERNAME: pta
+  PTA_CUSTOMER_URL: http://pta-customer:8080
+  PTA_SHOPPING_URL: http://pta-shopping:8080

@@ -1,0 +1,5 @@
+{{ include "pta-service.module" . }} {{ include "pta-service.tag" . }} in namespace {{ .Release.Namespace }}: http://{{ include "pta-service.name" . }}:8080 inside the cluster.
+{{- if .Values.ingress.enabled }}
+Public: {{ range .Values.ingress.paths }}https://{{ $.Values.ingress.host }}{{ $.Values.ingress.prefix }}{{ . }} {{ end }}
+{{- end }}
+Health: kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "pta-service.name" . }} 9000 && curl localhost:9000/q/health/ready

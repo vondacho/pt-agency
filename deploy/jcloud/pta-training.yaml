@@ -1,0 +1,3 @@
+# pta-training: each business's exercise library
+module: pta-training
+existingSecret: pta-training

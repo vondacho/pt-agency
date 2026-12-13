@@ -1,0 +1,42 @@
+# One of the platform's Quarkus services: its image, its environment and, when part of it is public, its Ingress.
+# Nothing secret here: the secrets come from the Secret named by existingSecret.
+
+# the module, e.g. pta-booking: the release's name by default, and its image's
+module: ""
+
+image:
+  # default ghcr.io/vondacho/pt-agency/<module>
+  repository: ""
+  # a published tag: sha-<commit> (from main), x.y.z (from a v*-<module> tag); default the chart's appVersion
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# the Secret whose keys become environment variables (database password, NATS password, API keys); empty: none
+existingSecret: ""
+
+# the service's environment (not secret), name: value
+env: {}
+
+# the image has quarkus-smallrye-health: probes on the management port's /q/health/*; else on the HTTP port
+health: true
+
+# a public part of the service, under a path of a shared host: https://<host><prefix><path> reaches <path>
+ingress:
+  enabled: false
+  className: nginx
+  host: ""
+  # e.g. /pta-invoicing
+  prefix: ""
+  # the service's own paths made public, e.g. [/webhooks/stripe]; nothing else of the service is reachable
+  paths: []
+  annotations: {}
+
+replicas: 1
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 768Mi

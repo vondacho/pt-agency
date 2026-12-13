@@ -1,0 +1,5 @@
+# pta-tenant: the businesses on the platform (none imported: they are registered in the console)
+module: pta-tenant
+existingSecret: pta-tenant
+env:
+  PTA_TENANT_IMPORT_DIR: ""

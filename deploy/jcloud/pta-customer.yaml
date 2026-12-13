@@ -1,0 +1,10 @@
+# pta-customer: the customers, their subscriptions and passes
+module: pta-customer
+existingSecret: pta-customer
+# no quarkus-smallrye-health in its image yet: probes on the HTTP port
+health: false
+env:
+  # NATS JetStream in the cluster (deploy/jcloud/nats.yaml); its password is PTA_NATS_PASSWORD in the Secret
+  PTA_NATS_URL: nats://pta-nats:4222
+  PTA_NATS_USERNAME: pta
+  PTA_SHOPPING_URL: http://pta-shopping:8080

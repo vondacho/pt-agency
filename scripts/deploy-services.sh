@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Deploys NATS and the platform's Quarkus services to the remote Kubernetes cluster with Helm: NATS from the official
+# chart nats/nats, each service from charts/pta-service with deploy/<instance>/services.yaml and <module>.yaml.
+#
+#   scripts/deploy-services.sh [module ...]
+#
+# [module ...]  nats, pta-tenant, pta-shopping, pta-training, pta-customer, pta-booking, pta-invoicing; default all, in
+#               that order (NATS first: the services that publish or consume connect at start)
+#
+# Environment (besides KUBECONFIG, PTA_NAMESPACE: see scripts/k8s-lib.sh):
+#   PTA_INSTANCE   the folder of deploy/ with the values (default jcloud)
+#   PTA_IMAGE_TAG  one image tag for every service; default each one's last successful ci-<x> run on main
+#
+# Before the first deployment, each release's Secret must exist in the namespace with the keys of
+# deploy/secrets/<release>.example.env (only their names are checked here, never their values), and PostgreSQL's
+# database pta its schemas and users (pta-storage/README.md).
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+source "$root/scripts/k8s-lib.sh"
+instance="$root/deploy/${PTA_INSTANCE:-jcloud}"
+all=(nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing)
+nats_chart_version=2.15.3
+
+[[ -d "$instance" ]] || { echo "no instance folder $instance" >&2; exit 1; }
+modules=("$@")
+[[ ${#modules[@]} -gt 0 ]] || modules=("${all[@]}")
+for module in "${modules[@]}"; do
+  [[ " ${all[*]} " == *" $module "* ]] || { echo "unknown module $module (one of: ${all[*]})" >&2; exit 1; }
+done
+
+k8s_init
+
+for module in "${modules[@]}"; do
+  if [[ $module == nats ]]; then
+    echo "--- pta-nats (nats/nats $nats_chart_version)"
+    check_secret pta-nats "$root/deploy/secrets/pta-nats.example.env"
+    helm repo list -o json 2>/dev/null | grep -q '"https://nats-io.github.io/k8s/helm/charts/"' \
+      || helm repo add nats https://nats-io.github.io/k8s/helm/charts/ >/dev/null
+    helm repo update nats >/dev/null
+    helm upgrade --install pta-nats nats/nats --version "$nats_chart_version" --namespace "$namespace" \
+      -f "$instance/nats.yaml" --wait --timeout 10m
+    kubectl -n "$namespace" rollout status statefulset/pta-nats --timeout=120s
+    continue
+  fi
+  tag=${PTA_IMAGE_TAG:-$(ci_tag "ci-${module#pta-}.yml")}
+  echo "--- $module ($tag)"
+  check_secret "$module" "$root/deploy/secrets/$module.example.env"
+  helm upgrade --install "$module" "$root/charts/pta-service" --namespace "$namespace" \
+    -f "$instance/services.yaml" -f "$instance/$module.yaml" --set image.tag="$tag" --wait --timeout 10m
+  helm -n "$namespace" get notes "$module"
+done

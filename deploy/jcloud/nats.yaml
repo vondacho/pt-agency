@@ -1,0 +1,30 @@
+# NATS JetStream for the services' events (pta-booking publishes, pta-customer and pta-invoicing consume), from the
+# official chart nats/nats (https://nats-io.github.io/k8s/helm/charts/), release pta-nats: nats://pta-nats:4222 inside
+# the cluster only. One server; the streams on a volume of the default storage class (NFS). One user, pta, whose
+# password is PTA_NATS_PASSWORD in the Secret pta-nats (the same value as in the services' Secrets).
+config:
+  cluster:
+    enabled: false
+  jetstream:
+    enabled: true
+    fileStore:
+      pvc:
+        size: 5Gi
+  merge:
+    authorization:
+      user: pta
+      password: << $PTA_NATS_PASSWORD >>
+container:
+  env:
+    PTA_NATS_PASSWORD:
+      valueFrom:
+        secretKeyRef:
+          name: pta-nats
+          key: PTA_NATS_PASSWORD
+  merge:
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { memory: 512Mi }
+# nats-box would need the password too; kubectl exec into pta-nats-0 instead
+natsBox:
+  enabled: false

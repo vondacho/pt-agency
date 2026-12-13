@@ -1,0 +1,21 @@
+# pta-invoicing: orders paid through Stripe Checkout (test mode: sk_test_ keys in the Secret pta-invoicing)
+module: pta-invoicing
+existingSecret: pta-invoicing
+env:
+  # NATS JetStream in the cluster (deploy/jcloud/nats.yaml); its password is PTA_NATS_PASSWORD in the Secret
+  PTA_NATS_URL: nats://pta-nats:4222
+  PTA_NATS_USERNAME: pta
+  PTA_SHOPPING_URL: http://pta-shopping:8080
+  PTA_CUSTOMER_URL: http://pta-customer:8080
+  PTA_BOOKING_URL: http://pta-booking:8080
+  PTA_TRAINING_URL: http://pta-training:8080
+  PTA_TENANT_URL: http://pta-tenant:8080
+# Stripe's notifications only: https://env-4792067.jcloud.ik-server.com/pta-invoicing/webhooks/stripe (the endpoint of
+# both webhooks in the Stripe Dashboard, the account's and Connect's). TLS ends at Infomaniak's shared load balancer.
+ingress:
+  enabled: true
+  host: env-4792067.jcloud.ik-server.com
+  prefix: /pta-invoicing
+  paths: [/webhooks/stripe]
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"

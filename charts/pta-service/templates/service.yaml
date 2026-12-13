@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "pta-service.name" . }}
+  labels:
+    {{- include "pta-service.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "pta-service.selector" . | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+    - name: management
+      port: 9000
+      targetPort: management

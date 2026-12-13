@@ -1,0 +1,3 @@
+# pta-shopping: the articles on sale
+module: pta-shopping
+existingSecret: pta-shopping
