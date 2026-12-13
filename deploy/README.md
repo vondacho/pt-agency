@@ -5,13 +5,31 @@ The platform on a remote Kubernetes cluster, with Helm, from this machine. Acces
 
 | Release | Chart | Values | Secret |
 |---|---|---|---|
-| `pta-auth` | `pta-auth/chart` | `pta-auth/chart/values-jcloud.yaml` | `pta-auth` |
+| `pta-auth` | `pta-auth/chart` | `pta-auth/chart/values-operhythm.yaml` (https://auth.operhythm.online) | `pta-auth` |
 | `pta-nats` | `nats/nats` (official) | `jcloud/nats.yaml` | `pta-nats` |
 | `pta-tenant`, `pta-shopping`, `pta-training`, `pta-customer`, `pta-booking`, `pta-invoicing` | `charts/pta-service` | `jcloud/services.yaml`, `jcloud/<module>.yaml` | `pta-<module>` |
 
 The services are reached inside the cluster only (`http://pta-<module>:8080`), but for Stripe's notifications:
-`https://env-4792067.jcloud.ik-server.com/pta-invoicing/webhooks/stripe`. The portals come later, each at a host of its
-own.
+`https://env-4792067.jcloud.ik-server.com/pta-invoicing/webhooks/stripe`.
+
+## Addresses and TLS
+
+The ingress node (node222598) has the public IP 83.228.253.72; the cluster's own name points to it as well. The
+records `auth`, `move`, `office`, `coach`, `console` of operhythm.online point to it:
+
+| Address | What |
+|---|---|
+| `https://auth.operhythm.online` | Keycloak (pta-auth) |
+| `https://move.operhythm.online` | pta-customers-portal (to come) |
+| `https://office.operhythm.online`, `coach.`, `console.` | the back office, coaches' and admin portals (to come) |
+
+Certificates come from Let's Encrypt through the Issuers of `jcloud/issuers.yaml` (the cluster's ClusterIssuers solve
+with an ingress class nothing serves): an Ingress annotated `cert-manager.io/issuer: letsencrypt` with a TLS secret
+gets one. The cluster's own name has its own (`jcloud/cluster-name-tls.yaml`): kubectl reaches the API through
+ingress-nginx.
+
+**Capacity**: the cluster has one worker node (4 GiB), nearly full. Keycloak is updated with `Recreate` (the old pod
+stops first); the portals need another worker node, or more memory.
 
 ## Before the first deployment
 

@@ -8,6 +8,8 @@ metadata:
     {{- include "pta-auth.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicas }}
+  strategy:
+    type: {{ .Values.updateStrategy }}
   selector:
     matchLabels:
       {{- include "pta-auth.selector" . | nindent 6 }}

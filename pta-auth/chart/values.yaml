@@ -55,6 +55,11 @@ ingress:
     secretName: ""
 
 replicas: 1
+# RollingUpdate (the new pod ready before the old one stops: needs room for both) or Recreate (the old one stops
+# first: a minute without sign-in, on a node short of memory). From RollingUpdate to Recreate on a release already
+# installed, first: kubectl -n pta patch deployment pta-auth --type=json \
+#   -p '[{"op":"remove","path":"/spec/strategy/rollingUpdate"},{"op":"replace","path":"/spec/strategy/type","value":"Recreate"}]'
+updateStrategy: RollingUpdate
 
 resources:
   requests:
