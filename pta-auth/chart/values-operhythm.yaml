@@ -1,0 +1,37 @@
+# pta-auth on the Jelastic cluster (env-4792067.jcloud.ik-server.com), for the platform operhythm.online.
+# Nothing secret here: the secrets are in the Secret pta-auth (see secret.example.env).
+# Deploy: scripts/deploy-auth.sh pta-auth/chart/values-operhythm.yaml
+
+hostname: https://auth.operhythm.online
+
+database:
+  # Jelastic PostgreSQL env-0153025, primary and standby on the private network (reachable from the cluster; the
+  # public name goes through the shared load balancers, which do not carry 5432). Keycloak writes to whichever is
+  # primary. No TLS: the servers do not offer it (checked 2026-12-13); the traffic stays on the private network.
+  url: jdbc:postgresql://10.100.38.93:5432,10.100.38.94:5432/keycloak?targetServerType=primary
+
+realm:
+  # the portals' addresses, brand and language: read at the realm's first import only
+  wwwUrl: https://www.operhythm.online
+  backofficeUrl: https://office.operhythm.online
+  workspaceUrl: https://coach.operhythm.online
+  consoleUrl: https://console.operhythm.online
+  brandName: Operhythm
+  defaultLocale: en
+
+smtp:
+  # Infomaniak's SMTP (STARTTLS, authenticated as the mailbox no-reply@operhythm.online: PTA_SMTP_USERNAME and
+  # PTA_SMTP_PASSWORD in the Secret); the sender is that mailbox, so SPF and DMARC (p=reject) pass
+  host: mail.infomaniak.com
+  port: "587"
+  from: no-reply@operhythm.online
+
+ingress:
+  host: auth.operhythm.online
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"
+    # the certificate from Let's Encrypt (HTTP-01 through ingress-nginx): auth.operhythm.online must point to the
+    # public IP of the ingress node first
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  tls:
+    secretName: auth-operhythm-online-tls
