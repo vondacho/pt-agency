@@ -16,7 +16,7 @@ realm:
   backofficeUrl: https://office.operhythm.online
   workspaceUrl: https://coach.operhythm.online
   consoleUrl: https://console.operhythm.online
-  brandName: Operhythm
+  brandName: operhythm
   defaultLocale: en
 
 smtp:
