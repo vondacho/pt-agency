@@ -32,6 +32,10 @@ ingress-nginx.
 **Capacity**: two worker nodes of 4 GiB (node222598, with the public IP and ingress-nginx, and node223165). Keycloak is
 updated with `Recreate` (the old pod stops first).
 
+A business registered in the console has no brand: `scripts/push-brand.py instances/<slug> <pta-tenant URL>
+--keep-languages` sends an instance folder's (texts and files) through `kubectl -n pta port-forward svc/pta-tenant
+18086:8080`, keeping what the console set.
+
 A portal serves the business whose portal answers at the request's host, as pta-tenant registers it: until a business
 is registered in the console with `www:move.operhythm.online`, `backoffice:office.operhythm.online`,
 `workspace:coach.operhythm.online`, those three answer 404.
