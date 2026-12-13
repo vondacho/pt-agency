@@ -25,6 +25,10 @@ spec:
       {{- end }}
       securityContext:
         runAsNonRoot: true
+        {{- with .Values.runAsUser }}
+        runAsUser: {{ . }}
+        runAsGroup: {{ . }}
+        {{- end }}
       containers:
         - name: {{ include "pta-service.module" . }}
           image: {{ include "pta-service.image" . }}

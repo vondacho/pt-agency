@@ -37,6 +37,10 @@ ingress:
     # the certificate's Secret (with cert-manager: the annotation cert-manager.io/issuer); empty: no TLS here
     secretName: ""
 
+# the image's user by number, when its image names it (node:alpine's user node is 1000): runAsNonRoot can only check a
+# number; empty: the image's own (the Quarkus images' 185)
+runAsUser: ""
+
 replicas: 1
 
 resources:
