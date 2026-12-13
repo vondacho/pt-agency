@@ -9,7 +9,8 @@ image:
 # for a private package: the name of a docker-registry Secret
 imagePullSecrets: []
 
-# Keycloak's public URL (KC_HOSTNAME), e.g. https://auth.example.ch
+# Keycloak's public URL (KC_HOSTNAME), e.g. https://auth.example.ch, or with a path, e.g. https://example.ch/auth: then
+# the Ingress serves that path and strips it for Keycloak, which runs at / and makes its links from this URL
 hostname: ""
 
 database:

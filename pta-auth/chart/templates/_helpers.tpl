@@ -22,3 +22,8 @@ helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
 {{- define "pta-auth.host" -}}
 {{- .Values.ingress.host | default (regexReplaceAll "^https?://([^/:]+).*$" .Values.hostname "${1}") -}}
 {{- end -}}
+
+{{/* the path of the hostname's URL, without the trailing slash; empty when Keycloak is at the root */}}
+{{- define "pta-auth.path" -}}
+{{- regexReplaceAll "^https?://[^/]+" .Values.hostname "" | trimSuffix "/" -}}
+{{- end -}}

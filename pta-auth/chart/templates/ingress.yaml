@@ -1,14 +1,22 @@
 {{- if .Values.ingress.enabled }}
 {{- $host := required "ingress.host or hostname is required" (include "pta-auth.host" .) }}
+{{- $path := include "pta-auth.path" . }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "pta-auth.name" . }}
   labels:
     {{- include "pta-auth.labels" . | nindent 4 }}
-  {{- with .Values.ingress.annotations }}
+  {{- if or .Values.ingress.annotations $path }}
   annotations:
+    {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- if $path }}
+    # Keycloak runs at /: the hostname's path is stripped here
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    {{- end }}
   {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
@@ -21,8 +29,13 @@ spec:
     - host: {{ $host | quote }}
       http:
         paths:
+          {{- if $path }}
+          - path: {{ printf "%s(/|$)(.*)" $path }}
+            pathType: ImplementationSpecific
+          {{- else }}
           - path: /
             pathType: Prefix
+          {{- end }}
             backend:
               service:
                 name: {{ include "pta-auth.name" . }}

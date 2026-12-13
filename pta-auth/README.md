@@ -110,6 +110,10 @@ Prerequisites:
   portals' URLs, brand, SMTP server and Ingress TLS (a cert-manager issuer annotation, or the certificate's Secret).
 - **DNS**: the hostname to ingress-nginx's external address.
 
+The `hostname` may carry a path, e.g. `https://example.ch/pta-auth`, to share a host with other services: the Ingress
+then serves that path and strips it, Keycloak runs at `/` and builds its links, cookies and issuer from the hostname
+(`chart/values-jcloud.yaml`: under the Jelastic environment's own name, behind its shared TLS load balancer).
+
 Then `scripts/deploy-auth.sh <values file> [image tag]` (default: the image of the last `ci-auth` run on `main`). It
 refuses a kubeconfig that points to a local cluster, checks the Secret's keys (not their values), and waits for
 Keycloak to be ready (`/health/ready` on the management port 9000, inside the cluster only). Upgrading is the same
