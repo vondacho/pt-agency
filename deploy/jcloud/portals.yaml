@@ -1,0 +1,22 @@
+# What every portal of the Jelastic cluster shares; each one's own values come after, in jcloud/<portal>.yaml.
+# Nothing secret here: each portal's Secret pta-<portal> (see deploy/secrets/).
+# Deploy: scripts/deploy-services.sh <portal ...>
+env:
+  # behind ingress-nginx: its X-Forwarded-* headers give the scheme and host (the business is found by the host)
+  PTA_BEHIND_PROXY: "true"
+  PTA_OIDC_URL: https://auth.operhythm.online/realms/pta
+  PTA_TENANT_URL: http://pta-tenant:8080
+ingress:
+  enabled: true
+  annotations:
+    # the certificate from the Issuer of namespace pta (deploy/jcloud/issuers.yaml)
+    cert-manager.io/issuer: letsencrypt
+    # the session cookie holds the tokens (sealed, in chunks): large response headers
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"
+# Node: a few dozen MiB
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 384Mi

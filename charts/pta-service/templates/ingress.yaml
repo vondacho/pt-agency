@@ -1,28 +1,42 @@
 {{- if .Values.ingress.enabled }}
-{{- $prefix := required "ingress.prefix is required, e.g. /pta-invoicing" .Values.ingress.prefix | trimSuffix "/" }}
-{{- if not .Values.ingress.paths }}{{ fail "ingress.paths is required, e.g. [/webhooks/stripe]" }}{{ end }}
+{{- $prefix := .Values.ingress.prefix | default "" | trimSuffix "/" }}
+{{- $paths := .Values.ingress.paths | default (list "/") }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "pta-service.name" . }}
   labels:
     {{- include "pta-service.labels" . | nindent 4 }}
+  {{- if or .Values.ingress.annotations $prefix }}
   annotations:
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
+    {{- if $prefix }}
     # <prefix><path> reaches <path>, and only the paths listed
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/rewrite-target: $1
+    {{- end }}
+  {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
+  {{- with .Values.ingress.tls.secretName }}
+  tls:
+    - hosts: [{{ $.Values.ingress.host | quote }}]
+      secretName: {{ . }}
+  {{- end }}
   rules:
     - host: {{ required "ingress.host is required" .Values.ingress.host | quote }}
       http:
         paths:
-          {{- range .Values.ingress.paths }}
+          {{- range $paths }}
+          {{- if $prefix }}
           - path: {{ printf "%s(%s)$" $prefix . }}
             pathType: ImplementationSpecific
+          {{- else }}
+          - path: {{ . }}
+            pathType: Prefix
+          {{- end }}
             backend:
               service:
                 name: {{ include "pta-service.name" $ }}

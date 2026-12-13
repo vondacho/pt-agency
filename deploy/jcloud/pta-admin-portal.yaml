@@ -1,0 +1,10 @@
+# pta-admin-portal: the platform operator's console (client pta-console, whose service account calls Keycloak's admin
+# API): the businesses, their hosts, the fees
+module: pta-admin-portal
+existingSecret: pta-admin-portal
+env:
+  PTA_INVOICING_URL: http://pta-invoicing:8080
+ingress:
+  host: console.operhythm.online
+  tls:
+    secretName: console-operhythm-online-tls

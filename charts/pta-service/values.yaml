@@ -1,4 +1,5 @@
-# One of the platform's Quarkus services: its image, its environment and, when part of it is public, its Ingress.
+# One of the platform's services (Quarkus) or portals (Node): its image, its environment and, when public, its Ingress.
+# Both listen on 8080, with their health checks on 9000 (/q/health/*).
 # Nothing secret here: the secrets come from the Secret named by existingSecret.
 
 # the module, e.g. pta-booking: the release's name by default, and its image's
@@ -21,16 +22,20 @@ env: {}
 # the image has quarkus-smallrye-health: probes on the management port's /q/health/*; else on the HTTP port
 health: true
 
-# a public part of the service, under a path of a shared host: https://<host><prefix><path> reaches <path>
+# Public, at a host of its own (a portal: paths [/] by default), or only some paths under a prefix of a shared host
+# (https://<host><prefix><path> reaches <path>: pta-invoicing's Stripe webhook)
 ingress:
   enabled: false
   className: nginx
   host: ""
-  # e.g. /pta-invoicing
+  # e.g. /pta-invoicing; empty: the paths as they are
   prefix: ""
-  # the service's own paths made public, e.g. [/webhooks/stripe]; nothing else of the service is reachable
+  # the paths made public, e.g. [/webhooks/stripe]; default [/]
   paths: []
   annotations: {}
+  tls:
+    # the certificate's Secret (with cert-manager: the annotation cert-manager.io/issuer); empty: no TLS here
+    secretName: ""
 
 replicas: 1
 

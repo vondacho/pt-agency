@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Makes the services' Secret files with new random passwords, outside the repository, and the SQL that creates their
-# PostgreSQL users and schemas with the same passwords. Prints no value.
+# Makes the services' and portals' Secret files with new random passwords, outside the repository, and the SQL that
+# creates the services' PostgreSQL users and schemas with the same passwords. Prints no value. A portal's file takes its
+# Keycloak client's secret from <folder>/pta-auth.env (the Secret pta-auth's file), when there.
 #
-#   scripts/new-service-secrets.sh <folder>      e.g. ~/.config/pta
+#   scripts/new-service-secrets.sh <folder>      e.g. ~/.pta/config/pta
 #
-# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services, pta-schemas.sql. A file there
-# already is kept. Then:
+# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services and the four portals,
+# pta-schemas.sql. A file there already is kept. Then:
 #   1. run pta-schemas.sql in the database pta, as its owner (phpPgAdmin or psql);
 #   2. fill in the Stripe keys of pta-invoicing.env (test mode: sk_test_..., whsec_...);
 #   3. create each Secret: kubectl -n pta create secret generic <name> --from-env-file=<folder>/<name>.env
@@ -47,5 +48,20 @@ for module in tenant shopping training customer booking invoicing; do
       "$module" "$password" "$module" "$module" "$module" >> "$sql"
   fi
   echo "made $file"
+done
+# the portals: their Keycloak client's secret (from pta-auth.env), a new session secret
+auth="$dir/pta-auth.env"
+from_auth() { [[ -f "$auth" ]] && sed -n "s/^$1=//p" "$auth" || true; }
+for entry in customers-portal:PTA_WWW_CLIENT_SECRET backoffice-portal:PTA_BACKOFFICE_CLIENT_SECRET \
+             coaches-portal:PTA_WORKSPACE_CLIENT_SECRET admin-portal:PTA_CONSOLE_CLIENT_SECRET; do
+  portal=${entry%%:*} client=${entry#*:}
+  file="$dir/pta-$portal.env"
+  if [[ -f "$file" ]]; then echo "kept $file"; continue; fi
+  {
+    printf 'PTA_OIDC_SECRET=%s\n' "$(from_auth "$client")"
+    [[ $portal == customers-portal ]] && printf 'PTA_REGISTRATION_CLIENT_SECRET=%s\n' "$(from_auth PTA_REGISTRATION_CLIENT_SECRET)"
+    printf 'PTA_SESSION_SECRET=%s\n' "$(secret)"
+  } > "$file"
+  [[ -f "$auth" ]] && echo "made $file" || echo "made $file (no $auth: fill in PTA_OIDC_SECRET)"
 done
 echo "SQL: $sql$([[ $keep_sql == 1 ]] && echo ' (kept: it may not match new files)')"

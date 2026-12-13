@@ -1,6 +1,6 @@
 apiVersion: v2
 name: pta-service
-description: One of the platform's Quarkus services (pta-booking, pta-customer, ...), behind ingress-nginx when exposed
+description: One of the platform's services (pta-booking, ...) or portals (pta-customers-portal, ...), behind ingress-nginx when exposed
 type: application
-version: 0.1.0
+version: 0.2.0
 appVersion: "main"

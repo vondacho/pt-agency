@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Deploys NATS and the platform's Quarkus services to the remote Kubernetes cluster with Helm: NATS from the official
-# chart nats/nats, each service from charts/pta-service with deploy/<instance>/services.yaml and <module>.yaml.
+# Deploys NATS, the platform's services and its portals to the remote Kubernetes cluster with Helm: NATS from the
+# official chart nats/nats, each service or portal from charts/pta-service with deploy/<instance>/services.yaml (a
+# portal: portals.yaml) and <module>.yaml.
 #
 #   scripts/deploy-services.sh [module ...]
 #
-# [module ...]  nats, pta-tenant, pta-shopping, pta-training, pta-customer, pta-booking, pta-invoicing; default all, in
-#               that order (NATS first: the services that publish or consume connect at start)
+# [module ...]  nats, pta-tenant, pta-shopping, pta-training, pta-customer, pta-booking, pta-invoicing,
+#               pta-customers-portal, pta-backoffice-portal, pta-coaches-portal, pta-admin-portal; default all, in that
+#               order (NATS first: the services that publish or consume connect at start; the portals last)
 #
 # Environment (besides KUBECONFIG, PTA_NAMESPACE: see scripts/k8s-lib.sh):
 #   PTA_INSTANCE   the folder of deploy/ with the values (default jcloud)
@@ -19,7 +21,8 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/scripts/k8s-lib.sh"
 instance="$root/deploy/${PTA_INSTANCE:-jcloud}"
-all=(nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing)
+all=(nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing
+  pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal)
 nats_chart_version=2.15.3
 
 [[ -d "$instance" ]] || { echo "no instance folder $instance" >&2; exit 1; }
@@ -46,7 +49,8 @@ for module in "${modules[@]}"; do
   tag=${PTA_IMAGE_TAG:-$(ci_tag "ci-${module#pta-}.yml")}
   echo "--- $module ($tag)"
   check_secret "$module" "$root/deploy/secrets/$module.example.env"
+  [[ $module == *-portal ]] && shared=portals.yaml || shared=services.yaml
   helm upgrade --install "$module" "$root/charts/pta-service" --namespace "$namespace" \
-    -f "$instance/services.yaml" -f "$instance/$module.yaml" --set image.tag="$tag" --wait --timeout 10m
+    -f "$instance/$shared" -f "$instance/$module.yaml" --set image.tag="$tag" --wait --timeout 10m
   helm -n "$namespace" get notes "$module"
 done

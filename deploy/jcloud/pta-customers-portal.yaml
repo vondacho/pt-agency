@@ -1,0 +1,13 @@
+# pta-customers-portal: a business's site for its customers (client pta-www). Keycloak's realm lists its address.
+module: pta-customers-portal
+existingSecret: pta-customers-portal
+env:
+  PTA_BOOKING_URL: http://pta-booking:8080
+  PTA_CUSTOMER_URL: http://pta-customer:8080
+  PTA_SHOPPING_URL: http://pta-shopping:8080
+  PTA_INVOICING_URL: http://pta-invoicing:8080
+  PTA_TRAINING_URL: http://pta-training:8080
+ingress:
+  host: move.operhythm.online
+  tls:
+    secretName: move-operhythm-online-tls

@@ -1,0 +1,11 @@
+# pta-coaches-portal: the coaches' workspace (client pta-workspace)
+module: pta-coaches-portal
+existingSecret: pta-coaches-portal
+env:
+  PTA_BOOKING_URL: http://pta-booking:8080
+  PTA_CUSTOMER_URL: http://pta-customer:8080
+  PTA_TRAINING_URL: http://pta-training:8080
+ingress:
+  host: coach.operhythm.online
+  tls:
+    secretName: coach-operhythm-online-tls
