@@ -1,0 +1,42 @@
+# A certificate for the cluster's own name, env-4792067.jcloud.ik-server.com, served by ingress-nginx for every
+# Ingress of that name (/api, /grafana, the Stripe webhook, ...). Needed once a public IP is attached to the ingress
+# node: Jelastic then points the name at that IP instead of Infomaniak's shared load balancer (which brought its own
+# certificate), and kubectl reaches the API through ingress-nginx. Tied to no app, so the name keeps its certificate.
+# Apply: kubectl -n pta apply -f deploy/jcloud/cluster-name-tls.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cluster-name
+  namespace: pta
+spec:
+  secretName: env-4792067-tls
+  dnsNames: [env-4792067.jcloud.ik-server.com]
+  issuerRef:
+    kind: Issuer
+    name: letsencrypt
+---
+# only declares the certificate for the name (an Ingress needs a rule: one path, answered 404 by default)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cluster-name-tls
+  namespace: pta
+  annotations:
+    # the shared load balancer still speaks HTTP to the name until the IP is attached: no redirect
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [env-4792067.jcloud.ik-server.com]
+      secretName: env-4792067-tls
+  rules:
+    - host: env-4792067.jcloud.ik-server.com
+      http:
+        paths:
+          - path: /pta-cluster-name-tls
+            pathType: Exact
+            backend:
+              service:
+                name: pta-auth
+                port:
+                  name: management

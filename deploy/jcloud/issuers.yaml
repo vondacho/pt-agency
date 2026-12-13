@@ -1,0 +1,34 @@
+# Let's Encrypt for the namespace pta: the cluster's ClusterIssuers (letsencrypt-prod, -staging) solve HTTP-01 with
+# the ingress class nginx-cert, which no controller serves; these solve with ingress-nginx (class nginx).
+# No contact e-mail: Let's Encrypt needs none (and sends no expiry notices any more); cert-manager renews.
+# Apply: kubectl -n pta apply -f deploy/jcloud/issuers.yaml
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: letsencrypt
+  namespace: pta
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-account
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: nginx
+---
+# for trying: certificates not trusted by browsers, but generous limits
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: letsencrypt-staging
+  namespace: pta
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-staging-account
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: nginx
