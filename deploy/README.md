@@ -26,6 +26,8 @@ cluster: Jaeger's (`http://jaeger-collector.<namespace>:4318`) or Grafana Alloy'
 on NATS (the trace context travels in the message's headers), their PostgreSQL queries included. The portals are not
 traced: a trace starts at the service a portal calls.
 Elsewhere (development, tests) tracing is off, unless `PTA_OTEL_DISABLED=false` and `PTA_OTEL_ENDPOINT` are set.
+With `tracing: true` (`jcloud/services.yaml`) a trace also names its namespace and pod (`k8s.namespace.name`,
+`k8s.pod.name`).
 
 ## Addresses and TLS
 

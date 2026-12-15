@@ -1,6 +1,8 @@
 # What every service of the Jelastic cluster shares; each one's own values come after,
 # in jcloud/<module>.yaml. Nothing secret here: each service's Secret pta-<module> (see deploy/secrets/).
 # Deploy: scripts/deploy-services.sh [module ...]
+# traces naming their namespace and pod (k8s.namespace.name, k8s.pod.name)
+tracing: true
 env:
   # Jelastic PostgreSQL: its primary's address on the private network (no TLS offered). The services' reactive client
   # takes a single host: no automatic failover to a standby.

@@ -19,6 +19,9 @@ existingSecret: ""
 # the service's environment (not secret), name: value
 env: {}
 
+# a Quarkus service sending traces: they name the namespace and the pod (k8s.namespace.name, k8s.pod.name)
+tracing: false
+
 # the image has quarkus-smallrye-health: probes on the management port's /q/health/*; else on the HTTP port
 health: true
 
