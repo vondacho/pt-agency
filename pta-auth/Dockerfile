@@ -29,9 +29,9 @@ FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION}
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 ENV KC_CACHE=local
 # memory: the heap from the container's limit, at most half of it (the rest: metaspace, code cache, threads), and
-# reserved as it grows rather than at the start; the serial collector, lighter than G1 for a small heap and one pod
+# reserved as it grows rather than at the start. The collector stays Keycloak's (G1, in its JAVA_OPTS): another one
+# in JAVA_OPTS_APPEND stops the JVM at its start (multiple garbage collectors selected)
 ENV JAVA_OPTS_KC_HEAP="-XX:InitialRAMPercentage=10 -XX:MaxRAMPercentage=50"
-ENV JAVA_OPTS_APPEND="-XX:+UseSerialGC"
 # imported by --import-realm when the realm does not exist yet (an existing realm is left as it is)
 COPY --chown=keycloak:keycloak realm/prod/pta-realm.json /opt/keycloak/data/import/pta-realm.json
 EXPOSE 8443 9000
