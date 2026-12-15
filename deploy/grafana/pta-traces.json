@@ -1,0 +1,129 @@
+{
+  "title": "Traces by service",
+  "uid": "pta-traces",
+  "description": "The last 20 traces of each service chosen, in the namespace chosen (Jaeger, by the resource attribute k8s.namespace.name)",
+  "tags": [
+    "traces",
+    "jaeger"
+  ],
+  "editable": true,
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "templating": {
+    "list": [
+      {
+        "name": "prometheus",
+        "label": "Metrics",
+        "type": "datasource",
+        "query": "prometheus",
+        "hide": 2,
+        "current": {}
+      },
+      {
+        "name": "namespace",
+        "label": "Namespace",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "query": {
+          "query": "label_values(kube_deployment_created, namespace)",
+          "refId": "namespaces"
+        },
+        "definition": "label_values(kube_deployment_created, namespace)",
+        "refresh": 1,
+        "sort": 1,
+        "current": {
+          "text": "pta",
+          "value": "pta"
+        }
+      },
+      {
+        "name": "service",
+        "label": "Services",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "query": {
+          "query": "label_values(kube_deployment_created{namespace=\"$namespace\"}, deployment)",
+          "refId": "services"
+        },
+        "definition": "label_values(kube_deployment_created{namespace=\"$namespace\"}, deployment)",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "pta-booking",
+            "pta-customer",
+            "pta-invoicing",
+            "pta-shopping",
+            "pta-tenant",
+            "pta-training"
+          ],
+          "value": [
+            "pta-booking",
+            "pta-customer",
+            "pta-invoicing",
+            "pta-shopping",
+            "pta-tenant",
+            "pta-training"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "$service",
+      "repeat": "service",
+      "repeatDirection": "v",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "jaeger",
+        "uid": "jaeger"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "jaeger",
+            "uid": "jaeger"
+          },
+          "queryType": "search",
+          "service": "$service",
+          "tags": "k8s.namespace.name=$namespace",
+          "limit": 20
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Start time",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    }
+  ]
+}

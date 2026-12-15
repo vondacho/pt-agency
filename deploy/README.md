@@ -29,6 +29,18 @@ Elsewhere (development, tests) tracing is off, unless `PTA_OTEL_DISABLED=false` 
 With `tracing: true` (`jcloud/services.yaml`) a trace also names its namespace and pod (`k8s.namespace.name`,
 `k8s.pod.name`).
 
+The Grafana dashboard **Traces by service** (`grafana/pta-traces.json`) lists the last 20 traces of each service chosen,
+in the namespace chosen (both from Prometheus' kube-state-metrics), from a Jaeger data source of uid `jaeger`. On the
+cluster's Grafana, a Helm release installed by Jelastic, it is one of the release's dashboards:
+
+```shell
+helm -n kubernetes-monitoring upgrade monitoring-grafana <its chart> --reuse-values \
+  --set-file dashboards.default.pta-traces.json=deploy/grafana/pta-traces.json
+```
+
+Its chart is the one the release holds (it bundles Jelastic's dashboards, which the public grafana chart lacks): rebuilt
+from the release's record (`sh.helm.release.v1.monitoring-grafana.v<n>`), never taken from the public repository.
+
 ## Addresses and TLS
 
 The ingress node (the one running ingress-nginx, on ports 80 and 443) has a public IP; Jelastic then points the
