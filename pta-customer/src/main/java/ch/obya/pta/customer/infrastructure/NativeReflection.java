@@ -1,0 +1,23 @@
+package ch.obya.pta.customer.infrastructure;
+
+import io.quarkus.runtime.annotations.RegisterForReflection;
+
+/**
+ * What Jackson reads and writes outside the REST endpoints (which Quarkus registers itself), by name (some are not
+ * public): the documents stored as JSON (pta-storage), their nested classes and the domain types they hold, and the
+ * messages kept or received as JSON. A native image keeps the reflection data of these classes only. A new document
+ * class goes here too.
+ */
+@RegisterForReflection(classNames = {
+        "ch.obya.pta.customer.domain.entity.SubscriptionRequest$Status",
+        "ch.obya.pta.customer.domain.vo.Person$Gender",
+        "ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument",
+        "ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument$RequestDocument",
+        "ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument$SubscriptionDocument",
+        "ch.obya.pta.customer.infrastructure.messaging.BookingEventsConsumer$BookingEvent"
+})
+public final class NativeReflection {
+
+    private NativeReflection() {
+    }
+}
