@@ -11,6 +11,8 @@
 #
 # Environment (besides KUBECONFIG, PTA_NAMESPACE, PTA_INSTANCE, PTA_INSTANCE_ENV: see scripts/k8s-lib.sh):
 #   PTA_IMAGE_TAG  one image tag for every service; default each one's last successful ci-<x> run on main
+#   PTA_IMAGE_VARIANT  native (default) or jvm: a Quarkus service's native image (tag <tag>-native, the ci-<x> job
+#                  native) or its JVM one; the portals have only one
 #
 # The values files are a template: their ${NAME} placeholders (hosts, database) come from the instance's env file,
 # .env/deploy/.<instance>.env (see deploy/<instance>/<instance>.example.env).
@@ -52,6 +54,9 @@ for module in "${modules[@]}"; do
     continue
   fi
   tag=${PTA_IMAGE_TAG:-$(ci_tag "ci-${module#pta-}.yml")}
+  if [[ $module != *-portal && ${PTA_IMAGE_VARIANT:-native} == native && $tag != *-native ]]; then
+    tag=$tag-native
+  fi
   echo "--- $module ($tag)"
   check_secret "$module" "$root/deploy/secrets/$module.example.env"
   [[ $module == *-portal ]] && shared=portals.yaml || shared=services.yaml
