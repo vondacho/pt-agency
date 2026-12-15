@@ -61,12 +61,14 @@ replicas: 1
 #   -p '[{"op":"remove","path":"/spec/strategy/rollingUpdate"},{"op":"replace","path":"/spec/strategy/type","value":"Recreate"}]'
 updateStrategy: RollingUpdate
 
+# the heap is at most half the limit (the image's JAVA_OPTS_KC_HEAP): about 384 MB here; the other half for the
+# metaspace, code cache and threads
 resources:
   requests:
     cpu: 250m
-    memory: 768Mi
+    memory: 512Mi
   limits:
-    memory: 1536Mi
+    memory: 768Mi
 
 # more environment, e.g. [{name: KC_LOG_LEVEL, value: INFO}]
 extraEnv: []
