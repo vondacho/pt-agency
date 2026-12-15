@@ -1,0 +1,13 @@
+# The service as a native executable (Mandrel), built first with
+#   mvn package -Dnative -DskipTests -Dquarkus.native.container-build=true
+# in Quarkus' builder image (UBI 10), then
+#   docker build -f src/main/docker/Dockerfile.native -t <image> .
+# The base is UBI 10 minimal: the builder's glibc.
+FROM registry.access.redhat.com/ubi10/ubi-minimal:10.3
+WORKDIR /work/
+RUN chown 1001:root /work && chmod g+rwX /work
+COPY --chown=1001:root --chmod=0755 target/*-runner /work/application
+EXPOSE 8080
+EXPOSE 9000
+USER 1001
+ENTRYPOINT ["./application", "-Dquarkus.http.host=0.0.0.0"]
