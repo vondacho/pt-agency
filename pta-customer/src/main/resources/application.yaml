@@ -17,6 +17,19 @@ quarkus:
   management:
     enabled: true
     port: 9000
+  # Traces (OpenTelemetry): sent by OTLP over HTTP to PTA_OTEL_ENDPOINT, e.g. Jaeger's collector or Grafana Alloy/Tempo
+  # (http://<collector>:4318); off unless PTA_OTEL_DISABLED=false (the deployment's choice), so not in development and
+  # tests. Traces only: Jaeger takes neither metrics nor logs.
+  otel:
+    sdk:
+      disabled: ${PTA_OTEL_DISABLED:true}
+    exporter:
+      otlp:
+        endpoint: ${PTA_OTEL_ENDPOINT:http://localhost:4318}
+    metrics:
+      enabled: false
+    logs:
+      enabled: false
   smallrye-openapi:
     info-contact-email: techsupport@ptagency.ch
     info-contact-name: Example API Support

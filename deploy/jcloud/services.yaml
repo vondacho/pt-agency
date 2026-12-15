@@ -7,3 +7,6 @@ env:
   PTA_POSTGRESQL_HOST: ${PTA_POSTGRESQL_HOST}
   PTA_POSTGRESQL_PORT: "5432"
   PTA_POSTGRESQL_DATABASE: pta
+  # Traces (OpenTelemetry, OTLP over HTTP) to the cluster's collector, e.g. Jaeger's (port 4318)
+  PTA_OTEL_DISABLED: "false"
+  PTA_OTEL_ENDPOINT: ${PTA_OTEL_ENDPOINT}

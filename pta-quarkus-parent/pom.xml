@@ -220,6 +220,11 @@
                     <groupId>io.quarkus</groupId>
                     <artifactId>quarkus-smallrye-openapi</artifactId>
                 </dependency>
+                <!-- traces (OpenTelemetry, exported by OTLP): HTTP in and out, the reactive PostgreSQL client, messaging -->
+                <dependency>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-opentelemetry</artifactId>
+                </dependency>
                 <dependency>
                     <groupId>io.quarkus</groupId>
                     <artifactId>quarkus-junit</artifactId>

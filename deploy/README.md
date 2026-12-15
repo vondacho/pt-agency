@@ -18,6 +18,15 @@ Its variables are described in `jcloud/jcloud.example.env`. Another instance: a 
 The services are reached inside the cluster only (`http://pta-<module>:8080`), but for Stripe's notifications:
 `https://<JCLOUD_HOST>/pta-invoicing/webhooks/stripe`.
 
+## Traces
+
+The six services send their traces (OpenTelemetry, OTLP over HTTP) to `PTA_OTEL_ENDPOINT`, a collector in the
+cluster: Jaeger's (`http://jaeger-collector.<namespace>:4318`) or Grafana Alloy's. Each one is named after its module
+(`pta-booking`, …). A trace follows a request through the HTTP calls between the services and the events they publish
+on NATS (the trace context travels in the message's headers), their PostgreSQL queries included. The portals are not
+traced: a trace starts at the service a portal calls.
+Elsewhere (development, tests) tracing is off, unless `PTA_OTEL_DISABLED=false` and `PTA_OTEL_ENDPOINT` are set.
+
 ## Addresses and TLS
 
 The ingress node (the one running ingress-nginx, on ports 80 and 443) has a public IP; Jelastic then points the
