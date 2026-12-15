@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @QuarkusTest
 class TenantStoreTest {
 
-    static final String FRANCOIS = "francois-marques";
+    static final String ALPHA = "alpha-fitness";
 
     @Inject
     TenantStore store;
@@ -29,32 +29,32 @@ class TenantStoreTest {
     @RunOnVertxContext
     @Test
     void saving_again_replaces_and_is_no_creation(UniAsserter asserter) {
-        asserter.assertThat(() -> store.findOne(FRANCOIS).flatMap(store::save), created -> assertThat(created).isFalse());
-        asserter.assertThat(() -> store.findOne(FRANCOIS), t -> assertThat(t.id()).isEqualTo(FRANCOIS));
+        asserter.assertThat(() -> store.findOne(ALPHA).flatMap(store::save), created -> assertThat(created).isFalse());
+        asserter.assertThat(() -> store.findOne(ALPHA), t -> assertThat(t.id()).isEqualTo(ALPHA));
     }
 
     @RunOnVertxContext
     @Test
     void a_host_serves_one_business_s_portal(UniAsserter asserter) {
         var id = "copy-" + System.nanoTime();
-        asserter.assertFailedWith(() -> store.findOne(FRANCOIS).flatMap(t -> store.save(copy(t, id, t.hosts()))),
+        asserter.assertFailedWith(() -> store.findOne(ALPHA).flatMap(t -> store.save(copy(t, id, t.hosts()))),
                 f -> assertThat(f).isInstanceOf(TenantStore.HostTaken.class));
         // nothing of the refused business is kept
         asserter.assertThat(() -> store.findOne(id), t -> assertThat(t).isNull());
-        asserter.assertThat(() -> store.findOne(FRANCOIS).flatMap(t -> store.save(copy(t, id, java.util.List.of()))),
+        asserter.assertThat(() -> store.findOne(ALPHA).flatMap(t -> store.save(copy(t, id, java.util.List.of()))),
                 created -> assertThat(created).isTrue());
-        asserter.assertThat(() -> store.findOne(FRANCOIS).flatMap(t -> store.findByHost(t.hosts().get(0).host(), t.hosts().get(0).portal())),
-                t -> assertThat(t.id()).isEqualTo(FRANCOIS));
+        asserter.assertThat(() -> store.findOne(ALPHA).flatMap(t -> store.findByHost(t.hosts().get(0).host(), t.hosts().get(0).portal())),
+                t -> assertThat(t.id()).isEqualTo(ALPHA));
     }
 
     @RunOnVertxContext
     @Test
     void a_file_is_kept_with_its_bytes_until_removed(UniAsserter asserter) {
         var bytes = "body { color: red }".getBytes();
-        asserter.assertThat(() -> store.saveAsset(FRANCOIS, "test.css", bytes), a -> assertThat(a.size()).isEqualTo(bytes.length));
-        asserter.assertThat(() -> store.asset(FRANCOIS, "test.css"), c -> assertThat(c.bytes()).isEqualTo(bytes));
-        asserter.assertThat(() -> store.assetsOf(FRANCOIS), l -> assertThat(l).extracting(a -> a.name()).contains("test.css", "logo.svg"));
-        asserter.assertThat(() -> store.removeAsset(FRANCOIS, "test.css"), removed -> assertThat(removed).isTrue());
-        asserter.assertThat(() -> store.asset(FRANCOIS, "test.css"), c -> assertThat(c).isNull());
+        asserter.assertThat(() -> store.saveAsset(ALPHA, "test.css", bytes), a -> assertThat(a.size()).isEqualTo(bytes.length));
+        asserter.assertThat(() -> store.asset(ALPHA, "test.css"), c -> assertThat(c.bytes()).isEqualTo(bytes));
+        asserter.assertThat(() -> store.assetsOf(ALPHA), l -> assertThat(l).extracting(a -> a.name()).contains("test.css", "logo.svg"));
+        asserter.assertThat(() -> store.removeAsset(ALPHA, "test.css"), removed -> assertThat(removed).isTrue());
+        asserter.assertThat(() -> store.asset(ALPHA, "test.css"), c -> assertThat(c).isNull());
     }
 }

@@ -17,7 +17,7 @@ import io.quarkus.test.junit.QuarkusTest;
 
 import ch.obya.pta.tenant.infrastructure.web.TenantResource;
 
-/** The registry, read from the repository's instance folders at start (instances/). */
+/** The registry, read at start from the tests' instance folders (src/test/resources/instances: made-up businesses). */
 @TestHTTPEndpoint(TenantResource.class)
 @QuarkusTest
 class TenantResourceTest {
@@ -25,32 +25,32 @@ class TenantResourceTest {
     @Test
     void the_instance_folders_are_the_registered_businesses() {
         given().when().get().then().statusCode(200)
-                .body("id", hasItems("francois-marques", "luisa-castaneda"));
-        given().when().get("/francois-marques").then().statusCode(200)
-                .body("name", equalTo("François Marques"),
+                .body("id", hasItems("alpha-fitness", "beta-studio"));
+        given().when().get("/alpha-fitness").then().statusCode(200)
+                .body("name", equalTo("Alpha Fitness"),
                         "currency", equalTo("EUR"),
                         "offerings", containsInAnyOrder("APPOINTMENTS", "GROUP_CLASSES", "PASSES"),
                         "brand.defaultLanguage", equalTo("pt"),
                         "brand.languages", equalTo(java.util.List.of("pt", "fr", "de", "en")),
-                        "brand.tagline.pt", equalTo("Invista na sua saúde."),
-                        "brand.bannerPositions.size()", equalTo(7),
+                        "brand.tagline.pt", equalTo("Mexa-se todos os dias."),
+                        "brand.bannerPositions.size()", equalTo(3),
                         // left empty in the instance: no address
                         "brand.contact.address", nullValue());
-        given().when().get("/luisa-castaneda").then().statusCode(200)
-                .body("name", equalTo("Luisa Castañeda"), "currency", equalTo("CHF"),
+        given().when().get("/beta-studio").then().statusCode(200)
+                .body("name", equalTo("Beta Studio"), "currency", equalTo("CHF"),
                         "offerings", containsInAnyOrder("GROUP_CLASSES", "PASSES"),
                         "brand.links.LinkedIn", containsString("linkedin.com"));
     }
 
     @Test
     void a_portal_finds_its_business_by_host_whatever_the_port() {
-        given().when().get("/by-host/{host}", "luisa-castaneda.localhost:8081").then().statusCode(200)
-                .body("id", equalTo("luisa-castaneda"));
-        given().queryParam("portal", "WORKSPACE").when().get("/by-host/{host}", "FRANCOIS-MARQUES.localhost").then().statusCode(200)
-                .body("id", equalTo("francois-marques"));
+        given().when().get("/by-host/{host}", "beta-studio.localhost:8081").then().statusCode(200)
+                .body("id", equalTo("beta-studio"));
+        given().queryParam("portal", "WORKSPACE").when().get("/by-host/{host}", "ALPHA-FITNESS.localhost").then().statusCode(200)
+                .body("id", equalTo("alpha-fitness"));
         // the first instance answers at localhost
         given().queryParam("portal", "BACKOFFICE").when().get("/by-host/{host}", "localhost:8085").then().statusCode(200)
-                .body("id", equalTo("francois-marques"));
+                .body("id", equalTo("alpha-fitness"));
         given().when().get("/by-host/{host}", "unknown.example").then().statusCode(404);
     }
 
@@ -91,26 +91,26 @@ class TenantResourceTest {
 
     @Test
     void brand_files_come_from_the_instance_folder_with_the_size_of_pictures() {
-        given().when().get("/francois-marques/assets").then().statusCode(200)
-                .body("name", hasItems("logo.svg", "favicon.png", "theme.css", "messages.json", "banner-1.jpg", "banner-7.jpg"),
+        given().when().get("/alpha-fitness/assets").then().statusCode(200)
+                .body("name", hasItems("logo.svg", "favicon.png", "theme.css", "messages.json", "banner-1.jpg", "banner-3.jpg"),
                         "find { it.name == 'banner-1.jpg' }.width", notNullValue(),
                         "find { it.name == 'logo.svg' }.width", nullValue());
-        given().when().get("/luisa-castaneda/assets").then().statusCode(200)
+        given().when().get("/beta-studio/assets").then().statusCode(200)
                 .body("name", hasItems("logo.png", "banner.jpg"), "name", not(hasItem("logo.svg")));
-        given().when().get("/francois-marques/assets/theme.css").then().statusCode(200)
+        given().when().get("/alpha-fitness/assets/theme.css").then().statusCode(200)
                 .contentType(containsString("text/css")).header("X-Content-Type-Options", "nosniff");
     }
 
     @Test
     void a_brand_file_is_stored_replaced_and_removed() {
-        given().contentType("text/css").body(":root { --accent: #123456; }").when().put("/luisa-castaneda/assets/extra.css")
+        given().contentType("text/css").body(":root { --accent: #123456; }").when().put("/beta-studio/assets/extra.css")
                 .then().statusCode(200).body("contentType", containsString("text/css"), "size", equalTo(28));
-        given().when().get("/luisa-castaneda/assets/extra.css").then().statusCode(200)
+        given().when().get("/beta-studio/assets/extra.css").then().statusCode(200)
                 .body(equalTo(":root { --accent: #123456; }"));
-        given().when().delete("/luisa-castaneda/assets/extra.css").then().statusCode(204);
-        given().when().get("/luisa-castaneda/assets/extra.css").then().statusCode(404);
+        given().when().delete("/beta-studio/assets/extra.css").then().statusCode(204);
+        given().when().get("/beta-studio/assets/extra.css").then().statusCode(404);
 
-        given().contentType("text/plain").body("x").when().put("/luisa-castaneda/assets/script.js").then().statusCode(400);
+        given().contentType("text/plain").body("x").when().put("/beta-studio/assets/script.js").then().statusCode(400);
         given().contentType("text/css").body("x").when().put("/nobody/assets/theme.css").then().statusCode(404);
     }
 }

@@ -1,4 +1,4 @@
-name: ci-shopping
+name: ci-tenant
 
 on:
   push:
