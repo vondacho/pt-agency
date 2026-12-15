@@ -3,6 +3,14 @@
 # Deploy: scripts/deploy-services.sh [module ...]
 # traces naming their namespace and pod (k8s.namespace.name, k8s.pod.name)
 tracing: true
+# The native images (scripts/deploy-services.sh's default): about 60 MiB used, at rest as under load; the JVM ones
+# (PTA_IMAGE_VARIANT=jvm, about 220 MiB) get the chart's 384Mi/768Mi back from the script
+resources:
+  requests:
+    cpu: 100m
+    memory: 96Mi
+  limits:
+    memory: 192Mi
 env:
   # Jelastic PostgreSQL: its primary's address on the private network (no TLS offered). The services' reactive client
   # takes a single host: no automatic failover to a standby.
