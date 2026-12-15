@@ -46,7 +46,6 @@ public class AppointmentService {
     /** Slots are offered at most this many days at once. */
     public static final int MAX_DAYS = 31;
 
-    private static final SecureRandom RANDOM = new SecureRandom();
     private static final char[] ROOM = "abcdefghijkmnpqrstuvwxyz23456789".toCharArray();
 
     /**
@@ -320,8 +319,10 @@ public class AppointmentService {
     }
 
     private static String room() {
+        // made at each call: a native image keeps no SecureRandom built with it (its seed would be the same each run)
+        var random = new SecureRandom();
         var name = new char[20];
-        for (int i = 0; i < name.length; i++) name[i] = ROOM[RANDOM.nextInt(ROOM.length)];
+        for (int i = 0; i < name.length; i++) name[i] = ROOM[random.nextInt(ROOM.length)];
         return new String(name);
     }
 
