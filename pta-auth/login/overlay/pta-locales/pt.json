@@ -1,0 +1,51 @@
+{
+  "pta": {
+    "pageTitle": "Iniciar sessão · {brand}",
+    "portalOffice": "Escritório",
+    "portalCoach": "Espaço do treinador",
+    "portalAdmin": "Consola",
+    "language": "Idioma",
+    "signInTo": "Iniciar sessão em {brand}",
+    "signInOffice": "Iniciar sessão no escritório",
+    "signInCoach": "Iniciar sessão no espaço do treinador",
+    "signInAdmin": "Iniciar sessão na consola",
+    "newHere": "Novo/a em {brand}?",
+    "createAccount": "Criar uma conta",
+    "backToSite": "Voltar ao site",
+    "email": "E-mail",
+    "password": "Palavra-passe",
+    "signIn": "Iniciar sessão",
+    "forgotPassword": "Esqueceu-se da palavra-passe?",
+    "required": "Este campo é obrigatório",
+    "signInFailed": "Não foi possível iniciar sessão. Tente novamente.",
+    "emailFirst": "Indique primeiro o endereço de e-mail da sua conta.",
+    "resetSent": "Enviámos-lhe um e-mail com um código para escolher uma nova palavra-passe.",
+    "resetFailed": "Não foi possível enviar o e-mail para escolher uma nova palavra-passe."
+  },
+  "common": {
+    "title": "Iniciar sessão"
+  },
+  "register": {
+    "title": "Crie a sua conta",
+    "description": "Depois, no site, completa o seu perfil (data de nascimento, morada) para reservar sessões.",
+    "labels": {
+      "email": "E-mail"
+    }
+  },
+  "verify": {
+    "verify": {
+      "title": "Confirme o seu endereço de e-mail",
+      "description": "Introduza o código do e-mail que lhe enviámos."
+    }
+  },
+  "password": {
+    "set": {
+      "title": "Escolha a sua palavra-passe",
+      "description": "Introduza o código do e-mail que lhe enviámos e a sua nova palavra-passe."
+    },
+    "errors": {
+      "failedToAuthenticateNoLimit": "E-mail ou palavra-passe incorretos.",
+      "userNotFound": "E-mail ou palavra-passe incorretos."
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "pta": {
+    "pageTitle": "Anmelden · {brand}",
+    "portalOffice": "Büro",
+    "portalCoach": "Coach-Bereich",
+    "portalAdmin": "Konsole",
+    "language": "Sprache",
+    "signInTo": "Bei {brand} anmelden",
+    "signInOffice": "Im Büro anmelden",
+    "signInCoach": "Im Coach-Bereich anmelden",
+    "signInAdmin": "In der Konsole anmelden",
+    "newHere": "Neu bei {brand}?",
+    "createAccount": "Konto erstellen",
+    "backToSite": "Zurück zur Website",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "signIn": "Anmelden",
+    "forgotPassword": "Passwort vergessen?",
+    "required": "Dieses Feld ist erforderlich",
+    "signInFailed": "Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut.",
+    "emailFirst": "Geben Sie zuerst die E-Mail-Adresse Ihres Kontos an.",
+    "resetSent": "Wir haben Ihnen eine E-Mail mit einem Code gesendet, um ein neues Passwort zu wählen.",
+    "resetFailed": "Die E-Mail zum Wählen eines neuen Passworts konnte nicht gesendet werden."
+  },
+  "common": {
+    "title": "Anmelden"
+  },
+  "register": {
+    "title": "Ihr Konto erstellen",
+    "description": "Danach vervollständigen Sie auf der Website Ihr Profil (Geburtsdatum, Adresse), um Trainings zu buchen.",
+    "labels": {
+      "email": "E-Mail"
+    }
+  },
+  "verify": {
+    "verify": {
+      "title": "Bestätigen Sie Ihre E-Mail-Adresse",
+      "description": "Geben Sie den Code aus der E-Mail ein, die wir Ihnen gesendet haben."
+    }
+  },
+  "password": {
+    "set": {
+      "title": "Wählen Sie Ihr Passwort",
+      "description": "Geben Sie den Code aus unserer E-Mail und Ihr neues Passwort ein."
+    },
+    "errors": {
+      "failedToAuthenticateNoLimit": "E-Mail oder Passwort ist falsch.",
+      "userNotFound": "E-Mail oder Passwort ist falsch."
+    }
+  }
+}

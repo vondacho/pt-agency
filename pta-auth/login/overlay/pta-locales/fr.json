@@ -1,0 +1,51 @@
+{
+  "pta": {
+    "pageTitle": "Connexion · {brand}",
+    "portalOffice": "Bureau",
+    "portalCoach": "Espace coach",
+    "portalAdmin": "Console",
+    "language": "Langue",
+    "signInTo": "Se connecter à {brand}",
+    "signInOffice": "Se connecter au bureau",
+    "signInCoach": "Se connecter à l’espace coach",
+    "signInAdmin": "Se connecter à la console",
+    "newHere": "Nouveau chez {brand} ?",
+    "createAccount": "Créer un compte",
+    "backToSite": "Retour au site",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "forgotPassword": "Mot de passe oublié ?",
+    "required": "Ce champ est obligatoire",
+    "signInFailed": "La connexion n’a pas abouti. Veuillez réessayer.",
+    "emailFirst": "Indiquez d’abord l’adresse e-mail de votre compte.",
+    "resetSent": "Nous vous avons envoyé un e-mail avec un code pour choisir un nouveau mot de passe.",
+    "resetFailed": "L’e-mail pour choisir un nouveau mot de passe n’a pas pu être envoyé."
+  },
+  "common": {
+    "title": "Connexion"
+  },
+  "register": {
+    "title": "Créer votre compte",
+    "description": "Ensuite, sur le site, vous complétez votre profil (date de naissance, adresse) pour réserver des séances.",
+    "labels": {
+      "email": "E-mail"
+    }
+  },
+  "verify": {
+    "verify": {
+      "title": "Confirmez votre adresse e-mail",
+      "description": "Saisissez le code de l’e-mail que nous vous avons envoyé."
+    }
+  },
+  "password": {
+    "set": {
+      "title": "Choisissez votre mot de passe",
+      "description": "Saisissez le code de l’e-mail que nous vous avons envoyé et votre nouveau mot de passe."
+    },
+    "errors": {
+      "failedToAuthenticateNoLimit": "E-mail ou mot de passe incorrect.",
+      "userNotFound": "E-mail ou mot de passe incorrect."
+    }
+  }
+}

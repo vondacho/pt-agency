@@ -1,0 +1,56 @@
+# pta-login
+
+The sign-in pages of PT Agency: Zitadel's login app (Login V2, Next.js) with the agency's pages, as the Keycloak theme
+had them. Each business's pages show its banner, logo, colours (its `theme.css`) and languages; staff portals and the
+console have their own titles, and only the customer site offers to create an account.
+
+## What changes
+
+`overlay/` holds only our files: the image (`Dockerfile`) fetches Zitadel's sources at `ZITADEL_VERSION` (the Zitadel
+server's version) and copies `overlay/` over `apps/login` before building. A file with the same path as Zitadel's
+replaces it.
+
+| File | What it does |
+|---|---|
+| `src/lib/pta/brand.ts` | Which business signs in: the auth request's redirect URI (a portal's `/login`) gives the host, and pta-tenant (`/tenants/by-host/{host}?portal=…`) gives the business. The result is cached for a minute. The platform's own pages are used for the console and when no business is found. |
+| `src/proxy.ts` | Zitadel's proxy, plus the page's `requestId` passed to the layout in `x-pta-request-id` |
+| `src/app/(login)/layout.tsx` | The frame: header (banner, logo or initials, name, portal), panel, footer (© and the business's languages) |
+| `src/app/brand/[slug]/[file]/route.ts` | A business's `logo`, `banner` and `theme.css`, from pta-tenant, served from the pages' own origin (their CSP allows nothing else) |
+| `src/app/(login)/loginname/page.tsx`, `src/components/pta-signin-form.tsx` | E-mail and password on one page (Zitadel asks for the login name first). It uses Zitadel's own `sendPassword` and `resetPassword` actions, so no new server action is published. |
+| `src/components/dynamic-theme.tsx`, `theme-wrapper.tsx` | The page in our panel, without Zitadel's branding |
+| `src/styles/pta.css` | The tokens and frame of the portals, with Zitadel's colour variables mapped onto them; a business's `theme.css` sets its own |
+| `src/i18n/request.ts` | Our wording (`pta-locales/<lang>.json`) over Zitadel's, including its hosted texts |
+
+The other pages (sign-up, e-mail code, new password, invitations) are Zitadel's own, in our frame and colours.
+
+Light or dark follows the system's preference. Zitadel drops unknown parameters, so the portals' `pta_mode` can't
+reach these pages.
+
+## Settings (environment)
+
+| Variable | |
+|---|---|
+| `PTA_TENANT_URL` | pta-tenant (default `http://localhost:8086`) |
+| `PTA_PORTAL_PORTS` | In development, one host serves several portals, one per port: `8081=WWW,8085=BACKOFFICE,8087=WORKSPACE,8088=CONSOLE` |
+| `PTA_CONSOLE_ORIGINS` | The console's origins, comma-separated: platform pages |
+| `PTA_PLATFORM_NAME` | The platform's name (default `PT Agency`) |
+| `EMAIL_VERIFICATION` | `true`: an address is checked (a code by e-mail) before the first sign-in, as Keycloak did |
+
+The rest are Zitadel's own (`ZITADEL_API_URL`, `ZITADEL_SERVICE_USER_TOKEN_FILE`, …), set by its chart.
+
+## Building and trying
+
+```sh
+docker build -t pta-login:dev pta-auth/login      # about 2½ minutes
+```
+
+`scripts/dev-all.sh` starts it (Compose service `zitadel-login`) and builds it the first time. After a change here,
+run `docker rmi pta-login:dev` so it is built again. pta-tenant in dev mode accepts the Host `host.docker.internal`
+for these pages (`quarkus.http.host-validation`).
+
+CI (`.github/workflows/ci-auth.yml`, job `zitadel`) builds the image on every run. It publishes it as
+`ghcr.io/<owner>/pt-agency/pta-login` from main, and as `<x.y.z>` from the tag `v<x.y.z>-pta-login`, where x.y.z is
+the Zitadel version. The chart (`pta-auth/zitadel/chart`) uses that version.
+
+When Zitadel is upgraded, change `ZITADEL_VERSION`, the chart's tags and the Compose images together. Then compare
+the replaced files with Zitadel's new ones (`git diff v<old> v<new> -- apps/login/src/...`).

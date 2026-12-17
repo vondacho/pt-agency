@@ -1,0 +1,51 @@
+{
+  "pta": {
+    "pageTitle": "Iniciar sesión · {brand}",
+    "portalOffice": "Oficina",
+    "portalCoach": "Espacio del coach",
+    "portalAdmin": "Consola",
+    "language": "Idioma",
+    "signInTo": "Inicia sesión en {brand}",
+    "signInOffice": "Inicia sesión en la oficina",
+    "signInCoach": "Inicia sesión en el espacio del coach",
+    "signInAdmin": "Inicia sesión en la consola",
+    "newHere": "¿Nuevo/a en {brand}?",
+    "createAccount": "Crear una cuenta",
+    "backToSite": "Volver al sitio",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "signIn": "Iniciar sesión",
+    "forgotPassword": "¿Has olvidado tu contraseña?",
+    "required": "Este campo es obligatorio",
+    "signInFailed": "No se ha podido iniciar sesión. Inténtalo de nuevo.",
+    "emailFirst": "Indica primero la dirección de correo de tu cuenta.",
+    "resetSent": "Te hemos enviado un correo con un código para elegir una nueva contraseña.",
+    "resetFailed": "No se ha podido enviar el correo para elegir una nueva contraseña."
+  },
+  "common": {
+    "title": "Iniciar sesión"
+  },
+  "register": {
+    "title": "Crea tu cuenta",
+    "description": "Después, en el sitio, completas tu perfil (fecha de nacimiento, dirección) para reservar sesiones.",
+    "labels": {
+      "email": "Correo electrónico"
+    }
+  },
+  "verify": {
+    "verify": {
+      "title": "Confirma tu dirección de correo",
+      "description": "Introduce el código del correo que te hemos enviado."
+    }
+  },
+  "password": {
+    "set": {
+      "title": "Elige tu contraseña",
+      "description": "Introduce el código del correo que te hemos enviado y tu nueva contraseña."
+    },
+    "errors": {
+      "failedToAuthenticateNoLimit": "Correo electrónico o contraseña incorrectos.",
+      "userNotFound": "Correo electrónico o contraseña incorrectos."
+    }
+  }
+}

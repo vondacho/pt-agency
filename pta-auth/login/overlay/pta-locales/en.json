@@ -1,0 +1,51 @@
+{
+  "pta": {
+    "pageTitle": "Sign in · {brand}",
+    "portalOffice": "Back office",
+    "portalCoach": "Coach workspace",
+    "portalAdmin": "Console",
+    "language": "Language",
+    "signInTo": "Sign in to {brand}",
+    "signInOffice": "Sign in to the back office",
+    "signInCoach": "Sign in to the coach workspace",
+    "signInAdmin": "Sign in to the console",
+    "newHere": "New at {brand}?",
+    "createAccount": "Create an account",
+    "backToSite": "Back to the site",
+    "email": "E-mail",
+    "password": "Password",
+    "signIn": "Sign in",
+    "forgotPassword": "Forgot password?",
+    "required": "This field is required",
+    "signInFailed": "Signing in did not work. Please try again.",
+    "emailFirst": "Give the e-mail address of your account first.",
+    "resetSent": "We sent you an e-mail with a code to choose a new password.",
+    "resetFailed": "The e-mail to choose a new password could not be sent."
+  },
+  "common": {
+    "title": "Sign in"
+  },
+  "register": {
+    "title": "Create your account",
+    "description": "Then, on the site, you complete your profile (birth date, address) to book sessions.",
+    "labels": {
+      "email": "E-mail"
+    }
+  },
+  "verify": {
+    "verify": {
+      "title": "Confirm your e-mail address",
+      "description": "Enter the code of the e-mail we sent you."
+    }
+  },
+  "password": {
+    "set": {
+      "title": "Choose your password",
+      "description": "Enter the code of the e-mail we sent you and your new password."
+    },
+    "errors": {
+      "failedToAuthenticateNoLimit": "Invalid e-mail or password.",
+      "userNotFound": "Invalid e-mail or password."
+    }
+  }
+}

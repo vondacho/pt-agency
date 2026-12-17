@@ -1,0 +1,549 @@
+/*
+ * PT Agency's sign-in pages (pta-login): the design tokens and page frame of the portals, ported from the Keycloak theme
+ * (pta-auth/themes/pta). Daylight by default, night when the system asks for it. A business's theme.css (loaded after
+ * this file) sets its own tokens. The login app's components are coloured through Zitadel's theme variables, mapped
+ * onto the tokens below (light and dark alike: the tokens follow the mode).
+ */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --border: #e2e5ea;
+  --track: #eceef2;
+  --text: #17191d;
+  --text-secondary: #5c6370;
+  --accent: #2f5bd3;
+  --on-accent: #ffffff;
+  --positive: #1f7a4d;
+  --positive-tint: #e3f3ea;
+  --caution: #a15c00;
+  --caution-tint: #fdf1de;
+  --danger: #b42318;
+  --danger-tint: #fdecea;
+  --muted-tint: #eef0f3;
+  --radius: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #101216;
+    --surface: #181b21;
+    --border: #2a2f38;
+    --track: #262a32;
+    --text: #eceef2;
+    --text-secondary: #9aa2b1;
+    --accent: #7c9cff;
+    --on-accent: #0d1220;
+    --positive: #5cc98f;
+    --positive-tint: #15291f;
+    --caution: #f0b252;
+    --caution-tint: #2d2312;
+    --danger: #ff8a7a;
+    --danger-tint: #33191a;
+    --muted-tint: #23272e;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #101216;
+  --surface: #181b21;
+  --border: #2a2f38;
+  --track: #262a32;
+  --text: #eceef2;
+  --text-secondary: #9aa2b1;
+  --accent: #7c9cff;
+  --on-accent: #0d1220;
+  --positive: #5cc98f;
+  --positive-tint: #15291f;
+  --caution: #f0b252;
+  --caution-tint: #2d2312;
+  --danger: #ff8a7a;
+  --danger-tint: #33191a;
+  --muted-tint: #23272e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  font-size: 106.25%;
+}
+
+@media (min-width: 720px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* The frame: header, content, footer filling the viewport */
+.canvas {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.container {
+  width: 90%;
+  margin: 0 auto;
+}
+
+.site-header {
+  color: #ffffff;
+  /* a business's header (its theme.css, its first picture), else the platform's navy */
+  background-color: var(--header-bg, #1d2350);
+  background-image: var(--header-overlay, none), var(--pta-banner, none);
+  background-size: cover;
+  background-position: var(--banner-position, center);
+  background-repeat: no-repeat;
+}
+
+/* the business's initials only when its logo cannot be shown (the logo's own rule would show them too) */
+.logo[hidden] {
+  display: none;
+}
+
+/* more of the business's picture */
+.site-header.has-banner .bar {
+  height: 7rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  height: 4rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.55rem;
+  background: #ffffff;
+  color: var(--header-bg, #1d2350);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.sub {
+  margin-left: 0.35rem;
+  color: rgb(255 255 255 / 0.7);
+  font-weight: 500;
+}
+
+.site-header a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.content {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: 3rem 1rem;
+}
+
+.pta-panel {
+  width: min(26rem, 100%);
+  min-width: 0;
+  padding: 1.75rem 1.75rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+}
+
+.attempted {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: -0.5rem 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.info,
+.back,
+.signup {
+  margin: 1.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.signup {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.site-footer {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+/* The instance's own logo, in place of its initials */
+.logo.is-image {
+  display: block;
+  width: auto;
+  max-width: 8rem;
+  height: 2.4rem;
+  padding: 0.15rem;
+  object-fit: contain;
+}
+
+/* The language of the sign-in pages: FR · EN · DE… */
+.site-footer .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.langs {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.langs a {
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.langs a:hover,
+.langs a[aria-current='true'] {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 719px) {
+  .container {
+    width: auto;
+    padding: 0 1rem;
+  }
+
+  .content {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .pta-panel {
+    padding: 1.25rem;
+  }
+}
+
+/* Zitadel's theme variables → the tokens */
+:root,
+.dark {
+  --theme-light-primary-50: var(--accent);
+  --theme-light-primary-contrast-50: var(--on-accent);
+  --theme-light-link-50: var(--accent);
+  --theme-light-warn-50: var(--danger);
+  --theme-light-warn-contrast-50: var(--on-accent);
+  --theme-light-background-50: var(--surface);
+  --theme-light-background-contrast-50: var(--text);
+  --theme-light-text-50: var(--text);
+  --theme-light-text-secondary-50: var(--text-secondary);
+  --theme-light-text-contrast-50: var(--surface);
+  --theme-light-primary-100: var(--accent);
+  --theme-light-primary-contrast-100: var(--on-accent);
+  --theme-light-link-100: var(--accent);
+  --theme-light-warn-100: var(--danger);
+  --theme-light-warn-contrast-100: var(--on-accent);
+  --theme-light-background-100: var(--surface);
+  --theme-light-background-contrast-100: var(--text);
+  --theme-light-text-100: var(--text);
+  --theme-light-text-secondary-100: var(--text-secondary);
+  --theme-light-text-contrast-100: var(--surface);
+  --theme-light-primary-200: var(--accent);
+  --theme-light-primary-contrast-200: var(--on-accent);
+  --theme-light-link-200: var(--accent);
+  --theme-light-warn-200: var(--danger);
+  --theme-light-warn-contrast-200: var(--on-accent);
+  --theme-light-background-200: var(--surface);
+  --theme-light-background-contrast-200: var(--text);
+  --theme-light-text-200: var(--text);
+  --theme-light-text-secondary-200: var(--text-secondary);
+  --theme-light-text-contrast-200: var(--surface);
+  --theme-light-primary-300: var(--accent);
+  --theme-light-primary-contrast-300: var(--on-accent);
+  --theme-light-link-300: var(--accent);
+  --theme-light-warn-300: var(--danger);
+  --theme-light-warn-contrast-300: var(--on-accent);
+  --theme-light-background-300: var(--surface);
+  --theme-light-background-contrast-300: var(--text);
+  --theme-light-text-300: var(--text);
+  --theme-light-text-secondary-300: var(--text-secondary);
+  --theme-light-text-contrast-300: var(--surface);
+  --theme-light-primary-400: var(--accent);
+  --theme-light-primary-contrast-400: var(--on-accent);
+  --theme-light-link-400: var(--accent);
+  --theme-light-warn-400: var(--danger);
+  --theme-light-warn-contrast-400: var(--on-accent);
+  --theme-light-background-400: var(--surface);
+  --theme-light-background-contrast-400: var(--text);
+  --theme-light-text-400: var(--text);
+  --theme-light-text-secondary-400: var(--text-secondary);
+  --theme-light-text-contrast-400: var(--surface);
+  --theme-light-primary-500: var(--accent);
+  --theme-light-primary-contrast-500: var(--on-accent);
+  --theme-light-link-500: var(--accent);
+  --theme-light-warn-500: var(--danger);
+  --theme-light-warn-contrast-500: var(--on-accent);
+  --theme-light-background-500: var(--surface);
+  --theme-light-background-contrast-500: var(--text);
+  --theme-light-text-500: var(--text);
+  --theme-light-text-secondary-500: var(--text-secondary);
+  --theme-light-text-contrast-500: var(--surface);
+  --theme-light-primary-600: var(--accent);
+  --theme-light-primary-contrast-600: var(--on-accent);
+  --theme-light-link-600: var(--accent);
+  --theme-light-warn-600: var(--danger);
+  --theme-light-warn-contrast-600: var(--on-accent);
+  --theme-light-background-600: var(--bg);
+  --theme-light-background-contrast-600: var(--text);
+  --theme-light-text-600: var(--text);
+  --theme-light-text-secondary-600: var(--text-secondary);
+  --theme-light-text-contrast-600: var(--surface);
+  --theme-light-primary-700: var(--accent);
+  --theme-light-primary-contrast-700: var(--on-accent);
+  --theme-light-link-700: var(--accent);
+  --theme-light-warn-700: var(--danger);
+  --theme-light-warn-contrast-700: var(--on-accent);
+  --theme-light-background-700: var(--bg);
+  --theme-light-background-contrast-700: var(--text);
+  --theme-light-text-700: var(--text);
+  --theme-light-text-secondary-700: var(--text-secondary);
+  --theme-light-text-contrast-700: var(--surface);
+  --theme-light-primary-800: var(--accent);
+  --theme-light-primary-contrast-800: var(--on-accent);
+  --theme-light-link-800: var(--accent);
+  --theme-light-warn-800: var(--danger);
+  --theme-light-warn-contrast-800: var(--on-accent);
+  --theme-light-background-800: var(--bg);
+  --theme-light-background-contrast-800: var(--text);
+  --theme-light-text-800: var(--text);
+  --theme-light-text-secondary-800: var(--text-secondary);
+  --theme-light-text-contrast-800: var(--surface);
+  --theme-light-primary-900: var(--accent);
+  --theme-light-primary-contrast-900: var(--on-accent);
+  --theme-light-link-900: var(--accent);
+  --theme-light-warn-900: var(--danger);
+  --theme-light-warn-contrast-900: var(--on-accent);
+  --theme-light-background-900: var(--bg);
+  --theme-light-background-contrast-900: var(--text);
+  --theme-light-text-900: var(--text);
+  --theme-light-text-secondary-900: var(--text-secondary);
+  --theme-light-text-contrast-900: var(--surface);
+  --theme-dark-primary-50: var(--accent);
+  --theme-dark-primary-contrast-50: var(--on-accent);
+  --theme-dark-link-50: var(--accent);
+  --theme-dark-warn-50: var(--danger);
+  --theme-dark-warn-contrast-50: var(--on-accent);
+  --theme-dark-background-50: var(--surface);
+  --theme-dark-background-contrast-50: var(--text);
+  --theme-dark-text-50: var(--text);
+  --theme-dark-text-secondary-50: var(--text-secondary);
+  --theme-dark-text-contrast-50: var(--surface);
+  --theme-dark-primary-100: var(--accent);
+  --theme-dark-primary-contrast-100: var(--on-accent);
+  --theme-dark-link-100: var(--accent);
+  --theme-dark-warn-100: var(--danger);
+  --theme-dark-warn-contrast-100: var(--on-accent);
+  --theme-dark-background-100: var(--surface);
+  --theme-dark-background-contrast-100: var(--text);
+  --theme-dark-text-100: var(--text);
+  --theme-dark-text-secondary-100: var(--text-secondary);
+  --theme-dark-text-contrast-100: var(--surface);
+  --theme-dark-primary-200: var(--accent);
+  --theme-dark-primary-contrast-200: var(--on-accent);
+  --theme-dark-link-200: var(--accent);
+  --theme-dark-warn-200: var(--danger);
+  --theme-dark-warn-contrast-200: var(--on-accent);
+  --theme-dark-background-200: var(--surface);
+  --theme-dark-background-contrast-200: var(--text);
+  --theme-dark-text-200: var(--text);
+  --theme-dark-text-secondary-200: var(--text-secondary);
+  --theme-dark-text-contrast-200: var(--surface);
+  --theme-dark-primary-300: var(--accent);
+  --theme-dark-primary-contrast-300: var(--on-accent);
+  --theme-dark-link-300: var(--accent);
+  --theme-dark-warn-300: var(--danger);
+  --theme-dark-warn-contrast-300: var(--on-accent);
+  --theme-dark-background-300: var(--surface);
+  --theme-dark-background-contrast-300: var(--text);
+  --theme-dark-text-300: var(--text);
+  --theme-dark-text-secondary-300: var(--text-secondary);
+  --theme-dark-text-contrast-300: var(--surface);
+  --theme-dark-primary-400: var(--accent);
+  --theme-dark-primary-contrast-400: var(--on-accent);
+  --theme-dark-link-400: var(--accent);
+  --theme-dark-warn-400: var(--danger);
+  --theme-dark-warn-contrast-400: var(--on-accent);
+  --theme-dark-background-400: var(--surface);
+  --theme-dark-background-contrast-400: var(--text);
+  --theme-dark-text-400: var(--text);
+  --theme-dark-text-secondary-400: var(--text-secondary);
+  --theme-dark-text-contrast-400: var(--surface);
+  --theme-dark-primary-500: var(--accent);
+  --theme-dark-primary-contrast-500: var(--on-accent);
+  --theme-dark-link-500: var(--accent);
+  --theme-dark-warn-500: var(--danger);
+  --theme-dark-warn-contrast-500: var(--on-accent);
+  --theme-dark-background-500: var(--surface);
+  --theme-dark-background-contrast-500: var(--text);
+  --theme-dark-text-500: var(--text);
+  --theme-dark-text-secondary-500: var(--text-secondary);
+  --theme-dark-text-contrast-500: var(--surface);
+  --theme-dark-primary-600: var(--accent);
+  --theme-dark-primary-contrast-600: var(--on-accent);
+  --theme-dark-link-600: var(--accent);
+  --theme-dark-warn-600: var(--danger);
+  --theme-dark-warn-contrast-600: var(--on-accent);
+  --theme-dark-background-600: var(--bg);
+  --theme-dark-background-contrast-600: var(--text);
+  --theme-dark-text-600: var(--text);
+  --theme-dark-text-secondary-600: var(--text-secondary);
+  --theme-dark-text-contrast-600: var(--surface);
+  --theme-dark-primary-700: var(--accent);
+  --theme-dark-primary-contrast-700: var(--on-accent);
+  --theme-dark-link-700: var(--accent);
+  --theme-dark-warn-700: var(--danger);
+  --theme-dark-warn-contrast-700: var(--on-accent);
+  --theme-dark-background-700: var(--bg);
+  --theme-dark-background-contrast-700: var(--text);
+  --theme-dark-text-700: var(--text);
+  --theme-dark-text-secondary-700: var(--text-secondary);
+  --theme-dark-text-contrast-700: var(--surface);
+  --theme-dark-primary-800: var(--accent);
+  --theme-dark-primary-contrast-800: var(--on-accent);
+  --theme-dark-link-800: var(--accent);
+  --theme-dark-warn-800: var(--danger);
+  --theme-dark-warn-contrast-800: var(--on-accent);
+  --theme-dark-background-800: var(--bg);
+  --theme-dark-background-contrast-800: var(--text);
+  --theme-dark-text-800: var(--text);
+  --theme-dark-text-secondary-800: var(--text-secondary);
+  --theme-dark-text-contrast-800: var(--surface);
+  --theme-dark-primary-900: var(--accent);
+  --theme-dark-primary-contrast-900: var(--on-accent);
+  --theme-dark-link-900: var(--accent);
+  --theme-dark-warn-900: var(--danger);
+  --theme-dark-warn-contrast-900: var(--on-accent);
+  --theme-dark-background-900: var(--bg);
+  --theme-dark-background-contrast-900: var(--text);
+  --theme-dark-text-900: var(--text);
+  --theme-dark-text-secondary-900: var(--text-secondary);
+  --theme-dark-text-contrast-900: var(--surface);
+}
+
+/* the login app follows the system's mode with the class "dark" (next-themes): the same tokens */
+:root.dark:not([data-theme='light']) {
+  color-scheme: dark;
+}
+
+/* the page's panel: its title and description, then its form */
+.pta-panel h1,
+.pta-panel .ztdl-h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.pta-panel-head {
+  margin-bottom: 1.25rem;
+}
+
+.pta-panel-head p {
+  margin: 0;
+}
+
+.pta-panel .ztdl-p {
+  color: var(--text-secondary);
+}
+
+.pta-panel label {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.pta-panel input[type='text'],
+.pta-panel input[type='email'],
+.pta-panel input[type='password'],
+.pta-panel input[type='tel'] {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* PtaSignInForm */
+.pta-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.pta-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.pta-options .forgot {
+  margin-left: auto;
+}
+
+.pta-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.pta-link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pta-actions .pta-submit {
+  width: 100%;
+  justify-content: center;
+}
