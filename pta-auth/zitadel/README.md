@@ -57,6 +57,13 @@ deployed in the namespace `pta` with `chart/values-operhythm.yaml`.
 
 Check before each upgrade: compare `helm -n pta get values pta-zitadel` with `chart/values-operhythm.yaml`.
 
+**Back to auth.operhythm.online**, once Keycloak is gone:
+1. In `chart/values-operhythm.yaml`, change `ExternalDomain` and both Ingresses' host and TLS Secret.
+2. Run `helm upgrade`. The setup job reruns Zitadel's setup, which takes the new domain. Check that
+   `/.well-known/openid-configuration` gives the issuer `https://auth.operhythm.online`.
+3. Roll the portals with `PTA_OIDC_URL=https://auth.operhythm.online`. The client ids and secrets don't change, and
+   everyone signs in again once.
+
 ## Local Kubernetes (Rancher Desktop)
 
 `chart/values-local.yaml`, with PostgreSQL in the namespace (`chart/local-postgres.yaml`) and the image
