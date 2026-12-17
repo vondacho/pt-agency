@@ -80,11 +80,14 @@ jobs:
     - name: Set up Helm
       uses: azure/setup-helm@v4
 
-    - name: Check the Zitadel chart (lint, and a rendering with the local values)
+    - name: Check the Zitadel chart (lint, and a rendering with each instance's values)
       run: |
+        helm repo add zitadel https://charts.zitadel.com
         helm dependency build pta-auth/zitadel/chart
-        helm lint pta-auth/zitadel/chart -f pta-auth/zitadel/chart/values-local.yaml
-        helm template pta-zitadel pta-auth/zitadel/chart -f pta-auth/zitadel/chart/values-local.yaml > /dev/null
+        for values in pta-auth/zitadel/chart/values-local.yaml pta-auth/zitadel/chart/values-operhythm.yaml; do
+          helm lint pta-auth/zitadel/chart -f "$values"
+          helm template pta-zitadel pta-auth/zitadel/chart -f "$values" > /dev/null
+        done
 
     - name: Image pta-login (built on every run; published from main and from its version tags)
       uses: ./.github/actions/container-image
