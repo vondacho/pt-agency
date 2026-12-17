@@ -15,8 +15,8 @@ export interface BusinessPortal {
 }
 
 /**
- * A portal of one business at a time: the host it is reached at names the business (unless one is fixed), which the
- * sign-in asks for (its Keycloak organization) and the services are called for. With {@code signInEverywhere}, every
+ * A portal of one business at a time: the host it is reached at names the business (unless one is fixed), whose pages
+ * the sign-in shows (it comes back to that host) and the services are called for. With {@code signInEverywhere}, every
  * path but /login and /logout requires sign-in (the staff portals); the customer site is public.
  */
 export function businessPortal(config: PortalConfig, portal: string, signInEverywhere: boolean): BusinessPortal {
@@ -29,7 +29,6 @@ export function businessPortal(config: PortalConfig, portal: string, signInEvery
     clientSecret: config.clientSecret,
     sessionSecret: config.sessionSecret,
     secureCookies: config.secureCookies,
-    businessOf: async (req) => req.pta?.tenant,
   });
   app.use(businessOfRequest(resolver));
   signIn.routes(app);

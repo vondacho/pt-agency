@@ -38,7 +38,7 @@ describe('access', () => {
   });
 });
 
-/** Staff of a business, as the platform's sign-in tells (its organization's groups): only francois-marques' here. */
+/** Staff of a business, as the platform's sign-in tells (the roles slug:role): only francois-marques' here. */
 describe('business roles', () => {
   it('takes staff of this business for staff here', async () => {
     const dana = bo.as('dana', { 'francois-marques': ['staff'], 'luisa-castaneda': ['staff'] });
@@ -52,7 +52,7 @@ describe('business roles', () => {
   });
 
   it('counts staff granted outside the business for nothing', async () => {
-    // a realm role of the realm before the platform
+    // a role of no business
     const marco = bo.as('marco', { 'francois-marques': ['coach'] }, {}, ['staff']);
     expect((await request(bo.app).get('/api/me').set('Cookie', marco)).body.staff).toBe(false);
   });

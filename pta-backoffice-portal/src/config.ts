@@ -13,7 +13,7 @@ export interface Config extends PortalConfig {
 
 export function config(): Config {
   return {
-    ...portalConfig({ devPort: 8085, devManagementPort: 9005, clientId: 'pta-backoffice', devClientSecret: 'PDYt8y7GZyLcfWExsLixytSBtwmpJ8Ny' }),
+    ...portalConfig({ devPort: 8085, devManagementPort: 9005 }),
     bookingUrl: env('PTA_BOOKING_URL', 'http://localhost:8080')!,
     customerUrl: env('PTA_CUSTOMER_URL', 'http://localhost:8082')!,
     shoppingUrl: env('PTA_SHOPPING_URL', 'http://localhost:8083')!,

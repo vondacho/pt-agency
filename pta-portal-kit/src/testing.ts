@@ -1,6 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import express from 'express';
+import { MEMBERSHIPS_CLAIM } from './memberships.ts';
 
 /** What a stubbed service answers. */
 export interface Reply {
@@ -120,4 +121,13 @@ export class Stub {
 /** pta-tenant's answer for a business, as the registry returns it. */
 export function tenantJson(id: string, name: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return { id, name, status: 'ACTIVE', currency: 'CHF', offerings: [], brand: {}, ...extra };
+}
+
+/**
+ * The roles claim of someone with these roles at these businesses (e.g. {@code {'luisa-castaneda': ['coach']}}) and
+ * these platform roles, as Zitadel writes it in the ID token.
+ */
+export function rolesClaim(memberships: Record<string, string[]>, platform: string[] = []): Record<string, unknown> {
+  const keys = [...Object.entries(memberships).flatMap(([b, roles]) => roles.map((r) => `${b}:${r}`)), ...platform];
+  return { [MEMBERSHIPS_CLAIM]: Object.fromEntries(keys.map((k) => [k, { '1': 'platform' }])) };
 }

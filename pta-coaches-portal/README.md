@@ -30,8 +30,8 @@ business's own (`brand.languages` and `brand.defaultLanguage` in pta-tenant, set
 
 ## Who is a coach
 
-One account signs in to the whole platform, on the business's sign-in pages; a coach of a business is in the group `coach` of its organization (see
-[pta-auth](../pta-auth/README.md#one-sign-in-several-businesses)), and the workspace of a business lets in its coaches
+One account signs in to the whole platform, on the business's sign-in pages; a coach of a business has its role `<slug>:coach` (see
+[pta-auth](../pta-auth/README.md)), and the workspace of a business lets in its coaches
 only. In each business, an instructor of pta-booking names the coach's account (`GET /instructors?account=<sub>`, the
 token's subject). The agenda asks each business the coach coaches for (pta-booking's `/platform/instructors?account=`: every business whose instructor names their account) about their sessions
 and their participants, naming the business on each call; telling who came names the session's business
@@ -48,14 +48,14 @@ the host is told so. The availability is the host's business's.
 Like the other portals, the workspace serves the business whose workspace answers at the host it is reached at, as
 pta-tenant registers it (portal `WORKSPACE`), or the one of `PTA_TENANT` (see
 [pta-portal-kit](../pta-portal-kit/README.md)). In development: http://francois-marques.localhost:8087 and
-http://luisa-castaneda.localhost:8087; Léa (`lea`) coaches for both, Marco (`marco`) for François, Luisa (`luisa`) for
-herself (test credentials in `pta-auth/realm/dev/pta-realm.json`).
+http://luisa-castaneda.localhost:8087; Léa (`lea@example.ch`) coaches for both, Marco (`marco@…`) for François, Luisa (`luisa@…`) for
+herself (test credentials in `pta-auth/zitadel/setup/dev.json`).
 
 | Variable | Purpose |
 |---|---|
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL` | base URLs of the services |
 | `PTA_TENANT`, `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | the business served, see the [root README](../README.md) |
-| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | the realm URL of pta-auth's Keycloak and the secret of the client `pta-workspace` |
+| `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-workspace` |
 
 ## Library
 
@@ -92,8 +92,8 @@ one, new or from a template. The coach who creates one is its author.
 
 ## Run locally
 
-`scripts/dev-all.sh` at the repository's root starts it on http://<slug>.localhost:8087 with the rest of the stack (Keycloak on :8180, the
-realm and theme of pta-auth); sign in as `lea` (coaches for both businesses), `marco` or `luisa` (test credentials in `pta-auth/realm/dev/pta-realm.json`). Alone, with Node 24
+`scripts/dev-all.sh` at the repository's root starts it on http://<slug>.localhost:8087 with the rest of the stack (Zitadel on :8180, set up from
+`pta-auth/zitadel/setup/dev.json`); sign in as `lea@example.ch` (coaches for both businesses), `marco@…` or `luisa@…` (test credentials in that file). Alone, with Node 24
 (`.nvmrc`), once `npm install` has run at the root:
 
 ```sh
@@ -102,7 +102,7 @@ npm test -w pta-coaches-portal        # type check and tests (vitest, the servic
 npm run build -w pta-coaches-portal   # webui/dist and dist/server.mjs, one bundle: no node_modules needed to run it
 ```
 
-The services and Keycloak must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
+The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
 [pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
 
 ## Image
@@ -116,7 +116,7 @@ The services and Keycloak must run for the pages to show data. Its server is Typ
 |---|---|---|
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL` | `http://localhost:` 8080, 8082, 8089 | the services |
 | `PORT`, `PTA_MANAGEMENT_PORT` | `8087`, `9007` (image: 8080, 9000) | the site's port, the health checks' |
-| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180/realms/pta`, its dev secret | the realm and the secret of the client `pta-workspace` (`PTA_OIDC_CLIENT_ID`) |
+| `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180`, the rest from `scripts/dev-all.sh` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-workspace` (made by the Zitadel setup, see [pta-auth](../pta-auth/README.md)) |
 | `PTA_SESSION_SECRET` | the client secret | seals the session cookie; the same on every instance |
 | `PTA_TENANT`, `PTA_TENANT_URL` | (by host), `http://localhost:8086` | the business served (else the host's, as pta-tenant registers it), pta-tenant |
 | `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers; secure cookies) |

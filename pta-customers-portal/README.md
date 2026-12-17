@@ -13,9 +13,10 @@ that a trial opens offers it to them ("New here? Try it with … for CHF 10"), a
 appointment service it opens (`/api/appointments/services` gives each service its `trial`). Someone who has already
 been a customer does not see it, and asking for it is refused.
 
-**Signing in**: the platform's one sign-in, in the colours of the business: the site asks for its organization
-(`organization:<slug>` in its scopes, pta-portal-kit's `SignIn`), whose name, logo, colours, site
-and languages the sign-in pages show (see [pta-auth](../pta-auth/README.md#the-businesss-sign-in-pages));
+**Signing in**: the platform's one sign-in, in the colours of the business: the sign-in pages know it by the host the
+site comes back to (pta-portal-kit's `SignIn`) and show its name, logo, colours, site and languages (see
+[pta-auth](../pta-auth/README.md)). An account's participant in the business is its metadata `customers.<slug>` (the
+customer's id), set when it signs up here;
 `/brand/logo` and `/brand/banner` serve its logo and first header picture whatever their kind.
 
 ## API
@@ -25,8 +26,8 @@ with their seat availability. Answers `502` with a problem document when pta-boo
 
 ## Run locally
 
-`scripts/dev-all.sh` at the repository's root starts it on http://localhost:8081 (each business: http://<slug>.localhost:8081) with the rest of the stack (Keycloak on :8180, the
-realm and theme of pta-auth); sign in as `alice` (has a pass), `bob` (no subscription) or `carol` (account not linked) (test credentials in `pta-auth/realm/dev/pta-realm.json`). Alone, with Node 24
+`scripts/dev-all.sh` at the repository's root starts it on http://localhost:8081 (each business: http://<slug>.localhost:8081) with the rest of the stack (Zitadel on :8180, set up from
+`pta-auth/zitadel/setup/dev.json`); sign in as `alice@example.ch` (has a pass), `bob@…` (no subscription) or `carol@…` (account not linked) (test credentials in that file). Alone, with Node 24
 (`.nvmrc`), once `npm install` has run at the root:
 
 ```sh
@@ -35,7 +36,7 @@ npm test -w pta-customers-portal        # type check and tests (vitest, the serv
 npm run build -w pta-customers-portal   # webui/dist and dist/server.mjs, one bundle: no node_modules needed to run it
 ```
 
-The services and Keycloak must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
+The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
 [pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
 
 ## Image
@@ -49,12 +50,11 @@ The services and Keycloak must run for the pages to show data. Its server is Typ
 |---|---|---|
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL`, `PTA_INVOICING_URL`, `PTA_TRAINING_URL` | `http://localhost:` 8080, 8082, 8083, 8084, 8089 | the services |
 | `PTA_WWW_PUBLIC_URL` | dev: `http://localhost:8081` | its address when it serves one business (`PTA_TENANT`): Stripe sends customers back there |
-| `PTA_TENANT_LEGACY` | (none) | the business whose participants' accounts were linked before the platform (claim `customer_id`); elsewhere an account's participant is its `customers` value of the site's business (see [pta-auth](../pta-auth/README.md#sign-up)) |
-| `PTA_REGISTRATION_CLIENT_ID`, `PTA_REGISTRATION_CLIENT_SECRET` | `pta-registration`, its dev secret | the client linking a new account to its participant (Keycloak's admin API) |
+| `PTA_REGISTRATION_CLIENT_ID`, `PTA_REGISTRATION_CLIENT_SECRET` | `pta-registration`; dev: from `scripts/dev-all.sh` | the machine user linking a new account to its participant (Zitadel's API, ORG_USER_MANAGER) |
 | `PTA_BRAND_NAME`, `_CURRENCY`, `_LANGUAGES`, `_DEFAULT_LANGUAGE`, `_TAGLINE_<lang>`, `_SUBLINE_<lang>`, `_CONTACT_PLACE`, `_CONTACT_ADDRESS`, `_CONTACT_EMAIL`, `_CONTACT_PHONE`, `_LINKS_<label>`, `_BANNER_SECONDS`, `_BANNER_POSITIONS`, `_ASSETS_DIR` | PT Agency's | the brand of a site serving one business pta-tenant does not register (`PTA_TENANT`), over the `pta.brand.*` of an instance's file `PTA_BRAND_PROPERTIES` (e.g. `instances/luisa-castaneda/application.properties`; an empty setting there removes the built-in one, an assets folder is relative to the file); `_ASSETS_DIR`: its logo, banners, favicon, `theme.css` and `messages.json`, the built-in ones (`brand/`) for the others |
 | `PORT`, `PTA_MANAGEMENT_PORT` | `8081`, `9001` (image: 8080, 9000) | the site's port, the health checks' |
-| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180/realms/pta`, its dev secret | the realm and the secret of the client `pta-www` (`PTA_OIDC_CLIENT_ID`) |
-| `PTA_SESSION_SECRET` | the client secret | seals the session cookie; the same on every instance |
+| `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180`, the rest from `scripts/dev-all.sh` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-www` (made by the Zitadel setup, see [pta-auth](../pta-auth/README.md)) |
+| `PTA_SESSION_SECRET` | the app's secret | seals the session cookie; the same on every instance |
 | `PTA_TENANT`, `PTA_TENANT_URL` | (by host), `http://localhost:8086` | the business served (else the host's, as pta-tenant registers it), pta-tenant |
 | `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers; secure cookies) |
 | `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | `fr,en,de,es,pt`, `en` | the languages, when the business has none of its own |

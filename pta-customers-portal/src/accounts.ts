@@ -1,70 +1,41 @@
-import { seg, Service, ServiceError } from '@pta/portal-kit';
-import { CUSTOMER_ID, CUSTOMERS } from './participant.ts';
+import { metadataValue, seg, ZitadelApi } from '@pta/portal-kit';
+import { participantKey } from './participant.ts';
 
 export interface Account {
-  id: string;
+  userId: string;
   username?: string;
 }
 
 /**
- * The accounts at the identity provider (Keycloak's admin API), as far as the site needs them: linking an account to
- * its participant in a business (a {@code customers} value {@code business/customer id}, which only an administrator
- * may set). The site acts as the client {@code pta-registration}, whose service account may view and manage users.
+ * The accounts at the identity provider (Zitadel's API), as far as the site needs them: linking an account to its
+ * participant in a business (the metadata {@code customers.<business>} = the customer's id, which only the platform may
+ * set). The site acts as the machine user {@code pta-registration}, an ORG_USER_MANAGER of the platform's organization.
  */
-export class KeycloakAccounts {
-  private readonly keycloak: Service;
-  private readonly realm: string;
+export class ZitadelAccounts {
+  private readonly zitadel: ZitadelApi;
 
-  constructor(
-    realmUrl: string,
-    private readonly clientId: string,
-    private readonly clientSecret: string,
-    private readonly legacy: string | undefined,
-  ) {
-    const url = realmUrl.replace(/\/+$/, '');
-    const at = url.lastIndexOf('/realms/');
-    if (at < 0) throw new Error(`Not a realm URL: ${realmUrl}`);
-    this.realm = url.substring(at + '/realms/'.length);
-    this.keycloak = new Service('keycloak', url.substring(0, at), 7000);
-  }
-
-  private async authorization(): Promise<Record<string, string>> {
-    const response = await fetch(`${this.keycloak.baseUrl}/realms/${seg(this.realm)}/protocol/openid-connect/token`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-      body: new URLSearchParams({ grant_type: 'client_credentials', client_id: this.clientId, client_secret: this.clientSecret }),
-      signal: AbortSignal.timeout(7000),
-    });
-    const text = await response.text();
-    if (!response.ok) throw new ServiceError('keycloak', response.status, text);
-    return { Authorization: `Bearer ${(JSON.parse(text) as { access_token: string }).access_token}` };
-  }
-
-  private search(headers: Record<string, string>, q: string): Promise<Account[]> {
-    return this.keycloak.get(`/admin/realms/${seg(this.realm)}/users`, { headers, query: { q, exact: true } });
+  constructor(url: string, clientId: string, clientSecret: string) {
+    this.zitadel = new ZitadelApi(url, clientId, clientSecret, 7000);
   }
 
   /** The accounts already linked to that participant of the business. */
   async linkedTo(business: string, customer: string): Promise<Account[]> {
-    const headers = await this.authorization();
-    const linked = await this.search(headers, `${CUSTOMERS}:${business}/${customer}`);
-    if (linked.length > 0 || this.legacy?.trim() !== business) return linked;
-    return this.search(headers, `${CUSTOMER_ID}:${customer}`);
+    const found = await this.zitadel.post<{ result?: Account[] }>('/v2/users', {
+      queries: [{
+        andQuery: {
+          queries: [
+            { metadataKeyFilter: { key: participantKey(business), method: 'TEXT_FILTER_METHOD_EQUALS' } },
+            { metadataValueFilter: { value: metadataValue(customer), method: 'BYTE_FILTER_METHOD_EQUALS' } },
+          ],
+        },
+      }],
+    });
+    return found.result ?? [];
   }
 
-  /**
-   * Links the account to the participant of the business: a {@code customers} value, replacing the one of that
-   * business; the other businesses' and the other attributes kept.
-   */
+  /** Links the account to the participant of the business, replacing its link there; the other businesses' kept. */
   async link(business: string, account: string, customer: string): Promise<void> {
-    const headers = await this.authorization();
-    const path = `/admin/realms/${seg(this.realm)}/users/${seg(account)}`;
-    const user = await this.keycloak.get<Record<string, any>>(path, { headers });
-    const attributes = user.attributes && typeof user.attributes === 'object' && !Array.isArray(user.attributes)
-      ? user.attributes : (user.attributes = {});
-    const prefix = `${business}/`;
-    const kept = Array.isArray(attributes[CUSTOMERS]) ? attributes[CUSTOMERS].map(String).filter((v: string) => !v.startsWith(prefix)) : [];
-    attributes[CUSTOMERS] = [...kept, prefix + customer];
-    await this.keycloak.put(path, { headers, body: user });
+    await this.zitadel.post(`/management/v1/users/${seg(account)}/metadata/${seg(participantKey(business))}`,
+      { value: metadataValue(customer) });
   }
 }

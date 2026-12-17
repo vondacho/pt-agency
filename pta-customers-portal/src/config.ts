@@ -36,10 +36,8 @@ export interface Config extends PortalConfig {
   trainingUrl: string;
   /** where customers reach the site when it serves a fixed business (Stripe sends them back there) */
   publicUrl?: string;
-  /** the business whose accounts were linked by customer_id before the platform */
-  legacyTenant?: string;
-  /** the client that links accounts to their participant (Keycloak's admin API) */
-  registration: { realmUrl: string; clientId: string; clientSecret: string };
+  /** the machine user that links accounts to their participant (Zitadel's API) */
+  registration: { clientId: string; clientSecret: string };
   brand: BrandSettings;
 }
 
@@ -132,7 +130,7 @@ export function brandSettings(environment: NodeJS.ProcessEnv = process.env): Bra
 }
 
 export function config(): Config {
-  const base = portalConfig({ devPort: 8081, devManagementPort: 9001, clientId: 'pta-www', devClientSecret: 'LVHXxYfVAv67jHYXHmtaI5nIROxoIHBS' });
+  const base = portalConfig({ devPort: 8081, devManagementPort: 9001 });
   return {
     ...base,
     bookingUrl: env('PTA_BOOKING_URL', 'http://localhost:8080')!,
@@ -141,11 +139,10 @@ export function config(): Config {
     invoicingUrl: env('PTA_INVOICING_URL', 'http://localhost:8084')!,
     trainingUrl: env('PTA_TRAINING_URL', 'http://localhost:8089')!,
     publicUrl: env('PTA_WWW_PUBLIC_URL', process.env.NODE_ENV === 'production' ? undefined : 'http://localhost:8081'),
-    legacyTenant: env('PTA_TENANT_LEGACY'),
     registration: {
-      realmUrl: env('PTA_REGISTRATION_REALM_URL', base.oidcUrl)!,
       clientId: env('PTA_REGISTRATION_CLIENT_ID', 'pta-registration')!,
-      clientSecret: required('PTA_REGISTRATION_CLIENT_SECRET', 'qaigd70x7bBEgO6Uau7ArdcSnPduzMbM'),
+      // in development, what scripts/dev-all.sh got from the Zitadel setup
+      clientSecret: required('PTA_REGISTRATION_CLIENT_SECRET', ''),
     },
     brand: brandSettings(),
   };

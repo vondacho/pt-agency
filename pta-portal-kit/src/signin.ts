@@ -1,17 +1,23 @@
 import type { NextFunction, Request, RequestHandler, Response, Router } from 'express';
 import * as client from 'openid-client';
 import { log } from './log.ts';
+import { MEMBERSHIPS_CLAIM, platformRoles } from './memberships.ts';
 import { problem } from './problems.ts';
 import { clearChunks, readChunked, SessionCodec, writeChunked } from './session.ts';
 import { originOf } from './tenant.ts';
 
 const SESSION = 'pta_session';
 const PENDING = 'pta_signin';
-/** the sign-in parameters the SPA passes on to the identity provider: the theme's mode (sign up) and the language */
-const FORWARDED = ['pta_mode', 'ui_locales'];
+/** the language the SPA asks the sign-in pages in */
+const FORWARDED = ['ui_locales'];
+/**
+ * What the portal asks for: the profile, refresh tokens, the account's metadata (e.g. its participants) and its roles
+ * in the platform's project (granted to it, in the tokens by the project's setting).
+ */
+const SCOPES = ['openid', 'profile', 'email', 'offline_access', 'urn:zitadel:iam:user:metadata'];
 
 export interface SignInOptions {
-  /** the realm's URL, e.g. http://localhost:8180/realms/pta */
+  /** the identity provider's URL (the issuer), e.g. http://localhost:8180 */
   issuer: string;
   clientId: string;
   clientSecret: string;
@@ -19,11 +25,9 @@ export interface SignInOptions {
   sessionSecret?: string;
   /** cookies only over HTTPS (production) */
   secureCookies: boolean;
-  /** the business whose sign-in (Keycloak organization) the request asks for; none: the platform's */
-  businessOf?: (req: Request) => Promise<string | undefined>;
 }
 
-/** Who is signed in: the ID token's claims and the roles the access token grants (the realm's, the client's). */
+/** Who is signed in: the ID token's claims and their platform roles (those of no business, e.g. operator). */
 export interface User {
   sub: string;
   claims: Record<string, unknown>;
@@ -131,11 +135,10 @@ export class SignIn {
       returnTo: local(returnTo),
       at: Date.now(),
     };
-    const business = await this.options.businessOf?.(req).catch(() => undefined);
     const parameters: Record<string, string> = {
+      // its host names the business whose pages the sign-in shows
       redirect_uri: `${originOf(req)}/login`,
-      // the business's sign-in pages and its roles: its Keycloak organization
-      scope: ['openid', ...(business ? [`organization:${business}`] : [])].join(' '),
+      scope: SCOPES.join(' '),
       code_challenge: await client.calculatePKCECodeChallenge(pending.verifier),
       code_challenge_method: 'S256',
       state: pending.state,
@@ -227,7 +230,7 @@ export class SignIn {
       idToken,
       refreshToken: tokens.refresh_token ?? previous?.refreshToken,
       expiresAt: Date.now() + (tokens.expires_in ?? 300) * 1000,
-      roles: rolesOf(tokens.access_token, this.options.clientId),
+      roles: rolesOf(tokens.access_token ?? tokens.id_token),
     };
   }
 
@@ -264,13 +267,9 @@ function payload(token: string | undefined): Record<string, unknown> {
   }
 }
 
-/** The realm's roles and the client's, from the access token (Keycloak: realm_access, resource_access). */
-function rolesOf(accessToken: string | undefined, clientId: string): string[] {
-  const claims = payload(accessToken) as {
-    realm_access?: { roles?: string[] };
-    resource_access?: Record<string, { roles?: string[] }>;
-  };
-  return [...new Set([...(claims.realm_access?.roles ?? []), ...(claims.resource_access?.[clientId]?.roles ?? [])])];
+/** The platform's roles (those of no business), from the token's project roles. */
+function rolesOf(token: string | undefined): string[] {
+  return platformRoles(payload(token)[MEMBERSHIPS_CLAIM]);
 }
 
 /** Only a path of this portal: never another site. */

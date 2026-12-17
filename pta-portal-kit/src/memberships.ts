@@ -1,5 +1,8 @@
-/** The claim holding a person's businesses (Keycloak organizations) and their roles there. */
-export const MEMBERSHIPS_CLAIM = 'organization';
+/**
+ * The claim holding a person's roles in the platform's project at Zitadel, as an object whose keys are the roles: a
+ * business role is {@code <business slug>:<role>}, a platform role (e.g. {@code operator}) has no colon.
+ */
+export const MEMBERSHIPS_CLAIM = 'urn:zitadel:iam:org:project:roles';
 
 /**
  * The roles a business gives; nobody has them but through a business: {@code owner} (its money and settings),
@@ -7,10 +10,21 @@ export const MEMBERSHIPS_CLAIM = 'organization';
  */
 export const BUSINESS_ROLES: ReadonlySet<string> = new Set(['owner', 'staff', 'coach']);
 
+/** The role keys of the claim's value (an object keyed by role, or a list of them); none when not understood. */
+export function roleKeys(claim: unknown): string[] {
+  if (Array.isArray(claim)) return claim.map(String);
+  if (claim && typeof claim === 'object') return Object.keys(claim);
+  return [];
+}
+
+/** The platform's roles among the claim's (those of no business). */
+export function platformRoles(claim: unknown): string[] {
+  return roleKeys(claim).filter((key) => !key.includes(':'));
+}
+
 /**
- * The businesses a person works for and their roles in each, as the platform's identity provider tells them: Keycloak
- * organizations, one per business (alias = the business's slug), with groups named after the roles. The claim reads
- * e.g. {@code {"francois-marques": {"groups": ["/coach"]}}} or, without groups, the list of the businesses' slugs.
+ * The businesses a person works for and their roles in each, as the platform's identity provider tells them: the
+ * project roles {@code <slug>:<role>} granted to them, e.g. {@code {"francois-marques:coach": {...}}}.
  */
 export class Memberships {
   private constructor(private readonly byBusiness: ReadonlyMap<string, ReadonlySet<string>>) {}
@@ -19,13 +33,18 @@ export class Memberships {
     return new Memberships(new Map());
   }
 
-  /** From the claim's value (an object or an array); none when absent or not understood. */
+  /** From the claim's value; none when absent or not understood. Only the business roles count. */
   static of(claim: unknown): Memberships {
-    const roles = new Map<string, ReadonlySet<string>>();
-    if (Array.isArray(claim)) {
-      claim.forEach((business) => roles.set(String(business), new Set()));
-    } else if (claim && typeof claim === 'object') {
-      for (const [business, value] of Object.entries(claim)) roles.set(business, groups(value));
+    const roles = new Map<string, Set<string>>();
+    for (const key of roleKeys(claim)) {
+      const at = key.lastIndexOf(':');
+      if (at <= 0) continue;
+      const business = key.substring(0, at);
+      const role = key.substring(at + 1);
+      if (!BUSINESS_ROLES.has(role)) continue;
+      const granted = roles.get(business) ?? new Set<string>();
+      granted.add(role);
+      roles.set(business, granted);
     }
     return new Memberships(roles);
   }
@@ -49,26 +68,12 @@ export class Memberships {
   }
 }
 
-/** "/coach" → coach; a sub-group's last name; only the business roles. */
-function groups(value: unknown): ReadonlySet<string> {
-  const list = (value as { groups?: unknown } | null)?.groups;
-  const names = new Set<string>();
-  if (Array.isArray(list)) {
-    for (const group of list) {
-      const path = String(group);
-      const role = path.substring(path.lastIndexOf('/') + 1);
-      if (BUSINESS_ROLES.has(role)) names.add(role);
-    }
-  }
-  return names;
-}
-
 /**
- * A signed-in person's roles in a business: those the identity provider grants otherwise (the realm's), minus the
- * business roles, plus their roles in that business; an owner runs the business, its back office too.
+ * A signed-in person's roles in a business: the platform's, minus the business roles, plus their roles in that
+ * business; an owner runs the business, its back office too.
  */
-export function businessRoles(realmRoles: Iterable<string>, membershipsClaim: unknown, business: string | undefined): Set<string> {
-  const roles = new Set([...realmRoles].filter((r) => !BUSINESS_ROLES.has(r)));
+export function businessRoles(platform: Iterable<string>, membershipsClaim: unknown, business: string | undefined): Set<string> {
+  const roles = new Set([...platform].filter((r) => !BUSINESS_ROLES.has(r)));
   if (business) {
     Memberships.of(membershipsClaim).roles(business).forEach((r) => roles.add(r));
     if (roles.has('owner')) roles.add('staff');

@@ -19,7 +19,7 @@ export interface Summary {
   currency?: string | null;
   offerings: string[];
   hosts: Host[];
-  /** its organization exists at the sign-in */
+  /** its roles exist at the sign-in */
   signIn: boolean;
   /** the languages its portals speak (none: all), and the default one */
   languages?: string[];

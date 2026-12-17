@@ -6,7 +6,7 @@ export interface PortalConfig {
   managementPort: number;
   /** behind a reverse proxy: its X-Forwarded-* headers give the scheme and host */
   behindProxy: boolean;
-  /** the realm's URL, e.g. https://auth.example.ch/realms/pta */
+  /** the identity provider's URL (the issuer), e.g. https://auth.example.ch */
   oidcUrl: string;
   clientId: string;
   clientSecret: string;
@@ -28,9 +28,6 @@ export interface PortalDefaults {
   devPort: number;
   /** the health checks' port in development (9000 in production) */
   devManagementPort: number;
-  clientId: string;
-  /** the development realm's client secret (pta-auth/realm/dev): test credentials only */
-  devClientSecret: string;
 }
 
 export function portalConfig(defaults: PortalDefaults): PortalConfig {
@@ -39,9 +36,9 @@ export function portalConfig(defaults: PortalDefaults): PortalConfig {
     port: Number(env('PORT', production ? '8080' : String(defaults.devPort))),
     managementPort: Number(env('PTA_MANAGEMENT_PORT', production ? '9000' : String(defaults.devManagementPort))),
     behindProxy: env('PTA_BEHIND_PROXY') === 'true',
-    oidcUrl: required('PTA_OIDC_URL', 'http://localhost:8180/realms/pta'),
-    clientId: env('PTA_OIDC_CLIENT_ID', defaults.clientId)!,
-    clientSecret: required('PTA_OIDC_SECRET', defaults.devClientSecret),
+    oidcUrl: required('PTA_OIDC_URL', 'http://localhost:8180'),
+    clientId: client('PTA_OIDC_CLIENT_ID'),
+    clientSecret: client('PTA_OIDC_SECRET'),
     sessionSecret: env('PTA_SESSION_SECRET'),
     secureCookies: production,
     tenant: env('PTA_TENANT'),
@@ -53,11 +50,21 @@ export function portalConfig(defaults: PortalDefaults): PortalConfig {
   };
 }
 
+/**
+ * The portal's app at the identity provider: Zitadel makes its id and secret. In development, scripts/dev-all.sh sets
+ * them from what the Zitadel setup wrote (pta-auth/target/zitadel.env).
+ */
+function client(name: string): string {
+  const value = env(name);
+  if (!value) throw new Error(`${name} is required (in development, start the portal with scripts/dev-all.sh)`);
+  return value;
+}
+
 /** A test portal's settings: the services at {@code url}, the given business fixed. */
 export function testConfig(url: string, overrides: Partial<PortalConfig> = {}): PortalConfig {
   return {
     port: 0, managementPort: 0, behindProxy: false,
-    oidcUrl: `${url}/realms/pta`, clientId: 'pta-test', clientSecret: 'test-only', secureCookies: false,
+    oidcUrl: url, clientId: 'pta-test', clientSecret: 'test-only', secureCookies: false,
     tenantUrl: url, languages: ['fr', 'en', 'de', 'es', 'pt'], defaultLanguage: 'en',
     dist: 'webui/dist/webui/browser',
     ...overrides,

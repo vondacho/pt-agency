@@ -1,14 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ALICE, site, type Site } from './setup.ts';
+import { ALICE, linkedTo, site, type Site } from './setup.ts';
 
-const ACCOUNT = 'kc-erin';
+const ACCOUNT = 'z-erin';
 const NEW = randomUUID();
 const KNOWN = randomUUID();
 const PROFILE = { salutation: 'Ms', birth: '1992-03-04', gender: 'FEMALE', phone: '+41791112233',
   delivery: { streetNo: 'Rue du Lac 3', zip: '1003', city: 'Lausanne', country: 'CH' } };
-const USERS = '/admin/realms/pta/users';
+const METADATA = `/management/v1/users/${ACCOUNT}/metadata/customers.francois-marques`;
 
 /** Signing up: the participant's profile, then the account linked to the participant (new or already known). */
 describe('signing up', () => {
@@ -19,23 +19,21 @@ describe('signing up', () => {
     erin = s.as(ACCOUNT, { email: 'erin@example.test', email_verified: true, given_name: 'Erin', family_name: 'Novak' });
   });
   afterAll(() => s.stub.close());
-  let linkedTo: unknown[];
+  let found: unknown[];
   beforeEach(() => {
     s.stub.reset();
-    linkedTo = [];
+    found = [];
     s.stub.on('GET', '/customers', { json: [] });
     s.stub.on('POST', '/customers', { status: 201, json: { id: NEW } });
-    s.stub.on('POST', '/realms/pta/protocol/openid-connect/token', { json: { access_token: 'admin-token' } });
-    s.stub.on('GET', USERS, () => ({ json: linkedTo }));
-    s.stub.on('GET', `${USERS}/${ACCOUNT}`, { json: { id: ACCOUNT, username: 'erin', attributes: {
-      customers: ['luisa-castaneda/31000000-0000-0000-0000-000000000001', 'francois-marques/old'], locale: ['fr'] } } });
-    s.stub.on('PUT', `${USERS}/${ACCOUNT}`, { status: 204 });
+    s.stub.on('POST', '/oauth/v2/token', { json: { access_token: 'admin-token', expires_in: 3600 } });
+    s.stub.on('POST', '/v2/users', () => ({ json: { result: found } }));
+    s.stub.on('POST', METADATA, { json: {} });
   });
   const signUp = (cookie: string | undefined, body: unknown = PROFILE) => {
     const r = request(s.app).post('/api/me/participant').set('X-PTA-Request', '1');
     return (cookie ? r.set('Cookie', cookie) : r).send(body as object);
   };
-  const linked = () => s.stub.received('PUT', `${USERS}/${ACCOUNT}`).map((r) => r.body.attributes.customers);
+  const linked = () => s.stub.received('POST', METADATA).map((r) => Buffer.from(r.body.value, 'base64').toString());
 
   it('creates a participant from the account and the profile, then links it', async () => {
     const done = await signUp(erin);
@@ -45,10 +43,11 @@ describe('signing up', () => {
     expect(s.stub.received('POST', '/customers')[0].body).toMatchObject({ firstName: { content: 'Erin' }, lastName: { content: 'Novak' },
       email: { address: 'erin@example.test' }, birth: { date: '1992-03-04' }, gender: 'FEMALE', delivery: { city: 'Lausanne' },
       phone: { number: '+41791112233' } });
-    // the other businesses' links and the other attributes kept, this business's replaced
-    expect(linked()).toEqual([['luisa-castaneda/31000000-0000-0000-0000-000000000001', `francois-marques/${NEW}`]]);
-    expect(s.stub.received('PUT', `${USERS}/${ACCOUNT}`)[0].body.attributes.locale).toEqual(['fr']);
-    expect(s.stub.received('PUT', `${USERS}/${ACCOUNT}`)[0].headers.authorization).toBe('Bearer admin-token');
+    // this business's link only: the account's metadata customers.francois-marques
+    expect(linked()).toEqual([NEW]);
+    expect(s.stub.received('POST', METADATA)[0].headers.authorization).toBe('Bearer admin-token');
+    expect(s.stub.received('POST', '/oauth/v2/token')[0].headers.authorization)
+      .toBe(`Basic ${Buffer.from('pta-registration:test-only').toString('base64')}`);
   });
 
   it('links a participant the desk knows by their e-mail, not creating it again', async () => {
@@ -56,13 +55,16 @@ describe('signing up', () => {
     const done = await signUp(erin);
     expect(done.body).toEqual({ participant: KNOWN, known: true });
     expect(s.stub.received('POST', '/customers')).toHaveLength(0);
-    expect(s.stub.received('GET', USERS).map((r) => r.query.get('q'))).toEqual([`customers:francois-marques/${KNOWN}`, `customer_id:${KNOWN}`]);
-    expect(linked()[0]).toContain(`francois-marques/${KNOWN}`);
+    expect(s.stub.received('POST', '/v2/users')[0].body.queries[0].andQuery.queries).toEqual([
+      { metadataKeyFilter: { key: 'customers.francois-marques', method: 'TEXT_FILTER_METHOD_EQUALS' } },
+      { metadataValueFilter: { value: Buffer.from(KNOWN).toString('base64'), method: 'BYTE_FILTER_METHOD_EQUALS' } },
+    ]);
+    expect(linked()).toEqual([KNOWN]);
   });
 
   it('does not take over a known participant linked to another account', async () => {
     s.stub.on('GET', '/customers', { json: [{ id: { id: KNOWN } }] });
-    linkedTo = [{ id: 'kc-other', username: 'other' }];
+    found = [{ userId: 'z-other', username: 'other' }];
     const done = await signUp(erin);
     expect([done.status, done.body.detail]).toEqual([409, 'Another account is linked to your participant record: please contact the agency.']);
     expect(linked()).toHaveLength(0);
@@ -76,7 +78,7 @@ describe('signing up', () => {
   });
 
   it('refuses a linked account', async () => {
-    expect((await signUp(s.as('kc-alice', { email: 'alice@example.ch', email_verified: true, customer_id: ALICE }))).status).toBe(409);
+    expect((await signUp(s.as('z-alice', { email: 'alice@example.ch', email_verified: true, ...linkedTo({ 'francois-marques': ALICE }) }))).status).toBe(409);
     expect(linked()).toHaveLength(0);
   });
 

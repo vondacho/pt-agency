@@ -52,7 +52,7 @@ account: in each, pta-booking's instructor names their account (the token's subj
 ## Run locally
 
 Requirements: Java 21+, Maven 3.9, Node 24 (`.nvmrc`), Docker with Compose v2. In dev mode the services share
-PostgreSQL (a schema each), NATS and Keycloak, defined in [`compose-devservices.yml`](compose-devservices.yml) and
+PostgreSQL (a schema each), NATS and Zitadel (the sign-in, with its login app), defined in [`compose-devservices.yml`](compose-devservices.yml) and
 started by Quarkus' [Compose Dev Services](https://quarkus.io/guides/compose-dev-services) (the first service up starts
 them, the others use them); tests have Dev Services of their own. The portals are Node servers in front of
 their Angular apps ([ADR 0008](docs/architecture/0008-node-portals.md)), one npm workspace: `npm install` at the root,
@@ -64,8 +64,8 @@ scripts/dev-all.sh
 DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
 ```
 
-Then open http://localhost:8081 and sign in with one of the development users of the Keycloak realm
-(`pta-auth/realm/dev/pta-realm.json`, test credentials only):
+Then open http://localhost:8081 and sign in with one of the development accounts, `<user>@example.ch`, which
+`scripts/dev-all.sh` makes in Zitadel from `pta-auth/zitadel/setup/dev.json` (test credentials only):
 
 | User | Situation |
 |---|---|
@@ -79,7 +79,7 @@ Then open http://localhost:8081 and sign in with one of the development users of
 | luisa | owner, staff and coach of her own business |
 | olga | the platform's operator: the console (http://localhost:8088) |
 
-Passwords are in the realm file. Once an account is linked (sign-up), its user name becomes its e-mail address.
+Passwords are in that file.
 
 Anyone can also sign up on pta-customers-portal ("Create an account" on the sign-in page): the verification e-mail lands in
 GreenMail (http://localhost:8090), then the new participant completes their profile and can book.
@@ -201,8 +201,8 @@ console pta-admin-portal.
 | `PTA_TRAINING_URL` | www | base URL of pta-training (participants' training profiles) |
 | `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-customers-portal's public URL, where Stripe sends participants back |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_WEBHOOK_SECRET`, `PTA_PAYMENT_FEE_PERCENT`, `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` | invoicing | online payment, each business on its own Stripe account (Stripe Connect), in its currency (pta-tenant's), see [pta-invoicing/README.md](pta-invoicing/README.md) |
-| `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the client `pta-registration`, with which pta-customers-portal links new accounts to their participant |
-| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | www, backoffice, workspace | the realm URL of pta-auth's Keycloak (`<KC_HOSTNAME>/realms/pta`) and the client secret of `pta-www`, resp. `pta-backoffice`, `pta-workspace` (the `PTA_*_CLIENT_SECRET` given to pta-auth) |
+| `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the machine user `pta-registration` at Zitadel, with which pta-customers-portal links new accounts to their participant |
+| `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | www, backoffice, workspace, console | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-www`, resp. `pta-backoffice`, `pta-workspace`, `pta-console` (made by `pta-auth/zitadel/setup`) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL` | workspace | base URLs of the services |
 | `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | booking | base URLs of pta-customer and pta-shopping |

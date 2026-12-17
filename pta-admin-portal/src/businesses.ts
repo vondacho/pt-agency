@@ -1,8 +1,10 @@
 import { isStatus, log, problem, relayDetail, seg, Service } from '@pta/portal-kit';
-import type { AdminApi, KeycloakAdmin, Organization } from './keycloak.ts';
+import type { Grant, ZitadelAdmin } from './zitadel.ts';
 
-/** The roles a business gives, as its organization's groups. */
+/** The roles a business gives: the project roles {@code <slug>:<role>}. */
 export const ROLES = ['owner', 'staff', 'coach'];
+/** The portals a business has hosts of, by their app at Zitadel: each comes back to the business's hosts. */
+export const APPS: Record<string, string> = { WWW: 'pta-www', BACKOFFICE: 'pta-backoffice', WORKSPACE: 'pta-workspace' };
 /** The languages the portals speak. */
 export const LANGUAGES = ['fr', 'en', 'de', 'es', 'pt'];
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -31,7 +33,7 @@ export interface Host {
   portal: string;
 }
 
-/** A business in the list: whether its sign-in (organization) exists, the languages its portals speak. */
+/** A business in the list: whether its sign-in (its roles) exists, the languages its portals speak. */
 export interface Summary {
   id: string;
   name: string;
@@ -77,34 +79,34 @@ type Json = Record<string, any>;
 
 /**
  * The platform's businesses, as its operator runs them: each registered in pta-tenant (name, currency, status, offer,
- * the hosts of its portals) and with its sign-in in Keycloak: an organization whose alias is its slug and whose groups
- * are the roles it gives, its people its members.
+ * the hosts of its portals) and with its sign-in in Zitadel: the project roles {@code <slug>:<role>} it gives, its
+ * people those granted them, its hosts among those its portals' apps come back to.
  */
 export class Businesses {
   constructor(
     private readonly tenants: Service,
-    private readonly keycloak: KeycloakAdmin,
-    /** the address of a business's customer site, {@code {host}} replaced */
-    private readonly customerSite: string,
+    private readonly zitadel: ZitadelAdmin,
+    /** the address a portal of the business is reached at, from its host */
+    private readonly originOf: (host: string, portal: string) => string,
   ) {}
 
   async all(): Promise<Summary[]> {
     const list = await this.tenants.get<Json[]>('/tenants').catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
-    const orgs = await this.organizations();
-    return list.map((t) => summary(t, orgs.has(String(t.id))))
+    const roles = await this.roleKeys();
+    return list.map((t) => summary(t, hasRoles(roles, String(t.id))))
       .sort((a, b) => compare(a.name.toLowerCase(), b.name.toLowerCase()));
   }
 
   async one(id: string): Promise<Summary & { people: Person[] }> {
     const tenant = await this.tenants.get<Json>(`/tenants/${seg(id)}`).catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
-    const org = (await this.organizations()).get(id);
-    const people = org ? await this.people(org) : [];
-    return { ...summary(tenant, org !== undefined), people };
+    const roles = await this.roleKeys();
+    const people = roles.some((r) => r.startsWith(`${id}:`)) ? await this.people(id) : [];
+    return { ...summary(tenant, hasRoles(roles, id)), people };
   }
 
   /**
    * Registers the business (or changes it) in pta-tenant, keeping what the console does not edit, then makes sure its
-   * sign-in exists: its organization, named and with the domains of its hosts, and the groups of its roles.
+   * sign-in exists: its roles, and its hosts among those its portals' apps come back to.
    */
   async save(id: string, input: Input | undefined) {
     if (!input || typeof input.name !== 'string' || !input.name.trim()) throw problem(400, 'The business needs a name.');
@@ -137,7 +139,7 @@ export class Businesses {
     }
     const saved = await this.tenants.put<Json>(`/tenants/${seg(id)}`, { body: tenant })
       .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
-    await this.signIn(id, String(saved.name ?? ''), hosts(saved), this.brandOf(saved));
+    await this.signIn(id, saved);
     return this.one(id);
   }
 
@@ -184,12 +186,15 @@ export class Businesses {
     }
     const email = input.email.trim().toLowerCase();
     const tenant = await this.tenants.get<Json>(`/tenants/${seg(id)}`).catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
-    const org = await this.signIn(id, String(tenant.name ?? ''), hosts(tenant), this.brandOf(tenant));
+    await this.signIn(id, tenant);
     try {
-      const api = await this.keycloak.session();
-      const found = await api.usersByEmail(email);
-      const user = found.length > 0 ? found[0].id! : roles.length === 0 ? undefined : await invite(api, email, input);
-      if (user) await assign(api, org, user, roles);
+      const found = await this.zitadel.userByEmail(email);
+      const user = found ? found.userId : roles.length === 0 ? undefined : await invite(this.zitadel, email, input);
+      if (user) {
+        const grant = await this.zitadel.grantOf(user);
+        const elsewhere = (grant?.roleKeys ?? []).filter((k) => !k.startsWith(`${id}:`));
+        await this.zitadel.grant(user, grant, [...elsewhere, ...roles.map((r) => `${id}:${r}`)]);
+      }
     } catch (failure) {
       throw relayDetail(failure, SIGN_IN_UNAVAILABLE);
     }
@@ -197,91 +202,76 @@ export class Businesses {
   }
 
   /**
-   * What its sign-in pages draw the business with, as its organization's attributes: the address of its customer site
-   * (ptaSite: its logo, colours and the way back) and the languages of its site (ptaLanguages).
+   * The business's sign-in, created or brought up to date: the roles it gives, and its hosts among those the apps of
+   * its portals come back to (a host it no longer has stays there: pta-tenant gives a host to one business only).
    */
-  brandOf(tenant: Json): Record<string, string[]> {
-    const attributes: Record<string, string[]> = {};
-    const site = (tenant.hosts ?? []).find((h: Json) => h?.portal === 'WWW' && h?.host !== 'localhost');
-    if (site) attributes.ptaSite = [this.customerSite.replace('{host}', String(site.host ?? ''))];
-    const languages = (tenant.brand?.languages ?? []).map(String);
-    if (languages.length > 0) attributes.ptaLanguages = languages;
-    return attributes;
-  }
-
-  /** The business's organization, created or brought up to date, with the groups of its roles. */
-  async signIn(id: string, name: string, domains: string[], attributes: Record<string, string[]>): Promise<Organization> {
+  async signIn(id: string, tenant: Json): Promise<void> {
     try {
-      const api = await this.keycloak.session();
-      const found = (await api.organizations()).find((o) => o.alias === id);
-      const wanted: Organization = {
-        id: found?.id ?? null, name, alias: id, enabled: true, description: `The business ${id}`,
-        domains: domains.map((d) => ({ name: d })), attributes,
-      };
-      let org: Organization;
-      if (!found) {
-        org = { ...wanted, id: await api.createOrganization(wanted) };
-        log.info(`organization ${org.id} created for business ${id}`);
-      } else {
-        const same = name === found.name
-          && sameSet((found.domains ?? []).map((d) => d.name), domains)
-          && canonical(attributes) === canonical(found.attributes ?? {});
-        if (!same) await api.updateOrganization(found.id!, wanted);
-        org = same ? found : wanted;
+      const existing = new Set(await this.zitadel.roles());
+      const missing = ROLES.map((r) => `${id}:${r}`).filter((k) => !existing.has(k));
+      if (missing.length > 0) {
+        await this.zitadel.addRoles(missing, id);
+        log.info(`roles ${missing.join(', ')} created for business ${id}`);
       }
-      const groups = await api.groups(org.id!);
-      for (const role of ROLES) {
-        if (!groups.some((g) => g.name === role)) await api.createGroup(org.id!, { name: role });
+      const apps = await this.zitadel.apps();
+      for (const [portal, name] of Object.entries(APPS)) {
+        const app = apps.find((a) => a.name === name);
+        const origins = hostsOf(tenant, portal).map((h) => this.originOf(h, portal));
+        if (!app || origins.length === 0) continue;
+        const redirects = union(app.oidcConfig?.redirectUris, origins.map((o) => `${o}/login`));
+        const logouts = union(app.oidcConfig?.postLogoutRedirectUris, origins.map((o) => `${o}/`));
+        if (redirects.length === (app.oidcConfig?.redirectUris ?? []).length
+          && logouts.length === (app.oidcConfig?.postLogoutRedirectUris ?? []).length) continue;
+        await this.zitadel.updateApp(app, { redirectUris: redirects, postLogoutRedirectUris: logouts });
+        log.info(`${name} comes back to ${origins.join(', ')} (business ${id})`);
       }
-      return org;
     } catch (failure) {
       throw relayDetail(failure, SIGN_IN_UNAVAILABLE);
     }
   }
 
-  private async people(org: Organization): Promise<Person[]> {
+  private async people(id: string): Promise<Person[]> {
     try {
-      const api = await this.keycloak.session();
-      const members = await api.members(org.id!);
-      const byRole: [string, Set<string>][] = [];
-      for (const group of await api.groups(org.id!)) {
-        if (!ROLES.includes(group.name)) continue;
-        const users = await api.groupMembers(org.id!, group.id!);
-        byRole.push([group.name, new Set(users.map((u) => u.id!))]);
-      }
-      return members.map((m) => ({
-        id: m.id,
-        email: m.email,
-        firstName: m.firstName,
-        lastName: m.lastName,
-        roles: ROLES.filter((r) => byRole.some(([name, ids]) => name === r && ids.has(m.id!))),
-        pending: m.emailVerified === false || (m.requiredActions != null && m.requiredActions.length > 0),
-      })).sort((a, b) => compare(a.email ?? '', b.email ?? ''));
+      const prefix = `${id}:`;
+      const grants = (await this.zitadel.grants())
+        .map((g): [Grant, string[]] => [g, (g.roleKeys ?? []).filter((k) => k.startsWith(prefix)).map((k) => k.substring(prefix.length))])
+        .filter(([, roles]) => roles.length > 0);
+      const users = new Map((await this.zitadel.users(grants.map(([g]) => g.userId))).map((u) => [u.userId, u]));
+      return grants.map(([g, roles]) => {
+        const u = users.get(g.userId);
+        return {
+          id: g.userId,
+          email: u?.human?.email?.email ?? u?.username ?? null,
+          firstName: u?.human?.profile?.givenName ?? null,
+          lastName: u?.human?.profile?.familyName ?? null,
+          roles: ROLES.filter((r) => roles.includes(r)),
+          // Zitadel leaves isVerified out when false
+          pending: u?.state === 'USER_STATE_INITIAL' || (u?.human !== undefined && u.human.email?.isVerified !== true),
+        };
+      }).sort((a, b) => compare(a.email ?? '', b.email ?? ''));
     } catch (failure) {
       throw relayDetail(failure, SIGN_IN_UNAVAILABLE);
     }
   }
 
-  private async organizations(): Promise<Map<string, Organization>> {
+  private async roleKeys(): Promise<string[]> {
     try {
-      const api = await this.keycloak.session();
-      const byAlias = new Map<string, Organization>();
-      for (const org of await api.organizations()) if (org.alias && !byAlias.has(org.alias)) byAlias.set(org.alias, org);
-      return byAlias;
+      return await this.zitadel.roles();
     } catch (failure) {
       throw relayDetail(failure, SIGN_IN_UNAVAILABLE);
     }
   }
 }
 
-async function invite(api: AdminApi, email: string, input: PersonInput): Promise<string> {
-  const actions = ['VERIFY_EMAIL', 'UPDATE_PASSWORD'];
-  const created = await api.createUser({
-    username: email, email, firstName: blankToNull(input.firstName), lastName: blankToNull(input.lastName),
-    enabled: true, emailVerified: false, requiredActions: actions,
-  });
+/**
+ * A new account for the e-mail address, and its invitation (to check the address and choose a password). Zitadel
+ * needs both names: the address's local part stands for one not given.
+ */
+async function invite(zitadel: ZitadelAdmin, email: string, input: PersonInput): Promise<string> {
+  const local = email.substring(0, email.indexOf('@'));
+  const created = await zitadel.createUser(email, blankToNull(input.firstName) ?? local, blankToNull(input.lastName) ?? local);
   try {
-    await api.actionsEmail(created, actions);
+    await zitadel.invite(created);
   } catch (failure) {
     log.warn(`no invitation e-mail to ${email}: ${String(failure)}`);
   }
@@ -289,29 +279,23 @@ async function invite(api: AdminApi, email: string, input: PersonInput): Promise
   return created;
 }
 
-/** The person's groups follow the roles; no role: no longer a member. */
-async function assign(api: AdminApi, org: Organization, user: string, roles: string[]): Promise<void> {
-  if (roles.length === 0) {
-    await api.removeMember(org.id!, user).catch((f) => { if (!isStatus(f, 404)) throw f; });
-    return;
-  }
-  const members = await api.members(org.id!);
-  if (!members.some((m) => m.id === user)) await api.addMember(org.id!, user);
-  for (const group of await api.groups(org.id!)) {
-    if (!ROLES.includes(group.name)) continue;
-    if (roles.includes(group.name)) await api.joinGroup(org.id!, group.id!, user);
-    else await api.leaveGroup(org.id!, group.id!, user).catch((f) => { if (!isStatus(f, 404)) throw f; });
-  }
+/** Whether the business's roles all exist. */
+function hasRoles(roles: string[], id: string): boolean {
+  return ROLES.every((r) => roles.includes(`${id}:${r}`));
 }
 
-/** The business's hosts, as the domains of its organization (a host of another business is refused by pta-tenant). */
-function hosts(tenant: Json): string[] {
+/** The business's hosts of the portal. */
+function hostsOf(tenant: Json, portal: string): string[] {
   const found = new Set<string>();
   for (const h of tenant.hosts ?? []) {
-    const host = String(h?.host ?? '');
-    if (host.trim() && host !== 'localhost' && host.includes('.')) found.add(host);
+    const host = String(h?.host ?? '').trim();
+    if (host && h?.portal === portal) found.add(host);
   }
   return [...found];
+}
+
+function union(have: string[] | undefined, want: string[]): string[] {
+  return [...new Set([...(have ?? []), ...want])];
 }
 
 function summary(t: Json, signIn: boolean): Summary {
@@ -328,13 +312,7 @@ function summary(t: Json, signIn: boolean): Summary {
   };
 }
 
-function sameSet(a: string[], b: string[]): boolean {
-  const x = new Set(a);
-  const y = new Set(b);
-  return x.size === y.size && [...x].every((v) => y.has(v));
-}
 
-/** Attributes compared whatever their order. */
 function fileName(name: string): string {
   if (!FILE.test(name)) {
     throw problem(400, 'A brand file is named in lower case, e.g. logo.svg, banner-1.jpg, favicon.png, theme.css, messages.json.');
@@ -342,9 +320,6 @@ function fileName(name: string): string {
   return name;
 }
 
-function canonical(attributes: Record<string, string[]>): string {
-  return JSON.stringify(Object.keys(attributes).sort().map((k) => [k, attributes[k]]));
-}
 
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;

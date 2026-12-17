@@ -4,12 +4,18 @@ import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { exportJWK, SignJWT } from 'jose';
 
-/** A fake OpenID provider for tests: discovery, keys, the token endpoint (code with PKCE, refresh), end session. */
+const ROLES_CLAIM = 'urn:zitadel:iam:org:project:roles';
+
+/**
+ * A fake OpenID provider for tests, shaped as Zitadel: the issuer at the root, discovery, keys, the token endpoint (code
+ * with PKCE, refresh), end session; the project roles in the tokens.
+ */
 export class FakeIdp {
   readonly codes = new Map<string, { challenge: string; nonce: string; claims: Record<string, unknown> }>();
   readonly refreshTokens = new Set<string>();
   tokenRequests: URLSearchParams[] = [];
   expiresIn = 300;
+  /** the project roles granted, e.g. operator, luisa-castaneda:staff */
   roles: string[] = [];
   claims: Record<string, unknown> = { sub: 'u-1', name: 'Alice Martin' };
 
@@ -25,22 +31,22 @@ export class FakeIdp {
     const app = express();
     app.use(express.urlencoded({ extended: false }));
     let idp: FakeIdp | undefined;
-    app.get('/realms/pta/.well-known/openid-configuration', (_req, res) => {
+    app.get('/.well-known/openid-configuration', (_req, res) => {
       const base = idp!.issuer;
       res.json({
         issuer: base,
-        authorization_endpoint: `${base}/protocol/openid-connect/auth`,
-        token_endpoint: `${base}/protocol/openid-connect/token`,
-        jwks_uri: `${base}/protocol/openid-connect/certs`,
-        end_session_endpoint: `${base}/protocol/openid-connect/logout`,
+        authorization_endpoint: `${base}/oauth/v2/authorize`,
+        token_endpoint: `${base}/oauth/v2/token`,
+        jwks_uri: `${base}/oauth/v2/keys`,
+        end_session_endpoint: `${base}/oidc/v1/end_session`,
         response_types_supported: ['code'],
         subject_types_supported: ['public'],
         id_token_signing_alg_values_supported: ['RS256'],
         code_challenge_methods_supported: ['S256'],
       });
     });
-    app.get('/realms/pta/protocol/openid-connect/certs', (_req, res) => res.json({ keys: [jwk] }));
-    app.post('/realms/pta/protocol/openid-connect/token', async (req, res) => {
+    app.get('/oauth/v2/keys', (_req, res) => res.json({ keys: [jwk] }));
+    app.post('/oauth/v2/token', async (req, res) => {
       const form = new URLSearchParams(req.body as Record<string, string>);
       idp!.tokenRequests.push(form);
       const answer = await idp!.token(form);
@@ -49,7 +55,7 @@ export class FakeIdp {
     const server = await new Promise<Server>((resolve) => {
       const s = app.listen(0, '127.0.0.1', () => resolve(s));
     });
-    idp = new FakeIdp(server, `http://127.0.0.1:${(server.address() as AddressInfo).port}/realms/pta`, privateKey);
+    idp = new FakeIdp(server, `http://127.0.0.1:${(server.address() as AddressInfo).port}`, privateKey);
     return idp;
   }
 
@@ -89,14 +95,15 @@ export class FakeIdp {
 
   private async tokens(claims: Record<string, unknown>, nonce?: string): Promise<Record<string, unknown>> {
     const now = Math.floor(Date.now() / 1000);
-    const idToken = await new SignJWT({ ...claims, ...(nonce ? { nonce } : {}) })
+    const roles = { [ROLES_CLAIM]: Object.fromEntries(this.roles.map((r) => [r, { '1': 'platform.localhost' }])) };
+    const idToken = await new SignJWT({ ...roles, ...claims, ...(nonce ? { nonce } : {}) })
       .setProtectedHeader({ alg: 'RS256', kid: 'k1' })
       .setIssuer(this.issuer)
       .setAudience('pta-test')
       .setIssuedAt(now)
       .setExpirationTime(now + this.expiresIn)
       .sign(this.key);
-    const accessToken = await new SignJWT({ realm_access: { roles: this.roles } })
+    const accessToken = await new SignJWT(roles)
       .setProtectedHeader({ alg: 'RS256', kid: 'k1' })
       .setIssuer(this.issuer)
       .setExpirationTime(now + this.expiresIn)

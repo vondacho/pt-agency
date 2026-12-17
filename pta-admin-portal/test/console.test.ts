@@ -5,17 +5,20 @@ import { Stub } from '@pta/portal-kit/testing';
 import { createApp } from '../src/app.ts';
 import type { Config } from '../src/config.ts';
 
-/** The operator's console against stubs of pta-tenant, pta-invoicing and Keycloak (its token and admin API). */
-const ADMIN = '/admin/realms/pta';
+/** The operator's console against stubs of pta-tenant, pta-invoicing and Zitadel (its token and API). */
+const PROJECT = '/management/v1/projects/p1';
 const FRANCOIS = {
   id: 'francois-marques', name: 'François Marques', status: 'ACTIVE', currency: 'EUR',
   hosts: [{ host: 'francois-marques.localhost', portal: 'WWW' }], offerings: ['APPOINTMENTS', 'PASSES'],
   brand: { defaultLanguage: 'pt', languages: ['pt', 'en'] },
 };
-const FRANCOIS_ORG = [{
-  id: 'o1', name: 'François Marques', alias: 'francois-marques', domains: [{ name: 'francois-marques.localhost' }],
-  attributes: { ptaSite: ['https://francois-marques.localhost'], ptaLanguages: ['pt', 'en'] },
-}];
+const FRANCOIS_ROLES = ['francois-marques:owner', 'francois-marques:staff', 'francois-marques:coach'];
+const APPS = [
+  { id: 'a1', name: 'pta-www', oidcConfig: { redirectUris: ['https://francois-marques.localhost/login'],
+    postLogoutRedirectUris: ['https://francois-marques.localhost/'], devMode: false, clientId: 'c1', version: 'V1' } },
+  { id: 'a2', name: 'pta-backoffice', oidcConfig: { redirectUris: [], postLogoutRedirectUris: [] } },
+  { id: 'a3', name: 'pta-workspace', oidcConfig: {} },
+];
 
 let stub: Stub;
 let app: ReturnType<typeof createApp>['app'];
@@ -25,18 +28,23 @@ let dana: string;
 beforeAll(async () => {
   stub = await Stub.start();
   const config: Config = {
-    ...testConfig(stub.url, { clientId: 'pta-console' }),
-    invoicingUrl: stub.url, customerSite: 'https://{host}',
+    ...testConfig(stub.url),
+    invoicingUrl: stub.url, portalOrigin: 'https://{host}',
+    zitadel: { clientId: 'pta-console-sa', clientSecret: 'test-only', projectId: 'p1' },
   };
   const created = createApp(config);
   app = created.app;
   olga = created.signIn.sessionCookie({ sub: 'olga', name: 'Olga' }, ['operator']);
+  // a business's staff, not the platform's operator
   dana = created.signIn.sessionCookie({ sub: 'dana', preferred_username: 'dana' }, ['staff']);
 });
 afterAll(() => stub.close());
 beforeEach(() => {
   stub.reset();
-  stub.on('POST', '/realms/pta/protocol/openid-connect/token', { json: { access_token: 't' } });
+  stub.on('POST', '/oauth/v2/token', { json: { access_token: 't', expires_in: 3600 } });
+  stub.on('POST', `${PROJECT}/apps/_search`, { json: { result: APPS } });
+  stub.on('PUT', /^\/management\/v1\/projects\/p1\/apps\/a.\/oidc_config$/, { json: {} });
+  stub.on('POST', '/management/v1/users/grants/_search', { json: { result: [] } });
 });
 
 const put = (path: string, body: unknown) =>
@@ -56,18 +64,20 @@ describe('the console', () => {
 
   it('lists the businesses with whether their sign-in exists', async () => {
     stub.on('GET', '/tenants', { json: [FRANCOIS, { id: 'luisa-castaneda', name: 'Luisa Castañeda', currency: 'CHF' }] });
-    stub.on('GET', `${ADMIN}/organizations`, { json: [{ id: 'o1', name: 'François Marques', alias: 'francois-marques' }] });
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: [...FRANCOIS_ROLES, 'luisa-castaneda:staff', 'operator'].map((key) => ({ key })) } });
     const res = await request(app).get('/api/businesses').set('Cookie', olga);
     expect(res.status).toBe(200);
     expect(res.body.map((b: any) => b.id)).toEqual(['francois-marques', 'luisa-castaneda']);
     expect(res.body.map((b: any) => b.signIn)).toEqual([true, false]);
     expect(res.body[0].offerings).toEqual(['APPOINTMENTS', 'PASSES']);
     expect(res.body[1].status).toBe('ACTIVE');
+    expect(stub.received('POST', '/oauth/v2/token')[0].headers.authorization)
+      .toBe(`Basic ${Buffer.from('pta-console-sa:test-only').toString('base64')}`);
   });
 
-  it('registers a new business, which gets its sign-in', async () => {
+  it('registers a new business, which gets its roles and its hosts at its portals', async () => {
     let registered = false;
-    let created = false;
+    let roles: string[] = [];
     stub.on('GET', '/tenants/studio-nord', () => (registered
       ? { json: { id: 'studio-nord', name: 'Studio Nord', currency: 'CHF' } } : { status: 404 }));
     stub.on('PUT', '/tenants/studio-nord', () => {
@@ -75,13 +85,10 @@ describe('the console', () => {
       return { json: { id: 'studio-nord', name: 'Studio Nord', status: 'ACTIVE', currency: 'CHF',
         hosts: [{ host: 'studio-nord.ch', portal: 'WWW' }, { host: 'office.studio-nord.ch', portal: 'BACKOFFICE' }] } };
     });
-    stub.on('GET', `${ADMIN}/organizations`, () => ({
-      json: created ? [{ id: 'o9', name: 'Studio Nord', alias: 'studio-nord' }] : [] }));
-    stub.on('GET', `${ADMIN}/organizations/o9/groups`, { json: [] });
-    stub.on('POST', `${ADMIN}/organizations/o9/groups`, { status: 201 });
-    stub.on('GET', `${ADMIN}/organizations/o9/members`, { json: [] });
-    locationOf(`${ADMIN}/organizations`, `http://kc${ADMIN}/organizations/o9`, () => {
-      created = true;
+    stub.on('POST', `${PROJECT}/roles/_search`, () => ({ json: { result: roles.map((key) => ({ key })) } }));
+    stub.on('POST', `${PROJECT}/roles/_bulk`, (r) => {
+      roles = r.body.roles.map((x: { key: string }) => x.key);
+      return { json: {} };
     });
 
     const res = await put('/api/businesses/studio-nord', {
@@ -89,39 +96,41 @@ describe('the console', () => {
       hosts: [{ host: 'studio-nord.ch', portal: 'WWW' }, { host: 'office.studio-nord.ch', portal: 'BACKOFFICE' }],
     });
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ id: 'studio-nord', signIn: true });
+    expect(res.body).toMatchObject({ id: 'studio-nord', signIn: true, people: [] });
     expect(stub.received('PUT', '/tenants/studio-nord')[0].body).toEqual({
       id: 'studio-nord', name: 'Studio Nord', currency: 'CHF', offerings: ['GROUP_CLASSES'],
       hosts: [{ host: 'studio-nord.ch', portal: 'WWW' }, { host: 'office.studio-nord.ch', portal: 'BACKOFFICE' }],
     });
-    expect(stub.received('POST', `${ADMIN}/organizations`)[0].body).toEqual({
-      name: 'Studio Nord', alias: 'studio-nord', enabled: true, description: 'The business studio-nord',
-      domains: [{ name: 'studio-nord.ch' }, { name: 'office.studio-nord.ch' }],
-      attributes: { ptaSite: ['https://studio-nord.ch'] },
+    expect(stub.received('POST', `${PROJECT}/roles/_bulk`)[0].body.roles).toEqual(
+      ['owner', 'staff', 'coach'].map((r) => ({ key: `studio-nord:${r}`, displayName: `studio-nord:${r}`, group: 'studio-nord' })));
+    // each portal's app comes back to its hosts too, its other settings as they were
+    expect(stub.received('PUT', `${PROJECT}/apps/a1/oidc_config`)[0].body).toEqual({
+      redirectUris: ['https://francois-marques.localhost/login', 'https://studio-nord.ch/login'],
+      postLogoutRedirectUris: ['https://francois-marques.localhost/', 'https://studio-nord.ch/'], devMode: false,
     });
-    expect(stub.received('POST', `${ADMIN}/organizations/o9/groups`).map((r) => r.body.name)).toEqual(['owner', 'staff', 'coach']);
+    expect(stub.received('PUT', `${PROJECT}/apps/a2/oidc_config`)[0].body).toEqual({
+      redirectUris: ['https://office.studio-nord.ch/login'], postLogoutRedirectUris: ['https://office.studio-nord.ch/'],
+    });
+    expect(stub.received('PUT', `${PROJECT}/apps/a3/oidc_config`)).toHaveLength(0);
   });
 
   it('keeps the brand the console does not edit', async () => {
     stub.on('GET', '/tenants/francois-marques', { json: FRANCOIS });
     stub.on('PUT', '/tenants/francois-marques', { json: FRANCOIS });
-    stub.on('GET', `${ADMIN}/organizations`, { json: FRANCOIS_ORG });
-    stub.on('GET', /^\/admin\/realms\/pta\/organizations\/o1\/(groups|members)$/, { json: [] });
-    stub.on('POST', `${ADMIN}/organizations/o1/groups`, { status: 201 });
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FRANCOIS_ROLES.map((key) => ({ key })) } });
     expect((await put('/api/businesses/francois-marques', { name: 'François Marques', status: 'SUSPENDED' })).status).toBe(200);
     const sent = stub.received('PUT', '/tenants/francois-marques')[0].body;
     expect(sent.status).toBe('SUSPENDED');
     expect(sent.brand.defaultLanguage).toBe('pt');
-    // the organization was up to date: not changed
-    expect(stub.received('PUT', `${ADMIN}/organizations/o1`)).toHaveLength(0);
+    // its sign-in was up to date: not changed
+    expect(stub.received('POST', `${PROJECT}/roles/_bulk`)).toHaveLength(0);
+    expect(stub.received('PUT', /oidc_config/)).toHaveLength(0);
   });
 
   it("puts the languages of a business's portals in its brand", async () => {
     stub.on('GET', '/tenants/francois-marques', { json: FRANCOIS });
     stub.on('PUT', '/tenants/francois-marques', { json: FRANCOIS });
-    stub.on('GET', `${ADMIN}/organizations`, { json: FRANCOIS_ORG });
-    stub.on('GET', /^\/admin\/realms\/pta\/organizations\/o1\/(groups|members)$/, { json: [] });
-    stub.on('POST', `${ADMIN}/organizations/o1/groups`, { status: 201 });
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FRANCOIS_ROLES.map((key) => ({ key })) } });
     expect((await put('/api/businesses/francois-marques',
       { name: 'François Marques', languages: ['pt', 'en'], defaultLanguage: 'pt' })).status).toBe(200);
     expect(stub.received('PUT', '/tenants/francois-marques')[0].body.brand)
@@ -138,38 +147,53 @@ describe('the console', () => {
   });
 
   it('gives someone new an account, an invitation and their roles', async () => {
-    let member = false;
+    let grants: unknown[] = [];
     stub.on('GET', '/tenants/francois-marques', { json: FRANCOIS });
-    stub.on('GET', `${ADMIN}/organizations`, { json: FRANCOIS_ORG });
-    stub.on('GET', `${ADMIN}/organizations/o1/groups`, {
-      json: [{ id: 'g1', name: 'owner' }, { id: 'g2', name: 'staff' }, { id: 'g3', name: 'coach' }] });
-    stub.on('GET', `${ADMIN}/users`, { json: [] });
-    locationOf(`${ADMIN}/users`, `http://kc${ADMIN}/users/u7`);
-    stub.on('PUT', `${ADMIN}/users/u7/execute-actions-email`, { status: 204 });
-    stub.on('GET', `${ADMIN}/organizations/o1/members`, () => ({
-      json: member ? [{ id: 'u7', email: 'nina@example.ch', firstName: 'Nina', emailVerified: false }] : [] }));
-    stub.on('POST', `${ADMIN}/organizations/o1/members`, () => {
-      member = true;
-      return { status: 201 };
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FRANCOIS_ROLES.map((key) => ({ key })) } });
+    stub.on('POST', '/v2/users', (r) => (r.body.queries[0].emailQuery ? { json: { result: [] } } : { json: { result: [
+      { userId: 'u7', state: 'USER_STATE_ACTIVE', username: 'nina@example.ch',
+        human: { profile: { givenName: 'Nina', familyName: 'Keller' }, email: { email: 'nina@example.ch' } } }] } }));
+    stub.on('POST', '/v2/users/human', { json: { userId: 'u7' } });
+    stub.on('POST', '/v2/users/u7/invite_code', { json: {} });
+    stub.on('POST', '/management/v1/users/grants/_search', () => ({ json: { result: grants } }));
+    stub.on('POST', '/management/v1/users/u7/grants', (r) => {
+      grants = [{ id: 'g7', userId: 'u7', roleKeys: r.body.roleKeys }];
+      return { json: { userGrantId: 'g7' } };
     });
-    stub.on('PUT', /^\/admin\/realms\/pta\/organizations\/o1\/groups\/g.\/members\/u7$/, { status: 204 });
-    stub.on('DELETE', /^\/admin\/realms\/pta\/organizations\/o1\/groups\/g.\/members\/u7$/, { status: 404 });
-    stub.on('GET', /^\/admin\/realms\/pta\/organizations\/o1\/groups\/g[12]\/members$/, { json: [] });
-    stub.on('GET', `${ADMIN}/organizations/o1/groups/g3/members`, { json: [{ id: 'u7' }] });
 
     const res = await put('/api/businesses/francois-marques/people',
       { email: 'Nina@Example.ch', firstName: 'Nina', lastName: 'Keller', roles: ['coach'] });
     expect(res.status).toBe(200);
-    expect(res.body.people.map((p: any) => p.email)).toEqual(['nina@example.ch']);
-    expect(res.body.people[0]).toMatchObject({ roles: ['coach'], pending: true });
-    expect(stub.received('POST', `${ADMIN}/users`)[0].body).toEqual({
-      username: 'nina@example.ch', email: 'nina@example.ch', firstName: 'Nina', lastName: 'Keller', enabled: true,
-      emailVerified: false, requiredActions: ['VERIFY_EMAIL', 'UPDATE_PASSWORD'],
+    expect(res.body.people).toEqual([
+      { id: 'u7', email: 'nina@example.ch', firstName: 'Nina', lastName: 'Keller', roles: ['coach'], pending: true }]);
+    expect(stub.received('POST', '/v2/users')[0].body.queries[0].emailQuery.emailAddress).toBe('nina@example.ch');
+    expect(stub.received('POST', '/v2/users/human')[0].body).toEqual({
+      username: 'nina@example.ch', profile: { givenName: 'Nina', familyName: 'Keller' },
+      email: { email: 'nina@example.ch', returnCode: {} },
     });
-    expect(stub.received('PUT', `${ADMIN}/users/u7/execute-actions-email`)).toHaveLength(1);
-    expect(stub.received('POST', `${ADMIN}/organizations/o1/members`)[0].raw.toString()).toContain('u7');
-    expect(stub.received('PUT', `${ADMIN}/organizations/o1/groups/g3/members/u7`)).toHaveLength(1);
-    expect(stub.received('PUT', `${ADMIN}/organizations/o1/groups/g1/members/u7`)).toHaveLength(0);
+    expect(stub.received('POST', '/v2/users/u7/invite_code')[0].body).toEqual({ sendCode: { applicationName: 'PT Agency',
+      urlTemplate: `${stub.url}/ui/v2/login/verify?code={{.Code}}&userId={{.UserID}}&organization={{.OrgID}}&invite=true` } });
+    expect(stub.received('POST', '/management/v1/users/u7/grants')[0].body).toEqual({ projectId: 'p1', roleKeys: ['francois-marques:coach'] });
+  });
+
+  it("changes someone's roles in the business, keeping theirs elsewhere; none: gone from it", async () => {
+    stub.on('GET', '/tenants/francois-marques', { json: FRANCOIS });
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FRANCOIS_ROLES.map((key) => ({ key })) } });
+    stub.on('POST', '/v2/users', { json: { result: [{ userId: 'u3', human: { email: { email: 'dana@example.ch', isVerified: true } } }] } });
+    stub.on('POST', '/management/v1/users/grants/_search', { json: { result: [
+      { id: 'g3', userId: 'u3', roleKeys: ['luisa-castaneda:staff', 'francois-marques:coach'] }] } });
+    stub.on('PUT', '/management/v1/users/u3/grants/g3', { json: {} });
+    stub.on('DELETE', '/management/v1/users/u3/grants/g3', { json: {} });
+
+    expect((await put('/api/businesses/francois-marques/people', { email: 'dana@example.ch', roles: ['staff', 'owner'] })).status).toBe(200);
+    expect(stub.received('PUT', '/management/v1/users/u3/grants/g3')[0].body)
+      .toEqual({ roleKeys: ['luisa-castaneda:staff', 'francois-marques:staff', 'francois-marques:owner'] });
+    expect(stub.received('POST', '/v2/users/human')).toHaveLength(0);
+
+    stub.on('POST', '/management/v1/users/grants/_search', { json: { result: [
+      { id: 'g3', userId: 'u3', roleKeys: ['francois-marques:coach'] }] } });
+    expect((await put('/api/businesses/francois-marques/people', { email: 'dana@example.ch', roles: [] })).status).toBe(200);
+    expect(stub.received('DELETE', '/management/v1/users/u3/grants/g3')).toHaveLength(1);
   });
 
   it("takes only a business's roles, and slugs", async () => {
@@ -235,20 +259,12 @@ describe('the console', () => {
   });
 
   it('serves the SPA behind sign-in', async () => {
-    const issuer = `${stub.url}/realms/pta`;
-    stub.on('GET', '/realms/pta/.well-known/openid-configuration', { json: {
-      issuer, authorization_endpoint: `${issuer}/protocol/openid-connect/auth`, token_endpoint: `${issuer}/protocol/openid-connect/token`,
-      jwks_uri: `${issuer}/protocol/openid-connect/certs`, response_types_supported: ['code'] } });
+    const issuer = stub.url;
+    stub.on('GET', '/.well-known/openid-configuration', { json: {
+      issuer, authorization_endpoint: `${issuer}/oauth/v2/authorize`, token_endpoint: `${issuer}/oauth/v2/token`,
+      jwks_uri: `${issuer}/oauth/v2/keys`, response_types_supported: ['code'] } });
     const page = await request(app).get('/businesses');
     expect(page.status).toBe(302);
-    expect(page.headers.location).toMatch(/\/realms\/pta\/protocol\/openid-connect\/auth\?/);
+    expect(page.headers.location).toMatch(/\/oauth\/v2\/authorize\?/);
   });
 });
-
-/** A stubbed creation answering 201 with the created resource's Location. */
-function locationOf(path: string, location: string, then?: () => void) {
-  stub.on('POST', path, () => {
-    then?.();
-    return { status: 201, headers: { Location: location } };
-  });
-}

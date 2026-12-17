@@ -27,7 +27,7 @@ export {
   TenantRegistry,
   TenantResolver,
 } from './tenant.ts';
-export { BUSINESS_ROLES, businessRoles, Memberships, MEMBERSHIPS_CLAIM } from './memberships.ts';
+export { BUSINESS_ROLES, businessRoles, Memberships, MEMBERSHIPS_CLAIM, platformRoles, roleKeys } from './memberships.ts';
 export { SessionCodec } from './session.ts';
 export { claim, displayName, SignIn, type SignInOptions, type User } from './signin.ts';
 export {
@@ -63,3 +63,4 @@ export { withoutNulls } from './json.ts';
 export { BRAND_TYPES, brandFiles, requireRole, rolesHere } from './access.ts';
 export { type PortalConfig, portalConfig, type PortalDefaults, testConfig } from './config.ts';
 export { type BusinessPortal, businessPortal } from './business-portal.ts';
+export { metadataText, metadataValue, ZitadelApi } from './zitadel.ts';

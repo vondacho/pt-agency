@@ -35,17 +35,17 @@ pta-console), else `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`. Its
 
 ## Access
 
-Every page needs a signed-in user (OpenID Connect code flow, client `pta-backoffice`; the session is an HttpOnly
-cookie, no token reaches the browser). The API needs the role **`staff` of the business it serves**: the group `staff` of
-that business's organization (see [pta-auth](../pta-auth/README.md#one-sign-in-several-businesses)); staff of another
+Every page needs a signed-in user (OpenID Connect code flow, app `pta-backoffice`; the session is an HttpOnly
+cookie, no token reaches the browser). The API needs the role **`staff` of the business it serves**: its role
+`<slug>:staff` (see [pta-auth](../pta-auth/README.md)); staff of another
 business is nobody here. Except `/api/me`,
 which tells the SPA whether the user is staff: others see "No access to the back office". State-changing calls need
 the `X-PTA-Request: 1` header, which the SPA sends (protection from CSRF, with the Lax session cookie).
 
 ## Run locally
 
-`scripts/dev-all.sh` at the repository's root starts it on http://<slug>.localhost:8085 with the rest of the stack (Keycloak on :8180, the
-realm and theme of pta-auth); sign in as `dana` (staff), `francois` or `luisa` (owners) (test credentials in `pta-auth/realm/dev/pta-realm.json`). Alone, with Node 24
+`scripts/dev-all.sh` at the repository's root starts it on http://<slug>.localhost:8085 with the rest of the stack (Zitadel on :8180, set up from
+`pta-auth/zitadel/setup/dev.json`); sign in as `dana@example.ch` (staff), `francois@…` or `luisa@…` (owners) (test credentials in that file). Alone, with Node 24
 (`.nvmrc`), once `npm install` has run at the root:
 
 ```sh
@@ -54,7 +54,7 @@ npm test -w pta-backoffice-portal        # type check and tests (vitest, the ser
 npm run build -w pta-backoffice-portal   # webui/dist and dist/server.mjs, one bundle: no node_modules needed to run it
 ```
 
-The services and Keycloak must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
+The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
 [pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
 
 ## Image
@@ -69,7 +69,7 @@ The services and Keycloak must run for the pages to show data. Its server is Typ
 | `PTA_SHOPPING_URL`, `PTA_CUSTOMER_URL`, `PTA_BOOKING_URL`, `PTA_INVOICING_URL`, `PTA_TRAINING_URL` | `http://localhost:` 8083, 8082, 8080, 8084, 8089 | the services |
 | `PTA_BACKOFFICE_PUBLIC_URL` | dev: `http://localhost:8085` | its address when it serves one business (`PTA_TENANT`): Stripe sends the user back there |
 | `PORT`, `PTA_MANAGEMENT_PORT` | `8085`, `9005` (image: 8080, 9000) | the site's port, the health checks' |
-| `PTA_OIDC_URL`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180/realms/pta`, its dev secret | the realm and the secret of the client `pta-backoffice` (`PTA_OIDC_CLIENT_ID`) |
+| `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180`, the rest from `scripts/dev-all.sh` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-backoffice` (made by the Zitadel setup, see [pta-auth](../pta-auth/README.md)) |
 | `PTA_SESSION_SECRET` | the client secret | seals the session cookie; the same on every instance |
 | `PTA_TENANT`, `PTA_TENANT_URL` | (by host), `http://localhost:8086` | the business served (else the host's, as pta-tenant registers it), pta-tenant |
 | `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers; secure cookies) |

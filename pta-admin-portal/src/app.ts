@@ -11,18 +11,19 @@ import {
   Service,
   SignIn,
   spa,
+  ZitadelApi,
 } from '@pta/portal-kit';
 import { Businesses, MAX_FILE } from './businesses.ts';
-import type { Config } from './config.ts';
-import { KeycloakAdmin } from './keycloak.ts';
+import { type Config, originOf } from './config.ts';
+import { ZitadelAdmin } from './zitadel.ts';
 
-/** The platform's operator: the realm role every API call but {@code /api/me} requires. */
+/** The platform's operator: the platform role every API call but {@code /api/me} requires. */
 export const OPERATOR = 'operator';
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /**
  * The operator's console: everything behind sign-in; the API for the platform's operator only. Its businesses are
- * pta-tenant's registrations and Keycloak's organizations; its fees pta-invoicing's.
+ * pta-tenant's registrations and their roles at Zitadel; its fees pta-invoicing's.
  */
 export function createApp(config: Config) {
   const app = portalApp(config.behindProxy);
@@ -35,8 +36,9 @@ export function createApp(config: Config) {
   });
   const tenants = new Service('pta-tenant', config.tenantUrl, 7000);
   const invoicing = new Service('pta-invoicing', config.invoicingUrl, 12_000);
-  const businesses = new Businesses(tenants, new KeycloakAdmin(config.oidcUrl, config.clientId, config.clientSecret),
-    config.customerSite);
+  const zitadel = new ZitadelAdmin(new ZitadelApi(config.oidcUrl, config.zitadel.clientId, config.zitadel.clientSecret),
+    config.zitadel.projectId);
+  const businesses = new Businesses(tenants, zitadel, (host, portal) => originOf(config.portalOrigin, host, portal));
 
   signIn.routes(app);
   app.use(signIn.required());

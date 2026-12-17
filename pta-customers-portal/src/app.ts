@@ -2,7 +2,7 @@ import express, { type Request, type Response } from 'express';
 import {
   apiEnd, bodyDate, bodyText, businessPortal, log, problem, problems, relay, spa, tenantOf, today,
 } from '@pta/portal-kit';
-import { KeycloakAccounts } from './accounts.ts';
+import { ZitadelAccounts } from './accounts.ts';
 import { Brand } from './brand.ts';
 import type { Config } from './config.ts';
 import { Participant, requireSpa } from './participant.ts';
@@ -18,18 +18,17 @@ const GENDERS = new Set(['FEMALE', 'MALE']);
  * The business's site for its customers: public, its API too but for each customer's own space (their account linked
  * to a participant of the business). The business is the host's, as pta-tenant registers it, or a fixed one.
  */
-export function createApp(config: Config, accounts?: KeycloakAccounts) {
+export function createApp(config: Config, accounts?: ZitadelAccounts) {
   const portal = businessPortal(config, 'WWW', false);
   const { app, signIn } = portal;
   const services = new Services(config);
   const brand = new Brand(config.brand, portal.registry);
-  const keycloak = accounts ?? new KeycloakAccounts(config.registration.realmUrl, config.registration.clientId,
-    config.registration.clientSecret, config.legacyTenant);
+  const zitadel = accounts ?? new ZitadelAccounts(config.oidcUrl, config.registration.clientId, config.registration.clientSecret);
   const participants = new WeakMap<Request, Promise<Participant>>();
   const participantOf = (req: Request, res: Response) => {
     let found = participants.get(req);
     if (!found) {
-      found = Participant.of(req, res, signIn, config.legacyTenant);
+      found = Participant.of(req, res, signIn);
       participants.set(req, found);
     }
     return found;
@@ -87,14 +86,14 @@ export function createApp(config: Config, accounts?: KeycloakAccounts) {
       } else if (found.length === 1) {
         // a customer the business knows by this e-mail: linked, unless another account is linked to it already
         const customer = found[0].id.id;
-        if ((await keycloak.linkedTo(business, customer)).some((a) => a.id !== account)) {
+        if ((await zitadel.linkedTo(business, customer)).some((a) => a.userId !== account)) {
           throw problem(409, 'Another account is linked to your participant record: please contact the agency.');
         }
         linked = { participant: customer, known: true };
       } else {
         throw problem(409, 'Several participants have this e-mail address: please contact the agency.');
       }
-      await keycloak.link(business, account, linked.participant);
+      await zitadel.link(business, account, linked.participant);
       log.info(`account ${account} linked to participant ${linked.participant} (${linked.known ? 'known' : 'new'})`);
       res.status(201).json(linked);
     } catch (failure) {

@@ -7,6 +7,7 @@ import {
   businessRoles,
   languagesOf,
   Memberships,
+  platformRoles,
   portalApp,
   problem,
   problems,
@@ -79,20 +80,29 @@ describe('JSON answered', () => {
 });
 
 describe('memberships', () => {
-  const claim = { 'francois-marques': { groups: ['/coach'] }, 'luisa-castaneda': { groups: ['/staff', '/coach', '/other'] } };
+  const claim = {
+    'francois-marques:coach': { 1: 'platform' }, 'luisa-castaneda:staff': {}, 'luisa-castaneda:coach': {},
+    'luisa-castaneda:other': {}, operator: {},
+  };
 
   it('reads the roles per business', () => {
     const m = Memberships.of(claim);
     expect(m.businesses()).toEqual(['francois-marques', 'luisa-castaneda']);
     expect([...m.roles('luisa-castaneda')].sort()).toEqual(['coach', 'staff']);
     expect(m.withRole('coach')).toEqual(['francois-marques', 'luisa-castaneda']);
-    expect(Memberships.of(['a', 'b']).member('b')).toBe(true);
+    expect(Memberships.of(['a:staff', 'b:coach']).member('b')).toBe(true);
     expect(Memberships.of(undefined).businesses()).toEqual([]);
+    expect(Memberships.of({ 'odd:name:owner': {} }).roles('odd:name')).toEqual(new Set(['owner']));
+  });
+
+  it('tells the platform roles apart', () => {
+    expect(platformRoles(claim)).toEqual(['operator']);
+    expect(platformRoles('nonsense')).toEqual([]);
   });
 
   it('gives the roles of the business only; an owner is staff too', () => {
     expect([...businessRoles(['staff', 'offline_access'], claim, 'francois-marques')].sort()).toEqual(['coach', 'offline_access']);
-    expect([...businessRoles([], { x: { groups: ['/owner'] } }, 'x')].sort()).toEqual(['owner', 'staff']);
+    expect([...businessRoles([], { 'x:owner': {} }, 'x')].sort()).toEqual(['owner', 'staff']);
     expect([...businessRoles(['operator'], claim, undefined)]).toEqual(['operator']);
   });
 
@@ -191,10 +201,9 @@ describe('sign-in', () => {
 
   beforeEach(() => {
     idp.expiresIn = 300;
-    idp.roles = ['operator'];
+    idp.roles = ['operator', 'luisa-castaneda:coach'];
     signIn = new SignIn({
       issuer: idp.issuer, clientId: 'pta-test', clientSecret: 'secret', secureCookies: false,
-      businessOf: async () => 'luisa-castaneda',
     });
     app = portalApp(false);
     signIn.routes(app);
@@ -215,7 +224,7 @@ describe('sign-in', () => {
 
   const header = (jar: Map<string, string>) => [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
 
-  async function signedIn(returnFrom = '/login?ui_locales=fr&pta_mode=dark&other=x') {
+  async function signedIn(returnFrom = '/login?ui_locales=fr&other=x') {
     const start = await request(app).get(returnFrom);
     expect(start.status).toBe(302);
     const jar = cookieHeader(start);
@@ -225,19 +234,20 @@ describe('sign-in', () => {
     return { start, back, jar };
   }
 
-  it('sends to the provider with PKCE, the business organization and the forwarded parameters', async () => {
+  it('sends to the provider with PKCE, the scopes and the language', async () => {
     const start = await request(app).get('/login?ui_locales=fr&pta_mode=dark&other=x');
     const url = new URL(start.headers.location);
-    expect(url.origin + url.pathname).toBe(`${idp.issuer}/protocol/openid-connect/auth`);
-    expect(url.searchParams.get('scope')).toBe('openid organization:luisa-castaneda');
+    expect(url.origin + url.pathname).toBe(`${idp.issuer}/oauth/v2/authorize`);
+    expect(url.searchParams.get('scope')).toBe('openid profile email offline_access urn:zitadel:iam:user:metadata');
     expect(url.searchParams.get('code_challenge_method')).toBe('S256');
     expect(url.searchParams.get('redirect_uri')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/login$/);
     expect(url.searchParams.get('ui_locales')).toBe('fr');
-    expect(url.searchParams.get('pta_mode')).toBe('dark');
+    expect(url.searchParams.has('pta_mode')).toBe(false);
+    expect(url.searchParams.has('prompt')).toBe(false);
     expect(url.searchParams.has('other')).toBe(false);
   });
 
-  it('opens the session from the code, with the claims and roles', async () => {
+  it('opens the session from the code, with the claims and the platform roles', async () => {
     const { back, jar } = await signedIn();
     expect(back.status).toBe(302);
     expect(back.headers.location).toBe('/');
@@ -286,7 +296,7 @@ describe('sign-in', () => {
     const { jar } = await signedIn();
     const out = await request(app).get('/logout').set('Cookie', header(jar));
     const url = new URL(out.headers.location);
-    expect(url.pathname).toBe('/realms/pta/protocol/openid-connect/logout');
+    expect(url.pathname).toBe('/oidc/v1/end_session');
     expect(url.searchParams.get('id_token_hint')).toBeTruthy();
     expect(url.searchParams.get('post_logout_redirect_uri')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
     expect(String(out.headers['set-cookie'])).toMatch(/pta_session=;/);

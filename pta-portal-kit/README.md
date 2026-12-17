@@ -13,14 +13,18 @@ source: each portal's build bundles it.
 - **Sign-in** (`SignIn`, openid-client): the OpenID Connect code flow with PKCE as a confidential client, at `/login`
   (back to a local path only) and `/logout` (the identity provider's session ended too). The session is an HttpOnly,
   SameSite=Lax cookie, sealed (AES-GCM) with `PTA_SESSION_SECRET` (else the client secret): no token reaches the
-  browser; it is refreshed with the refresh token when the access token expires. A portal serving a business asks for
-  its Keycloak organization (scope `organization:<slug>`), so that the sign-in pages are the business's and the
-  `organization` claim holds the person's groups there; `pta_mode` and `ui_locales` are passed on to the sign-in pages.
+  browser; it is refreshed with the refresh token when the access token expires. The identity provider is Zitadel: the
+  portal asks for the profile, a refresh token (`offline_access`) and the account's metadata; the project roles come
+  with the tokens. The sign-in pages are those of the business whose host the portal comes back to (`redirect_uri`);
+  `ui_locales` is passed on (Zitadel drops other parameters, e.g. the site's `pta_mode`).
+- **Zitadel's API** (`ZitadelApi`): calls as a machine user of the platform's organization (client credentials, the
+  token kept until it expires); `metadataValue` and `metadataText` write and read the base64 of metadata.
 - **The business of the request** (`TenantResolver`, `businessOfRequest`): the one of `PTA_TENANT`, else the one
   pta-tenant registers for the host and the portal (cached a minute per host); an unknown host answers 404, a suspended
   business 503 (`BusinessSuspended`). `businessPortal()` puts it together with the sign-in.
-- **Roles** (`businessRoles`, `rolesHere`, `requireRole`): owner, staff, coach of the business served, from the groups
-  of its organization (owner implies staff); a role in another business counts for nothing.
+- **Roles** (`businessRoles`, `rolesHere`, `requireRole`): owner, staff, coach of the business served, from the project
+  roles `<slug>:<role>` of the claim `urn:zitadel:iam:org:project:roles` (owner implies staff); a role in another
+  business counts for nothing. A role without a colon is the platform's (`operator`): the user's `roles`.
 - **Relays** (`Service`): calls to the services with the business (`X-PTA-Tenant`), timeouts, JSON or bytes; their
   refusals become problem documents for the SPA (`relay`, `relayDetail`, `problems`), an unreachable service a 502.
 - **Requests**: path and query readers (`uuid`, `optionalDate`, `text`, `list`, `flag`: a malformed one is a 404, as
