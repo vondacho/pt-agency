@@ -2,8 +2,8 @@
 # Starts the participant booking stack in dev mode. Its infrastructure comes from Quarkus' Compose Dev Services
 # (compose-devservices.yml, Compose project pta-dev, started by pta-customer, the first service up, and shared by the
 # others): PostgreSQL (one database, a schema per service), NATS :4222 (JetStream, pta-booking's events; monitoring
-# :8222), Keycloak :8180.
-#   GreenMail (the dev SMTP server Keycloak sends its e-mails to: SMTP :3025,
+# :8222), Zitadel :8180 (the sign-in, set up from pta-auth/zitadel/setup/dev.json).
+#   GreenMail (the dev SMTP server Zitadel sends its e-mails to: SMTP :3025,
 #   read them on :8090)
 #   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-tenant :8086 (the businesses,
 #   registered from instances/ at its start)   pta-training :8089 (exercises)
@@ -45,11 +45,14 @@ start() {
   pids+=($!)
 }
 
-# a portal: its Node server (restarted on change) in front of its Angular dev server
+# a portal: its Node server (restarted on change) in front of its Angular dev server, signing in as its Zitadel app
+# (the client id and secret the setup wrote, PTA_<app>_CLIENT_ID and _SECRET)
 start_portal() {
-  local portal=$1
+  local portal=$1 app=$2
+  local id_var="PTA_${app}_CLIENT_ID" secret_var="PTA_${app}_CLIENT_SECRET"
   echo "Starting $portal, log: $portal/dev.log"
-  (cd "$root" && exec npm run dev -w "$portal" > "$root/$portal/dev.log" 2>&1) &
+  (cd "$root" && PTA_OIDC_CLIENT_ID="${!id_var}" PTA_OIDC_SECRET="${!secret_var}" \
+    exec npm run dev -w "$portal" > "$root/$portal/dev.log" 2>&1) &
   pids+=($!)
 }
 
@@ -75,7 +78,7 @@ if [ ! -d "$root/node_modules" ]; then
   (cd "$root" && npm ci)
 fi
 
-# GreenMail: Keycloak (in its container) sends the sign-up and password e-mails to host.docker.internal:3025
+# GreenMail: Zitadel (in its container) sends the sign-up and password e-mails to host.docker.internal:3025
 greenmail_version=2.1.15
 greenmail_jar="$root/pta-auth/target/greenmail-standalone.jar"
 if [ ! -f "$greenmail_jar" ]; then
@@ -90,7 +93,12 @@ echo "Starting GreenMail, log: pta-auth/target/greenmail.log"
 pids+=($!)
 wait_for GreenMail http://localhost:8090/api/service/readiness
 
-# pta-customer first, alone: it starts the Compose project (PostgreSQL, NATS, Keycloak), which the other services then
+# Zitadel writes its setup account's token here at its first start (a new instance each time)
+zitadel_bootstrap="$root/pta-auth/target/zitadel-bootstrap"
+rm -rf "$zitadel_bootstrap"
+mkdir -p "$zitadel_bootstrap"
+
+# pta-customer first, alone: it starts the Compose project (PostgreSQL, NATS, Zitadel), which the other services then
 # find running and share (started together, each would start its own). It removes the project when it stops.
 start pta-customer 5006
 wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00000000000a
@@ -108,12 +116,28 @@ wait_for pta-booking http://localhost:8080/sessions
 wait_for pta-invoicing http://localhost:8084/checkouts/availability
 wait_for pta-tenant http://localhost:8086/tenants/by-host/localhost
 wait_for pta-training http://localhost:8089/platform/vocabulary
-wait_for Keycloak http://localhost:8180/realms/pta/.well-known/openid-configuration
+wait_for Zitadel http://localhost:8180/.well-known/openid-configuration
 
-start_portal pta-customers-portal
-start_portal pta-backoffice-portal
-start_portal pta-coaches-portal
-start_portal pta-admin-portal
+# Zitadel set up for development: the project, roles, the portals' apps and machine users, the test accounts
+# (pta-auth/zitadel/setup/dev.json); the apps' client ids and secrets, new with each instance, into zitadel.env
+for _ in $(seq 1 60); do [ -s "$zitadel_bootstrap/setup.pat" ] && break; sleep 2; done
+zitadel_env="$root/pta-auth/target/zitadel.env"
+echo "Setting up Zitadel, log: pta-auth/target/zitadel-setup.log"
+if ! (cd "$root" && ZITADEL_URL=http://localhost:8180 ZITADEL_TOKEN_FILE="$zitadel_bootstrap/setup.pat" \
+    npx tsx pta-auth/zitadel/setup/setup.ts pta-auth/zitadel/setup/dev.json "$zitadel_env" \
+    > "$root/pta-auth/target/zitadel-setup.log" 2>&1); then
+  echo "Zitadel was not set up, see pta-auth/target/zitadel-setup.log" >&2
+  exit 1
+fi
+set -a
+# shellcheck disable=SC1090
+source "$zitadel_env"
+set +a
+
+start_portal pta-customers-portal WWW
+start_portal pta-backoffice-portal BACKOFFICE
+start_portal pta-coaches-portal WORKSPACE
+start_portal pta-admin-portal CONSOLE
 # the customer site's SPA through its server (the Angular dev server's first build takes a while); the other portals
 # redirect anonymous visitors to the sign-in (302), which counts as up
 wait_for pta-customers-portal http://localhost:8081/
@@ -122,11 +146,13 @@ wait_for pta-coaches-portal http://localhost:8087/
 wait_for pta-admin-portal http://localhost:8088/
 
 echo
-echo "Open http://francois-marques.localhost:8081 (or http://localhost:8081) and sign in as alice (has a pass), bob (no"
-echo "subscription) or carol (account not linked); Luisa's Zumba site: http://luisa-castaneda.localhost:8081."
+echo "Sign in with e-mail addresses (<name>@example.ch). Open http://francois-marques.localhost:8081 (or"
+echo "http://localhost:8081) and sign in as alice (has a pass), bob (no subscription) or carol (account not linked);"
+echo "Luisa's Zumba site: http://luisa-castaneda.localhost:8081."
 echo "Back offices: http://francois-marques.localhost:8085, http://luisa-castaneda.localhost:8085; sign in as dana (staff)."
 echo "Coach workspaces: http://<slug>.localhost:8087; sign in as lea (coaches for both), marco (François) or luisa."
 echo "Owners (payments, back office): francois, luisa. The platform's console: http://localhost:8088; sign in as olga."
-echo "E-mails sent by Keycloak (sign-up, password): http://localhost:8090 (GreenMail; API /api/user/<e-mail>/messages/INBOX/)."
-echo "Test credentials: pta-auth/realm/dev/pta-realm.json"
+echo "E-mails sent by Zitadel (sign-up, password): http://localhost:8090 (GreenMail; API /api/user/<e-mail>/messages/INBOX/)."
+echo "Test credentials: pta-auth/zitadel/setup/dev.json. Zitadel's console: http://localhost:8180/ui/console"
+echo "(zitadel-admin@zitadel.localhost, Password1!)."
 wait

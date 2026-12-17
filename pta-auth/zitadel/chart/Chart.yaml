@@ -1,0 +1,11 @@
+apiVersion: v2
+name: pta-zitadel
+description: The platform's sign-in (Zitadel and its login app), replacing pta-auth's Keycloak
+type: application
+version: 0.1.0
+appVersion: v4.22.1
+dependencies:
+  # Zitadel's own chart: its init and setup jobs, the login app's service key, the Ingresses
+  - name: zitadel
+    version: 10.5.0
+    repository: https://charts.zitadel.com

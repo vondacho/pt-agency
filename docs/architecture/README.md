@@ -9,9 +9,10 @@ record.
 | [0001](0001-shared-services-tenant-per-record.md) | Shared services, every record names its business | Accepted |
 | [0002](0002-registry-and-portals-by-host.md) | A registry of businesses; portals find their business by host | Accepted |
 | [0003](0003-three-portals-per-business.md) | Three portals per business, and the operator's console | Accepted |
-| [0004](0004-one-sign-in-organizations.md) | One sign-in for the platform, a business per Keycloak organization | Accepted |
+| [0004](0004-one-sign-in-organizations.md) | One sign-in for the platform, a business per Keycloak organization | Superseded by 0010 |
 | [0005](0005-stripe-connect-direct-charges.md) | Stripe Connect: each business paid on its own account | Accepted |
 | [0006](0006-health-data-anamnesis.md) | Clients' training profiles are health data, kept per business | Accepted |
 | [0007](0007-postgresql-documents.md) | PostgreSQL, each aggregate a JSONB document | Accepted |
 | [0008](0008-node-portals.md) | The portals are Node servers in front of their Angular apps | Accepted |
 | [0009](0009-nats-jetstream-events.md) | Domain events on NATS JetStream | Accepted |
+| [0010](0010-zitadel-project-roles.md) | Zitadel instead of Keycloak: a business's roles are project roles | Accepted |

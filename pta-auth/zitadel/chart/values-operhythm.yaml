@@ -1,0 +1,62 @@
+# pta-zitadel on the Jelastic cluster (env-4792067.jcloud.ik-server.com), for the platform operhythm.online: Zitadel and
+# its sign-in pages (pta-login) at id.operhythm.online, the whole platform's (whatever business signs in). It runs next
+# to Keycloak (auth.operhythm.online) until the portals move over. Nothing secret here: the secrets are in the Secret
+# pta-zitadel (see secret.example.env).
+# Deploy:
+#   helm dependency build pta-auth/zitadel/chart
+#   helm upgrade --install pta-zitadel pta-auth/zitadel/chart -n pta -f pta-auth/zitadel/chart/values-operhythm.yaml
+# Then set it up (pta-auth/zitadel/README.md): setup.ts with pta-auth/zitadel/setup/operhythm.json.
+zitadel:
+  zitadel:
+    configmapConfig:
+      # fixed at the first installation: Zitadel answers only to its instance's domains
+      ExternalDomain: id.operhythm.online
+      Database:
+        Postgres:
+          # Jelastic PostgreSQL env-0153025, primary and standby on the private network: the DSN in the Secret
+          # (ZITADEL_DATABASE_POSTGRES_DSN) names both, and target_session_attrs=read-write picks the primary, as
+          # Keycloak's JDBC URL does. With a DSN Zitadel ignores Host, Database and the users below, and its init job
+          # makes only its schemas: the role and database are made by hand first (see secret.example.env).
+          Host: ""
+
+  ingress:
+    annotations:
+      # the certificate from Let's Encrypt (HTTP-01 through ingress-nginx): id.operhythm.online must point to the
+      # public IP of the ingress node (83.228.253.72) first; the Issuer of namespace pta (deploy/jcloud/issuers.yaml)
+      cert-manager.io/issuer: letsencrypt
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    hosts:
+      - host: id.operhythm.online
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: id-operhythm-online-tls
+        hosts:
+          - id.operhythm.online
+
+  login:
+    env:
+      - name: EMAIL_VERIFICATION
+        value: "true"
+      - name: PTA_TENANT_URL
+        value: http://pta-tenant:8080
+      - name: PTA_CONSOLE_ORIGINS
+        value: https://console.operhythm.online
+      - name: PTA_PLATFORM_NAME
+        value: operhythm
+    ingress:
+      annotations:
+        nginx.ingress.kubernetes.io/ssl-redirect: "true"
+        # Next.js's headers (cookies, redirects) exceed ingress-nginx's default buffer
+        nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"
+      hosts:
+        - host: id.operhythm.online
+          paths:
+            - path: /ui/v2/login
+              pathType: Prefix
+      # the same certificate as Zitadel's (one host): cert-manager makes it through Zitadel's Ingress
+      tls:
+        - secretName: id-operhythm-online-tls
+          hosts:
+            - id.operhythm.online

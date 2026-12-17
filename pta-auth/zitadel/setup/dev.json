@@ -1,0 +1,163 @@
+{
+  "devMode": true,
+  "defaultLanguage": "en",
+  "languages": [
+    "en",
+    "fr",
+    "de",
+    "es",
+    "pt"
+  ],
+  "smtp": {
+    "host": "host.docker.internal:3025",
+    "tls": false,
+    "from": "noreply@ptagency.test",
+    "fromName": "PT Agency"
+  },
+  "roles": [
+    "operator"
+  ],
+  "businesses": [
+    "francois-marques",
+    "luisa-castaneda"
+  ],
+  "apps": [
+    {
+      "key": "WWW",
+      "name": "pta-www",
+      "origins": [
+        "http://localhost:8081",
+        "http://francois-marques.localhost:8081",
+        "http://luisa-castaneda.localhost:8081"
+      ]
+    },
+    {
+      "key": "BACKOFFICE",
+      "name": "pta-backoffice",
+      "origins": [
+        "http://localhost:8085",
+        "http://francois-marques.localhost:8085",
+        "http://luisa-castaneda.localhost:8085"
+      ]
+    },
+    {
+      "key": "WORKSPACE",
+      "name": "pta-workspace",
+      "origins": [
+        "http://localhost:8087",
+        "http://francois-marques.localhost:8087",
+        "http://luisa-castaneda.localhost:8087"
+      ]
+    },
+    {
+      "key": "CONSOLE",
+      "name": "pta-console",
+      "origins": [
+        "http://localhost:8088"
+      ]
+    }
+  ],
+  "machines": [
+    {
+      "key": "REGISTRATION",
+      "name": "pta-registration",
+      "orgRoles": [
+        "ORG_USER_MANAGER"
+      ]
+    },
+    {
+      "key": "CONSOLE_SA",
+      "name": "pta-console-sa",
+      "orgRoles": [
+        "ORG_OWNER"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "email": "alice@example.ch",
+      "givenName": "Alice",
+      "familyName": "Martin",
+      "password": "alice-3iYo04YPRSKe",
+      "metadata": {
+        "customers.francois-marques": "20000000-0000-0000-0000-00000000000a"
+      }
+    },
+    {
+      "email": "bob@example.ch",
+      "givenName": "Bob",
+      "familyName": "Keller",
+      "password": "bob-W2psFjPLUZFt",
+      "metadata": {
+        "customers.francois-marques": "20000000-0000-0000-0000-00000000000b"
+      }
+    },
+    {
+      "email": "carol@example.ch",
+      "givenName": "Carol",
+      "familyName": "Weber",
+      "password": "carol-Xgz0FyYlNwFp"
+    },
+    {
+      "email": "dana@example.ch",
+      "givenName": "Dana",
+      "familyName": "Weber",
+      "password": "dana-Z87EVW1eIAa5",
+      "roles": [
+        "francois-marques:staff",
+        "luisa-castaneda:staff"
+      ]
+    },
+    {
+      "id": "c0000000-0000-0000-0000-000000000001",
+      "email": "lea@example.ch",
+      "givenName": "Léa",
+      "familyName": "Dubois",
+      "password": "lea-Q4m8TzR2wKs6",
+      "roles": [
+        "francois-marques:coach",
+        "luisa-castaneda:coach"
+      ]
+    },
+    {
+      "id": "c0000000-0000-0000-0000-000000000002",
+      "email": "marco@example.ch",
+      "givenName": "Marco",
+      "familyName": "Rossi",
+      "password": "marco-H7v3NpX9cLe1",
+      "roles": [
+        "francois-marques:coach"
+      ]
+    },
+    {
+      "email": "francois@example.ch",
+      "givenName": "François",
+      "familyName": "Marques",
+      "password": "francois-G5bACIlpHce0",
+      "roles": [
+        "francois-marques:owner"
+      ]
+    },
+    {
+      "id": "c0000000-0000-0000-0000-000000000003",
+      "email": "luisa@example.ch",
+      "givenName": "Luisa",
+      "familyName": "Castañeda",
+      "password": "luisa-B5j2YwG8uFo4",
+      "roles": [
+        "luisa-castaneda:owner",
+        "luisa-castaneda:staff",
+        "luisa-castaneda:coach"
+      ]
+    },
+    {
+      "email": "olga@example.ch",
+      "givenName": "Olga",
+      "familyName": "Brun",
+      "password": "olga-yNuwY6asTOYq",
+      "roles": [
+        "operator"
+      ]
+    }
+  ]
+}

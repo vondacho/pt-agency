@@ -21,7 +21,7 @@ import ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument;
 /**
  * Development and test data only, written again at each start, for two businesses. François Marques'
  * ({@link #FRANCOIS}): Alice holds an "Unlimited pass" (article of pta-shopping's seed), Bob has no subscription; their
- * ids are the customer_id attribute of the matching users in pta-www's Keycloak realm. Luisa Castañeda's
+ * ids are the metadata customers.francois-marques of their accounts (pta-auth/zitadel/setup/dev.json). Luisa Castañeda's
  * ({@link #LUISA}): Camille and Sofia, each with a 10-class card ({@code 3100…000n}), booked for her next class.
  */
 @Singleton

@@ -1,6 +1,6 @@
 # 0004 One sign-in for the platform, a business per Keycloak organization
 
-**Status:** Accepted, 2026-12-04 (replaces the plan of a realm per business)
+**Status:** Superseded by [0010](0010-zitadel-project-roles.md) (2026-12-16); accepted 2026-12-04 (replaces the plan of a realm per business)
 
 ## Context
 

@@ -51,7 +51,7 @@ public class DevSeed {
     // Léa teaches Zumba Gold at Luisa's too: an instructor there, with the same account
     static final String LUISA_LEA = "61000000-0000-0000-0000-000000000002";
 
-    // the coaches' accounts on the platform (pta-auth's dev realm: lea, marco, luisa), the same in every business
+    // the coaches' accounts on the platform (pta-auth/zitadel/setup/dev.json: lea, marco, luisa), the same in every business
     public static final String LEA_ACCOUNT = "c0000000-0000-0000-0000-000000000001";
     public static final String MARCO_ACCOUNT = "c0000000-0000-0000-0000-000000000002";
     public static final String LUISA_ACCOUNT = "c0000000-0000-0000-0000-000000000003";

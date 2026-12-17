@@ -1,0 +1,22 @@
+{
+  "defaultLanguage": "en",
+  "languages": ["en", "fr", "de", "es", "pt"],
+  "smtp": {
+    "host": "mail.infomaniak.com:587",
+    "tls": true,
+    "from": "no-reply@operhythm.online",
+    "fromName": "operhythm",
+    "user": "no-reply@operhythm.online"
+  },
+  "roles": ["operator"],
+  "apps": [
+    { "key": "WWW", "name": "pta-www", "origins": ["https://move.operhythm.online"] },
+    { "key": "BACKOFFICE", "name": "pta-backoffice", "origins": ["https://office.operhythm.online"] },
+    { "key": "WORKSPACE", "name": "pta-workspace", "origins": ["https://coach.operhythm.online"] },
+    { "key": "CONSOLE", "name": "pta-console", "origins": ["https://console.operhythm.online"] }
+  ],
+  "machines": [
+    { "key": "REGISTRATION", "name": "pta-registration", "orgRoles": ["ORG_USER_MANAGER"] },
+    { "key": "CONSOLE_SA", "name": "pta-console-sa", "orgRoles": ["ORG_OWNER"] }
+  ]
+}

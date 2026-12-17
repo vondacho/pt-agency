@@ -1,0 +1,99 @@
+# pta-zitadel on Kubernetes: Zitadel and its login app (Login V2), through Zitadel's own chart (the key zitadel:
+# below is that chart's values). Nothing secret here: the Secret pta-zitadel holds the masterkey and the database's
+# passwords (see secret.example.env).
+#
+# Per instance (values-<instance>.yaml): zitadel.zitadel.configmapConfig.ExternalDomain (fixed at the first
+# installation), the database (its host, or a DSN in the Secret), the Ingresses' host, class and TLS, the login app's
+# settings (PTA_CONSOLE_ORIGINS, PTA_PLATFORM_NAME).
+zitadel:
+  image:
+    tag: v4.22.1
+  # the environment of Zitadel and its jobs: the database's passwords
+  envVarsSecret: pta-zitadel
+
+  zitadel:
+    # the key masterkey of the Secret pta-zitadel: it encrypts Zitadel's secrets in the database; never change it
+    masterkeySecretName: pta-zitadel
+    configmapConfig:
+      # TLS ends at the ingress controller
+      ExternalSecure: true
+      ExternalPort: 443
+      ExternalDomain: ""
+      TLS:
+        Enabled: false
+      Database:
+        Postgres:
+          Host: ""
+          Port: 5432
+          Database: zitadel
+          MaxOpenConns: 10
+          MaxIdleConns: 5
+          MaxConnLifetime: 30m
+          MaxConnIdleTime: 5m
+          # Zitadel's own role, made by the init job with the admin role (both passwords in the Secret)
+          User:
+            Username: zitadel
+            SSL:
+              Mode: disable
+          Admin:
+            Username: postgres
+            SSL:
+              Mode: disable
+      FirstInstance:
+        Org:
+          Name: platform
+          # the setup script's account (IAM owner): its token (PAT) is written to the Secret pta-setup-sa-pat (key pat),
+          # its key to the Secret pta-setup-sa (key pta-setup-sa.json); both at the first installation only
+          Machine:
+            Machine:
+              Username: pta-setup-sa
+              Name: pta setup
+            MachineKey:
+              ExpirationDate: "2099-01-01T00:00:00Z"
+              Type: 1
+            Pat:
+              ExpirationDate: "2099-01-01T00:00:00Z"
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 384Mi
+
+  ingress:
+    enabled: true
+    # ingress-nginx: speaks HTTP/2 without TLS (h2c) to Zitadel
+    controller: nginx
+    className: nginx
+    hosts: []
+    tls: []
+
+  login:
+    enabled: true
+    image:
+      # pta-login: Zitadel's login app with the agency's pages (pta-auth/login), built for the same Zitadel version
+      repository: ghcr.io/vondacho/pt-agency/pta-login
+      # published from the tag v4.22.1-pta-login (.github/workflows/ci-auth.yml)
+      tag: 4.22.1
+    env:
+      # as Keycloak did: an address is checked (a code by e-mail) before the first sign-in
+      - name: EMAIL_VERIFICATION
+        value: "true"
+      # the businesses' brands (name, languages, logo, banner, colours), by the host the sign-in goes back to
+      - name: PTA_TENANT_URL
+        value: http://pta-tenant:8080
+      # the platform's console: its own pages, not a business's
+      - name: PTA_CONSOLE_ORIGINS
+        value: ""
+    resources:
+      requests:
+        cpu: 20m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+    ingress:
+      enabled: true
+      className: nginx
+      hosts: []
+      tls: []

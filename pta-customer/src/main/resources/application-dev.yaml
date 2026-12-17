@@ -1,4 +1,4 @@
-# Local development: the services share PostgreSQL (with seeded customers), NATS and Keycloak, started by Compose Dev
+# Local development: the services share PostgreSQL (with seeded customers), NATS and Zitadel, started by Compose Dev
 # Services from ../compose-devservices.yml; Quarkus configures the datasource and NATS from it.
 quarkus:
   compose:

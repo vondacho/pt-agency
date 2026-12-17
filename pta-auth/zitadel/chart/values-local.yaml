@@ -1,0 +1,41 @@
+# pta-zitadel on Rancher Desktop's Kubernetes (k3s, Traefik), to try the chart: http://zitadel.127.0.0.1.sslip.io,
+# PostgreSQL in the namespace (the service postgres, see local-postgres.yaml).
+# Deploy: helm upgrade --install pta-zitadel pta-auth/zitadel/chart -n pta-zitadel -f pta-auth/zitadel/chart/values-local.yaml
+zitadel:
+  zitadel:
+    configmapConfig:
+      ExternalDomain: zitadel.127.0.0.1.sslip.io
+      ExternalSecure: false
+      ExternalPort: 80
+      Database:
+        Postgres:
+          Host: postgres
+  ingress:
+    controller: generic
+    className: traefik
+    hosts:
+      - host: zitadel.127.0.0.1.sslip.io
+        paths:
+          - path: /
+            pathType: Prefix
+  login:
+    # built here (docker build -t pta-login:dev pta-auth/login): Rancher Desktop's Kubernetes sees Docker's images
+    image:
+      repository: pta-login
+      tag: dev
+      pullPolicy: Never
+    env:
+      - name: EMAIL_VERIFICATION
+        value: "true"
+      # pta-tenant of scripts/dev-all.sh, on the Mac
+      - name: PTA_TENANT_URL
+        value: http://host.docker.internal:8086
+      - name: PTA_PORTAL_PORTS
+        value: 8081=WWW,8085=BACKOFFICE,8087=WORKSPACE,8088=CONSOLE
+    ingress:
+      className: traefik
+      hosts:
+        - host: zitadel.127.0.0.1.sslip.io
+          paths:
+            - path: /ui/v2/login
+              pathType: Prefix

@@ -1,0 +1,6 @@
+dependencies:
+- name: zitadel
+  repository: https://charts.zitadel.com
+  version: 10.5.0
+digest: sha256:65992fa3b5feb78aec4f0692aa5315af73047b6f7120127ca75adf07c9e6bbc6
+generated: "2026-12-16T19:04:26.071059+01:00"

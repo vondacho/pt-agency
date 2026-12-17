@@ -1,0 +1,15 @@
+# The dev stack's sign-in on one origin (http://localhost:8180, see compose-devservices.yml): the login app at
+# /ui/v2/login, everything else (OIDC, APIs, console) to Zitadel, as ingress-nginx does on the cluster.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	handle /ui/v2/login* {
+		reverse_proxy zitadel-login:3000
+	}
+	handle {
+		reverse_proxy zitadel:8080
+	}
+}
