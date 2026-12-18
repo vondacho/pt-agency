@@ -204,7 +204,7 @@ async function loginPolicy(z: Zitadel): Promise<void> {
     allowExternalIdp: false,
     forceMfa: false,
     hidePasswordReset: false,
-    // as Keycloak did: no hint whether an address has an account
+    // no hint whether an address has an account
     ignoreUnknownUsernames: true,
     allowDomainDiscovery: false,
     disableLoginWithEmail: false,

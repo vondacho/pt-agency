@@ -40,4 +40,5 @@ afresh (none migrated from Keycloak).
   Zitadel's new ones.
 - Client ids are Zitadel's (numbers): each portal needs `PTA_OIDC_CLIENT_ID` besides its secret; in development
   `scripts/dev-all.sh` takes them from what the setup wrote.
-- The `customer_id` of the legacy business and the Keycloak realm, theme and chart go away at the cutover.
+- The `customer_id` of the legacy business and the Keycloak realm, theme and chart went away at the cutover (18 December
+  2026).

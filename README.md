@@ -42,7 +42,7 @@ account: in each, pta-booking's instructor names their account (the token's subj
 | pta-admin-portal | The platform operator's console (Node server, Angular SPA): businesses (registration, status, sign-in, people and roles), the platform's fees | 8088 |
 | pta-portal-kit | What every portal's server does (a Node package): sign-in, session, the business by host, relays | – |
 | pta-tenant | The businesses on the platform: their portals' hosts, offer, currency and brand | 8086 |
-| pta-auth | Sign-in: the Keycloak realm, the agency's sign-in pages (theme), the production Keycloak image | 8180 (dev) |
+| pta-auth | Sign-in: Zitadel (its chart and setup) and the agency's sign-in pages (pta-login) | 8180 (dev) |
 | pta-booking | Sessions and bookings, source of truth | 8080 |
 | pta-customer | Participants and their subscriptions | 8082 |
 | pta-shopping | Articles: sessions, passes and what they give access to | 8083 |
@@ -100,11 +100,10 @@ a service on MongoDB (see pta-storage's README).
 
 ## Sign-in
 
-The portals sign in through Keycloak (OpenID Connect code flow with PKCE: passwords never reach the apps), on the
-agency's own sign-in pages. **pta-auth** holds the realm (dev and production), the login theme `pta` and the
-production Keycloak image; see [pta-auth/README.md](pta-auth/README.md). The theme follows the participant's
-daylight/night choice, which the apps pass as `?pta_mode=light|dark` (pta-portal-kit passes them on), and pta-customers-portal's
-language (`ui_locales`); the other portals in theirs.
+The portals sign in through Zitadel (OpenID Connect code flow with PKCE: passwords never reach the apps), on the
+agency's own sign-in pages, each business's with its brand. **pta-auth** holds Zitadel's chart and setup and these
+pages (`pta-login`); see [pta-auth/README.md](pta-auth/README.md). The pages take the portal's language (`ui_locales`)
+and follow the system's light or dark mode.
 
 ## Several coaches on one platform
 
@@ -118,7 +117,7 @@ The services (pta-booking, pta-customer, pta-shopping, pta-invoicing) run once f
 
 Each business has three portals: pta-customers-portal (its customers), pta-backoffice-portal (its owner and staff) and pta-coaches-portal (its
 coaches), each serving every business by host name (below), or one with `pta.tenant` (`PTA_TENANT`). People sign in
-once for the platform: each business is a Keycloak organization whose groups `staff` and `coach` say who works for it
+once for the platform: the roles `<slug>:owner`, `<slug>:staff` and `<slug>:coach` say who works for a business
 and as what, so that one coach can work for several businesses and staff of one is nobody at another (see
 [pta-auth](pta-auth/README.md#one-sign-in-several-businesses)); a customer account is a participant of each business on
 its own. Nothing in the
@@ -162,12 +161,11 @@ them so: http://francois-marques.localhost:8081 (also http://localhost:8081) and
 the back offices on :8085. A host no business answers at gets 404. The portals share this in
 [pta-portal-kit](pta-portal-kit/README.md).
 
-Its Keycloak (pta-auth's image) gets `PTA_BRAND_NAME`, `PTA_DEFAULT_LOCALE` and, for the logo and colours,
-`PTA_BRAND_LOGO_URL` and `PTA_BRAND_CSS_URL` pointing at the site's `/brand/` files.
+The sign-in pages (pta-login) take the business's name, logo, banner, colours and languages from pta-tenant too.
 
 ## Images
 
-Each deployable module's CI workflow (`.github/workflows/ci-<module>.yml`: the services, pta-auth and the four portals)
+Each deployable module's CI workflow (`.github/workflows/ci-<module>.yml`: the services, the four portals, and pta-login in `ci-auth.yml`)
 builds its image on every run, with the shared action `.github/actions/container-image`, so a broken Dockerfile fails
 the build. The image is published to the GitHub Container Registry as `ghcr.io/vondacho/pt-agency/<module>`:
 
@@ -210,5 +208,5 @@ console pta-admin-portal.
 | `PTA_<MODULE>_DB_USER`, `PTA_<MODULE>_DB_PASSWORD` | booking, customer, invoicing, shopping, tenant, training | the service's user, owner of its schema only (default user: the schema's name: `booking`, `customer`, `invoicing`, `shopping`, `tenant`, `training`); see [pta-storage/README.md](pta-storage/README.md) |
 | `PTA_NATS_URL`, `PTA_NATS_USERNAME`, `PTA_NATS_PASSWORD` | booking, customer, invoicing | the NATS server (JetStream) of the domain events (`nats://host:4222`, or `tls://host:4222`): pta-booking publishes on the stream `PTA_BOOKING` (subject `pta.booking.<the event's type>`), pta-customer and pta-invoicing consume through their durable consumers `pta-customer` and `pta-invoicing`; messages given up on are named in the stream `PTA_DEAD`, see [ADR 0009](docs/architecture/0009-nats-jetstream-events.md) |
 
-The production Keycloak is pta-auth's image: its realm has the clients, the `staff` role and the `customer_id` claim
-the apps rely on (see [pta-auth/README.md](pta-auth/README.md)).
+Zitadel's own settings, and the setup that makes the apps and machine users the portals rely on, are in
+[pta-auth/zitadel](pta-auth/zitadel/README.md).

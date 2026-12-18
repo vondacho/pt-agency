@@ -2,7 +2,7 @@
 # the Secrets.
 #
 # Environment:
-#   KUBECONFIG        the remote cluster's kubeconfig (default ~/.kube/pta-remote.yaml, see pta-auth/README.md);
+#   KUBECONFIG        the remote cluster's kubeconfig (default ~/.kube/pta-remote.yaml, see deploy/README.md);
 #                     ~/.kube/config is never used
 #   PTA_NAMESPACE     the namespace (default pta)
 #   PTA_INSTANCE      the folder of deploy/ with the values (default jcloud)
@@ -45,7 +45,7 @@ render() {
 k8s_init() {
   local tool server
   for tool in kubectl helm; do command -v "$tool" >/dev/null || { echo "$tool is needed" >&2; exit 1; }; done
-  [[ -f "$KUBECONFIG" ]] || { echo "no kubeconfig $KUBECONFIG (see pta-auth/README.md, On Kubernetes)" >&2; exit 1; }
+  [[ -f "$KUBECONFIG" ]] || { echo "no kubeconfig $KUBECONFIG (see deploy/README.md, The kubeconfig)" >&2; exit 1; }
   server=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')
   if [[ "$server" =~ ://(localhost|127\.|\[::1\]|0\.0\.0\.0) ]]; then
     echo "the context $(kubectl config current-context) points to a local cluster ($server): not deployed" >&2

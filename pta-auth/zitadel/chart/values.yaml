@@ -77,7 +77,7 @@ zitadel:
       # published from the tag v4.22.1-pta-login (.github/workflows/ci-auth.yml)
       tag: 4.22.1
     env:
-      # as Keycloak did: an address is checked (a code by e-mail) before the first sign-in
+      # an address is checked (a code by e-mail) before the first sign-in
       - name: EMAIL_VERIFICATION
         value: "true"
       # the businesses' brands (name, languages, logo, banner, colours), by the host the sign-in goes back to

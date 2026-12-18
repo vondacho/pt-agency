@@ -1,7 +1,6 @@
 # pta-login
 
-The sign-in pages of PT Agency: Zitadel's login app (Login V2, Next.js) with the agency's pages, as the Keycloak theme
-had them. Each business's pages show its banner, logo, colours (its `theme.css`) and languages; staff portals and the
+The sign-in pages of PT Agency: Zitadel's login app (Login V2, Next.js) with the agency's pages. Each business's pages show its banner, logo, colours (its `theme.css`) and languages; staff portals and the
 console have their own titles, and only the customer site offers to create an account.
 
 ## What changes
@@ -34,7 +33,7 @@ reach these pages.
 | `PTA_PORTAL_PORTS` | In development, one host serves several portals, one per port: `8081=WWW,8085=BACKOFFICE,8087=WORKSPACE,8088=CONSOLE` |
 | `PTA_CONSOLE_ORIGINS` | The console's origins, comma-separated: platform pages |
 | `PTA_PLATFORM_NAME` | The platform's name (default `PT Agency`) |
-| `EMAIL_VERIFICATION` | `true`: an address is checked (a code by e-mail) before the first sign-in, as Keycloak did |
+| `EMAIL_VERIFICATION` | `true`: an address is checked (a code by e-mail) before the first sign-in |
 
 The rest are Zitadel's own (`ZITADEL_API_URL`, `ZITADEL_SERVICE_USER_TOKEN_FILE`, …), set by its chart.
 

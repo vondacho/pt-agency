@@ -1,6 +1,5 @@
 /*
- * PT Agency's sign-in pages (pta-login): the design tokens and page frame of the portals, ported from the Keycloak theme
- * (pta-auth/themes/pta). Daylight by default, night when the system asks for it. A business's theme.css (loaded after
+ * PT Agency's sign-in pages (pta-login): the design tokens and page frame of the portals. Daylight by default, night when the system asks for it. A business's theme.css (loaded after
  * this file) sets its own tokens. The login app's components are coloured through Zitadel's theme variables, mapped
  * onto the tokens below (light and dark alike: the tokens follow the mode).
  */

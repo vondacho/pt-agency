@@ -112,7 +112,7 @@ services:
     environment:
       PTA_TENANT_URL: http://host.docker.internal:8086
       PTA_PORTAL_PORTS: 8081=WWW,8085=BACKOFFICE,8087=WORKSPACE,8088=CONSOLE
-      # as Keycloak did: an address is checked (a code by e-mail) before the first sign-in
+      # an address is checked (a code by e-mail) before the first sign-in
       EMAIL_VERIFICATION: "true"
       ZITADEL_API_URL: http://zitadel:8080
       NEXT_PUBLIC_BASE_PATH: /ui/v2/login

@@ -1,6 +1,5 @@
 # pta-zitadel on the Jelastic cluster (env-4792067.jcloud.ik-server.com), for the platform operhythm.online: Zitadel and
-# its sign-in pages (pta-login) at id.operhythm.online, the whole platform's (whatever business signs in). It runs next
-# to Keycloak (auth.operhythm.online) until the portals move over. Nothing secret here: the secrets are in the Secret
+# its sign-in pages (pta-login) at id.operhythm.online, the whole platform's (whatever business signs in). Nothing secret here: the secrets are in the Secret
 # pta-zitadel (see secret.example.env).
 # Deploy:
 #   helm dependency build pta-auth/zitadel/chart
@@ -14,8 +13,8 @@ zitadel:
       Database:
         Postgres:
           # Jelastic PostgreSQL env-0153025, primary and standby on the private network: the DSN in the Secret
-          # (ZITADEL_DATABASE_POSTGRES_DSN) names both, and target_session_attrs=read-write picks the primary, as
-          # Keycloak's JDBC URL does. With a DSN Zitadel ignores Host, Database and the users below, and its init job
+          # (ZITADEL_DATABASE_POSTGRES_DSN) names both, and target_session_attrs=read-write picks the primary.
+          # With a DSN Zitadel ignores Host, Database and the users below, and its init job
           # makes only its schemas: the role and database are made by hand first (see secret.example.env).
           Host: ""
 

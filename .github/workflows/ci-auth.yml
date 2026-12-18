@@ -7,63 +7,14 @@ on:
       - '.github/actions/container-image/**'
       - '.github/workflows/ci-auth.yml'
     tags:
-      - 'v*.*.*-pta-auth'
       # pta-login's version is the Zitadel version it is built from, e.g. v4.22.1-pta-login
       - 'v*.*.*-pta-login'
     branches:
       - 'main'
   workflow_dispatch:
 
-env:
-  MODULE_NAME: pta-auth
-
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
-      packages: write
-      attestations: write
-      id-token: write
-
-    steps:
-    - name: Checkout latest code
-      uses: actions/checkout@v4
-
-    - name: Check the realms are valid JSON, the production one without people nor secrets
-      run: |
-        python3 -m json.tool pta-auth/realm/dev/pta-realm.json > /dev/null
-        python3 -m json.tool pta-auth/realm/prod/pta-realm.json > /dev/null
-        python3 - <<'PY'
-        import json
-        realm = json.load(open('pta-auth/realm/prod/pta-realm.json'))
-        # people are created in the admin console; only service accounts (of its clients) may be in the realm
-        for user in realm.get('users', []):
-            assert user.get('serviceAccountClientId'), f"{user['username']}: the production realm must not contain people"
-            assert 'credentials' not in user, f"{user['username']}: no credentials in the production realm"
-        for client in realm['clients']:
-            assert client['secret'].startswith('${'), f"{client['clientId']}: the secret must come from the environment"
-        smtp = realm.get('smtpServer', {})
-        assert all(str(smtp[k]).startswith('${') for k in ('host', 'user', 'password')), 'the SMTP server must come from the environment'
-        # one image for every instance: its brand and default language come from the environment
-        assert realm['displayName'].startswith('${') and realm['defaultLocale'].startswith('${'), 'the brand must come from the environment'
-        PY
-
-    - name: Set up Helm
-      uses: azure/setup-helm@v4
-
-    - name: Check the Helm chart (lint, and a rendering with the example values)
-      run: |
-        helm lint ${{ env.MODULE_NAME }}/chart -f ${{ env.MODULE_NAME }}/chart/values-example.yaml
-        helm template pta-auth ${{ env.MODULE_NAME }}/chart -f ${{ env.MODULE_NAME }}/chart/values-example.yaml --set image.tag=check > /dev/null
-
-    - name: Image (built on every run; published from main and from the module's version tags)
-      uses: ./.github/actions/container-image
-      with:
-        module: ${{ env.MODULE_NAME }}
-
-  # Zitadel, which replaces Keycloak (docs/architecture/0010-zitadel-project-roles.md): its chart and the sign-in pages
+  # Zitadel (docs/architecture/0010-zitadel-project-roles.md): its chart and the sign-in pages
   zitadel:
     runs-on: ubuntu-latest
 

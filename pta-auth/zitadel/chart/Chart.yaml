@@ -1,6 +1,6 @@
 apiVersion: v2
 name: pta-zitadel
-description: The platform's sign-in (Zitadel and its login app), replacing pta-auth's Keycloak
+description: The platform's sign-in (Zitadel and its login app)
 type: application
 version: 0.1.0
 appVersion: v4.22.1
