@@ -19,10 +19,10 @@ runs `setup.ts` with `setup/dev.json` and gives the portals their client ids and
 
 ## On the operhythm.online cluster
 
-Zitadel runs at `id.operhythm.online` (it moves to `auth.operhythm.online`, see below). It is
+Zitadel runs at `auth.operhythm.online`. It is
 deployed in the namespace `pta` with `chart/values-operhythm.yaml`.
 
-1. **DNS:** `id.operhythm.online` points to the ingress node's public IP (83.228.253.72). Let's Encrypt checks it before issuing the certificate.
+1. **DNS:** `auth.operhythm.online` points to the ingress node's public IP (83.228.253.72). Let's Encrypt checks it before issuing the certificate.
 2. **Database** (Jelastic PostgreSQL env-0153025, as its admin, on the primary):
    ```sql
    CREATE ROLE zitadel LOGIN PASSWORD '<password>';
@@ -42,16 +42,16 @@ deployed in the namespace `pta` with `chart/values-operhythm.yaml`.
    helm dependency build pta-auth/zitadel/chart
    helm upgrade --install pta-zitadel pta-auth/zitadel/chart -n pta -f pta-auth/zitadel/chart/values-operhythm.yaml
    ```
-   Then sign in at once at `https://id.operhythm.online/ui/console` as `zitadel-admin@platform.id.operhythm.online`
+   Then sign in at once at `https://auth.operhythm.online/ui/console` as `zitadel-admin@platform.<the first host>`
    and choose a new password, which Zitadel asks for at the first sign-in.
 
    On the first install the setup job writes the setup account's token to the Secret `pta-setup-sa-pat`. The
    `pta-login` image comes from the tag `v4.22.1-pta-login` (CI, `.github/workflows/ci-auth.yml`).
-5. **Set up:** run this from a machine that reaches `https://id.operhythm.online`. `PTA_SMTP_PASSWORD` is the
+5. **Set up:** run this from a machine that reaches `https://auth.operhythm.online`. `PTA_SMTP_PASSWORD` is the
    `no-reply@operhythm.online` mailbox's password.
    ```sh
    kubectl -n pta get secret pta-setup-sa-pat -o jsonpath='{.data.pat}' | base64 -d > setup.pat
-   ZITADEL_URL=https://id.operhythm.online ZITADEL_TOKEN_FILE=setup.pat PTA_SMTP_PASSWORD=… \
+   ZITADEL_URL=https://auth.operhythm.online ZITADEL_TOKEN_FILE=setup.pat PTA_SMTP_PASSWORD=… \
      npx tsx pta-auth/zitadel/setup/setup.ts pta-auth/zitadel/setup/operhythm.json zitadel-operhythm.env
    ```
    `zitadel-operhythm.env` gets the portals' client ids and secrets. It is private: keep it, because running the
@@ -61,12 +61,13 @@ deployed in the namespace `pta` with `chart/values-operhythm.yaml`.
 
 Check before each upgrade: compare `helm -n pta get values pta-zitadel` with `chart/values-operhythm.yaml`.
 
-**Moving to auth.operhythm.online:**
-1. In `chart/values-operhythm.yaml`, change `ExternalDomain` and both Ingresses' host and TLS Secret.
+**Changing the host** (done in December 2026, from `id.operhythm.online`):
+1. DNS for the new host, then in `chart/values-operhythm.yaml` change `ExternalDomain` and both Ingresses' host and
+   TLS Secret.
 2. Run `helm upgrade`. The setup job reruns Zitadel's setup, which takes the new domain. Check that
-   `/.well-known/openid-configuration` gives the issuer `https://auth.operhythm.online`.
-3. Roll the portals with `PTA_OIDC_URL=https://auth.operhythm.online`. The client ids and secrets don't change, and
-   everyone signs in again once.
+   `/.well-known/openid-configuration` gives the new issuer. The old host stops answering.
+3. Set `PTA_AUTH_HOST` in `.env/deploy/.jcloud.env` and deploy the portals. The client ids and secrets don't change,
+   and everyone signs in again once. Nobody can sign in between steps 2 and 3.
 
 ## Local Kubernetes (Rancher Desktop)
 

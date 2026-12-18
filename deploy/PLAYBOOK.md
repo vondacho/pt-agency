@@ -248,7 +248,7 @@ helm upgrade --install pta-zitadel pta-auth/zitadel/chart \
 
 kubectl get pods -l app.kubernetes.io/instance=pta-zitadel
 kubectl logs job/pta-zitadel-setup -c zitadel-setup -f        # in another terminal, while it installs
-curl -s https://id.operhythm.online/.well-known/openid-configuration | jq .issuer
+curl -s https://auth.operhythm.online/.well-known/openid-configuration | jq .issuer
 ```
 
 Its setup (again after a change of `operhythm.json`) ✏️:
@@ -257,7 +257,7 @@ Its setup (again after a change of `operhythm.json`) ✏️:
 umask 077
 kubectl get secret pta-setup-sa-pat -o 'jsonpath={.data.pat}' | base64 -d > .env/secrets/setup.pat
 read -s PTA_SMTP_PASSWORD && export PTA_SMTP_PASSWORD
-ZITADEL_URL=https://id.operhythm.online ZITADEL_TOKEN_FILE=.env/secrets/setup.pat \
+ZITADEL_URL=https://auth.operhythm.online ZITADEL_TOKEN_FILE=.env/secrets/setup.pat \
   npx tsx pta-auth/zitadel/setup/setup.ts pta-auth/zitadel/setup/operhythm.json .env/secrets/zitadel-operhythm.env
 rm .env/secrets/setup.pat; unset PTA_SMTP_PASSWORD
 ```
