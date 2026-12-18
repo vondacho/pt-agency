@@ -1,6 +1,6 @@
-# pta-backoffice-portal: a business's back office (client pta-backoffice)
+# pta-backoffice-portal: a business's back office (Zitadel's app pta-backoffice)
 module: pta-backoffice-portal
-existingSecret: pta-backoffice-portal
+existingSecret: pta-backoffice-portal-zitadel
 env:
   PTA_BOOKING_URL: http://pta-booking:8080
   PTA_CUSTOMER_URL: http://pta-customer:8080

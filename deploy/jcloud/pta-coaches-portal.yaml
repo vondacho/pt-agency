@@ -1,6 +1,6 @@
-# pta-coaches-portal: the coaches' workspace (client pta-workspace)
+# pta-coaches-portal: the coaches' workspace (Zitadel's app pta-workspace)
 module: pta-coaches-portal
-existingSecret: pta-coaches-portal
+existingSecret: pta-coaches-portal-zitadel
 env:
   PTA_BOOKING_URL: http://pta-booking:8080
   PTA_CUSTOMER_URL: http://pta-customer:8080

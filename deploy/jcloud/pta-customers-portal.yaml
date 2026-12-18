@@ -1,6 +1,6 @@
-# pta-customers-portal: a business's site for its customers (client pta-www). Keycloak's realm lists its address.
+# pta-customers-portal: a business's site for its customers (Zitadel's app pta-www, which lists its address)
 module: pta-customers-portal
-existingSecret: pta-customers-portal
+existingSecret: pta-customers-portal-zitadel
 env:
   PTA_BOOKING_URL: http://pta-booking:8080
   PTA_CUSTOMER_URL: http://pta-customer:8080

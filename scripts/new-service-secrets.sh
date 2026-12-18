@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Makes the services' and portals' Secret files with new random passwords, in .env/secrets (ignored by git), and the SQL that
 # creates the services' PostgreSQL users and schemas with the same passwords. Prints no value. A portal's file takes its
-# Keycloak client's secret from <folder>/pta-auth.env (the Secret pta-auth's file), when there.
+# Zitadel app's client id and secret from <folder>/zitadel-<instance>.env, which Zitadel's setup wrote; without it the
+# portals' files are not made.
 #
 #   scripts/new-service-secrets.sh [folder]      default .env/secrets in the repository; a folder git does not
 #                                                ignore is refused
 #
-# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services and the four portals,
-# pta-schemas.sql. A file there already is kept. Then:
+# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services,
+# pta-<portal>-zitadel.env for the four portals, pta-schemas.sql. A file there already is kept. Then:
 #   1. run pta-schemas.sql in the database pta, as its owner (phpPgAdmin or psql);
 #   2. fill in the Stripe keys of pta-invoicing.env (test mode: sk_test_..., whsec_...);
 #   3. create each Secret: kubectl -n pta create secret generic <name> --from-env-file=<folder>/<name>.env
@@ -54,19 +55,36 @@ for module in tenant shopping training customer booking invoicing; do
   fi
   echo "made $file"
 done
-# the portals: their Keycloak client's secret (from pta-auth.env), a new session secret
-auth="$dir/pta-auth.env"
-from_auth() { [[ -f "$auth" ]] && sed -n "s/^$1=//p" "$auth" || true; }
-for entry in customers-portal:PTA_WWW_CLIENT_SECRET backoffice-portal:PTA_BACKOFFICE_CLIENT_SECRET \
-             coaches-portal:PTA_WORKSPACE_CLIENT_SECRET admin-portal:PTA_CONSOLE_CLIENT_SECRET; do
-  portal=${entry%%:*} client=${entry#*:}
-  file="$dir/pta-$portal.env"
-  if [[ -f "$file" ]]; then echo "kept $file"; continue; fi
-  {
-    printf 'PTA_OIDC_SECRET=%s\n' "$(from_auth "$client")"
-    [[ $portal == customers-portal ]] && printf 'PTA_REGISTRATION_CLIENT_SECRET=%s\n' "$(from_auth PTA_REGISTRATION_CLIENT_SECRET)"
-    printf 'PTA_SESSION_SECRET=%s\n' "$(secret)"
-  } > "$file"
-  [[ -f "$auth" ]] && echo "made $file" || echo "made $file (no $auth: fill in PTA_OIDC_SECRET)"
-done
+# the portals: their Zitadel app's client id and secret (from the file Zitadel's setup wrote), a new session secret
+setups=("$dir"/zitadel-*.env)
+setup=${setups[0]}
+if [[ ${#setups[@]} -gt 1 ]]; then
+  echo "several files $dir/zitadel-*.env: keep the instance's only" >&2; exit 1
+elif [[ ! -f "$setup" ]]; then
+  echo "no $dir/zitadel-<instance>.env (pta-auth/zitadel/README.md, Set up): the portals' files are not made"
+else
+  from_setup() {
+    local value
+    value=$(sed -n "s/^$1=//p" "$setup")
+    [[ -n "$value" ]] || { echo "$setup lacks $1" >&2; exit 1; }
+    printf '%s' "$value"
+  }
+  for entry in customers-portal:WWW backoffice-portal:BACKOFFICE coaches-portal:WORKSPACE admin-portal:CONSOLE; do
+    portal=${entry%%:*} app=${entry#*:}
+    file="$dir/pta-$portal-zitadel.env"
+    if [[ -f "$file" ]]; then echo "kept $file"; continue; fi
+    keys=("PTA_OIDC_CLIENT_ID=PTA_${app}_CLIENT_ID" "PTA_OIDC_SECRET=PTA_${app}_CLIENT_SECRET")
+    case $portal in
+      customers-portal) keys+=(PTA_REGISTRATION_CLIENT_SECRET=PTA_REGISTRATION_CLIENT_SECRET) ;;
+      admin-portal) keys+=(PTA_CONSOLE_SA_CLIENT_SECRET=PTA_CONSOLE_SA_CLIENT_SECRET PTA_ZITADEL_PROJECT_ID=PTA_ZITADEL_PROJECT_ID) ;;
+    esac
+    content=
+    for key in "${keys[@]}"; do
+      value=$(from_setup "${key#*=}")
+      content+="${key%%=*}=$value"$'\n'
+    done
+    printf '%sPTA_SESSION_SECRET=%s\n' "$content" "$(secret)" > "$file"
+    echo "made $file"
+  done
+fi
 echo "SQL: $sql$([[ $keep_sql == 1 ]] && echo ' (kept: it may not match new files)')"

@@ -17,8 +17,8 @@
 # The values files are a template: their ${NAME} placeholders (hosts, database) come from the instance's env file,
 # .env/deploy/.<instance>.env (see deploy/<instance>/<instance>.example.env).
 #
-# Before the first deployment, each release's Secret must exist in the namespace with the keys of
-# deploy/secrets/<release>.example.env (only their names are checked here, never their values), and PostgreSQL's
+# Before the first deployment, each release's Secret (existingSecret of its values) must exist in the namespace with the
+# keys of deploy/secrets/<release>.example.env (only their names are checked here, never their values), and PostgreSQL's
 # database pta its schemas and users (pta-storage/README.md).
 set -euo pipefail
 
@@ -63,7 +63,7 @@ for module in "${modules[@]}"; do
     jvm=(--set resources.requests.memory=384Mi --set resources.limits.memory=768Mi)
   fi
   echo "--- $module ($tag)"
-  check_secret "$module" "$root/deploy/secrets/$module.example.env"
+  check_secret "$(sed -n 's/^existingSecret: *//p' "$values/$module.yaml")" "$root/deploy/secrets/$module.example.env"
   [[ $module == *-portal ]] && shared=portals.yaml || shared=services.yaml
   helm upgrade --install "$module" "$root/charts/pta-service" --namespace "$namespace" \
     -f "$values/$shared" -f "$values/$module.yaml" --set image.tag="$tag" ${jvm[@]+"${jvm[@]}"} --wait --timeout 10m

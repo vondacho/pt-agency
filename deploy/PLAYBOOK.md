@@ -1,0 +1,283 @@
+# Playbook: deploying to and operating the cluster
+
+The commands, by task. The why and the first-time preparation are in [README.md](README.md) and
+[pta-zitadel](../pta-auth/zitadel/README.md) (the sign-in).
+
+Marks: 🔎 only reads · ✏️ changes the cluster · ⚠️ interrupts users or can lose data.
+
+## 0. Every session, first
+
+```sh
+cd ~/Labor/github/pt-agency
+export PATH="$HOME/.rd/bin:$PATH"               # kubectl and helm, from Rancher Desktop
+export KUBECONFIG=~/.kube/pta-remote.yaml       # the remote cluster; without it kubectl talks to Rancher's local one
+set -a; source .env/deploy/.jcloud.env; set +a  # JCLOUD_HOST, PTA_AUTH_HOST, PTA_POSTGRESQL_HOST... used below
+
+kubectl config current-context                  # must say pta-remote
+```
+
+The context's namespace is already `pta`, so neither `kubectl` nor `helm` needs `-n pta`.
+In zsh, quote anything with `?`, `*` or `[ ]`.
+
+A new access token (kubectl answers `Unauthorized`), typed without showing it:
+
+```sh
+read -s T && kubectl config set-credentials pta-remote --token="$T"; unset T
+```
+
+## 1. Is everything all right? 🔎
+
+```sh
+kubectl get pods                                # READY 1/1 everywhere, RESTARTS not growing
+kubectl get nodes; kubectl top nodes; kubectl top pods --sort-by=memory
+kubectl get events --sort-by=.lastTimestamp | tail -20
+helm list                                       # STATUS deployed everywhere
+
+# only the pods that are not ready
+kubectl get pods -o json | jq -r '.items[] | select(any(.status.containerStatuses[]?; .ready|not)) | .metadata.name'
+
+# from outside: 200 or 302 is fine
+for h in $PTA_AUTH_HOST $PTA_WWW_HOST $PTA_OFFICE_HOST $PTA_COACH_HOST $PTA_CONSOLE_HOST; do
+  curl -s -o /dev/null -m 10 -w "$h %{http_code}\n" "https://$h/"; done
+```
+
+Which versions run:
+
+```sh
+kubectl get deploy -o 'custom-columns=NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image'
+```
+
+Dashboards: `https://$JCLOUD_HOST/grafana` (metrics, "Traces by service"), `/jaeger`, `/prometheus`,
+`/kubernetes-dashboard`. Grafana's administrator password, to the clipboard:
+
+```sh
+kubectl -n kubernetes-monitoring get secret monitoring-grafana -o 'jsonpath={.data.admin-password}' | base64 -d | pbcopy
+```
+
+## 2. Deploy ✏️
+
+Push to `main`, let CI publish the image, then deploy from this machine. Nothing deploys by itself.
+
+```sh
+git push origin main
+gh run list --branch main --limit 10            # wait for "completed success" of ci-<module>
+gh run watch                                    # follow one
+
+scripts/deploy-services.sh pta-booking          # one module, the last successful image of main
+scripts/deploy-services.sh pta-tenant pta-booking
+PTA_IMAGE_TAG=sha-1234567 scripts/deploy-services.sh pta-booking   # a precise image
+PTA_IMAGE_VARIANT=jvm scripts/deploy-services.sh pta-booking       # the JVM image instead of the native one
+```
+
+Modules: `nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing pta-customers-portal
+pta-backoffice-portal pta-coaches-portal pta-admin-portal`. The script checks the Secret's keys and waits until the
+pods are ready; a service migrates its schema at its start.
+
+Zitadel and its sign-in pages: section 12.
+
+## 3. Go back to the previous version ✏️
+
+```sh
+helm history pta-booking
+helm rollback pta-booking --wait                # the previous revision
+helm rollback pta-booking 4 --wait              # that one
+```
+
+**A portal: never back to a revision from before 18 December 2026**: it signs in through Keycloak, which is gone.
+
+Helm brings back the image and the settings, **not the database**: a schema migration stays. If the older version
+cannot live with it, deploy a fix instead. An interrupted deployment ("another operation is in progress"): `helm
+history`, then roll back to the last revision `deployed` or `superseded`.
+
+## 4. Restart, stop, start
+
+```sh
+kubectl rollout restart deploy/pta-invoicing    # ✏️ the new pod is ready before the old one stops
+kubectl rollout status deploy/pta-invoicing
+kubectl scale deploy/pta-invoicing --replicas=0 # ⚠️ stop it; --replicas=1 starts it again
+```
+
+The next `helm upgrade` may set the replicas back to the chart's 1.
+
+## 5. Find out what is wrong 🔎
+
+```sh
+kubectl describe pod -l app.kubernetes.io/instance=pta-booking | tail -30   # probes, events, why it does not start
+kubectl logs deploy/pta-booking --tail=200
+kubectl logs deploy/pta-booking -f                                          # follow
+kubectl logs deploy/pta-booking --since=1h | grep -E 'ERROR|WARN'
+kubectl logs -l app.kubernetes.io/instance=pta-booking --previous           # before its last crash
+kubectl -n ingress-nginx logs ds/nginx-ingress-controller --since=10m       # what reaches the cluster
+```
+
+A service's health, check by check (in two terminals, or with `&`):
+
+```sh
+kubectl port-forward deploy/pta-invoicing 19000:9000
+curl -s localhost:19000/q/health | jq '.checks[] | {name, status, data}'
+```
+
+| What you see | Usually | Do |
+|---|---|---|
+| `0/1 Running` | a readiness check fails | its health, above |
+| `CrashLoopBackOff` | a setting or Secret key missing, or the database | `logs … --previous` |
+| `ImagePullBackOff` | no such tag, or a private ghcr.io package | `describe pod`; the package's visibility on GitHub |
+| `OOMKilled` (`describe pod`) | the memory limit | raise it in `deploy/jcloud/`, deploy |
+| `Pending` | no room on the nodes | `kubectl describe nodes \| grep -A8 'Allocated'` |
+| 503 in the browser | no ready pod behind the Ingress | `kubectl get pods` |
+| 404 on move, office or coach | no business registered for that host | the console |
+
+## 6. Events (NATS)
+
+The streams and their consumers; `waiting` should go back to 0: 🔎
+
+```sh
+kubectl get --raw '/api/v1/namespaces/pta/pods/pta-nats-0:8222/proxy/jsz?consumers=true' \
+  | jq -c '.account_details[]?.stream_detail[]? | {name, msgs:.state.messages,
+      consumers:[.consumer_detail[]? | {name, waiting:.num_pending, unacked:.num_ack_pending}]}'
+```
+
+`PTA_DEAD` holds the messages given up on: it should be empty.
+
+**A service stays `0/1` with "Publish processor unhealthy for channel: booking-events"**: NATS answered too slowly
+once, and the service stopped listening. It does not recover by itself. ✏️
+
+```sh
+kubectl logs pta-nats-0 -c nats --tail=20       # "took too long": the storage was slow
+kubectl rollout restart deploy/pta-invoicing
+```
+
+## 7. Secrets ✏️
+
+The files in `.env/secrets` are the only source: edit the file, then replace the Secret and restart.
+
+```sh
+kubectl get secret pta-booking -o json | jq -r '.data | keys[]'     # 🔎 the keys, never the values
+
+m=pta-invoicing                                 # a portal's Secret: pta-<portal>-zitadel
+kubectl create secret generic $m --from-env-file=.env/secrets/$m.env                                       # new
+kubectl create secret generic $m --from-env-file=.env/secrets/$m.env --dry-run=client -o yaml \
+  | kubectl replace -f -                                                                                    # changed
+kubectl rollout restart deploy/$m               # a portal: deploy/pta-<portal>, without -zitadel
+```
+
+- A database password changes in PostgreSQL too (`alter user … with password …`), NATS's in every Secret that has it.
+- **Never change** `masterkey` of `pta-zitadel`: Zitadel could no longer read its own secrets.
+- Keep a copy of `.env/secrets` in your password manager: git does not have it.
+
+## 8. Database
+
+PostgreSQL is on the private network only: go through a pod. It asks for the password.
+
+```sh
+kubectl run pgtools --image=postgres:18 --restart=Never --command -- sleep 7200     # ✏️ lives two hours
+kubectl wait --for=condition=Ready pod/pgtools
+
+kubectl exec -it pgtools -- psql -h $PTA_POSTGRESQL_HOST -U <admin> -d pta
+kubectl exec -it pgtools -- psql -h $PTA_POSTGRESQL_HOST -U <admin> -d pta -c '\dn'   # the services' schemas
+```
+
+A backup, to this machine (databases: `pta` and `zitadel`) 🔎:
+
+```sh
+db=pta; f=$db-$(date +%Y%m%d-%H%M).dump
+kubectl exec -it pgtools -- pg_dump -h $PTA_POSTGRESQL_HOST -U <admin> -Fc -f /tmp/$f $db
+kubectl exec pgtools -- pg_restore --list /tmp/$f | head            # it can be read
+kubectl cp pgtools:/tmp/$f ~/$f && ls -lh ~/$f
+```
+
+Restoring into a database of its own first, to look at it ✏️:
+
+```sh
+kubectl cp ~/<file> pgtools:/tmp/restore.dump
+kubectl exec -it pgtools -- createdb -h $PTA_POSTGRESQL_HOST -U <admin> pta_restored
+kubectl exec -it pgtools -- pg_restore -h $PTA_POSTGRESQL_HOST -U <admin> -d pta_restored /tmp/restore.dump
+```
+
+Over the live database ⚠️: stop the services first (section 4), and only after a fresh backup.
+
+```sh
+kubectl delete pod pgtools                      # when done
+```
+
+After a PostgreSQL failover, the services still point to the old primary: set the new address as
+`PTA_POSTGRESQL_HOST` in `.env/deploy/.jcloud.env` and deploy the six services again. Zitadel follows by itself.
+
+## 9. Certificates and addresses
+
+cert-manager renews by itself, about 30 days before the end.
+
+```sh
+kubectl get certificate -o 'custom-columns=NAME:.metadata.name,READY:.status.conditions[0].status,EXPIRES:.status.notAfter'
+dig +short $PTA_WWW_HOST                        # the ingress node's public IP
+kubectl describe certificate,certificaterequest,order,challenge | grep -iE 'reason|message' | sort -u   # not READY: why
+kubectl get ingress
+```
+
+## 10. Nodes ⚠️
+
+```sh
+kubectl describe node <node> | sed -n '/Conditions/,/Addresses/p;/Allocated/,$p'    # 🔎
+kubectl cordon <node>                                        # no new pods there
+kubectl drain <node> --ignore-daemonsets --delete-emptydir-data   # move its pods away; check the other has room
+kubectl uncordon <node>                                      # back in service
+```
+
+The node with the public IP carries all the traffic: while it restarts, every site **and kubectl** are unreachable.
+Every module has one replica, so a drain interrupts each one briefly.
+
+## 11. Businesses
+
+Registered in the console (`https://$PTA_CONSOLE_HOST`). Brand texts, from an instance folder ✏️:
+
+```sh
+kubectl port-forward svc/pta-tenant 18086:8080 &
+scripts/push-brand.py <instance folder> http://localhost:18086 --keep-languages --dry-run   # then without --dry-run
+kill %1
+```
+
+## 12. Zitadel: install, set up, upgrade
+
+Needs the DNS record, the database and the Secret `pta-zitadel` (see its [README](../pta-auth/zitadel/README.md)).
+
+```sh
+helm repo add zitadel https://charts.zitadel.com              # once
+helm dependency build pta-auth/zitadel/chart
+helm upgrade --install pta-zitadel pta-auth/zitadel/chart \
+  -f pta-auth/zitadel/chart/values-operhythm.yaml --wait --timeout 10m                      # ✏️
+
+kubectl get pods -l app.kubernetes.io/instance=pta-zitadel
+kubectl logs job/pta-zitadel-setup -c zitadel-setup -f        # in another terminal, while it installs
+curl -s https://id.operhythm.online/.well-known/openid-configuration | jq .issuer
+```
+
+Its setup (again after a change of `operhythm.json`) ✏️:
+
+```sh
+umask 077
+kubectl get secret pta-setup-sa-pat -o 'jsonpath={.data.pat}' | base64 -d > .env/secrets/setup.pat
+read -s PTA_SMTP_PASSWORD && export PTA_SMTP_PASSWORD
+ZITADEL_URL=https://id.operhythm.online ZITADEL_TOKEN_FILE=.env/secrets/setup.pat \
+  npx tsx pta-auth/zitadel/setup/setup.ts pta-auth/zitadel/setup/operhythm.json .env/secrets/zitadel-operhythm.env
+rm .env/secrets/setup.pat; unset PTA_SMTP_PASSWORD
+```
+
+Always write to the **same** `zitadel-operhythm.env`: without it the setup makes new client secrets, and the portals'
+stop working.
+
+The portals' client ids and secrets are in their Secrets `pta-<portal>-zitadel` (section 7).
+
+Before an upgrade, what would change (the checksums of `login-service-key` always differ; its private key is left out) 🔎:
+
+```sh
+diff <(helm get manifest pta-zitadel) \
+  <(helm template pta-zitadel pta-auth/zitadel/chart -n pta -f pta-auth/zitadel/chart/values-operhythm.yaml --no-hooks) \
+  | grep -vE 'tls\.(crt|key)'
+```
+
+## Routine
+
+- **After each deployment**: section 1, then sign in once on the site concerned.
+- **Every week**: section 1, `PTA_DEAD` empty (section 6), a backup of each database (section 8).
+- **Every month**: the certificates' dates, `helm list`, GitHub's Dependabot alerts.
+- **Before any upgrade of Zitadel or PostgreSQL**: a backup of its database.
