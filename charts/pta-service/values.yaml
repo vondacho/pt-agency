@@ -31,6 +31,9 @@ ingress:
   enabled: false
   className: nginx
   host: ""
+  # more hosts, comma separated (e.g. a business's own: luisa-castaneda.www.example.com): each gets a certificate of
+  # its own (Secret <host with dashes>-tls), from the same cert-manager annotation
+  extraHosts: ""
   # e.g. /pta-invoicing; empty: the paths as they are
   prefix: ""
   # the paths made public, e.g. [/webhooks/stripe]; default [/]

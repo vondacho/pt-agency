@@ -38,7 +38,8 @@ load_instance() {
 
 # A file of the instance with its placeholders filled, on stdout; a placeholder without a value stops it.
 render() {
-  perl -pe 's/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/defined $ENV{$1} && $ENV{$1} ne "" ? $ENV{$1} : die "$ARGV: no value for $1\n"/ge' "$1"
+  # ${NAME} must have a value, ${NAME:-} may be empty
+  perl -pe 's/\$\{([A-Za-z_][A-Za-z0-9_]*)(:-)?\}/defined $ENV{$1} && $ENV{$1} ne "" ? $ENV{$1} : defined $2 ? "" : die "$ARGV: no value for $1\n"/ge' "$1"
 }
 
 # Checks the tools and the cluster (the remote one only: a local one is refused), and makes the namespace.

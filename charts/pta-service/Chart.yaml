@@ -2,5 +2,5 @@ apiVersion: v2
 name: pta-service
 description: One of the platform's services (pta-booking, ...) or portals (pta-customers-portal, ...), behind ingress-nginx when exposed
 type: application
-version: 0.2.0
+version: 0.3.0
 appVersion: "main"

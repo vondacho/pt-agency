@@ -236,6 +236,27 @@ scripts/push-brand.py <instance folder> http://localhost:18086 --keep-languages 
 kill %1
 ```
 
+**A business's own address** for one of its portals (e.g. `luisa-castaneda.move.operhythm.online`, or a domain of
+its own such as `zumba.lc-impact.ch`) ✏️:
+
+1. DNS: an A record to the ingress node's public IP (`dig +short $PTA_WWW_HOST`), or a CNAME to the portal's main
+   host. Let's Encrypt checks it before issuing the certificate, so this comes first:
+   ```sh
+   dig +short <host>                               # must give the ingress node's IP
+   ```
+2. Add the host to `.env/deploy/.jcloud.env`, comma separated: `PTA_WWW_EXTRA_HOSTS` (customer site),
+   `PTA_OFFICE_EXTRA_HOSTS` (back office), `PTA_COACH_EXTRA_HOSTS` (coaches' workspace). Then deploy that portal and
+   wait for its certificate (Secret `<host with dashes>-tls`, usually under a minute):
+   ```sh
+   scripts/deploy-services.sh pta-customers-portal       # or pta-backoffice-portal, pta-coaches-portal
+   kubectl get certificate | grep <host with dashes>     # READY True
+   curl -sI https://<host>/ | head -1                    # 404 until step 3
+   ```
+3. In the console, the business: add the host for its portal (keep the others), save, then **bring up to date**:
+   sign-in then accepts the address (the portal's app at Zitadel comes back to it).
+
+Removing one: the other way round (console, then the variable and a deploy). A host belongs to one business only.
+
 ## 12. Zitadel: install, set up, upgrade
 
 Needs the DNS record, the database and the Secret `pta-zitadel` (see its [README](../pta-auth/zitadel/README.md)).

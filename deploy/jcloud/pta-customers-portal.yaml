@@ -9,5 +9,7 @@ env:
   PTA_TRAINING_URL: http://pta-training:8080
 ingress:
   host: ${PTA_WWW_HOST}
+  # the businesses' own hosts of this portal (optional): see deploy/PLAYBOOK.md, Businesses
+  extraHosts: "${PTA_WWW_EXTRA_HOSTS:-}"
   tls:
     secretName: ${PTA_WWW_HOST_TLS}

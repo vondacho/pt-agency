@@ -18,15 +18,27 @@ metadata:
     nginx.ingress.kubernetes.io/rewrite-target: $1
     {{- end }}
   {{- end }}
+{{- /* the main host, then the extra ones (comma separated): each gets its own certificate, <host with dashes>-tls */}}
+{{- $extra := list }}
+{{- range splitList "," (.Values.ingress.extraHosts | default "") }}
+{{- if trim . }}{{ $extra = append $extra (trim .) }}{{ end }}
+{{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
-  {{- with .Values.ingress.tls.secretName }}
+  {{- if or .Values.ingress.tls.secretName $extra }}
   tls:
+    {{- with .Values.ingress.tls.secretName }}
     - hosts: [{{ $.Values.ingress.host | quote }}]
       secretName: {{ . }}
+    {{- end }}
+    {{- range $extra }}
+    - hosts: [{{ . | quote }}]
+      secretName: {{ replace "." "-" . }}-tls
+    {{- end }}
   {{- end }}
   rules:
-    - host: {{ required "ingress.host is required" .Values.ingress.host | quote }}
+    {{- range prepend $extra (required "ingress.host is required" .Values.ingress.host) }}
+    - host: {{ . | quote }}
       http:
         paths:
           {{- range $paths }}
@@ -43,4 +55,5 @@ spec:
                 port:
                   name: http
           {{- end }}
+    {{- end }}
 {{- end }}
