@@ -2,12 +2,43 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { Router, RouterLink } from '@angular/router';
 
 import { problemDetail } from '../api';
-import { Key, LANG_NAMES, t } from '../i18n/i18n';
+import { Key, LANG_NAMES, t, tp } from '../i18n/i18n';
 import {
-  BRAND_FILE, BRAND_FILES, BrandFile, Business, BusinessesService, BusinessInput, Host, LANGUAGES, OFFERINGS, Person, Portal, Role, ROLES,
+  BRAND_FILE, BRAND_FILES, BrandFile, brandFileName, Business, BusinessesService, BusinessInput, Host, LANGUAGES, OFFERINGS, Person, Portal, Role, ROLES,
 } from './businesses.service';
 
 const PORTALS: Portal[] = ['WWW', 'BACKOFFICE', 'WORKSPACE'];
+
+/** A file dropped on the brand files: the brand file it is (none: left out), and what became of it. */
+export interface DroppedFile {
+  file: string;
+  name: string | null;
+  outcome: 'added' | 'replaced' | 'unknown' | 'twice' | 'failed';
+  problem?: string;
+}
+
+/** The files dropped: those of a dropped folder too (and of its folders), else the files as they are. */
+async function droppedFiles(data: DataTransfer): Promise<File[]> {
+  // the entries are read before the first await: the browser empties the drop's data afterwards
+  const entries = [...data.items].map(i => i.webkitGetAsEntry?.()).filter((e): e is FileSystemEntry => !!e);
+  if (entries.length === 0) return [...data.files];
+  const files: File[] = [];
+  for (const entry of entries) await collect(entry, files);
+  return files;
+}
+
+async function collect(entry: FileSystemEntry, into: File[]): Promise<void> {
+  if (entry.isFile) {
+    into.push(await new Promise<File>((ok, ko) => (entry as FileSystemFileEntry).file(ok, ko)));
+  } else if (entry.isDirectory) {
+    const reader = (entry as FileSystemDirectoryEntry).createReader();
+    for (;;) {
+      const batch = await new Promise<FileSystemEntry[]>((ok, ko) => reader.readEntries(ok, ko));
+      if (batch.length === 0) break;
+      for (const e of batch) await collect(e, into);
+    }
+  }
+}
 
 /**
  * A business: registering it (its slug, for good) or changing its name, status, currency, offer and the hosts of its
@@ -41,6 +72,10 @@ export class BusinessPage {
   /** changes the previews' address once a file changed, so that the browser shows the new one */
   private readonly version = signal(0);
   protected readonly fileNames = BRAND_FILES;
+  /** a drag over the drop area */
+  protected readonly dragging = signal(false);
+  /** the files of the last drop, each with what became of it */
+  protected readonly dropped = signal<DroppedFile[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly done = signal<string | null>(null);
   protected readonly busy = signal(false);
@@ -171,6 +206,66 @@ export class BusinessPage {
       return;
     }
     if (await this.sendFile(name, file)) this.upload.set({ name: '', file: null });
+  }
+
+  protected dragOver(event: DragEvent) {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    this.dragging.set(true);
+  }
+
+  protected async drop(event: DragEvent) {
+    event.preventDefault();
+    this.dragging.set(false);
+    if (event.dataTransfer) await this.addAll(await droppedFiles(event.dataTransfer));
+  }
+
+  protected async pick(field: HTMLInputElement) {
+    const files = [...(field.files ?? [])];
+    field.value = '';
+    await this.addAll(files);
+  }
+
+  /**
+   * Saves the files dropped or chosen together, each under the brand file its name says (Logo.PNG is logo.png), in
+   * place of the one of that name; the others are left out (hidden ones, as .DS_Store, unmentioned). Of two files
+   * under one name, the later is kept.
+   */
+  protected async addAll(all: File[]) {
+    const files = all.filter(f => !f.name.startsWith('.'));
+    if (files.length === 0) return;
+    const id = this.business()!.id;
+    const existing = new Set(this.files().map(f => f.name));
+    const names = files.map(f => brandFileName(f.name));
+    const results: DroppedFile[] = files.map((f, i) => {
+      const name = names[i];
+      const outcome = !name ? 'unknown' : names.indexOf(name, i + 1) >= 0 ? 'twice' : existing.has(name) ? 'replaced' : 'added';
+      return { file: f.name, name, outcome };
+    });
+    this.dropped.set([]);
+    let saved = 0;
+    await this.run(async () => {
+      for (const [i, r] of results.entries()) {
+        if (r.outcome !== 'added' && r.outcome !== 'replaced') continue;
+        try {
+          await this.service.saveFile(id, r.name!, files[i]);
+          saved++;
+        } catch (e) {
+          results[i] = { ...r, outcome: 'failed', problem: problemDetail(e) };
+        }
+      }
+      this.dropped.set(results);
+      if (saved > 0) {
+        this.files.set(await this.service.files(id));
+        this.version.update(v => v + 1);
+      }
+      return saved > 0 ? tp('brand.dropped', saved) : '';
+    });
+    if (saved === 0 && !this.error()) this.error.set(t('brand.noneKnown'));
+  }
+
+  protected outcome(d: DroppedFile): string {
+    return t(`brand.outcome.${d.outcome}` as Key, { problem: d.problem ?? '' });
   }
 
   protected async replace(name: string, field: HTMLInputElement) {

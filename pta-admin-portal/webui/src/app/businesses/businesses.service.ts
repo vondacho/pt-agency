@@ -69,6 +69,18 @@ export const BRAND_FILES = [
 ];
 /** A brand file's name, as pta-tenant takes it. */
 export const BRAND_FILE = /^[a-z0-9][a-z0-9_-]*\.(svg|png|jpg|webp|ico|css|json)$/;
+/** The names the portals look for, as patterns: the logo, the banner or the numbered banners, the favicon, colours, wording. */
+const STANDARD_BRAND_FILE =
+  /^(logo\.(svg|png)|banner(-[1-9][0-9]?)?\.(jpg|webp|png|svg)|favicon\.(svg|png|ico)|theme\.css|messages\.json)$/;
+
+/**
+ * The brand file a file dropped in the console is, from its own name: in lower case, .jpeg as .jpg
+ * (`Banner-2.JPEG` is banner-2.jpg); null when its name is none the portals look for.
+ */
+export function brandFileName(fileName: string): string | null {
+  const name = fileName.toLowerCase().replace(/\.jpeg$/, '.jpg');
+  return STANDARD_BRAND_FILE.test(name) ? name : null;
+}
 
 export interface PersonInput {
   email: string;

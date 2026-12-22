@@ -141,4 +141,82 @@ describe('BusinessPage', () => {
     fixture.detectChanges();
     expect(page.querySelector('.empty')?.textContent).toContain('No brand file yet');
   });
+
+  async function brandPage(existing: { name: string; contentType: string; size: number }[]) {
+    const fixture = TestBed.createComponent(BusinessPage);
+    fixture.componentRef.setInput('id', 'luisa-castaneda');
+    fixture.detectChanges();
+    http.expectOne('/api/businesses/luisa-castaneda').flush(luisa);
+    http.expectOne('/api/businesses/luisa-castaneda/files').flush(existing);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  /** Answers the PUT of each brand file in turn, then the list. */
+  async function save(names: string[]) {
+    for (const name of names) {
+      await vi.waitFor(() => http.expectOne(`/api/businesses/luisa-castaneda/files/${name}`).flush({ name, contentType: 'x', size: 1 }));
+    }
+  }
+
+  it('saves several files chosen together, each under the brand file its name says, and leaves out the others', async () => {
+    const fixture = await brandPage([{ name: 'theme.css', contentType: 'text/css', size: 120 }]);
+    const page = fixture.nativeElement as HTMLElement;
+    const file = (name: string) => new File(['x'], name);
+    const chosen = [file('Logo.PNG'), file('theme.css'), file('photo.jpg'), file('.DS_Store'), file('banner-2.jpeg'), file('Banner-2.JPG')];
+    const picker = page.querySelector<HTMLInputElement>('input[data-add-all]')!;
+    expect(picker.multiple).toBe(true);
+    Object.defineProperty(picker, 'files', { value: chosen, configurable: true });
+    picker.dispatchEvent(new Event('change'));
+
+    await save(['logo.png', 'theme.css', 'banner-2.jpg']);
+    const puts = http.match(r => r.method === 'PUT');
+    expect(puts).toEqual([]);
+    await vi.waitFor(() => http.expectOne('/api/businesses/luisa-castaneda/files').flush([]));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('3 files saved');
+    const lines = [...page.querySelectorAll('.dropped li')].map(li => [...li.querySelectorAll('span')].map(s => s.textContent!.trim()).join(' '));
+    expect(lines).toEqual([
+      'Logo.PNG → logo.png added',
+      'theme.css replaced',
+      'photo.jpg left out: not the name of a brand file',
+      'banner-2.jpeg → banner-2.jpg left out: a later file has the same name',
+      'Banner-2.JPG → banner-2.jpg added',
+    ]);
+  });
+
+  it('takes files dropped on the area, and says so when none is a brand file', async () => {
+    const fixture = await brandPage([]);
+    const page = fixture.nativeElement as HTMLElement;
+    const zone = page.querySelector<HTMLElement>('[data-drop]')!;
+    const drop = (files: File[]) => {
+      const event = new Event('drop', { cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', { value: { items: [], files } });
+      zone.dispatchEvent(event);
+      return event;
+    };
+
+    const over = new Event('dragover', { cancelable: true });
+    zone.dispatchEvent(over);
+    fixture.detectChanges();
+    expect(over.defaultPrevented).toBe(true);
+    expect(zone.classList).toContain('is-dragging');
+
+    expect(drop([new File(['x'], 'favicon.ico')]).defaultPrevented).toBe(true);
+    await save(['favicon.ico']);
+    await vi.waitFor(() => http.expectOne('/api/businesses/luisa-castaneda/files').flush([]));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(zone.classList).not.toContain('is-dragging');
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('1 file saved');
+
+    drop([new File(['x'], 'notes.txt')]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    http.expectNone(r => r.method === 'PUT');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('none has the name of a brand file');
+  });
 });

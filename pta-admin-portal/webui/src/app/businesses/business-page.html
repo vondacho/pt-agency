@@ -110,6 +110,25 @@
         </table>
       }
 
+      <label class="drop-zone" [class.is-dragging]="dragging()" [class.is-busy]="busy()" data-drop
+             (dragenter)="dragOver($event)" (dragover)="dragOver($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+        <strong>{{ t('brand.drop') }}</strong>
+        <span class="muted">{{ t('brand.dropHint') }}</span>
+        <input type="file" multiple class="visually-hidden" data-add-all [disabled]="busy()"
+               accept=".svg,.png,.jpg,.jpeg,.webp,.ico,.css,.json" (change)="pick($any($event.target))">
+      </label>
+      @if (dropped().length > 0) {
+        <ul class="dropped" aria-live="polite">
+          @for (d of dropped(); track $index) {
+            <li [class.is-left-out]="!d.name || d.outcome === 'twice' || d.outcome === 'failed'">
+              <span>{{ d.file }}</span>
+              @if (d.name && d.name !== d.file) { <span class="muted">→ {{ d.name }}</span> }
+              <span class="muted">{{ outcome(d) }}</span>
+            </li>
+          }
+        </ul>
+      }
+
       <h3>{{ t('brand.add') }}</h3>
       <form class="form" (submit)="$event.preventDefault(); add()">
         <label class="field"><span>{{ t('brand.choose') }}</span>
