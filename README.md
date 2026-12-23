@@ -150,8 +150,8 @@ pta.brand.contact.email=contact@example.pt
 pta.brand.assets-dir=/srv/brand
 ```
 
-Instances live in `instances/<name>/` (e.g. [instances/francois-marques](instances/francois-marques/README.md),
-[instances/luisa-castaneda](instances/luisa-castaneda/README.md)). A setting left empty in an instance's file
+Instances live in `.instances/<name>/` (e.g. [.instances/francois-marques](.instances/francois-marques/README.md),
+[.instances/luisa-castaneda](.instances/luisa-castaneda/README.md)). A setting left empty in an instance's file
 (`pta.brand.contact.address=`) removes the built-in one.
 
 **One site for every business.** With `PTA_TENANT` left empty, pta-customers-portal serves the business whose site answers at the

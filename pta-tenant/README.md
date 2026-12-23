@@ -17,7 +17,7 @@ stored with it. An internal API, as the other services'; dev port 8086.
 ## From the instance folders
 
 At start, pta-tenant registers the businesses of the instance folders under `PTA_TENANT_IMPORT_DIR`
-(`instances/<slug>/`: `application.properties` and `brand/`, see the [root README](../README.md)), besides
+(`.instances/<slug>/`: `application.properties` and `brand/`, see the [root README](../README.md)), besides
 `pta.brand.*`:
 
 | Setting | Purpose |
@@ -27,7 +27,7 @@ At start, pta-tenant registers the businesses of the instance folders under `PTA
 | `pta.tenant.hosts` | the portals' hosts in production, `portal:host` comma separated, e.g. `www:francois.example,backoffice:office.francois.example` |
 
 In production a business already registered is left as it is (the registry is then the source); in development and
-test the repository's `instances/` are registered again at each start, each business's portals also at
+test the repository's `.instances/` are registered again at each start, each business's portals also at
 `<slug>.localhost` (browsers resolve `*.localhost` to this machine), and the first one's at `localhost`.
 
 | Variable | Purpose |

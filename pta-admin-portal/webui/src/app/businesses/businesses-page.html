@@ -14,7 +14,7 @@
       <tbody>
         @for (b of list; track b.id) {
           <tr>
-            <td><a [routerLink]="['/businesses', b.id]">{{ b.name }}</a> <span class="muted">{{ b.id }}</span></td>
+            <td><a [routerLink]="['/businesses', b.id]">{{ b.name }}</a></td>
             <td><span class="badge" [class.is-ok]="b.status === 'ACTIVE'" [class.is-caution]="b.status !== 'ACTIVE'">{{ t(b.status === 'ACTIVE' ? 'businesses.active' : 'businesses.suspended') }}</span></td>
             <td>{{ b.currency }}</td>
             <td>{{ offer(b) }}</td>
