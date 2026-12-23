@@ -404,3 +404,97 @@ table.list {
 .pack-editor {
   margin-bottom: 1rem;
 }
+
+/* the owner's brand: the logo, the header's pictures (a click marks the part kept in view), the words */
+.brand-logo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.brand-logo-preview {
+  width: 5rem;
+  height: 5rem;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  background: repeating-conic-gradient(var(--track) 0 25%, var(--surface) 0 50%) 0 0 / 12px 12px;
+}
+
+.panel.is-dragging {
+  outline: 2px dashed var(--accent);
+  outline-offset: -0.5rem;
+}
+
+.brand-banners {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brand-banner {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.brand-aim {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: none;
+  cursor: crosshair;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.brand-marker {
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.5);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.brand-banner-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-size: 0.85rem;
+}
+
+.brand-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.brand-link {
+  align-items: end;
+  margin-bottom: 0.6rem;
+}
+
+label.button.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}

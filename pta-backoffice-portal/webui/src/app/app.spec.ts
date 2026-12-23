@@ -42,10 +42,10 @@ describe('App', () => {
     expect(page.querySelector('.no-access')).toBeNull();
   });
 
-  it('offers the owner the marketplace too', async () => {
+  it('offers the owner the marketplace and the brand too', async () => {
     const page = await render({ name: 'François Marques', staff: true, owner: true }, 0);
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.replace(/\s+/g, ' ').trim()))
-      .toEqual(['Articles', 'Requests', 'Customers', 'Sessions', 'Payments', 'Marketplace']);
+      .toEqual(['Articles', 'Requests', 'Customers', 'Sessions', 'Payments', 'Marketplace', 'Brand']);
   });
 
   it('names the business whose back office it is', async () => {

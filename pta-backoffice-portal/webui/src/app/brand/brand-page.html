@@ -1,0 +1,159 @@
+<div class="page-head">
+  <h1>{{ t('brand.title') }}</h1>
+  <span class="muted">{{ t('brand.lead') }}</span>
+</div>
+
+@if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
+@if (done(); as message) { <p class="message is-ok" role="status">{{ message }}</p> }
+
+@if (loadError(); as message) {
+  <p class="message" role="alert">{{ message }}</p>
+} @else if (brand(); as b) {
+  <section class="panel">
+    <h2>{{ t('brand.logo') }}</h2>
+    <div class="brand-logo">
+      @if (b.logo; as logo) {
+        <img class="brand-logo-preview" [src]="picture(logo)" [alt]="t('brand.logoAlt', { business: b.name })">
+        <span class="muted">{{ size(logo) }}</span>
+      } @else {
+        <p class="empty">{{ t('brand.noLogo') }}</p>
+      }
+      <div class="row-actions">
+        <label class="button" [class.is-disabled]="busy()">{{ b.logo ? t('brand.replaceLogo') : t('brand.chooseLogo') }}
+          <input type="file" class="visually-hidden" accept="image/*" data-logo [disabled]="busy()" (change)="chooseLogo($any($event.target))">
+        </label>
+        @if (b.logo) {
+          <button type="button" class="button" [class.is-danger]="removing() === 'logo'" [disabled]="busy()" data-remove-logo
+                  (click)="removeLogo()">{{ removing() === 'logo' ? t('brand.confirmRemove') : t('common.remove') }}</button>
+        }
+      </div>
+    </div>
+    <p class="muted">{{ t('brand.logoHint') }}</p>
+  </section>
+
+  <section class="panel" [class.is-dragging]="dragging()" (dragenter)="dragOver($event)" (dragover)="dragOver($event)"
+           (dragleave)="dragging.set(false)" (drop)="drop($event)" data-banners>
+    <div class="page-head">
+      <h2>{{ t('brand.banners') }}</h2>
+      @if (!full()) {
+        <label class="button is-primary" [class.is-disabled]="busy()">{{ t('brand.addBanners') }}
+          <input type="file" class="visually-hidden" multiple accept="image/*" data-add-banners [disabled]="busy()"
+                 (change)="pick($any($event.target))">
+        </label>
+      }
+    </div>
+    <p class="muted">{{ t('brand.bannersHint', { max: b.maxBanners }) }}</p>
+    @if (b.banners.length === 0) {
+      <p class="empty">{{ t('brand.noBanner') }}</p>
+    } @else {
+      <ol class="brand-banners">
+        @for (p of b.banners; track p.name; let i = $index) {
+          <li class="brand-banner">
+            <button type="button" class="brand-aim" [attr.aria-label]="t('brand.aim', { n: i + 1 })" [disabled]="busy()"
+                    (click)="aim(p.name, $event)" [attr.data-aim]="p.name">
+              <img [src]="picture(p)" [alt]="t('brand.bannerAlt', { n: i + 1 })" loading="lazy">
+              <span class="brand-marker" [style.left]="marker(p.name).left" [style.top]="marker(p.name).top" aria-hidden="true"></span>
+            </button>
+            <div class="brand-banner-facts">
+              <strong>{{ i + 1 }}</strong>
+              <span class="muted">{{ size(p) }}</span>
+              <span class="muted" [attr.data-position]="p.name">{{ draft()?.positions?.[p.name] ? t('brand.inView', { position: position(p.name) }) : t('brand.inViewStandard') }}</span>
+            </div>
+            <div class="row-actions">
+              <label class="button" [class.is-disabled]="busy()">{{ t('brand.replace') }}
+                <input type="file" class="visually-hidden" accept="image/*" [attr.data-replace]="p.name" [disabled]="busy()"
+                       (change)="replaceBanner(p.name, $any($event.target))">
+              </label>
+              <button type="button" class="button" [class.is-danger]="removing() === p.name" [disabled]="busy()"
+                      [attr.data-remove]="p.name" (click)="removeBanner(p.name)">
+                {{ removing() === p.name ? t('brand.confirmRemove') : t('common.remove') }}</button>
+            </div>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+
+  @if (draft(); as d) {
+    <form class="panel" (submit)="$event.preventDefault(); save()">
+      <div class="page-head">
+        <h2>{{ t('brand.words') }}</h2>
+        @if (b.languages.length > 1) {
+          <div class="brand-langs" role="group" [attr.aria-label]="t('common.language')">
+            @for (l of b.languages; track l) {
+              <button type="button" class="button" [class.is-primary]="lang() === l" [attr.aria-pressed]="lang() === l"
+                      [attr.data-lang]="l" (click)="lang.set(l)">{{ langNames[l] ?? l }}</button>
+            }
+          </div>
+        }
+      </div>
+      <p class="muted">{{ t('brand.wordsHint') }}</p>
+      <div class="form">
+        <label class="field wide"><span>{{ t('brand.tagline') }}</span>
+          <input name="tagline" maxlength="200" [value]="d.tagline[lang()] ?? ''" (input)="setLine('tagline', $any($event.target).value)">
+        </label>
+        <label class="field wide"><span>{{ t('brand.subline') }}</span>
+          <textarea name="subline" rows="2" maxlength="2000" [value]="d.subline[lang()] ?? ''" (input)="setLine('subline', $any($event.target).value)"></textarea>
+        </label>
+        @for (key of siteTexts; track key) {
+          <label class="field wide"><span>{{ textLabel(key) }}</span>
+            @if (key.endsWith('title')) {
+              <input [attr.name]="key" maxlength="200" [value]="d.texts[lang()]?.[key] ?? ''" (input)="setText(key, $any($event.target).value)">
+            } @else {
+              <textarea [attr.name]="key" rows="3" maxlength="2000" [value]="d.texts[lang()]?.[key] ?? ''" (input)="setText(key, $any($event.target).value)"></textarea>
+            }
+          </label>
+        }
+      </div>
+
+      <h2>{{ t('brand.contact') }}</h2>
+      <div class="form">
+        <label class="field"><span>{{ t('brand.place') }}</span>
+          <input name="place" maxlength="200" [value]="d.contact.place ?? ''" (input)="setContact('place', $any($event.target).value)">
+        </label>
+        <label class="field"><span>{{ t('brand.email') }}</span>
+          <input name="email" type="email" maxlength="200" [value]="d.contact.email ?? ''" (input)="setContact('email', $any($event.target).value)">
+        </label>
+        <label class="field"><span>{{ t('brand.phone') }}</span>
+          <input name="phone" type="tel" maxlength="40" [value]="d.contact.phone ?? ''" (input)="setContact('phone', $any($event.target).value)">
+        </label>
+        <label class="field wide"><span>{{ t('brand.address') }}</span>
+          <textarea name="address" rows="3" maxlength="2000" [value]="d.contact.address ?? ''" (input)="setContact('address', $any($event.target).value)"></textarea>
+        </label>
+      </div>
+
+      <h3>{{ t('brand.links') }}</h3>
+      <p class="muted">{{ t('brand.linksHint') }}</p>
+      @for (l of d.links; track $index; let i = $index) {
+        <div class="form brand-link">
+          <label class="field"><span>{{ t('brand.linkLabel') }}</span>
+            <input maxlength="40" [value]="l.label" (input)="setLink(i, 'label', $any($event.target).value)">
+          </label>
+          <label class="field"><span>{{ t('brand.linkUrl') }}</span>
+            <input type="url" maxlength="500" [value]="l.url" (input)="setLink(i, 'url', $any($event.target).value)">
+          </label>
+          <div class="row-actions">
+            <button type="button" class="button" (click)="removeLink(i)">{{ t('common.remove') }}</button>
+          </div>
+        </div>
+      }
+      @if (d.links.length < 10) {
+        <button type="button" class="button" (click)="addLink()">{{ t('brand.addLink') }}</button>
+      }
+
+      <h3>{{ t('brand.slideshow') }}</h3>
+      <div class="form">
+        <label class="field"><span>{{ t('brand.seconds') }}</span>
+          <input name="seconds" type="number" min="3" max="60" step="1" [placeholder]="t('brand.secondsDefault')"
+                 [value]="d.bannerSeconds ?? ''" (input)="setSeconds($any($event.target).value)">
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="button is-primary" [disabled]="busy()">{{ t('common.save') }}</button>
+      </div>
+    </form>
+  }
+} @else {
+  <p class="muted">{{ t('common.loading') }}</p>
+}

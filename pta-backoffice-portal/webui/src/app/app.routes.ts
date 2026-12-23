@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { ArticleFormPage } from './articles/article-form-page';
 import { ArticlesPage } from './articles/articles-page';
+import { BrandPage } from './brand/brand-page';
 import { CustomerPage } from './customers/customer-page';
 import { CustomersPage } from './customers/customers-page';
 import { RequestsPage } from './requests/requests-page';
@@ -23,5 +24,6 @@ export const routes: Routes = [
   { path: 'sessions/:id', component: SessionFormPage, title: 'titles.session' },
   { path: 'payments', component: PaymentsPage, title: 'titles.payments' },
   { path: 'marketplace', component: MarketplacePage, title: 'titles.marketplace' },
+  { path: 'brand', component: BrandPage, title: 'titles.brand' },
   { path: '**', redirectTo: 'requests' },
 ];

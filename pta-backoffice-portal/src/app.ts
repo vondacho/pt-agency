@@ -3,6 +3,7 @@ import {
   apiEnd, brandFiles, businessPortal, displayName, languagesOf, problems, requireRequestHeader, requireRole, rolesHere,
   spa, tenantOf,
 } from '@pta/portal-kit';
+import { BrandEditor, brandRoutes } from './brand.ts';
 import type { Config } from './config.ts';
 import { customerRoutes } from './customers.ts';
 import { moneyRoutes } from './marketplace.ts';
@@ -12,12 +13,12 @@ import { shopRoutes } from './shop.ts';
 
 /** The role every API call but {@code /api/me} requires. */
 export const STAFF = 'staff';
-/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace. */
+/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace, its brand. */
 export const OWNER = 'owner';
 
 /**
  * The business's back office, for its staff: everything behind sign-in; the API for the business's staff only (its
- * owner's for its payments' setup and its marketplace). The business is the host's, as pta-tenant registers it.
+ * owner's for its payments' setup, its marketplace and its brand). The business is the host's, as pta-tenant registers it.
  */
 export function createApp(config: Config) {
   const portal = businessPortal(config, 'BACKOFFICE', true);
@@ -46,7 +47,7 @@ export function createApp(config: Config) {
     });
   });
 
-  api.use(['/payments/onboarding', '/marketplace'], requireRole(signIn, OWNER));
+  api.use(['/payments/onboarding', '/marketplace', '/brand'], requireRole(signIn, OWNER));
   api.use(requireRole(signIn, STAFF));
   api.use(requireRequestHeader);
 
@@ -54,6 +55,7 @@ export function createApp(config: Config) {
   customerRoutes(api, services);
   sessionRoutes(api, services);
   moneyRoutes(api, services, signIn, config.publicUrl);
+  brandRoutes(api, new BrandEditor(services, () => portal.resolver.forget()));
 
   apiEnd(api);
   app.use('/api', api);

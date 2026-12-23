@@ -12,6 +12,7 @@ export {
 export { type Bytes, type CallOptions, queryString, seg, Service, TENANT_HEADER } from './services.ts';
 export {
   asset,
+  type Asset,
   bare,
   type Brand,
   type Business,
