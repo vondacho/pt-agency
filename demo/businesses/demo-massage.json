@@ -12,6 +12,7 @@
     "en": "Two qualified massage therapists, by appointment, Monday to Saturday. A demonstration business."
   },
   "contact": { "place": "Cabinet Ondine", "address": "Avenue du Lac 21\n1820 Montreux", "email": "info@demo-massage.example.com", "phone": "021 000 00 03" },
+  "hosts": { "coach": "practicer" },
   "links": {},
   "texts": {
     "fr": {

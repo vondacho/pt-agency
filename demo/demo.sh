@@ -18,7 +18,7 @@ if [ "$context" != "pta-remote" ]; then
   echo "kubectl's context is $context, not pta-remote: stopped" >&2
   exit 1
 fi
-set -a; source "$root/.env/deploy/.jcloud.env"; set +a
+set -a +u; source "$root/.env/deploy/.jcloud.env"; set +a -u   # the file may name variables it does not set
 
 work="$(mktemp -d)"
 pids=()
@@ -44,6 +44,9 @@ umask 077
 kubectl get secret pta-setup-sa-pat -o 'jsonpath={.data.pat}' | base64 -d > "$work/setup.pat"
 
 cd "$root"
+# a shell without the user's profile (nvm's node) has no npx
+command -v npx >/dev/null || { [ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ] && set +u && . "${NVM_DIR:-$HOME/.nvm}/nvm.sh" && set -u; }
+command -v npx >/dev/null || { echo "demo.sh: npx not found (Node.js 20+ needed)" >&2; exit 1; }
 PTA_TENANT_URL=http://localhost:18186 PTA_BOOKING_URL=http://localhost:18180 \
 PTA_SHOPPING_URL=http://localhost:18183 PTA_CUSTOMER_URL=http://localhost:18182 \
 ZITADEL_URL="https://$PTA_AUTH_HOST" ZITADEL_TOKEN_FILE="$work/setup.pat" DEMO_DOMAIN=operhythm.online \

@@ -13,6 +13,7 @@
     "de": "Gruppenkurse, Privatstunden und Kinderwochen auf den Pisten von Haut-Val. Ein Demo-Unternehmen."
   },
   "contact": { "place": "Chalet de l'école, pied des pistes", "address": "Route des Crêtes 4\n1999 Haut-Val", "email": "info@demo-ski-school.example.com", "phone": "027 000 00 01" },
+  "hosts": { "coach": "instructor" },
   "links": {},
   "texts": {
     "fr": {

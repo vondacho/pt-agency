@@ -12,7 +12,8 @@
  *   PTA_TENANT_URL, PTA_BOOKING_URL, PTA_SHOPPING_URL, PTA_CUSTOMER_URL   the services (default: the dev stack's)
  *   ZITADEL_URL, ZITADEL_TOKEN or ZITADEL_TOKEN_FILE                      Zitadel, as its setup account
  *   DEMO_DOMAIN   e.g. operhythm.online: the sites at https://<slug>.<domain>, the back office at
- *                 https://<slug>.office.<domain>, the workspace at https://<slug>.coach.<domain>;
+ *                 https://<slug>.office.<domain>, the workspace at https://<slug>.coach.<domain> (another label
+ *                 than office or coach in the business's file: "hosts": {"coach": "instructor"});
  *                 unset: the dev stack's http://<slug>.localhost:8081, :8085, :8087
  *
  * The accounts' passwords are made the first time and kept in demo/.passwords.env (git-ignored), with their e-mails;
@@ -73,6 +74,8 @@ interface Business {
   contact: Json;
   links: Record<string, string>;
   texts: Record<string, Record<string, string>>;
+  /** On the cluster, the label after the slug where a portal is when not the usual one: office for the back office, coach for the workspace. */
+  hosts?: { office?: string; coach?: string };
   people: Person[];
   venues: { key: string; name: string; address: string; accessNotes?: string }[];
   articles: Article[];
@@ -183,7 +186,9 @@ function hostsOf(slug: string): { host: string; portal: string; origin: string }
     return Object.keys(APPS).map((portal) => ({ host: `${slug}.localhost`, portal, origin: `http://${slug}.localhost:${DEV_PORTS[portal]}` }));
   }
   const of = (portal: string, host: string) => ({ host, portal, origin: `https://${host}` });
-  return [of('WWW', `${slug}.${domain}`), of('BACKOFFICE', `${slug}.office.${domain}`), of('WORKSPACE', `${slug}.coach.${domain}`)];
+  const label = existsSync(join(BUSINESSES, `${slug}.json`)) ? load(slug).hosts ?? {} : {};
+  return [of('WWW', `${slug}.${domain}`), of('BACKOFFICE', `${slug}.${label.office ?? 'office'}.${domain}`),
+    of('WORKSPACE', `${slug}.${label.coach ?? 'coach'}.${domain}`)];
 }
 
 function load(slug: string): Business {

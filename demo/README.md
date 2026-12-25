@@ -50,7 +50,9 @@ The business is then at `http://demo-gym.localhost:8081` (site), `:8085` (back o
 
 On the **cluster**, `demo/demo.sh <command> …`. It opens port-forwards to pta-tenant, pta-booking, pta-shopping and
 pta-customer, and reads the setup account's PAT from the Secret `pta-setup-sa-pat` into a temporary file. Each business is at
-`<slug>.operhythm.online` (site), `<slug>.office.operhythm.online` and `<slug>.coach.operhythm.online`. The DNS records
+`<slug>.operhythm.online` (site), `<slug>.office.operhythm.online` and `<slug>.coach.operhythm.online`, unless its file
+names another label (`"hosts": {"coach": "instructor"}`: the ski school's workspace, and `practicer` the massage
+practice's). The DNS records
 and the portals' extra hosts come first: see [deploy/PLAYBOOK.md](../deploy/PLAYBOOK.md), section 13.
 
 Environment of `demo.ts`:
