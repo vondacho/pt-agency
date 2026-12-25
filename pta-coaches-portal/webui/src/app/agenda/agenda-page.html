@@ -28,10 +28,10 @@
       <table class="list sessions">
         <thead>
           <tr>
-            @if (view() === 'week') { <th>{{ t('agenda.colDay') }}</th> }
-            <th>{{ t('agenda.colTime') }}</th><th>{{ t('agenda.colSession') }}</th>
-            @if (several()) { <th>{{ t('agenda.colBusiness') }}</th> }
-            <th>{{ t('agenda.colLocation') }}</th><th class="num">{{ t('agenda.colSeats') }}</th><th>{{ t('agenda.colStatus') }}</th>
+            @if (view() === 'week') { <th ptaSort="day" [sorting]="sorting">{{ t('agenda.colDay') }}</th> }
+            <th ptaSort="time" [sorting]="sorting">{{ t('agenda.colTime') }}</th><th ptaSort="session" [sorting]="sorting">{{ t('agenda.colSession') }}</th>
+            @if (several()) { <th ptaSort="business" [sorting]="sorting">{{ t('agenda.colBusiness') }}</th> }
+            <th ptaSort="location" [sorting]="sorting">{{ t('agenda.colLocation') }}</th><th class="num" ptaSort="seats" [sorting]="sorting">{{ t('agenda.colSeats') }}</th><th ptaSort="status" [sorting]="sorting">{{ t('agenda.colStatus') }}</th>
           </tr>
         </thead>
         <tbody>

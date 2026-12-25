@@ -10,9 +10,9 @@
     <p class="empty">{{ t('profiles.none') }}</p>
   } @else {
     <table class="list to-review">
-      <thead><tr><th>{{ t('agenda.participant') }}</th><th>{{ t('profiles.sent') }}</th><th>{{ t('profiles.health') }}</th></tr></thead>
+      <thead><tr><th ptaSort="participant" [sorting]="sorting">{{ t('agenda.participant') }}</th><th ptaSort="sent" [sorting]="sorting">{{ t('profiles.sent') }}</th><th ptaSort="health" [sorting]="sorting">{{ t('profiles.health') }}</th></tr></thead>
       <tbody>
-        @for (p of l; track p.customer) {
+        @for (p of rows(); track p.customer) {
           <tr>
             <td><a [routerLink]="['/profiles', p.customer]">{{ p.name || t('agenda.unknown') }}</a></td>
             <td>{{ moment(p.submittedAt) }}</td>

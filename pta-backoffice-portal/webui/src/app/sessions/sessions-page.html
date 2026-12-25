@@ -18,7 +18,7 @@
 } @else {
   <table class="list">
     <thead>
-      <tr><th>{{ t('common.day') }}</th><th>{{ t('sessions.time') }}</th><th>{{ t('sessions.session') }}</th><th>{{ t('sessions.instructor') }}</th><th>{{ t('sessions.location') }}</th><th class="num">{{ t('sessions.seats') }}</th><th>{{ t('common.status') }}</th></tr>
+      <tr><th ptaSort="day" [sorting]="sorting">{{ t('common.day') }}</th><th ptaSort="time" [sorting]="sorting">{{ t('sessions.time') }}</th><th ptaSort="session" [sorting]="sorting">{{ t('sessions.session') }}</th><th ptaSort="instructor" [sorting]="sorting">{{ t('sessions.instructor') }}</th><th ptaSort="location" [sorting]="sorting">{{ t('sessions.location') }}</th><th class="num" ptaSort="seats" [sorting]="sorting">{{ t('sessions.seats') }}</th><th ptaSort="status" [sorting]="sorting">{{ t('common.status') }}</th></tr>
     </thead>
     <tbody>
       @for (group of days(); track group.day) {

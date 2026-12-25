@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { day, problemDetail, time } from '../api';
 import { t } from '../i18n/i18n';
 import { bookingStatus, seats, where } from './agenda-format';
+import { SortHeader, Sorting } from '../sort';
 import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.service';
 
 /**
@@ -12,7 +13,7 @@ import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.
  */
 @Component({
   selector: 'pta-agenda-session-page',
-  imports: [RouterLink],
+  imports: [RouterLink, SortHeader],
   templateUrl: './agenda-session-page.html',
 })
 export class AgendaSessionPage {
@@ -31,6 +32,10 @@ export class AgendaSessionPage {
     if (!this.agenda.hasValue()) return null;
     return this.agenda.value().sessions.find(s => s.id === this.id && (!this.business || !s.business || s.business.id === this.business)) ?? null;
   });
+  protected readonly sorting = new Sorting<Participant>('participants', {
+    participant: (p) => p.name, booking: (p) => p.status, contact: (p) => p.email || p.phone, notes: (p) => p.notes,
+  });
+  protected readonly participants = computed(() => this.sorting.sort(this.session()?.participants ?? []));
   /** the coach's agenda spans several businesses: the session says whose it is */
   protected readonly several = computed(() => (this.agenda.hasValue() ? this.agenda.value().businesses?.length ?? 0 : 0) > 1);
 

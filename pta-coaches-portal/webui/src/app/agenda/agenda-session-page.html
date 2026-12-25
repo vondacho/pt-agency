@@ -33,9 +33,9 @@
     } @else {
       <div class="table-scroll">
         <table class="list participants">
-          <thead><tr><th>{{ t('agenda.participant') }}</th><th>{{ t('agenda.booking') }}</th>@if (s.started) { <th>{{ t('agenda.came') }}</th> }<th>{{ t('agenda.contact') }}</th><th>{{ t('agenda.notes') }}</th></tr></thead>
+          <thead><tr><th ptaSort="participant" [sorting]="sorting">{{ t('agenda.participant') }}</th><th ptaSort="booking" [sorting]="sorting">{{ t('agenda.booking') }}</th>@if (s.started) { <th>{{ t('agenda.came') }}</th> }<th ptaSort="contact" [sorting]="sorting">{{ t('agenda.contact') }}</th><th ptaSort="notes" [sorting]="sorting">{{ t('agenda.notes') }}</th></tr></thead>
           <tbody>
-            @for (p of s.participants; track p.id) {
+            @for (p of participants(); track p.id) {
               <tr [class.is-waiting]="p.status === 'WAITING'">
                 <td><a [routerLink]="['/profiles', p.id]" [queryParams]="s.business?.id ? { business: s.business!.id } : {}"
                        [attr.title]="t('agenda.openProfile')">{{ p.name || t('agenda.unknown') }}</a></td>

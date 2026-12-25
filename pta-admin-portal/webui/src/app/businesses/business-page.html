@@ -82,9 +82,9 @@
         <p class="empty">{{ t('brand.none') }}</p>
       } @else {
         <table class="list brand-files">
-          <thead><tr><th>{{ t('brand.preview') }}</th><th>{{ t('brand.file') }}</th><th>{{ t('brand.size') }}</th><th></th></tr></thead>
+          <thead><tr><th>{{ t('brand.preview') }}</th><th ptaSort="name" [sorting]="fileSorting">{{ t('brand.file') }}</th><th ptaSort="size" [sorting]="fileSorting">{{ t('brand.size') }}</th><th></th></tr></thead>
           <tbody>
-            @for (f of files(); track f.name) {
+            @for (f of sortedFiles(); track f.name) {
               <tr>
                 <td>
                   @if (isPicture(f)) {
@@ -151,9 +151,9 @@
         <p class="empty">{{ t('business.nobody') }}</p>
       } @else {
         <table class="list">
-          <thead><tr><th>{{ t('business.person') }}</th>@for (r of roles; track r) { <th>{{ label('roles', r) }}</th> }</tr></thead>
+          <thead><tr><th ptaSort="person" [sorting]="peopleSorting">{{ t('business.person') }}</th>@for (r of roles; track r) { <th [ptaSort]="r" [sorting]="peopleSorting">{{ label('roles', r) }}</th> }</tr></thead>
           <tbody>
-            @for (p of b.people; track p.id) {
+            @for (p of people(); track p.id) {
               <tr>
                 <td>{{ name(p) }} <span class="muted">{{ p.email }}</span>
                   @if (p.pending) { <span class="badge is-caution">{{ t('business.invited') }}</span> }</td>

@@ -6,6 +6,7 @@ import { Key, LANG_NAMES, t, tp } from '../i18n/i18n';
 import {
   BRAND_FILE, BRAND_FILES, BrandFile, brandFileName, Business, BusinessesService, BusinessInput, Host, LANGUAGES, OFFERINGS, Person, Portal, Role, ROLES,
 } from './businesses.service';
+import { SortHeader, Sorting } from '../sort';
 
 const PORTALS: Portal[] = ['WWW', 'BACKOFFICE', 'WORKSPACE'];
 
@@ -47,7 +48,7 @@ async function collect(entry: FileSystemEntry, into: File[]): Promise<void> {
  */
 @Component({
   selector: 'pta-business-page',
-  imports: [RouterLink],
+  imports: [RouterLink, SortHeader],
   templateUrl: './business-page.html',
 })
 export class BusinessPage {
@@ -85,6 +86,13 @@ export class BusinessPage {
   protected readonly languages = LANGUAGES;
   protected readonly langNames = LANG_NAMES as Record<string, string>;
   protected readonly t = t;
+  protected readonly fileSorting = new Sorting<BrandFile>('brand-files', { name: (f) => f.name, size: (f) => f.size }, { column: 'name' });
+  protected readonly sortedFiles = computed(() => this.fileSorting.sort(this.files()));
+  protected readonly peopleSorting = new Sorting<Person>('people', {
+    person: (p) => [p.lastName, p.firstName].filter(Boolean).join(' ') || p.email,
+    ...Object.fromEntries(ROLES.map((r) => [r, (p: Person) => !p.roles.includes(r)])),
+  }, { column: 'person' });
+  protected readonly people = computed(() => this.peopleSorting.sort(this.business()?.people ?? []));
 
   protected label(group: 'offerings' | 'portals' | 'roles', value: string): string {
     return t(`${group}.${value}` as Key);

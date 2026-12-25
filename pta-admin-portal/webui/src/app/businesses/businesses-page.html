@@ -10,9 +10,17 @@
     <p class="empty">{{ t('businesses.none') }}</p>
   } @else {
     <table class="list">
-      <thead><tr><th>{{ t('businesses.business') }}</th><th>{{ t('businesses.status') }}</th><th>{{ t('businesses.currency') }}</th><th>{{ t('businesses.offer') }}</th><th>{{ t('businesses.languages') }}</th><th>{{ t('businesses.hosts') }}</th><th>{{ t('businesses.signIn') }}</th></tr></thead>
+      <thead><tr>
+        <th ptaSort="name" [sorting]="sorting">{{ t('businesses.business') }}</th>
+        <th ptaSort="status" [sorting]="sorting">{{ t('businesses.status') }}</th>
+        <th ptaSort="currency" [sorting]="sorting">{{ t('businesses.currency') }}</th>
+        <th ptaSort="offer" [sorting]="sorting">{{ t('businesses.offer') }}</th>
+        <th ptaSort="languages" [sorting]="sorting">{{ t('businesses.languages') }}</th>
+        <th ptaSort="hosts" [sorting]="sorting">{{ t('businesses.hosts') }}</th>
+        <th ptaSort="signIn" [sorting]="sorting">{{ t('businesses.signIn') }}</th>
+      </tr></thead>
       <tbody>
-        @for (b of list; track b.id) {
+        @for (b of rows(); track b.id) {
           <tr>
             <td><a [routerLink]="['/businesses', b.id]">{{ b.name }}</a></td>
             <td><span class="badge" [class.is-ok]="b.status === 'ACTIVE'" [class.is-caution]="b.status !== 'ACTIVE'">{{ t(b.status === 'ACTIVE' ? 'businesses.active' : 'businesses.suspended') }}</span></td>

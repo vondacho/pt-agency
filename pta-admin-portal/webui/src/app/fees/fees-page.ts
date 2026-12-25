@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { money, problemDetail, today } from '../api';
 import { t } from '../i18n/i18n';
+import { SortHeader, Sorting } from '../sort';
 
 export interface FeesLine {
   business: string;
@@ -26,6 +27,7 @@ export interface Fees {
 /** What the businesses took online over a period, and what the platform keeps of it, per currency. */
 @Component({
   selector: 'pta-fees-page',
+  imports: [SortHeader],
   templateUrl: './fees-page.html',
 })
 export class FeesPage {
@@ -37,6 +39,11 @@ export class FeesPage {
   protected readonly error = signal<string | null>(null);
   protected readonly money = money;
   protected readonly t = t;
+  protected readonly sorting = new Sorting<FeesLine>('fees', {
+    name: (l) => l.name, payments: (l) => l.payments, amount: (l) => l.amount, refunded: (l) => l.refunded,
+    fees: (l) => l.fees, feesBack: (l) => l.feesBack, netFees: (l) => l.netFees,
+  }, { column: 'name' });
+  protected readonly lines = computed(() => this.sorting.sort(this.fees()?.businesses ?? []));
   /** the platform's net fees per currency */
   protected readonly totals = computed(() => {
     const totals = new Map<string, number>();

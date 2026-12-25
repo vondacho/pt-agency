@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { moment, problemDetail, today } from '../api';
 import { t } from '../i18n/i18n';
+import { SortHeader, Sorting } from '../sort';
 import { DeskRequest, RequestsService } from './requests.service';
 
 /**
@@ -11,7 +12,7 @@ import { DeskRequest, RequestsService } from './requests.service';
  */
 @Component({
   selector: 'pta-requests-page',
-  imports: [RouterLink],
+  imports: [RouterLink, SortHeader],
   templateUrl: './requests-page.html',
 })
 export class RequestsPage {
@@ -24,6 +25,10 @@ export class RequestsPage {
 
   protected moment = moment;
   protected readonly t = t;
+  protected readonly sorting = new Sorting<DeskRequest>('requests', {
+    requested: (r) => r.requestedAt, customer: (r) => r.customerName, article: (r) => r.articleName,
+  }, { column: 'requested' });
+  protected readonly rows = computed(() => this.sorting.sort(this.requests.pending.hasValue() ? this.requests.pending.value() : []));
 
   protected startOf(request: DeskRequest): string {
     return this.starts()[request.id] ?? today();

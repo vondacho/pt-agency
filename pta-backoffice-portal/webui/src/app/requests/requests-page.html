@@ -19,10 +19,10 @@
 } @else {
   <table class="list">
     <thead>
-      <tr><th>{{ t('common.requested') }}</th><th>{{ t('requests.customer') }}</th><th>{{ t('common.article') }}</th><th>{{ t('requests.startsOn') }}</th><th><span class="visually-hidden">{{ t('common.actions') }}</span></th></tr>
+      <tr><th ptaSort="requested" [sorting]="sorting">{{ t('common.requested') }}</th><th ptaSort="customer" [sorting]="sorting">{{ t('requests.customer') }}</th><th ptaSort="article" [sorting]="sorting">{{ t('common.article') }}</th><th>{{ t('requests.startsOn') }}</th><th><span class="visually-hidden">{{ t('common.actions') }}</span></th></tr>
     </thead>
     <tbody>
-      @for (request of requests.pending.value(); track request.id) {
+      @for (request of rows(); track request.id) {
         <tr>
           <td>{{ moment(request.requestedAt) }}</td>
           <td>

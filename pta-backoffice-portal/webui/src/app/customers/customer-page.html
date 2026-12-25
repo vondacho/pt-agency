@@ -26,9 +26,9 @@
     <p class="empty">{{ t('customer.noSubscription') }}</p>
   } @else {
     <table class="list">
-      <thead><tr><th>{{ t('common.article') }}</th><th>{{ t('customer.valid') }}</th><th class="num">{{ t('customer.used') }}</th><th>{{ t('common.status') }}</th></tr></thead>
+      <thead><tr><th ptaSort="article" [sorting]="subscriptionSorting">{{ t('common.article') }}</th><th ptaSort="valid" [sorting]="subscriptionSorting">{{ t('customer.valid') }}</th><th class="num" ptaSort="used" [sorting]="subscriptionSorting">{{ t('customer.used') }}</th><th ptaSort="status" [sorting]="subscriptionSorting">{{ t('common.status') }}</th></tr></thead>
       <tbody>
-        @for (s of c.subscriptions; track s.id) {
+        @for (s of subscriptions(); track s.id) {
           <tr>
             <td>{{ s.articleName ?? t('common.unknownArticle') }}</td>
             <td>{{ day(s.from) }} – {{ s.to ? day(s.to) : t('customer.open') }}</td>
@@ -45,9 +45,9 @@
     <p class="empty">{{ t('customer.noRequest') }}</p>
   } @else {
     <table class="list">
-      <thead><tr><th>{{ t('common.requested') }}</th><th>{{ t('common.article') }}</th><th>{{ t('common.status') }}</th></tr></thead>
+      <thead><tr><th ptaSort="requested" [sorting]="requestSorting">{{ t('common.requested') }}</th><th ptaSort="article" [sorting]="requestSorting">{{ t('common.article') }}</th><th ptaSort="status" [sorting]="requestSorting">{{ t('common.status') }}</th></tr></thead>
       <tbody>
-        @for (r of c.requests; track r.id) {
+        @for (r of requests(); track r.id) {
           <tr>
             <td>{{ moment(r.requestedAt) }}</td>
             <td>{{ r.articleName ?? t('common.unknownArticle') }}</td>

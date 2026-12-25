@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { day, isoDate, mondayOf, plusDays, time, today } from '../api';
 import { Key, locale, t, tp } from '../i18n/i18n';
 import { seats, where } from './agenda-format';
+import { SortHeader, Sorting } from '../sort';
 import { AgendaService, CalendarSession } from './agenda.service';
 
 /** The agenda's views: a day, a week (both a table of their sessions), a month. */
@@ -46,7 +47,7 @@ function dateParam(value: string | null): string | null {
  */
 @Component({
   selector: 'pta-agenda-page',
-  imports: [RouterLink],
+  imports: [RouterLink, SortHeader],
   templateUrl: './agenda-page.html',
 })
 export class AgendaPage {
@@ -87,7 +88,17 @@ export class AgendaPage {
     return days;
   });
   /** the day's or week's days that have sessions, for the table */
-  protected readonly groups = computed(() => this.days().filter(d => d.sessions.length > 0));
+  /** The list's order. Day: the days one way or the other; any other column: the sessions of each day in its order. */
+  protected readonly sorting = new Sorting<CalendarSession>('agenda', {
+    day: (s) => s.day, time: (s) => s.start, session: (s) => s.title, business: (s) => s.business?.name,
+    location: (s) => where(s), seats: (s) => s.bookedSeats, status: (s) => (s.format ? null : !s.confirmed),
+  }, { column: 'day' });
+  protected readonly groups = computed(() => {
+    const groups = this.days().filter(d => d.sessions.length > 0);
+    const column = this.sorting.column();
+    if (column === 'day' || !column) return this.sorting.direction() === 'descending' ? [...groups].reverse() : groups;
+    return groups.map(g => ({ ...g, sessions: this.sorting.sort(g.sessions) }));
+  });
   protected readonly calendarEmpty = computed(() => this.days().every(d => d.outside || d.sessions.length === 0));
   /** the weekdays' short names, Monday first */
   protected readonly weekdays = computed(() => this.days().slice(0, 7).map(d => this.weekday(d.date)));

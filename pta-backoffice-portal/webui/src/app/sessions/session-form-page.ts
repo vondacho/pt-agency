@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { day, moment, plusDays, problemDetail, time, today } from '../api';
 import { t, tp } from '../i18n/i18n';
+import { SortHeader, Sorting } from '../sort';
 import { BookingRow, SessionInput, SessionsService } from './sessions.service';
 
 /**
@@ -12,7 +13,7 @@ import { BookingRow, SessionInput, SessionsService } from './sessions.service';
  */
 @Component({
   selector: 'pta-session-form-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, SortHeader],
   templateUrl: './session-form-page.html',
 })
 export class SessionFormPage {
@@ -29,6 +30,11 @@ export class SessionFormPage {
   protected readonly error = signal('');
   protected readonly saved = signal('');
   protected readonly bookings = signal<BookingRow[]>([]);
+  protected readonly bookingSorting = new Sorting<BookingRow>('session-bookings', {
+    participant: (b) => b.participantName || b.participantId, status: (b) => `${b.status}${String(b.position ?? 0).padStart(4, '0')}`,
+    bookedAt: (b) => b.bookedAt,
+  });
+  protected readonly sortedBookings = computed(() => this.bookingSorting.sort(this.bookings()));
 
   protected readonly form = this.fb.group({
     articleId: [''],

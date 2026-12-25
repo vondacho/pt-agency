@@ -498,3 +498,56 @@ label.button.is-disabled {
   opacity: 0.6;
   pointer-events: none;
 }
+
+// a header that sorts its table (app/sort.ts)
+table.list th button.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  &::after {
+    content: '↕' / '';
+    font-size: 0.75em;
+    opacity: 0.35;
+  }
+}
+
+table.list th[aria-sort='ascending'],
+table.list th[aria-sort='descending'] {
+  color: var(--text);
+
+  button.sort::after {
+    opacity: 1;
+  }
+}
+
+table.list th[aria-sort='ascending'] button.sort::after {
+  content: '▲' / '';
+}
+
+table.list th[aria-sort='descending'] button.sort::after {
+  content: '▼' / '';
+}
+
+table.list th.num button.sort {
+  flex-direction: row-reverse;
+}

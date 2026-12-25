@@ -63,9 +63,9 @@
       <p class="empty">{{ t('session.nobody') }}</p>
     } @else {
       <table class="list">
-        <thead><tr><th>{{ t('session.participant') }}</th><th>{{ t('common.status') }}</th><th>{{ t('session.bookedAt') }}</th></tr></thead>
+        <thead><tr><th ptaSort="participant" [sorting]="bookingSorting">{{ t('session.participant') }}</th><th ptaSort="status" [sorting]="bookingSorting">{{ t('common.status') }}</th><th ptaSort="bookedAt" [sorting]="bookingSorting">{{ t('session.bookedAt') }}</th></tr></thead>
         <tbody>
-          @for (b of bookings(); track b.participantId) {
+          @for (b of sortedBookings(); track b.participantId) {
             <tr>
               <td><a [routerLink]="['/customers', b.participantId]">{{ b.participantName || b.participantId }}</a></td>
               <td>

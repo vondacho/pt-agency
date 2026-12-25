@@ -1,15 +1,16 @@
-import { Component, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { day, money } from '../api';
 import { AuthService } from '../auth/auth.service';
 import { t } from '../i18n/i18n';
+import { SortHeader, Sorting } from '../sort';
 import { Article, ArticlesService, KINDS } from './articles.service';
 
 /** The shop's articles by name: sessions, subscriptions and passes, on sale or closed. */
 @Component({
   selector: 'pta-articles-page',
-  imports: [RouterLink],
+  imports: [RouterLink, SortHeader],
   templateUrl: './articles-page.html',
 })
 export class ArticlesPage {
@@ -19,6 +20,10 @@ export class ArticlesPage {
   protected readonly kinds = KINDS;
   protected readonly kind = signal<string | null>(null);
   protected readonly articles = resource({ params: () => ({ kind: this.kind() }), loader: ({ params }) => this.service.list(params.kind) });
+  protected readonly sorting = new Sorting<Article>('articles', {
+    name: (a) => a.name, kind: (a) => a.profile?.join(' '), price: (a) => a.price, onSale: (a) => a.validFrom, status: (a) => !a.onSale,
+  }, { column: 'name' });
+  protected readonly rows = computed(() => this.sorting.sort(this.articles.hasValue() ? this.articles.value() : []));
 
   private readonly currency = inject(AuthService).currency;
   protected readonly t = t;

@@ -1,13 +1,14 @@
-import { Component, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { t, tp } from '../i18n/i18n';
+import { SortHeader, Sorting } from '../sort';
 import { CustomerRow, CustomersService } from './customers.service';
 
 /** The customers by name, found by part of their name, e-mail or phone. */
 @Component({
   selector: 'pta-customers-page',
-  imports: [RouterLink],
+  imports: [RouterLink, SortHeader],
   templateUrl: './customers-page.html',
 })
 export class CustomersPage {
@@ -18,6 +19,10 @@ export class CustomersPage {
   protected readonly t = t;
   protected readonly tp = tp;
   protected readonly customers = resource({ params: () => ({ q: this.q().trim() }), loader: ({ params }) => this.service.list(params.q) });
+  protected readonly sorting = new Sorting<CustomerRow>('customers', {
+    name: (c) => `${c.lastName} ${c.firstName}`, email: (c) => c.email, phone: (c) => c.phone, city: (c) => c.city,
+  }, { column: 'name' });
+  protected readonly rows = computed(() => this.sorting.sort(this.customers.hasValue() ? this.customers.value() : []));
 
   private timer?: ReturnType<typeof setTimeout>;
 

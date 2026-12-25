@@ -16,10 +16,10 @@
   <p class="muted">{{ tp('customers.count', customers.value().length) }}</p>
   <table class="list">
     <thead>
-      <tr><th>{{ t('common.name') }}</th><th>{{ t('customers.email') }}</th><th>{{ t('customers.phone') }}</th><th>{{ t('customers.city') }}</th></tr>
+      <tr><th ptaSort="name" [sorting]="sorting">{{ t('common.name') }}</th><th ptaSort="email" [sorting]="sorting">{{ t('customers.email') }}</th><th ptaSort="phone" [sorting]="sorting">{{ t('customers.phone') }}</th><th ptaSort="city" [sorting]="sorting">{{ t('customers.city') }}</th></tr>
     </thead>
     <tbody>
-      @for (customer of customers.value(); track customer.id) {
+      @for (customer of rows(); track customer.id) {
         <tr class="link" (click)="open(customer)">
           <td><a [routerLink]="['/customers', customer.id]" (click)="$event.stopPropagation()">{{ customer.lastName }} {{ customer.firstName }}</a></td>
           <td>{{ customer.email }}</td>
