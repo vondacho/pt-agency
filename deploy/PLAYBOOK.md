@@ -296,6 +296,31 @@ diff <(helm get manifest pta-zitadel) \
   | grep -vE 'tls\.(crt|key)'
 ```
 
+## 13. Demo businesses
+
+Six made-up businesses, `demo-*` ([demo/README.md](../demo/README.md)), with no online payment. Their accounts'
+passwords are in `demo/.passwords.env` (not in git).
+
+First time ✏️:
+1. DNS: for each business, `<slug>.operhythm.online`, `<slug>.office.operhythm.online` and
+   `<slug>.coach.operhythm.online` to the ingress node (section 11, step 1).
+2. Add them to `.env/deploy/.jcloud.env`: `demo/demo.sh add all --dry-run` prints the three lists at its end, for
+   `PTA_WWW_EXTRA_HOSTS`, `PTA_OFFICE_EXTRA_HOSTS` and `PTA_COACH_EXTRA_HOSTS`. Then deploy the three portals and wait
+   for the certificates (section 11, step 2).
+3. Add them:
+   ```sh
+   demo/demo.sh add demo-gym          # one first: check its three portals and a sign-in
+   demo/demo.sh add all
+   ```
+
+Then ✏️:
+
+```sh
+demo/demo.sh list                    # 🔎
+demo/demo.sh reset <slug ...|all>    # back to their files, the planning from today: after a demo, or every few weeks
+demo/demo.sh remove <slug ...|all>   # ⚠️ content, accounts and the business are gone
+```
+
 ## Routine
 
 - **After each deployment**: section 1, then sign in once on the site concerned.

@@ -1,0 +1,70 @@
+{
+  "id": "demo-nutrition",
+  "name": "Assiette Claire",
+  "currency": "CHF",
+  "offerings": ["APPOINTMENTS", "PASSES"],
+  "languages": ["fr", "en"],
+  "defaultLanguage": "fr",
+  "look": { "motif": "leaves", "accent": "#4d7c0f", "accentDark": "#a3d977", "header": "#1a2a0e", "tint": "#f3f8ec" },
+  "tagline": { "fr": "Consultations en nutrition et diététique", "en": "Nutrition and dietetics consultations" },
+  "subline": {
+    "fr": "Bilan, suivi et conseils pour manger mieux, au cabinet ou en visioconférence. Une entreprise de démonstration.",
+    "en": "Assessment, follow-up and advice to eat better, at the practice or by video call. A demonstration business."
+  },
+  "contact": { "place": "Assiette Claire", "address": "Rue du Marché 5\n1700 Fribourg", "email": "info@demo-nutrition.example.com", "phone": "026 000 00 06" },
+  "links": {},
+  "texts": {
+    "fr": {
+      "home.title": "Mieux manger avec {brand}",
+      "home.intro": "Ceci est un cabinet de démonstration : sa diététicienne, ses consultations et ses patients sont inventés. Commencez par un premier bilan, puis suivez votre plan à votre rythme, au cabinet ou à distance.",
+      "shop.lead": "Le premier bilan, une consultation de suivi ou un forfait de trois : demandez-le ici et payez au cabinet, puis réservez vos rendez-vous en ligne.",
+      "info.contactIntro": "Le cabinet reçoit sur rendez-vous ; les consultations de suivi peuvent aussi se faire en visioconférence."
+    },
+    "en": {
+      "home.title": "Eat better with {brand}",
+      "home.intro": "This is a demonstration practice: its dietitian, consultations and patients are made up. Start with a first assessment, then follow your plan at your own pace, at the practice or remotely.",
+      "shop.lead": "The first assessment, a follow-up or a bundle of three: ask for it here and pay at the practice, then book your appointments online.",
+      "info.contactIntro": "The practice sees patients by appointment; follow-ups can also take place by video call."
+    }
+  },
+  "people": [
+    { "key": "owner", "first": "Camille", "last": "Roulin", "roles": ["owner", "coach"], "bio": "Diététicienne diplômée, nutrition du sportif et alimentation au quotidien.",
+      "availability": { "bufferMinutes": 15, "noticeMinutes": 1440, "stepMinutes": 15, "week": [
+        { "day": "MONDAY", "from": "08:30", "to": "12:00", "formats": ["GYM", "REMOTE"] },
+        { "day": "TUESDAY", "from": "13:30", "to": "18:30", "formats": ["GYM", "REMOTE"] },
+        { "day": "THURSDAY", "from": "08:30", "to": "12:00", "formats": ["REMOTE"] },
+        { "day": "FRIDAY", "from": "08:30", "to": "16:00", "formats": ["GYM", "REMOTE"] } ] } },
+    { "key": "desk", "first": "Sabine", "last": "Kolly", "roles": ["staff"] }
+  ],
+  "venues": [
+    { "key": "practice", "name": "Cabinet Assiette Claire", "address": "Rue du Marché 5, 1700 Fribourg", "accessNotes": "Premier étage, salle d'attente à gauche." }
+  ],
+  "articles": [
+    { "key": "first", "name": "Premier bilan", "description": "Une heure et quart : vos habitudes, vos objectifs, votre plan", "price": 140, "profile": ["SESSION", "NUTRITION", "FIRST"],
+      "appointment": { "durationMinutes": 75, "maxPeople": 1, "equipmentIncluded": false, "formats": [{ "format": "GYM", "price": 140 }, { "format": "REMOTE", "price": 140 }] } },
+    { "key": "followup", "name": "Consultation de suivi", "description": "Trois quarts d'heure pour ajuster votre plan", "price": 90, "profile": ["SESSION", "NUTRITION"],
+      "appointment": { "durationMinutes": 45, "maxPeople": 1, "equipmentIncluded": false, "formats": [{ "format": "GYM", "price": 90 }, { "format": "REMOTE", "price": 80 }] } },
+    { "key": "first1", "name": "Bilan initial", "description": "Le premier bilan, à réserver dans le mois", "price": 140,
+      "profile": ["PASS", "ONE_MONTH"], "grants": ["SESSION", "NUTRITION", "FIRST"], "quota": { "min": 0, "max": 1 } },
+    { "key": "followup3", "name": "Forfait 3 suivis", "description": "Trois consultations de suivi, dans l'année", "price": 240,
+      "profile": ["PASS", "ONE_YEAR"], "grants": ["SESSION", "NUTRITION"], "quota": { "min": 0, "max": 3 } }
+  ],
+  "timetable": [],
+  "customers": [
+    { "first": "Aline", "last": "Clerc", "gender": "FEMALE", "birth": "1988-03-21", "zip": "1700", "city": "Fribourg", "holds": ["first1"], "account": true },
+    { "first": "Mathieu", "last": "Python", "gender": "MALE", "birth": "1975-12-05", "zip": "1630", "city": "Bulle", "holds": ["followup3"], "account": true },
+    { "first": "Sylvie", "last": "Overney", "gender": "FEMALE", "birth": "1969-06-28", "zip": "1700", "city": "Fribourg", "holds": ["followup3"] },
+    { "first": "Benoît", "last": "Jungo", "gender": "MALE", "birth": "1991-10-10", "zip": "1762", "city": "Givisiez", "holds": ["first1"] },
+    { "first": "Sara", "last": "Mauron", "gender": "FEMALE", "birth": "2000-02-29", "zip": "1700", "city": "Fribourg", "holds": ["followup3"] },
+    { "first": "Philippe", "last": "Bapst", "gender": "MALE", "birth": "1960-08-08", "zip": "1680", "city": "Romont", "holds": ["first1"] },
+    { "first": "Nora", "last": "Egger", "gender": "FEMALE", "birth": "1983-04-17", "zip": "3280", "city": "Murten", "holds": [] },
+    { "first": "Eric", "last": "Savary", "gender": "MALE", "birth": "1979-01-03", "zip": "1700", "city": "Fribourg", "holds": [] }
+  ],
+  "appointments": [
+    { "customer": 0, "article": "first", "inDays": 3 },
+    { "customer": 1, "article": "followup", "format": "REMOTE", "inDays": 3 },
+    { "customer": 2, "article": "followup", "inDays": 5 },
+    { "customer": 3, "article": "first", "format": "REMOTE", "inDays": 6 },
+    { "customer": 4, "article": "followup", "format": "REMOTE", "inDays": 10 }
+  ]
+}

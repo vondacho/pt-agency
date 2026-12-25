@@ -21,14 +21,14 @@ import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.invoicing.application.Businesses;
 import ch.obya.pta.invoicing.domain.InvoicingProblem;
 
-/** pta-tenant, the platform's registry of businesses: a business's currency, kept {@code pta.tenant.cache}. */
+/** pta-tenant, the platform's registry of businesses: a business's currency and whether it is a demo, kept {@code pta.tenant.cache}. */
 @ApplicationScoped
 public class TenantBusinessesAdapter implements Businesses {
 
     @RegisterRestClient(configKey = "tenant")
     @Path("/tenants")
     public interface TenantRegistry {
-        record Tenant(String id, String currency) {
+        record Tenant(String id, String currency, boolean demo) {
         }
 
         @GET
@@ -46,21 +46,39 @@ public class TenantBusinessesAdapter implements Businesses {
     @ConfigProperty(name = "pta.tenant.cache", defaultValue = "60s")
     Duration ttl;
 
-    private record Cached(Optional<String> currency, long expires) {
+    private record Cached(Optional<TenantRegistry.Tenant> tenant, long expires) {
     }
 
     private final ConcurrentHashMap<String, Cached> cache = new ConcurrentHashMap<>();
 
     @Override
     public Uni<Optional<String>> currency() {
-        var business = context.current().value();
+        return tenant().map(t -> t.map(TenantRegistry.Tenant::currency).map(c -> c.toLowerCase(java.util.Locale.ROOT)));
+    }
+
+    @Override
+    public Uni<Boolean> demo() {
+        return tenant().map(t -> t.map(TenantRegistry.Tenant::demo).orElse(false));
+    }
+
+    @Override
+    public Uni<Boolean> demo(String business) {
+        return tenant(business).map(t -> t.map(TenantRegistry.Tenant::demo).orElse(false));
+    }
+
+    /** The current business as pta-tenant registers it; empty when it does not know it. */
+    private Uni<Optional<TenantRegistry.Tenant>> tenant() {
+        return tenant(context.current().value());
+    }
+
+    private Uni<Optional<TenantRegistry.Tenant>> tenant(String business) {
         var cached = cache.get(business);
-        if (cached != null && cached.expires() > System.currentTimeMillis()) return Uni.createFrom().item(cached.currency());
+        if (cached != null && cached.expires() > System.currentTimeMillis()) return Uni.createFrom().item(cached.tenant());
         return registry.tenant(business)
-                .map(t -> Optional.ofNullable(t.currency()).map(c -> c.toLowerCase(java.util.Locale.ROOT)))
+                .map(Optional::ofNullable)
                 .onFailure(f -> f instanceof WebApplicationException e && e.getResponse().getStatus() == 404)
                 .recoverWithItem(Optional.empty())
                 .onFailure().transform(f -> InvoicingProblem.ServiceUnavailable.toException("pta-tenant", f.getMessage()).get())
-                .invoke(c -> cache.put(business, new Cached(c, System.currentTimeMillis() + ttl.toMillis())));
+                .invoke(t -> cache.put(business, new Cached(t, System.currentTimeMillis() + ttl.toMillis())));
     }
 }

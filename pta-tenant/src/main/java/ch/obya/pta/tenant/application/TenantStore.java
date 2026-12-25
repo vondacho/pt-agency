@@ -33,6 +33,9 @@ public interface TenantStore {
     /** True when the file was there. */
     Uni<Boolean> removeAsset(String tenant, String name);
 
+    /** Removes the tenant, its hosts and its files; true when it was there. */
+    Uni<Boolean> remove(String tenant);
+
     class HostTaken extends RuntimeException {
         public HostTaken(String message) {
             super(message);

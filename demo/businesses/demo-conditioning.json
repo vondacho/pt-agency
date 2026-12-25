@@ -1,0 +1,82 @@
+{
+  "id": "demo-conditioning",
+  "name": "Élan Préparation Physique",
+  "currency": "CHF",
+  "offerings": ["GROUP_CLASSES", "APPOINTMENTS", "PASSES"],
+  "languages": ["fr", "en"],
+  "defaultLanguage": "fr",
+  "look": { "motif": "chevrons", "accent": "#4338ca", "accentDark": "#a5b4fc", "header": "#151335", "tint": "#f0f0fb" },
+  "tagline": { "fr": "La préparation physique des sportifs, de l'amateur à l'athlète", "en": "Physical conditioning for athletes, from amateur to elite" },
+  "subline": {
+    "fr": "Bilans, séances en petit groupe et suivi individuel, en salle et sur la piste. Une entreprise de démonstration.",
+    "en": "Assessments, small-group sessions and one-to-one coaching, indoors and on the track. A demonstration business."
+  },
+  "contact": { "place": "Élan, centre sportif des Ormeaux", "address": "Chemin du Stade 3\n2000 Neuchâtel", "email": "info@demo-conditioning.example.com", "phone": "032 000 00 05" },
+  "links": {},
+  "texts": {
+    "fr": {
+      "home.title": "Préparez votre saison avec {brand}",
+      "home.intro": "Ceci est un centre de démonstration : ses préparateurs, ses séances et ses sportifs sont inventés. Faites votre bilan, rejoignez un groupe et suivez votre progression semaine après semaine.",
+      "shop.lead": "Un bilan, une carte de séances ou l'abonnement trimestriel : demandez-le ici et payez au centre.",
+      "info.contactIntro": "Nous sommes au centre sportif des Ormeaux, à côté de la piste d'athlétisme."
+    },
+    "en": {
+      "home.title": "Get ready for your season with {brand}",
+      "home.intro": "This is a demonstration centre: its coaches, sessions and athletes are made up. Take an assessment, join a group and follow your progress week by week.",
+      "shop.lead": "An assessment, a session card or the quarterly membership: ask for it here and pay at the centre.",
+      "info.contactIntro": "We are at the Ormeaux sports centre, next to the athletics track."
+    }
+  },
+  "people": [
+    { "key": "owner", "first": "Julien", "last": "Robert", "roles": ["owner", "coach"], "bio": "Préparateur physique diplômé, ancien décathlonien.",
+      "availability": { "bufferMinutes": 15, "noticeMinutes": 1440, "stepMinutes": 30, "week": [
+        { "day": "MONDAY", "from": "08:00", "to": "12:00", "formats": ["GYM", "REMOTE"] },
+        { "day": "THURSDAY", "from": "08:00", "to": "12:00", "formats": ["GYM", "REMOTE"] } ] } },
+    { "key": "desk", "first": "Céline", "last": "Jacot", "roles": ["staff"] },
+    { "key": "coach1", "first": "Aline", "last": "Steiner", "roles": ["coach"], "bio": "Mobilité, prévention des blessures et retour au sport." }
+  ],
+  "venues": [
+    { "key": "hall", "name": "Salle des Ormeaux", "address": "Chemin du Stade 3, 2000 Neuchâtel", "accessNotes": "Entrée côté parking, salle 2." },
+    { "key": "track", "name": "Piste d'athlétisme", "address": "Chemin du Stade 3, 2000 Neuchâtel", "accessNotes": "Rendez-vous à la ligne d'arrivée du 100 m." }
+  ],
+  "articles": [
+    { "key": "athletic", "name": "Préparation athlétique", "description": "Force, vitesse et explosivité en petit groupe", "price": 30, "profile": ["SESSION", "COURSE"],
+      "course": { "level": "Intermédiaire", "cancellationHours": 12, "prerequisites": "Pratiquer un sport régulièrement.", "whatToBring": "Chaussures de salle, serviette, gourde.",
+        "objectives": ["Gagner en force et en puissance", "Mieux encaisser les charges d'entraînement"] } },
+    { "key": "mobility", "name": "Mobilité et gainage", "description": "Amplitude, stabilité et prévention des blessures", "price": 25, "profile": ["SESSION", "COURSE"],
+      "course": { "level": "Tous niveaux", "cancellationHours": 12, "whatToBring": "Une tenue souple. Tapis fournis." } },
+    { "key": "track", "name": "Séance piste", "description": "Vitesse, appuis et course sur la piste d'athlétisme", "price": 25, "profile": ["SESSION", "COURSE"],
+      "course": { "level": "Intermédiaire", "cancellationHours": 12, "whatToBring": "Chaussures de course, tenue selon la météo." } },
+    { "key": "skiprep", "name": "Prépa ski", "description": "Le programme de huit semaines avant la saison de ski", "price": 30, "profile": ["SESSION", "COURSE"],
+      "course": { "level": "Tous niveaux", "cancellationHours": 12, "whatToBring": "Chaussures de salle, serviette." } },
+    { "key": "assessment", "name": "Bilan physique", "description": "Tests, analyse et plan d'entraînement, une heure et demie", "price": 150, "profile": ["SESSION", "PERSONAL_TRAINING"],
+      "appointment": { "durationMinutes": 90, "maxPeople": 1, "equipmentIncluded": true, "formats": [{ "format": "GYM", "price": 150 }, { "format": "REMOTE", "price": 90 }] } },
+    { "key": "assessment1", "name": "Bilan", "description": "Un bilan physique, à réserver dans les deux mois", "price": 150,
+      "profile": ["PASS", "TWO_MONTHS"], "grants": ["SESSION", "PERSONAL_TRAINING"], "quota": { "min": 0, "max": 1 } },
+    { "key": "card10", "name": "Carte 10 séances", "description": "Dix séances de groupe au choix, dans l'année", "price": 250,
+      "profile": ["PASS", "ONE_YEAR"], "grants": ["SESSION", "COURSE"], "quota": { "min": 0, "max": 10 } },
+    { "key": "quarter", "name": "Abonnement trimestriel", "description": "Toutes les séances de groupe pendant trois mois", "price": 390,
+      "profile": ["SUBSCRIPTION", "THREE_MONTHS"], "grants": ["SESSION", "COURSE"] }
+  ],
+  "timetable": [
+    { "article": "athletic", "title": "Préparation athlétique", "days": ["MONDAY", "WEDNESDAY"], "start": "18:00", "stop": "19:15", "venue": "hall", "coach": "owner", "minSeats": 3, "maxSeats": 10 },
+    { "article": "mobility", "title": "Mobilité et gainage", "days": ["TUESDAY", "THURSDAY"], "start": "12:15", "stop": "13:00", "venue": "hall", "coach": "coach1", "minSeats": 3, "maxSeats": 12 },
+    { "article": "track", "title": "Séance piste", "days": ["SATURDAY"], "start": "09:00", "stop": "10:30", "venue": "track", "coach": "owner", "minSeats": 4, "maxSeats": 15 },
+    { "article": "skiprep", "title": "Prépa ski", "days": ["TUESDAY"], "start": "19:00", "stop": "20:00", "venue": "hall", "coach": "coach1", "minSeats": 4, "maxSeats": 14 }
+  ],
+  "customers": [
+    { "first": "Margaux", "last": "Huguenin", "gender": "FEMALE", "birth": "1996-04-04", "zip": "2000", "city": "Neuchâtel", "holds": ["quarter", "assessment1"], "account": true },
+    { "first": "Yannick", "last": "Perret", "gender": "MALE", "birth": "1989-09-27", "zip": "2300", "city": "La Chaux-de-Fonds", "holds": ["card10"], "account": true },
+    { "first": "Océane", "last": "Bühler", "gender": "FEMALE", "birth": "2004-01-15", "zip": "2072", "city": "Saint-Blaise", "holds": ["quarter"] },
+    { "first": "Simon", "last": "Matthey", "gender": "MALE", "birth": "1992-06-06", "zip": "2000", "city": "Neuchâtel", "holds": ["quarter"] },
+    { "first": "Nadia", "last": "Benoit", "gender": "FEMALE", "birth": "1984-08-18", "zip": "2016", "city": "Cortaillod", "holds": ["card10", "assessment1"] },
+    { "first": "Raphaël", "last": "Jeanneret", "gender": "MALE", "birth": "1978-02-02", "zip": "2400", "city": "Le Locle", "holds": ["card10"] },
+    { "first": "Léonie", "last": "Favre", "gender": "FEMALE", "birth": "2006-11-30", "zip": "2000", "city": "Neuchâtel", "holds": ["assessment1"] },
+    { "first": "Grégoire", "last": "Moser", "gender": "MALE", "birth": "1974-05-12", "zip": "2034", "city": "Peseux", "holds": [] }
+  ],
+  "appointments": [
+    { "customer": 0, "article": "assessment", "inDays": 3 },
+    { "customer": 4, "article": "assessment", "inDays": 4 },
+    { "customer": 6, "article": "assessment", "format": "REMOTE", "inDays": 7 }
+  ]
+}

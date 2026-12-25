@@ -56,4 +56,22 @@ public class TenantRegistry {
     public Uni<Boolean> removeAsset(String tenant, String name) {
         return store.removeAsset(tenant, name);
     }
+
+    /**
+     * Removes a demo tenant with its files: false when there is none. A business that is not a demo one is not removed
+     * ({@link NotDemo}): its data lives on in the other services.
+     */
+    public Uni<Boolean> remove(String tenant) {
+        return store.findOne(tenant).flatMap(t -> {
+            if (t == null) return Uni.createFrom().item(false);
+            if (!t.demo()) return Uni.createFrom().failure(new NotDemo("%s is not a demo business: it is not removed.".formatted(tenant)));
+            return store.remove(tenant);
+        });
+    }
+
+    public static class NotDemo extends RuntimeException {
+        public NotDemo(String message) {
+            super(message);
+        }
+    }
 }

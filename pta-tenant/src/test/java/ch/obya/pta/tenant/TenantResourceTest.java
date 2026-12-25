@@ -113,4 +113,24 @@ class TenantResourceTest {
         given().contentType("text/plain").body("x").when().put("/beta-studio/assets/script.js").then().statusCode(400);
         given().contentType("text/css").body("x").when().put("/nobody/assets/theme.css").then().statusCode(404);
     }
+
+    @Test
+    void a_demo_business_is_removed_with_its_files_a_real_one_is_not() {
+        given().contentType("application/json").body("""
+                {"name":"Demo Gym","demo":true,"hosts":[{"host":"demo-gym.example","portal":"WWW"}]}""")
+                .when().put("/demo-gym").then().statusCode(201).body("demo", equalTo(true));
+        given().contentType("text/css").body(":root {}").when().put("/demo-gym/assets/theme.css").then().statusCode(200);
+
+        given().when().delete("/demo-gym").then().statusCode(204);
+        given().when().get("/demo-gym").then().statusCode(404);
+        given().when().get("/demo-gym/assets/theme.css").then().statusCode(404);
+        given().when().get("/by-host/{host}", "demo-gym.example").then().statusCode(404);
+        given().when().delete("/demo-gym").then().statusCode(404);
+
+        // a real business stays, and says so
+        given().when().get("/beta-studio").then().statusCode(200).body("demo", equalTo(false));
+        given().when().delete("/beta-studio").then().statusCode(409).contentType("application/problem+json")
+                .body("detail", containsString("not a demo business"));
+        given().when().get("/beta-studio").then().statusCode(200);
+    }
 }

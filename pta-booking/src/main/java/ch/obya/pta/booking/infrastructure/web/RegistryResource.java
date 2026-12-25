@@ -3,9 +3,13 @@ package ch.obya.pta.booking.infrastructure.web;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Response;
 
 import org.jboss.resteasy.reactive.RestPath;
 
@@ -13,12 +17,16 @@ import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.booking.domain.repository.InstructorRepository;
 import ch.obya.pta.booking.domain.repository.VenueRepository;
+import ch.obya.pta.booking.domain.util.BookingProblem;
+import ch.obya.pta.booking.domain.vo.Instructor;
 import ch.obya.pta.booking.domain.vo.InstructorId;
+import ch.obya.pta.booking.domain.vo.Venue;
 import ch.obya.pta.booking.domain.vo.VenueId;
 import ch.obya.pta.common.domain.util.CommonProblem;
 
 /**
- * Instructors and venues (read-only), alphabetically.
+ * Instructors and venues of the business, alphabetically; registered, changed and removed by id (the business's staff,
+ * or a demo's scripts). An instructor may name the coach's platform account, one instructor per account in a business.
  */
 @Produces({"application/json", "application/problem+json"})
 @Path("/")
@@ -63,5 +71,52 @@ public class RegistryResource {
         return venues.findOne(new VenueId(id))
                 .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("Venue", id))
                 .map(SessionDetailsDto.VenueDto::from);
+    }
+
+    /** What an instructor is registered with: {@code account} the coach's platform account (the identity provider's subject). */
+    public record InstructorInput(String name, String bio, String account) {
+    }
+
+    public record VenueInput(String name, String address, String accessNotes, String mapUrl) {
+    }
+
+    /** Registers (201) or changes (200) the instructor; 409 when another instructor of the business is the account. */
+    @PUT
+    @Path("instructors/{id}")
+    @Consumes("application/json")
+    public Uni<Response> saveInstructor(@RestPath UUID id, InstructorInput input) {
+        var instructor = new Instructor(new InstructorId(id), input == null ? null : input.name(), input == null ? null : input.bio());
+        var account = input.account() == null || input.account().isBlank() ? null : input.account().strip();
+        var taken = account == null ? Uni.createFrom().<Instructor>nullItem() : instructors.findByAccount(account);
+        return taken.flatMap(other -> {
+            if (other != null && !other.id().equals(instructor.id())) {
+                return Uni.createFrom().failure(BookingProblem.AccountTaken.toException(other.id().id(), account).get());
+            }
+            return instructors.findOne(instructor.id()).flatMap(before -> instructors.save(instructor, account)
+                    .replaceWith(Response.status(before == null ? 201 : 200).entity(SessionDetailsDto.InstructorDto.from(instructor)).build()));
+        });
+    }
+
+    @DELETE
+    @Path("instructors/{id}")
+    public Uni<Response> removeInstructor(@RestPath UUID id) {
+        return instructors.remove(new InstructorId(id)).map(removed -> Response.status(removed ? 204 : 404).build());
+    }
+
+    /** Registers (201) or changes (200) the venue. */
+    @PUT
+    @Path("venues/{id}")
+    @Consumes("application/json")
+    public Uni<Response> saveVenue(@RestPath UUID id, VenueInput input) {
+        var venue = input == null ? new Venue(new VenueId(id), null, null, null, null)
+                : new Venue(new VenueId(id), input.name(), input.address(), input.accessNotes(), input.mapUrl());
+        return venues.findOne(venue.id()).flatMap(before -> venues.save(venue)
+                .replaceWith(Response.status(before == null ? 201 : 200).entity(SessionDetailsDto.VenueDto.from(venue)).build()));
+    }
+
+    @DELETE
+    @Path("venues/{id}")
+    public Uni<Response> removeVenue(@RestPath UUID id) {
+        return venues.remove(new VenueId(id)).map(removed -> Response.status(removed ? 204 : 404).build());
     }
 }

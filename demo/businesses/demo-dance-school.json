@@ -1,0 +1,76 @@
+{
+  "id": "demo-dance-school",
+  "name": "Studio Contretemps",
+  "currency": "CHF",
+  "offerings": ["GROUP_CLASSES", "PASSES"],
+  "languages": ["fr", "en"],
+  "defaultLanguage": "fr",
+  "look": { "motif": "ribbons", "accent": "#a3245a", "accentDark": "#f08bb6", "header": "#2b0f1f", "tint": "#fbf0f5" },
+  "tagline": { "fr": "Salsa, contemporain, hip-hop et classique", "en": "Salsa, contemporary, hip-hop and ballet" },
+  "subline": {
+    "fr": "Une école de danse pour débutants et confirmés, enfants et adultes, au cœur de la ville. Une entreprise de démonstration.",
+    "en": "A dance school for beginners and seasoned dancers, children and adults, in the heart of town. A demonstration business."
+  },
+  "contact": { "place": "Studio Contretemps", "address": "Rue des Tilleuls 12\n1004 Lausanne", "email": "info@demo-dance-school.example.com", "phone": "021 000 00 02" },
+  "links": {},
+  "texts": {
+    "fr": {
+      "home.title": "Entrez dans la danse avec {brand}",
+      "home.intro": "Ceci est une école de démonstration : ses professeurs, ses cours et ses élèves sont inventés. Parcourez le planning de la semaine, choisissez votre abonnement et connectez-vous pour réserver votre place.",
+      "shop.lead": "Un cours d'essai, une carte de dix cours ou l'abonnement mensuel : demandez-le ici et payez à l'accueil du studio.",
+      "info.contactIntro": "Passez au studio avant un cours, ou écrivez-nous."
+    },
+    "en": {
+      "home.title": "Join the dance with {brand}",
+      "home.intro": "This is a demonstration school: its teachers, classes and pupils are made up. Browse the week's timetable, choose your pass and sign in to book your place.",
+      "shop.lead": "A trial class, a ten-class card or the monthly pass: ask for it here and pay at the studio's desk.",
+      "info.contactIntro": "Drop by the studio before a class, or write to us."
+    }
+  },
+  "people": [
+    { "key": "owner", "first": "Amélie", "last": "Favre", "roles": ["owner", "coach"], "bio": "Danseuse contemporaine, fondatrice du studio." },
+    { "key": "desk", "first": "Yann", "last": "Pittet", "roles": ["staff"] },
+    { "key": "coach1", "first": "Diego", "last": "Morales", "roles": ["coach"], "bio": "Professeur de salsa cubaine et de bachata." },
+    { "key": "coach2", "first": "Kenza", "last": "Benali", "roles": ["coach"], "bio": "Hip-hop et danse urbaine, pour les ados comme pour les adultes." }
+  ],
+  "venues": [
+    { "key": "big", "name": "Grande salle", "address": "Rue des Tilleuls 12, 1004 Lausanne", "accessNotes": "Premier étage, vestiaires au fond du couloir." },
+    { "key": "small", "name": "Petite salle", "address": "Rue des Tilleuls 12, 1004 Lausanne", "accessNotes": "Rez-de-chaussée, à droite de l'accueil." }
+  ],
+  "articles": [
+    { "key": "salsa", "name": "Salsa", "description": "Salsa cubaine en couple ou en solo", "price": 25, "profile": ["SESSION", "COURSE", "DANCE"],
+      "course": { "level": "Débutants et intermédiaires", "cancellationHours": 12, "whatToBring": "Des chaussures à semelle lisse, une gourde.",
+        "objectives": ["Les pas de base et les premières figures", "Danser en musique, à deux"] } },
+    { "key": "contemporary", "name": "Contemporain", "description": "Danse contemporaine, technique et improvisation", "price": 25, "profile": ["SESSION", "COURSE", "DANCE"],
+      "course": { "level": "Tous niveaux", "cancellationHours": 12, "whatToBring": "Une tenue souple, pieds nus ou chaussettes.",
+        "objectives": ["Le travail au sol et les déplacements", "Créer et improviser"] } },
+    { "key": "hiphop", "name": "Hip-hop", "description": "Chorégraphies hip-hop sur les sons du moment", "price": 22, "profile": ["SESSION", "COURSE", "DANCE"],
+      "course": { "level": "Ados et adultes", "cancellationHours": 12, "whatToBring": "Des baskets propres, une gourde." } },
+    { "key": "ballet", "name": "Classique adultes", "description": "La barre, le milieu et la grâce du classique", "price": 25, "profile": ["SESSION", "COURSE", "DANCE"],
+      "course": { "level": "Débutants", "cancellationHours": 12, "whatToBring": "Demi-pointes ou chaussettes, une tenue ajustée." } },
+    { "key": "trial", "name": "Cours d'essai", "description": "Un cours pour essayer, dans le mois", "price": 10,
+      "profile": ["PASS", "TRIAL", "ONE_MONTH"], "grants": ["SESSION", "COURSE", "DANCE"], "quota": { "min": 0, "max": 1 } },
+    { "key": "card10", "name": "Carte 10 cours", "description": "Dix cours au choix, dans l'année", "price": 210,
+      "profile": ["PASS", "ONE_YEAR"], "grants": ["SESSION", "COURSE", "DANCE"], "quota": { "min": 0, "max": 10 } },
+    { "key": "monthly", "name": "Abonnement mensuel", "description": "Tous les cours pendant un mois", "price": 120,
+      "profile": ["SUBSCRIPTION", "ONE_MONTH"], "grants": ["SESSION", "COURSE", "DANCE"] }
+  ],
+  "timetable": [
+    { "article": "salsa", "title": "Salsa débutants", "days": ["MONDAY"], "start": "19:00", "stop": "20:15", "venue": "big", "coach": "coach1", "minSeats": 4, "maxSeats": 20 },
+    { "article": "salsa", "title": "Salsa intermédiaires", "days": ["MONDAY"], "start": "20:30", "stop": "21:45", "venue": "big", "coach": "coach1", "minSeats": 4, "maxSeats": 20 },
+    { "article": "contemporary", "title": "Contemporain", "days": ["TUESDAY", "THURSDAY"], "start": "18:30", "stop": "20:00", "venue": "big", "coach": "owner", "minSeats": 3, "maxSeats": 14 },
+    { "article": "hiphop", "title": "Hip-hop ados", "days": ["WEDNESDAY"], "start": "17:00", "stop": "18:15", "venue": "small", "coach": "coach2", "minSeats": 3, "maxSeats": 14 },
+    { "article": "hiphop", "title": "Hip-hop adultes", "days": ["FRIDAY"], "start": "19:00", "stop": "20:15", "venue": "small", "coach": "coach2", "minSeats": 3, "maxSeats": 14 },
+    { "article": "ballet", "title": "Classique adultes", "days": ["SATURDAY"], "start": "10:00", "stop": "11:30", "venue": "big", "coach": "owner", "minSeats": 3, "maxSeats": 12 }
+  ],
+  "customers": [
+    { "first": "Julie", "last": "Monnier", "gender": "FEMALE", "birth": "1990-06-02", "zip": "1004", "city": "Lausanne", "holds": ["monthly"], "account": true },
+    { "first": "Karim", "last": "Haddad", "gender": "MALE", "birth": "1986-10-17", "zip": "1020", "city": "Renens", "holds": ["card10"], "account": true },
+    { "first": "Laura", "last": "Bovet", "gender": "FEMALE", "birth": "1997-01-25", "zip": "1005", "city": "Lausanne", "holds": ["monthly"] },
+    { "first": "Noah", "last": "Gilliéron", "gender": "MALE", "birth": "2010-04-09", "zip": "1110", "city": "Morges", "holds": ["card10"] },
+    { "first": "Mia", "last": "Rochat", "gender": "FEMALE", "birth": "2011-08-30", "zip": "1110", "city": "Morges", "holds": ["card10"] },
+    { "first": "Pedro", "last": "Alves", "gender": "MALE", "birth": "1983-12-12", "zip": "1007", "city": "Lausanne", "holds": ["monthly"] },
+    { "first": "Chloé", "last": "Vuille", "gender": "FEMALE", "birth": "1979-05-05", "zip": "1009", "city": "Pully", "holds": ["trial"] },
+    { "first": "Anna", "last": "Keller", "gender": "FEMALE", "birth": "1994-03-18", "zip": "1018", "city": "Lausanne", "holds": [] }
+  ]
+}

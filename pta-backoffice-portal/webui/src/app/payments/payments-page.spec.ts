@@ -63,6 +63,15 @@ describe('PaymentsPage', () => {
     expect(page.querySelector('button')).toBeNull();
   });
 
+  it('says a demo business takes no online payment, with nothing to set up', async () => {
+    setUp();
+    const { page } = await render({ mode: 'NONE', chargesEnabled: false, detailsSubmitted: false, payoutsEnabled: false,
+      currency: 'chf', demo: true });
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('demo business');
+    expect(page.querySelector('button')).toBeNull();
+    expect(page.querySelector('select')).toBeNull();
+  });
+
   it('says why it could not go to Stripe', async () => {
     setUp();
     const { page, fixture } = await render(none);

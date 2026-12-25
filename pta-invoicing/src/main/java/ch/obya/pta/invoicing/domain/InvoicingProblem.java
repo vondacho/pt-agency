@@ -23,6 +23,7 @@ public enum InvoicingProblem implements Problem {
     PaymentUnavailable("Online payment is not available."),
     PaymentsNotConnected("Online payments are not set up yet: %s"),
     OwnAccount("Payments of %s go to the platform's own Stripe account: there is nothing to connect."),
+    DemoBusiness("%s is a demo business: it takes no online payment."),
     InvalidNotification("The payment notification is not valid: %s"),
     ServiceUnavailable("Service %s is unavailable: %s"),
     UnknownPack("Pack %s does not exist."),

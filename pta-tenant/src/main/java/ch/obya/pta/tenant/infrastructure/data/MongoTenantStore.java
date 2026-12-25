@@ -104,6 +104,13 @@ public class MongoTenantStore implements TenantStore {
         return assets.deleteOne(Filters.eq("_id", tenant + "/" + name)).map(result -> result.getDeletedCount() > 0);
     }
 
+    @Override
+    public Uni<Boolean> remove(String tenant) {
+        return assets.deleteMany(Filters.eq("tenantId", tenant))
+                .flatMap(x -> tenants.deleteOne(Filters.eq("_id", tenant)))
+                .map(result -> result.getDeletedCount() > 0);
+    }
+
     private Document toDocument(Tenant tenant) {
         try {
             var document = Document.parse(json.writeValueAsString(tenant));

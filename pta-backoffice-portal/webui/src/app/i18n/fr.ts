@@ -208,6 +208,7 @@ export const fr: Messages = {
     tellThem: { one: '{n} participant est inscrit ou en attente : prévenez-le.', other: '{n} participants sont inscrits ou en attente : prévenez-les.' },
   },
   payments: {
+    demo: "Ceci est une entreprise de démonstration : elle ne prend aucun paiement en ligne. Les clients demandent leurs abonnements dans la boutique et paient sur place.",
     title: 'Paiements',
     lead: "Les clients paient en ligne sur le compte Stripe de l'entreprise : l'argent est le sien.",
     connected: "Les paiements en ligne sont actifs : les clients paient sur le compte Stripe de l'entreprise ({account}), en {currency}.",

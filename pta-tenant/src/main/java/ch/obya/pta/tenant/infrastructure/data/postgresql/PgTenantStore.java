@@ -126,6 +126,15 @@ public class PgTenantStore implements TenantStore {
                 .execute(Tuple.of(tenant, name)).map(rows -> rows.rowCount() > 0);
     }
 
+    @Override
+    public Uni<Boolean> remove(String tenant) {
+        var id = Tuple.of(tenant);
+        return pool.withTransaction(tx -> tx.preparedQuery("delete from tenant.asset where tenant_id = $1").execute(id)
+                .flatMap(x -> tx.preparedQuery("delete from tenant.tenant_host where tenant_id = $1").execute(id))
+                .flatMap(x -> tx.preparedQuery("delete from tenant.tenant where id = $1").execute(id))
+                .map(rows -> rows.rowCount() > 0));
+    }
+
     private Uni<Tenant> one(String sql, Tuple parameters) {
         return pool.preparedQuery(sql).execute(parameters)
                 .map(rows -> rows.iterator().hasNext() ? toTenant(rows.iterator().next()) : null);

@@ -43,8 +43,9 @@ public class PaymentAccounts {
      * @param chargesEnabled   payments can be taken
      * @param detailsSubmitted the onboarding was gone through
      */
+    /** @param demo a demo business: never paid online, nothing to connect */
     public record Status(Mode mode, String account, boolean chargesEnabled, boolean detailsSubmitted,
-                         boolean payoutsEnabled, String currency) {
+                         boolean payoutsEnabled, String currency, boolean demo) {
     }
 
     /** Whom an order pays: a connected account, or {@code null} for the platform's own; the fee in percent. */
@@ -92,16 +93,29 @@ public class PaymentAccounts {
 
     /** How the business is paid; a connected account not taking payments yet is asked again. */
     public Uni<Status> status() {
-        return currency().flatMap(currency -> {
-            if (!gateway.available()) return Uni.createFrom().item(new Status(Mode.NONE, null, false, false, false, currency));
-            if (ownAccount()) return Uni.createFrom().item(new Status(Mode.OWN_ACCOUNT, null, true, true, true, currency));
+        return currency().flatMap(currency -> businesses.demo().flatMap(demo -> {
+            if (demo) return Uni.createFrom().item(new Status(Mode.NONE, null, false, false, false, currency, true));
+            if (!gateway.available()) return Uni.createFrom().item(new Status(Mode.NONE, null, false, false, false, currency, false));
+            if (ownAccount()) return Uni.createFrom().item(new Status(Mode.OWN_ACCOUNT, null, true, true, true, currency, false));
             return merchants.find().flatMap(m -> {
-                if (m == null) return Uni.createFrom().item(new Status(Mode.NONE, null, false, false, false, currency));
+                if (m == null) return Uni.createFrom().item(new Status(Mode.NONE, null, false, false, false, currency, false));
                 Uni<Merchant> fresh = m.chargesEnabled() && m.payoutsEnabled() ? Uni.createFrom().item(m) : refresh(m);
                 return fresh.map(f -> new Status(f.chargesEnabled() ? Mode.CONNECTED : Mode.NONE, f.account(),
-                        f.chargesEnabled(), f.detailsSubmitted(), f.payoutsEnabled(), currency));
+                        f.chargesEnabled(), f.detailsSubmitted(), f.payoutsEnabled(), currency, false));
             });
-        });
+        }));
+    }
+
+    /** Fails with {@code DemoBusiness} for a demo business: it is never paid online. */
+    private Uni<Void> notDemo() {
+        return notDemo(context.current().value());
+    }
+
+    /** Fails with {@code DemoBusiness} when the business is a demo one: it neither pays nor is paid online. */
+    public Uni<Void> notDemo(String business) {
+        return businesses.demo(business).flatMap(demo -> demo
+                ? Uni.createFrom().failure(InvoicingProblem.DemoBusiness.toException(business).get())
+                : Uni.createFrom().voidItem());
     }
 
     private Uni<Merchant> refresh(Merchant merchant) {
@@ -115,8 +129,12 @@ public class PaymentAccounts {
         return status().map(s -> s.mode() != Mode.NONE).onFailure().recoverWithItem(false);
     }
 
-    /** Whom the business's orders pay; fails with {@code PaymentUnavailable} or {@code PaymentsNotConnected}. */
+    /** Whom the business's orders pay; fails with {@code DemoBusiness}, {@code PaymentUnavailable} or {@code PaymentsNotConnected}. */
     public Uni<Payee> payee() {
+        return notDemo().flatMap(x -> payeeOfBusiness());
+    }
+
+    private Uni<Payee> payeeOfBusiness() {
         if (!gateway.available()) return Uni.createFrom().failure(InvoicingProblem.PaymentUnavailable.toException().get());
         if (ownAccount()) return Uni.createFrom().item(new Payee(null, 0));
         return merchants.find().map(m -> {
@@ -133,7 +151,7 @@ public class PaymentAccounts {
     public Uni<String> onboarding(String email, String country, String returnUrl, String refreshUrl) {
         var business = context.current().value();
         if (ownAccount()) return Uni.createFrom().failure(InvoicingProblem.OwnAccount.toException(business).get());
-        return merchants.find()
+        return notDemo().flatMap(x -> merchants.find())
                 .flatMap(m -> m != null ? Uni.createFrom().item(m)
                         : gateway.createAccount(business, email, country)
                                 .flatMap(account -> merchants.save(Merchant.connected(account)))

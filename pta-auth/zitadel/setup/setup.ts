@@ -14,6 +14,7 @@
  * Environment: ZITADEL_URL, ZITADEL_TOKEN or ZITADEL_TOKEN_FILE; PTA_SMTP_PASSWORD when the SMTP server needs one.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { seg, Service, ServiceError } from '@pta/portal-kit';
 
 /** The roles every business gives, as project roles <slug>:<role>. */
@@ -46,9 +47,10 @@ export interface Instance {
   }[];
 }
 
-const PROJECT = 'pta';
+export const PROJECT = 'pta';
 
-class Zitadel {
+/** Zitadel's API, as the setup account (its PAT). */
+export class Zitadel {
   private readonly api: Service;
   private readonly headers: Record<string, string>;
 
@@ -67,6 +69,10 @@ class Zitadel {
 
   put<T = any>(path: string, body: unknown = {}): Promise<T> {
     return this.api.put(path, { body, headers: this.headers });
+  }
+
+  delete<T = any>(path: string): Promise<T> {
+    return this.api.delete(path, { headers: this.headers });
   }
 
   /** A change; "nothing changed" (400 with a NotChanged error, or COMMAND-1m88i) is no failure. */
@@ -93,7 +99,7 @@ function equals(name: string) {
   return { name, method: 'TEXT_QUERY_METHOD_EQUALS' };
 }
 
-async function project(z: Zitadel): Promise<string> {
+export async function project(z: Zitadel): Promise<string> {
   const found = await z.post('/management/v1/projects/_search', { queries: [{ nameQuery: equals(PROJECT) }] });
   const existing = found.result?.[0];
   // roles in the tokens without asking for them; no project check: a customer has no role and signs in all the same
@@ -105,7 +111,7 @@ async function project(z: Zitadel): Promise<string> {
   return (await z.post('/management/v1/projects', settings)).id;
 }
 
-async function roles(z: Zitadel, projectId: string, keys: string[]): Promise<void> {
+export async function roles(z: Zitadel, projectId: string, keys: string[]): Promise<void> {
   const found = await z.post(`/management/v1/projects/${seg(projectId)}/roles/_search`, { query: { limit: 1000 } });
   const existing = new Set<string>((found.result ?? []).map((r: { key: string }) => r.key));
   const missing = keys.filter((k) => !existing.has(k));
@@ -147,7 +153,7 @@ async function app(z: Zitadel, projectId: string, a: Instance['apps'][number], d
   return { clientId, clientSecret: made.clientSecret as string };
 }
 
-async function userByName(z: Zitadel, userName: string): Promise<any | undefined> {
+export async function userByName(z: Zitadel, userName: string): Promise<any | undefined> {
   const found = await z.post('/v2/users', { queries: [{ userNameQuery: { userName, method: 'TEXT_QUERY_METHOD_EQUALS' } }] });
   return found.result?.[0];
 }
@@ -169,7 +175,8 @@ async function machine(z: Zitadel, m: Instance['machines'][number], known: Map<s
   return { clientId: made.clientId as string, clientSecret: made.clientSecret as string };
 }
 
-async function testUser(z: Zitadel, projectId: string, u: NonNullable<Instance['users']>[number]): Promise<void> {
+/** An account signing in with a password (verified e-mail), with its metadata and its roles in the project; its id. */
+export async function testUser(z: Zitadel, projectId: string, u: NonNullable<Instance['users']>[number]): Promise<string> {
   let user = await userByName(z, u.email);
   if (!user) {
     user = await z.post('/v2/users/human', {
@@ -185,13 +192,14 @@ async function testUser(z: Zitadel, projectId: string, u: NonNullable<Instance['
   for (const [key, value] of Object.entries(u.metadata ?? {})) {
     await z.update('POST', `/management/v1/users/${seg(user.userId)}/metadata/${seg(key)}`, { value: Buffer.from(value).toString('base64') });
   }
-  if (!u.roles?.length) return;
+  if (!u.roles?.length) return user.userId;
   const grants = await z.post('/management/v1/users/grants/_search', {
     queries: [{ userIdQuery: { userId: user.userId } }, { projectIdQuery: { projectId } }],
   });
   const grant = grants.result?.[0];
   if (grant) await z.update('PUT', `/management/v1/users/${seg(user.userId)}/grants/${seg(grant.id)}`, { roleKeys: u.roles });
   else await z.post(`/management/v1/users/${seg(user.userId)}/grants`, { projectId, roleKeys: u.roles });
+  return user.userId;
 }
 
 async function loginPolicy(z: Zitadel): Promise<void> {
@@ -288,19 +296,26 @@ export async function setup(z: Zitadel, instance: Instance, envFile: string): Pr
   writeFileSync(envFile, `${out.join('\n')}\n`, { mode: 0o600 });
 }
 
-async function main(): Promise<void> {
-  const [instanceFile, envFile] = process.argv.slice(2);
-  if (!instanceFile || !envFile) throw new Error('usage: setup.ts <instance file> <env file to write>');
+/** The API of the instance in ZITADEL_URL, as ZITADEL_TOKEN (or the PAT in ZITADEL_TOKEN_FILE). */
+export function zitadelFromEnv(): Zitadel {
   const url = process.env.ZITADEL_URL;
   const token = process.env.ZITADEL_TOKEN
     ?? (process.env.ZITADEL_TOKEN_FILE ? readFileSync(process.env.ZITADEL_TOKEN_FILE, 'utf8').trim() : undefined);
   if (!url || !token) throw new Error('ZITADEL_URL and ZITADEL_TOKEN (or ZITADEL_TOKEN_FILE) are needed');
-  const instance = JSON.parse(readFileSync(instanceFile, 'utf8')) as Instance;
-  await setup(new Zitadel(url.replace(/\/+$/, ''), token), instance, envFile);
-  console.log(`Zitadel at ${url} set up; client ids and secrets in ${envFile}`);
+  return new Zitadel(url.replace(/\/+$/, ''), token);
 }
 
-main().catch((failure) => {
+async function main(): Promise<void> {
+  const [instanceFile, envFile] = process.argv.slice(2);
+  if (!instanceFile || !envFile) throw new Error('usage: setup.ts <instance file> <env file to write>');
+  const z = zitadelFromEnv();
+  const instance = JSON.parse(readFileSync(instanceFile, 'utf8')) as Instance;
+  await setup(z, instance, envFile);
+  console.log(`Zitadel at ${z.url} set up; client ids and secrets in ${envFile}`);
+}
+
+// run as a script (not when another script imports its helpers, as demo/demo.ts does)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((failure) => {
   const body = failure instanceof ServiceError ? ` ${JSON.stringify(failure.body)}` : '';
   console.error(`setup failed: ${String(failure)}${body}`);
   process.exit(1);

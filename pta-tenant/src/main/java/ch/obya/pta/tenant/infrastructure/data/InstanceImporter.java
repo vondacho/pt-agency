@@ -70,7 +70,7 @@ final class InstanceImporter {
                 p.getProperty("pta.brand.banner-seconds") == null ? null : Integer.valueOf(p.getProperty("pta.brand.banner-seconds").strip()),
                 list(p, "pta.brand.banner-positions"));
         var tenant = new Tenant(id, p.getProperty("pta.brand.name", id), Tenant.Status.ACTIVE,
-                p.getProperty("pta.brand.currency"), hosts, offerings, brand);
+                p.getProperty("pta.brand.currency"), hosts, offerings, brand, false);
         return new Instance(tenant, assets(folder.resolve("brand")));
     }
 

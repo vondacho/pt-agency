@@ -174,7 +174,7 @@ public class CheckoutService {
         var lang = language == null ? null : language.toLowerCase(Locale.ROOT);
         var checkoutLanguage = lang != null && LICENCE.containsKey(lang) ? lang : null;
         var seller = tenant.current().value();
-        return accounts.payee().flatMap(payee -> accounts.currency().flatMap(currency -> licences.pack(pack)
+        return accounts.notDemo(buyer).flatMap(x -> accounts.payee()).flatMap(payee -> accounts.currency().flatMap(currency -> licences.pack(pack)
                 .invoke(p -> {
                     if (!seller.equals(p.seller())) throw InvoicingProblem.UnknownPack.toException(pack).get();
                     if (seller.equals(buyer)) throw InvoicingProblem.PackNotOffered.toException(pack, "it is the business's own").get();

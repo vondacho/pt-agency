@@ -1,0 +1,81 @@
+{
+  "id": "demo-massage",
+  "name": "Cabinet Ondine",
+  "currency": "CHF",
+  "offerings": ["APPOINTMENTS", "PASSES"],
+  "languages": ["fr", "en"],
+  "defaultLanguage": "fr",
+  "look": { "motif": "stones", "accent": "#2f7a6b", "accentDark": "#7fd0bf", "header": "#13302b", "tint": "#eef7f4" },
+  "tagline": { "fr": "Massages relaxants, sportifs et thérapeutiques", "en": "Relaxing, sports and therapeutic massages" },
+  "subline": {
+    "fr": "Deux masseuses diplômées, sur rendez-vous, du lundi au samedi. Une entreprise de démonstration.",
+    "en": "Two qualified massage therapists, by appointment, Monday to Saturday. A demonstration business."
+  },
+  "contact": { "place": "Cabinet Ondine", "address": "Avenue du Lac 21\n1820 Montreux", "email": "info@demo-massage.example.com", "phone": "021 000 00 03" },
+  "links": {},
+  "texts": {
+    "fr": {
+      "home.title": "Prenez soin de vous avec {brand}",
+      "home.intro": "Ceci est un cabinet de démonstration : ses masseuses, ses soins et ses clients sont inventés. Choisissez un soin, un pack de séances, puis réservez un créneau libre en ligne.",
+      "shop.lead": "Un massage ou un pack de cinq : demandez-le ici et payez au cabinet. Vous réservez ensuite vos rendez-vous en ligne.",
+      "info.contactIntro": "Le cabinet reçoit sur rendez-vous uniquement. Pour toute question, appelez-nous."
+    },
+    "en": {
+      "home.title": "Take care of yourself with {brand}",
+      "home.intro": "This is a demonstration practice: its therapists, treatments and clients are made up. Choose a treatment or a pack, then book a free slot online.",
+      "shop.lead": "One massage or a pack of five: ask for it here and pay at the practice. You then book your appointments online.",
+      "info.contactIntro": "The practice sees clients by appointment only. For any question, call us."
+    }
+  },
+  "people": [
+    { "key": "owner", "first": "Sarah", "last": "Gay", "roles": ["owner", "coach"], "bio": "Masseuse médicale, massages thérapeutiques et sportifs.",
+      "availability": { "bufferMinutes": 15, "noticeMinutes": 720, "stepMinutes": 30, "week": [
+        { "day": "MONDAY", "from": "09:00", "to": "18:00", "formats": ["GYM"] },
+        { "day": "TUESDAY", "from": "09:00", "to": "18:00", "formats": ["GYM"] },
+        { "day": "THURSDAY", "from": "12:00", "to": "20:00", "formats": ["GYM"] },
+        { "day": "SATURDAY", "from": "09:00", "to": "13:00", "formats": ["GYM"] } ] } },
+    { "key": "desk", "first": "Lucie", "last": "Perrin", "roles": ["staff"] },
+    { "key": "coach1", "first": "Maya", "last": "Thévenaz", "roles": ["coach"], "bio": "Massages relaxants, aux pierres chaudes et réflexologie.",
+      "availability": { "bufferMinutes": 15, "noticeMinutes": 720, "stepMinutes": 30, "week": [
+        { "day": "WEDNESDAY", "from": "09:00", "to": "18:00", "formats": ["GYM"] },
+        { "day": "FRIDAY", "from": "09:00", "to": "18:00", "formats": ["GYM"] },
+        { "day": "SATURDAY", "from": "13:00", "to": "17:00", "formats": ["GYM"] } ] } }
+  ],
+  "venues": [
+    { "key": "practice", "name": "Cabinet Ondine", "address": "Avenue du Lac 21, 1820 Montreux", "accessNotes": "Deuxième étage, sonnez à « Ondine ». Parking du marché à 100 m." }
+  ],
+  "articles": [
+    { "key": "relax", "name": "Massage relaxant", "description": "Une heure de massage aux huiles, tout le corps", "price": 120,
+      "profile": ["SESSION", "MASSAGE"],
+      "appointment": { "durationMinutes": 60, "maxPeople": 1, "equipmentIncluded": true, "formats": [{ "format": "GYM", "price": 120 }] } },
+    { "key": "sport", "name": "Massage sportif", "description": "Trois quarts d'heure pour récupérer après l'effort", "price": 100,
+      "profile": ["SESSION", "MASSAGE"],
+      "appointment": { "durationMinutes": 45, "maxPeople": 1, "equipmentIncluded": true, "formats": [{ "format": "GYM", "price": 100 }] } },
+    { "key": "duo", "name": "Massage duo", "description": "Une heure de massage relaxant à deux, côte à côte", "price": 220,
+      "profile": ["SESSION", "MASSAGE"],
+      "appointment": { "durationMinutes": 60, "maxPeople": 2, "equipmentIncluded": true, "formats": [{ "format": "GYM", "price": 220 }] } },
+    { "key": "one", "name": "Un massage", "description": "Un massage au choix, à réserver dans les deux mois", "price": 120,
+      "profile": ["PASS", "TWO_MONTHS"], "grants": ["SESSION", "MASSAGE"], "quota": { "min": 0, "max": 1 } },
+    { "key": "pack5", "name": "Pack 5 massages", "description": "Cinq massages au choix, dans l'année", "price": 540,
+      "profile": ["PASS", "ONE_YEAR"], "grants": ["SESSION", "MASSAGE"], "quota": { "min": 0, "max": 5 } }
+  ],
+  "timetable": [],
+  "customers": [
+    { "first": "Isabelle", "last": "Chappuis", "gender": "FEMALE", "birth": "1971-07-07", "zip": "1820", "city": "Montreux", "holds": ["pack5"], "account": true },
+    { "first": "Antoine", "last": "Mercier", "gender": "MALE", "birth": "1985-02-14", "zip": "1800", "city": "Vevey", "holds": ["one"], "account": true },
+    { "first": "Nathalie", "last": "Jaquet", "gender": "FEMALE", "birth": "1968-10-29", "zip": "1815", "city": "Clarens", "holds": ["pack5"] },
+    { "first": "Bruno", "last": "Ferreira", "gender": "MALE", "birth": "1990-05-16", "zip": "1844", "city": "Villeneuve", "holds": ["one"] },
+    { "first": "Valérie", "last": "Pasche", "gender": "FEMALE", "birth": "1982-01-31", "zip": "1820", "city": "Territet", "holds": ["pack5"] },
+    { "first": "Olivier", "last": "Michaud", "gender": "MALE", "birth": "1977-09-09", "zip": "1806", "city": "Saint-Légier", "holds": ["one"] },
+    { "first": "Emma", "last": "Schmid", "gender": "FEMALE", "birth": "1999-12-01", "zip": "1800", "city": "Vevey", "holds": [] },
+    { "first": "Luc", "last": "Bonvin", "gender": "MALE", "birth": "1963-04-22", "zip": "1820", "city": "Montreux", "holds": [] }
+  ],
+  "appointments": [
+    { "customer": 0, "article": "relax", "inDays": 2 },
+    { "customer": 1, "article": "sport", "inDays": 3 },
+    { "customer": 2, "article": "relax", "inDays": 4 },
+    { "customer": 3, "article": "sport", "inDays": 5 },
+    { "customer": 4, "article": "relax", "inDays": 7 },
+    { "customer": 0, "article": "sport", "inDays": 14 }
+  ]
+}

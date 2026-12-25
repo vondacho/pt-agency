@@ -10,6 +10,8 @@ export interface PaymentStatus {
   detailsSubmitted: boolean;
   payoutsEnabled: boolean;
   currency?: string | null;
+  /** a demo business: never paid online */
+  demo?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

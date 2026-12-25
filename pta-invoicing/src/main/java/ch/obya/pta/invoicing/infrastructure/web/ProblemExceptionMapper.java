@@ -17,7 +17,7 @@ public class ProblemExceptionMapper {
         var status = switch (problem.code()) {
             case "NoOrder", "EntityNotFound", "UnknownPack" -> 404;
             case "UnknownArticle", "NotForSale", "StartDateInvalid", "AmountInvalid", "PackNotOffered" -> 422;
-            case "AlreadyHeld", "TrialForNewcomers", "IllegalTransition", "ConcurrentModification", "OwnAccount", "PackHeld" -> 409;
+            case "AlreadyHeld", "TrialForNewcomers", "IllegalTransition", "ConcurrentModification", "OwnAccount", "PackHeld", "DemoBusiness" -> 409;
             case "PaymentUnavailable", "PaymentsNotConnected" -> 503;
             case "ServiceUnavailable" -> 502;
             default -> 400; // InvalidNotification and invalid attributes

@@ -1,0 +1,88 @@
+{
+  "id": "demo-gym",
+  "name": "La Forge Fitness",
+  "currency": "CHF",
+  "offerings": ["GROUP_CLASSES", "APPOINTMENTS", "PASSES"],
+  "languages": ["fr", "en"],
+  "defaultLanguage": "fr",
+  "look": { "motif": "plates", "accent": "#c2410c", "accentDark": "#fb9a5b", "header": "#1c1917", "tint": "#fbf3ee" },
+  "tagline": { "fr": "Musculation, cours collectifs et coaching", "en": "Strength training, group classes and coaching" },
+  "subline": {
+    "fr": "Une salle de quartier ouverte 7 jours sur 7, avec ses cours et ses coachs. Une entreprise de démonstration.",
+    "en": "A neighbourhood gym open 7 days a week, with its classes and coaches. A demonstration business."
+  },
+  "contact": { "place": "La Forge Fitness", "address": "Rue de l'Industrie 8\n1201 Genève", "email": "info@demo-gym.example.com", "phone": "022 000 00 04" },
+  "links": {},
+  "texts": {
+    "fr": {
+      "home.title": "Entraînez-vous à {brand}",
+      "home.intro": "Ceci est une salle de démonstration : ses coachs, ses cours et ses membres sont inventés. Consultez le planning des cours, choisissez votre abonnement et réservez votre place ou une séance avec un coach.",
+      "shop.lead": "Abonnement mensuel ou annuel, carte de dix cours ou séances avec un coach : demandez-le ici et payez à l'accueil.",
+      "info.contactIntro": "L'accueil est ouvert tous les jours de 7 h à 21 h."
+    },
+    "en": {
+      "home.title": "Train at {brand}",
+      "home.intro": "This is a demonstration gym: its coaches, classes and members are made up. See the class timetable, choose your membership and book your place or a session with a coach.",
+      "shop.lead": "Monthly or yearly membership, ten-class card or sessions with a coach: ask for it here and pay at the desk.",
+      "info.contactIntro": "The desk is open every day from 7 am to 9 pm."
+    }
+  },
+  "people": [
+    { "key": "owner", "first": "Romain", "last": "Dufour", "roles": ["owner"] },
+    { "key": "desk", "first": "Jessica", "last": "Lopes", "roles": ["staff"] },
+    { "key": "coach1", "first": "Kevin", "last": "Aebi", "roles": ["coach"], "bio": "Coach en musculation et en force athlétique.",
+      "availability": { "bufferMinutes": 0, "noticeMinutes": 240, "stepMinutes": 60, "week": [
+        { "day": "MONDAY", "from": "07:00", "to": "12:00", "formats": ["GYM"] },
+        { "day": "WEDNESDAY", "from": "07:00", "to": "12:00", "formats": ["GYM"] },
+        { "day": "FRIDAY", "from": "14:00", "to": "20:00", "formats": ["GYM"] } ] } },
+    { "key": "coach2", "first": "Laetitia", "last": "Burri", "roles": ["coach"], "bio": "Cours collectifs : cycling, circuit et yoga." }
+  ],
+  "venues": [
+    { "key": "floor", "name": "Plateau musculation", "address": "Rue de l'Industrie 8, 1201 Genève", "accessNotes": "Rendez-vous près des racks." },
+    { "key": "studio", "name": "Studio cours", "address": "Rue de l'Industrie 8, 1201 Genève", "accessNotes": "Au fond de la salle, porte vitrée." },
+    { "key": "cycle", "name": "Salle cycling", "address": "Rue de l'Industrie 8, 1201 Genève", "accessNotes": "Sous-sol, escalier à gauche de l'accueil." }
+  ],
+  "articles": [
+    { "key": "barbell", "name": "Barbell", "description": "Renforcement musculaire en musique, avec barres et disques", "price": 20, "profile": ["SESSION", "COURSE"],
+      "course": { "level": "Tous niveaux", "cancellationHours": 4, "whatToBring": "Une serviette, une gourde." } },
+    { "key": "cycling", "name": "Cycling", "description": "Vélo en salle, intervalles et montées", "price": 20, "profile": ["SESSION", "COURSE"],
+      "course": { "level": "Tous niveaux", "cancellationHours": 4, "whatToBring": "Une serviette, une gourde, des chaussures de sport." } },
+    { "key": "yoga", "name": "Yoga flow", "description": "Un yoga dynamique pour la mobilité et le souffle", "price": 20, "profile": ["SESSION", "COURSE"],
+      "course": { "level": "Tous niveaux", "cancellationHours": 4, "whatToBring": "Une tenue souple. Les tapis sont fournis." } },
+    { "key": "circuit", "name": "Circuit training", "description": "Des ateliers en enchaînement, tout le corps", "price": 20, "profile": ["SESSION", "COURSE"],
+      "course": { "level": "Intermédiaire", "cancellationHours": 4, "whatToBring": "Une serviette, une gourde." } },
+    { "key": "pt", "name": "Coaching personnel", "description": "Une heure avec un coach, sur le plateau", "price": 95, "profile": ["SESSION", "PERSONAL_TRAINING"],
+      "appointment": { "durationMinutes": 60, "maxPeople": 2, "equipmentIncluded": true, "formats": [{ "format": "GYM", "price": 95 }] } },
+    { "key": "monthly", "name": "Abonnement mensuel", "description": "La salle et tous les cours pendant un mois", "price": 89,
+      "profile": ["SUBSCRIPTION", "ONE_MONTH"], "grants": ["SESSION", "COURSE"] },
+    { "key": "yearly", "name": "Abonnement annuel", "description": "La salle et tous les cours pendant un an", "price": 890,
+      "profile": ["SUBSCRIPTION", "ONE_YEAR"], "grants": ["SESSION", "COURSE"] },
+    { "key": "card10", "name": "Carte 10 cours", "description": "Dix cours collectifs, dans l'année", "price": 170,
+      "profile": ["PASS", "ONE_YEAR"], "grants": ["SESSION", "COURSE"], "quota": { "min": 0, "max": 10 } },
+    { "key": "pt5", "name": "Pack 5 coachings", "description": "Cinq séances avec un coach, dans l'année", "price": 425,
+      "profile": ["PASS", "ONE_YEAR"], "grants": ["SESSION", "PERSONAL_TRAINING"], "quota": { "min": 0, "max": 5 } }
+  ],
+  "timetable": [
+    { "article": "barbell", "title": "Barbell", "days": ["MONDAY", "THURSDAY"], "start": "18:30", "stop": "19:30", "venue": "studio", "coach": "coach2", "minSeats": 4, "maxSeats": 20 },
+    { "article": "cycling", "title": "Cycling", "days": ["TUESDAY", "FRIDAY"], "start": "12:15", "stop": "13:00", "venue": "cycle", "coach": "coach2", "minSeats": 4, "maxSeats": 16 },
+    { "article": "cycling", "title": "Cycling du soir", "days": ["WEDNESDAY"], "start": "19:00", "stop": "19:45", "venue": "cycle", "coach": "coach2", "minSeats": 4, "maxSeats": 16 },
+    { "article": "yoga", "title": "Yoga flow", "days": ["SATURDAY"], "start": "10:00", "stop": "11:00", "venue": "studio", "coach": "coach2", "minSeats": 3, "maxSeats": 18 },
+    { "article": "circuit", "title": "Circuit training", "days": ["TUESDAY", "SATURDAY"], "start": "08:00", "stop": "08:45", "venue": "studio", "coach": "coach1", "minSeats": 4, "maxSeats": 14 }
+  ],
+  "customers": [
+    { "first": "Mélanie", "last": "Gerber", "gender": "FEMALE", "birth": "1993-03-03", "zip": "1201", "city": "Genève", "holds": ["monthly"], "account": true },
+    { "first": "David", "last": "Nguyen", "gender": "MALE", "birth": "1987-08-22", "zip": "1205", "city": "Genève", "holds": ["yearly", "pt5"], "account": true },
+    { "first": "Sandra", "last": "Pereira", "gender": "FEMALE", "birth": "1981-11-11", "zip": "1203", "city": "Genève", "holds": ["card10"] },
+    { "first": "Lucas", "last": "Martin", "gender": "MALE", "birth": "2001-06-19", "zip": "1227", "city": "Carouge", "holds": ["monthly"] },
+    { "first": "Fatima", "last": "Zeroual", "gender": "FEMALE", "birth": "1995-02-08", "zip": "1219", "city": "Le Lignon", "holds": ["yearly"] },
+    { "first": "Pierre", "last": "Golay", "gender": "MALE", "birth": "1970-10-02", "zip": "1206", "city": "Genève", "holds": ["pt5"] },
+    { "first": "Aurélie", "last": "Baud", "gender": "FEMALE", "birth": "1989-07-14", "zip": "1201", "city": "Genève", "holds": ["card10"] },
+    { "first": "Samuel", "last": "Rey", "gender": "MALE", "birth": "1998-12-24", "zip": "1202", "city": "Genève", "holds": [] }
+  ],
+  "appointments": [
+    { "customer": 1, "article": "pt", "inDays": 2 },
+    { "customer": 5, "article": "pt", "inDays": 2 },
+    { "customer": 1, "article": "pt", "inDays": 9 },
+    { "customer": 5, "article": "pt", "inDays": 9 }
+  ]
+}

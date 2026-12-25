@@ -1,0 +1,101 @@
+{
+  "id": "demo-ski-school",
+  "name": "École de ski Haut-Val",
+  "currency": "CHF",
+  "offerings": ["GROUP_CLASSES", "APPOINTMENTS", "PASSES"],
+  "languages": ["fr", "en", "de"],
+  "defaultLanguage": "fr",
+  "look": { "motif": "mountains", "accent": "#1d5fa6", "accentDark": "#79b0ee", "header": "#0c2742", "tint": "#eef4fb" },
+  "tagline": { "fr": "Ski et snowboard pour tous, de 4 à 99 ans", "en": "Ski and snowboard for everyone, aged 4 to 99", "de": "Ski und Snowboard für alle, von 4 bis 99 Jahren" },
+  "subline": {
+    "fr": "Cours collectifs, leçons privées et semaines enfants sur les pistes de Haut-Val. Une entreprise de démonstration.",
+    "en": "Group lessons, private lessons and kids' weeks on the slopes of Haut-Val. A demonstration business.",
+    "de": "Gruppenkurse, Privatstunden und Kinderwochen auf den Pisten von Haut-Val. Ein Demo-Unternehmen."
+  },
+  "contact": { "place": "Chalet de l'école, pied des pistes", "address": "Route des Crêtes 4\n1999 Haut-Val", "email": "info@demo-ski-school.example.com", "phone": "027 000 00 01" },
+  "links": {},
+  "texts": {
+    "fr": {
+      "home.title": "Sur les pistes avec {brand}",
+      "home.intro": "Ceci est une école de démonstration : ses moniteurs, ses cours et ses élèves sont inventés. Parcourez le planning, choisissez un cours collectif ou une leçon privée et connectez-vous pour réserver.",
+      "shop.lead": "Choisissez votre formule : un cours, une semaine ou des leçons privées. Demandez-la ici et payez au chalet de l'école.",
+      "info.contactIntro": "Passez au chalet de l'école, au pied des pistes, ou appelez-nous."
+    },
+    "en": {
+      "home.title": "On the slopes with {brand}",
+      "home.intro": "This is a demonstration school: its instructors, lessons and pupils are made up. Browse the timetable, pick a group lesson or a private one and sign in to book.",
+      "shop.lead": "Choose your option: one lesson, a week or private lessons. Ask for it here and pay at the school's chalet.",
+      "info.contactIntro": "Come to the school's chalet at the foot of the slopes, or call us."
+    },
+    "de": {
+      "home.title": "Auf der Piste mit {brand}",
+      "home.intro": "Dies ist eine Demo-Skischule: Lehrer, Kurse und Schüler sind erfunden. Sehen Sie sich den Stundenplan an, wählen Sie einen Gruppenkurs oder eine Privatstunde und melden Sie sich zum Buchen an.",
+      "shop.lead": "Wählen Sie Ihr Angebot: ein Kurs, eine Woche oder Privatstunden. Fragen Sie es hier an und bezahlen Sie im Chalet der Schule.",
+      "info.contactIntro": "Besuchen Sie uns im Chalet der Schule am Pistenrand oder rufen Sie an."
+    }
+  },
+  "people": [
+    { "key": "owner", "first": "Nina", "last": "Berclaz", "roles": ["owner", "coach"],
+      "bio": "Monitrice fédérale, directrice de l'école. Ski alpin et freeride.",
+      "availability": { "week": [
+        { "day": "MONDAY", "from": "13:00", "to": "16:00", "formats": ["GYM"] },
+        { "day": "WEDNESDAY", "from": "13:00", "to": "16:00", "formats": ["GYM"] },
+        { "day": "FRIDAY", "from": "13:00", "to": "16:00", "formats": ["GYM"] } ] } },
+    { "key": "desk", "first": "Paul", "last": "Morand", "roles": ["staff"] },
+    { "key": "coach1", "first": "Marco", "last": "Fellay", "roles": ["coach"],
+      "bio": "Moniteur de snowboard et de ski, spécialiste des débutants.",
+      "availability": { "week": [
+        { "day": "TUESDAY", "from": "13:00", "to": "16:00", "formats": ["GYM"] },
+        { "day": "THURSDAY", "from": "13:00", "to": "16:00", "formats": ["GYM"] },
+        { "day": "SATURDAY", "from": "13:00", "to": "16:00", "formats": ["GYM"] } ] } },
+    { "key": "coach2", "first": "Léa", "last": "Rey", "roles": ["coach"], "bio": "Monitrice du jardin des neiges : les enfants de 4 à 12 ans." }
+  ],
+  "venues": [
+    { "key": "base", "name": "Point de rencontre école", "address": "Route des Crêtes 4, 1999 Haut-Val", "accessNotes": "Devant le chalet de l'école, au pied du télésiège des Crêtes." },
+    { "key": "garden", "name": "Jardin des neiges", "address": "Route des Crêtes 6, 1999 Haut-Val", "accessNotes": "À côté du tapis roulant, à 50 m du chalet." }
+  ],
+  "articles": [
+    { "key": "group", "name": "Cours collectif adultes", "description": "Deux heures et demie de ski en petit groupe, par niveau", "price": 65,
+      "profile": ["SESSION", "COURSE", "SKI"], "course": { "level": "Tous niveaux, groupes par niveau", "cancellationHours": 24,
+        "prerequisites": "Dès 13 ans. Forfait de remontées non compris.", "whatToBring": "Skis ou snowboard, casque, gants, lunettes.",
+        "objectives": ["Progresser à son rythme dans un groupe de son niveau", "Gagner en technique et en confiance"] } },
+    { "key": "kids", "name": "Jardin des neiges enfants", "description": "Le ski en jouant, pour les 4 à 12 ans", "price": 55,
+      "profile": ["SESSION", "COURSE", "SKI", "KIDS"], "course": { "level": "Débutants et premières pistes", "cancellationHours": 24,
+        "prerequisites": "De 4 à 12 ans.", "whatToBring": "Casque obligatoire, gants, goûter.",
+        "objectives": ["Découvrir la glisse en s'amusant", "Premiers virages et premier télésiège"] } },
+    { "key": "private", "name": "Leçon privée", "description": "Deux heures avec un moniteur, seul ou jusqu'à quatre", "price": 180,
+      "profile": ["SESSION", "PERSONAL_TRAINING", "SKI"],
+      "appointment": { "durationMinutes": 120, "maxPeople": 4, "equipmentIncluded": false, "formats": [{ "format": "GYM", "price": 180 }] } },
+    { "key": "week", "name": "Semaine de cours collectifs", "description": "Cinq cours collectifs adultes, à utiliser dans la saison", "price": 290,
+      "profile": ["PASS", "THREE_MONTHS"], "grants": ["SESSION", "COURSE", "SKI"], "quota": { "min": 0, "max": 5 } },
+    { "key": "kidsweek", "name": "Semaine jardin des neiges", "description": "Cinq demi-journées au jardin des neiges", "price": 240,
+      "profile": ["PASS", "THREE_MONTHS"], "grants": ["SESSION", "COURSE", "SKI", "KIDS"], "quota": { "min": 0, "max": 5 } },
+    { "key": "private3", "name": "Trois leçons privées", "description": "Trois leçons privées de deux heures, dans la saison", "price": 500,
+      "profile": ["PASS", "THREE_MONTHS"], "grants": ["SESSION", "PERSONAL_TRAINING", "SKI"], "quota": { "min": 0, "max": 3 } },
+    { "key": "season", "name": "Abonnement saison", "description": "Tous les cours collectifs adultes de la saison", "price": 890,
+      "profile": ["SUBSCRIPTION", "THREE_MONTHS"], "grants": ["SESSION", "COURSE", "SKI"] }
+  ],
+  "timetable": [
+    { "article": "group", "title": "Cours collectif adultes", "days": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"],
+      "start": "09:30", "stop": "12:00", "venue": "base", "coach": "owner", "minSeats": 3, "maxSeats": 8 },
+    { "article": "kids", "title": "Jardin des neiges", "days": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+      "start": "09:30", "stop": "12:00", "venue": "garden", "coach": "coach2", "minSeats": 3, "maxSeats": 10 },
+    { "article": "group", "title": "Cours collectif snowboard", "days": ["SATURDAY", "SUNDAY"],
+      "start": "13:30", "stop": "16:00", "venue": "base", "coach": "coach1", "minSeats": 3, "maxSeats": 8 }
+  ],
+  "customers": [
+    { "first": "Claire", "last": "Dubuis", "gender": "FEMALE", "birth": "1984-02-11", "zip": "1950", "city": "Sion", "holds": ["season"], "account": true },
+    { "first": "Thomas", "last": "Wenger", "gender": "MALE", "birth": "1979-07-30", "zip": "3011", "city": "Bern", "holds": ["week", "private3"], "account": true },
+    { "first": "Inès", "last": "Carron", "gender": "FEMALE", "birth": "2016-12-03", "zip": "1920", "city": "Martigny", "holds": ["kidsweek"] },
+    { "first": "Hugo", "last": "Carron", "gender": "MALE", "birth": "2018-05-21", "zip": "1920", "city": "Martigny", "holds": ["kidsweek"] },
+    { "first": "Sophie", "last": "Lambiel", "gender": "FEMALE", "birth": "1992-09-14", "zip": "1003", "city": "Lausanne", "holds": ["week"] },
+    { "first": "Jonas", "last": "Huber", "gender": "MALE", "birth": "1988-01-08", "zip": "8004", "city": "Zürich", "holds": ["private3"] },
+    { "first": "Elena", "last": "Rossi", "gender": "FEMALE", "birth": "1975-03-27", "zip": "6900", "city": "Lugano", "holds": ["season"] },
+    { "first": "Martin", "last": "Délèze", "gender": "MALE", "birth": "1966-11-19", "zip": "1997", "city": "Nendaz", "holds": [] }
+  ],
+  "appointments": [
+    { "customer": 1, "article": "private", "inDays": 2 },
+    { "customer": 5, "article": "private", "inDays": 3 },
+    { "customer": 1, "article": "private", "inDays": 9 }
+  ]
+}

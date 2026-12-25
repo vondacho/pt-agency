@@ -208,6 +208,7 @@ export const de: Messages = {
     tellThem: { one: '{n} Teilnehmer ist gebucht oder wartet: Informieren Sie ihn.', other: '{n} Teilnehmer sind gebucht oder warten: Informieren Sie sie.' },
   },
   payments: {
+    demo: "Dies ist ein Demo-Unternehmen: Es nimmt keine Online-Zahlungen an. Kunden fragen ihre Abos im Shop an und bezahlen vor Ort.",
     title: 'Zahlungen',
     lead: 'Kunden bezahlen online auf dem eigenen Stripe-Konto des Unternehmens: Das Geld gehört ihm.',
     connected: 'Online-Zahlungen sind aktiv: Kunden bezahlen auf dem Stripe-Konto des Unternehmens ({account}), in {currency}.',

@@ -11,6 +11,9 @@
   <p class="message" role="alert">{{ message }}</p>
 } @else if (status(); as s) {
   <section class="panel">
+    @if (s.demo) {
+      <p class="message" role="status">{{ t('payments.demo') }}</p>
+    } @else {
     @switch (s.mode) {
       @case ('CONNECTED') {
         <p class="message is-ok" role="status">{{ t('payments.connected', { account: s.account ?? '', currency: (s.currency ?? '').toUpperCase() }) }}</p>
@@ -50,6 +53,7 @@
     }
     @if (!owner() && s.mode === 'NONE') {
       <p class="muted">{{ t('payments.ownerOnly') }}</p>
+    }
     }
   </section>
 } @else {

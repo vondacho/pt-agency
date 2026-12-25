@@ -54,6 +54,39 @@ public class MongoRegistryAdapter implements InstructorRepository, VenueReposito
     }
 
     @Override
+    public Uni<Void> save(Instructor instructor, String account) {
+        var e = new MongoInstructorEntity();
+        e.id = instructor.id().id().toString();
+        e.tenantId = tenant.id();
+        e.name = instructor.name();
+        e.bio = instructor.bio();
+        e.account = account;
+        return e.persistOrUpdate().replaceWithVoid();
+    }
+
+    @Override
+    public Uni<Boolean> remove(InstructorId id) {
+        return MongoInstructorEntity.delete(tenant.byId(id.id().toString())).map(n -> n > 0);
+    }
+
+    @Override
+    public Uni<Void> save(Venue venue) {
+        var e = new MongoVenueEntity();
+        e.id = venue.id().id().toString();
+        e.tenantId = tenant.id();
+        e.name = venue.name();
+        e.address = venue.address();
+        e.accessNotes = venue.accessNotes();
+        e.mapUrl = venue.mapUrl();
+        return e.persistOrUpdate().replaceWithVoid();
+    }
+
+    @Override
+    public Uni<Boolean> remove(VenueId id) {
+        return MongoVenueEntity.delete(tenant.byId(id.id().toString())).map(n -> n > 0);
+    }
+
+    @Override
     public Uni<List<Venue>> findAllVenues() {
         return MongoVenueEntity.<MongoVenueEntity>find(tenant.filter(Filters.empty())).list()
                 .map(l -> l.stream().map(MongoVenueEntity::toDomain).toList());

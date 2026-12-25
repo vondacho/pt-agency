@@ -207,6 +207,7 @@ export const en = {
     tellThem: { one: '{n} participant is booked or waiting: tell them.', other: '{n} participants are booked or waiting: tell them.' },
   },
   payments: {
+    demo: "This is a demo business: it takes no online payment. Customers request their passes in the shop and pay at the desk.",
     title: 'Payments',
     lead: "Customers pay online on the business's own Stripe account: the money is the business's.",
     connected: "Online payments are on: customers pay on the business's Stripe account ({account}), in {currency}.",

@@ -23,7 +23,7 @@ class TenantStoreTest {
     TenantStore store;
 
     private static Tenant copy(Tenant t, String id, java.util.List<Tenant.Host> hosts) {
-        return new Tenant(id, t.name(), t.status(), t.currency(), hosts, t.offerings(), t.brand());
+        return new Tenant(id, t.name(), t.status(), t.currency(), hosts, t.offerings(), t.brand(), t.demo());
     }
 
     @RunOnVertxContext

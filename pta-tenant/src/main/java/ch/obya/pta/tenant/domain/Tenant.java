@@ -14,9 +14,10 @@ import java.util.regex.Pattern;
  * @param id        the slug, immutable, e.g. {@code francois-marques}
  * @param hosts     the host names (without port) of its portals; a host may serve several portals
  * @param offerings what the portals show: appointments in the coaches' free slots, group classes, passes
+ * @param demo      a demonstration business (made-up content): no online payment, and it may be removed
  */
 public record Tenant(String id, String name, Status status, String currency, List<Host> hosts, Set<Offering> offerings,
-                     Brand brand) {
+                     Brand brand, boolean demo) {
 
     public static final Pattern SLUG = Pattern.compile("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$");
     private static final Pattern HOST = Pattern.compile("^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$");
@@ -80,7 +81,7 @@ public record Tenant(String id, String name, Status status, String currency, Lis
     }
 
     public Tenant withId(String id) {
-        return new Tenant(id, name, status, currency, hosts, offerings, brand);
+        return new Tenant(id, name, status, currency, hosts, offerings, brand, demo);
     }
 
     /**

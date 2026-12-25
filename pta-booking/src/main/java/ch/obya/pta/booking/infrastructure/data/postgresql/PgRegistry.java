@@ -89,6 +89,37 @@ public class PgRegistry implements InstructorRepository, VenueRepository, SeedWr
     }
 
     @Override
+    public Uni<Void> save(Instructor instructor, String account) {
+        var d = new InstructorDocument();
+        d.id = instructor.id().id().toString();
+        d.name = instructor.name();
+        d.bio = instructor.bio();
+        d.account = account;
+        return instructors.put(business(), d.id, d);
+    }
+
+    @Override
+    public Uni<Boolean> remove(InstructorId id) {
+        return instructors.delete(business(), id.id().toString());
+    }
+
+    @Override
+    public Uni<Void> save(Venue venue) {
+        var d = new VenueDocument();
+        d.id = venue.id().id().toString();
+        d.name = venue.name();
+        d.address = venue.address();
+        d.accessNotes = venue.accessNotes();
+        d.mapUrl = venue.mapUrl();
+        return venues.put(business(), d.id, d);
+    }
+
+    @Override
+    public Uni<Boolean> remove(VenueId id) {
+        return venues.delete(business(), id.id().toString());
+    }
+
+    @Override
     public Uni<Void> registry(List<InstructorDocument> instructors, List<VenueDocument> venues) {
         return Multi.createFrom().iterable(instructors).onItem().transformToUniAndConcatenate(i -> this.instructors.put(i.tenantId, i.id, i))
                 .collect().last()

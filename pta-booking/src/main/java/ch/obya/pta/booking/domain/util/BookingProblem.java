@@ -35,7 +35,8 @@ public enum BookingProblem implements Problem {
     NoAvailability("No coach takes appointments yet."),
     NotAHold("Session %s is not held for participant %s."),
     AttendanceTooEarly("Session %s has not started yet: who came is told once it has."),
-    NotSeated("Participant %s is on the waiting list of session %s: they had no seat.");
+    NotSeated("Participant %s is on the waiting list of session %s: they had no seat."),
+    AccountTaken("Instructor %s already is the platform account %s in this business.");
 
     private final String text;
 }

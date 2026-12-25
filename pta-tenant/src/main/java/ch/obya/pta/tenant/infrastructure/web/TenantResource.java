@@ -105,6 +105,13 @@ public class TenantResource {
                 .map(removed -> removed ? Response.noContent().build() : Response.status(404).build());
     }
 
+    /** Removes a demo business and its files (204); 404 when there is none, 409 when it is not a demo one. */
+    @DELETE
+    @Path("{id}")
+    public Uni<Response> remove(@RestPath String id) {
+        return registry.remove(id).map(removed -> removed ? Response.noContent().build() : Response.status(404).build());
+    }
+
     private static NotFoundException unknown(String id) {
         return new NotFoundException("No business %s".formatted(id));
     }
