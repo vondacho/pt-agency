@@ -1,6 +1,6 @@
 /**
  * Demo businesses: made-up businesses, with their brand, catalogue, planning, customers and accounts, to show the
- * platform. Each is described by demo/businesses/<slug>.json, its slug starting with "demo-"; this script touches no
+ * platform. Each is described by demo/businesses/<slug>/<slug>.json, its slug starting with "demo-"; this script touches no
  * other business, and pta-tenant marks them "demo" (no online payment; only a demo business can be removed).
  *
  *   npx tsx demo/demo.ts add    <slug ...|all> [--dry-run]   registers it, its brand and accounts; its content if it has none
@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { seg, Service, ServiceError, TENANT_HEADER } from '@pta/portal-kit';
 import { PROJECT, testUser, userByName, roles as ensureRoles, type Zitadel, zitadelFromEnv } from '../pta-auth/zitadel/setup/setup.ts';
-import { brandFiles, type Look } from './brand.ts';
+import { type BrandFile, brandFiles, type Look } from './brand.ts';
 
 type Json = Record<string, any>;
 
@@ -86,6 +86,8 @@ interface Business {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BUSINESSES = join(HERE, 'businesses');
+/** A business's file, in its folder: businesses/<slug>/<slug>.json, next to its own pictures. */
+const fileOf = (slug: string) => join(BUSINESSES, slug, `${slug}.json`);
 const PASSWORDS = join(HERE, '.passwords.env');
 /** The only businesses this script touches. */
 const SLUG = /^demo-[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/;
@@ -186,14 +188,14 @@ function hostsOf(slug: string): { host: string; portal: string; origin: string }
     return Object.keys(APPS).map((portal) => ({ host: `${slug}.localhost`, portal, origin: `http://${slug}.localhost:${DEV_PORTS[portal]}` }));
   }
   const of = (portal: string, host: string) => ({ host, portal, origin: `https://${host}` });
-  const label = existsSync(join(BUSINESSES, `${slug}.json`)) ? load(slug).hosts ?? {} : {};
+  const label = existsSync(fileOf(slug)) ? load(slug).hosts ?? {} : {};
   return [of('WWW', `${slug}.${domain}`), of('BACKOFFICE', `${slug}.${label.office ?? 'office'}.${domain}`),
     of('WORKSPACE', `${slug}.${label.coach ?? 'coach'}.${domain}`)];
 }
 
 function load(slug: string): Business {
   if (!SLUG.test(slug)) throw new Error(`${slug}: a demo business's slug starts with "demo-"`);
-  const file = join(BUSINESSES, `${slug}.json`);
+  const file = fileOf(slug);
   if (!existsSync(file)) throw new Error(`${slug}: no ${file}`);
   const business = JSON.parse(readFileSync(file, 'utf8')) as Business;
   if (business.id !== slug) throw new Error(`${file} describes ${business.id}, not ${slug}`);
@@ -201,7 +203,7 @@ function load(slug: string): Business {
 }
 
 function allSlugs(): string[] {
-  return readdirSync(BUSINESSES).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).filter((s) => SLUG.test(s)).sort();
+  return readdirSync(BUSINESSES).filter((s) => SLUG.test(s) && existsSync(fileOf(s))).sort();
 }
 
 // ---- passwords: demo/.passwords.env ---------------------------------------------------------------------------------
@@ -352,6 +354,21 @@ async function signOut(z: Zitadel, b: Business): Promise<void> {
 // ---- the business and its brand -----------------------------------------------------------------------------------
 
 /** Registers the business as its file says (a demo one); refuses a business of the same slug that is not a demo. */
+/** A brand file's name the portals look for, and what it is served as. */
+const PICTURE = /^(logo\.(svg|png)|banner(-[1-9][0-9]?)?\.(jpg|webp|png|svg)|favicon\.(svg|png|ico))$/;
+const TYPES: Record<string, string> = {
+  jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', ico: 'image/vnd.microsoft.icon',
+};
+const stem = (name: string) => name.replace(/\.[^.]+$/, '');
+
+/** The made brand, with the pictures in the business's folder instead of the made ones of the same name (banner-1.jpg for banner-1.svg). */
+function withPictures(slug: string, made: BrandFile[]): BrandFile[] {
+  const own = readdirSync(join(BUSINESSES, slug)).filter((n) => PICTURE.test(n)).sort()
+    .map((n): BrandFile => ({ name: n, contentType: TYPES[n.split('.').pop()!], data: readFileSync(join(BUSINESSES, slug, n)) }));
+  const stems = new Set(own.map((f) => stem(f.name)));
+  return [...made.filter((f) => !stems.has(stem(f.name))), ...own];
+}
+
 async function register(b: Business): Promise<void> {
   const existing = await readOptional<Json>('tenant', b.id, `/tenants/${seg(b.id)}`);
   if (existing && existing.demo !== true) throw new Error(`${b.id} exists and is not a demo business: left as it is`);
@@ -364,7 +381,7 @@ async function register(b: Business): Promise<void> {
     },
   };
   await write('PUT', 'tenant', b.id, `/tenants/${seg(b.id)}`, { body: tenant });
-  const files = brandFiles(b.name, b.look, b.texts);
+  const files = withPictures(b.id, brandFiles(b.name, b.look, b.texts));
   const names = new Set(files.map((f) => f.name));
   // the owner's own pictures go: the brand is back to its file
   const present = existing ? await read<Json[]>('tenant', b.id, `/tenants/${seg(b.id)}/assets`) : [];

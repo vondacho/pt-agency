@@ -16,11 +16,14 @@ page says so), and only a demo business can be removed.
 
 ## Files
 
-- `businesses/<slug>.json`: everything about one business. Its name, offer and languages; its look (colours and
+- `businesses/<slug>/<slug>.json`: everything about one business. Its name, offer and languages; its look (colours and
   motif); its tagline, subline, contact and site texts; its people (with their roles, bio and appointment hours); its
   venues, articles, weekly timetable, customers (what they hold) and appointments to book.
 - `brand.ts`: draws the brand from the look: `logo.svg`, `favicon.svg`, `banner-1.svg`, `banner-2.svg`, `theme.css`, and
-  `messages.json` from the texts. They are pictures made from shapes, not photos, so they need no licence.
+  `messages.json` from the texts.
+- `businesses/<slug>/banner-1.jpg`, `banner-2.jpg`…: the business's own pictures, under the names the portals look for
+  (`logo.svg|png`, `banner[-n].jpg|webp|png|svg`, `favicon.svg|png|ico`). Each takes the place of the drawn file of the
+  same name (`banner-1.jpg` of `banner-1.svg`).
 - `demo.ts`: the commands below. It reuses the Zitadel helpers of `pta-auth/zitadel/setup/setup.ts`.
 - `demo.sh`: runs `demo.ts` against the cluster (see below).
 - `.passwords.env` (git-ignored, written by `demo.ts`): each account's e-mail and password. Passwords are made the first
