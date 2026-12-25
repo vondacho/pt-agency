@@ -10,7 +10,7 @@ page says so), and only a demo business can be removed.
 | `demo-ski-school` | École de ski Haut-Val | group lessons, kids' snow garden, private lessons; fr, en, de |
 | `demo-dance-school` | Studio Contretemps | weekly classes, trial class, 10-class card, monthly pass |
 | `demo-massage` | Cabinet Ondine | massages by appointment, single massage and packs of five |
-| `demo-gym` | La Forge Fitness | group classes, personal training, memberships and cards |
+| `demo-gym` | Le Socle Fitness | group classes, personal training, memberships and cards |
 | `demo-conditioning` | Élan Préparation Physique | small-group conditioning, assessments (at the centre or remote) |
 | `demo-nutrition` | Assiette Claire | nutrition consultations by appointment (at the practice or remote) |
 

@@ -1,6 +1,6 @@
 {
   "id": "demo-gym",
-  "name": "La Forge Fitness",
+  "name": "Le Socle Fitness",
   "currency": "CHF",
   "offerings": ["GROUP_CLASSES", "APPOINTMENTS", "PASSES"],
   "languages": ["fr", "en"],
@@ -11,7 +11,7 @@
     "fr": "Une salle de quartier ouverte 7 jours sur 7, avec ses cours et ses coachs. Une entreprise de démonstration.",
     "en": "A neighbourhood gym open 7 days a week, with its classes and coaches. A demonstration business."
   },
-  "contact": { "place": "La Forge Fitness", "address": "Rue de l'Industrie 8\n1201 Genève", "email": "info@demo-gym.example.com", "phone": "022 000 00 04" },
+  "contact": { "place": "Le Socle Fitness", "address": "Rue de l'Industrie 8\n1201 Genève", "email": "info@demo-gym.example.com", "phone": "022 000 00 04" },
   "links": {},
   "texts": {
     "fr": {
