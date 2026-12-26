@@ -108,8 +108,7 @@ public class ArticleResource {
         return service.modify(id, article -> article
                 .rename(input.name(), input.description())
                 .price(input.price())
-                .openOn(input.validity().from())
-                .closeOn(input.validity().to())
+                .sellDuring(input.validity())
                 .reallocate(input.quota())
                 .tag(input.profile(), input.grants())
                 .describe(input.course())

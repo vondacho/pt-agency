@@ -53,6 +53,16 @@ function toArticle(input: Json): Json {
     grants: tags(input.grants),
     quota: input.quotaMin == null && input.quotaMax == null ? null : { min: input.quotaMin, max: input.quotaMax },
     course: hasCourse ? {
+/**
+ * How the article is booked as an appointment (duration, formats, people), which the form does not show: kept as it
+ * is, unless the article stops being a session or becomes a group class.
+ */
+function keptAppointment(before: Json, profile: Json[]): Json | null {
+  const after = new Set(profile.map((t) => t.name));
+  const becomesGroupClass = after.has('COURSE') && !names(before.profile).includes('COURSE');
+  return after.has('SESSION') && !becomesGroupClass ? before.appointment ?? null : null;
+}
+
       objectives: objectives ?? [], level: bodyText(course.level), prerequisites: bodyText(course.prerequisites),
       whatToBring: bodyText(course.whatToBring), cancellationHours: bodyNumber(course.cancellationHours),
     } : null,
@@ -112,6 +122,9 @@ export function shopRoutes(api: Router, services: Services): void {
   api.get('/articles/:id', async (req, res) => {
     const id = uuid(req.params.id);
     res.json(articleView(await shopping.get(`/articles/${id}`, inBusiness(req)).catch(relay), today()));
+    // the shop replaces every value of the article
+    const before = await shopping.get<Json>(`/articles/${id}`, inBusiness(req)).catch(relay);
+    article.appointment = keptAppointment(before, article.profile);
   });
   api.post('/articles', async (req, res) => {
     const article = toArticle(required(req.body));

@@ -85,6 +85,8 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
 
     public class Modifier {
         private final State.Builder stateBuilder = state.toBuilder();
+        private LocalDate from = state.validity().from();
+        private LocalDate to = state.validity().to();
 
         public Modifier rename(Name name, Text description) {
             if (name != null) stateBuilder.name(name.standardize());
@@ -97,13 +99,22 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             return this;
         }
 
+        /** On sale from that day; the days on sale are checked together, once done. */
         public Modifier openOn(LocalDate date) {
-            if (date != null) Validity.openOn(date);
+            if (date != null) from = date;
             return this;
         }
 
+        /** On sale until that day (included). */
         public Modifier closeOn(LocalDate date) {
-            if (date != null) stateBuilder.validity.closeOn(date);
+            if (date != null) to = date;
+            return this;
+        }
+
+        /** Replaces the days on sale: without a last day, it is on sale for good. */
+        public Modifier sellDuring(Validity validity) {
+            from = validity.from();
+            to = validity.to();
             return this;
         }
 
@@ -113,8 +124,9 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             return this;
         }
 
+        /** Replaces the quota of sessions; null: none. */
         public Modifier reallocate(Quota quota) {
-            if (quota != null) stateBuilder.quota(quota);
+            stateBuilder.quota(quota);
             return this;
         }
 
@@ -142,7 +154,7 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         }
 
         public void done() {
-            var next = stateBuilder.build();
+            var next = stateBuilder.validity(new Validity(from, to)).build();
             checkProgram(next.profile(), next.program());
             state = next;
             andEvent(new ArticleModified(id));

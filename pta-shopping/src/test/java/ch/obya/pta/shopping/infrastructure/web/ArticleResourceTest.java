@@ -13,6 +13,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.nullValue;
 
 /**
  * Runs against the seeded articles (DevSeed), as François.
@@ -190,5 +191,37 @@ class ArticleResourceTest {
                          "validity":{"from":"2026-01-01"},"price":{"value":49.0},"profile":[{"name":"PASS"}],"grants":[],
                          "program":"%s"}""".formatted(name, template))
                 .when().post().then().statusCode(400).body("code", equalTo("ProgramInvalid"));
+    }
+
+    @Test
+    void changing_an_article_replaces_its_days_on_sale_and_its_quota() {
+        var name = "Card " + System.nanoTime();
+        var article = """
+                {"name":{"content":"%s"},"description":{"content":"Ten classes"},"validity":%s,
+                 "price":{"value":180.0},"profile":[{"name":"PASS"}],"grants":[{"name":"SESSION"}],"quota":%s}""";
+        var id = as(FRANCOIS).contentType("application/json")
+                .body(article.formatted(name, "{\"from\":\"2026-01-01\"}", "{\"min\":0,\"max\":10}"))
+                .when().post().then().statusCode(201).extract().path("id");
+
+        as(FRANCOIS).contentType("application/json")
+                .body(article.formatted(name, "{\"from\":\"2027-02-01\",\"to\":\"2027-06-30\"}", "{\"min\":0,\"max\":5}"))
+                .when().put("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200)
+                .body("validity.from", equalTo("2027-02-01"), "validity.to", equalTo("2027-06-30"), "quota.max", equalTo(5));
+
+        // without a last day nor a quota: on sale for good, unlimited
+        as(FRANCOIS).contentType("application/json")
+                .body(article.formatted(name, "{\"from\":\"2026-03-01\"}", "null"))
+                .when().put("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200)
+                .body("validity.from", equalTo("2026-03-01"), "validity.to", nullValue(), "quota", nullValue());
+
+        // a patch changes the days it names, the other stays
+        as(FRANCOIS).queryParam("validFrom", "2028-01-01").queryParam("validTo", "2028-12-31")
+                .when().patch("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).queryParam("validFrom", "2028-02-01")
+                .when().patch("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200)
+                .body("validity.from", equalTo("2028-02-01"), "validity.to", equalTo("2028-12-31"));
     }
 }
