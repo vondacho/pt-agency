@@ -37,7 +37,7 @@ describe('App', () => {
   it('offers the staff the five areas, with the number of requests waiting', async () => {
     const page = await render({ name: 'Dana Weber', staff: true }, 2);
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.replace(/\s+/g, ' ').trim()))
-      .toEqual(['Articles', 'Requests 2', 'Customers', 'Sessions', 'Payments']);
+      .toEqual(['Articles', 'Requests 2', 'Customers', 'Sessions', 'Venues', 'Payments']);
     expect(page.querySelector('.account .me')?.textContent).toBe('Dana Weber');
     expect(page.querySelector('.no-access')).toBeNull();
   });
@@ -45,7 +45,7 @@ describe('App', () => {
   it('offers the owner the marketplace and the brand too', async () => {
     const page = await render({ name: 'François Marques', staff: true, owner: true }, 0);
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.replace(/\s+/g, ' ').trim()))
-      .toEqual(['Articles', 'Requests', 'Customers', 'Sessions', 'Payments', 'Marketplace', 'Brand']);
+      .toEqual(['Articles', 'Requests', 'Customers', 'Sessions', 'Venues', 'Payments', 'Marketplace', 'Brand']);
   });
 
   it('names the business whose back office it is', async () => {
@@ -78,7 +78,7 @@ describe('App', () => {
     // the browser's English is not offered: the business's default
     expect(page.querySelector('.lang[aria-pressed="true"]')?.textContent).toBe('FR');
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.replace(/\s+/g, ' ').trim()))
-      .toEqual(['Articles', 'Demandes 1', 'Clients', 'Séances', 'Paiements']);
+      .toEqual(['Articles', 'Demandes 1', 'Clients', 'Séances', 'Lieux', 'Paiements']);
     (page.querySelector('.lang[lang="de"]') as HTMLButtonElement).click();
     await new Promise(r => setTimeout(r));
     TestBed.tick();

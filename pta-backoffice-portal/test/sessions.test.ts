@@ -71,6 +71,39 @@ describe('the sessions', () => {
     expect(res.body.detail).toBe('Session x: 5 seats are booked, the quota (3) cannot go below.');
   });
 
+  it('are scheduled as a series at a venue, then changed or cancelled with the following ones', async () => {
+    const day = plusDays(today(), 10);
+    const days = [day, plusDays(day, 7)];
+    bo.stub.on('POST', '/sessions/series', { status: 201, json: days.map(session) });
+    const body = { articleId: HIIT, title: 'HIIT', start: '18:00:00', stop: '19:00:00', venueId: STUDIO };
+    const res = await send('post', '/api/sessions/series').send({ ...body, days: [days[1], days[0], days[1]] });
+    expect(res.status).toBe(201);
+    expect(res.body).toHaveLength(2);
+    expect(bo.stub.received('POST', '/sessions/series')[0].body).toEqual({ days, session: { ...body, day } });
+    for (const wrong of [[], ['tomorrow'], [null], Array.from({ length: 105 }, (_, i) => plusDays(day, i))]) {
+      expect((await send('post', '/api/sessions/series').send({ ...body, days: wrong })).status).toBe(400);
+    }
+    expect((await send('post', '/api/sessions/series').send({ ...body, venueId: null, days })).status).toBe(400);
+
+    bo.stub.on('PUT', `/sessions/${SESSION}`, { json: session(day) });
+    bo.stub.on('DELETE', `/sessions/${SESSION}`, { status: 204 });
+    expect((await send('put', `/api/sessions/${SESSION}?following=true`).send({ ...body, day })).status).toBe(200);
+    expect(bo.stub.received('PUT', `/sessions/${SESSION}`)[0].query.get('following')).toBe('true');
+    await request(bo.app).delete(`/api/sessions/${SESSION}?following=true`).set('Cookie', dana).set('X-PTA-Request', '1');
+    expect(bo.stub.received('DELETE', `/sessions/${SESSION}`)[0].query.get('following')).toBe('true');
+  });
+
+  it('of a series come with the later ones', async () => {
+    const day = plusDays(today(), 1);
+    const later = '00000000-0000-0000-0000-000000000099';
+    bo.stub.on('GET', `/sessions/${SESSION}/details`, { json: { session: { ...session(day), series: ALICE }, articleId: HIIT } });
+    bo.stub.on('GET', `/sessions/${SESSION}/bookings`, { json: [] });
+    bo.stub.on('GET', '/customers', { json: [] });
+    bo.stub.on('GET', `/sessions/${SESSION}/following`, { json: [session(day), { ...session(plusDays(day, 7)), id: later }] });
+    const res = await request(bo.app).get(`/api/sessions/${SESSION}`).set('Cookie', dana);
+    expect(res.body.following).toEqual([{ id: later, day: plusDays(day, 7), booked: 2 }]);
+  });
+
   it("of a period are listed in chronological order", async () => {
     const day = today();
     bo.stub.on('GET', '/sessions', { json: [session(day)] });

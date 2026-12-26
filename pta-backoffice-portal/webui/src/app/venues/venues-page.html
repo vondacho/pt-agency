@@ -1,0 +1,57 @@
+<div class="page-head">
+  <h1>{{ t('venues.title') }}</h1>
+  <button type="button" class="button is-primary" (click)="edit('new')">{{ t('venues.create') }}</button>
+</div>
+<p class="muted">{{ t('venues.lead') }}</p>
+
+@if (error()) {
+  <p class="message" role="alert">{{ error() }}</p>
+}
+@if (saved()) {
+  <p class="message is-ok" role="status">{{ saved() }}</p>
+}
+
+@if (editing(); as venue) {
+  <form class="panel" [formGroup]="form" (ngSubmit)="save()">
+    <h2>{{ venue === 'new' ? t('venues.create') : venue.name }}</h2>
+    <div class="form">
+      <label class="field"><span>{{ t('common.name') }}</span><input formControlName="name" required></label>
+      <label class="field"><span>{{ t('venues.address') }}</span><input formControlName="address"></label>
+      <label class="field"><span>{{ t('venues.map') }}</span><input type="url" formControlName="mapUrl" placeholder="https://"></label>
+      <label class="field wide"><span>{{ t('venues.access') }}</span><textarea formControlName="accessNotes"></textarea></label>
+    </div>
+    <div class="actions">
+      <button type="submit" class="button is-primary" [disabled]="busy()">{{ t('common.save') }}</button>
+      <button type="button" class="button" [disabled]="busy()" (click)="editing.set(null)">{{ t('venues.close') }}</button>
+    </div>
+  </form>
+}
+
+@if (venues.error()) {
+  <p class="message" role="alert">{{ t('venues.unavailable') }}</p>
+} @else if (venues.isLoading() && !venues.value().length) {
+  <p class="muted">{{ t('common.loading') }}</p>
+} @else if (!venues.value().length) {
+  <p class="empty">{{ t('venues.none') }}</p>
+} @else {
+  <table class="list">
+    <thead><tr><th>{{ t('common.name') }}</th><th><span class="visually-hidden">{{ t('common.actions') }}</span></th></tr></thead>
+    <tbody>
+      @for (venue of venues.value(); track venue.id) {
+        <tr>
+          <td>
+            {{ venue.name }}
+            @if (venue.address) { <div class="muted">{{ venue.address }}</div> }
+            @if (venue.accessNotes) { <div class="muted">{{ venue.accessNotes }}</div> }
+          </td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="button" [disabled]="busy()" (click)="edit(venue)" [attr.aria-label]="t('venues.changeNamed', { name: venue.name })">{{ t('venues.change') }}</button>
+              <button type="button" class="button is-danger" [disabled]="busy()" (click)="remove(venue)" [attr.aria-label]="t('venues.removeNamed', { name: venue.name })">{{ t('common.remove') }}</button>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

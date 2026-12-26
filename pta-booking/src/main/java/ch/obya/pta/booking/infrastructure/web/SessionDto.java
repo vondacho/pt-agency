@@ -40,7 +40,9 @@ public record SessionDto(
         Integer people,
         String meetingUrl,
         /* a hold waiting for its payment: until when the slot is kept */
-        java.time.Instant heldUntil) {
+        java.time.Instant heldUntil,
+        /* the series it was scheduled with, one session per date */
+        UUID series) {
 
     public static SessionDto from(Session session) {
         return from(session, null, null);
@@ -74,6 +76,7 @@ public record SessionDto(
                 session.isAppointment() ? session.appointment().people() : null,
                 session.isAppointment() ? session.appointment().meetingUrl() : null,
                 session.isAppointment() && session.appointment().isHold() && session.bookings().isEmpty()
-                        ? session.appointment().heldUntil() : null);
+                        ? session.appointment().heldUntil() : null,
+                state.series() == null ? null : state.series().id());
     }
 }

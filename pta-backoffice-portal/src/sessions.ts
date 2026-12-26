@@ -1,10 +1,12 @@
 import type { Request, Router } from 'express';
 import {
-  bodyDate, bodyNumber, bodyText, bodyTime, bodyUuid, optionalDate, plusDays, problem, relayDetail, secondsOf, today, uuid,
+  bodyDate, bodyNumber, bodyText, bodyTime, bodyUuid, flag, optionalDate, plusDays, problem, relayDetail, secondsOf, today, uuid,
 } from '@pta/portal-kit';
 import { compare, inBusiness, type Json, type Services } from './services.ts';
 
 const UNAVAILABLE = 'The sessions are temporarily unavailable.';
+/** As many as pta-booking takes. */
+const MAX_SERIES = 104;
 
 /** A session to schedule, or the new values of one ({@code articleId} only read on creation). */
 function checked(body: unknown): Json {
@@ -15,8 +17,9 @@ function checked(body: unknown): Json {
     stop: bodyTime(b.stop), location: bodyText(b.location), minSeats: bodyNumber(b.minSeats), maxSeats: bodyNumber(b.maxSeats),
     instructorId: bodyUuid(b.instructorId), venueId: bodyUuid(b.venueId), note: bodyText(b.note),
   };
-  if (!input.title?.trim() || input.day == null || input.start == null || input.stop == null || !input.location?.trim()) {
-    throw problem(400, 'Title, day, start, end and location are required.');
+  if (!input.title?.trim() || input.day == null || input.start == null || input.stop == null
+    || !(input.location?.trim() || input.venueId)) {
+    throw problem(400, 'Title, day, start, end and a venue or location are required.');
   }
   if (secondsOf(input.stop) <= secondsOf(input.start)) throw problem(400, 'The session must end after it starts.');
   if (input.minSeats != null && input.maxSeats != null && input.minSeats > input.maxSeats) {
@@ -25,9 +28,19 @@ function checked(body: unknown): Json {
   return {
     ...input,
     title: input.title.trim(),
-    location: input.location.trim(),
+    // left out: the venue's name
+    location: input.location?.trim() || null,
     note: input.note == null || !input.note.trim() ? null : input.note.trim(),
   };
+}
+
+/** The days of a series: 1 to {@link MAX_SERIES}, in order, each once. */
+function seriesDays(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length === 0) throw problem(400, 'Choose at least one day.');
+  const days = [...new Set(value.map((d) => bodyDate(d) ?? ''))].sort();
+  if (days[0] === '') throw problem(400, 'The request is not valid.');
+  if (days.length > MAX_SERIES) throw problem(400, `A series has at most ${MAX_SERIES} sessions.`);
+  return days;
 }
 
 const ORDER: Record<string, number> = { DONE: 0, PREBOOKED: 1 };
@@ -65,6 +78,9 @@ export function sessionRoutes(api: Router, services: Services): void {
     const details = await booking.get<Json>(`/sessions/${id}/details`, inBusiness(req)).catch(relay);
     const bookings = await booking.get<Json[]>(`/sessions/${id}/bookings`, inBusiness(req)).catch(relay);
     const names = await participantNames(req);
+    // of a series: this session and the later ones, to change or cancel them together
+    const following = details.session?.series == null ? []
+      : await booking.get<Json[]>(`/sessions/${id}/following`, inBusiness(req)).catch(relay);
     const row = (b: Json, position: number | null) => {
       const participant = b.participant?.id ?? null;
       return { participantId: participant, participantName: names.get(participant) ?? null, status: b.status, bookedAt: b.bookedAt, position };
@@ -80,8 +96,10 @@ export function sessionRoutes(api: Router, services: Services): void {
       articleId: details.articleId ?? null,
       instructorId: details.instructor?.id ?? null,
       venueId: details.venue?.id ?? null,
+      venueName: details.venue?.name ?? null,
       note: details.note ?? null,
       bookings: [...seats, ...waiting],
+      following: following.filter((s) => s.id !== id).map((s) => ({ id: s.id, day: s.day, booked: (s.bookedSeats ?? 0) + (s.waitlisted ?? 0) })),
     });
   });
 
@@ -90,21 +108,27 @@ export function sessionRoutes(api: Router, services: Services): void {
     const input = checked(req.body);
     res.status(201).json(await booking.post('/sessions', inBusiness(req, { body: input })).catch(relay));
   });
+  /** Schedules the session on each of {@code days}, as a series; the sessions made. */
+  api.post('/sessions/series', async (req, res) => {
+    if (req.body?.articleId == null) throw problem(400, "Choose the session's article.");
+    const days = seriesDays(req.body.days);
+    const session = checked({ ...req.body, day: days[0] });
+    res.status(201).json(await booking.post('/sessions/series', inBusiness(req, { body: { session, days } })).catch(relay));
+  });
+  /** Changes the session; {@code following}: the later ones of its series too, in what changed. */
   api.put('/sessions/:id', async (req, res) => {
     const id = uuid(req.params.id);
     const input = checked(req.body);
-    res.json(await booking.put(`/sessions/${id}`, inBusiness(req, { body: input })).catch(relay));
+    res.json(await booking.put(`/sessions/${id}`,
+      inBusiness(req, { body: input, query: { following: flag(req.query.following) } })).catch(relay));
   });
-  /** Cancels the session: it is removed with its bookings. */
+  /** Cancels the session: it is removed with its bookings; {@code following}: the later ones of its series too. */
   api.delete('/sessions/:id', async (req, res) => {
     const id = uuid(req.params.id);
-    await booking.delete(`/sessions/${id}`, inBusiness(req)).catch(relay);
+    await booking.delete(`/sessions/${id}`, inBusiness(req, { query: { following: flag(req.query.following) } })).catch(relay);
     res.status(204).end();
   });
   api.get('/instructors', async (req, res) => {
     res.json(await booking.get('/instructors', inBusiness(req)).catch(relay));
-  });
-  api.get('/venues', async (req, res) => {
-    res.json(await booking.get('/venues', inBusiness(req)).catch(relay));
   });
 }

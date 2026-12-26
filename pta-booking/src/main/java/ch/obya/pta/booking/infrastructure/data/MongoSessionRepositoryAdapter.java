@@ -74,6 +74,25 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
                 .list().map(MongoSessionRepositoryAdapter::toDomain);
     }
 
+    @Override
+    public Uni<List<Session>> findInSeries(ch.obya.pta.booking.domain.vo.SeriesId series, LocalDate from) {
+        return MongoSessionEntity.<MongoSessionEntity>find(tenant.filter(Filters.and(Filters.eq("seriesId", series.id().toString()),
+                        Filters.gte("day", from))), MongoSessionEntity.CHRONOLOGICAL)
+                .list().map(MongoSessionRepositoryAdapter::toDomain);
+    }
+
+    /** One after the other: unlike PostgreSQL's, those saved before one that fails stay (no transaction here). */
+    @Override
+    public Uni<Void> saveAll(List<Session> sessions) {
+        return io.smallrye.mutiny.Multi.createFrom().iterable(sessions)
+                .onItem().transformToUniAndConcatenate(this::save).collect().last().replaceWithVoid();
+    }
+
+    @Override
+    public Uni<Void> removeAll(List<SessionId> ids) {
+        return MongoSessionEntity.delete(tenant.filter(Filters.in("_id", ids.stream().map(id -> id.id().toString()).toList()))).replaceWithVoid();
+    }
+
     /**
      * Creates or updates a session. The article reference is not part of {@link Session.State},
      * hence the whole aggregate is required to create a new session.

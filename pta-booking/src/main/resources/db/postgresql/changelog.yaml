@@ -58,3 +58,10 @@ databaseChangeLog:
                 kept_at timestamptz not null,
                 message jsonb not null
               );
+  - changeSet:
+      id: 1.1.0-session-series
+      author: pt-agency
+      comment: The sessions scheduled together (seriesId), to change or cancel the following ones.
+      changes:
+        - sql:
+            sql: create index session_series on session ((data->>'seriesId')) where data->>'seriesId' is not null;

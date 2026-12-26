@@ -2,6 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { Venue } from '../venues/venues.service';
 import { Article } from '../articles/articles.service';
 
 export interface Session {
@@ -18,6 +19,8 @@ export interface Session {
   waitlisted: number;
   confirmed: boolean;
   instructor?: string;
+  /** the series it was scheduled with, if any */
+  series?: string | null;
 }
 
 export interface BookingRow {
@@ -35,8 +38,18 @@ export interface SessionView {
   articleId: string;
   instructorId?: string;
   venueId?: string;
+  venueName?: string;
   note?: string;
   bookings: BookingRow[];
+  /** the later sessions of its series, in order; none when it is alone */
+  following?: Following[];
+}
+
+export interface Following {
+  id: string;
+  day: string;
+  /** booked, pre-booked or waiting */
+  booked: number;
 }
 
 export interface SessionInput {
@@ -45,7 +58,8 @@ export interface SessionInput {
   day: string;
   start: string;
   stop: string;
-  location: string;
+  /** left out: the venue's name */
+  location: string | null;
   minSeats?: number | null;
   maxSeats?: number | null;
   instructorId?: string | null;
@@ -56,12 +70,6 @@ export interface SessionInput {
 export interface Instructor {
   id: string;
   name: string;
-}
-
-export interface Venue {
-  id: string;
-  name: string;
-  address?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -81,13 +89,19 @@ export class SessionsService {
     return firstValueFrom(this.http.get<SessionView>(`/api/sessions/${id}`));
   }
 
-  save(id: string | undefined, input: SessionInput): Promise<Session> {
+  /** Schedules the session on each of the days, as a series: all of them, or none. */
+  saveSeries(input: SessionInput, days: string[]): Promise<Session[]> {
+    return firstValueFrom(this.http.post<Session[]>('/api/sessions/series', { ...input, day: undefined, days }));
+  }
+
+  /** {@code following}: what changes also changes in the later sessions of its series. */
+  save(id: string | undefined, input: SessionInput, following = false): Promise<Session> {
     return firstValueFrom(id
-      ? this.http.put<Session>(`/api/sessions/${id}`, input)
+      ? this.http.put<Session>(`/api/sessions/${id}`, input, { params: { following } })
       : this.http.post<Session>('/api/sessions', input));
   }
 
-  remove(id: string): Promise<void> {
-    return firstValueFrom(this.http.delete<void>(`/api/sessions/${id}`));
+  remove(id: string, following = false): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/sessions/${id}`, { params: { following } }));
   }
 }

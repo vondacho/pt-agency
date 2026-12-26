@@ -366,6 +366,20 @@ td .badge + .badge {
   }
 }
 
+.choice .tags,
+.form.repeat {
+  margin: 0.75rem 0;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+
+.panel + .list {
+  margin-top: 1.25rem;
+}
+
 .add-theme {
   display: flex;
   flex-wrap: wrap;
