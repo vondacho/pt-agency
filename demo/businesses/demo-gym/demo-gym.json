@@ -38,9 +38,9 @@
     { "key": "coach2", "first": "Laetitia", "last": "Burri", "roles": ["coach"], "bio": "Cours collectifs : cycling, circuit et yoga." }
   ],
   "venues": [
-    { "key": "floor", "name": "Plateau musculation", "address": "Rue de l'Industrie 8, 1201 Genève", "accessNotes": "Rendez-vous près des racks.", "position": { "latitude": 46.212, "longitude": 6.144 } },
-    { "key": "studio", "name": "Studio cours", "address": "Rue de l'Industrie 8, 1201 Genève", "accessNotes": "Au fond de la salle, porte vitrée.", "position": { "latitude": 46.212, "longitude": 6.144 } },
-    { "key": "cycle", "name": "Salle cycling", "address": "Rue de l'Industrie 8, 1201 Genève", "accessNotes": "Sous-sol, escalier à gauche de l'accueil.", "position": { "latitude": 46.212, "longitude": 6.144 } }
+    { "key": "floor", "name": "Plateau musculation", "address": "Rue de l'Industrie 8, 1201 Genève", "country": "CH", "accessNotes": "Rendez-vous près des racks.", "position": { "latitude": 46.212, "longitude": 6.144 } },
+    { "key": "studio", "name": "Studio cours", "address": "Rue de l'Industrie 8, 1201 Genève", "country": "CH", "accessNotes": "Au fond de la salle, porte vitrée.", "position": { "latitude": 46.212, "longitude": 6.144 } },
+    { "key": "cycle", "name": "Salle cycling", "address": "Rue de l'Industrie 8, 1201 Genève", "country": "CH", "accessNotes": "Sous-sol, escalier à gauche de l'accueil.", "position": { "latitude": 46.212, "longitude": 6.144 } }
   ],
   "articles": [
     { "key": "barbell", "name": "Barbell", "description": "Renforcement musculaire en musique, avec barres et disques", "price": 20, "profile": ["SESSION", "COURSE"],
