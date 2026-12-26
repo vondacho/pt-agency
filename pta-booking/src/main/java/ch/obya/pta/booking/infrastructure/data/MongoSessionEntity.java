@@ -56,6 +56,8 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
     public String instructorId;
     public String venueId;
     public String note;
+    /** the series it was scheduled with, if any */
+    public String seriesId;
     /** set for an appointment booked in a free slot of the instructor */
     public ch.obya.pta.booking.domain.vo.Format format;
     public Integer people;
@@ -137,7 +139,7 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
                 format == null ? null : new ch.obya.pta.booking.domain.vo.Appointment(format, people == null ? 1 : people, meetingUrl,
                         heldFor == null ? null : new ParticipantId(UUID.fromString(heldFor)), heldUntil),
                 version);
-        return session;
+        return seriesId == null ? session : session.inSeries(new ch.obya.pta.booking.domain.vo.SeriesId(UUID.fromString(seriesId)));
     }
 
     /** Sessions where the instructor may be busy between the days: theirs, and those without an instructor. */
@@ -170,6 +172,7 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
         this.instructorId = state.instructor() == null ? null : state.instructor().id().toString();
         this.venueId = state.venue() == null ? null : state.venue().id().toString();
         this.note = state.note();
+        this.seriesId = state.series() == null ? null : state.series().id().toString();
         this.bookings = state.bookings().stream().sorted(java.util.Comparator.comparing(Booking::bookedAt)).map(b -> {
             var document = new BookingDocument();
             document.participantId = b.id().participant().id().toString();

@@ -15,8 +15,11 @@ import jakarta.inject.Inject;
 import tools.jackson.databind.ObjectMapper;
 
 import io.quarkus.arc.profile.UnlessBuildProfile;
+import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import io.vertx.mutiny.sqlclient.Pool;
+import io.vertx.mutiny.sqlclient.SqlClient;
+import io.vertx.mutiny.sqlclient.Tuple;
 
 import ch.obya.pta.booking.domain.aggregate.Session;
 import ch.obya.pta.booking.domain.repository.SessionRepository;
@@ -24,6 +27,7 @@ import ch.obya.pta.booking.domain.util.BookingProblem;
 import ch.obya.pta.booking.domain.vo.ArticleId;
 import ch.obya.pta.booking.domain.vo.InstructorId;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
+import ch.obya.pta.booking.domain.vo.SeriesId;
 import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.common.domain.entity.Entity;
 import ch.obya.pta.common.domain.util.CommonProblem;
@@ -97,6 +101,47 @@ public class PgSessionRepository implements SessionRepository {
     public Uni<List<Session>> findBookedBy(ParticipantId participant, LocalDate from) {
         return list(Where.of("data->'bookings' @> ?::text::jsonb", "[{\"participantId\":\"" + participant.id() + "\"}]")
                 .and(Where.of("(data->>'day')::date >= ?", from)));
+    }
+
+    @Override
+    public Uni<List<Session>> findInSeries(SeriesId series, LocalDate from) {
+        return list(Where.of("data->>'seriesId' = ?", series.id().toString()).and(Where.of("(data->>'day')::date >= ?", from)));
+    }
+
+    /** In one transaction (pta-storage writes one document at a time): a session changed meanwhile undoes them all. */
+    @Override
+    public Uni<Void> saveAll(List<Session> all) {
+        if (all.isEmpty()) return Uni.createFrom().voidItem();
+        // the current business, read now: the transaction's work may run out of the request's scope
+        var business = business();
+        return pool.withTransaction(tx -> Multi.createFrom().iterable(all)
+                        .onItem().transformToUniAndConcatenate(session -> write(tx, business, session))
+                        .collect().last().replaceWithVoid())
+                .invoke(() -> all.forEach(session -> {
+                    if (session instanceof SessionDocument.Loaded loaded) loaded.version++;
+                }));
+    }
+
+    private Uni<Integer> write(SqlClient tx, String business, Session session) {
+        var id = session.id().id().toString();
+        var data = json.writeValueAsString(
+                new SessionDocument().set(session.id(), session.articleId(), session.state()).appointment(session.appointment()));
+        var written = session instanceof SessionDocument.Loaded loaded
+                ? tx.preparedQuery("update booking.session set version = version + 1, data = $4::text::jsonb, updated_at = now()"
+                        + " where tenant_id = $1 and id = $2 and version = $3").execute(Tuple.of(business, id, loaded.version, data))
+                : tx.preparedQuery("insert into booking.session (id, tenant_id, version, data, updated_at)"
+                        + " values ($1, $2, 1, $3::text::jsonb, now()) on conflict (id) do nothing").execute(Tuple.of(id, business, data));
+        return written.map(rows -> {
+            if (rows.rowCount() != 1) throw (RuntimeException) BookingProblem.ConcurrentModification.toException(id).get();
+            return rows.rowCount();
+        });
+    }
+
+    @Override
+    public Uni<Void> removeAll(List<SessionId> ids) {
+        return pool.preparedQuery("delete from booking.session where tenant_id = $1 and id = any($2)")
+                .execute(Tuple.of(business(), ids.stream().map(id -> id.id().toString()).toArray(String[]::new)))
+                .replaceWithVoid();
     }
 
     @Override

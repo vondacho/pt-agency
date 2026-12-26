@@ -3,6 +3,7 @@ package ch.obya.pta.booking.application;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -100,6 +101,62 @@ public class BookingService {
                 .call(session -> notify(java.util.stream.Stream.concat(
                         java.util.stream.Stream.<Event>of(new ch.obya.pta.booking.domain.event.SessionModified(session.id())),
                         session.domainEvents().stream()).toList()));
+    }
+
+    /** How many sessions a series may have: twice a week for a year. */
+    public static final int MAX_SERIES = 104;
+
+    /** Schedules a session of the article on each day, as one series: all of them, or none. */
+    public Uni<List<Session>> createSeries(ArticleId article, Session.Plan plan, Collection<LocalDate> days) {
+        return Uni.createFrom().item(() -> {
+                    var dates = days.stream().distinct().sorted().toList();
+                    if (dates.isEmpty() || dates.size() > MAX_SERIES) {
+                        throw (RuntimeException) BookingProblem.SeriesInvalid.toException("1 to %d days".formatted(MAX_SERIES)).get();
+                    }
+                    var series = dates.size() == 1 ? null : SeriesId.create();
+                    return dates.stream().map(day -> {
+                        var session = new Session(article, plan.title(), plan.slot().toBuilder().dow(day).build(), plan.location(), plan.quota());
+                        session.modify().assign(plan.instructor()).host(plan.venue()).annotate(plan.note()).done();
+                        return session.inSeries(series);
+                    }).toList();
+                })
+                .call(sessionRepository::saveAll)
+                .call(sessions -> notify(sessions.stream()
+                        .<Event>map(s -> new ch.obya.pta.booking.domain.event.SessionCreated(s.id())).toList()));
+    }
+
+    /** The session and the later ones of its series, in chronological order; the session only when it has no series. */
+    public Uni<List<Session>> following(SessionId id) {
+        return findOne(id).flatMap(session -> session.state().series() == null
+                ? Uni.createFrom().item(List.of(session))
+                : sessionRepository.findInSeries(session.state().series(), session.state().slot().dow())
+                        .map(all -> all.stream().filter(s -> !s.startsAt().isBefore(session.startsAt())).toList()));
+    }
+
+    /**
+     * Changes a session and the later ones of its series: what changes in the session changes in them, the rest stays
+     * (see {@link Session#follow}). All of them are changed, or none, e.g. when one has more seats booked than the new
+     * maximum. The session changed.
+     */
+    public Uni<Session> modifyFollowing(SessionId id, Session.Plan plan) {
+        return following(id)
+                .invoke(sessions -> {
+                    var before = sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().plan();
+                    sessions.forEach(s -> s.follow(before, plan));
+                })
+                .call(sessionRepository::saveAll)
+                .call(sessions -> notify(sessions.stream().flatMap(s -> java.util.stream.Stream.concat(
+                        java.util.stream.Stream.<Event>of(new ch.obya.pta.booking.domain.event.SessionModified(s.id())),
+                        s.domainEvents().stream())).toList()))
+                .map(sessions -> sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow());
+    }
+
+    /** Removes a session and the later ones of its series, with their bookings. */
+    public Uni<Void> removeFollowing(SessionId id) {
+        return following(id)
+                .map(sessions -> sessions.stream().map(Session::id).toList())
+                .call(sessionRepository::removeAll)
+                .flatMap(ids -> notify(ids.stream().<Event>map(SessionRemoved::new).toList()));
     }
 
     /** Tells whether the participant came to the session (null: not told), once it has started. */

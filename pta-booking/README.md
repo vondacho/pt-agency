@@ -17,6 +17,15 @@ with `GET /instructors?account=<sub>` (none or one) and their sessions with `GET
 (appointments included with `appointments=true`). In development Léa (`c000…0001`) coaches for both businesses, Marco
 (`c000…0002`) for François, Luisa (`c000…0003`) for herself.
 
+## Series
+
+`POST /sessions/series` with `{"session": {…}, "days": ["2027-01-06", …]}` schedules the session on each day (at most
+104), all of them or none; they share a `series`. `GET /sessions/{id}/following` lists a session and the later ones of
+its series. `PUT` and `DELETE /sessions/{id}?following=true` change or remove them together: only what changes in the
+session changes in the later ones (a change of day moves each by as many days), so what was arranged for one date stays,
+and if one of them refuses, e.g. more seats booked than the new maximum, none changes. The MongoDB adapter has no
+transaction: there, those saved before a failure stay. A session without a `location` takes its venue's name.
+
 ## Attendance
 
 Once a session has started, the coach tells who came: `PUT /sessions/{id}/bookings/{participant}/attendance` with

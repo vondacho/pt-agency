@@ -119,6 +119,15 @@ components:
           type: string
         bio:
           type: string
+    InstructorInput:
+      type: object
+      properties:
+        name:
+          type: string
+        bio:
+          type: string
+        account:
+          type: string
     LocalDate:
       type: string
       format: date
@@ -162,6 +171,18 @@ components:
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+    SeriesInput:
+      type: object
+      properties:
+        session:
+          $ref: "#/components/schemas/SessionInput"
+        days:
+          type: array
+          items:
+            type: string
+            format: date
+            examples:
+            - 2022-03-10
     SessionDetailsDto:
       type: object
       properties:
@@ -225,6 +246,8 @@ components:
           type: string
         heldUntil:
           $ref: "#/components/schemas/Instant"
+        series:
+          $ref: "#/components/schemas/UUID"
     SessionId:
       type: object
       properties:
@@ -281,6 +304,17 @@ components:
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+        name:
+          type: string
+        address:
+          type: string
+        accessNotes:
+          type: string
+        mapUrl:
+          type: string
+    VenueInput:
+      type: object
+      properties:
         name:
           type: string
         address:
@@ -492,6 +526,60 @@ paths:
       tags:
       - Registry Resource
   /instructors/{id}:
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstructorInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+            application/problem+json: {}
+        "400":
+          description: Bad Request
+      summary: Save Instructor
+      tags:
+      - Registry Resource
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+            application/problem+json: {}
+      summary: Remove Instructor
+      tags:
+      - Registry Resource
     get:
       parameters:
       - name: id
@@ -721,6 +809,41 @@ paths:
         schema:
           type: string
           pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /sessions/series:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeriesInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SessionDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SessionDto"
+        "400":
+          description: Bad Request
+      summary: Create Series
+      tags:
+      - Session Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
   /sessions/{id}:
     put:
       parameters:
@@ -729,6 +852,10 @@ paths:
         required: true
         schema:
           $ref: "#/components/schemas/SessionId"
+      - name: following
+        in: query
+        schema:
+          type: boolean
       - name: X-PTA-Tenant
         in: header
         required: true
@@ -764,6 +891,10 @@ paths:
         required: true
         schema:
           $ref: "#/components/schemas/SessionId"
+      - name: following
+        in: query
+        schema:
+          type: boolean
       - name: X-PTA-Tenant
         in: header
         required: true
@@ -971,6 +1102,38 @@ paths:
       summary: Details
       tags:
       - Session Resource
+  /sessions/{id}/following:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/SessionId"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SessionDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SessionDto"
+      summary: Following
+      tags:
+      - Session Resource
   /venues:
     get:
       responses:
@@ -1026,13 +1189,62 @@ paths:
       summary: Venue
       tags:
       - Registry Resource
-servers:
-- url: http://localhost:8080
-  description: Auto-added by management interface
-- url: http://0.0.0.0:8080
-  description: Auto-added by management interface
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VenueInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+            application/problem+json: {}
+        "400":
+          description: Bad Request
+      summary: Save Venue
+      tags:
+      - Registry Resource
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+            application/problem+json: {}
+      summary: Remove Venue
+      tags:
+      - Registry Resource
 info:
-  title: Booking API (development)
+  title: Booking API
   version: 1.0.0
   description: Booking API
   termsOfService: Your terms here

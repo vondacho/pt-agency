@@ -45,6 +45,8 @@ public class SessionDocument {
     public String instructorId;
     public String venueId;
     public String note;
+    /** the series it was scheduled with, if any */
+    public String seriesId;
     /** set for an appointment booked in a free slot of the instructor */
     public ch.obya.pta.booking.domain.vo.Format format;
     public Integer people;
@@ -111,7 +113,7 @@ public class SessionDocument {
                 format == null ? null : new ch.obya.pta.booking.domain.vo.Appointment(format, people == null ? 1 : people, meetingUrl,
                         heldFor == null ? null : new ParticipantId(UUID.fromString(heldFor)), heldUntil),
                 version);
-        return session;
+        return seriesId == null ? session : session.inSeries(new ch.obya.pta.booking.domain.vo.SeriesId(UUID.fromString(seriesId)));
     }
 
     /** The session as new (a seed): saved over whatever version is stored. */
@@ -135,7 +137,7 @@ public class SessionDocument {
                 note,
                 format == null ? null : new ch.obya.pta.booking.domain.vo.Appointment(format, people == null ? 1 : people, meetingUrl,
                         heldFor == null ? null : new ParticipantId(UUID.fromString(heldFor)), heldUntil));
-        return session;
+        return seriesId == null ? session : session.inSeries(new ch.obya.pta.booking.domain.vo.SeriesId(UUID.fromString(seriesId)));
     }
 
     /** Copies the appointment, for a session that is one. */
@@ -162,6 +164,7 @@ public class SessionDocument {
         this.instructorId = state.instructor() == null ? null : state.instructor().id().toString();
         this.venueId = state.venue() == null ? null : state.venue().id().toString();
         this.note = state.note();
+        this.seriesId = state.series() == null ? null : state.series().id().toString();
         this.bookings = state.bookings().stream().sorted(java.util.Comparator.comparing(Booking::bookedAt)).map(b -> {
             var document = new BookingDocument();
             document.participantId = b.id().participant().id().toString();

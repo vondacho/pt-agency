@@ -18,12 +18,21 @@ public interface SessionRepository extends EntityRepository<Session, SessionId, 
      */
     Uni<List<Session>> findBookedBy(ParticipantId participant, LocalDate from);
 
-    /** The sessions where the instructor may be busy between the days: theirs, and those without an instructor. */
+    /** The series' sessions from the given day on, in chronological order. */
+    Uni<List<Session>> findInSeries(ch.obya.pta.booking.domain.vo.SeriesId series, LocalDate from);
+
+    /** Saves the sessions together: all of them, or none when one was changed meanwhile ({@code ConcurrentModification}). */
+    Uni<Void> saveAll(List<Session> sessions);
+
+    /** Removes the sessions together. */
+    Uni<Void> removeAll(List<SessionId> ids);
+
     /** Holds whose time is over and that nobody booked. */
     Uni<List<Session>> findExpiredHolds(java.time.Instant now);
 
     /** The businesses having holds whose time is over: the cleanup runs for each of them. Not scoped to the current one. */
     Uni<List<String>> tenantsWithExpiredHolds(java.time.Instant now);
 
+    /** The sessions where the instructor may be busy between the days: theirs, and those without an instructor. */
     Uni<List<Session>> findInAgendaOf(ch.obya.pta.booking.domain.vo.InstructorId instructor, LocalDate from, LocalDate to);
 }

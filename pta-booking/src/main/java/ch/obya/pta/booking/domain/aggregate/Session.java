@@ -16,9 +16,11 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -43,7 +45,9 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         /* optional: who leads the session, where it takes place, a note for this session */
         InstructorId instructor,
         VenueId venue,
-        String note) {
+        String note,
+        /* the series it was scheduled with, one session per date; absent for a session scheduled alone */
+        ch.obya.pta.booking.domain.vo.SeriesId series) {
         public State {
             ifNullThrow(title, CommonProblem.AttributeNotNull.toException("Session.title"));
             ifNullThrow(slot, CommonProblem.AttributeNotNull.toException("Session.slot"));
@@ -75,7 +79,7 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
     /** A session as it was saved, with its appointment if it is one (rehydration). */
     public Session(SessionId id, ArticleId articleId, String title, TimeSlot slot, Location location, Quota quota, Set<Booking> bookings,
                    InstructorId instructor, VenueId venue, String note, ch.obya.pta.booking.domain.vo.Appointment appointment) {
-        super(id, new State(title, slot, location, quota, new LinkedHashSet<>(bookings), instructor, venue, note));
+        super(id, new State(title, slot, location, quota, new LinkedHashSet<>(bookings), instructor, venue, note, null));
         ifNullThrow(articleId, CommonProblem.AttributeNotNull.toException("Session.articleId"));
         this.articleId = articleId;
         this.appointment = appointment;
@@ -86,6 +90,43 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
                                       InstructorId instructor, VenueId venue, ch.obya.pta.booking.domain.vo.Appointment appointment) {
         return new Session(SessionId.create(), articleId, title, slot, location, new Quota(1, 1), new HashSet<>(),
                 instructor, venue, null, appointment);
+    }
+
+    /** Makes it one of a series (null: alone). */
+    public Session inSeries(ch.obya.pta.booking.domain.vo.SeriesId series) {
+        state = state.toBuilder().series(series).build();
+        return this;
+    }
+
+    /** What a session is planned with: what staff may change, all at once. */
+    public record Plan(String title, TimeSlot slot, Location location, Quota quota, InstructorId instructor, VenueId venue, String note) {
+    }
+
+    public Plan plan() {
+        return new Plan(state.title(), state.slot(), state.location(), state.quota(), state.instructor(), state.venue(), state.note());
+    }
+
+    /**
+     * Makes the change made to another session of its series ({@code before} → {@code after}): only what changed there
+     * changes here, so what was arranged for this date alone stays. A change of day moves it by as many days.
+     */
+    public void follow(Plan before, Plan after) {
+        var changes = modify();
+        if (!Objects.equals(before.title(), after.title())) changes.rename(after.title());
+        if (!Objects.equals(before.location(), after.location())) changes.relocate(after.location());
+        if (!Objects.equals(before.quota(), after.quota())) changes.resize(after.quota());
+        if (!Objects.equals(before.instructor(), after.instructor())) changes.assign(after.instructor());
+        if (!Objects.equals(before.venue(), after.venue())) changes.host(after.venue());
+        if (!Objects.equals(before.note(), after.note())) changes.annotate(after.note());
+        var from = before.slot();
+        var to = after.slot();
+        if (!from.equals(to)) {
+            var sameTimes = from.start().equals(to.start()) && from.stop().equals(to.stop());
+            var times = sameTimes ? state.slot() : to;
+            changes.reschedule(new TimeSlot(state.slot().dow().plusDays(ChronoUnit.DAYS.between(from.dow(), to.dow())),
+                    times.start(), times.stop(), times.duration()));
+        }
+        changes.done();
     }
 
     public boolean isAppointment() {

@@ -140,10 +140,14 @@ public class SessionResource {
 
     /**
      * A session to schedule or the new values of a session; {@code articleId} is only read on creation.
-     * Without {@code minSeats} and {@code maxSeats} the session is unlimited.
+     * Without {@code location}, it is the venue's name. Without {@code minSeats} and {@code maxSeats} the session is unlimited.
      */
     public record SessionInput(UUID articleId, String title, LocalDate day, java.time.LocalTime start, java.time.LocalTime stop,
                                String location, Integer minSeats, Integer maxSeats, UUID instructorId, UUID venueId, String note) {
+
+        SessionInput on(LocalDate day) {
+            return new SessionInput(articleId, title, day, start, stop, location, minSeats, maxSeats, instructorId, venueId, note);
+        }
 
         Session.TimeSlot slot() {
             if (day == null || start == null || stop == null) {
@@ -170,6 +174,19 @@ public class SessionResource {
         }
     }
 
+    /** The input's values; without a location, the session is at its venue, by the venue's name. */
+    private Uni<Session.Plan> plan(SessionInput input) {
+        return Uni.createFrom().deferred(() -> {
+            var slot = input.slot();
+            var place = input.place();
+            var venue = input.venue();
+            Uni<ch.obya.pta.booking.domain.vo.Location> location = place != null || venue == null ? Uni.createFrom().item(place)
+                    : venues.findOne(venue).onItem().ifNull().failWith(() -> HttpProblem.badRequest("the venue does not exist"))
+                            .map(v -> new ch.obya.pta.booking.domain.vo.Location(v.name()));
+            return location.map(l -> new Session.Plan(input.title(), slot, l, input.quota(), input.instructor(), venue, input.note()));
+        });
+    }
+
     /** Schedules a session. */
     @ResponseStatus(201)
     @POST
@@ -178,33 +195,59 @@ public class SessionResource {
         if (input == null || input.articleId() == null) {
             return Uni.createFrom().failure(HttpProblem.badRequest("articleId is required"));
         }
-        return Uni.createFrom().deferred(() -> bookingService.create(new ch.obya.pta.booking.domain.vo.ArticleId(input.articleId()),
-                        input.title(), input.slot(), input.place(), input.quota(), input.instructor(), input.venue(), input.note()))
+        return plan(input).flatMap(p -> bookingService.create(new ch.obya.pta.booking.domain.vo.ArticleId(input.articleId()),
+                        p.title(), p.slot(), p.location(), p.quota(), p.instructor(), p.venue(), p.note()))
                 .map(SessionDto::from);
     }
 
-    /** Changes a session: every value of the input replaces the session's. */
+    /** A session to schedule on each of the days, its own {@code day} left out. */
+    public record SeriesInput(SessionInput session, List<LocalDate> days) {
+    }
+
+    /** Schedules a series: the session on each of the days, all of them or none; in chronological order. */
+    @ResponseStatus(201)
+    @POST
+    @Path("series")
+    @Consumes("application/json")
+    public Uni<List<SessionDto>> createSeries(SeriesInput input) {
+        if (input == null || input.session() == null || input.session().articleId() == null || input.days() == null
+                || input.days().isEmpty() || input.days().contains(null)) {
+            return Uni.createFrom().failure(HttpProblem.badRequest("the session, its articleId and the days are required"));
+        }
+        return plan(input.session().on(input.days().getFirst()))
+                .flatMap(p -> bookingService.createSeries(new ch.obya.pta.booking.domain.vo.ArticleId(input.session().articleId()), p, input.days()))
+                .map(sessions -> sessions.stream().map(SessionDto::from).toList());
+    }
+
+    /** The session and the later ones of its series, in chronological order; the session only when it has none. */
+    @GET
+    @Path("{id}/following")
+    public Uni<List<SessionDto>> following(SessionId id) {
+        return bookingService.following(id).map(sessions -> sessions.stream().map(SessionDto::from).toList());
+    }
+
+    /**
+     * Changes a session: every value of the input replaces the session's. With {@code following}, what changes also
+     * changes in the later sessions of its series, which keep the rest; all of them are changed, or none.
+     */
     @PUT
     @Path("{id}")
     @Consumes("application/json")
-    public Uni<SessionDto> update(SessionId id, SessionInput input) {
+    public Uni<SessionDto> update(SessionId id, @RestQuery boolean following, SessionInput input) {
         if (input == null) {
             return Uni.createFrom().failure(HttpProblem.badRequest("the session's values are required"));
         }
-        return Uni.createFrom().deferred(() -> {
-                    var slot = input.slot();
-                    var quota = input.quota();
-                    var place = input.place();
-                    return bookingService.modify(id, m -> m.rename(input.title()).reschedule(slot).relocate(place).resize(quota)
-                            .assign(input.instructor()).host(input.venue()).annotate(input.note()));
-                })
+        return plan(input).flatMap(p -> following ? bookingService.modifyFollowing(id, p)
+                        : bookingService.modify(id, m -> m.rename(p.title()).reschedule(p.slot()).relocate(p.location()).resize(p.quota())
+                                .assign(p.instructor()).host(p.venue()).annotate(p.note())))
                 .map(SessionDto::from);
     }
 
+    /** Removes the session with its bookings; with {@code following}, the later ones of its series too. */
     @DELETE
     @Path("{id}")
-    public Uni<Void> remove(SessionId id) {
-        return bookingService.remove(id);
+    public Uni<Void> remove(SessionId id, @RestQuery boolean following) {
+        return following ? bookingService.removeFollowing(id) : bookingService.remove(id);
     }
 
     @ResponseStatus(201)
