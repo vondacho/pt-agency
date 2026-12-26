@@ -26,19 +26,77 @@
       <label class="field"><span>{{ t('article.quotaMax') }}</span><input type="number" min="0" formControlName="quotaMax"></label>
     </div>
 
-    <h2>{{ t('article.whatItIs') }}</h2>
-    <div class="tags" role="group" [attr.aria-label]="t('article.profileTags')">
-      @for (tag of tags.value(); track tag) {
-        <label class="tag"><input type="checkbox" [checked]="hasTag('profile', tag)" (change)="toggleTag('profile', tag)"> {{ tag }}</label>
-      }
-    </div>
+    <fieldset class="choice">
+      <legend>{{ t('article.whatItIs') }}</legend>
+      <div class="choices">
+        @for (option of types; track option) {
+          <label class="card" [class.is-chosen]="type() === option">
+            <input type="radio" name="type" [value]="option" [checked]="type() === option" (change)="choose(option)">
+            <span><strong>{{ typeLabel(option) }}</strong><span class="muted">{{ typeHint(option) }}</span></span>
+          </label>
+        }
+      </div>
+    </fieldset>
 
-    <h2>{{ t('article.givesAccess') }} <span class="muted">{{ t('article.givesAccessNote') }}</span></h2>
-    <div class="tags" role="group" [attr.aria-label]="t('article.grantTags')">
-      @for (tag of tags.value(); track tag) {
-        <label class="tag"><input type="checkbox" [checked]="hasTag('grants', tag)" (change)="toggleTag('grants', tag)"> {{ tag }}</label>
+    @if (type()) {
+      @if (isAccess()) {
+        <h2>{{ t('article.validity') }}</h2>
+        <div class="form">
+          <label class="field">
+            <span>{{ t('article.duration') }}</span>
+            <select name="duration" (change)="duration.set($any($event.target).value)">
+              <option value="" [selected]="!duration()">{{ t('article.durationDefault') }}</option>
+              @for (d of durations; track d) { <option [value]="d" [selected]="duration() === d">{{ tagLabel(d) }}</option> }
+            </select>
+          </label>
+          <label class="tag">
+            <input type="checkbox" name="trial" [checked]="trial()" (change)="trial.set(!trial())">
+            <span>{{ tagLabel('TRIAL') }} <span class="muted">{{ t('article.trialNote') }}</span></span>
+          </label>
+        </div>
       }
-    </div>
+
+      <!-- a subscription or pass has rarely themes of its own: what it opens is asked below -->
+      @if (!isAccess() || themes().length) {
+        <fieldset class="choice">
+          <legend>{{ t('article.themes') }}</legend>
+          <p class="muted">{{ t(isSession() ? 'article.themesSessionNote' : 'article.themesNote') }}</p>
+          <div class="tags" data-group="themes">
+            @for (tag of themeOptions(); track tag) {
+              <label class="tag"><input type="checkbox" [value]="tag" [checked]="themes().includes(tag)" (change)="toggleTheme(tag)"> {{ tagLabel(tag) }}</label>
+            }
+          </div>
+          <div class="add-theme">
+            <input #theme name="theme" [attr.aria-label]="t('article.newTheme')" [placeholder]="t('article.newTheme')" (keydown.enter)="$event.preventDefault(); addTheme(theme)">
+            <button type="button" class="button" (click)="addTheme(theme)">{{ t('article.addTheme') }}</button>
+          </div>
+          @if (themeError()) { <p class="message" role="alert">{{ themeError() }}</p> }
+        </fieldset>
+      }
+
+      @if (isAccess()) {
+        <fieldset class="choice">
+          <legend>{{ t('article.givesAccess') }}</legend>
+          <p class="muted">{{ t('article.givesAccessNote') }}</p>
+          <div class="tags" data-group="grants">
+            @for (tag of grantOptions(); track tag) {
+              <label class="tag"><input type="checkbox" [value]="tag" [checked]="grants().includes(tag)" (change)="toggleGrant(tag)"> {{ grantLabel(tag) }}</label>
+            }
+          </div>
+        </fieldset>
+      }
+
+      @if (matches(); as found) {
+        <div class="matches" aria-live="polite">
+          @if (found.length) {
+            <strong>{{ t(isAccess() ? 'article.opens' : 'article.openedBy') }}</strong>
+            @for (a of found; track a.id) { <span class="badge" [class.is-ok]="a.onSale">{{ a.name }}@if (!a.onSale) { ({{ t('articles.closed') }})}</span> }
+          } @else {
+            <span class="badge is-caution">{{ t(isAccess() ? 'article.opensNothing' : 'article.openedByNothing') }}</span>
+          }
+        </div>
+      }
+    }
 
     @if (isProgram()) {
       <h2>{{ t('article.programme') }}</h2>

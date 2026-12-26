@@ -1,4 +1,4 @@
-import { HttpClient, httpResource } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -35,13 +35,11 @@ export interface Template {
 }
 
 /** The kinds the list filters on. */
-export const KINDS = ['SESSION', 'SUBSCRIPTION', 'PASS'] as const;
+export const KINDS = ['SESSION', 'SUBSCRIPTION', 'PASS', 'PROGRAM'] as const;
 
 @Injectable({ providedIn: 'root' })
 export class ArticlesService {
   private readonly http = inject(HttpClient);
-
-  readonly tags = httpResource<string[]>(() => '/api/articles/tags', { defaultValue: [] });
 
   /** The business's programme templates (asked when a programme is written). */
   templates(): Promise<Template[]> {

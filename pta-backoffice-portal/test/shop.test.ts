@@ -82,8 +82,23 @@ describe('the articles', () => {
     const res = await request(bo.app).get('/api/articles').set('Cookie', dana);
     expect(res.status).toBe(502);
     expect(res.body.detail).toBe('The articles are temporarily unavailable.');
-    const tags = await request(bo.app).get('/api/articles/tags').set('Cookie', dana);
-    expect(tags.body).toContain('PERSONAL_TRAINING');
+  });
+
+  it('keep how they are booked as an appointment when changed, while they are individual sessions', async () => {
+    const id = '10000000-0000-0000-0000-000000000001';
+    const appointment = { durationMinutes: 60, formats: [{ format: 'HOME', price: 110 }], maxPeople: 1, equipmentIncluded: true };
+    bo.stub.on('GET', `/articles/${id}`, { json: { ...article(id, 'Personal training', yearAgo, null, 'SESSION', 'PERSONAL_TRAINING'), appointment } });
+    bo.stub.on('PUT', `/articles/${id}`, { status: 204 });
+    const change = async (...profile: string[]) => {
+      const res = await request(bo.app).put(`/api/articles/${id}`).set('Cookie', dana).set('X-PTA-Request', '1')
+        .send({ name: 'Personal training', description: 'One to one', validFrom: day, price: 95, profile, grants: [] });
+      expect(res.status).toBe(200);
+      return bo.stub.received('PUT', `/articles/${id}`).at(-1)!.body.appointment;
+    };
+    expect(await change('SESSION', 'PERSONAL_TRAINING')).toEqual(appointment);
+    expect(await change('SESSION', 'MASSAGE')).toEqual(appointment);
+    expect(await change('SESSION', 'COURSE')).toBeUndefined();
+    expect(await change('PASS')).toBeUndefined();
   });
 
   it("sell one of the business's programme templates", async () => {

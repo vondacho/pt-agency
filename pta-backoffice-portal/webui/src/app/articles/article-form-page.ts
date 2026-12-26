@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
@@ -6,10 +6,14 @@ import { problemDetail, today } from '../api';
 import { AuthService } from '../auth/auth.service';
 import { t } from '../i18n/i18n';
 import { Article, ArticlesService, Template } from './articles.service';
+import {
+  ArticleType, DURATIONS, isAccess, isSession, opens, read, tagLabel, themesFor, themeTag, toggleGrant, typeHint, typeLabel, TYPES, write,
+} from './badges';
 
 /**
- * An article to create or change: name, description, days on sale, price, what it is (profile tags) and what it gives
- * access to (grant tags), an optional quota of sessions, and the course details of a session article.
+ * An article to create or change: name, description, days on sale, price, an optional quota of sessions, what it is
+ * (its type, its validity, its themes: see badges.ts), what a subscription or pass gives access to, and the course
+ * details of a session article. It shows which passes open a session, and which sessions a pass opens.
  */
 @Component({
   selector: 'pta-article-form-page',
@@ -24,7 +28,6 @@ export class ArticleFormPage {
   /** The article's id from the route; undefined for a new article. */
   readonly id = input<string>();
 
-  protected readonly tags = this.service.tags;
   protected readonly t = t;
   /** the business's currency, for the price */
   protected readonly currency = inject(AuthService).currency;
@@ -41,8 +44,6 @@ export class ArticleFormPage {
     validFrom: [today(), Validators.required],
     validTo: [''],
     price: [0, [Validators.required, Validators.min(0)]],
-    profile: [[] as string[]],
-    grants: [[] as string[]],
     quotaMin: [null as number | null],
     quotaMax: [null as number | null],
     level: [''],
@@ -57,16 +58,51 @@ export class ArticleFormPage {
     return this.form.controls.objectives;
   }
 
-  protected readonly isSession = signal(false);
+  protected readonly types = TYPES;
+  protected readonly durations = DURATIONS;
+  protected readonly typeLabel = typeLabel;
+  protected readonly typeHint = typeHint;
+  protected readonly tagLabel = tagLabel;
+
+  /** what the article is; null until chosen, for a new article */
+  protected readonly type = signal<ArticleType | null>(null);
+  protected readonly duration = signal('');
+  protected readonly trial = signal(false);
+  protected readonly themes = signal<string[]>([]);
+  protected readonly grants = signal<string[]>([]);
+  protected readonly themeError = signal('');
+
+  protected readonly isSession = computed(() => isSession(this.type()));
+  protected readonly isAccess = computed(() => isAccess(this.type()));
   /** a programme (PROGRAM): sells one of the business's templates */
-  protected readonly isProgram = signal(false);
+  protected readonly isProgram = computed(() => this.type() === 'PROGRAM');
   protected readonly templates = signal<Template[] | null>(null);
 
+  /** The business's articles: their themes to choose from, and what opens what; null when they cannot be read. */
+  private readonly articles = signal<Article[] | null>(null);
+  protected readonly themeOptions = computed(() => themesFor(this.type(), this.articles() ?? [], this.themes()));
+  protected readonly grantOptions = computed(() => [
+    'COURSE', 'PERSONAL_TRAINING', ...themesFor(this.type(), this.articles() ?? [], this.grants())
+      .filter(tag => tag !== 'SESSION' && tag !== 'COURSE' && tag !== 'PERSONAL_TRAINING'),
+  ]);
+  private readonly profile = computed(() => {
+    const type = this.type();
+    return type ? write({ type, duration: this.duration(), trial: this.trial(), themes: this.themes() }) : [];
+  });
+  /** The subscriptions and passes opening this session, or the sessions this one opens; null: neither, or unknown. */
+  protected readonly matches = computed(() => {
+    const others = this.articles()?.filter(a => a.id !== this.id());
+    if (!others || !(this.isSession() || this.isAccess())) return null;
+    const self = { profile: this.profile(), grants: this.grants() };
+    return this.isAccess()
+      ? others.filter(a => isSession(read(a.profile).type) && opens(self, a))
+      : others.filter(a => isAccess(read(a.profile).type) && opens(a, self));
+  });
+
   constructor() {
-    this.form.controls.profile.valueChanges.subscribe(profile => {
-      this.isSession.set(profile.includes('SESSION'));
-      this.isProgram.set(profile.includes('PROGRAM'));
-      if (this.isProgram() && this.templates() === null) {
+    this.service.list(null).then(list => this.articles.set(list), () => this.articles.set(null));
+    effect(() => {
+      if (this.isProgram() && untracked(this.templates) === null) {
         this.templates.set([]);
         this.service.templates().then(list => this.templates.set(list)).catch(e => this.error.set(problemDetail(e)));
       }
@@ -77,13 +113,30 @@ export class ArticleFormPage {
     });
   }
 
-  protected hasTag(control: 'profile' | 'grants', tag: string): boolean {
-    return this.form.controls[control].value.includes(tag);
+  protected choose(type: ArticleType) {
+    this.type.set(type);
   }
 
-  protected toggleTag(control: 'profile' | 'grants', tag: string) {
-    const current = this.form.controls[control].value;
-    this.form.controls[control].setValue(current.includes(tag) ? current.filter(t => t !== tag) : [...current, tag]);
+  protected toggleTheme(tag: string) {
+    this.themes.update(themes => themes.includes(tag) ? themes.filter(theme => theme !== tag) : [...themes, tag]);
+  }
+
+  protected addTheme(input: HTMLInputElement) {
+    if (!input.value.trim()) return;
+    const tag = themeTag(input.value);
+    this.themeError.set(tag ? '' : t('article.themeReserved', { name: input.value.trim() }));
+    if (!tag) return;
+    if (!this.themes().includes(tag)) this.toggleTheme(tag);
+    input.value = '';
+  }
+
+  protected toggleGrant(tag: string) {
+    this.grants.update(grants => toggleGrant(grants, tag));
+  }
+
+  /** What a pass opens, in the plural for the kinds of sessions. */
+  protected grantLabel(tag: string): string {
+    return tag === 'COURSE' ? t('article.groupClasses') : tag === 'PERSONAL_TRAINING' ? t('article.personalSessions') : tagLabel(tag);
   }
 
   protected addObjective(text = '') {
@@ -103,10 +156,16 @@ export class ArticleFormPage {
       (a.course?.objectives ?? []).forEach(o => this.addObjective(o));
       this.form.patchValue({
         name: a.name, description: a.description, validFrom: a.validFrom, validTo: a.validTo ?? '', price: a.price,
-        profile: a.profile ?? [], grants: a.grants ?? [], quotaMin: a.quotaMin ?? null, quotaMax: a.quotaMax ?? null,
+        quotaMin: a.quotaMin ?? null, quotaMax: a.quotaMax ?? null,
         level: a.course?.level ?? '', prerequisites: a.course?.prerequisites ?? '', whatToBring: a.course?.whatToBring ?? '',
         cancellationHours: a.course?.cancellationHours ?? null, program: a.program ?? '',
       });
+      const badges = read(a.profile);
+      this.type.set(badges.type);
+      this.duration.set(badges.duration);
+      this.trial.set(badges.trial);
+      this.themes.set(badges.themes);
+      this.grants.set(a.grants ?? []);
       this.onSale.set(a.onSale ?? null);
     } catch (e) {
       this.error.set(problemDetail(e));
@@ -121,6 +180,10 @@ export class ArticleFormPage {
       this.error.set(t('article.required'));
       return;
     }
+    if (!this.type()) {
+      this.error.set(t('article.chooseType'));
+      return;
+    }
     const v = this.form.getRawValue();
     const objectives = v.objectives.map(o => o.trim()).filter(o => o);
     if (this.isProgram() && !v.program) {
@@ -129,7 +192,7 @@ export class ArticleFormPage {
     }
     const article: Article = {
       id: this.id(), name: v.name, description: v.description, validFrom: v.validFrom, validTo: v.validTo || null,
-      price: Number(v.price), profile: v.profile, grants: v.grants, quotaMin: v.quotaMin, quotaMax: v.quotaMax,
+      price: Number(v.price), profile: this.profile(), grants: this.isAccess() ? this.grants() : [], quotaMin: v.quotaMin, quotaMax: v.quotaMax,
       course: this.isSession() ? {
         objectives, level: v.level || null, prerequisites: v.prerequisites || null, whatToBring: v.whatToBring || null,
         cancellationHours: v.cancellationHours,

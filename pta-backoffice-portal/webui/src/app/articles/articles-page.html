@@ -5,7 +5,7 @@
     <select [value]="kind() ?? ''" (change)="kind.set($any($event.target).value || null)">
       <option value="">{{ t('common.all') }}</option>
       @for (k of kinds; track k) {
-        <option [value]="k">{{ k }}</option>
+        <option [value]="k">{{ kindLabel(k) }}</option>
       }
     </select>
   </label>
@@ -28,7 +28,7 @@
         <tr class="link" (click)="open(article)">
           <td><a [routerLink]="['/articles', article.id]" (click)="$event.stopPropagation()">{{ article.name }}</a></td>
           <td>
-            @for (tag of article.profile; track tag) { <span class="badge">{{ tag }}</span> }
+            @for (label of labels(article.profile); track label) { <span class="badge">{{ label }}</span> }
           </td>
           <td class="num">{{ price(article.price) }}</td>
           <td>{{ t('articles.fromTo', { from: day(article.validFrom) }) }}@if (article.validTo) {{{ t('articles.to', { to: day(article.validTo) }) }}}</td>

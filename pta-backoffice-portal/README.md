@@ -8,7 +8,14 @@ the business it serves. It stores no data.
 - **Articles**: the shop's sessions, subscriptions, passes and programmes; create, change, close (no longer on sale) or
   remove. A programme (`PROGRAM`) sells one of the business's templates (pta-training's, chosen in the form): once
   paid online, the customer gets their own copy, assigned to them, which their coach may adapt.
-  To let newcomers try the business, sell a pass tagged `TRIAL` (e.g. one class at a reduced price): only someone who
+  The form asks what the article is (group class: `SESSION` and `COURSE`; personal training: `SESSION` and
+  `PERSONAL_TRAINING`; another session: `SESSION`; subscription, pass, programme or product), how long a subscription
+  or pass is valid, and themes, the usual ones or the business's own (`ZUMBA`); the tags are written from these
+  (`webui/src/app/articles/badges.ts`). A subscription or pass opens a session when it grants **all** the session's
+  tags: the form shows which open a session, or which sessions one opens. How a session is booked as an appointment
+  (duration, formats) is not edited here, and kept when the article changes, unless it becomes a group class or is no
+  longer a session.
+  To let newcomers try the business, sell a pass marked as a trial (`TRIAL`) (e.g. one class at a reduced price): only someone who
   has never been a customer may buy it.
 - **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription
   starts on the chosen day) or turn down. The menu shows how many are waiting.

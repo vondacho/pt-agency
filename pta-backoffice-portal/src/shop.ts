@@ -5,13 +5,6 @@ import {
 import { compareIgnoringCase, inBusiness, type Json, type Services } from './services.ts';
 
 const UNAVAILABLE = 'The articles are temporarily unavailable.';
-/** The tags pta-shopping knows, to choose from in the forms; others may be typed. */
-export const KNOWN_TAGS = [
-  'SESSION', 'COURSE', 'PERSONAL_TRAINING', 'SUBSCRIPTION', 'PASS',
-  'ONE_YEAR', 'THREE_MONTHS', 'TWO_MONTHS', 'ONE_MONTH', 'ONE_WEEK', 'ONE_DAY', 'ONE_SESSION',
-  'DRINK', 'SNACK', 'MASS_GAINER', 'WELLNESS', 'SAUNA', 'HAMMAM', 'SWIMMING', 'MASSAGE', 'FREE', 'CHARGEABLE',
-  'PROGRAM',
-];
 
 /** An article as the back office shows and edits it; onSale: whether it is on sale today. */
 export function articleView(a: Json, day: string): Json {
@@ -60,6 +53,16 @@ function toArticle(input: Json): Json {
   };
 }
 
+/**
+ * How the article is booked as an appointment (duration, formats, people), which the form does not show: kept as it
+ * is, unless the article stops being a session or becomes a group class.
+ */
+function keptAppointment(before: Json, profile: Json[]): Json | null {
+  const after = new Set(profile.map((t) => t.name));
+  const becomesGroupClass = after.has('COURSE') && !names(before.profile).includes('COURSE');
+  return after.has('SESSION') && !becomesGroupClass ? before.appointment ?? null : null;
+}
+
 function names(tags: Json[] | null | undefined): string[] {
   return [...new Set((tags ?? []).map((t) => String(t.name)))].sort();
 }
@@ -99,9 +102,6 @@ export function shopRoutes(api: Router, services: Services): void {
     res.json(all.map((a) => articleView(a, day))
       .sort((a, b) => (a.name == null ? (b.name == null ? 0 : 1) : b.name == null ? -1 : compareIgnoringCase(a.name, b.name))));
   });
-  api.get('/articles/tags', (_req, res) => {
-    res.json(KNOWN_TAGS);
-  });
   /** The business's programme templates (pta-training's), for a programme article to sell. */
   api.get('/articles/programs', async (req, res) => {
     const programs = await services.training.get<Json[]>('/programs', inBusiness(req, { query: { templates: true } }))
@@ -122,6 +122,9 @@ export function shopRoutes(api: Router, services: Services): void {
   api.put('/articles/:id', async (req, res) => {
     const id = uuid(req.params.id);
     const article = toArticle(required(req.body));
+    // the shop replaces every value of the article
+    const before = await shopping.get<Json>(`/articles/${id}`, inBusiness(req)).catch(relay);
+    article.appointment = keptAppointment(before, article.profile);
     await shopping.put(`/articles/${id}`, inBusiness(req, { body: article })).catch(relay);
     res.json(articleView(await shopping.get(`/articles/${id}`, inBusiness(req)).catch(relay), today()));
   });
