@@ -322,5 +322,12 @@ describe('the SPA', () => {
     spa(app, { dist: path.relative(process.cwd(), dir) });
     const page = await request(app).get('/some/route');
     expect([page.status, page.text]).toEqual([200, '<app-root></app-root>']);
+    // what the build names by its content is kept for good, in whichever case; the rest is checked again
+    for (const file of ['main-GZB5MA62.js', 'chunk-BJCoc1pC.js', 'chunk-Cr7nR_v3.js', 'plain.js']) writeFileSync(path.join(dir, file), '');
+    const cached = async (file: string) => (await request(app).get(`/${file}`)).headers['cache-control'].includes('immutable');
+    expect(await Promise.all(['main-GZB5MA62.js', 'chunk-BJCoc1pC.js', 'chunk-Cr7nR_v3.js', 'plain.js'].map(cached)))
+      .toEqual([true, true, true, false]);
+    // a file of an earlier build: the index, not kept
+    expect((await request(app).get('/chunk-00000000.js')).headers['cache-control']).toBe('no-cache');
   });
 });
