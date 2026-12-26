@@ -138,12 +138,14 @@ export class ArticleFormPage {
   }
 
   protected translate(language: string, field: keyof Translation, text: string) {
-    this.translations.update(all => ({ ...all, [language]: { ...all[language], [field]: text } }));
+    // one objective per line
+    const value = field === 'objectives' ? text.split('\n') : text;
+    this.translations.update(all => ({ ...all, [language]: { ...all[language], [field]: value } }));
   }
 
   protected translated(language: string): boolean {
     const words = this.translations()[language];
-    return !!(words?.name?.trim() || words?.description?.trim());
+    return [words?.name, words?.description, ...(this.isSession() ? [words?.whatToBring, ...(words?.objectives ?? [])] : [])].some(w => w?.trim());
   }
 
   protected toggleGrant(tag: string) {
@@ -215,7 +217,9 @@ export class ArticleFormPage {
         cancellationHours: v.cancellationHours,
       } : null,
       program: this.isProgram() ? v.program : null,
-      translations: this.translations(),
+      // only a session has course details
+      translations: this.isSession() ? this.translations() : Object.fromEntries(Object.entries(this.translations())
+        .map(([language, words]) => [language, { name: words.name, description: words.description }])),
     };
     await this.run(async () => {
       const result = await this.service.save(article);

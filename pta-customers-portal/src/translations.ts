@@ -17,6 +17,14 @@ export const namesOf = (article: Json | undefined) => by(article, 'name');
 /** The article's description in its other languages; undefined when it has none. */
 export const descriptionsOf = (article: Json | undefined) => by(article, 'description');
 
+/** What the course works on and what to bring, in the article's other languages; undefined when it has none. */
+export function courseTextsOf(article: Json | undefined): Record<string, { objectives?: string[]; whatToBring?: string }> | undefined {
+  const texts = Object.entries<Json>(article?.translations ?? {})
+    .filter(([, t]) => t?.objectives?.length || t?.whatToBring)
+    .map(([l, t]) => [l, { objectives: t.objectives?.length ? t.objectives : undefined, whatToBring: t.whatToBring ?? undefined }]);
+  return texts.length ? Object.fromEntries(texts) : undefined;
+}
+
 const key = (name: unknown) => String(name ?? '').trim().toLowerCase();
 
 /**

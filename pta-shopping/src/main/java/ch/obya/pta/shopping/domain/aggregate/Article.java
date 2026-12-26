@@ -45,7 +45,7 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             AppointmentDetails appointment,
             /* the programme template sold (pta-training's), for a PROGRAM article; absent for other articles */
             java.util.UUID program,
-            /* the name and description in other languages, by language; never null */
+            /* the words translated, by language; never null */
             Map<String, Translation> translations) {
 
         public State {
@@ -99,7 +99,7 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             return this;
         }
 
-        /** Replaces the translations of the name and description, by language; null: keeps them. */
+        /** Replaces the translations, by language; null: keeps them. */
         public Modifier translate(Map<String, Translation> translations) {
             if (translations != null) stateBuilder.translations(translations);
             return this;

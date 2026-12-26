@@ -40,6 +40,14 @@
               <label class="field wide"><span>{{ t('article.description') }}</span>
                 <textarea [name]="'description-' + l" [attr.lang]="l" [value]="translations()[l]?.description ?? ''" [placeholder]="form.controls.description.value" (input)="translate(l, 'description', $any($event.target).value)"></textarea>
               </label>
+              @if (isSession()) {
+                <label class="field wide"><span>{{ t('article.objectivesLines') }}</span>
+                  <textarea [name]="'objectives-' + l" rows="4" [attr.lang]="l" [value]="(translations()[l]?.objectives ?? []).join('\n')" [placeholder]="objectives.value.join('\n')" (input)="translate(l, 'objectives', $any($event.target).value)"></textarea>
+                </label>
+                <label class="field wide"><span>{{ t('article.whatToBring') }}</span>
+                  <textarea [name]="'whatToBring-' + l" [attr.lang]="l" [value]="translations()[l]?.whatToBring ?? ''" [placeholder]="form.controls.whatToBring.value" (input)="translate(l, 'whatToBring', $any($event.target).value)"></textarea>
+                </label>
+              }
             </div>
           </details>
         }

@@ -84,8 +84,9 @@ export const es: Messages = {
     closed: 'Cerrado',
   },
   article: {
-    translations: "Nombre y descripción en otros idiomas",
-    translationsNote: "Los clientes los ven en su idioma. Lo que dejes vacío se muestra tal como está escrito arriba. Los pagos usan siempre el nombre de arriba.",
+    translations: "Traducciones",
+    translationsNote: "Los clientes ven estos textos en su idioma. Lo que dejes vacío se muestra con el texto principal del artículo. Los pagos usan siempre el nombre principal.",
+    objectivesLines: "Objetivos, uno por línea",
     translated: "traducido",
     notTranslated: "sin traducir",
     programme: "El programa vendido",

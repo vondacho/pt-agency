@@ -119,7 +119,7 @@ describe('ArticleFormPage', () => {
     create.flush({ id: 'a10', name: 'Programme Dance fit', onSale: true });
   });
 
-  it('translates the name and description in the other languages, the rest kept', async () => {
+  it('translates its words in the other languages, the rest kept', async () => {
     configure(['fr', 'en'], 'fr');
     const fixture = TestBed.createComponent(ArticleFormPage);
     fixture.componentRef.setInput('id', 's1');
@@ -133,13 +133,13 @@ describe('ArticleFormPage', () => {
     expect([...page.querySelectorAll('.translations details')].map(d => d.getAttribute('data-lang'))).toEqual(['en']);
     const field = (name: string) => page.querySelector<HTMLInputElement>(`[name=${name}-en]`)!;
     expect(field('name').value).toBe('Soft yoga');
-    for (const [name, value] of [['name', 'Gentle yoga'], ['description', 'For all']]) {
+    for (const [name, value] of [['name', 'Gentle yoga'], ['description', 'For all'], ['objectives', 'Breathe\nStretch'], ['whatToBring', 'A mat']]) {
       field(name).value = value;
       field(name).dispatchEvent(new Event('input'));
     }
     page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
     expect(http.expectOne('/api/articles/s1').request.body).toEqual(expect.objectContaining({ name: 'Yoga doux',
-      translations: { en: { name: 'Gentle yoga', description: 'For all' }, de: { name: 'Sanftes Yoga' } } }));
+      translations: { en: { name: 'Gentle yoga', description: 'For all', objectives: ['Breathe', 'Stretch'], whatToBring: 'A mat' }, de: { name: 'Sanftes Yoga' } } }));
     configure(null, 'en');
   });
 

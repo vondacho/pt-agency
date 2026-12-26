@@ -4,7 +4,7 @@ import {
 } from '@pta/portal-kit';
 import type { Participant } from './participant.ts';
 import type { Services } from './services.ts';
-import { descriptionsOf, namesOf, translated, withTitles } from './translations.ts';
+import { courseTextsOf, descriptionsOf, namesOf, translated, withTitles } from './translations.ts';
 
 type Json = Record<string, any>;
 const FORMATS = new Set(['HOME', 'REMOTE', 'GYM']);
@@ -99,6 +99,7 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
       session: withTitles(details.session, article ? [article] : []),
       course: course == null ? null : {
         objectives: course.objectives, level: course.level, prerequisites: course.prerequisites, whatToBring: course.whatToBring,
+        translations: courseTextsOf(article),
       },
       instructor: details.instructor,
       venue: details.venue,

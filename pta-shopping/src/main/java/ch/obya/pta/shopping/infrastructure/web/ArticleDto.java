@@ -28,7 +28,7 @@ public record ArticleDto(
         ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment,
         /* the programme template sold, for a PROGRAM article */
         java.util.UUID program,
-        /* the name and description in other languages, by language; absent from a change: kept */
+        /* the words translated, by language; absent from a change: kept */
         Map<String, Translation> translations
 ) {
     public static ArticleDto from(Article article) {

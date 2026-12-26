@@ -66,13 +66,15 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
     public Integer maxPeople;
     public Boolean equipmentIncluded;
 
-    /** the name and description in other languages, by language */
+    /** the words translated, by language */
     public Map<String, TranslationDocument> translations;
 
-    /** The name and description in another language; null: not translated. */
+    /** An article's words in another language; null: not translated. */
     public static class TranslationDocument {
         public String name;
         public String description;
+        public List<String> objectives;
+        public String whatToBring;
     }
 
     /** A format of an appointment service and its price. */
@@ -121,7 +123,7 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
         if (hasCourse() || appointmentMinutes != null || program != null || translations != null) {
             article.modify()
                     .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
-                            Map.Entry::getKey, e -> new Translation(e.getValue().name, e.getValue().description))))
+                            Map.Entry::getKey, e -> new Translation(e.getValue().name, e.getValue().description, e.getValue().objectives, e.getValue().whatToBring))))
                     .sells(program == null ? null : UUID.fromString(program))
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
@@ -168,6 +170,8 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
             var document = new TranslationDocument();
             document.name = t.name();
             document.description = t.description();
+            document.objectives = new ArrayList<>(t.objectives());
+            document.whatToBring = t.whatToBring();
             this.translations.put(language, document);
         });
         return this;

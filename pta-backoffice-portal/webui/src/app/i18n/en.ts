@@ -83,8 +83,9 @@ export const en = {
     closed: 'Closed',
   },
   article: {
-    translations: "Name and description in other languages",
-    translationsNote: "Customers see them in their language. What you leave empty is shown as written above. Payments always use the name above.",
+    translations: "Translations",
+    translationsNote: "Customers see these in their language. What you leave empty is shown in the article’s main wording. Payments always use the main name.",
+    objectivesLines: "Objectives, one per line",
     translated: "translated",
     notTranslated: "not translated",
     programme: "The programme sold",

@@ -9,7 +9,9 @@ import { Texts } from '../i18n/translated';
 export interface SessionOverview {
   session: Session;
   /** What the course is about; absent when the catalogue is unavailable. */
-  course?: { objectives: string[]; level?: string; prerequisites?: string; whatToBring?: string };
+  course?: { objectives: string[]; level?: string; prerequisites?: string; whatToBring?: string;
+    /** the objectives (all of them) and what to bring, by language, where translated */
+    translations?: Partial<Record<string, { objectives?: string[]; whatToBring?: string }>> };
   instructor?: { id: string; name: string; bio?: string };
   venue?: { id: string; name: string; address?: string; accessNotes?: string; mapUrl?: string };
   /** The session's own note, e.g. "Focus on core strength this week." */

@@ -84,8 +84,9 @@ export const pt: Messages = {
     closed: 'Fechado',
   },
   article: {
-    translations: "Nome e descrição noutras línguas",
-    translationsNote: "Os clientes veem-nos na sua língua. O que deixar vazio aparece como está escrito acima. Os pagamentos usam sempre o nome acima.",
+    translations: "Traduções",
+    translationsNote: "Os clientes veem estes textos na sua língua. O que deixar vazio aparece com o texto principal do artigo. Os pagamentos usam sempre o nome principal.",
+    objectivesLines: "Objetivos, um por linha",
     translated: "traduzido",
     notTranslated: "não traduzido",
     programme: "O programa vendido",

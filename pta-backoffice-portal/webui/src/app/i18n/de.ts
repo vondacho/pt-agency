@@ -84,8 +84,9 @@ export const de: Messages = {
     closed: 'Geschlossen',
   },
   article: {
-    translations: "Name und Beschreibung in weiteren Sprachen",
-    translationsNote: "Kunden sehen sie in ihrer Sprache. Was Sie leer lassen, wird wie oben geschrieben angezeigt. Zahlungen verwenden immer den Namen oben.",
+    translations: "Übersetzungen",
+    translationsNote: "Kunden sehen diese Texte in ihrer Sprache. Was Sie leer lassen, wird im Haupttext des Artikels angezeigt. Zahlungen verwenden immer den Hauptnamen.",
+    objectivesLines: "Ziele, eines pro Zeile",
     translated: "übersetzt",
     notTranslated: "nicht übersetzt",
     programme: "Das verkaufte Programm",

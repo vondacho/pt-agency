@@ -60,7 +60,7 @@ class ArticleRepositoryAdapterTest {
     void saved_article_should_be_found_with_the_same_state_and_without_creation_event(UniAsserter asserter) {
         var article = article("Yoga " + System.nanoTime(),
                 Set.of(Tag.Default.SESSION.toTag(), Tag.Default.COURSE.toTag()), Set.of(), Quota.of(1, 12));
-        article.modify().translate(Map.of("en", new Translation("Yoga for all", null), "de", new Translation("Yoga", "Für alle"))).done();
+        article.modify().translate(Map.of("en", new Translation("Yoga for all", null), "de", new Translation("Yoga", "Für alle", List.of("Atmen", "Dehnen"), "Eine Matte"))).done();
         article.domainEvents();
 
         asserter.assertThat(

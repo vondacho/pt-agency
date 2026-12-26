@@ -66,13 +66,14 @@ function keptAppointment(before: Json, profile: Json[]): Json | null {
   return after.has('SESSION') && !becomesGroupClass ? before.appointment ?? null : null;
 }
 
-/** The name and description by language, undefined when absent; the blank ones are left out by the shop. */
+/** The words translated, by language, undefined when absent; the blank ones are left out by the shop. */
 function translationsOf(value: unknown): Json | undefined {
   if (value == null) return undefined;
   if (typeof value !== 'object' || Array.isArray(value)) throw problem(400, 'The request is not valid.');
   return Object.fromEntries(Object.entries(value as Json).map(([language, words]) => {
     if (!/^[a-z]{2}$/.test(language) || words == null || typeof words !== 'object') throw problem(400, 'The request is not valid.');
-    return [language, { name: bodyText(words.name), description: bodyText(words.description) }];
+    return [language, { name: bodyText(words.name), description: bodyText(words.description),
+      objectives: bodyTexts(words.objectives), whatToBring: bodyText(words.whatToBring) }];
   }));
 }
 

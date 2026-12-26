@@ -129,6 +129,12 @@ components:
           type: string
         description:
           type: string
+        objectives:
+          type: array
+          items:
+            type: string
+        whatToBring:
+          type: string
     UUID:
       type: string
       format: uuid

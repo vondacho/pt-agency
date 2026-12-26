@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { setLang } from '../i18n/i18n';
 import { addDays, startOfWeek, today } from './calendar';
 import { SessionOverviewDialog } from './session-overview';
 import { SessionOverview } from './session-overview.model';
@@ -93,6 +94,22 @@ describe('SessionOverviewDialog', () => {
     expect(dialog.querySelector('.note')?.textContent).toBe('Partner challenge');
     // the other tabs' content is not on the page meanwhile
     expect(dialog.textContent).not.toContain('Avenue de Milan');
+  });
+
+  it('tells the objectives and what to bring in the language chosen, else as written', async () => {
+    setLang('fr');
+    const { fixture, dialog } = await render(overview({ course: { objectives: ['Outdoor circuits', 'Team spirit'], whatToBring: 'Water and a mat.',
+      translations: { fr: { objectives: ['Esprit d’équipe'] }, de: { whatToBring: 'Wasser' } } } }));
+    const objectives = () => [...dialog.querySelectorAll('.objectives li')].map(li => li.textContent);
+    expect(objectives()).toEqual(['Esprit d’équipe']);
+    dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]')[2].click();
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('Water and a mat.');
+    setLang('de');
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('Wasser');
+    setLang('en');
+    localStorage.removeItem('pta-lang');
   });
 
   it('tells where and with whom', async () => {

@@ -459,6 +459,7 @@ td .badge + .badge {
 }
 
 .objectives {
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 1rem;
 
   .objective {
@@ -467,6 +468,7 @@ td .badge + .badge {
 
     input {
       flex: 1;
+      min-width: 0;
     }
   }
 }

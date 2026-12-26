@@ -183,6 +183,15 @@
           },
           "description" : {
             "type" : "string"
+          },
+          "objectives" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "whatToBring" : {
+            "type" : "string"
           }
         }
       },

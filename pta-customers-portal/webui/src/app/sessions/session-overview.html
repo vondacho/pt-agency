@@ -49,10 +49,10 @@
               <p class="note">{{ o.note }}</p>
             }
             @if (o.course; as course) {
-              @if (course.objectives.length) {
+              @if (objectives().length) {
                 <h3>{{ t('overview.workOn') }}</h3>
                 <ul class="objectives">
-                  @for (objective of course.objectives; track $index) {
+                  @for (objective of objectives(); track $index) {
                     <li>{{ objective }}</li>
                   }
                 </ul>
@@ -140,10 +140,10 @@
                   <dd><p>{{ o.course!.prerequisites }}</p></dd>
                 </div>
               }
-              @if (o.course?.whatToBring) {
+              @if (whatToBring()) {
                 <div>
                   <dt>{{ t('overview.whatToBring') }}</dt>
-                  <dd><p>{{ o.course!.whatToBring }}</p></dd>
+                  <dd><p>{{ whatToBring() }}</p></dd>
                 </div>
               }
             </dl>

@@ -10,10 +10,13 @@ export interface Course {
   cancellationHours?: number | null;
 }
 
-/** An article's name and description in another language; blank or absent: not translated. */
+/** An article's words in another language; blank or absent: not translated. */
 export interface Translation {
   name?: string | null;
   description?: string | null;
+  /** in place of all the article's own */
+  objectives?: string[] | null;
+  whatToBring?: string | null;
 }
 
 export interface Article {
