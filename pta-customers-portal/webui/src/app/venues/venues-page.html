@@ -11,9 +11,9 @@
 } @else if (venues.value().length === 0) {
   <p class="muted">{{ t('venues.empty') }}</p>
 } @else {
-  @if (pins().length) {
+  @if (pins().length > 1) {
     <div class="map">
-      <button type="button" class="toggle" [attr.aria-expanded]="mapShown()" (click)="mapShown.set(!mapShown())">{{ t(mapShown() ? 'overview.hideMap' : 'overview.showMap') }}</button>
+      <button type="button" class="toggle" [attr.aria-expanded]="mapShown()" (click)="mapShown.set(!mapShown())">{{ t(mapShown() ? 'overview.hideMap' : 'venues.showAll') }}</button>
       @if (mapShown()) {
         <pta-venue-map [pins]="pins()" (selected)="select($event)" />
       }
@@ -29,7 +29,10 @@
         <h2>{{ venue.name }}</h2>
         @if (venue.address) { <p>{{ venue.address }}</p> }
         @if (venue.accessNotes) { <p class="muted">{{ venue.accessNotes }}</p> }
-        @if (mapLink(venue); as link) {
+        @if (pinOf().get(venue.id); as pin) {
+          <pta-map-toggle [pins]="pin" [country]="venue.country" [venue]="venue.name" />
+        }
+        @if (venue.mapUrl; as link) {
           <p><a [href]="link" target="_blank" rel="noopener" [attr.aria-label]="t('overview.openMap') + ' · ' + venue.name + t('overview.newTab')">{{ t('overview.openMap') }}</a></p>
         }
         @if (sessions.hasValue() && !sessions.isLoading()) {

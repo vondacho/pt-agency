@@ -172,6 +172,7 @@ export const es: Messages = {
   venues: {
     title: 'Lugares',
     intro: 'Dónde se celebran nuestras sesiones, y las próximas en cada lugar.',
+    showAll: 'Mostrar todos en el mapa',
     next: 'Próximas sesiones',
     none: 'Ninguna sesión en las próximas cuatro semanas.',
     empty: 'Todavía no hay ningún lugar.',

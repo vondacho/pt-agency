@@ -170,6 +170,7 @@ export const en = {
   venues: {
     title: 'Venues',
     intro: 'Where our sessions take place, and the next ones there.',
+    showAll: 'Show all on the map',
     next: 'Next sessions',
     none: 'No session in the next four weeks.',
     empty: 'No venue yet.',
