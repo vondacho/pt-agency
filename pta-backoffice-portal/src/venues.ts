@@ -1,14 +1,28 @@
 import { randomUUID } from 'node:crypto';
 import type { Router } from 'express';
-import { bodyText, problem, relayDetail, uuid } from '@pta/portal-kit';
+import { bodyNumber, bodyText, problem, relayDetail, uuid } from '@pta/portal-kit';
 import { inBusiness, type Json, type Services } from './services.ts';
 
 const UNAVAILABLE = 'The venues are temporarily unavailable.';
 
+/** Where the venue is on the map, in degrees; null when it is not placed. */
+function position(value: unknown): Json | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'object') throw problem(400, 'The position is not valid.');
+  const { latitude, longitude } = value as Json;
+  const at = { latitude: bodyNumber(latitude), longitude: bodyNumber(longitude) };
+  if (at.latitude === undefined && at.longitude === undefined) return null;
+  if (at.latitude === undefined || at.longitude === undefined || Math.abs(at.latitude) > 90 || Math.abs(at.longitude) > 180) {
+    throw problem(400, 'A position needs a latitude (-90 to 90) and a longitude (-180 to 180).');
+  }
+  return at;
+}
+
 function checked(body: unknown): Json {
   const b = (body ?? {}) as Json;
   const text = (value: unknown) => bodyText(value)?.trim() || null;
-  const venue = { name: text(b.name), address: text(b.address), accessNotes: text(b.accessNotes), mapUrl: text(b.mapUrl) };
+  const venue = { name: text(b.name), address: text(b.address), accessNotes: text(b.accessNotes), mapUrl: text(b.mapUrl),
+    position: position(b.position) };
   if (!venue.name) throw problem(400, "The venue's name is required.");
   // shown as a link to the participants
   if (venue.mapUrl && !(URL.canParse(venue.mapUrl) && ['https:', 'http:'].includes(new URL(venue.mapUrl).protocol))) {

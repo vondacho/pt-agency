@@ -38,6 +38,7 @@ public enum BookingProblem implements Problem {
     NotSeated("Participant %s is on the waiting list of session %s: they had no seat."),
     SeriesInvalid("A series needs %s."),
     RatingInvalid("A rating goes from %d to %d."),
+    PositionInvalid("The position (latitude %s, longitude %s) is not on the map."),
     AccountTaken("Instructor %s already is the platform account %s in this business.");
 
     private final String text;

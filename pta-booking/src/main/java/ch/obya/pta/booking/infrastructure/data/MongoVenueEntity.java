@@ -7,6 +7,7 @@ import org.bson.codecs.pojo.annotations.BsonId;
 import io.quarkus.mongodb.panache.common.MongoEntity;
 import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase;
 
+import ch.obya.pta.booking.domain.vo.Position;
 import ch.obya.pta.booking.domain.vo.Venue;
 import ch.obya.pta.booking.domain.vo.VenueId;
 
@@ -21,8 +22,23 @@ public class MongoVenueEntity extends ReactivePanacheMongoEntityBase {
     public String address;
     public String accessNotes;
     public String mapUrl;
+    public PositionDocument position;
 
     Venue toDomain() {
-        return new Venue(new VenueId(UUID.fromString(id)), name, address, accessNotes, mapUrl);
+        return new Venue(new VenueId(UUID.fromString(id)), name, address, accessNotes, mapUrl,
+                position == null ? null : new Position(position.latitude, position.longitude));
+    }
+
+    public static class PositionDocument {
+        public double latitude;
+        public double longitude;
+
+        static PositionDocument of(Position position) {
+            if (position == null) return null;
+            var d = new PositionDocument();
+            d.latitude = position.latitude();
+            d.longitude = position.longitude();
+            return d;
+        }
     }
 }

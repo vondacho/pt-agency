@@ -58,6 +58,8 @@ class SessionDetailsTest {
                         "venue.name", equalTo("Parc de Milan"),
                         "venue.address", equalTo("Avenue de Milan, 1007 Lausanne"),
                         "venue.mapUrl", startsWith("https://www.openstreetmap.org/"),
+                        "venue.position.latitude", equalTo(46.5147f),
+                        "venue.position.longitude", equalTo(6.6219f),
                         "note", equalTo("New playlist and a partner challenge at the end."),
                         "cancellationHours", equalTo(12),
                         "cancellableUntil", startsWith(start.minusHours(12).toString().substring(0, 16)));

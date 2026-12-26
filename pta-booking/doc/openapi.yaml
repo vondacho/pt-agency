@@ -189,6 +189,15 @@ components:
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+    PositionDto:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
     ProposalDto:
       type: object
       properties:
@@ -357,6 +366,8 @@ components:
           type: string
         mapUrl:
           type: string
+        position:
+          $ref: "#/components/schemas/PositionDto"
     VenueInput:
       type: object
       properties:
@@ -368,6 +379,8 @@ components:
           type: string
         mapUrl:
           type: string
+        position:
+          $ref: "#/components/schemas/PositionDto"
 paths:
   /appointments:
     post:

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { csv, env, type PortalConfig, portalConfig, required } from '@pta/portal-kit';
+import { csv, env, type MapSettings, mapSettings, type PortalConfig, portalConfig, required } from '@pta/portal-kit';
 
 /**
  * The brand of a site serving one business it does not find in pta-tenant (PTA_TENANT, unregistered): its name, texts,
@@ -34,6 +34,7 @@ export interface Config extends PortalConfig {
   shoppingUrl: string;
   invoicingUrl: string;
   trainingUrl: string;
+  map: MapSettings;
   /** where customers reach the site when it serves a fixed business (Stripe sends them back there) */
   publicUrl?: string;
   /** the machine user that links accounts to their participant (Zitadel's API) */
@@ -138,6 +139,7 @@ export function config(): Config {
     shoppingUrl: env('PTA_SHOPPING_URL', 'http://localhost:8083')!,
     invoicingUrl: env('PTA_INVOICING_URL', 'http://localhost:8084')!,
     trainingUrl: env('PTA_TRAINING_URL', 'http://localhost:8089')!,
+    map: mapSettings(),
     publicUrl: env('PTA_WWW_PUBLIC_URL', process.env.NODE_ENV === 'production' ? undefined : 'http://localhost:8081'),
     registration: {
       clientId: env('PTA_REGISTRATION_CLIENT_ID', 'pta-registration')!,

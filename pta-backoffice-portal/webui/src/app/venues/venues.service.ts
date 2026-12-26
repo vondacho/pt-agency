@@ -2,6 +2,9 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { lang } from '../i18n/i18n';
+import type { Position } from '../map/venue-map';
+
 /** A place where the business's sessions take place. */
 export interface Venue {
   id: string;
@@ -9,7 +12,14 @@ export interface Venue {
   address?: string | null;
   /** how to get there and in */
   accessNotes?: string | null;
+  /** instead of the map at its position */
   mapUrl?: string | null;
+  position?: Position | null;
+}
+
+/** Where an address may be. */
+export interface Place extends Position {
+  label: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -22,6 +32,11 @@ export class VenuesService {
     return firstValueFrom(id
       ? this.http.put<Venue>(`/api/venues/${id}`, venue)
       : this.http.post<Venue>('/api/venues', venue));
+  }
+
+  /** The places the address may be, the likeliest first. */
+  find(address: string): Promise<Place[]> {
+    return firstValueFrom(this.http.get<Place[]>('/api/geocode', { params: { q: address, lang: lang() } }));
   }
 
   remove(id: string): Promise<void> {

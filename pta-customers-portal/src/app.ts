@@ -44,6 +44,11 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
     res.json(brand.document(await portal.business(req)));
   });
 
+  /** What maps are drawn with; without tiles, there is none. */
+  api.get('/map', (_req, res) => {
+    res.json(config.map);
+  });
+
   /**
    * Who is signed in, for the SPA; anonymous visitors get {@code authenticated: false}. {@code newcomer}: never a
    * customer of the business, so offered its trial (anonymous or not linked: true).

@@ -1,14 +1,24 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { problemDetail } from '../api';
 import { t } from '../i18n/i18n';
-import { Venue, VenuesService } from './venues.service';
+import { MapService } from '../map/map.service';
+import { Pin, Position, VenueMap } from '../map/venue-map';
+import { Place, Venue, VenuesService } from './venues.service';
 
-/** The places where the business's sessions take place: add, change, remove. */
+/** The position typed or given by the map: null for none, undefined when only half of one, or off the map. */
+export function positionOf(latitude: number | null, longitude: number | null): Position | null | undefined {
+  if (latitude == null && longitude == null) return null;
+  if (latitude == null || longitude == null || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return undefined;
+  return { latitude, longitude };
+}
+
+/** The places where the business's sessions take place: add, change, remove, and place on the map. */
 @Component({
   selector: 'pta-venues-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, VenueMap],
   templateUrl: './venues-page.html',
 })
 export class VenuesPage {
@@ -28,7 +38,22 @@ export class VenuesPage {
     address: [''],
     accessNotes: [''],
     mapUrl: [''],
+    latitude: this.fb.control<number | null>(null),
+    longitude: this.fb.control<number | null>(null),
   });
+  private readonly typed = toSignal(this.form.valueChanges, { initialValue: this.form.value });
+
+  protected readonly map = inject(MapService).settings;
+  /** the places found for the address, to choose from; null: not looked up */
+  protected readonly places = signal<Place[] | null>(null);
+  protected readonly finding = signal(false);
+  protected readonly pins = computed((): Pin[] => {
+    const { name, latitude, longitude } = this.typed();
+    const at = positionOf(latitude ?? null, longitude ?? null);
+    return at ? [{ id: 'venue', name: name || t('venues.pin'), ...at }] : [];
+  });
+  /** another venue: the map opens around it */
+  protected readonly near = computed(() => this.venues.value().find(v => v.position)?.position ?? null);
 
   constructor() {
     // one changed elsewhere meanwhile
@@ -39,20 +64,57 @@ export class VenuesPage {
     this.error.set('');
     this.saved.set('');
     const v = venue === 'new' ? null : venue;
-    this.form.reset({ name: v?.name ?? '', address: v?.address ?? '', accessNotes: v?.accessNotes ?? '', mapUrl: v?.mapUrl ?? '' });
+    this.form.reset({ name: v?.name ?? '', address: v?.address ?? '', accessNotes: v?.accessNotes ?? '', mapUrl: v?.mapUrl ?? '',
+      latitude: v?.position?.latitude ?? null, longitude: v?.position?.longitude ?? null });
+    this.places.set(null);
     this.editing.set(venue);
+  }
+
+  /** The address on the map: at once when only one place is found, else staff choose. */
+  protected async find() {
+    const address = this.form.controls.address.value.trim();
+    this.error.set('');
+    this.places.set(null);
+    if (!address) {
+      this.error.set(t('venues.needAddress'));
+      return;
+    }
+    const editing = this.editing();
+    this.finding.set(true);
+    try {
+      const places = await this.service.find(address);
+      // another venue was opened meanwhile
+      if (this.editing() !== editing) return;
+      if (places.length === 1) this.place(places[0]);
+      else this.places.set(places);
+    } catch (e) {
+      if (this.editing() === editing) this.error.set(problemDetail(e));
+    } finally {
+      this.finding.set(false);
+    }
+  }
+
+  protected place(at: Position | null) {
+    this.form.patchValue({ latitude: at?.latitude ?? null, longitude: at?.longitude ?? null });
+    this.places.set(null);
   }
 
   protected async save() {
     const editing = this.editing();
     if (!editing) return;
+    const { latitude, longitude, ...venueInput } = this.form.getRawValue();
+    const position = positionOf(latitude, longitude);
+    if (position === undefined) {
+      this.error.set(t('venues.badPosition'));
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.error.set(t('venues.required'));
       return;
     }
     await this.run(async () => {
-      const venue = await this.service.save(editing === 'new' ? null : editing.id, this.form.getRawValue());
+      const venue = await this.service.save(editing === 'new' ? null : editing.id, { ...venueInput, position });
       this.saved.set(t('venues.saved', { name: venue.name }));
     });
   }

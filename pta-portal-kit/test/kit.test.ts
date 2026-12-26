@@ -1,11 +1,12 @@
 import express from 'express';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   bare,
   businessOfRequest,
   businessRoles,
   languagesOf,
+  mapSettings,
   Memberships,
   platformRoles,
   portalApp,
@@ -24,6 +25,21 @@ import {
 } from '../src/index.ts';
 import { Stub, tenantJson } from '../src/testing.ts';
 import { FakeIdp } from './fake-idp.ts';
+
+describe('the map settings', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("are OpenStreetMap's server in development, none in production unless set", () => {
+    vi.stubEnv('PTA_MAP_TILES_URL', '');
+    expect(mapSettings().tiles).toContain('tile.openstreetmap.org');
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(mapSettings().tiles).toBeUndefined();
+    expect(mapSettings().attribution).toContain('OpenStreetMap');
+    vi.stubEnv('PTA_MAP_TILES_URL', 'https://tiles.example/{z}/{x}/{y}.png?key=k');
+    vi.stubEnv('PTA_MAP_ATTRIBUTION', 'Someone');
+    expect(mapSettings()).toEqual({ tiles: 'https://tiles.example/{z}/{x}/{y}.png?key=k', attribution: 'Someone' });
+  });
+});
 
 describe('problems', () => {
   it('relays a client error with the message for its status, a generic one otherwise', () => {

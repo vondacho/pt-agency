@@ -1,0 +1,52 @@
+import { NgComponentOutlet } from '@angular/common';
+import { Component, computed, inject, input, signal, type Type } from '@angular/core';
+
+import { t } from '../i18n/i18n';
+import { MapService } from './map.service';
+import type { Pin } from './venue-map';
+
+/**
+ * "Show the map", then the map: nothing is asked of the map server before, and the map's code is not in the site's first
+ * load. Absent when the site has no map server.
+ */
+@Component({
+  selector: 'pta-map-toggle',
+  imports: [NgComponentOutlet],
+  template: `
+    @if (available()) {
+      <button type="button" class="toggle" [attr.aria-expanded]="shown()" (click)="toggle()">{{ t(shown() ? 'overview.hideMap' : 'overview.showMap') }}</button>
+      @if (shown()) {
+        @if (map(); as component) {
+          <ng-container *ngComponentOutlet="component; inputs: { pins: pins() }" />
+        } @else if (failed()) {
+          <p role="status">{{ t('map.failed') }}</p>
+        }
+      }
+    }
+  `,
+  styles: `
+    :host { display: grid; gap: 0.5rem; }
+    .toggle {
+      justify-self: start; padding: 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: 999px;
+      background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
+    }
+    .toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    p { margin: 0; color: var(--caution); }
+  `,
+})
+export class MapToggle {
+  readonly pins = input.required<readonly Pin[]>();
+  protected readonly t = t;
+  protected readonly shown = signal(false);
+  protected readonly failed = signal(false);
+  protected readonly map = signal<Type<unknown> | null>(null);
+  private readonly settings = inject(MapService).settings;
+  protected readonly available = computed(() => !!this.settings.value().tiles);
+
+  protected toggle() {
+    this.shown.set(!this.shown());
+    if (!this.shown() || this.map()) return;
+    this.failed.set(false);
+    import('./venue-map').then(m => this.map.set(m.VenueMap), () => this.failed.set(true));
+  }
+}

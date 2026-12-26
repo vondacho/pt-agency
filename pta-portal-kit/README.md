@@ -34,6 +34,7 @@ source: each portal's build bundles it.
 - **The SPA** (`spa`): the Angular build with its client-side routes (the content-named files cached for good), or, in
   development, the Angular dev server behind the portal (`PTA_DEV_SERVER`, websockets included, for live reload).
 - **Brand files** (`brandFiles`): `/brand/logo`, `/brand/banner`, `/brand/theme.css`… of the business, from pta-tenant.
+- **Maps** (`mapSettings`): the map server of `PTA_MAP_TILES_URL` and its attribution, for the SPA.
 - **Running** (`serve`, `portalConfig`): the settings from the environment (development defaults; required ones in
   production), the site on `PORT` and health checks on `PTA_MANAGEMENT_PORT` (`/q/health`, `/live`, `/ready`), stopped
   cleanly on SIGTERM.

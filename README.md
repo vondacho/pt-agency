@@ -188,6 +188,20 @@ from `main` and from their version tags, each version once (one already in the r
 version is published by the first push to `main` that carries it; a service's build started by that same push may
 not find it yet: run it again once the library's workflow has finished.
 
+## Maps
+
+Venues are placed on a map in the back office, and shown on it on the customer site, drawn with
+[Leaflet](https://leafletjs.com) from OpenStreetMap's data. In development the pictures and the address search come from
+OpenStreetMap's own servers, which run on donations, without a guarantee and for light use only: read their
+[tile policy](https://operations.osmfoundation.org/policies/tiles/) and
+[Nominatim policy](https://operations.osmfoundation.org/policies/nominatim/) (one search a second for the whole
+application, none while typing, none in bulk, the answers kept, OpenStreetMap named on the map). They are therefore not used in
+production unless set: choose a provider serving OpenStreetMap's maps, and set `PTA_MAP_TILES_URL`, `PTA_MAP_ATTRIBUTION` and
+`PTA_GEOCODER_URL`. The browser sees the tiles' address with its key: restrict the key to the portals' hosts at the
+provider. The back office's server spaces its searches itself, so with several replicas the pace is multiplied.
+
+On the customer site a map is fetched only once the visitor asks for it: the provider then gets their IP address.
+
 ## Configuration in production
 
 In the module column, www is pta-customers-portal, backoffice pta-backoffice-portal, workspace pta-coaches-portal and
@@ -205,6 +219,8 @@ console pta-admin-portal.
 | `PTA_TRAINING_URL` | www | base URL of pta-training (participants' training profiles) |
 | `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-customers-portal's public URL, where Stripe sends participants back |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_WEBHOOK_SECRET`, `PTA_PAYMENT_FEE_PERCENT`, `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` | invoicing | online payment, each business on its own Stripe account (Stripe Connect), in its currency (pta-tenant's), see [pta-invoicing/README.md](pta-invoicing/README.md) |
+| `PTA_MAP_TILES_URL`, `PTA_MAP_ATTRIBUTION` | www, backoffice | the map server's tiles (`https://…/{z}/{x}/{y}.png`) and who made the map (HTML, default OpenStreetMap's contributors; add the provider's); empty: no map, only addresses and links. See [Maps](#maps) |
+| `PTA_GEOCODER_URL` | backoffice | where addresses are looked up, a Nominatim search address, its provider's key in it if needed (then in the Secret); empty: no search, the pin is placed by hand |
 | `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the machine user `pta-registration` at Zitadel, with which pta-customers-portal links new accounts to their participant |
 | `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | www, backoffice, workspace, console | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-www`, resp. `pta-backoffice`, `pta-workspace`, `pta-console` (made by `pta-auth/zitadel/setup`) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |

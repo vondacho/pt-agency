@@ -26,6 +26,12 @@ session changes in the later ones (a change of day moves each by as many days), 
 and if one of them refuses, e.g. more seats booked than the new maximum, none changes. The MongoDB adapter has no
 transaction: there, those saved before a failure stay. A session without a `location` takes its venue's name.
 
+## Venues
+
+`PUT /venues/{id}` registers or changes a venue: `name`, `address`, `accessNotes`, `mapUrl` and `position`
+(`{"latitude": 46.5147, "longitude": 6.6219}`, in degrees; both or none). It replaces the whole venue: a field left out is
+removed.
+
 ## Assigning an instructor
 
 `PUT /sessions/{id}/instructor` with `{"instructorId": "…"}` (null: nobody), and `?following=true` for the later sessions

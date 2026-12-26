@@ -160,6 +160,10 @@ export const en = {
     completeToBook: 'Complete your profile to book',
     cancellationClosed: 'Cancellation closed',
   },
+  map: {
+    label: 'Map',
+    failed: 'The map cannot be shown at the moment.',
+  },
   overview: {
     session: 'Session',
     close: 'Close',
@@ -175,6 +179,8 @@ export const en = {
     noDescription: 'No description for this session yet.',
     venue: 'Venue',
     openMap: 'Open map',
+    showMap: 'Show the map',
+    hideMap: 'Hide the map',
     newTab: ' (new tab)',
     instructor: 'Instructor',
     subscription: 'Subscription',
@@ -417,6 +423,8 @@ export const en = {
     paymentRule: 'Prices include taxes. Online payments are processed by Stripe, which sends the receipt by e-mail. For a refund, contact the agency.',
     paymentsTitle: 'Payments',
     paymentsRule: 'Online payments are processed by Stripe on its own secure page: your card details never reach the agency. The agency keeps what you bought, the amount and the date.',
+    mapsTitle: 'Maps',
+    mapsRule: 'Maps are shown only when you ask for one. They come from an outside map service, which then receives your IP address.',
   },
   training: {
     title: "My training profile",

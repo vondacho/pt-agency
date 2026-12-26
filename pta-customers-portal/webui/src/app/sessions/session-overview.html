@@ -76,8 +76,11 @@
                 @if (venue.accessNotes) {
                   <p class="secondary">{{ venue.accessNotes }}</p>
                 }
-                @if (venue.mapUrl) {
-                  <a class="link" [href]="venue.mapUrl" target="_blank" rel="noopener noreferrer">{{ t('overview.openMap') }}<span class="visually-hidden">{{ t('overview.newTab') }}</span></a>
+                @if (pins().length) {
+                  <pta-map-toggle [pins]="pins()" />
+                }
+                @if (mapLink(venue); as url) {
+                  <a class="link" [href]="url" target="_blank" rel="noopener noreferrer">{{ t('overview.openMap') }}<span class="visually-hidden">{{ t('overview.newTab') }}</span></a>
                 }
               } @else {
                 <p class="name">{{ o.session.location }}</p>

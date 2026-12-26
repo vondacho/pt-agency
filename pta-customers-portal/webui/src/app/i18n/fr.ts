@@ -162,6 +162,10 @@ export const fr: Messages = {
     completeToBook: 'Compléter mon profil pour réserver',
     cancellationClosed: 'Annulation fermée',
   },
+  map: {
+    label: 'Carte',
+    failed: 'La carte ne peut pas être affichée pour le moment.',
+  },
   overview: {
     session: 'Séance',
     close: 'Fermer',
@@ -177,6 +181,8 @@ export const fr: Messages = {
     noDescription: "Pas encore de description pour cette séance.",
     venue: 'Lieu',
     openMap: 'Ouvrir la carte',
+    showMap: 'Afficher la carte',
+    hideMap: 'Masquer la carte',
     newTab: ' (nouvel onglet)',
     instructor: 'Coach',
     subscription: 'Abonnement',
@@ -419,6 +425,8 @@ export const fr: Messages = {
     paymentRule: 'Les prix s’entendent taxes comprises. Les paiements en ligne sont traités par Stripe, qui envoie le reçu par e-mail. Pour un remboursement, contactez l’agence.',
     paymentsTitle: 'Paiements',
     paymentsRule: 'Les paiements en ligne sont traités par Stripe sur sa propre page sécurisée : vos données de carte ne parviennent jamais à l’agence. L’agence conserve ce que vous avez acheté, le montant et la date.',
+    mapsTitle: 'Cartes',
+    mapsRule: 'Les cartes ne s’affichent qu’à votre demande. Elles proviennent d’un service de cartes externe, qui reçoit alors votre adresse IP.',
   },
   training: {
     title: "Mon profil d’entraînement",

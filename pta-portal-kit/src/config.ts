@@ -23,6 +23,26 @@ export interface PortalConfig {
   devServer?: string;
 }
 
+/** What a portal's maps are drawn with, sent to its SPA (GET /api/map): nothing secret. */
+export interface MapSettings {
+  /** the map server's tiles, as Leaflet names them ({z}, {x}, {y}…); none: no map */
+  tiles?: string;
+  /** who made the map, shown on it (HTML) */
+  attribution: string;
+}
+
+/**
+ * The map server, OpenStreetMap's own in development only: it is run on donations, for light use and without a
+ * guarantee (https://operations.osmfoundation.org/policies/tiles/). In production, a provider's or none.
+ */
+export function mapSettings(): MapSettings {
+  return {
+    tiles: env('PTA_MAP_TILES_URL', process.env.NODE_ENV === 'production' ? undefined : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+    attribution: env('PTA_MAP_ATTRIBUTION',
+      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors')!,
+  };
+}
+
 export interface PortalDefaults {
   /** the port in development (8080 in production) */
   devPort: number;
