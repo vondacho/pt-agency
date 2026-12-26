@@ -24,7 +24,7 @@ with `GET /instructors?account=<sub>` (none or one) and their sessions with `GET
 its series. `PUT` and `DELETE /sessions/{id}?following=true` change or remove them together: only what changes in the
 session changes in the later ones (a change of day moves each by as many days), so what was arranged for one date stays,
 and if one of them refuses, e.g. more seats booked than the new maximum, none changes. The MongoDB adapter has no
-transaction: there, those saved before a failure stay. A session without a `location` takes its venue's name.
+transaction: there, those saved before a failure stay. A session without a `location` takes its venue's name; sessions tell their `venue`'s id.
 
 ## Venues
 
