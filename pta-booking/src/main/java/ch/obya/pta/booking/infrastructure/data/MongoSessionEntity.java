@@ -142,10 +142,9 @@ public class MongoSessionEntity extends ReactivePanacheMongoEntityBase {
         return seriesId == null ? session : session.inSeries(new ch.obya.pta.booking.domain.vo.SeriesId(UUID.fromString(seriesId)));
     }
 
-    /** Sessions where the instructor may be busy between the days: theirs, and those without an instructor. */
+    /** The sessions the instructor leads between the days. */
     static Bson agendaOf(InstructorId instructor, LocalDate from, LocalDate to) {
-        return Filters.and(Filters.gte("day", from), Filters.lte("day", to),
-                Filters.or(Filters.eq("instructorId", instructor.id().toString()), Filters.eq("instructorId", null)));
+        return Filters.and(Filters.gte("day", from), Filters.lte("day", to), Filters.eq("instructorId", instructor.id().toString()));
     }
 
     /** Copies the appointment, for a session that is one. */

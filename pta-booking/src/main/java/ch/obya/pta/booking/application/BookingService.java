@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -75,11 +76,17 @@ public class BookingService {
     /** Schedules a new session of the article. */
     public Uni<Session> create(ArticleId article, String title, Session.TimeSlot slot, Location location, ch.obya.pta.common.domain.vo.Quota quota,
                                InstructorId instructor, VenueId venue, String note) {
+        return create(article, new Session.Plan(title, slot, location, quota, instructor, venue, note), false);
+    }
+
+    /** Schedules a new session; with {@code refuseBusy}, not when its instructor leads another one then ({@link InstructorBusy}). */
+    public Uni<Session> create(ArticleId article, Session.Plan plan, boolean refuseBusy) {
         return Uni.createFrom().item(() -> {
-                    var session = new Session(article, title, slot, location, quota);
-                    session.modify().assign(instructor).host(venue).annotate(note).done();
+                    var session = new Session(article, plan.title(), plan.slot(), plan.location(), plan.quota());
+                    session.modify().assign(plan.instructor()).host(plan.venue()).annotate(plan.note()).done();
                     return session;
                 })
+                .call(session -> refuseBusy ? instructorsFree(List.of(session), Map.of()) : Uni.createFrom().voidItem())
                 .call(sessionRepository::save)
                 .call(session -> notify(Set.of(new ch.obya.pta.booking.domain.event.SessionCreated(session.id()))));
     }
@@ -90,11 +97,18 @@ public class BookingService {
      * changed concurrently fails with {@code ConcurrentModification}.
      */
     public Uni<Session> modify(SessionId id, java.util.function.Consumer<Session.Modifier> changes) {
+        return modify(id, changes, false);
+    }
+
+    /** With {@code refuseBusy}, a new time or instructor is refused when the instructor leads another session then. */
+    public Uni<Session> modify(SessionId id, java.util.function.Consumer<Session.Modifier> changes, boolean refuseBusy) {
         return findOne(id)
-                .invoke(session -> {
+                .call(session -> {
+                    var before = Map.of(session.id(), session.plan());
                     var modifier = session.modify();
                     changes.accept(modifier);
                     modifier.done();
+                    return refuseBusy ? instructorsFree(List.of(session), before) : Uni.createFrom().voidItem();
                 })
                 .call(sessionRepository::save)
                 // the change itself, then what it did to the bookings (e.g. waiting participants given a seat)
@@ -107,7 +121,7 @@ public class BookingService {
     public static final int MAX_SERIES = 104;
 
     /** Schedules a session of the article on each day, as one series: all of them, or none. */
-    public Uni<List<Session>> createSeries(ArticleId article, Session.Plan plan, Collection<LocalDate> days) {
+    public Uni<List<Session>> createSeries(ArticleId article, Session.Plan plan, Collection<LocalDate> days, boolean refuseBusy) {
         return Uni.createFrom().item(() -> {
                     var dates = days.stream().distinct().sorted().toList();
                     if (dates.isEmpty() || dates.size() > MAX_SERIES) {
@@ -120,6 +134,7 @@ public class BookingService {
                         return session.inSeries(series);
                     }).toList();
                 })
+                .call(sessions -> refuseBusy ? instructorsFree(sessions, Map.of()) : Uni.createFrom().voidItem())
                 .call(sessionRepository::saveAll)
                 .call(sessions -> notify(sessions.stream()
                         .<Event>map(s -> new ch.obya.pta.booking.domain.event.SessionCreated(s.id())).toList()));
@@ -138,17 +153,75 @@ public class BookingService {
      * (see {@link Session#follow}). All of them are changed, or none, e.g. when one has more seats booked than the new
      * maximum. The session changed.
      */
-    public Uni<Session> modifyFollowing(SessionId id, Session.Plan plan) {
+    public Uni<Session> modifyFollowing(SessionId id, Session.Plan plan, boolean refuseBusy) {
         return following(id)
-                .invoke(sessions -> {
+                .flatMap(sessions -> {
                     var before = sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().plan();
-                    sessions.forEach(s -> s.follow(before, plan));
+                    return change(sessions, s -> s.follow(before, plan), refuseBusy);
+                })
+                .map(sessions -> sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow());
+    }
+
+    /**
+     * Gives the session its instructor (null: none); with {@code following}, also the later ones of its series which
+     * had the same one, or none as well: another instructor arranged for one date stays. All of them, or none. With
+     * {@code refuseBusy}, not when the instructor leads another session then ({@link InstructorBusy}). The sessions
+     * changed, in chronological order.
+     */
+    public Uni<List<Session>> assign(SessionId id, InstructorId instructor, boolean following, boolean refuseBusy) {
+        return (following ? following(id) : findOne(id).map(List::of))
+                .flatMap(sessions -> {
+                    var previous = sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().state().instructor();
+                    var alike = sessions.stream().filter(s -> Objects.equals(s.state().instructor(), previous)).toList();
+                    return change(alike, s -> s.modify().assign(instructor).done(), refuseBusy);
+                });
+    }
+
+    /** Changes the sessions and saves them together. */
+    private Uni<List<Session>> change(List<Session> sessions, java.util.function.Consumer<Session> changes, boolean refuseBusy) {
+        return Uni.createFrom().item(sessions)
+                .call(all -> {
+                    var before = all.stream().collect(java.util.stream.Collectors.toMap(Session::id, Session::plan));
+                    all.forEach(changes);
+                    return refuseBusy ? instructorsFree(all, before) : Uni.createFrom().voidItem();
                 })
                 .call(sessionRepository::saveAll)
-                .call(sessions -> notify(sessions.stream().flatMap(s -> java.util.stream.Stream.concat(
+                .call(all -> notify(all.stream().flatMap(s -> java.util.stream.Stream.concat(
                         java.util.stream.Stream.<Event>of(new ch.obya.pta.booking.domain.event.SessionModified(s.id())),
-                        s.domainEvents().stream())).toList()))
-                .map(sessions -> sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow());
+                        s.domainEvents().stream())).toList()));
+    }
+
+    /**
+     * Fails with {@link InstructorBusy} when a session to save has a new instructor or time ({@code before}: what the
+     * sessions were; none: they are new) at which its instructor leads another one.
+     */
+    private Uni<Void> instructorsFree(List<Session> toSave, Map<SessionId, Session.Plan> before) {
+        var moved = toSave.stream()
+                .filter(s -> s.state().instructor() != null)
+                .filter(s -> {
+                    var was = before.get(s.id());
+                    return was == null || !s.state().instructor().equals(was.instructor()) || !s.state().slot().equals(was.slot());
+                })
+                .collect(java.util.stream.Collectors.groupingBy(s -> s.state().instructor()));
+        if (moved.isEmpty()) return Uni.createFrom().voidItem();
+        var ids = toSave.stream().map(Session::id).collect(java.util.stream.Collectors.toSet());
+        var now = java.time.Instant.now();
+        return Multi.createFrom().iterable(moved.entrySet())
+                .onItem().transformToUniAndConcatenate(entry -> {
+                    var days = entry.getValue().stream().map(s -> s.state().slot().dow()).sorted().toList();
+                    return sessionRepository.findInAgendaOf(entry.getKey(), days.getFirst(), days.getLast())
+                            .map(agenda -> agenda.stream()
+                                    .filter(other -> !ids.contains(other.id()) && !other.isExpiredHold(now))
+                                    .filter(other -> entry.getValue().stream().anyMatch(other::overlaps))
+                                    .toList());
+                })
+                .collect().asList()
+                .invoke(perInstructor -> {
+                    var clashes = perInstructor.stream().flatMap(List::stream)
+                            .sorted(java.util.Comparator.comparing(Session::startsAt)).toList();
+                    if (!clashes.isEmpty()) throw new InstructorBusy(clashes);
+                })
+                .replaceWithVoid();
     }
 
     /** Removes a session and the later ones of its series, with their bookings. */

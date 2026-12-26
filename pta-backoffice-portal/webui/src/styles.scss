@@ -296,6 +296,28 @@ td .badge + .badge {
   gap: 0.4rem;
 }
 
+/* a wide table scrolls by itself on a narrow screen, not the page */
+.scroll {
+  contain: inline-size; /* its width does not widen the page */
+  overflow-x: auto;
+}
+
+.assign {
+  cursor: default;
+
+  select {
+    display: block;
+    max-width: 11rem;
+    margin: 0.35rem 0;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: inherit;
+    font: inherit;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

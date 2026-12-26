@@ -24,7 +24,9 @@ the business it serves. It stores no data.
   A new session can **repeat** (weekdays, every so many weeks, a number of times or until a day; at most 104): the
   form shows the days (`webui/src/app/sessions/repeat.ts`), those without a session are unticked, and the rest are
   scheduled as a series. A session of a series is changed or cancelled alone, or with the following ones, which then
-  take only what was changed. A session is at a venue, with a room or meeting point if needed, or at another place.
+  take only what was changed. A session may be planned without an instructor: the week marks it, shows such sessions
+  alone if asked, and gives it one, for it alone or for the following ones like it. When the instructor already leads
+  another session of the business then, staff are told which and decide. A session is at a venue, with a room or meeting point if needed, or at another place.
 - **Venues**: where sessions take place, with the address, the directions and a map for the participants.
 - **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here

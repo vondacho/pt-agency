@@ -2,6 +2,14 @@
   "openapi" : "3.1.0",
   "components" : {
     "schemas" : {
+      "AssignmentInput" : {
+        "type" : "object",
+        "properties" : {
+          "instructorId" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }
+      },
       "Attendance" : {
         "type" : "string",
         "enum" : [ "ATTENDED", "NO_SHOW" ]
@@ -1105,6 +1113,22 @@
         "tags" : [ "Session Resource" ]
       },
       "post" : {
+        "parameters" : [ {
+          "name" : "refuseBusy",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1136,8 +1160,18 @@
           }
         },
         "summary" : "Create",
-        "tags" : [ "Session Resource" ],
+        "tags" : [ "Session Resource" ]
+      }
+    },
+    "/sessions/series" : {
+      "post" : {
         "parameters" : [ {
+          "name" : "refuseBusy",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
@@ -1146,11 +1180,7 @@
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
-        } ]
-      }
-    },
-    "/sessions/series" : {
-      "post" : {
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1188,17 +1218,7 @@
           }
         },
         "summary" : "Create Series",
-        "tags" : [ "Session Resource" ],
-        "parameters" : [ {
-          "name" : "X-PTA-Tenant",
-          "in" : "header",
-          "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
-          "schema" : {
-            "type" : "string",
-            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
-          }
-        } ]
+        "tags" : [ "Session Resource" ]
       }
     },
     "/sessions/{id}" : {
@@ -1212,6 +1232,12 @@
           }
         }, {
           "name" : "following",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "refuseBusy",
           "in" : "query",
           "schema" : {
             "type" : "boolean"
@@ -1611,6 +1637,77 @@
           }
         },
         "summary" : "Following",
+        "tags" : [ "Session Resource" ]
+      }
+    },
+    "/sessions/{id}/instructor" : {
+      "put" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/SessionId"
+          }
+        }, {
+          "name" : "following",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "refuseBusy",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignmentInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SessionDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SessionDto"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Assign",
         "tags" : [ "Session Resource" ]
       }
     },

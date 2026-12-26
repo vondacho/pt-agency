@@ -115,7 +115,9 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         if (!Objects.equals(before.title(), after.title())) changes.rename(after.title());
         if (!Objects.equals(before.location(), after.location())) changes.relocate(after.location());
         if (!Objects.equals(before.quota(), after.quota())) changes.resize(after.quota());
-        if (!Objects.equals(before.instructor(), after.instructor())) changes.assign(after.instructor());
+        // another instructor arranged for this date stays
+        if (!Objects.equals(before.instructor(), after.instructor()) && Objects.equals(before.instructor(), state.instructor()))
+            changes.assign(after.instructor());
         if (!Objects.equals(before.venue(), after.venue())) changes.host(after.venue());
         if (!Objects.equals(before.note(), after.note())) changes.annotate(after.note());
         var from = before.slot();
@@ -127,6 +129,19 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
                     times.start(), times.stop(), times.duration()));
         }
         changes.done();
+    }
+
+    /** Whether both take some of the same time. */
+    public boolean overlaps(Session other) {
+        var mine = state.slot();
+        var theirs = other.state().slot();
+        return mine.dow().equals(theirs.dow()) && mine.start().isBefore(theirs.stop()) && theirs.start().isBefore(mine.stop());
+    }
+
+    /** A hold whose time is over and that nobody booked: its slot is free again. */
+    public boolean isExpiredHold(java.time.Instant now) {
+        return isAppointment() && appointment.isHold() && bookings().isEmpty()
+                && appointment.heldUntil() != null && appointment.heldUntil().isBefore(now);
     }
 
     public boolean isAppointment() {
