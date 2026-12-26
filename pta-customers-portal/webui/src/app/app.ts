@@ -5,6 +5,7 @@ import { AuthService } from './auth/auth.service';
 import { brand, initials } from './brand/brand';
 import { LANG_NAMES, lang, languages, multilingual, setLang, t } from './i18n/i18n';
 import { ThemeService } from './theme/theme.service';
+import { VenueService } from './venues/venue.service';
 
 /**
  * The page canvas: a header with the fitness banner, the navigation and the signed-in participant's name (leading to
@@ -20,6 +21,9 @@ export class App {
   protected readonly auth = inject(AuthService);
   /** Daylight or night mode, switched from the header. */
   protected readonly themes = inject(ThemeService);
+  private readonly venues = inject(VenueService).venues;
+  /** The venues have their page once the business has one. */
+  protected readonly hasVenues = computed(() => this.venues.hasValue() && this.venues.value().length > 0);
   protected readonly year = new Date().getFullYear();
   protected readonly t = t;
   /** French, English or Spanish, switched from the header. */

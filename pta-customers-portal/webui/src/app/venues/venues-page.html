@@ -1,0 +1,52 @@
+<header class="page-header">
+  <h1>{{ t('venues.title') }}</h1>
+  <p class="lead">{{ t('venues.intro') }}</p>
+</header>
+
+@if (venues.error()) {
+  <p class="problem" role="alert">{{ t('venues.failed') }}
+    <button type="button" class="link" (click)="venues.reload()">{{ t('common.tryAgain') }}</button></p>
+} @else if (venues.isLoading()) {
+  <p class="muted" aria-busy="true">{{ t('common.loading') }}</p>
+} @else if (venues.value().length === 0) {
+  <p class="muted">{{ t('venues.empty') }}</p>
+} @else {
+  @if (mappable()) {
+    <div class="map">
+      <button type="button" class="toggle" [attr.aria-expanded]="mapShown()" (click)="mapShown.set(!mapShown())">{{ t(mapShown() ? 'overview.hideMap' : 'overview.showMap') }}</button>
+      @if (mapShown()) {
+        <pta-venue-map [pins]="pins()" (selected)="select($event)" />
+      }
+    </div>
+  }
+  @if (sessions.error()) {
+    <p class="problem" role="alert">{{ t('venues.sessionsFailed') }}
+      <button type="button" class="link" (click)="sessions.reload()">{{ t('common.tryAgain') }}</button></p>
+  }
+  <ul class="venues">
+    @for (venue of venues.value(); track venue.id) {
+      <li class="venue" tabindex="-1" [attr.data-place]="placeOf(venue)" [class.is-selected]="!!placeOf(venue) && selected() === placeOf(venue)">
+        <h2>{{ venue.name }}</h2>
+        @if (venue.address) { <p>{{ venue.address }}</p> }
+        @if (venue.accessNotes) { <p class="muted">{{ venue.accessNotes }}</p> }
+        @if (mapLink(venue); as link) {
+          <p><a [href]="link" target="_blank" rel="noopener" [attr.aria-label]="t('overview.openMap') + ' · ' + venue.name + t('overview.newTab')">{{ t('overview.openMap') }}</a></p>
+        }
+        @if (sessions.hasValue() && !sessions.isLoading()) {
+          <h3>{{ t('venues.next') }}</h3>
+          @if (nextAt(venue.id); as next) {
+            @if (next.length) {
+              <ul class="next">
+                @for (session of next; track session.id) {
+                  <li><a routerLink="/sessions" [queryParams]="link(session)">{{ titleOf(session) }}</a> <span class="muted">{{ when(session) }}</span></li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">{{ t('venues.none') }}</p>
+            }
+          }
+        }
+      </li>
+    }
+  </ul>
+}

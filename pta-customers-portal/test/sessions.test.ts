@@ -34,6 +34,15 @@ describe('sessions and bookings', () => {
       : [named(UNLIMITED, 'Unlimited pass'), named(TEN_SESSIONS, '10-session group card'), named(SUMMER, 'Summer pass')])));
   });
 
+  it('tells the venues and what maps are drawn with, to anyone', async () => {
+    const venue = { id: SESSION, name: 'Parc de Milan', address: 'Avenue de Milan, 1007 Lausanne', position: { latitude: 46.5147, longitude: 6.6219 } };
+    s.stub.on('GET', '/venues', { json: [venue] });
+    expect((await request(s.app).get('/api/venues')).body).toEqual([venue]);
+    s.stub.on('GET', '/venues', { status: 503 });
+    expect((await request(s.app).get('/api/venues')).status).toBe(502);
+    expect((await request(s.app).get('/api/map')).body).toHaveProperty('tiles');
+  });
+
   it('relays the sessions, telling a signed-in participant their bookings', async () => {
     s.stub.on('GET', '/sessions', (r) => ({ json: [{ id: SESSION, title: 'Small group HIIT', participantBooking: r.query.get('participant') ? 'DONE' : undefined }] }));
     const mine = await request(s.app).get('/api/sessions?from=2026-11-23&to=2026-11-29').set('Cookie', s.alice);

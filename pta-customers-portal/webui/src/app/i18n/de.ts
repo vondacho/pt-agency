@@ -3,6 +3,7 @@ import type { Messages } from './i18n';
 /** Deutsch (Schweiz: «ss» statt «ß»). */
 export const de: Messages = {
   titles: {
+    venues: 'Orte',
     home: '{brand}',
     sessions: 'Trainings',
     shop: 'Shop',
@@ -33,6 +34,7 @@ export const de: Messages = {
     failed: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',
   },
   header: {
+    venues: 'Orte',
     homeLabel: '{brand}, Startseite',
     mainNav: 'Hauptnavigation',
     sessions: 'Trainings',
@@ -51,6 +53,7 @@ export const de: Messages = {
     hidePicture: 'Zurück zum Banner',
   },
   footer: {
+    venues: 'Orte',
     training: 'Training',
     sessions: 'Trainings',
     account: 'Ihr Konto',
@@ -165,6 +168,15 @@ export const de: Messages = {
   map: {
     label: 'Karte',
     failed: 'Die Karte kann momentan nicht angezeigt werden.',
+  },
+  venues: {
+    title: 'Orte',
+    intro: 'Wo unsere Trainings stattfinden, und die nächsten dort.',
+    next: 'Nächste Trainings',
+    none: 'Kein Training in den nächsten vier Wochen.',
+    empty: 'Noch kein Ort.',
+    failed: 'Die Orte konnten nicht geladen werden.',
+    sessionsFailed: 'Die nächsten Trainings konnten nicht geladen werden.',
   },
   overview: {
     session: 'Training',

@@ -3,6 +3,7 @@ import type { Messages } from './i18n';
 /** Français (Suisse). */
 export const fr: Messages = {
   titles: {
+    venues: 'Lieux',
     home: '{brand}',
     sessions: 'Séances',
     shop: 'Boutique',
@@ -33,6 +34,7 @@ export const fr: Messages = {
     failed: "Quelque chose s'est mal passé. Veuillez réessayer.",
   },
   header: {
+    venues: 'Lieux',
     homeLabel: '{brand}, accueil',
     mainNav: 'Navigation principale',
     sessions: 'Séances',
@@ -51,6 +53,7 @@ export const fr: Messages = {
     hidePicture: 'Revenir au bandeau',
   },
   footer: {
+    venues: 'Lieux',
     training: 'Entraînement',
     sessions: 'Séances',
     account: 'Votre compte',
@@ -165,6 +168,15 @@ export const fr: Messages = {
   map: {
     label: 'Carte',
     failed: 'La carte ne peut pas être affichée pour le moment.',
+  },
+  venues: {
+    title: 'Lieux',
+    intro: 'Où se déroulent nos séances, et les prochaines sur place.',
+    next: 'Prochaines séances',
+    none: 'Aucune séance dans les quatre prochaines semaines.',
+    empty: 'Aucun lieu pour le moment.',
+    failed: "Les lieux n'ont pas pu être chargés.",
+    sessionsFailed: "Les prochaines séances n'ont pas pu être chargées.",
   },
   overview: {
     session: 'Séance',

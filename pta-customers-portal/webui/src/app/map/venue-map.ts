@@ -24,7 +24,7 @@ const STREET = 16;
 /**
  * A map with pins, from the business's map server. It contacts that server as soon as it is shown: on the customer site,
  * only once the visitor asks for it. Editable, a click or a dragged pin gives a new position. (The same in
- * pta-backoffice-portal and pta-customers-portal: no shared library yet.)
+ * pta-backoffice-portal, without `selected`, and pta-customers-portal: no shared library yet.)
  */
 @Component({
   selector: 'pta-venue-map',
@@ -41,6 +41,8 @@ export class VenueMap {
   /** where to look when there is no pin yet */
   readonly near = input<Position | null>(null);
   readonly moved = output<Position>();
+  /** the pin chosen, by its id */
+  readonly selected = output<string>();
 
   protected readonly t = t;
   protected readonly failed = signal(false);
@@ -103,6 +105,7 @@ export class VenueMap {
       marker.on('dragend', () => this.give(marker.getLatLng()));
       // as text: a venue's name is no HTML
       if (!this.editable()) marker.bindPopup(() => Object.assign(document.createElement('strong'), { textContent: pin.name }));
+      marker.on('click', () => this.selected.emit(pin.id));
       markers.addLayer(marker);
     }
     if (pins.length === 1) {

@@ -21,6 +21,9 @@ customer's id), set when it signs up here;
 
 ## API
 
+`GET /api/venues`: where the business's sessions take place (public): the site's `/venues` lists them with their next three
+sessions, in its menu once there is one, all on one [map](../README.md#maps) when asked for.
+
 `GET /api/sessions?from=YYYY-MM-DD&to=YYYY-MM-DD`: sessions taking place in the period, in chronological order,
 with their seat availability. Answers `502` with a problem document when pta-booking is unavailable.
 

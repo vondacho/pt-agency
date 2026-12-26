@@ -13,6 +13,8 @@ export interface Session {
   start: string;
   stop: string;
   location: string;
+  /** The business's venue it takes place at, by its id, if any. */
+  venue?: string | null;
   /** Bookings required for the session to take place; absent when there is no minimum. */
   minSeats?: number;
   /** Seats offered; absent when unlimited. */

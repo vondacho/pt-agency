@@ -198,6 +198,12 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
     res.json(await booking.get('/venues', services.of(req)).catch((f) => { throw relay(f, () => null, APPOINTMENTS_UNAVAILABLE); }));
   });
 
+  /** Where the business's sessions take place. */
+  api.get('/venues', async (req, res) => {
+    const venues = await booking.get<Json[]>('/venues', services.of(req)).catch((f) => { throw relay(f, () => null, 'Venues are temporarily unavailable.'); });
+    res.json(venues.map(({ id, name, address, accessNotes, mapUrl, position }) => ({ id, name, address, accessNotes, mapUrl, position })));
+  });
+
   /** Books the appointment for the signed-in participant, with a credit of their pass. */
   api.post('/me/appointments', async (req, res) => {
     const participant = (await participantOf(req, res)).requireLinkedFromSpa();
