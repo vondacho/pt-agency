@@ -49,7 +49,7 @@ describe('VenuesPage', () => {
     const page = await open([STUDIO, HALL], [session('a', 'v1', 1), session('elsewhere', null, 1), session('b', 'v1', 2), session('c', 'v1', 3), session('d', 'v1', 4)]);
     const [studio, hall] = [...page.querySelectorAll('.venue')];
     expect(studio.textContent).toContain('Ring twice');
-    expect(studio.querySelector('a[target=_blank]')?.getAttribute('href')).toContain('mlat=46.5172&mlon=6.6291');
+    expect(studio.querySelector('a[target=_blank]')).toBeNull();
     const next = [...studio.querySelectorAll('.next a')];
     expect(next.map(a => a.textContent)).toEqual(['a', 'b', 'c']);
     expect(next[0].getAttribute('href')).toBe(`/sessions?view=day&date=${addDays(today(), 1)}&focus=a&session=a`);
@@ -72,10 +72,25 @@ describe('VenuesPage', () => {
     expect([...page.querySelectorAll('.venue.is-selected h2')].map(h => h.textContent)).toEqual(['Park', 'Pavilion']);
   });
 
-  it('has no map for venues it does not cover, but leads to them', async () => {
-    const page = await open([LISBON, { ...PARK, country: null }], [], 'https://tiles.test/{z}/{x}/{y}.png');
+  it('shows a venue on its own map when asked', async () => {
+    const page = await open([STUDIO, HALL], [], 'https://tiles.test/{z}/{x}/{y}.png');
+    // a single place: no map of all
+    expect(page.querySelector('.map')).toBeNull();
+    const buttons = [...page.querySelectorAll<HTMLButtonElement>('.venue .toggle')];
+    expect(buttons.map(b => [b.textContent, b.getAttribute('aria-label')])).toEqual([['Show the map', 'Show the map · Studio']]);
+    expect(loads).toBe(0);
+    buttons[0].click();
+    await vi.waitFor(async () => { await show(); expect(page.querySelector('.venue .pta-map-pin')).not.toBeNull(); }, 4000);
+    expect([...page.querySelectorAll<HTMLElement>('.pta-map-pin')].map(p => p.title)).toEqual(['Studio']);
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(page.querySelector('.pta-map-pin')).toBeNull();
+  });
+
+  it('has no map for venues it does not cover, only the link their staff gave', async () => {
+    const page = await open([{ ...LISBON, mapUrl: 'https://map.example/lisboa' }, { ...PARK, country: null }], [], 'https://tiles.test/{z}/{x}/{y}.png');
     expect(page.querySelector('.toggle')).toBeNull();
-    expect(page.querySelector('.venue a')?.getAttribute('href')).toContain('mlat=38.72');
+    expect([...page.querySelectorAll('.venue a')].map(a => a.getAttribute('href'))).toEqual(['https://map.example/lisboa']);
   });
 
   it('keeps the venues when the sessions cannot be read', async () => {

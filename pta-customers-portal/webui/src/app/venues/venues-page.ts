@@ -3,8 +3,8 @@ import { RouterLink } from '@angular/router';
 
 import { t } from '../i18n/i18n';
 import { titleOf } from '../i18n/translated';
-import { mapLink } from '../map/map-link';
 import { MapService } from '../map/map.service';
+import { MapToggle } from '../map/map-toggle';
 import { type Pin, VenueMap } from '../map/venue-map';
 import { addDays, longDay, nowMinutes, today } from '../sessions/calendar';
 import { hasStarted } from '../sessions/schedule';
@@ -20,12 +20,12 @@ function placeOf({ position }: Venue): string | null {
 }
 
 /**
- * Where the business's sessions take place, each venue with its next sessions; all of them on one map once the visitor
- * asks for it, a pin leading to its venue in the list. The list is complete without the map.
+ * Where the business's sessions take place, each venue with its own map and its next sessions; several places also on one
+ * map. Maps are shown once the visitor asks for them; on the one of all, a pin leading to its venue in the list. The list is complete without the map.
  */
 @Component({
   selector: 'pta-venues-page',
-  imports: [RouterLink, VenueMap],
+  imports: [MapToggle, RouterLink, VenueMap],
   templateUrl: './venues-page.html',
   styleUrl: './venues-page.scss',
 })
@@ -47,6 +47,9 @@ export class VenuesPage {
     }
     return [...places.values()];
   });
+  /** Each placed venue's own pin, by its id. */
+  protected readonly pinOf = computed(() => new Map((this.venues.hasValue() ? this.venues.value() : [])
+    .flatMap(({ id, name, position }): [string, Pin[]][] => position ? [[id, [{ id, name, ...position }]]] : [])));
   protected readonly mapShown = signal(false);
   /** the place chosen on the map */
   protected readonly selected = signal<string | null>(null);
@@ -64,7 +67,6 @@ export class VenuesPage {
 
   protected readonly t = t;
   protected readonly titleOf = titleOf;
-  protected readonly mapLink = mapLink;
   protected readonly placeOf = placeOf;
 
   protected nextAt(venue: string): Session[] {

@@ -14,7 +14,7 @@ import type { Pin } from './venue-map';
   imports: [NgComponentOutlet],
   template: `
     @if (available()) {
-      <button type="button" class="toggle" [attr.aria-expanded]="shown()" (click)="toggle()">{{ t(shown() ? 'overview.hideMap' : 'overview.showMap') }}</button>
+      <button type="button" class="toggle" [attr.aria-expanded]="shown()" [attr.aria-label]="t(shown() ? 'overview.hideMap' : 'overview.showMap') + (venue() ? ' · ' + venue() : '')" (click)="toggle()">{{ t(shown() ? 'overview.hideMap' : 'overview.showMap') }}</button>
       @if (shown()) {
         @if (map(); as component) {
           <ng-container *ngComponentOutlet="component; inputs: { pins: pins() }" />
@@ -36,7 +36,9 @@ import type { Pin } from './venue-map';
 })
 export class MapToggle {
   readonly pins = input.required<readonly Pin[]>();
-  readonly country = input<string>();
+  readonly country = input<string | null>();
+  /** the venue's name, read out with the button where there are several */
+  readonly venue = input<string>();
   protected readonly t = t;
   protected readonly shown = signal(false);
   protected readonly failed = signal(false);

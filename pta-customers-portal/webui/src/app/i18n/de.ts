@@ -172,6 +172,7 @@ export const de: Messages = {
   venues: {
     title: 'Orte',
     intro: 'Wo unsere Trainings stattfinden, und die nächsten dort.',
+    showAll: 'Alle auf der Karte anzeigen',
     next: 'Nächste Trainings',
     none: 'Kein Training in den nächsten vier Wochen.',
     empty: 'Noch kein Ort.',
