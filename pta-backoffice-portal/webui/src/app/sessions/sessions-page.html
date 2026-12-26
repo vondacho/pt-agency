@@ -26,7 +26,7 @@
           <tr class="link" (click)="open(s)">
             <td>@if (first) { <strong>{{ day(group.day, true) }}</strong> }</td>
             <td>{{ time(s.start) }}–{{ time(s.stop) }}</td>
-            <td><a [routerLink]="['/sessions', s.id]" (click)="$event.stopPropagation()">{{ s.title }}</a></td>
+            <td><a [routerLink]="['/sessions', s.id]" (click)="$event.stopPropagation()">{{ s.title }}</a>@if (s.series) { <span class="muted" role="img" [attr.aria-label]="t('sessions.repeats')" [attr.title]="t('sessions.repeats')">↻</span> }</td>
             <td>{{ s.instructor }}</td>
             <td>{{ s.location }}</td>
             <td class="num">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> {{ t('common.waiting', { n: s.waitlisted }) }}</span> }</td>

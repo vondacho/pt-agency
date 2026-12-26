@@ -28,7 +28,14 @@
       <label class="field"><span>{{ t('common.day') }}</span><input type="date" formControlName="day" required></label>
       <label class="field"><span>{{ t('session.start') }}</span><input type="time" formControlName="start" required></label>
       <label class="field"><span>{{ t('session.end') }}</span><input type="time" formControlName="stop" required></label>
-      <label class="field"><span>{{ t('session.location') }}</span><input formControlName="location" required></label>
+      <label class="field">
+        <span>{{ t('session.venue') }}</span>
+        <select formControlName="venueId">
+          <option value="">{{ t('session.otherPlace') }}</option>
+          @for (v of service.venues.value(); track v.id) { <option [value]="v.id">{{ v.name }}</option> }
+        </select>
+      </label>
+      <label class="field"><span>{{ t(form.controls.venueId.value ? 'session.room' : 'session.location') }}</span><input formControlName="location" [required]="!form.controls.venueId.value"></label>
       <label class="field"><span>{{ t('session.minSeats') }}</span><input type="number" min="0" formControlName="minSeats"></label>
       <label class="field"><span>{{ t('session.maxSeats') }}</span><input type="number" min="0" formControlName="maxSeats"></label>
       <label class="field">
@@ -38,20 +45,63 @@
           @for (i of service.instructors.value(); track i.id) { <option [value]="i.id">{{ i.name }}</option> }
         </select>
       </label>
-      <label class="field">
-        <span>{{ t('session.venue') }}</span>
-        <select formControlName="venueId">
-          <option value="">{{ t('common.none') }}</option>
-          @for (v of service.venues.value(); track v.id) { <option [value]="v.id">{{ v.name }}</option> }
-        </select>
-      </label>
       <label class="field wide"><span>{{ t('session.note') }}</span><textarea formControlName="note"></textarea></label>
     </div>
 
+    @if (isNew()) {
+      <fieldset class="choice">
+        <legend>{{ t('repeat.title') }}</legend>
+        <label class="tag"><input type="checkbox" name="repeat" [checked]="repeats()" (change)="repeats.set(!repeats())"> {{ t('repeat.repeat') }}</label>
+        @if (repeats()) {
+          <div class="tags" role="group" [attr.aria-label]="t('repeat.on')" data-group="weekdays">
+            @for (name of weekdayNames(); track $index) {
+              <label class="tag"><input type="checkbox" [value]="$index" [checked]="weekdays().includes($index)" (change)="toggleWeekday($index)"> {{ name }}</label>
+            }
+          </div>
+          <div class="form repeat">
+            <label class="field"><span>{{ t('repeat.every') }}</span>
+              <input type="number" name="every" min="1" max="52" [value]="every()" (input)="every.set(+$any($event.target).value)"></label>
+            <label class="field"><span>{{ t('repeat.ends') }}</span>
+              <select name="ends" (change)="ends.set($any($event.target).value)">
+                <option value="count" [selected]="ends() === 'count'">{{ t('repeat.afterTimes') }}</option>
+                <option value="until" [selected]="ends() === 'until'">{{ t('repeat.onDay') }}</option>
+              </select></label>
+            @if (ends() === 'count') {
+              <label class="field"><span>{{ t('repeat.times') }}</span>
+                <input type="number" name="count" min="1" [max]="max" [value]="count()" (input)="count.set(+$any($event.target).value)"></label>
+            } @else {
+              <label class="field"><span>{{ t('repeat.lastDay') }}</span>
+                <input type="date" name="until" [value]="until()" (input)="until.set($any($event.target).value)"></label>
+            }
+          </div>
+          @if (dates().length > max) {
+            <p class="message" role="alert">{{ t('repeat.tooMany', { n: max }) }}</p>
+          } @else if (dates().length) {
+            <p class="muted">{{ t('repeat.untick') }}</p>
+            <div class="tags dates" data-group="dates">
+              @for (d of dates(); track d) {
+                <label class="tag"><input type="checkbox" [value]="d" [checked]="!skipped().includes(d)" (change)="toggleDate(d)"> {{ day(d, true) }}</label>
+              }
+            </div>
+          }
+        }
+      </fieldset>
+    } @else if (following().length) {
+      <fieldset class="choice">
+        <legend>{{ t('repeat.series') }}</legend>
+        <p class="muted">{{ t('repeat.seriesNote', { n: following().length, day: day(following().at(-1)!.day) }) }}</p>
+        <div class="tags">
+          <label class="tag"><input type="radio" name="scope" value="one" [checked]="!withFollowing()" (change)="withFollowing.set(false)"> {{ t('repeat.onlyThis') }}</label>
+          <label class="tag"><input type="radio" name="scope" value="following" [checked]="withFollowing()" (change)="withFollowing.set(true)"> {{ t('repeat.andFollowing') }}</label>
+        </div>
+        @if (withFollowing()) { <p class="muted">{{ t('repeat.followingNote') }}</p> }
+      </fieldset>
+    }
+
     <div class="actions">
-      <button type="submit" class="button is-primary" [disabled]="busy()">{{ isNew() ? t('session.schedule') : t('common.save') }}</button>
+      <button type="submit" class="button is-primary" [disabled]="busy()">{{ !isNew() ? t('common.save') : repeats() && chosen().length <= max ? tp('repeat.schedule', chosen().length) : t('session.schedule') }}</button>
       @if (!isNew()) {
-        <button type="button" class="button is-danger" [disabled]="busy()" (click)="cancel()">{{ t('session.cancel') }}</button>
+        <button type="button" class="button is-danger" [disabled]="busy()" (click)="cancel()">{{ t(withFollowing() ? 'repeat.cancelFollowing' : 'session.cancel') }}</button>
       }
     </div>
   </form>

@@ -10,6 +10,7 @@ import { moneyRoutes } from './marketplace.ts';
 import { Services } from './services.ts';
 import { sessionRoutes } from './sessions.ts';
 import { shopRoutes } from './shop.ts';
+import { venueRoutes } from './venues.ts';
 
 /** The role every API call but {@code /api/me} requires. */
 export const STAFF = 'staff';
@@ -54,6 +55,7 @@ export function createApp(config: Config) {
   shopRoutes(api, services);
   customerRoutes(api, services);
   sessionRoutes(api, services);
+  venueRoutes(api, services);
   moneyRoutes(api, services, signIn, config.publicUrl);
   brandRoutes(api, new BrandEditor(services, () => portal.resolver.forget()));
 

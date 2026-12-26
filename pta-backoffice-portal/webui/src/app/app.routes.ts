@@ -9,6 +9,7 @@ import { RequestsPage } from './requests/requests-page';
 import { SessionFormPage } from './sessions/session-form-page';
 import { SessionsPage } from './sessions/sessions-page';
 import { MarketplacePage } from './marketplace/marketplace-page';
+import { VenuesPage } from './venues/venues-page';
 import { PaymentsPage } from './payments/payments-page';
 
 export const routes: Routes = [
@@ -22,6 +23,7 @@ export const routes: Routes = [
   { path: 'sessions', component: SessionsPage, title: 'titles.sessions' },
   { path: 'sessions/new', component: SessionFormPage, title: 'titles.newSession' },
   { path: 'sessions/:id', component: SessionFormPage, title: 'titles.session' },
+  { path: 'venues', component: VenuesPage, title: 'titles.venues' },
   { path: 'payments', component: PaymentsPage, title: 'titles.payments' },
   { path: 'marketplace', component: MarketplacePage, title: 'titles.marketplace' },
   { path: 'brand', component: BrandPage, title: 'titles.brand' },
