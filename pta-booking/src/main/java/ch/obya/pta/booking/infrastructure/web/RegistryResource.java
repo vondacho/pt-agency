@@ -16,6 +16,7 @@ import org.jboss.resteasy.reactive.RestPath;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.booking.domain.repository.InstructorRepository;
+import ch.obya.pta.booking.domain.repository.RatingRepository;
 import ch.obya.pta.booking.domain.repository.VenueRepository;
 import ch.obya.pta.booking.domain.util.BookingProblem;
 import ch.obya.pta.booking.domain.vo.Instructor;
@@ -37,6 +38,9 @@ public class RegistryResource {
 
     @Inject
     VenueRepository venues;
+
+    @Inject
+    RatingRepository ratings;
 
     @GET
     @Path("instructors")
@@ -100,7 +104,8 @@ public class RegistryResource {
     @DELETE
     @Path("instructors/{id}")
     public Uni<Response> removeInstructor(@RestPath UUID id) {
-        return instructors.remove(new InstructorId(id)).map(removed -> Response.status(removed ? 204 : 404).build());
+        // with what staff think of them
+        return instructors.remove(new InstructorId(id)).call(removed -> removed ? ratings.remove(new InstructorId(id)) : Uni.createFrom().voidItem()).map(removed -> Response.status(removed ? 204 : 404).build());
     }
 
     /** Registers (201) or changes (200) the venue. */

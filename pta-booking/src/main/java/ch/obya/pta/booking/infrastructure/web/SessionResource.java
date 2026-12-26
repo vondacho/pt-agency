@@ -22,6 +22,7 @@ import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.booking.application.ArticleStore;
 import ch.obya.pta.booking.application.BookingService;
+import ch.obya.pta.booking.application.ProposalService;
 import ch.obya.pta.booking.domain.aggregate.Session;
 import ch.obya.pta.booking.domain.repository.InstructorRepository;
 import ch.obya.pta.booking.domain.repository.VenueRepository;
@@ -51,6 +52,8 @@ public class SessionResource {
     VenueRepository venues;
     @Inject
     ArticleStore articleStore;
+    @Inject
+    ProposalService proposalService;
 
     static final int DEFAULT_PERIOD_DAYS = 7;
 
@@ -114,6 +117,31 @@ public class SessionResource {
                     hours,
                     session.cancellableUntil(hours).orElse(null)))));
         });
+    }
+
+    static final int MAX_PROPOSAL_DAYS = 31;
+
+    /** @param rating null: not rated for this class; @param sessions those the instructor leads in the week */
+    public record CandidateDto(UUID id, String name, Integer rating, int sessions) {
+    }
+
+    /** The instructors free for the session, the best one first. */
+    public record ProposalDto(UUID session, List<CandidateDto> candidates) {
+    }
+
+    /** For the back office only. For each session without an instructor between the days (default: the coming week; at most {@value MAX_PROPOSAL_DAYS} days). */
+    @GET
+    @Path("proposals")
+    public Uni<List<ProposalDto>> proposals(@RestQuery LocalDate from, @RestQuery LocalDate to) {
+        var start = from == null ? LocalDate.now() : from;
+        var end = to == null ? start.plusDays(DEFAULT_PERIOD_DAYS) : to;
+        if (end.isBefore(start) || end.isAfter(start.plusDays(MAX_PROPOSAL_DAYS))) {
+            return Uni.createFrom().failure(HttpProblem.badRequest("'to' must be within %d days from 'from'".formatted(MAX_PROPOSAL_DAYS)));
+        }
+        return proposalService.between(start, end).map(all -> all.stream()
+                .map(p -> new ProposalDto(p.session().id().id(), p.candidates().stream()
+                        .map(c -> new CandidateDto(c.instructor().id().id(), c.instructor().name(), c.rating(), c.sessions())).toList()))
+                .toList());
     }
 
     /** A scheduled session is public; an appointment only for the participant who booked it. */

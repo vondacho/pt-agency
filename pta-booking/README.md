@@ -35,6 +35,17 @@ of the series which had the same instructor, or none as well. With `refuseBusy=t
 business's own sessions are looked at, not those the coach leads elsewhere. A session without an instructor takes nobody's
 time: appointments can be booked then.
 
+## Ratings and proposals
+
+The business's staff rate how well an instructor leads each class (article), from 1 to 5: `GET /ratings`,
+`PUT /instructors/{id}/ratings` with `{"scores": {"<article>": 4}}` (replaces them all). Only the current rating is kept,
+and it goes with the instructor. For the back office only.
+
+`GET /sessions/proposals?from&to` gives, for each session without an instructor, those free then (leading no other
+session of the business, not on a day off), the best one first. The priority is the rating, 3 when not rated, less half a
+point per session (appointments included) they already lead that week: one point of rating is worth two sessions
+(`Candidate`). Nobody is assigned by it.
+
 ## Attendance
 
 Once a session has started, the coach tells who came: `PUT /sessions/{id}/bookings/{participant}/attendance` with

@@ -16,6 +16,7 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         "ch.obya.pta.booking.infrastructure.data.postgresql.AvailabilityDocument$DaysOffDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.AvailabilityDocument$HoursDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.InstructorDocument",
+        "ch.obya.pta.booking.infrastructure.data.postgresql.RatingDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument$BookingDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument$Loaded",
