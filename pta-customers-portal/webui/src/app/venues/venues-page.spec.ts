@@ -10,9 +10,10 @@ import type { Venue } from './venue.service';
 import { VenuesPage } from './venues-page';
 
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r)); };
-const STUDIO: Venue = { id: 'v1', name: 'Studio', address: 'Rue du Lac 12', accessNotes: 'Ring twice', position: { latitude: 46.5172, longitude: 6.6291 } };
-const PARK: Venue = { id: 'v2', name: 'Park', address: 'Avenue de Milan', position: { latitude: 46.5147, longitude: 6.6219 } };
+const STUDIO: Venue = { id: 'v1', name: 'Studio', address: 'Rue du Lac 12', accessNotes: 'Ring twice', position: { latitude: 46.5172, longitude: 6.6291 }, country: 'CH' };
+const PARK: Venue = { id: 'v2', name: 'Park', address: 'Avenue de Milan', position: { latitude: 46.5147, longitude: 6.6219 }, country: 'CH' };
 const HALL: Venue = { id: 'v3', name: 'Hall' };
+const LISBON: Venue = { id: 'v5', name: 'Lisboa', position: { latitude: 38.72, longitude: -9.14 }, country: 'PT' };
 
 describe('VenuesPage', () => {
   let http: HttpTestingController;
@@ -36,7 +37,7 @@ describe('VenuesPage', () => {
     fixture = TestBed.createComponent(VenuesPage);
     fixture.detectChanges();
     http.expectOne('/api/venues').flush(venues);
-    http.expectOne('/api/map').flush({ tiles });
+    http.expectOne('/api/map').flush({ tiles, countries: ['CH', 'LI'] });
     const asked = http.expectOne(r => r.url === '/api/sessions');
     expect(asked.request.params.get('from')).toBe(today());
     if (sessions) asked.flush(sessions); else asked.flush(null, { status: 503, statusText: 'Unavailable' });
@@ -59,7 +60,7 @@ describe('VenuesPage', () => {
   });
 
   it('shows every placed venue on one map when asked, a pin leading to its venue', async () => {
-    const page = await open([STUDIO, PARK, HALL, { ...PARK, id: 'v4', name: 'Pavilion' }], [], 'https://tiles.test/{z}/{x}/{y}.png');
+    const page = await open([STUDIO, PARK, HALL, { ...PARK, id: 'v4', name: 'Pavilion' }, LISBON], [], 'https://tiles.test/{z}/{x}/{y}.png');
     expect(loads).toBe(0);
     page.querySelector<HTMLButtonElement>('.toggle')!.click();
     await show();
@@ -69,6 +70,12 @@ describe('VenuesPage', () => {
     pins[1].click();
     fixture.detectChanges();
     expect([...page.querySelectorAll('.venue.is-selected h2')].map(h => h.textContent)).toEqual(['Park', 'Pavilion']);
+  });
+
+  it('has no map for venues it does not cover, but leads to them', async () => {
+    const page = await open([LISBON, { ...PARK, country: null }], [], 'https://tiles.test/{z}/{x}/{y}.png');
+    expect(page.querySelector('.toggle')).toBeNull();
+    expect(page.querySelector('.venue a')?.getAttribute('href')).toContain('mlat=38.72');
   });
 
   it('keeps the venues when the sessions cannot be read', async () => {

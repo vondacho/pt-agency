@@ -4,13 +4,13 @@ import { Stub } from '@pta/portal-kit/testing';
 import { Geocoder } from '../src/geocoding.ts';
 import { backOffice } from './setup.ts';
 
-const FOUND = [{ display_name: 'Rue du Lac 12, Lausanne', lat: '46.5172', lon: '6.6291' }];
+const FOUND = { results: [{ id: 1, weight: 1, attrs: { label: 'Rue du Lac 12 <b>1003 Lausanne</b>', lat: 46.5172, lon: 6.6291, x: 1, y: 2 } }] };
 let geo: Stub;
 let bo: Awaited<ReturnType<typeof backOffice>>;
 let dana: string;
 beforeAll(async () => {
   geo = await Stub.start();
-  bo = await backOffice(undefined, { geocoderUrl: `${geo.url}/search?key=k`, map: { tiles: 'https://tiles.test/{z}/{x}/{y}.png', attribution: 'Test maps' } });
+  bo = await backOffice(undefined, { geocoderUrl: `${geo.url}/search` });
   dana = bo.as('dana', { 'francois-marques': ['staff'] });
 });
 afterAll(async () => {
@@ -25,13 +25,16 @@ describe('an address', () => {
   it('is looked up by the server, which says what it is and keeps the answer', async () => {
     geo.on('GET', '/search', { json: FOUND });
     const places = await find({ q: ' Rue du Lac  12, Lausanne ', lang: 'fr' });
-    expect(places.body).toEqual([{ label: 'Rue du Lac 12, Lausanne', latitude: 46.5172, longitude: 6.6291 }]);
+    expect(places.body).toEqual([{ label: 'Rue du Lac 12 1003 Lausanne', latitude: 46.5172, longitude: 6.6291 }]);
     expect((await find({ q: 'rue du lac 12, lausanne', lang: 'fr' })).body).toHaveLength(1);
     const asked = geo.received('GET', '/search');
     expect(asked).toHaveLength(1);
-    expect(Object.fromEntries(asked[0].query)).toEqual({ key: 'k', q: 'Rue du Lac 12, Lausanne', format: 'jsonv2', limit: '5' });
+    expect(Object.fromEntries(asked[0].query)).toEqual({
+      searchText: 'Rue du Lac 12 Lausanne', type: 'locations', origins: 'address,zipcode', sr: '4326', limit: '5', lang: 'fr' });
     expect(asked[0].headers['user-agent']).toBe('pt-agency-backoffice');
-    expect(asked[0].headers['accept-language']).toBe('fr');
+    // it does not speak Portuguese
+    await find({ q: 'Bern', lang: 'pt' });
+    expect(geo.received('GET', '/search')[1].query.get('lang')).toBe('en');
   });
 
   it('is needed, and for staff only', async () => {
@@ -42,11 +45,11 @@ describe('an address', () => {
 
   it('that cannot be looked up leaves the pin to place by hand', async () => {
     geo.on('GET', '/search', { status: 500 });
-    const failed = await find({ q: 'Bern' });
+    const failed = await find({ q: 'Basel' });
     expect([failed.status, failed.body.detail]).toEqual([502, expect.stringContaining('by hand')]);
     // not kept: asked again
-    geo.on('GET', '/search', { json: [] });
-    expect((await find({ q: 'Bern' })).body).toEqual([]);
+    geo.on('GET', '/search', { json: { results: [] } });
+    expect((await find({ q: 'Basel' })).body).toEqual([]);
   });
 });
 
@@ -69,13 +72,8 @@ describe('the geocoder', () => {
 });
 
 describe('the map settings', () => {
-  it('tell the page what to draw with, and whether addresses are looked up', async () => {
+  it('tell the page what to draw with, where, and which addresses are looked up', async () => {
     const settings = await request(bo.app).get('/api/map').set('Cookie', dana);
-    expect(settings.body).toEqual({ tiles: 'https://tiles.test/{z}/{x}/{y}.png', attribution: 'Test maps', search: true });
-    const without = await backOffice();
-    const cookie = without.as('dana', { 'francois-marques': ['staff'] });
-    expect((await request(without.app).get('/api/map').set('Cookie', cookie)).body).toEqual({ attribution: 'Test maps', search: false });
-    expect((await request(without.app).get('/api/geocode?q=Bern').set('Cookie', cookie)).status).toBe(404);
-    await without.stub.close();
+    expect(settings.body).toEqual({ tiles: 'https://tiles.test/{z}/{x}/{y}.png', attribution: 'Test maps', countries: ['CH'], searched: ['CH', 'LI'] });
   });
 });

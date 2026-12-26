@@ -438,7 +438,7 @@ export const de: Messages = {
     paymentsTitle: 'Zahlungen',
     paymentsRule: 'Online-Zahlungen wickelt Stripe auf seiner eigenen sicheren Seite ab: Ihre Kartendaten erreichen uns nie. Wir speichern, was Sie gekauft haben, den Betrag und das Datum.',
     mapsTitle: 'Karten',
-    mapsRule: 'Karten werden nur auf Ihren Wunsch angezeigt. Sie stammen von einem externen Kartendienst, der dabei Ihre IP-Adresse erhält.',
+    mapsRule: 'Karten werden nur auf Ihren Wunsch angezeigt. Sie stammen von swisstopo, dem Schweizer Bundesamt für Landestopografie, das dabei Ihre IP-Adresse erhält.',
   },
   training: {
     title: "Mein Trainingsprofil",

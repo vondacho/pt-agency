@@ -2,17 +2,25 @@ import { httpResource } from '@angular/common/http';
 import { Injectable, InjectionToken } from '@angular/core';
 import type * as Leaflet from 'leaflet';
 
-/** What maps are drawn with (the server's settings); without tiles, there is no map. */
+/** What maps are drawn with (the server's settings), and for which countries (ISO codes); empty until known. */
 export interface MapSettings {
   tiles?: string;
   attribution?: string;
-  /** addresses can be looked up */
-  search?: boolean;
+  /** the countries the map covers: a venue elsewhere has none */
+  countries?: string[];
+  /** the countries whose addresses can be looked up */
+  searched?: string[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
   readonly settings = httpResource<MapSettings>(() => '/api/map', { defaultValue: {} });
+
+  /** Whether a venue in the country has a map. */
+  covers(country: string | null | undefined): boolean {
+    const { tiles, countries } = this.settings.hasValue() ? this.settings.value() : {};
+    return !!tiles && !!country && !!countries?.includes(country);
+  }
 }
 
 /** Leaflet and its styles, fetched from the site itself the first time a map is shown. */

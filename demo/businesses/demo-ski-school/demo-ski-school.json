@@ -52,8 +52,8 @@
     { "key": "coach2", "first": "Léa", "last": "Rey", "roles": ["coach"], "bio": "Monitrice du jardin des neiges : les enfants de 4 à 12 ans." }
   ],
   "venues": [
-    { "key": "base", "name": "Point de rencontre école", "address": "Route des Crêtes 4, 1999 Haut-Val", "accessNotes": "Devant le chalet de l'école, au pied du télésiège des Crêtes." },
-    { "key": "garden", "name": "Jardin des neiges", "address": "Route des Crêtes 6, 1999 Haut-Val", "accessNotes": "À côté du tapis roulant, à 50 m du chalet." }
+    { "key": "base", "name": "Point de rencontre école", "address": "Route des Crêtes 4, 1999 Haut-Val", "country": "CH", "accessNotes": "Devant le chalet de l'école, au pied du télésiège des Crêtes." },
+    { "key": "garden", "name": "Jardin des neiges", "address": "Route des Crêtes 6, 1999 Haut-Val", "country": "CH", "accessNotes": "À côté du tapis roulant, à 50 m du chalet." }
   ],
   "articles": [
     { "key": "group", "name": "Cours collectif adultes", "description": "Deux heures et demie de ski en petit groupe, par niveau", "price": 65,

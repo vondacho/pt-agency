@@ -2,11 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { problemDetail } from '../api';
-import { locale, t } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import { AuthService } from '../auth/auth.service';
+import { COUNTRIES, countryName } from '../countries';
 import { PaymentsService, PaymentStatus } from './payments.service';
-
-export const COUNTRIES = ['CH', 'PT', 'FR', 'DE', 'AT', 'IT', 'ES', 'BE', 'LU'];
 
 /**
  * Online payments: the business's customers pay it directly on its own Stripe account (Stripe Connect). Setting it up
@@ -29,11 +28,7 @@ export class PaymentsPage {
   protected readonly country = signal('CH');
   protected readonly countries = COUNTRIES;
   protected readonly t = t;
-
-  /** The country's name in the language, e.g. CH → Suisse in French. */
-  protected countryName(code: string): string {
-    return new Intl.DisplayNames([locale()], { type: 'region' }).of(code) ?? code;
-  }
+  protected readonly countryName = countryName;
   /** back from Stripe's onboarding, or its link expired */
   protected readonly back = this.query.get('from') === 'stripe';
   protected readonly expired = this.query.has('expired');

@@ -28,8 +28,8 @@ transaction: there, those saved before a failure stay. A session without a `loca
 
 ## Venues
 
-`PUT /venues/{id}` registers or changes a venue: `name`, `address`, `accessNotes`, `mapUrl` and `position`
-(`{"latitude": 46.5147, "longitude": 6.6219}`, in degrees; both or none). It replaces the whole venue: a field left out is
+`PUT /venues/{id}` registers or changes a venue: `name`, `address`, `accessNotes`, `mapUrl`, `position`
+(`{"latitude": 46.5147, "longitude": 6.6219}`, in degrees; both or none) and `country` (two letters, `CH`). It replaces the whole venue: a field left out is
 removed.
 
 ## Assigning an instructor

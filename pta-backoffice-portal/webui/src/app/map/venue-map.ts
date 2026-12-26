@@ -81,8 +81,8 @@ export class VenueMap {
     const near = this.near();
     map.setView(near ? [near.latitude, near.longitude] : [NOWHERE.latitude, NOWHERE.longitude], near ? 12 : 7);
     let shown = false;
-    // the server is told which site shows its maps (OpenStreetMap's asks for it), not which page
-    L.tileLayer(tiles, { attribution, maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin' })
+    // the server is told which site shows its maps not which page
+    L.tileLayer(tiles, { attribution, maxZoom: 19, maxNativeZoom: 18, referrerPolicy: 'strict-origin-when-cross-origin' })
       .on('tileload', () => { shown = true; this.failed.set(false); })
       .on('tileerror', () => { if (!shown) this.failed.set(true); })
       .addTo(map);

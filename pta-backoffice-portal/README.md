@@ -33,7 +33,7 @@ the business it serves. It stores no data.
   week proposes for each session without a coach those free then, the best one first: the rating counts, and the
   sessions they already lead that week (pta-booking's policy). Staff confirm; nobody is assigned by itself.
 - **Venues**: where sessions take place, with the address, the directions and a map for the participants: "Find on the map" looks the
-  address up (`src/geocoding.ts`), then the pin is dragged to the exact place, or its latitude and longitude typed. See
+  address up (`src/geocoding.ts`), then the pin is dragged to the exact place, or its latitude and longitude typed. Only for a venue in a country the map covers. See
   [Maps](../README.md#maps).
 - **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here

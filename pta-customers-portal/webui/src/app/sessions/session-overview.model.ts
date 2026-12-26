@@ -14,7 +14,7 @@ export interface SessionOverview {
     /** the texts translated, by language; the objectives, all of them */
     translations?: Partial<Record<string, { objectives?: string[]; level?: string; prerequisites?: string; whatToBring?: string }>> };
   instructor?: { id: string; name: string; bio?: string };
-  venue?: { id: string; name: string; address?: string; accessNotes?: string; mapUrl?: string; position?: Position };
+  venue?: { id: string; name: string; address?: string; accessNotes?: string; mapUrl?: string; position?: Position; country?: string };
   /** The session's own note, e.g. "Focus on core strength this week." */
   note?: string;
   /** A booked seat can be cancelled until this many hours before the start; absent: until the start. */

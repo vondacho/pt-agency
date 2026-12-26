@@ -77,7 +77,7 @@ interface Business {
   /** On the cluster, the label after the slug where a portal is when not the usual one: office for the back office, coach for the workspace. */
   hosts?: { office?: string; coach?: string };
   people: Person[];
-  venues: { key: string; name: string; address: string; accessNotes?: string; position?: { latitude: number; longitude: number } }[];
+  venues: { key: string; name: string; address: string; country: string; accessNotes?: string; position?: { latitude: number; longitude: number } }[];
   articles: Article[];
   timetable: { article: string; title: string; days: string[]; start: string; stop: string; venue: string; coach: string; minSeats?: number; maxSeats?: number }[];
   customers: Customer[];
@@ -436,7 +436,7 @@ function article(a: Article): Json {
 async function fill(b: Business, accounts: Map<string, string>): Promise<Map<string, string>> {
   const venues = new Map(b.venues.map((v) => [v.key, uuid(`${b.id}/venue/${v.key}`)]));
   for (const v of b.venues) {
-    await write('PUT', 'booking', b.id, `/venues/${venues.get(v.key)}`, { body: { name: v.name, address: v.address, accessNotes: v.accessNotes ?? null, mapUrl: null, position: v.position ?? null } });
+    await write('PUT', 'booking', b.id, `/venues/${venues.get(v.key)}`, { body: { name: v.name, address: v.address, accessNotes: v.accessNotes ?? null, mapUrl: null, position: v.position ?? null, country: v.country } });
   }
   const instructors = new Map<string, string>();
   for (const p of b.people.filter((p) => p.roles.includes('coach'))) {

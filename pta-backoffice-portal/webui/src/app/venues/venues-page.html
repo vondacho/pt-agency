@@ -17,7 +17,12 @@
     <div class="form">
       <label class="field"><span>{{ t('common.name') }}</span><input formControlName="name" required></label>
       <label class="field"><span>{{ t('venues.address') }}</span><input formControlName="address"></label>
-      @if (map.value().search) {
+      <label class="field"><span>{{ t('venues.country') }}</span>
+        <select formControlName="country" required>
+          <option value=""></option>
+          @for (c of countries(); track c) { <option [value]="c">{{ countryName(c) }}</option> }
+        </select></label>
+      @if (searched()) {
         <div class="field wide">
           <button type="button" class="button find" [disabled]="finding()" (click)="find()">{{ t(finding() ? 'venues.finding' : 'venues.find') }}</button>
           <div role="status">
@@ -38,7 +43,7 @@
       }
       <fieldset class="field wide position">
         <legend>{{ t('venues.pin') }}</legend>
-        @if (map.value().tiles) {
+        @if (mapped()) {
           <p class="muted">{{ t('venues.pinHint') }}</p>
           <pta-venue-map [pins]="pins()" [near]="near()" [editable]="true" (moved)="place($event)" />
         }
@@ -72,7 +77,8 @@
         <tr>
           <td>
             {{ venue.name }}
-            @if (!venue.position) { <span class="badge">{{ t('venues.notPlaced') }}</span> }
+            @if (!venue.country) { <span class="badge">{{ t('venues.noCountry') }}</span> }
+            @else if (!venue.position && map.covers(venue.country)) { <span class="badge">{{ t('venues.notPlaced') }}</span> }
             @if (venue.address) { <div class="muted">{{ venue.address }}</div> }
             @if (venue.accessNotes) { <div class="muted">{{ venue.accessNotes }}</div> }
           </td>

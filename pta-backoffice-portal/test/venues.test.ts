@@ -31,6 +31,16 @@ describe('the venues', () => {
     }
   });
 
+  it('are in a country, or in none told', async () => {
+    bo.stub.on('GET', `/venues/${STUDIO}`, { json: { id: STUDIO, name: 'Studio' } });
+    bo.stub.on('PUT', `/venues/${STUDIO}`, { json: { id: STUDIO, name: 'Studio' } });
+    const put = (country: unknown) => send('put', `/api/venues/${STUDIO}`).send({ name: 'Studio', country });
+    expect((await put('PT')).status).toBe(200);
+    expect((await put('')).status).toBe(200);
+    expect(bo.stub.received('PUT', `/venues/${STUDIO}`).map((r) => (r.body as any).country)).toEqual(['PT', undefined]);
+    expect((await put('Suisse')).status).toBe(400);
+  });
+
   it('are placed on the map, or not', async () => {
     bo.stub.on('GET', `/venues/${STUDIO}`, { json: { id: STUDIO, name: 'Studio' } });
     bo.stub.on('PUT', `/venues/${STUDIO}`, { json: { id: STUDIO, name: 'Studio' } });

@@ -18,10 +18,11 @@ public class VenueDocument {
     public String mapUrl;
     /** where it is on the map; absent: not placed */
     public PositionDocument position;
+    public String country;
 
     public Venue toDomain() {
         return new Venue(new VenueId(UUID.fromString(id)), name, address, accessNotes, mapUrl,
-                position == null ? null : new Position(position.latitude, position.longitude));
+                position == null ? null : new Position(position.latitude, position.longitude), country);
     }
 
     public static class PositionDocument {

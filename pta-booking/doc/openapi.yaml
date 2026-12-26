@@ -370,6 +370,8 @@ components:
           type: string
         position:
           $ref: "#/components/schemas/PositionDto"
+        country:
+          type: string
     VenueInput:
       type: object
       properties:
@@ -383,6 +385,8 @@ components:
           type: string
         position:
           $ref: "#/components/schemas/PositionDto"
+        country:
+          type: string
 paths:
   /appointments:
     post:

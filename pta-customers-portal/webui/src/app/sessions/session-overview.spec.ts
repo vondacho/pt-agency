@@ -128,7 +128,7 @@ describe('SessionOverviewDialog', () => {
   });
 
   it('shows the map only when asked, and leads to it at the venue', async () => {
-    const placed = { id: 'v', name: 'Parc de Milan', position: { latitude: 46.5147, longitude: 6.6219 } };
+    const placed = { id: 'v', name: 'Parc de Milan', position: { latitude: 46.5147, longitude: 6.6219 }, country: 'LI' };
     const { fixture, dialog } = await render(overview({ venue: placed }));
     const show = async () => { for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r)); fixture.detectChanges(); } };
     http.expectNone('/api/map');
@@ -136,7 +136,7 @@ describe('SessionOverviewDialog', () => {
     // the business's own link comes first, else OpenStreetMap's at the position
     expect(dialog.querySelector<HTMLAnchorElement>('.card a')?.href).toBe('https://www.openstreetmap.org/?mlat=46.5147&mlon=6.6219#map=17/46.5147/6.6219');
     await show();
-    http.expectOne('/api/map').flush({ tiles: 'https://tiles.test/{z}/{x}/{y}.png' });
+    http.expectOne('/api/map').flush({ tiles: 'https://tiles.test/{z}/{x}/{y}.png', countries: ['CH', 'LI'] });
     await show();
     const toggle = dialog.querySelector<HTMLButtonElement>('pta-map-toggle button')!;
     expect([toggle.textContent, dialog.querySelector('pta-venue-map')]).toEqual(['Show the map', null]);
@@ -144,6 +144,17 @@ describe('SessionOverviewDialog', () => {
     // its code is fetched then
     await vi.waitFor(async () => { await show(); expect(dialog.querySelector('pta-venue-map')).not.toBeNull(); }, 4000);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('has no map in a country it does not cover', async () => {
+    const { fixture, dialog } = await render(overview({ venue: { id: 'v', name: 'Lisboa', position: { latitude: 38.72, longitude: -9.14 }, country: 'PT' } }));
+    panel(fixture, 'Where & who');
+    TestBed.tick();
+    http.expectOne('/api/map').flush({ tiles: 'https://tiles.test/{z}/{x}/{y}.png', countries: ['CH', 'LI'] });
+    await new Promise(r => setTimeout(r));
+    fixture.detectChanges();
+    expect(dialog.querySelector('pta-map-toggle button')).toBeNull();
+    expect(dialog.querySelector<HTMLAnchorElement>('.card a')?.href).toContain('mlat=38.72');
   });
 
   const withTrial = () => overview({ access: [

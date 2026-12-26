@@ -12,6 +12,8 @@ export interface Venue {
   /** The business's own link to a map. */
   mapUrl?: string | null;
   position?: Position | null;
+  /** ISO code: the map covers some countries only. */
+  country?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

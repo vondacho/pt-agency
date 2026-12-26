@@ -1,32 +1,37 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import * as leaflet from 'leaflet';
 
 import { configure } from '../i18n/i18n';
-import type { MapSettings } from '../map/map.service';
+import { LEAFLET, type MapSettings } from '../map/map.service';
 import { VenuesPage } from './venues-page';
 
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r)); };
-const STUDIO = { id: 'v1', name: 'Studio', address: 'Rue du Lac 12, Lausanne', position: { latitude: 46.5172, longitude: 6.6291 } };
-const PARK = { id: 'v2', name: 'Park', address: 'Parc de Milan' };
+const STUDIO = { id: 'v1', name: 'Studio', address: 'Rue du Lac 12, Lausanne', position: { latitude: 46.5172, longitude: 6.6291 }, country: 'CH' };
+const PARK = { id: 'v2', name: 'Park', address: 'Parc de Milan', country: 'CH' };
+const HALL = { id: 'v3', name: 'Hall', address: 'Rua Augusta' };
+const COVERED = { tiles: 'https://tiles.test/{z}/{x}/{y}.png', countries: ['CH', 'LI'], searched: ['CH', 'LI'] };
 
 describe('VenuesPage', () => {
   // no tiles: the page works without a map
-  async function open(settings: MapSettings = { search: true }) {
+  async function open(settings: MapSettings = { ...COVERED, tiles: undefined }, currency = 'CHF') {
     configure(null, 'en');
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
+      { provide: LEAFLET, useValue: async () => leaflet }] });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(VenuesPage);
     const page = fixture.nativeElement as HTMLElement;
     const show = async () => { await settle(); fixture.detectChanges(); await settle(); };
     const venues = async () => {
       await show();
-      http.match('/api/venues').filter(r => !r.cancelled).forEach(r => r.flush([STUDIO, PARK]));
+      http.match('/api/venues').filter(r => !r.cancelled).forEach(r => r.flush([STUDIO, PARK, HALL]));
       await show();
     };
     fixture.detectChanges();
     await show();
     http.expectOne('/api/map').flush(settings);
+    http.expectOne('/api/me').flush({ name: 'Dana', staff: true, business: { id: 'b', name: 'B', currency } });
     await venues();
     const button = (label: string) => [...page.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') ?? b.textContent)!.trim() === label)!;
     const click = async (label: string) => { button(label).click(); await show(); };
@@ -40,9 +45,9 @@ describe('VenuesPage', () => {
     return { http, page, show, venues, button, click, type, at };
   }
 
-  it('tells which venues are not on the map', async () => {
-    const { page } = await open();
-    expect([...page.querySelectorAll('tbody tr')].map(r => !!r.querySelector('.badge'))).toEqual([false, true]);
+  it('tells which venues are not on the map, or in no country yet', async () => {
+    const { page } = await open(COVERED);
+    expect([...page.querySelectorAll('tbody tr')].map(r => r.querySelector('.badge')?.textContent)).toEqual([undefined, 'Not on the map', 'Country missing']);
   });
 
   it('places the address found, and saves it there', async () => {
@@ -57,7 +62,7 @@ describe('VenuesPage', () => {
     expect(at()).toEqual(['46.5147', '6.6219']);
     page.querySelector('form')!.dispatchEvent(new Event('submit'));
     const put = http.expectOne('/api/venues/v2');
-    expect(put.request.body).toEqual({ name: 'Park', address: 'Parc de Milan', accessNotes: '', mapUrl: '', position: { latitude: 46.5147, longitude: 6.6219 } });
+    expect(put.request.body).toEqual({ name: 'Park', address: 'Parc de Milan', accessNotes: '', mapUrl: '', country: 'CH', position: { latitude: 46.5147, longitude: 6.6219 } });
     put.flush(PARK);
     await venues();
     expect(page.querySelector('[role=status]')?.textContent).toContain('Park');
@@ -77,6 +82,33 @@ describe('VenuesPage', () => {
     http.expectOne(r => r.url === '/api/geocode').flush([]);
     await show();
     expect(page.textContent).toContain('place the pin by hand');
+  });
+
+  it('has a map and a search in the countries covered only', async () => {
+    const { http, page, show, click } = await open(COVERED);
+    const country = () => page.querySelector<HTMLSelectElement>('select')!;
+    const choose = async (code: string) => { country().value = code; country().dispatchEvent(new Event('change')); await show(); };
+    // the currency tells the country of one without
+    await click('Change Hall');
+    expect(country().value).toBe('CH');
+    const shown = () => [!!page.querySelector('pta-venue-map'), page.textContent!.includes('Find on the map')];
+    expect(shown()).toEqual([true, true]);
+    await choose('PT');
+    expect(shown()).toEqual([false, false]);
+    expect(page.querySelector('[formcontrolname=latitude]')).not.toBeNull();
+    await choose('LI');
+    expect(shown()).toEqual([true, true]);
+    await choose('');
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await show();
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('country');
+    http.expectNone('/api/venues/v3');
+  });
+
+  it('supposes no country for a business with another currency', async () => {
+    const { page, click } = await open(COVERED, 'EUR');
+    await click('New venue');
+    expect(page.querySelector<HTMLSelectElement>('select')!.value).toBe('');
   });
 
   it('takes a venue off the map', async () => {

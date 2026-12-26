@@ -438,7 +438,7 @@ export const es: Messages = {
     paymentsTitle: 'Pagos',
     paymentsRule: 'Los pagos en línea los procesa Stripe en su propia página segura: los datos de tu tarjeta nunca llegan a la agencia. La agencia guarda lo que compraste, el importe y la fecha.',
     mapsTitle: 'Mapas',
-    mapsRule: 'Los mapas solo se muestran cuando tú lo pides. Proceden de un servicio de mapas externo, que recibe entonces tu dirección IP.',
+    mapsRule: 'Los mapas solo se muestran cuando tú lo pides. Proceden de swisstopo, la oficina federal suiza de topografía, que recibe entonces tu dirección IP.',
   },
   training: {
     title: "Mi perfil de entrenamiento",

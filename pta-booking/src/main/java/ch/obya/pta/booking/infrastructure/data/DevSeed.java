@@ -269,6 +269,7 @@ public class DevSeed {
         v.accessNotes = accessNotes;
         v.mapUrl = mapUrl;
         v.position = VenueDocument.PositionDocument.of(new ch.obya.pta.booking.domain.vo.Position(latitude, longitude));
+        v.country = "CH";
         return v;
     }
 }

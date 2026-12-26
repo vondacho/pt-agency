@@ -7,7 +7,7 @@ import type { Pin } from './venue-map';
 
 /**
  * "Show the map", then the map: nothing is asked of the map server before, and the map's code is not in the site's first
- * load. Absent when the site has no map server.
+ * load. Absent when the map does not cover the venue's country.
  */
 @Component({
   selector: 'pta-map-toggle',
@@ -36,12 +36,13 @@ import type { Pin } from './venue-map';
 })
 export class MapToggle {
   readonly pins = input.required<readonly Pin[]>();
+  readonly country = input<string>();
   protected readonly t = t;
   protected readonly shown = signal(false);
   protected readonly failed = signal(false);
   protected readonly map = signal<Type<unknown> | null>(null);
-  private readonly settings = inject(MapService).settings;
-  protected readonly available = computed(() => !!this.settings.value().tiles);
+  private readonly service = inject(MapService);
+  protected readonly available = computed(() => this.service.covers(this.country()));
 
   protected toggle() {
     this.shown.set(!this.shown());
