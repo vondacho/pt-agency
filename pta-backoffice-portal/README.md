@@ -27,6 +27,9 @@ the business it serves. It stores no data.
   take only what was changed. A session may be planned without an instructor: the week marks it, shows such sessions
   alone if asked, and gives it one, for it alone or for the following ones like it. When the instructor already leads
   another session of the business then, staff are told which and decide. A session is at a venue, with a room or meeting point if needed, or at another place.
+- **Coaches**: how well each coach leads each class, from 1 to 5, as staff find; seen in the back office only. The
+  week proposes for each session without a coach those free then, the best one first: the rating counts, and the
+  sessions they already lead that week (pta-booking's policy). Staff confirm; nobody is assigned by itself.
 - **Venues**: where sessions take place, with the address, the directions and a map for the participants.
 - **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here

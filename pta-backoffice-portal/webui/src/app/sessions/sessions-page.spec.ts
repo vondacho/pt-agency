@@ -93,6 +93,24 @@ describe('SessionsPage', () => {
       expect([...page.querySelectorAll('tbody tr')].map(r => r.querySelector('a')?.textContent)).toEqual(['HIIT s2']);
     });
 
+    it('are proposed those free then, the best one first, with why', async () => {
+      const { page, show } = await open();
+      http.expectOne(r => r.url === '/api/sessions/proposals').flush([{ session: 's2', candidates: [
+        { id: 'i2', name: 'Léa', rating: 5, sessions: 1 }, { id: 'i3', name: 'Tom', rating: null, sessions: 0 }] }]);
+      await show();
+      const groups = [...page.querySelectorAll('td.assign optgroup')].map(g => [...g.querySelectorAll('option')].map(o => o.textContent));
+      expect(groups).toEqual([['Léa (5/5, 1 session that week)', 'Tom (not rated, 0 sessions that week)'], ['Marco Rossi']]);
+
+      const proposal = page.querySelector<HTMLButtonElement>('td.assign .proposal')!;
+      expect(proposal.textContent).toContain('Proposed: Léa');
+      proposal.click();
+      await show();
+      expect((page.querySelector('td.assign select') as HTMLSelectElement).value).toBe('i2');
+      http.expectNone(r => r.method === 'PUT'); // not saved before staff confirm
+      page.querySelector<HTMLButtonElement>('td.assign .row-actions button')!.click();
+      expect(http.expectOne(r => r.method === 'PUT').request.body).toEqual({ instructorId: 'i2' });
+    });
+
     it('are given one, the following ones too', async () => {
       const { page, show, choose } = await open();
       const [, following] = await choose();

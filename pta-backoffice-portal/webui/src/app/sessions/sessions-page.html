@@ -44,10 +44,34 @@
               <td class="assign" (click)="$event.stopPropagation()">
                 <span class="badge is-caution">{{ t('assign.toAssign') }}</span>
                 @if (instructors.value().length) {
-                  <select [value]="choice()?.session === s.id ? choice()!.instructor : ''" [disabled]="busy()" (change)="choose(s, $any($event.target).value)"
+                  @if (free(s)?.[0]; as best) {
+                    @if (choice()?.session !== s.id) {
+                      <button type="button" class="button proposal" [disabled]="busy()" (click)="choose(s, best.id)">
+                        {{ t('proposal.best', { name: best.name }) }} <span class="muted">{{ why(best) }}</span>
+                      </button>
+                    }
+                  } @else if (free(s)) {
+                    <div class="muted">{{ t('proposal.nobody') }}</div>
+                  }
+                  <select [disabled]="busy()" (change)="choose(s, $any($event.target).value)"
                           [attr.aria-label]="t('assign.for', { title: s.title, day: day(s.day), time: time(s.start) })">
-                    <option value="">{{ t('common.choose') }}</option>
-                    @for (i of instructors.value(); track i.id) { <option [value]="i.id">{{ i.name }}</option> }
+                    <option value="" [selected]="choice()?.session !== s.id">{{ t('common.choose') }}</option>
+                    @if (free(s); as candidates) {
+                      @if (candidates.length) {
+                        <optgroup [label]="t('proposal.free')">
+                          @for (c of candidates; track c.id) { <option [value]="c.id" [selected]="chosen(s, c.id)">{{ c.name }} ({{ why(c) }})</option> }
+                        </optgroup>
+                      }
+                      @if (notFree(s); as others) {
+                        @if (others.length) {
+                          <optgroup [label]="t('proposal.notFree')">
+                            @for (i of others; track i.id) { <option [value]="i.id" [selected]="chosen(s, i.id)">{{ i.name }}</option> }
+                          </optgroup>
+                        }
+                      }
+                    } @else {
+                      @for (i of instructors.value(); track i.id) { <option [value]="i.id" [selected]="chosen(s, i.id)">{{ i.name }}</option> }
+                    }
                   </select>
                 }
                 @if (choice()?.session === s.id) {

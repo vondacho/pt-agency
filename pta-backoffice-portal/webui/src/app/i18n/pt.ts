@@ -39,6 +39,7 @@ export const pt: Messages = {
     waitingCount: '{n} em espera',
   },
   nav: {
+    coaches: "Treinadores",
     venues: "Locais",
     articles: 'Artigos',
     requests: 'Pedidos',
@@ -49,6 +50,7 @@ export const pt: Messages = {
     brand: "Marca",
   },
   titles: {
+    coaches: "Treinadores",
     venues: "Locais",
     articles: 'Artigos',
     newArticle: 'Novo artigo',
@@ -305,6 +307,24 @@ export const pt: Messages = {
     more: "… e mais {n}",
     anyway: "Guardar mesmo assim?",
     done: { one: "{name} dá {title} em {day}.", other: "{name} dá {title}: {n} sessões a partir de {day}." },
+  },
+  proposal: {
+    best: "Proposta: {name}",
+    nobody: "Ninguém está livre a essa hora.",
+    free: "Livres, a melhor escolha primeiro",
+    notFree: "Não livres a essa hora",
+    unrated: "não avaliado",
+    sessions: { one: "{n} sessão nessa semana", other: "{n} sessões nessa semana" },
+  },
+  coaches: {
+    title: "Treinadores",
+    lead: "Avalie cada treinador em cada aula. Para as sessões sem treinador é então proposto alguém livre: conta a avaliação e também as sessões que já dá nessa semana. Um ponto vale duas sessões. Só você e a equipa veem as avaliações.",
+    unavailable: "Os treinadores estão temporariamente indisponíveis.",
+    none: "Ainda não há treinadores.",
+    noClass: "Ainda não há aulas nem sessões na loja.",
+    of: "{class}, {name}",
+    unrated: "Não avaliado",
+    saved: "{name}: as avaliações estão guardadas.",
   },
   venues: {
     title: "Locais",

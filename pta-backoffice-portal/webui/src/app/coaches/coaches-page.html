@@ -1,0 +1,41 @@
+<div class="page-head">
+  <h1>{{ t('coaches.title') }}</h1>
+</div>
+<p class="muted">{{ t('coaches.lead') }}</p>
+
+@if (error()) {
+  <p class="message" role="alert">{{ error() }}</p>
+}
+@if (saved()) {
+  <p class="message is-ok" role="status">{{ saved() }}</p>
+}
+
+@if (unavailable()) {
+  <p class="message" role="alert">{{ t('coaches.unavailable') }}</p>
+} @else if (loading()) {
+  <p class="muted">{{ t('common.loading') }}</p>
+} @else if (!instructors.value().length) {
+  <p class="empty">{{ t('coaches.none') }}</p>
+} @else if (!classes.value().length) {
+  <p class="empty">{{ t('coaches.noClass') }}</p>
+} @else {
+  @for (coach of instructors.value(); track coach.id) {
+    <section class="panel coach">
+      <h2>{{ coach.name }}</h2>
+      <div class="form">
+        @for (c of classes.value(); track c.id) {
+          <label class="field">
+            <span>{{ c.name }}</span>
+            <select (change)="rate(coach.id, c.id!, +$any($event.target).value)" [attr.aria-label]="t('coaches.of', { name: coach.name, class: c.name })">
+              <option value="0" [selected]="!score(coach.id, c.id!)">{{ t('coaches.unrated') }}</option>
+              @for (n of scores; track n) { <option [value]="n" [selected]="score(coach.id, c.id!) === n">{{ n }}/5</option> }
+            </select>
+          </label>
+        }
+      </div>
+      <div class="actions">
+        <button type="button" class="button is-primary" [disabled]="busy() || !changed(coach.id)" (click)="save(coach)">{{ t('common.save') }}</button>
+      </div>
+    </section>
+  }
+}

@@ -39,6 +39,7 @@ export const de: Messages = {
     waitingCount: '{n} offen',
   },
   nav: {
+    coaches: "Coaches",
     venues: "Standorte",
     articles: 'Artikel',
     requests: 'Anfragen',
@@ -49,6 +50,7 @@ export const de: Messages = {
     brand: "Marke",
   },
   titles: {
+    coaches: "Coaches",
     venues: "Standorte",
     articles: 'Artikel',
     newArticle: 'Neuer Artikel',
@@ -305,6 +307,24 @@ export const de: Messages = {
     more: "… und {n} weitere",
     anyway: "Trotzdem speichern?",
     done: { one: "{name} leitet {title} am {day}.", other: "{name} leitet {title}: {n} Trainings ab {day}." },
+  },
+  proposal: {
+    best: "Vorschlag: {name}",
+    nobody: "Zu dieser Zeit ist niemand frei.",
+    free: "Frei, beste Wahl zuerst",
+    notFree: "Zu dieser Zeit nicht frei",
+    unrated: "nicht bewertet",
+    sessions: { one: "{n} Training in dieser Woche", other: "{n} Trainings in dieser Woche" },
+  },
+  coaches: {
+    title: "Coaches",
+    lead: "Bewerten Sie jeden Coach für jeden Kurs. Für Trainings ohne Coach wird dann jemand Freies vorgeschlagen: Die Bewertung zählt, ebenso die Trainings, die in dieser Woche schon geleitet werden. Ein Punkt ist zwei Trainings wert. Nur Sie und das Team sehen die Bewertungen.",
+    unavailable: "Die Coaches sind vorübergehend nicht verfügbar.",
+    none: "Noch kein Coach.",
+    noClass: "Noch kein Kurs oder Training im Shop.",
+    of: "{class}, {name}",
+    unrated: "Nicht bewertet",
+    saved: "{name}: Die Bewertungen sind gespeichert.",
   },
   venues: {
     title: "Standorte",

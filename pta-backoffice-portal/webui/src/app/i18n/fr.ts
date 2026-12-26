@@ -39,6 +39,7 @@ export const fr: Messages = {
     waitingCount: '{n} en attente',
   },
   nav: {
+    coaches: "Coachs",
     venues: "Lieux",
     articles: 'Articles',
     requests: 'Demandes',
@@ -49,6 +50,7 @@ export const fr: Messages = {
     brand: "Marque",
   },
   titles: {
+    coaches: "Coachs",
     venues: "Lieux",
     articles: 'Articles',
     newArticle: 'Nouvel article',
@@ -305,6 +307,24 @@ export const fr: Messages = {
     more: "… et {n} de plus",
     anyway: "Enregistrer quand même ?",
     done: { one: "{name} donne {title} le {day}.", other: "{name} donne {title} : {n} séances dès le {day}." },
+  },
+  proposal: {
+    best: "Proposition : {name}",
+    nobody: "Personne n’est libre à ce moment-là.",
+    free: "Libres, le meilleur choix d’abord",
+    notFree: "Pas libres à ce moment-là",
+    unrated: "non évalué",
+    sessions: { one: "{n} séance cette semaine-là", other: "{n} séances cette semaine-là" },
+  },
+  coaches: {
+    title: "Coachs",
+    lead: "Évaluez chaque coach pour chaque cours. Un coach libre est ensuite proposé pour les séances sans coach : l’évaluation compte, tout comme les séances déjà données cette semaine-là. Un point vaut deux séances. Vous et l’équipe êtes les seuls à voir les évaluations.",
+    unavailable: "Les coachs sont momentanément indisponibles.",
+    none: "Aucun coach pour l’instant.",
+    noClass: "Aucun cours ni séance dans la boutique pour l’instant.",
+    of: "{class}, {name}",
+    unrated: "Non évalué",
+    saved: "{name} : les évaluations sont enregistrées.",
   },
   venues: {
     title: "Lieux",
