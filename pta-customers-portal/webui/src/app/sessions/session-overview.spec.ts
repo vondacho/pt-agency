@@ -127,14 +127,13 @@ describe('SessionOverviewDialog', () => {
     expect(map.rel).toContain('noopener');
   });
 
-  it('shows the map only when asked, and leads to it at the venue', async () => {
+  it('shows the map only when asked, in place of a link to one', async () => {
     const placed = { id: 'v', name: 'Parc de Milan', position: { latitude: 46.5147, longitude: 6.6219 }, country: 'LI' };
     const { fixture, dialog } = await render(overview({ venue: placed }));
     const show = async () => { for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r)); fixture.detectChanges(); } };
     http.expectNone('/api/map');
     panel(fixture, 'Where & who');
-    // the business's own link comes first, else OpenStreetMap's at the position
-    expect(dialog.querySelector<HTMLAnchorElement>('.card a')?.href).toBe('https://www.openstreetmap.org/?mlat=46.5147&mlon=6.6219#map=17/46.5147/6.6219');
+    expect(dialog.querySelector('.card a')).toBeNull();
     await show();
     http.expectOne('/api/map').flush({ tiles: 'https://tiles.test/{z}/{x}/{y}.png', countries: ['CH', 'LI'] });
     await show();
@@ -154,7 +153,7 @@ describe('SessionOverviewDialog', () => {
     await new Promise(r => setTimeout(r));
     fixture.detectChanges();
     expect(dialog.querySelector('pta-map-toggle button')).toBeNull();
-    expect(dialog.querySelector<HTMLAnchorElement>('.card a')?.href).toContain('mlat=38.72');
+    expect(dialog.querySelector('.card a')).toBeNull();
   });
 
   const withTrial = () => overview({ access: [

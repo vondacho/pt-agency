@@ -79,7 +79,7 @@
                 @if (pins().length) {
                   <pta-map-toggle [pins]="pins()" [country]="venue.country" />
                 }
-                @if (mapLink(venue); as url) {
+                @if (venue.mapUrl; as url) {
                   <a class="link" [href]="url" target="_blank" rel="noopener noreferrer">{{ t('overview.openMap') }}<span class="visually-hidden">{{ t('overview.newTab') }}</span></a>
                 }
               } @else {
