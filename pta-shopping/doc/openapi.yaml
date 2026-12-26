@@ -48,6 +48,10 @@ components:
           $ref: "#/components/schemas/AppointmentDetails"
         program:
           $ref: "#/components/schemas/UUID"
+        translations:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/Translation"
     ArticleId:
       type: object
       properties:
@@ -117,6 +121,13 @@ components:
       type: object
       properties:
         content:
+          type: string
+    Translation:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
           type: string
     UUID:
       type: string
@@ -396,13 +407,8 @@ paths:
       summary: Eligible Subscriptions For
       tags:
       - Article Resource
-servers:
-- url: http://localhost:8083
-  description: Auto-added by management interface
-- url: http://0.0.0.0:8083
-  description: Auto-added by management interface
 info:
-  title: Shopping API (development)
+  title: Shopping API
   version: 1.0.0
   description: Shopping API
   termsOfService: Your terms here

@@ -27,6 +27,7 @@ import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
+import ch.obya.pta.shopping.domain.vo.Translation;
 
 import static ch.obya.pta.common.util.search.AttributeFilter.equal;
 import static ch.obya.pta.common.util.search.AttributeFilter.notEqual;
@@ -49,12 +50,15 @@ public class ArticleService {
                                  Price price,
                                  CourseDetails course,
                                  ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment,
-                                 java.util.UUID program) {
+                                 java.util.UUID program,
+                                 Map<String, Translation> translations) {
         return checkUniqueness(null, name, validity).replaceWith(
                 Uni.createFrom().item(() -> {
                             Article.checkProgram(profile, program);
                             var article = new Article(name.standardize(), description, validity, profile, grants, quota, price);
-                            if (course != null || appointment != null || program != null) article.modify().describe(course).offer(appointment).sells(program).done();
+                            if (course != null || appointment != null || program != null || translations != null) {
+                                article.modify().describe(course).offer(appointment).sells(program).translate(translations).done();
+                            }
                             return article;
                         })
                         .flatMap(a -> repository.save(a).replaceWith(a))

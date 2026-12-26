@@ -67,6 +67,12 @@
           },
           "program" : {
             "$ref" : "#/components/schemas/UUID"
+          },
+          "translations" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/Translation"
+            }
           }
         }
       },
@@ -165,6 +171,17 @@
         "type" : "object",
         "properties" : {
           "content" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Translation" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
             "type" : "string"
           }
         }
@@ -567,15 +584,8 @@
       }
     }
   },
-  "servers" : [ {
-    "url" : "http://localhost:8083",
-    "description" : "Auto-added by management interface"
-  }, {
-    "url" : "http://0.0.0.0:8083",
-    "description" : "Auto-added by management interface"
-  } ],
   "info" : {
-    "title" : "Shopping API (development)",
+    "title" : "Shopping API",
     "version" : "1.0.0",
     "description" : "Shopping API",
     "termsOfService" : "Your terms here",

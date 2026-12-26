@@ -13,12 +13,14 @@ import ch.obya.pta.shopping.domain.vo.AppointmentDetails;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
+import ch.obya.pta.shopping.domain.vo.Translation;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Set;
 
 import static ch.obya.pta.common.domain.util.CommonProblem.ifNullThrow;
@@ -42,18 +44,21 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             /* booked as an appointment in the coach's free slots (personal training); absent for other articles */
             AppointmentDetails appointment,
             /* the programme template sold (pta-training's), for a PROGRAM article; absent for other articles */
-            java.util.UUID program) {
+            java.util.UUID program,
+            /* the name and description in other languages, by language; never null */
+            Map<String, Translation> translations) {
 
         public State {
             ifNullThrow(name, CommonProblem.AttributeNotNull.toException("Article.name"));
             ifNullThrow(description, CommonProblem.AttributeNotNull.toException("Article.description"));
             ifNullThrow(validity, CommonProblem.AttributeNotNull.toException("Article.validity"));
             ifNullThrow(price, CommonProblem.AttributeNotNull.toException("Article.price"));
+            translations = Translation.byLanguage(translations);
         }
     }
 
     public Article(ArticleId id, Name name, Text description, Validity validity, Set<Tag> profile, Set<Tag> grants, Quota quota, Price price) {
-        super(id, new State(name, description, validity, price, profile, grants, quota, null, null, null));
+        super(id, new State(name, description, validity, price, profile, grants, quota, null, null, null, null));
         andEvent(new ArticleCreated(id));
     }
 
@@ -91,6 +96,12 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         public Modifier rename(Name name, Text description) {
             if (name != null) stateBuilder.name(name.standardize());
             if (description != null) stateBuilder.description(description);
+            return this;
+        }
+
+        /** Replaces the translations of the name and description, by language; null: keeps them. */
+        public Modifier translate(Map<String, Translation> translations) {
+            if (translations != null) stateBuilder.translations(translations);
             return this;
         }
 

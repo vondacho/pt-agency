@@ -4,7 +4,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -18,6 +20,7 @@ import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
+import ch.obya.pta.shopping.domain.vo.Translation;
 
 /**
  * An article's state as stored: the JSON document of its row (table {@code shopping.article}). Its fields are the
@@ -53,6 +56,23 @@ public class ArticleDocument {
     /** the programme template sold, for a PROGRAM article */
     public UUID program;
 
+    /** the name and description in other languages, by language */
+    public Map<String, Translated> translations;
+
+    /** The name and description in another language; null: not translated. */
+    public static class Translated {
+        public String name;
+        public String description;
+
+        public Translated() {
+        }
+
+        public Translated(String name, String description) {
+            this.name = name;
+            this.description = description;
+        }
+    }
+
     /** A format of an appointment service and its price. */
     public static class Format {
         public AppointmentDetails.Format format;
@@ -77,8 +97,10 @@ public class ArticleDocument {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse() || appointmentMinutes != null || program != null) {
+        if (hasCourse() || appointmentMinutes != null || program != null || translations != null) {
             article.modify()
+                    .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
+                            Map.Entry::getKey, e -> new Translation(e.getValue().name, e.getValue().description))))
                     .sells(program)
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
@@ -120,6 +142,10 @@ public class ArticleDocument {
             d.equipmentIncluded = appointment.equipmentIncluded();
         }
         d.program = state.program();
+        if (!state.translations().isEmpty()) {
+            d.translations = new TreeMap<>();
+            state.translations().forEach((language, t) -> d.translations.put(language, new Translated(t.name(), t.description())));
+        }
         return d;
     }
 

@@ -151,6 +151,8 @@ public class DevSeed {
                 "Une tenue confortable, des chaussures stables, une gourde.",
                 "Bouger en douceur et garder la forme",
                 "Équilibre, mobilité et mémoire des pas"));
+        translated(all.get(0), "en", "Zumba", "A dance fitness class to Latin rhythms, open to all");
+        translated(all.get(1), "en", "Gentle Zumba", "Zumba taken gently, for seniors and a fresh start");
         // to try a class: for who has never been her customer
         all.add(article("51000000-0000-0000-0000-000000000003", "Cours d'essai",
                 "Un cours de Zumba pour essayer, à utiliser dans le mois", from, null, 10.0, 0, 1,
@@ -161,6 +163,8 @@ public class DevSeed {
         all.add(article("51000000-0000-0000-0000-000000000002", "Abonnement mensuel",
                 "Tous les cours de Zumba pendant un mois", from, null, 79.0, null, null,
                 Set.of("SUBSCRIPTION", "ONE_MONTH"), Set.of("SESSION", "COURSE", "ZUMBA")));
+        translated(all.get(2), "en", "Trial class", "One Zumba class to try, within a month");
+        translated(all.get(3), "en", "10-class card", "Ten Zumba classes, to use within a year");
         // her template "Dance fit, 4 weeks" (pta-training's DevSeed.DANCE_FIT), the customer's own once bought
         var danceFit = article("61000000-0000-0000-0000-000000000001", "Programme Dance fit",
                 "Quatre semaines d'exercices à la maison entre les cours, à votre nom", from, null, 39.0, null, null,
@@ -184,6 +188,12 @@ public class DevSeed {
         a.profile = new java.util.HashSet<>(profile);
         a.grants = new java.util.HashSet<>(grants);
         return new Seeded(id, a);
+    }
+
+    private static void translated(Seeded seeded, String language, String name, String description) {
+        var a = seeded.document();
+        if (a.translations == null) a.translations = new java.util.TreeMap<>();
+        a.translations.put(language, new ArticleDocument.Translated(name, description));
     }
 
     /** Booked as an appointment: duration, people, equipment, then format and price pairs. */
