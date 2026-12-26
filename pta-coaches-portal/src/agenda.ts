@@ -67,7 +67,14 @@ export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response)
     }
   }
 
-  async function withParticipants(business: CoachBusiness, s: Json): Promise<Json> {
+  /** The business's venues by id; none when they cannot be read: the sessions still tell their place. */
+  async function venuesOf(business: string): Promise<Map<string, Json>> {
+    const venues = await booking.get<Json[]>('/venues', { tenant: business }).catch(() => []);
+    return new Map(venues.map((v) => [v.id, {
+      name: v.name, address: v.address ?? null, accessNotes: v.accessNotes ?? null, mapUrl: v.mapUrl ?? null, position: v.position ?? null }]));
+  }
+
+  async function withParticipants(business: CoachBusiness, s: Json, venues: Map<string, Json>): Promise<Json> {
     const bookings = await booking.get<Json[]>(`/sessions/${s.id}/bookings`, { tenant: business.id }).catch(relay);
     const participants: Json[] = [];
     for (const b of bookings) participants.push(await participant(business.id, b));
@@ -84,6 +91,7 @@ export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response)
       id: s.id, business, title: s.title, start: s.start, stop: s.stop, location: s.location, minSeats: s.minSeats,
       maxSeats: s.maxSeats, bookedSeats: s.bookedSeats ?? 0, waitlisted: s.waitlisted ?? 0, confirmed: s.confirmed ?? false,
       format: s.format, people: s.people, meetingUrl: s.meetingUrl, started: started(s.day, s.start), participants,
+      venue: venues.get(s.venue) ?? null,
     };
   }
 
@@ -101,8 +109,9 @@ export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response)
       }
       const sessions = await booking.get<Json[]>('/sessions', {
         tenant: id, query: { from: day, to: day, instructor: instructor.id, appointments: true } }).catch(relay);
+      const venues = sessions.some((s) => s.venue) ? await venuesOf(id) : new Map<string, Json>();
       const list: Json[] = [];
-      for (const s of sessions) list.push(await withParticipants(business, s));
+      for (const s of sessions) list.push(await withParticipants(business, s, venues));
       parts.push({ business: { id, name: business.name, instructor: { id: instructor.id, name: instructor.name } }, sessions: list });
     }
     const businesses = parts.map((p) => p.business).filter((b) => b.instructor != null);

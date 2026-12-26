@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { day, problemDetail, time } from '../api';
 import { t } from '../i18n/i18n';
-import { bookingStatus, seats, where } from './agenda-format';
+import { bookingStatus, mapLink, seats, where } from './agenda-format';
 import { SortHeader, Sorting } from '../sort';
 import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.service';
 
@@ -49,6 +49,7 @@ export class AgendaSessionPage {
   protected time = time;
   protected readonly seats = seats;
   protected readonly where = where;
+  protected readonly mapLink = mapLink;
   protected readonly status = bookingStatus;
 
   /** Whether the participant came: what the coach just told, else what was recorded. */

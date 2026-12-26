@@ -50,6 +50,7 @@ export const en = {
     confirmed: 'Confirmed',
     minimumNotReached: 'Minimum {n} not reached',
     videoRoom: 'Video room',
+    openMap: 'Open map',
     nobody: 'Nobody booked yet.',
     participant: 'Participant',
     booking: 'Booking',

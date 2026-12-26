@@ -22,6 +22,16 @@ export interface BusinessRef {
   name: string;
 }
 
+/** One of the business's venues. */
+export interface Venue {
+  name: string;
+  address?: string | null;
+  accessNotes?: string | null;
+  /** the business's own link to a map */
+  mapUrl?: string | null;
+  position?: { latitude: number; longitude: number } | null;
+}
+
 export interface AgendaSession {
   id: string;
   /** the business the session is of: the coach's agenda spans every business they coach for */
@@ -42,6 +52,8 @@ export interface AgendaSession {
   /** has started: the coach can tell who came */
   started: boolean;
   participants: Participant[];
+  /** absent for a remote session, a home visit or another place */
+  venue?: Venue | null;
 }
 
 export interface Agenda {
