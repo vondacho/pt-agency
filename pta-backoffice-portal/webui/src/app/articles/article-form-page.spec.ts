@@ -29,7 +29,10 @@ describe('ArticleFormPage', () => {
   it('creates an article with its tags and, for a session, its course details', async () => {
     const fixture = TestBed.createComponent(ArticleFormPage);
     fixture.detectChanges();
-    http.expectOne('/api/articles/tags').flush(['SESSION', 'COURSE', 'SUBSCRIPTION']);
+    http.expectOne('/api/articles').flush([
+      { id: 'p1', name: 'Card', profile: ['PASS'], grants: ['SESSION', 'COURSE'], onSale: true },
+      { id: 'p2', name: 'Zumba card', profile: ['PASS'], grants: ['SESSION', 'COURSE', 'ZUMBA'], onSale: true },
+      { id: 'p3', name: 'Coaching card', profile: ['PASS'], grants: ['SESSION', 'PERSONAL_TRAINING'], onSale: true }]);
     await fixture.whenStable();
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
@@ -38,10 +41,24 @@ describe('ArticleFormPage', () => {
     set(page, 'name', 'Pilates');
     set(page, 'description', 'Core and posture');
     set(page, 'price', '25');
-    const boxes = [...page.querySelectorAll<HTMLInputElement>('.tags')[0].querySelectorAll('input')];
-    boxes[0].click(); // SESSION
-    boxes[1].click(); // COURSE
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
+    http.expectNone('/api/articles');
+    expect(page.querySelector('.message[role=alert]')?.textContent).toContain('Choose what the article is');
+
+    page.querySelector<HTMLInputElement>('input[value=GROUP]')!.click();
+    fixture.detectChanges();
+    expect(page.querySelector('.matches')?.textContent).toMatch(/Opened by:.*Card.*Zumba card/);
+    expect(page.querySelector('.matches')?.textContent).not.toContain('Coaching');
+    // a theme narrows what opens it
+    page.querySelector<HTMLInputElement>('[data-group=themes] input[value=ZUMBA]')!.click();
+    fixture.detectChanges();
+    expect([...page.querySelectorAll('.matches .badge')].map(b => b.textContent?.trim())).toEqual(['Zumba card']);
+    const theme = page.querySelector<HTMLInputElement>('input[name=theme]')!;
+    theme.value = 'Ski kids';
+    theme.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(page.querySelector('.matches')?.textContent).toContain('No subscription or pass opens it');
     expect(page.textContent).toContain('Course details');
     set(page, 'level', 'All levels');
     page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
@@ -49,7 +66,7 @@ describe('ArticleFormPage', () => {
     const create = http.expectOne('/api/articles');
     expect(create.request.method).toBe('POST');
     expect(create.request.body).toEqual(expect.objectContaining({
-      name: 'Pilates', description: 'Core and posture', price: 25, profile: ['SESSION', 'COURSE'], grants: [],
+      name: 'Pilates', description: 'Core and posture', price: 25, profile: ['SESSION', 'COURSE', 'ZUMBA', 'SKI_KIDS'], grants: [],
       course: expect.objectContaining({ level: 'All levels', objectives: [] }),
     }));
     create.flush({ id: 'a9', name: 'Pilates', onSale: true });
@@ -58,7 +75,7 @@ describe('ArticleFormPage', () => {
   it('refuses to save without a name', async () => {
     const fixture = TestBed.createComponent(ArticleFormPage);
     fixture.detectChanges();
-    http.expectOne('/api/articles/tags').flush([]);
+    http.expectOne('/api/articles').flush([]);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
     page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
@@ -70,14 +87,15 @@ describe('ArticleFormPage', () => {
   it('sells one of the business\'s programme templates', async () => {
     const fixture = TestBed.createComponent(ArticleFormPage);
     fixture.detectChanges();
-    http.expectOne('/api/articles/tags').flush(['PASS', 'PROGRAM']);
+    http.expectOne('/api/articles').flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
     set(page, 'name', 'Programme Dance fit');
     set(page, 'description', 'Four weeks at home');
     set(page, 'price', '39');
-    page.querySelectorAll<HTMLInputElement>('.tags')[0].querySelectorAll('input')[1].click(); // PROGRAM
+    page.querySelector<HTMLInputElement>('input[value=PROGRAM]')!.click();
+    fixture.detectChanges();
     http.expectOne('/api/articles/programs').flush([{ id: 't1', title: 'Dance fit, 4 weeks', weeks: 4 }]);
     await new Promise(r => setTimeout(r));
     TestBed.tick();
@@ -98,5 +116,35 @@ describe('ArticleFormPage', () => {
     const create = http.expectOne('/api/articles');
     expect(create.request.body).toEqual(expect.objectContaining({ profile: ['PROGRAM'], program: 't1', course: null }));
     create.flush({ id: 'a10', name: 'Programme Dance fit', onSale: true });
+  });
+
+  it('changes a pass: what it opens, a trial, the rest kept', async () => {
+    const fixture = TestBed.createComponent(ArticleFormPage);
+    fixture.componentRef.setInput('id', 'p1');
+    fixture.detectChanges();
+    http.expectOne('/api/articles').flush([
+      { id: 's1', name: 'Yoga', profile: ['SESSION', 'COURSE'], grants: [], onSale: true },
+      { id: 's2', name: 'Coaching', profile: ['SESSION', 'PERSONAL_TRAINING'], grants: [], onSale: true }]);
+    http.expectOne('/api/articles/p1').flush({ id: 'p1', name: 'Card', description: 'Ten classes', validFrom: '2026-01-01', price: 180,
+      profile: ['ONE_YEAR', 'PASS'], grants: ['SESSION', 'COURSE'], quotaMax: 10, onSale: true });
+    await new Promise(r => setTimeout(r));
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const opened = () => [...page.querySelectorAll('.matches .badge')].map(b => b.textContent?.trim());
+    expect(page.querySelector<HTMLInputElement>('input[value=PASS]')!.checked).toBe(true);
+    expect(page.querySelector<HTMLSelectElement>('select[name=duration]')!.value).toBe('ONE_YEAR');
+    expect(opened()).toEqual(['Yoga']);
+
+    page.querySelector<HTMLInputElement>('[data-group=grants] input[value=PERSONAL_TRAINING]')!.click();
+    page.querySelector<HTMLInputElement>('input[name=trial]')!.click();
+    expect(page.querySelector('[data-group=themes]')).toBeNull();
+    fixture.detectChanges();
+    expect(opened()).toEqual(['Yoga', 'Coaching']);
+
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    const change = http.expectOne('/api/articles/p1');
+    expect(change.request.method).toBe('PUT');
+    expect(change.request.body).toEqual(expect.objectContaining({
+      profile: ['PASS', 'ONE_YEAR', 'TRIAL'], grants: ['SESSION', 'COURSE', 'PERSONAL_TRAINING'], quotaMax: 10 }));
   });
 });

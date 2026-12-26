@@ -6,6 +6,7 @@ import { AuthService } from '../auth/auth.service';
 import { t } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
 import { Article, ArticlesService, KINDS } from './articles.service';
+import { labels, tagLabel } from './badges';
 
 /** The shop's articles by name: sessions, subscriptions and passes, on sale or closed. */
 @Component({
@@ -21,12 +22,14 @@ export class ArticlesPage {
   protected readonly kind = signal<string | null>(null);
   protected readonly articles = resource({ params: () => ({ kind: this.kind() }), loader: ({ params }) => this.service.list(params.kind) });
   protected readonly sorting = new Sorting<Article>('articles', {
-    name: (a) => a.name, kind: (a) => a.profile?.join(' '), price: (a) => a.price, onSale: (a) => a.validFrom, status: (a) => !a.onSale,
+    name: (a) => a.name, kind: (a) => labels(a.profile).join(' '), price: (a) => a.price, onSale: (a) => a.validFrom, status: (a) => !a.onSale,
   }, { column: 'name' });
   protected readonly rows = computed(() => this.sorting.sort(this.articles.hasValue() ? this.articles.value() : []));
 
   private readonly currency = inject(AuthService).currency;
   protected readonly t = t;
+  protected readonly labels = labels;
+  protected readonly kindLabel = tagLabel;
   protected price(amount: number | null | undefined): string {
     return money(amount, this.currency());
   }

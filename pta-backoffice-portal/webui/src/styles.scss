@@ -261,6 +261,10 @@ table.list {
   }
 }
 
+td .badge + .badge {
+  margin-left: 0.3rem;
+}
+
 .message {
   margin: 0 0 1rem;
   padding: 0.6rem 0.85rem;
@@ -312,6 +316,78 @@ table.list {
   align-items: center;
   gap: 0.35rem;
   font-size: 0.9rem;
+}
+
+.choice {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  > .muted {
+    margin: 0 0 0.6rem;
+  }
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.6rem;
+}
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+
+  &.is-chosen {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  > span,
+  strong {
+    display: block;
+  }
+
+  .muted {
+    font-size: 0.85rem;
+  }
+}
+
+.add-theme {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+
+  input {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+}
+
+.matches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
 }
 
 .objectives {
