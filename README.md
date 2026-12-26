@@ -197,7 +197,8 @@ GeoAdmin's [terms of use](https://www.geo.admin.ch/terms-of-use), the same in de
 when staff press its button, at most once a second per server, and its answers are kept.
 
 They cover Switzerland and Liechtenstein: a venue has a map when its country is one of `PTA_MAP_COUNTRIES`; elsewhere, or
-without a country, its address and a link to OpenStreetMap's site. For other countries, set another provider's tiles,
+without a country, its address. The Venues page and the coaches' portal also link to OpenStreetMap's site; a session's
+details only to the business's own map link, if it gave one. For other countries, set another provider's tiles,
 attribution and countries together (if its address holds a key, browsers see it: restrict it to the portals' hosts);
 addresses are still looked up in Switzerland and Liechtenstein only.
 
