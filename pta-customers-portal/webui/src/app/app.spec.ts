@@ -11,10 +11,11 @@ import { Me } from './sessions/session.model';
 describe('App', () => {
   let http: HttpTestingController;
 
-  async function render(me: Me) {
+  async function render(me: Me, venues: unknown[] = []) {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     http.expectOne('/api/me').flush(me);
+    http.expectOne('/api/venues').flush(venues);
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
@@ -87,6 +88,12 @@ describe('App', () => {
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Book', 'Sessions', 'Shop']);
   });
 
+  it('leads to the venues once the business has one', async () => {
+    const page = await render({ authenticated: false, linked: false }, [{ id: 'v1', name: 'Studio' }]);
+    expect(page.querySelector('.main-nav a[href="/venues"]')?.textContent?.trim()).toBe('Venues');
+    expect(page.querySelector('footer a[href="/venues"]')).not.toBeNull();
+  });
+
   it("leads to the participant's space from their name", async () => {
     const page = await render({ authenticated: true, name: 'Alice Martin', linked: true });
     const me = page.querySelector<HTMLAnchorElement>('.account .me')!;
@@ -142,6 +149,7 @@ describe('App', () => {
       const fixture = TestBed.createComponent(App);
       fixture.detectChanges();
       http.expectOne('/api/me').flush({ authenticated: false, linked: false });
+      http.expectOne('/api/venues').flush([]);
       TestBed.tick();
       fixture.detectChanges();
       const page = fixture.nativeElement as HTMLElement;
@@ -181,6 +189,7 @@ describe('App', () => {
       const fixture = TestBed.createComponent(App);
       fixture.detectChanges();
       http.expectOne('/api/me').flush({ authenticated: false, linked: false });
+      http.expectOne('/api/venues').flush([]);
       TestBed.tick();
       fixture.detectChanges();
       const page = fixture.nativeElement as HTMLElement;

@@ -17,6 +17,13 @@
       <p class="muted where">
         <span class="when">{{ day(date, true) }} · {{ time(s.start) }}–{{ time(s.stop) }}</span> · {{ where(s) }}@if (s.meetingUrl) { · <a [href]="s.meetingUrl" target="_blank" rel="noopener">{{ t('agenda.videoRoom') }}</a> }
       </p>
+      @if (s.venue; as venue) {
+        <address class="venue">
+          @if (venue.address) { <span>{{ venue.address }}</span> }
+          @if (mapLink(venue); as link) { <a [href]="link" target="_blank" rel="noopener">{{ t('agenda.openMap') }}</a> }
+          @if (venue.accessNotes) { <span class="muted access">{{ venue.accessNotes }}</span> }
+        </address>
+      }
       <p class="facts-line">
         @if (several() && s.business) { <span class="badge business">{{ s.business.name }}</span> }
         <span class="seats">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> {{ t('agenda.waiting', { n: s.waitlisted }) }}</span> }</span>

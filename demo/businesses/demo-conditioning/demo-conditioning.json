@@ -36,8 +36,8 @@
     { "key": "coach1", "first": "Aline", "last": "Steiner", "roles": ["coach"], "bio": "Mobilité, prévention des blessures et retour au sport." }
   ],
   "venues": [
-    { "key": "hall", "name": "Salle des Ormeaux", "address": "Chemin du Stade 3, 2000 Neuchâtel", "accessNotes": "Entrée côté parking, salle 2." },
-    { "key": "track", "name": "Piste d'athlétisme", "address": "Chemin du Stade 3, 2000 Neuchâtel", "accessNotes": "Rendez-vous à la ligne d'arrivée du 100 m." }
+    { "key": "hall", "name": "Salle des Ormeaux", "address": "Chemin du Stade 3, 2000 Neuchâtel", "accessNotes": "Entrée côté parking, salle 2.", "position": { "latitude": 46.994, "longitude": 6.93 } },
+    { "key": "track", "name": "Piste d'athlétisme", "address": "Chemin du Stade 3, 2000 Neuchâtel", "accessNotes": "Rendez-vous à la ligne d'arrivée du 100 m.", "position": { "latitude": 46.9946, "longitude": 6.9312 } }
   ],
   "articles": [
     { "key": "athletic", "name": "Préparation athlétique", "description": "Force, vitesse et explosivité en petit groupe", "price": 30, "profile": ["SESSION", "COURSE"],

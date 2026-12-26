@@ -1,6 +1,7 @@
 /** English: the reference dictionary, whose keys every language has (see Messages). */
 export const en = {
   titles: {
+    venues: 'Venues',
     home: '{brand}',
     sessions: 'Sessions',
     shop: 'Shop',
@@ -31,6 +32,7 @@ export const en = {
     failed: 'Something went wrong. Please try again.',
   },
   header: {
+    venues: 'Venues',
     homeLabel: '{brand}, home',
     mainNav: 'Main',
     sessions: 'Sessions',
@@ -49,6 +51,7 @@ export const en = {
     hidePicture: 'Back to the banner',
   },
   footer: {
+    venues: 'Venues',
     training: 'Training',
     sessions: 'Sessions',
     account: 'Your account',
@@ -163,6 +166,15 @@ export const en = {
   map: {
     label: 'Map',
     failed: 'The map cannot be shown at the moment.',
+  },
+  venues: {
+    title: 'Venues',
+    intro: 'Where our sessions take place, and the next ones there.',
+    next: 'Next sessions',
+    none: 'No session in the next four weeks.',
+    empty: 'No venue yet.',
+    failed: 'The venues could not be loaded.',
+    sessionsFailed: 'The next sessions could not be loaded.',
   },
   overview: {
     session: 'Session',

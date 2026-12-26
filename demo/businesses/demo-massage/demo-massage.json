@@ -43,7 +43,7 @@
         { "day": "SATURDAY", "from": "13:00", "to": "17:00", "formats": ["GYM"] } ] } }
   ],
   "venues": [
-    { "key": "practice", "name": "Cabinet Ondine", "address": "Avenue du Lac 21, 1820 Montreux", "accessNotes": "Deuxième étage, sonnez à « Ondine ». Parking du marché à 100 m." }
+    { "key": "practice", "name": "Cabinet Ondine", "address": "Avenue du Lac 21, 1820 Montreux", "accessNotes": "Deuxième étage, sonnez à « Ondine ». Parking du marché à 100 m.", "position": { "latitude": 46.435, "longitude": 6.911 } }
   ],
   "articles": [
     { "key": "relax", "name": "Massage relaxant", "description": "Une heure de massage aux huiles, tout le corps", "price": 120,

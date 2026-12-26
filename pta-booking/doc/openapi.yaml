@@ -302,6 +302,8 @@ components:
           $ref: "#/components/schemas/Instant"
         series:
           $ref: "#/components/schemas/UUID"
+        venue:
+          $ref: "#/components/schemas/UUID"
     SessionId:
       type: object
       properties:

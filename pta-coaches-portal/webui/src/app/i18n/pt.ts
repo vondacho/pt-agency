@@ -51,6 +51,7 @@ export const pt: Messages = {
     confirmed: 'Confirmada',
     minimumNotReached: 'Mínimo de {n} não atingido',
     videoRoom: 'Sala de vídeo',
+    openMap: 'Abrir o mapa',
     nobody: 'Ainda ninguém reservou.',
     participant: 'Participante',
     booking: 'Reserva',

@@ -3,6 +3,7 @@ import type { Messages } from './i18n';
 /** Español. */
 export const es: Messages = {
   titles: {
+    venues: 'Lugares',
     home: '{brand}',
     sessions: 'Sesiones',
     shop: 'Tienda',
@@ -33,6 +34,7 @@ export const es: Messages = {
     failed: 'Algo ha salido mal. Inténtalo de nuevo.',
   },
   header: {
+    venues: 'Lugares',
     homeLabel: '{brand}, inicio',
     mainNav: 'Navegación principal',
     sessions: 'Sesiones',
@@ -51,6 +53,7 @@ export const es: Messages = {
     hidePicture: 'Volver al banner',
   },
   footer: {
+    venues: 'Lugares',
     training: 'Entrenamiento',
     sessions: 'Sesiones',
     account: 'Tu cuenta',
@@ -165,6 +168,15 @@ export const es: Messages = {
   map: {
     label: 'Mapa',
     failed: 'El mapa no se puede mostrar por el momento.',
+  },
+  venues: {
+    title: 'Lugares',
+    intro: 'Dónde se celebran nuestras sesiones, y las próximas en cada lugar.',
+    next: 'Próximas sesiones',
+    none: 'Ninguna sesión en las próximas cuatro semanas.',
+    empty: 'Todavía no hay ningún lugar.',
+    failed: 'No se han podido cargar los lugares.',
+    sessionsFailed: 'No se han podido cargar las próximas sesiones.',
   },
   overview: {
     session: 'Sesión',

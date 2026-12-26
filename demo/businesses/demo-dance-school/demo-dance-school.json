@@ -34,8 +34,8 @@
     { "key": "coach2", "first": "Kenza", "last": "Benali", "roles": ["coach"], "bio": "Hip-hop et danse urbaine, pour les ados comme pour les adultes." }
   ],
   "venues": [
-    { "key": "big", "name": "Grande salle", "address": "Rue des Tilleuls 12, 1004 Lausanne", "accessNotes": "Premier étage, vestiaires au fond du couloir." },
-    { "key": "small", "name": "Petite salle", "address": "Rue des Tilleuls 12, 1004 Lausanne", "accessNotes": "Rez-de-chaussée, à droite de l'accueil." }
+    { "key": "big", "name": "Grande salle", "address": "Rue des Tilleuls 12, 1004 Lausanne", "accessNotes": "Premier étage, vestiaires au fond du couloir.", "position": { "latitude": 46.527, "longitude": 6.618 } },
+    { "key": "small", "name": "Petite salle", "address": "Rue des Tilleuls 12, 1004 Lausanne", "accessNotes": "Rez-de-chaussée, à droite de l'accueil.", "position": { "latitude": 46.527, "longitude": 6.618 } }
   ],
   "articles": [
     { "key": "salsa", "name": "Salsa", "description": "Salsa cubaine en couple ou en solo", "price": 25, "profile": ["SESSION", "COURSE", "DANCE"],

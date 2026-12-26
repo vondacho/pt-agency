@@ -52,6 +52,7 @@ class SessionDetailsTest {
                 .then().statusCode(200)
                 .body("session.title", equalTo("Bootcamp"),
                         "session.instructor", equalTo("Marco Rossi"),
+                        "session.venue", equalTo("70000000-0000-0000-0000-000000000002"),
                         "articleId", equalTo(BOOTCAMP_ARTICLE),
                         "instructor.name", equalTo("Marco Rossi"),
                         "instructor.bio", startsWith("Group coach"),

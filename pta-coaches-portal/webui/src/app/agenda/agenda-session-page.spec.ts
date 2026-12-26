@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { today } from '../api';
 import { Agenda } from './agenda.service';
+import { mapLink } from './agenda-format';
 import { AgendaSessionPage } from './agenda-session-page';
 
 describe('AgendaSessionPage', () => {
@@ -49,6 +50,22 @@ describe('AgendaSessionPage', () => {
         provideRouter([{ path: 'agenda/:day/:session', component: AgendaSessionPage }])],
     });
     http = TestBed.inject(HttpTestingController);
+  });
+
+  it("leads to the session's venue, on the business's own map when it has one", async () => {
+    const day = agenda(today());
+    day.sessions[0].venue = { name: 'Salle de danse', address: 'Rue 1, Lausanne', accessNotes: 'First floor', position: { latitude: 46.5, longitude: 6.6 } };
+    const page = (await open('s1', day)).routeNativeElement!;
+    const venue = page.querySelector('.venue')!;
+    expect(venue.textContent).toContain('Rue 1, Lausanne');
+    expect(venue.textContent).toContain('First floor');
+    expect(venue.querySelector('a')?.getAttribute('href')).toBe('https://www.openstreetmap.org/?mlat=46.5&mlon=6.6#map=17/46.5/6.6');
+    expect(mapLink({ ...day.sessions[0].venue, mapUrl: 'https://map.example/x' })).toBe('https://map.example/x');
+    expect(mapLink({ name: 'Elsewhere' })).toBeNull();
+  });
+
+  it('says nothing of a venue for a remote session', async () => {
+    expect((await open('s2')).routeNativeElement!.querySelector('.venue')).toBeNull();
   });
 
   it('shows who comes to the session and how to reach them', async () => {
