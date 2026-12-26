@@ -37,7 +37,7 @@
     { "key": "desk", "first": "Sabine", "last": "Kolly", "roles": ["staff"] }
   ],
   "venues": [
-    { "key": "practice", "name": "Cabinet Assiette Claire", "address": "Rue du Marché 5, 1700 Fribourg", "accessNotes": "Premier étage, salle d'attente à gauche." }
+    { "key": "practice", "name": "Cabinet Assiette Claire", "address": "Rue du Marché 5, 1700 Fribourg", "accessNotes": "Premier étage, salle d'attente à gauche.", "position": { "latitude": 46.804, "longitude": 7.156 } }
   ],
   "articles": [
     { "key": "first", "name": "Premier bilan", "description": "Une heure et quart : vos habitudes, vos objectifs, votre plan", "price": 140, "profile": ["SESSION", "NUTRITION", "FIRST"],
