@@ -130,7 +130,7 @@ export function spa(app: Express, options: SpaOptions): void {
     index: false,
     setHeaders(res, path) {
       // the Angular build names its scripts and styles by their content
-      if (/-[A-Z0-9]{8}\.(js|css)$/.test(path)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      if (/-[\w-]{8}\.(js|css)$/.test(path)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     },
   }));
   app.use((req, res, next) => {

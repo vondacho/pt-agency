@@ -1,33 +1,23 @@
 import { Routes } from '@angular/router';
 
-import { ArticleFormPage } from './articles/article-form-page';
-import { ArticlesPage } from './articles/articles-page';
-import { BrandPage } from './brand/brand-page';
-import { CoachesPage } from './coaches/coaches-page';
-import { CustomerPage } from './customers/customer-page';
-import { CustomersPage } from './customers/customers-page';
 import { RequestsPage } from './requests/requests-page';
-import { SessionFormPage } from './sessions/session-form-page';
-import { SessionsPage } from './sessions/sessions-page';
-import { MarketplacePage } from './marketplace/marketplace-page';
-import { VenuesPage } from './venues/venues-page';
-import { PaymentsPage } from './payments/payments-page';
 
+/** The first page is in the first load; the others are fetched apart, in the background once it is shown (app.config). */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'requests' },
-  { path: 'articles', component: ArticlesPage, title: 'titles.articles' },
-  { path: 'articles/new', component: ArticleFormPage, title: 'titles.newArticle' },
-  { path: 'articles/:id', component: ArticleFormPage, title: 'titles.article' },
+  { path: 'articles', loadComponent: () => import('./articles/articles-page').then(m => m.ArticlesPage), title: 'titles.articles' },
+  { path: 'articles/new', loadComponent: () => import('./articles/article-form-page').then(m => m.ArticleFormPage), title: 'titles.newArticle' },
+  { path: 'articles/:id', loadComponent: () => import('./articles/article-form-page').then(m => m.ArticleFormPage), title: 'titles.article' },
   { path: 'requests', component: RequestsPage, title: 'titles.requests' },
-  { path: 'customers', component: CustomersPage, title: 'titles.customers' },
-  { path: 'customers/:id', component: CustomerPage, title: 'titles.customer' },
-  { path: 'sessions', component: SessionsPage, title: 'titles.sessions' },
-  { path: 'sessions/new', component: SessionFormPage, title: 'titles.newSession' },
-  { path: 'sessions/:id', component: SessionFormPage, title: 'titles.session' },
-  { path: 'coaches', component: CoachesPage, title: 'titles.coaches' },
-  { path: 'venues', component: VenuesPage, title: 'titles.venues' },
-  { path: 'payments', component: PaymentsPage, title: 'titles.payments' },
-  { path: 'marketplace', component: MarketplacePage, title: 'titles.marketplace' },
-  { path: 'brand', component: BrandPage, title: 'titles.brand' },
+  { path: 'customers', loadComponent: () => import('./customers/customers-page').then(m => m.CustomersPage), title: 'titles.customers' },
+  { path: 'customers/:id', loadComponent: () => import('./customers/customer-page').then(m => m.CustomerPage), title: 'titles.customer' },
+  { path: 'sessions', loadComponent: () => import('./sessions/sessions-page').then(m => m.SessionsPage), title: 'titles.sessions' },
+  { path: 'sessions/new', loadComponent: () => import('./sessions/session-form-page').then(m => m.SessionFormPage), title: 'titles.newSession' },
+  { path: 'sessions/:id', loadComponent: () => import('./sessions/session-form-page').then(m => m.SessionFormPage), title: 'titles.session' },
+  { path: 'coaches', loadComponent: () => import('./coaches/coaches-page').then(m => m.CoachesPage), title: 'titles.coaches' },
+  { path: 'venues', loadComponent: () => import('./venues/venues-page').then(m => m.VenuesPage), title: 'titles.venues' },
+  { path: 'payments', loadComponent: () => import('./payments/payments-page').then(m => m.PaymentsPage), title: 'titles.payments' },
+  { path: 'marketplace', loadComponent: () => import('./marketplace/marketplace-page').then(m => m.MarketplacePage), title: 'titles.marketplace' },
+  { path: 'brand', loadComponent: () => import('./brand/brand-page').then(m => m.BrandPage), title: 'titles.brand' },
   { path: '**', redirectTo: 'requests' },
 ];
