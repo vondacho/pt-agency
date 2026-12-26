@@ -39,6 +39,7 @@ export const es: Messages = {
     waitingCount: '{n} en espera',
   },
   nav: {
+    coaches: "Coaches",
     venues: "Lugares",
     articles: 'Artículos',
     requests: 'Solicitudes',
@@ -49,6 +50,7 @@ export const es: Messages = {
     brand: "Marca",
   },
   titles: {
+    coaches: "Coaches",
     venues: "Lugares",
     articles: 'Artículos',
     newArticle: 'Nuevo artículo',
@@ -305,6 +307,24 @@ export const es: Messages = {
     more: "… y {n} más",
     anyway: "¿Guardar de todos modos?",
     done: { one: "{name} dirige {title} el {day}.", other: "{name} dirige {title}: {n} sesiones desde el {day}." },
+  },
+  proposal: {
+    best: "Propuesta: {name}",
+    nobody: "Nadie está libre a esa hora.",
+    free: "Libres, la mejor opción primero",
+    notFree: "No libres a esa hora",
+    unrated: "sin valorar",
+    sessions: { one: "{n} sesión esa semana", other: "{n} sesiones esa semana" },
+  },
+  coaches: {
+    title: "Coaches",
+    lead: "Valora a cada coach en cada clase. Para las sesiones sin coach se propone alguien libre: cuenta la valoración y también las sesiones que ya dirige esa semana. Un punto vale dos sesiones. Solo tú y el equipo veis las valoraciones.",
+    unavailable: "Los coaches no están disponibles por el momento.",
+    none: "Aún no hay coaches.",
+    noClass: "Aún no hay clases ni sesiones en la tienda.",
+    of: "{class}, {name}",
+    unrated: "Sin valorar",
+    saved: "{name}: las valoraciones están guardadas.",
   },
   venues: {
     title: "Lugares",

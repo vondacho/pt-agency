@@ -55,6 +55,19 @@ components:
           $ref: "#/components/schemas/Instant"
         attendance:
           $ref: "#/components/schemas/Attendance"
+    CandidateDto:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        name:
+          type: string
+        rating:
+          type: integer
+          format: int32
+        sessions:
+          type: integer
+          format: int32
     Confirmation:
       type: object
       properties:
@@ -176,6 +189,33 @@ components:
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+    ProposalDto:
+      type: object
+      properties:
+        session:
+          $ref: "#/components/schemas/UUID"
+        candidates:
+          type: array
+          items:
+            $ref: "#/components/schemas/CandidateDto"
+    RatingsDto:
+      type: object
+      properties:
+        instructor:
+          $ref: "#/components/schemas/UUID"
+        scores:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
+    RatingsInput:
+      type: object
+      properties:
+        scores:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
     SeriesInput:
       type: object
       properties:
@@ -675,6 +715,42 @@ paths:
       summary: Availability
       tags:
       - Appointment Resource
+  /instructors/{id}/ratings:
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RatingsInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RatingsDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/RatingsDto"
+        "400":
+          description: Bad Request
+      summary: Rate
+      tags:
+      - Rating Resource
   /participants/{id}/bookings:
     get:
       parameters:
@@ -737,6 +813,33 @@ paths:
       summary: Instructors
       tags:
       - Platform Resource
+  /ratings:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RatingsDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RatingsDto"
+      summary: Ratings
+      tags:
+      - Rating Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
   /sessions:
     get:
       parameters:
@@ -816,6 +919,41 @@ paths:
         "400":
           description: Bad Request
       summary: Create
+      tags:
+      - Session Resource
+  /sessions/proposals:
+    get:
+      parameters:
+      - name: from
+        in: query
+        schema:
+          $ref: "#/components/schemas/LocalDate"
+      - name: to
+        in: query
+        schema:
+          $ref: "#/components/schemas/LocalDate"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProposalDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProposalDto"
+      summary: Proposals
       tags:
       - Session Resource
   /sessions/series:

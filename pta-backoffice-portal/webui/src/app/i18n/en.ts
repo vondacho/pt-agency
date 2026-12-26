@@ -38,6 +38,7 @@ export const en = {
     waitingCount: '{n} waiting',
   },
   nav: {
+    coaches: "Instructors",
     venues: "Venues",
     articles: 'Articles',
     requests: 'Requests',
@@ -48,6 +49,7 @@ export const en = {
     brand: "Brand",
   },
   titles: {
+    coaches: "Instructors",
     venues: "Venues",
     articles: 'Articles',
     newArticle: 'New article',
@@ -304,6 +306,24 @@ export const en = {
     more: "… and {n} more",
     anyway: "Save anyway?",
     done: { one: "{name} leads {title} on {day}.", other: "{name} leads {title}: {n} sessions from {day}." },
+  },
+  proposal: {
+    best: "Proposed: {name}",
+    nobody: "Nobody is free then.",
+    free: "Free, best first",
+    notFree: "Not free then",
+    unrated: "not rated",
+    sessions: { one: "{n} session that week", other: "{n} sessions that week" },
+  },
+  coaches: {
+    title: "Instructors",
+    lead: "Rate how well each one leads each class. Sessions without an instructor are then proposed one who is free: the rating counts, and so do the sessions they already lead that week. One point is worth two sessions. Only you and the staff see the ratings.",
+    unavailable: "The instructors are temporarily unavailable.",
+    none: "No instructor yet.",
+    noClass: "No class or session in the shop yet.",
+    of: "{class}, {name}",
+    unrated: "Not rated",
+    saved: "{name}: the ratings are saved.",
   },
   venues: {
     title: "Venues",

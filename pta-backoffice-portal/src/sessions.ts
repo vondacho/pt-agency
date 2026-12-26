@@ -43,6 +43,15 @@ function seriesDays(value: unknown): string[] {
   return days;
 }
 
+/** Article id → 1 to 5, for each class rated. */
+function scoresOf(value: unknown): Record<string, number> {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) throw problem(400, 'The request is not valid.');
+  return Object.fromEntries(Object.entries(value).map(([article, score]) => {
+    if (!Number.isInteger(score) || score < 1 || score > 5) throw problem(400, 'A rating goes from 1 to 5.');
+    return [bodyUuid(article)!, score];
+  }));
+}
+
 const ORDER: Record<string, number> = { DONE: 0, PREBOOKED: 1 };
 
 /** The sessions: a period's planning, and each session with its values and bookings; schedule, change, cancel. */
@@ -87,6 +96,13 @@ export function sessionRoutes(api: Router, services: Services): void {
     if (end < start) throw problem(400, 'The end of the period cannot be before its start.');
     const sessions = await booking.get<Json[]>('/sessions', inBusiness(req, { query: { from: start, to: end } })).catch(relay);
     res.json(sessions.sort((a, b) => compare(a.day, b.day) || secondsOf(a.start) - secondsOf(b.start)));
+  });
+
+  /** For each session without an instructor of the period: those free then, the best one first (pta-booking's policy). */
+  api.get('/sessions/proposals', async (req, res) => {
+    const from = optionalDate(req.query.from) ?? today();
+    const to = optionalDate(req.query.to) ?? plusDays(from, 6);
+    res.json(await booking.get('/sessions/proposals', inBusiness(req, { query: { from, to } })).catch(relay));
   });
 
   api.get('/sessions/:id', async (req, res) => {
@@ -154,5 +170,14 @@ export function sessionRoutes(api: Router, services: Services): void {
   });
   api.get('/instructors', async (req, res) => {
     res.json(await booking.get('/instructors', inBusiness(req)).catch(relay));
+  });
+  /** How well staff find each instructor leads each class: for the back office only. */
+  api.get('/ratings', async (req, res) => {
+    res.json(await booking.get('/ratings', inBusiness(req)).catch(relay));
+  });
+  api.put('/instructors/:id/ratings', async (req, res) => {
+    const id = uuid(req.params.id);
+    const scores = scoresOf(req.body?.scores);
+    res.json(await booking.put(`/instructors/${id}/ratings`, inBusiness(req, { body: { scores } })).catch(relay));
   });
 }

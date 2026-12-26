@@ -302,6 +302,26 @@ td .badge + .badge {
   overflow-x: auto;
 }
 
+/* the instructor proposed for a session, and why */
+.button.proposal {
+  display: block;
+  margin-top: 0.35rem;
+  text-align: left;
+
+  .muted {
+    display: block;
+    font-size: 0.85rem;
+  }
+}
+
+.coach + .coach {
+  margin-top: 1rem;
+}
+
+.coach h2 {
+  margin-top: 0;
+}
+
 .assign {
   cursor: default;
 

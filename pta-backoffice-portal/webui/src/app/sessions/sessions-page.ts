@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { day, mondayOf, plusDays, problemDetail, time, today } from '../api';
 import { t, tp } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
-import { Session, SessionsService } from './sessions.service';
+import { Candidate, Instructor, Session, SessionsService } from './sessions.service';
 
 /** A week of sessions, Monday to Sunday, with their seats; the previous and next weeks. Those
  * without an instructor are marked, can be shown alone, and are given one here. */
@@ -33,6 +33,13 @@ export class SessionsPage {
   protected readonly onlyToAssign = signal(false);
   protected readonly toAssign = computed(() => this.sessions.hasValue() ? this.sessions.value().filter(s => !s.instructor).length : 0);
   protected readonly instructors = this.service.instructors;
+  /** Those free for each session without an instructor, best first; read again with the week, as each assignment counts. */
+  private readonly proposals = resource({
+    params: () => this.toAssign() ? { from: this.monday(), to: this.sunday(), week: this.sessions.value() } : undefined,
+    loader: ({ params }) => this.service.proposals(params.from, params.to),
+  });
+  private readonly candidates = computed(() =>
+    new Map((this.proposals.hasValue() ? this.proposals.value() : []).map(p => [p.session, p.candidates])));
   /** the instructor chosen for a session, before it is confirmed */
   protected readonly choice = signal<{ session: string; instructor: string } | null>(null);
   protected readonly busy = signal(false);
@@ -57,6 +64,26 @@ export class SessionsPage {
 
   protected week(offset: number) {
     this.monday.set(offset === 0 ? mondayOf(today()) : plusDays(this.monday(), 7 * offset));
+  }
+
+  /** Undefined while unknown: every instructor is then offered alike. */
+  protected free(session: Session): Candidate[] | undefined {
+    return this.candidates().get(session.id);
+  }
+
+  protected notFree(session: Session): Instructor[] {
+    const free = new Set(this.free(session)?.map(c => c.id));
+    return this.instructors.value().filter(i => !free.has(i.id));
+  }
+
+  /** What the order comes from, in words. */
+  protected why(c: Candidate): string {
+    return `${c.rating == null ? t('proposal.unrated') : `${c.rating}/5`}, ${tp('proposal.sessions', c.sessions)}`;
+  }
+
+  protected chosen(session: Session, instructor: string): boolean {
+    const choice = this.choice();
+    return choice?.session === session.id && choice.instructor === instructor;
   }
 
   protected choose(session: Session, instructor: string) {

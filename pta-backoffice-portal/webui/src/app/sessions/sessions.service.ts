@@ -68,6 +68,21 @@ export interface SessionInput {
   note?: string | null;
 }
 
+/** An instructor free for a session, as the priority policy orders them. */
+export interface Candidate {
+  id: string;
+  name: string;
+  /** by staff, for this class: 1 to 5; null: not rated */
+  rating?: number | null;
+  /** those they already lead in the week */
+  sessions: number;
+}
+
+export interface Proposal {
+  session: string;
+  candidates: Candidate[];
+}
+
 export interface Instructor {
   id: string;
   name: string;
@@ -84,6 +99,11 @@ export class SessionsService {
 
   list(from: string, to: string): Promise<Session[]> {
     return firstValueFrom(this.http.get<Session[]>('/api/sessions', { params: { from, to } }));
+  }
+
+  /** For each session without an instructor: those free then, the best one first. */
+  proposals(from: string, to: string): Promise<Proposal[]> {
+    return firstValueFrom(this.http.get<Proposal[]>('/api/sessions/proposals', { params: { from, to } }));
   }
 
   get(id: string): Promise<SessionView> {

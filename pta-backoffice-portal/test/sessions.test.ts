@@ -93,6 +93,24 @@ describe('the sessions', () => {
     expect(bo.stub.received('DELETE', `/sessions/${SESSION}`)[0].query.get('following')).toBe('true');
   });
 
+  it('are proposed instructors, rated by staff only', async () => {
+    const proposals = [{ session: SESSION, candidates: [{ id: ALICE, name: 'Marco', rating: 4, sessions: 2 }] }];
+    bo.stub.on('GET', '/sessions/proposals', { json: proposals });
+    const res = await request(bo.app).get('/api/sessions/proposals?from=2027-01-04&to=2027-01-10').set('Cookie', dana);
+    expect(res.body).toEqual(proposals);
+    expect(bo.stub.received('GET', '/sessions/proposals')[0].query.get('to')).toBe('2027-01-10');
+
+    const path = `/instructors/${ALICE}/ratings`;
+    bo.stub.on('PUT', path, { json: { instructor: ALICE, scores: { [HIIT]: 4 } } });
+    expect((await send('put', `/api${path}`).send({ scores: { [HIIT]: 4 } })).status).toBe(200);
+    expect(bo.stub.received('PUT', path)[0].body).toEqual({ scores: { [HIIT]: 4 } });
+    for (const scores of [undefined, [4], { [HIIT]: 6 }, { [HIIT]: 2.5 }, { [HIIT]: null }, { hiit: 4 }]) {
+      expect((await send('put', `/api${path}`).send({ scores })).status).toBe(400);
+    }
+    const eve = bo.as('eve');
+    expect((await request(bo.app).get('/api/ratings').set('Cookie', eve)).status).toBe(403);
+  });
+
   it('get their instructor later, a busy one only when staff insist', async () => {
     const path = `/sessions/${SESSION}/instructor`;
     const clashes = [{ id: ALICE, title: 'Yoga', day: '2027-01-06', start: '18:00', stop: '19:00' }];

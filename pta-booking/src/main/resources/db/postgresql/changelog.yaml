@@ -65,3 +65,17 @@ databaseChangeLog:
       changes:
         - sql:
             sql: create index session_series on session ((data->>'seriesId')) where data->>'seriesId' is not null;
+  - changeSet:
+      id: 1.2.0-rating
+      author: pt-agency
+      comment: The staff's current ratings of each instructor (article id to score), for the proposals.
+      changes:
+        - sql:
+            sql: >
+              create table rating (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );

@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { ArticleFormPage } from './articles/article-form-page';
 import { ArticlesPage } from './articles/articles-page';
 import { BrandPage } from './brand/brand-page';
+import { CoachesPage } from './coaches/coaches-page';
 import { CustomerPage } from './customers/customer-page';
 import { CustomersPage } from './customers/customers-page';
 import { RequestsPage } from './requests/requests-page';
@@ -23,6 +24,7 @@ export const routes: Routes = [
   { path: 'sessions', component: SessionsPage, title: 'titles.sessions' },
   { path: 'sessions/new', component: SessionFormPage, title: 'titles.newSession' },
   { path: 'sessions/:id', component: SessionFormPage, title: 'titles.session' },
+  { path: 'coaches', component: CoachesPage, title: 'titles.coaches' },
   { path: 'venues', component: VenuesPage, title: 'titles.venues' },
   { path: 'payments', component: PaymentsPage, title: 'titles.payments' },
   { path: 'marketplace', component: MarketplacePage, title: 'titles.marketplace' },
