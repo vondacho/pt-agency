@@ -31,6 +31,21 @@ describe('the venues', () => {
     }
   });
 
+  it('are placed on the map, or not', async () => {
+    bo.stub.on('GET', `/venues/${STUDIO}`, { json: { id: STUDIO, name: 'Studio' } });
+    bo.stub.on('PUT', `/venues/${STUDIO}`, { json: { id: STUDIO, name: 'Studio' } });
+    const put = (position: unknown) => send('put', `/api/venues/${STUDIO}`).send({ name: 'Studio', position });
+    const position = { latitude: 46.5147, longitude: 6.6219 };
+    expect((await put(position)).status).toBe(200);
+    expect((await put({ latitude: 0, longitude: 0 })).status).toBe(200);
+    expect((await put({ latitude: null, longitude: null })).status).toBe(200);
+    expect(bo.stub.received('PUT', `/venues/${STUDIO}`).map((r) => r.body))
+      .toEqual([{ name: 'Studio', position }, { name: 'Studio', position: { latitude: 0, longitude: 0 } }, { name: 'Studio' }]);
+    for (const bad of [{ latitude: 46.5 }, { latitude: 91, longitude: 6 }, { latitude: 46, longitude: 181 }, { latitude: '46', longitude: 6 }, 'here']) {
+      expect((await put(bad)).status, JSON.stringify(bad)).toBe(400);
+    }
+  });
+
   it('are not made by changing one that does not exist', async () => {
     bo.stub.on('GET', `/venues/${STUDIO}`, { status: 404 });
     expect((await send('put', `/api/venues/${STUDIO}`).send({ name: 'Studio' })).status).toBe(404);

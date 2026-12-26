@@ -162,6 +162,10 @@ export const de: Messages = {
     completeToBook: 'Profil vervollständigen, um zu buchen',
     cancellationClosed: 'Stornierung nicht mehr möglich',
   },
+  map: {
+    label: 'Karte',
+    failed: 'Die Karte kann momentan nicht angezeigt werden.',
+  },
   overview: {
     session: 'Training',
     close: 'Schliessen',
@@ -177,6 +181,8 @@ export const de: Messages = {
     noDescription: 'Für dieses Training gibt es noch keine Beschreibung.',
     venue: 'Ort',
     openMap: 'Karte öffnen',
+    showMap: 'Karte anzeigen',
+    hideMap: 'Karte ausblenden',
     newTab: ' (neuer Tab)',
     instructor: 'Coach',
     subscription: 'Abo',
@@ -419,6 +425,8 @@ export const de: Messages = {
     paymentRule: 'Die Preise verstehen sich inklusive Steuern. Online-Zahlungen wickelt Stripe ab und sendet die Quittung per E-Mail. Für eine Rückerstattung kontaktieren Sie uns.',
     paymentsTitle: 'Zahlungen',
     paymentsRule: 'Online-Zahlungen wickelt Stripe auf seiner eigenen sicheren Seite ab: Ihre Kartendaten erreichen uns nie. Wir speichern, was Sie gekauft haben, den Betrag und das Datum.',
+    mapsTitle: 'Karten',
+    mapsRule: 'Karten werden nur auf Ihren Wunsch angezeigt. Sie stammen von einem externen Kartendienst, der dabei Ihre IP-Adresse erhält.',
   },
   training: {
     title: "Mein Trainingsprofil",

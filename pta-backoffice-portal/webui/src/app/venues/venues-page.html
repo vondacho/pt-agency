@@ -17,6 +17,37 @@
     <div class="form">
       <label class="field"><span>{{ t('common.name') }}</span><input formControlName="name" required></label>
       <label class="field"><span>{{ t('venues.address') }}</span><input formControlName="address"></label>
+      @if (map.value().search) {
+        <div class="field wide">
+          <button type="button" class="button find" [disabled]="finding()" (click)="find()">{{ t(finding() ? 'venues.finding' : 'venues.find') }}</button>
+          <div role="status">
+            @if (places(); as found) {
+              @if (found.length) {
+                <p>{{ t('venues.choose') }}</p>
+                <ul class="places">
+                  @for (option of found; track $index) {
+                    <li><button type="button" class="button" (click)="place(option)">{{ option.label }}</button></li>
+                  }
+                </ul>
+              } @else {
+                <p>{{ t('venues.noMatch') }}</p>
+              }
+            }
+          </div>
+        </div>
+      }
+      <fieldset class="field wide position">
+        <legend>{{ t('venues.pin') }}</legend>
+        @if (map.value().tiles) {
+          <p class="muted">{{ t('venues.pinHint') }}</p>
+          <pta-venue-map [pins]="pins()" [near]="near()" [editable]="true" (moved)="place($event)" />
+        }
+        <div class="coordinates">
+          <label class="field"><span>{{ t('venues.latitude') }}</span><input type="number" step="any" min="-90" max="90" formControlName="latitude"></label>
+          <label class="field"><span>{{ t('venues.longitude') }}</span><input type="number" step="any" min="-180" max="180" formControlName="longitude"></label>
+          @if (pins().length) { <button type="button" class="button" (click)="place(null)">{{ t('venues.removePin') }}</button> }
+        </div>
+      </fieldset>
       <label class="field"><span>{{ t('venues.map') }}</span><input type="url" formControlName="mapUrl" placeholder="https://"></label>
       <label class="field wide"><span>{{ t('venues.access') }}</span><textarea formControlName="accessNotes"></textarea></label>
     </div>
@@ -41,6 +72,7 @@
         <tr>
           <td>
             {{ venue.name }}
+            @if (!venue.position) { <span class="badge">{{ t('venues.notPlaced') }}</span> }
             @if (venue.address) { <div class="muted">{{ venue.address }}</div> }
             @if (venue.accessNotes) { <div class="muted">{{ venue.accessNotes }}</div> }
           </td>

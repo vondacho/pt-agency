@@ -6,6 +6,7 @@ import {
 import { BrandEditor, brandRoutes } from './brand.ts';
 import type { Config } from './config.ts';
 import { customerRoutes } from './customers.ts';
+import { Geocoder, mapRoutes } from './geocoding.ts';
 import { moneyRoutes } from './marketplace.ts';
 import { Services } from './services.ts';
 import { sessionRoutes } from './sessions.ts';
@@ -56,6 +57,7 @@ export function createApp(config: Config) {
   customerRoutes(api, services);
   sessionRoutes(api, services);
   venueRoutes(api, services);
+  mapRoutes(api, config.map, config.geocoderUrl ? new Geocoder(config.geocoderUrl) : undefined);
   moneyRoutes(api, services, signIn, config.publicUrl);
   brandRoutes(api, new BrandEditor(services, () => portal.resolver.forget()));
 

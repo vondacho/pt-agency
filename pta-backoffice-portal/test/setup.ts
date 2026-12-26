@@ -1,14 +1,17 @@
 import { testConfig } from '@pta/portal-kit';
+import type { Config } from '../src/config.ts';
 import { rolesClaim, Stub } from '@pta/portal-kit/testing';
 import { createApp } from '../src/app.ts';
 
 /** The back office against a stub of every service it calls; francois-marques fixed unless {@code tenant} says otherwise. */
-export async function backOffice(tenant: string | undefined = 'francois-marques') {
+export async function backOffice(tenant: string | undefined = 'francois-marques', overrides: Partial<Config> = {}) {
   const stub = await Stub.start();
   const created = createApp({
     ...testConfig(stub.url, { tenant }),
     bookingUrl: stub.url, customerUrl: stub.url, shoppingUrl: stub.url, invoicingUrl: stub.url, trainingUrl: stub.url,
     publicUrl: 'https://office.test',
+    map: { attribution: 'Test maps' },
+    ...overrides,
   });
   /** A session of someone with these roles at these businesses (the roles claim). */
   const as = (user: string, memberships: Record<string, string[]> = {}, claims: Record<string, unknown> = {}, platformRoles: string[] = []) =>

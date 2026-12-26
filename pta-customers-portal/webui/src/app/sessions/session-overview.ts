@@ -8,6 +8,9 @@ import { cancellationLabel, seatsRules, SessionOverviewService } from './session
 import { longDay } from './calendar';
 import { Key, lang, t } from '../i18n/i18n';
 import { titleOf, translated } from '../i18n/translated';
+import { mapLink } from '../map/map-link';
+import { MapToggle } from '../map/map-toggle';
+import type { Pin } from '../map/venue-map';
 import { price } from '../me/my-space.model';
 
 export type OverviewTab = 'about' | 'place' | 'join';
@@ -19,7 +22,7 @@ export type OverviewTab = 'about' | 'place' | 'join';
  */
 @Component({
   selector: 'pta-session-overview',
-  imports: [RouterLink, SessionActions],
+  imports: [MapToggle, RouterLink, SessionActions],
   templateUrl: './session-overview.html',
   styleUrl: './session-overview.scss',
 })
@@ -27,6 +30,7 @@ export class SessionOverviewDialog {
   protected readonly t = t;
   protected readonly titleOf = titleOf;
   protected readonly translated = translated;
+  protected readonly mapLink = mapLink;
   readonly sessionId = input.required<string>();
   readonly me = input.required<Me>();
   readonly today = input.required<string>();
@@ -74,6 +78,11 @@ export class SessionOverviewDialog {
   protected readonly course = computed(() => {
     const course = this.value()?.course;
     return course && { ...course, ...course.translations?.[lang()] };
+  });
+  /** The venue on the map, when it is placed. */
+  protected readonly pins = computed((): Pin[] => {
+    const venue = this.value()?.venue;
+    return venue?.position ? [{ id: venue.id, name: venue.name, ...venue.position }] : [];
   });
   /** What gives access, the trial only for a newcomer. */
   private readonly access = computed(() => (this.value()?.access ?? []).filter(a => !a.trial || a.held || this.me().newcomer !== false));

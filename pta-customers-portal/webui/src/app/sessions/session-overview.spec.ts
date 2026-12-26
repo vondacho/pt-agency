@@ -127,6 +127,25 @@ describe('SessionOverviewDialog', () => {
     expect(map.rel).toContain('noopener');
   });
 
+  it('shows the map only when asked, and leads to it at the venue', async () => {
+    const placed = { id: 'v', name: 'Parc de Milan', position: { latitude: 46.5147, longitude: 6.6219 } };
+    const { fixture, dialog } = await render(overview({ venue: placed }));
+    const show = async () => { for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r)); fixture.detectChanges(); } };
+    http.expectNone('/api/map');
+    panel(fixture, 'Where & who');
+    // the business's own link comes first, else OpenStreetMap's at the position
+    expect(dialog.querySelector<HTMLAnchorElement>('.card a')?.href).toBe('https://www.openstreetmap.org/?mlat=46.5147&mlon=6.6219#map=17/46.5147/6.6219');
+    await show();
+    http.expectOne('/api/map').flush({ tiles: 'https://tiles.test/{z}/{x}/{y}.png' });
+    await show();
+    const toggle = dialog.querySelector<HTMLButtonElement>('pta-map-toggle button')!;
+    expect([toggle.textContent, dialog.querySelector('pta-venue-map')]).toEqual(['Show the map', null]);
+    toggle.click();
+    // its code is fetched then
+    await vi.waitFor(async () => { await show(); expect(dialog.querySelector('pta-venue-map')).not.toBeNull(); }, 4000);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  });
+
   const withTrial = () => overview({ access: [
     { id: 't', name: "Cours d'essai", onSale: true, held: false, trial: true, price: 10 },
     { id: 'u', name: 'Unlimited pass', onSale: true, held: false },

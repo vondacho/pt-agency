@@ -162,6 +162,10 @@ export const pt: Messages = {
     completeToBook: 'Complete o seu perfil para reservar',
     cancellationClosed: 'Cancelamento encerrado',
   },
+  map: {
+    label: 'Mapa',
+    failed: 'O mapa não pode ser mostrado de momento.',
+  },
   overview: {
     session: 'Sessão',
     close: 'Fechar',
@@ -177,6 +181,8 @@ export const pt: Messages = {
     noDescription: 'Ainda não há descrição para esta sessão.',
     venue: 'Local',
     openMap: 'Abrir o mapa',
+    showMap: 'Mostrar o mapa',
+    hideMap: 'Ocultar o mapa',
     newTab: ' (novo separador)',
     instructor: 'Instrutor/a',
     subscription: 'Assinatura',
@@ -419,6 +425,8 @@ export const pt: Messages = {
     paymentRule: 'Os preços incluem impostos. Os pagamentos online são processados pela Stripe, que envia o recibo por e-mail. Para um reembolso, contacte a agência.',
     paymentsTitle: 'Pagamentos',
     paymentsRule: 'Os pagamentos online são processados pela Stripe na sua própria página segura: os dados do seu cartão nunca chegam à agência. A agência guarda o que comprou, o valor e a data.',
+    mapsTitle: 'Mapas',
+    mapsRule: 'Os mapas só são mostrados quando os pede. Provêm de um serviço de mapas externo, que recebe então o seu endereço IP.',
   },
   training: {
     title: "O meu perfil de treino",

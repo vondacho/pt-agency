@@ -62,6 +62,6 @@ export {
 } from './portal.ts';
 export { withoutNulls } from './json.ts';
 export { BRAND_TYPES, brandFiles, requireRole, rolesHere } from './access.ts';
-export { type PortalConfig, portalConfig, type PortalDefaults, testConfig } from './config.ts';
+export { type MapSettings, mapSettings, type PortalConfig, portalConfig, type PortalDefaults, testConfig } from './config.ts';
 export { type BusinessPortal, businessPortal } from './business-portal.ts';
 export { metadataText, metadataValue, ZitadelApi } from './zitadel.ts';
