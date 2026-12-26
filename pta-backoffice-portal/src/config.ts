@@ -9,7 +9,7 @@ export interface Config extends PortalConfig {
   trainingUrl: string;
   map: MapSettings;
   /** where addresses are looked up, a Nominatim search address (with the provider's key if it needs one); none: no search */
-  geocoderUrl?: string;
+  geocoderUrl: string;
   /** where the staff reaches the back office when it serves a fixed business (Stripe sends them back there) */
   publicUrl?: string;
 }
@@ -23,7 +23,7 @@ export function config(): Config {
     invoicingUrl: env('PTA_INVOICING_URL', 'http://localhost:8084')!,
     trainingUrl: env('PTA_TRAINING_URL', 'http://localhost:8089')!,
     map: mapSettings(),
-    geocoderUrl: env('PTA_GEOCODER_URL', process.env.NODE_ENV === 'production' ? undefined : 'https://nominatim.openstreetmap.org/search'),
+    geocoderUrl: env('PTA_GEOCODER_URL', 'https://api3.geo.admin.ch/rest/services/api/SearchServer')!,
     publicUrl: env('PTA_BACKOFFICE_PUBLIC_URL', process.env.NODE_ENV === 'production' ? undefined : 'http://localhost:8085'),
   };
 }

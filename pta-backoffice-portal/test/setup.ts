@@ -10,7 +10,8 @@ export async function backOffice(tenant: string | undefined = 'francois-marques'
     ...testConfig(stub.url, { tenant }),
     bookingUrl: stub.url, customerUrl: stub.url, shoppingUrl: stub.url, invoicingUrl: stub.url, trainingUrl: stub.url,
     publicUrl: 'https://office.test',
-    map: { attribution: 'Test maps' },
+    map: { tiles: 'https://tiles.test/{z}/{x}/{y}.png', attribution: 'Test maps', countries: ['CH'] },
+    geocoderUrl: 'http://127.0.0.1:9/search',
     ...overrides,
   });
   /** A session of someone with these roles at these businesses (the roles claim). */

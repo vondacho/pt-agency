@@ -31,23 +31,22 @@ function placeOf({ position }: Venue): string | null {
 })
 export class VenuesPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly map = inject(MapService).settings;
+  private readonly map = inject(MapService);
   protected readonly venues = inject(VenueService).venues;
   private readonly period = signal({ from: today(), to: addDays(today(), 27) });
   protected readonly sessions = inject(SessionService).sessionsIn(this.period);
 
-  /** One pin per place: several rooms at the same address share it. */
+  /** One pin per place the map covers: several rooms at the same address share it. */
   protected readonly pins = computed<Pin[]>(() => {
     const places = new Map<string, Pin>();
     for (const venue of this.venues.hasValue() ? this.venues.value() : []) {
       const id = placeOf(venue);
-      if (!id || !venue.position) continue;
+      if (!id || !venue.position || !this.map.covers(venue.country)) continue;
       const known = places.get(id);
       places.set(id, { id, name: known ? `${known.name}, ${venue.name}` : venue.name, latitude: venue.position.latitude, longitude: venue.position.longitude });
     }
     return [...places.values()];
   });
-  protected readonly mappable = computed(() => this.map.hasValue() && !!this.map.value().tiles && this.pins().length > 0);
   protected readonly mapShown = signal(false);
   /** the place chosen on the map */
   protected readonly selected = signal<string | null>(null);

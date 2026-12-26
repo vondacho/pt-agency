@@ -438,7 +438,7 @@ export const fr: Messages = {
     paymentsTitle: 'Paiements',
     paymentsRule: 'Les paiements en ligne sont traités par Stripe sur sa propre page sécurisée : vos données de carte ne parviennent jamais à l’agence. L’agence conserve ce que vous avez acheté, le montant et la date.',
     mapsTitle: 'Cartes',
-    mapsRule: 'Les cartes ne s’affichent qu’à votre demande. Elles proviennent d’un service de cartes externe, qui reçoit alors votre adresse IP.',
+    mapsRule: 'Les cartes ne s’affichent qu’à votre demande. Elles proviennent de swisstopo, l’Office fédéral suisse de topographie, qui reçoit alors votre adresse IP.',
   },
   training: {
     title: "Mon profil d’entraînement",

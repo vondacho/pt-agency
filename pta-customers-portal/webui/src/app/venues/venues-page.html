@@ -11,7 +11,7 @@
 } @else if (venues.value().length === 0) {
   <p class="muted">{{ t('venues.empty') }}</p>
 } @else {
-  @if (mappable()) {
+  @if (pins().length) {
     <div class="map">
       <button type="button" class="toggle" [attr.aria-expanded]="mapShown()" (click)="mapShown.set(!mapShown())">{{ t(mapShown() ? 'overview.hideMap' : 'overview.showMap') }}</button>
       @if (mapShown()) {

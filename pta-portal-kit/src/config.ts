@@ -25,21 +25,20 @@ export interface PortalConfig {
 
 /** What a portal's maps are drawn with, sent to its SPA (GET /api/map): nothing secret. */
 export interface MapSettings {
-  /** the map server's tiles, as Leaflet names them ({z}, {x}, {y}…); none: no map */
-  tiles?: string;
+  /** the map server's tiles, as Leaflet names them ({z}, {x}, {y}…) */
+  tiles: string;
   /** who made the map, shown on it (HTML) */
   attribution: string;
+  /** the countries the map covers (ISO, two letters): a venue elsewhere has none */
+  countries: string[];
 }
 
-/**
- * The map server, OpenStreetMap's own in development only: it is run on donations, for light use and without a
- * guarantee (https://operations.osmfoundation.org/policies/tiles/). In production, a provider's or none.
- */
+/** The map server: swisstopo's (GeoAdmin, free and without a key), of Switzerland and Liechtenstein, unless another is set. */
 export function mapSettings(): MapSettings {
   return {
-    tiles: env('PTA_MAP_TILES_URL', process.env.NODE_ENV === 'production' ? undefined : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
-    attribution: env('PTA_MAP_ATTRIBUTION',
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors')!,
+    tiles: env('PTA_MAP_TILES_URL', 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg')!,
+    attribution: env('PTA_MAP_ATTRIBUTION', '&copy; <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>')!,
+    countries: csv(env('PTA_MAP_COUNTRIES', 'CH,LI')),
   };
 }
 

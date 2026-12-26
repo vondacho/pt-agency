@@ -3,6 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { problemDetail } from '../api';
+import { AuthService } from '../auth/auth.service';
+import { COUNTRIES, countryName } from '../countries';
 import { t } from '../i18n/i18n';
 import { MapService } from '../map/map.service';
 import { Pin, Position, VenueMap } from '../map/venue-map';
@@ -23,6 +25,7 @@ export function positionOf(latitude: number | null, longitude: number | null): P
 })
 export class VenuesPage {
   private readonly service = inject(VenuesService);
+  private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly venues = this.service.venues;
@@ -36,6 +39,7 @@ export class VenuesPage {
   protected readonly form = this.fb.group({
     name: ['', Validators.required],
     address: [''],
+    country: ['', Validators.required],
     accessNotes: [''],
     mapUrl: [''],
     latitude: this.fb.control<number | null>(null),
@@ -43,7 +47,14 @@ export class VenuesPage {
   });
   private readonly typed = toSignal(this.form.valueChanges, { initialValue: this.form.value });
 
-  protected readonly map = inject(MapService).settings;
+  protected readonly map = inject(MapService);
+  protected readonly countryName = countryName;
+  /** those the map covers first, and the venue's own */
+  protected readonly countries = computed(() =>
+    [...new Set([...this.map.settings.value().countries ?? [], ...COUNTRIES, this.typed().country ?? ''])].filter(Boolean));
+  /** the venue in the form has a map, and its address can be looked up */
+  protected readonly mapped = computed(() => this.map.covers(this.typed().country));
+  protected readonly searched = computed(() => !!this.map.settings.value().searched?.includes(this.typed().country ?? ''));
   /** the places found for the address, to choose from; null: not looked up */
   protected readonly places = signal<Place[] | null>(null);
   protected readonly finding = signal(false);
@@ -53,7 +64,7 @@ export class VenuesPage {
     return at ? [{ id: 'venue', name: name || t('venues.pin'), ...at }] : [];
   });
   /** another venue: the map opens around it */
-  protected readonly near = computed(() => this.venues.value().find(v => v.position)?.position ?? null);
+  protected readonly near = computed(() => this.venues.value().find(v => v.position && this.map.covers(v.country))?.position ?? null);
 
   constructor() {
     // one changed elsewhere meanwhile
@@ -64,7 +75,9 @@ export class VenuesPage {
     this.error.set('');
     this.saved.set('');
     const v = venue === 'new' ? null : venue;
-    this.form.reset({ name: v?.name ?? '', address: v?.address ?? '', accessNotes: v?.accessNotes ?? '', mapUrl: v?.mapUrl ?? '',
+    this.form.reset({ name: v?.name ?? '', address: v?.address ?? '',
+      // told by the currency until staff say it
+      country: v?.country ?? (this.auth.currency() === 'CHF' ? 'CH' : ''), accessNotes: v?.accessNotes ?? '', mapUrl: v?.mapUrl ?? '',
       latitude: v?.position?.latitude ?? null, longitude: v?.position?.longitude ?? null });
     this.places.set(null);
     this.editing.set(venue);
@@ -110,7 +123,7 @@ export class VenuesPage {
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error.set(t('venues.required'));
+      this.error.set(t(this.form.controls.name.invalid ? 'venues.required' : 'venues.needCountry'));
       return;
     }
     await this.run(async () => {

@@ -15,6 +15,8 @@ export interface Venue {
   /** instead of the map at its position */
   mapUrl?: string | null;
   position?: Position | null;
+  /** ISO code; absent for a venue registered before it was asked */
+  country?: string | null;
 }
 
 /** Where an address may be. */

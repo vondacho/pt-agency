@@ -436,7 +436,7 @@ export const en = {
     paymentsTitle: 'Payments',
     paymentsRule: 'Online payments are processed by Stripe on its own secure page: your card details never reach the agency. The agency keeps what you bought, the amount and the date.',
     mapsTitle: 'Maps',
-    mapsRule: 'Maps are shown only when you ask for one. They come from an outside map service, which then receives your IP address.',
+    mapsRule: 'Maps are shown only when you ask for one. They come from swisstopo, the Swiss federal office of topography, which then receives your IP address.',
   },
   training: {
     title: "My training profile",

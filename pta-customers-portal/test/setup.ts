@@ -22,7 +22,7 @@ export async function site(overrides: Partial<Config> = {}) {
     ...testConfig(stub.url, { tenant: 'francois-marques' }),
     bookingUrl: stub.url, customerUrl: stub.url, shoppingUrl: stub.url, invoicingUrl: stub.url, trainingUrl: stub.url,
     publicUrl: 'http://localhost:8081',
-    map: { tiles: 'https://tiles.test/{z}/{x}/{y}.png', attribution: 'Test maps' },
+    map: { tiles: 'https://tiles.test/{z}/{x}/{y}.png', attribution: 'Test maps', countries: ['CH'] },
     registration: { clientId: 'pta-registration', clientSecret: 'test-only' },
     brand: BUILT_IN_BRAND,
     ...overrides,

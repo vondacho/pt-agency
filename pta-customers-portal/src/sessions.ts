@@ -201,7 +201,7 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
   /** Where the business's sessions take place. */
   api.get('/venues', async (req, res) => {
     const venues = await booking.get<Json[]>('/venues', services.of(req)).catch((f) => { throw relay(f, () => null, 'Venues are temporarily unavailable.'); });
-    res.json(venues.map(({ id, name, address, accessNotes, mapUrl, position }) => ({ id, name, address, accessNotes, mapUrl, position })));
+    res.json(venues.map(({ id, name, address, accessNotes, mapUrl, position, country }) => ({ id, name, address, accessNotes, mapUrl, position, country })));
   });
 
   /** Books the appointment for the signed-in participant, with a credit of their pass. */

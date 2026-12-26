@@ -22,8 +22,9 @@ function checked(body: unknown): Json {
   const b = (body ?? {}) as Json;
   const text = (value: unknown) => bodyText(value)?.trim() || null;
   const venue = { name: text(b.name), address: text(b.address), accessNotes: text(b.accessNotes), mapUrl: text(b.mapUrl),
-    position: position(b.position) };
+    position: position(b.position), country: text(b.country) };
   if (!venue.name) throw problem(400, "The venue's name is required.");
+  if (venue.country && !/^[A-Z]{2}$/.test(venue.country)) throw problem(400, 'The country is not valid.');
   // shown as a link to the participants
   if (venue.mapUrl && !(URL.canParse(venue.mapUrl) && ['https:', 'http:'].includes(new URL(venue.mapUrl).protocol))) {
     throw problem(400, "The map's link must be a web address (https://…).");

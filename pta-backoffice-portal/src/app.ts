@@ -57,7 +57,7 @@ export function createApp(config: Config) {
   customerRoutes(api, services);
   sessionRoutes(api, services);
   venueRoutes(api, services);
-  mapRoutes(api, config.map, config.geocoderUrl ? new Geocoder(config.geocoderUrl) : undefined);
+  mapRoutes(api, config.map, new Geocoder(config.geocoderUrl));
   moneyRoutes(api, services, signIn, config.publicUrl);
   brandRoutes(api, new BrandEditor(services, () => portal.resolver.forget()));
 

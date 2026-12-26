@@ -13,11 +13,15 @@ const UNAVAILABLE = 'Addresses cannot be looked up at the moment: place the pin 
 const KEPT = 500;
 const WAITING = 5;
 
+/** The countries whose addresses it knows. */
+const SEARCHED = ['CH', 'LI'];
+const LANGUAGES = new Set(['de', 'fr', 'it', 'en']);
+
 /**
- * Looks addresses up with Nominatim (OpenStreetMap's, or a provider answering the same way), within the usage policy of
- * OpenStreetMap's own (https://operations.osmfoundation.org/policies/nominatim/): asked by the server, which says what it
- * is; one request a second at most, whoever asks; the answers kept. It is for someone pressing a button: never as they
- * type, nor for many addresses at once. The pace is this server's: with several, a provider allowing more is needed.
+ * Looks addresses up with GeoAdmin's search (https://docs.geo.admin.ch/access-data/search.html), free and without a key,
+ * for fair use, some 20 requests a minute on average: asked by the server, which says what it is; one request a second at
+ * most, whoever asks; the answers kept. It is for someone pressing a button: never as they type, nor for many addresses
+ * at once. The pace is this server's.
  */
 export class Geocoder {
   private readonly kept = new Map<string, Place[]>();
@@ -51,36 +55,42 @@ export class Geocoder {
 
   private async ask(address: string, language: string): Promise<Place[]> {
     const url = new URL(this.url);
-    for (const [name, value] of Object.entries({ q: address, format: 'jsonv2', limit: '5' })) url.searchParams.set(name, value);
+    // words, without what separates them
+    const searchText = address.replace(/[\s,;]+/g, ' ').trim();
+    for (const [name, value] of Object.entries({ searchText, type: 'locations', origins: 'address,zipcode', sr: '4326', limit: '5', lang: language })) {
+      url.searchParams.set(name, value);
+    }
     try {
       const response = await fetch(url, {
-        headers: { 'User-Agent': 'pt-agency-backoffice', 'Accept-Language': language, Accept: 'application/json' },
+        headers: { 'User-Agent': 'pt-agency-backoffice', Accept: 'application/json' },
         signal: AbortSignal.timeout(this.timeout),
       });
-      // some providers answer 404 for an address they do not know
-      if (response.status === 404) return [];
       if (!response.ok) throw new Error(`it answered ${response.status}`);
-      return ((await response.json()) as Json[])
-        .map((p) => ({ label: String(p.display_name), latitude: Number(p.lat), longitude: Number(p.lon) }))
-        .filter((p) => Math.abs(p.latitude) <= 90 && Math.abs(p.longitude) <= 180);
+      return ((await response.json()) as Json).results
+        .map(({ attrs }: Json) => ({ label: plain(attrs.label), latitude: Number(attrs.lat), longitude: Number(attrs.lon) }))
+        .filter((p: Place) => Math.abs(p.latitude) <= 90 && Math.abs(p.longitude) <= 180);
     } catch (failure) {
-      // without the address asked, which may hold the provider's key
+      // without the address asked
       log.warn(`the geocoder ${url.host} failed: ${failure instanceof Error ? failure.message : failure}`);
       throw problem(502, UNAVAILABLE);
     }
   }
 }
 
+/** "Rue du Lac 12 <b>1003 Lausanne</b>": the label without its tags. */
+function plain(label: unknown): string {
+  return String(label).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+}
+
 /** What the venues' map is drawn with, and the places an address may be. */
-export function mapRoutes(api: Router, map: MapSettings, geocoder: Geocoder | undefined): void {
+export function mapRoutes(api: Router, map: MapSettings, geocoder: Geocoder): void {
   api.get('/map', (_req, res) => {
-    res.json({ ...map, search: geocoder !== undefined });
+    res.json({ ...map, searched: SEARCHED });
   });
   api.get('/geocode', async (req, res) => {
     const address = text(req.query.q)?.trim().replace(/\s+/g, ' ');
     if (!address || address.length > 300) throw problem(400, 'An address is required.');
-    if (!geocoder) throw problem(404, 'Addresses are not looked up here.');
-    const language = text(req.query.lang);
-    res.json(await geocoder.find(address, language && /^[a-z]{2}$/.test(language) ? language : 'en'));
+    const language = text(req.query.lang) ?? '';
+    res.json(await geocoder.find(address, LANGUAGES.has(language) ? language : 'en'));
   });
 }

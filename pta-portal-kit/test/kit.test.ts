@@ -29,15 +29,16 @@ import { FakeIdp } from './fake-idp.ts';
 describe('the map settings', () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("are OpenStreetMap's server in development, none in production unless set", () => {
+  it("are swisstopo's for Switzerland and Liechtenstein, unless set", () => {
     vi.stubEnv('PTA_MAP_TILES_URL', '');
-    expect(mapSettings().tiles).toContain('tile.openstreetmap.org');
     vi.stubEnv('NODE_ENV', 'production');
-    expect(mapSettings().tiles).toBeUndefined();
-    expect(mapSettings().attribution).toContain('OpenStreetMap');
+    expect(mapSettings().tiles).toMatch(/^https:\/\/wmts\.geo\.admin\.ch\/.*\{z\}\/\{x\}\/\{y\}/);
+    expect(mapSettings().attribution).toContain('swisstopo');
+    expect(mapSettings().countries).toEqual(['CH', 'LI']);
     vi.stubEnv('PTA_MAP_TILES_URL', 'https://tiles.example/{z}/{x}/{y}.png?key=k');
     vi.stubEnv('PTA_MAP_ATTRIBUTION', 'Someone');
-    expect(mapSettings()).toEqual({ tiles: 'https://tiles.example/{z}/{x}/{y}.png?key=k', attribution: 'Someone' });
+    vi.stubEnv('PTA_MAP_COUNTRIES', 'PT, FR');
+    expect(mapSettings()).toEqual({ tiles: 'https://tiles.example/{z}/{x}/{y}.png?key=k', attribution: 'Someone', countries: ['PT', 'FR'] });
   });
 });
 

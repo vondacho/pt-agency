@@ -35,7 +35,7 @@ describe('sessions and bookings', () => {
   });
 
   it('tells the venues and what maps are drawn with, to anyone', async () => {
-    const venue = { id: SESSION, name: 'Parc de Milan', address: 'Avenue de Milan, 1007 Lausanne', position: { latitude: 46.5147, longitude: 6.6219 } };
+    const venue = { id: SESSION, name: 'Parc de Milan', address: 'Avenue de Milan, 1007 Lausanne', position: { latitude: 46.5147, longitude: 6.6219 }, country: 'CH' };
     s.stub.on('GET', '/venues', { json: [venue] });
     expect((await request(s.app).get('/api/venues')).body).toEqual([venue]);
     s.stub.on('GET', '/venues', { status: 503 });
