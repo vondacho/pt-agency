@@ -83,6 +83,10 @@ export const en = {
     closed: 'Closed',
   },
   article: {
+    translations: "Name and description in other languages",
+    translationsNote: "Customers see them in their language. What you leave empty is shown as written above. Payments always use the name above.",
+    translated: "translated",
+    notTranslated: "not translated",
     programme: "The programme sold",
     programmeNote: "Once paid online, the customer gets their own copy of the template, assigned to them: they follow it in “My programme” on the site, their coach may adapt it.",
     template: "Template",

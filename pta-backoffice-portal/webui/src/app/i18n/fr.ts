@@ -84,6 +84,10 @@ export const fr: Messages = {
     closed: 'Fermé',
   },
   article: {
+    translations: "Nom et description dans d’autres langues",
+    translationsNote: "Les clients les voient dans leur langue. Ce que vous laissez vide s’affiche tel qu’écrit ci-dessus. Les paiements utilisent toujours le nom ci-dessus.",
+    translated: "traduit",
+    notTranslated: "non traduit",
     programme: "Le programme vendu",
     programmeNote: "Une fois payé en ligne, le client reçoit sa propre copie du modèle, qui lui est attribuée : il la suit dans « Mon programme » sur le site, son coach peut l’adapter.",
     template: "Modèle",

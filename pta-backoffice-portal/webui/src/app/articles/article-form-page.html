@@ -26,6 +26,26 @@
       <label class="field"><span>{{ t('article.quotaMax') }}</span><input type="number" min="0" formControlName="quotaMax"></label>
     </div>
 
+    @if (otherLanguages().length) {
+      <fieldset class="choice translations">
+        <legend>{{ t('article.translations') }}</legend>
+        <p class="muted">{{ t('article.translationsNote') }}</p>
+        @for (l of otherLanguages(); track l) {
+          <details [attr.data-lang]="l">
+            <summary>{{ langNames[l] }} <span class="badge" [class.is-ok]="translated(l)">{{ t(translated(l) ? 'article.translated' : 'article.notTranslated') }}</span></summary>
+            <div class="form">
+              <label class="field wide"><span>{{ t('common.name') }}</span>
+                <input [name]="'name-' + l" [attr.lang]="l" [value]="translations()[l]?.name ?? ''" [placeholder]="form.controls.name.value" (input)="translate(l, 'name', $any($event.target).value)">
+              </label>
+              <label class="field wide"><span>{{ t('article.description') }}</span>
+                <textarea [name]="'description-' + l" [attr.lang]="l" [value]="translations()[l]?.description ?? ''" [placeholder]="form.controls.description.value" (input)="translate(l, 'description', $any($event.target).value)"></textarea>
+              </label>
+            </div>
+          </details>
+        }
+      </fieldset>
+    }
+
     <fieldset class="choice">
       <legend>{{ t('article.whatItIs') }}</legend>
       <div class="choices">

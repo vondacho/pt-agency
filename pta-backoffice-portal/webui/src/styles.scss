@@ -314,6 +314,18 @@ td .badge + .badge {
   }
 }
 
+.translations details {
+  padding: 0.5rem 0;
+
+  summary {
+    cursor: pointer;
+  }
+
+  .form {
+    margin-top: 0.75rem;
+  }
+}
+
 .coach + .coach {
   margin-top: 1rem;
 }

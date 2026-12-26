@@ -84,6 +84,10 @@ export const de: Messages = {
     closed: 'Geschlossen',
   },
   article: {
+    translations: "Name und Beschreibung in weiteren Sprachen",
+    translationsNote: "Kunden sehen sie in ihrer Sprache. Was Sie leer lassen, wird wie oben geschrieben angezeigt. Zahlungen verwenden immer den Namen oben.",
+    translated: "übersetzt",
+    notTranslated: "nicht übersetzt",
     programme: "Das verkaufte Programm",
     programmeNote: "Nach der Online-Zahlung erhält der Kunde seine eigene Kopie der Vorlage, ihm zugewiesen: Er folgt ihr unter «Mein Programm» auf der Website, sein Coach kann sie anpassen.",
     template: "Vorlage",
