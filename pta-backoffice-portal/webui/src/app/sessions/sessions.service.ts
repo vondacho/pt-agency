@@ -2,6 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { askingIfBusy } from './busy';
 import { Venue } from '../venues/venues.service';
 import { Article } from '../articles/articles.service';
 
@@ -89,16 +90,23 @@ export class SessionsService {
     return firstValueFrom(this.http.get<SessionView>(`/api/sessions/${id}`));
   }
 
-  /** Schedules the session on each of the days, as a series: all of them, or none. */
-  saveSeries(input: SessionInput, days: string[]): Promise<Session[]> {
-    return firstValueFrom(this.http.post<Session[]>('/api/sessions/series', { ...input, day: undefined, days }));
+  /** Schedules the session on each of the days, as a series: all of them, or none. Null: given up, see {@link askingIfBusy}. */
+  saveSeries(input: SessionInput, days: string[]): Promise<Session[] | null> {
+    return askingIfBusy(evenIfBusy => firstValueFrom(
+      this.http.post<Session[]>('/api/sessions/series', { ...input, day: undefined, days }, { params: { evenIfBusy } })));
   }
 
-  /** {@code following}: what changes also changes in the later sessions of its series. */
-  save(id: string | undefined, input: SessionInput, following = false): Promise<Session> {
-    return firstValueFrom(id
-      ? this.http.put<Session>(`/api/sessions/${id}`, input, { params: { following } })
-      : this.http.post<Session>('/api/sessions', input));
+  /** Gives the session its instructor; {@code following}: the later ones of its series too. The sessions changed; null: given up. */
+  assign(id: string, instructorId: string, following: boolean): Promise<Session[] | null> {
+    return askingIfBusy(evenIfBusy => firstValueFrom(
+      this.http.put<Session[]>(`/api/sessions/${id}/instructor`, { instructorId }, { params: { following, evenIfBusy } })));
+  }
+
+  /** {@code following}: what changes also changes in the later sessions of its series. Null: given up. */
+  save(id: string | undefined, input: SessionInput, following = false): Promise<Session | null> {
+    return askingIfBusy(evenIfBusy => firstValueFrom(id
+      ? this.http.put<Session>(`/api/sessions/${id}`, input, { params: { following, evenIfBusy } })
+      : this.http.post<Session>('/api/sessions', input, { params: { evenIfBusy } })));
   }
 
   remove(id: string, following = false): Promise<void> {

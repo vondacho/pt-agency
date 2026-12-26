@@ -146,13 +146,14 @@ export class SessionFormPage {
         return;
       }
       await this.run(async () => {
-        const [first] = await this.service.saveSeries(input, days);
-        await this.router.navigate(['/sessions', first.id]);
+        const sessions = await this.service.saveSeries(input, days);
+        if (sessions) await this.router.navigate(['/sessions', sessions[0].id]);
       });
       return;
     }
     await this.run(async () => {
       const session = await this.service.save(this.id(), input, this.withFollowing());
+      if (!session) return;
       this.saved.set(t('session.saved', { title: session.title, day: day(session.day) }));
       if (this.isNew()) await this.router.navigate(['/sessions', session.id]);
       // a higher maximum gives seats to the waiting list: show who got one

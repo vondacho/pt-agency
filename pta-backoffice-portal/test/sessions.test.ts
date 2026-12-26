@@ -93,6 +93,24 @@ describe('the sessions', () => {
     expect(bo.stub.received('DELETE', `/sessions/${SESSION}`)[0].query.get('following')).toBe('true');
   });
 
+  it('get their instructor later, a busy one only when staff insist', async () => {
+    const path = `/sessions/${SESSION}/instructor`;
+    const clashes = [{ id: ALICE, title: 'Yoga', day: '2027-01-06', start: '18:00', stop: '19:00' }];
+    bo.stub.on('PUT', path, { status: 409, json: { status: 409, code: 'InstructorBusy', detail: 'Busy.', clashes } });
+    const busy = await send('put', `/api${path}?following=true`).send({ instructorId: ALICE });
+    expect(busy.status).toBe(409);
+    expect(busy.body).toMatchObject({ code: 'InstructorBusy', detail: 'Busy.', clashes });
+    const asked = bo.stub.received('PUT', path)[0];
+    expect(asked.body).toEqual({ instructorId: ALICE });
+    expect([asked.query.get('following'), asked.query.get('refuseBusy')]).toEqual(['true', 'true']);
+
+    bo.stub.reset();
+    bo.stub.on('PUT', path, { json: [session('2027-01-06')] });
+    expect((await send('put', `/api${path}?evenIfBusy=true`).send({ instructorId: ALICE })).status).toBe(200);
+    expect(bo.stub.received('PUT', path)[0].query.get('refuseBusy')).toBe('false');
+    expect((await send('put', `/api${path}`).send({ instructorId: 'marco' })).status).toBe(400);
+  });
+
   it('of a series come with the later ones', async () => {
     const day = plusDays(today(), 1);
     const later = '00000000-0000-0000-0000-000000000099';

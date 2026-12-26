@@ -61,4 +61,70 @@ describe('SessionsPage', () => {
     expect(next.request.params.get('from')).toBe(plusDays(monday, 7));
     next.flush([]);
   });
+
+  describe('without an instructor', () => {
+    const lonely = { ...session('s2', monday, '18:00:00', 0, 5, false), instructor: undefined, series: 'x' };
+
+    async function open() {
+      const fixture = TestBed.createComponent(SessionsPage);
+      const show = async () => { await settle(); fixture.detectChanges(); };
+      fixture.detectChanges();
+      await show();
+      http.expectOne(r => r.url === '/api/sessions').flush([session('s1', monday, '07:00:00', 5, 5, true), lonely]);
+      http.match('/api/instructors').forEach(r => r.flush([{ id: 'i1', name: 'Marco Rossi' }]));
+      await show();
+      const page = fixture.nativeElement as HTMLElement;
+      const choose = async () => {
+        const select = page.querySelector('td.assign select') as HTMLSelectElement;
+        select.value = 'i1';
+        select.dispatchEvent(new Event('change'));
+        await show();
+        return [...page.querySelectorAll<HTMLButtonElement>('td.assign button')];
+      };
+      return { page, show, choose };
+    }
+    afterEach(() => vi.restoreAllMocks());
+
+    it('are marked and can be shown alone', async () => {
+      const { page, show } = await open();
+      expect(page.querySelectorAll('td.assign').length).toBe(1);
+      (page.querySelector('[name=toAssign]') as HTMLInputElement).click();
+      await show();
+      expect([...page.querySelectorAll('tbody tr')].map(r => r.querySelector('a')?.textContent)).toEqual(['HIIT s2']);
+    });
+
+    it('are given one, the following ones too', async () => {
+      const { page, show, choose } = await open();
+      const [, following] = await choose();
+      http.expectNone(r => r.method === 'PUT'); // choosing alone saves nothing
+      following.click();
+      const put = http.expectOne('/api/sessions/s2/instructor?following=true&evenIfBusy=false');
+      expect(put.request.body).toEqual({ instructorId: 'i1' });
+      put.flush([lonely, lonely]);
+      await show();
+      expect(page.querySelector('[role=status]')?.textContent).toContain('2 sessions');
+      http.expectOne(r => r.url === '/api/sessions'); // the week again
+    });
+
+    it('are given a busy one only when staff insist', async () => {
+      const { page, show, choose } = await open();
+      const busy = { code: 'InstructorBusy', detail: 'Busy', clashes: [{ id: 'z', title: 'Yoga', day: monday, start: '18:00', stop: '19:00' }] };
+      const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+      const url = (even: boolean) => `/api/sessions/s2/instructor?following=false&evenIfBusy=${even}`;
+      const [once] = await choose();
+      once.click();
+      http.expectOne(url(false)).flush(busy, { status: 409, statusText: 'Conflict' });
+      await show();
+      expect(ask.mock.calls[0][0]).toContain('Yoga');
+      http.expectNone(url(true));
+      expect(page.querySelector('[role=alert]')).toBeNull();
+
+      page.querySelector<HTMLButtonElement>('td.assign button')!.click();
+      http.expectOne(url(false)).flush(busy, { status: 409, statusText: 'Conflict' });
+      await show();
+      http.expectOne(url(true)).flush([lonely]);
+      await show();
+      expect(page.querySelector('[role=status]')?.textContent).toContain('Marco Rossi leads');
+    });
+  });
 });

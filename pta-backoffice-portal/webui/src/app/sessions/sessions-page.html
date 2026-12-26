@@ -9,13 +9,24 @@
 </div>
 <p class="muted">{{ t('sessions.week', { from: day(monday()), to: day(sunday()) }) }}</p>
 
+@if (toAssign() || onlyToAssign()) {
+  <p><label class="tag"><input type="checkbox" name="toAssign" [checked]="onlyToAssign()" (change)="onlyToAssign.set(!onlyToAssign())"> {{ t('assign.only', { n: toAssign() }) }}</label></p>
+}
+@if (error()) {
+  <p class="message" role="alert">{{ error() }}</p>
+}
+@if (done()) {
+  <p class="message is-ok" role="status">{{ done() }}</p>
+}
+
 @if (sessions.error()) {
   <p class="message" role="alert">{{ t('sessions.unavailable') }}</p>
 } @else if (sessions.isLoading() && !sessions.hasValue()) {
   <p class="muted">{{ t('common.loading') }}</p>
 } @else if (days().length === 0) {
-  <p class="empty">{{ t('sessions.none') }}</p>
+  <p class="empty">{{ t(onlyToAssign() ? 'assign.none' : 'sessions.none') }}</p>
 } @else {
+  <div class="scroll">
   <table class="list">
     <thead>
       <tr><th ptaSort="day" [sorting]="sorting">{{ t('common.day') }}</th><th ptaSort="time" [sorting]="sorting">{{ t('sessions.time') }}</th><th ptaSort="session" [sorting]="sorting">{{ t('sessions.session') }}</th><th ptaSort="instructor" [sorting]="sorting">{{ t('sessions.instructor') }}</th><th ptaSort="location" [sorting]="sorting">{{ t('sessions.location') }}</th><th class="num" ptaSort="seats" [sorting]="sorting">{{ t('sessions.seats') }}</th><th ptaSort="status" [sorting]="sorting">{{ t('common.status') }}</th></tr>
@@ -27,7 +38,26 @@
             <td>@if (first) { <strong>{{ day(group.day, true) }}</strong> }</td>
             <td>{{ time(s.start) }}–{{ time(s.stop) }}</td>
             <td><a [routerLink]="['/sessions', s.id]" (click)="$event.stopPropagation()">{{ s.title }}</a>@if (s.series) { <span class="muted" role="img" [attr.aria-label]="t('sessions.repeats')" [attr.title]="t('sessions.repeats')">↻</span> }</td>
-            <td>{{ s.instructor }}</td>
+            @if (s.instructor) {
+              <td>{{ s.instructor }}</td>
+            } @else {
+              <td class="assign" (click)="$event.stopPropagation()">
+                <span class="badge is-caution">{{ t('assign.toAssign') }}</span>
+                @if (instructors.value().length) {
+                  <select [value]="choice()?.session === s.id ? choice()!.instructor : ''" [disabled]="busy()" (change)="choose(s, $any($event.target).value)"
+                          [attr.aria-label]="t('assign.for', { title: s.title, day: day(s.day), time: time(s.start) })">
+                    <option value="">{{ t('common.choose') }}</option>
+                    @for (i of instructors.value(); track i.id) { <option [value]="i.id">{{ i.name }}</option> }
+                  </select>
+                }
+                @if (choice()?.session === s.id) {
+                  <div class="row-actions">
+                    <button type="button" class="button is-primary" [disabled]="busy()" (click)="assign(s, false)">{{ t(s.series ? 'repeat.onlyThis' : 'assign.assign') }}</button>
+                    @if (s.series) { <button type="button" class="button" [disabled]="busy()" (click)="assign(s, true)">{{ t('repeat.andFollowing') }}</button> }
+                  </div>
+                }
+              </td>
+            }
             <td>{{ s.location }}</td>
             <td class="num">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> {{ t('common.waiting', { n: s.waitlisted }) }}</span> }</td>
             <td>
@@ -39,4 +69,5 @@
       }
     </tbody>
   </table>
+  </div>
 }

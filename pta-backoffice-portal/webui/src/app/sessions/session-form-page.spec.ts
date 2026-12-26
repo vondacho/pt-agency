@@ -56,7 +56,7 @@ describe('SessionFormPage', () => {
     expect(page.querySelector('button[type=submit]')?.textContent).toContain('Schedule 2 sessions');
 
     await click('button[type=submit]');
-    const { body } = http.expectOne({ method: 'POST', url: '/api/sessions/series' }).request;
+    const { body } = http.expectOne(r => r.method === 'POST' && r.url === '/api/sessions/series').request;
     expect(body).toMatchObject({ articleId: 'a1', title: 'Yoga', venueId: 'v1', location: null, days: ['2027-01-06', '2027-01-20'] });
   });
 
@@ -71,8 +71,7 @@ describe('SessionFormPage', () => {
     await set('[name=count]', '0');
     await click('button[type=submit]');
     expect(page.querySelector('[role=alert]')?.textContent).toContain('at least one day');
-    http.expectNone('/api/sessions');
-    http.expectNone('/api/sessions/series');
+    http.expectNone(r => r.method === 'POST');
   });
 
   const view = {

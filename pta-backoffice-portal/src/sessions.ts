@@ -1,6 +1,6 @@
-import type { Request, Router } from 'express';
+import type { Request, Response, Router } from 'express';
 import {
-  bodyDate, bodyNumber, bodyText, bodyTime, bodyUuid, flag, optionalDate, plusDays, problem, relayDetail, secondsOf, today, uuid,
+  bodyDate, bodyNumber, bodyText, bodyTime, bodyUuid, flag, optionalDate, plusDays, problem, relayDetail, ServiceError, secondsOf, today, uuid,
 } from '@pta/portal-kit';
 import { compare, inBusiness, type Json, type Services } from './services.ts';
 
@@ -49,6 +49,22 @@ const ORDER: Record<string, number> = { DONE: 0, PREBOOKED: 1 };
 export function sessionRoutes(api: Router, services: Services): void {
   const booking = services.booking;
   const relay = (f: unknown) => { throw relayDetail(f, UNAVAILABLE); };
+
+  /**
+   * Answers what the write gives. An instructor already busy then: 409, code {@code InstructorBusy} and their sessions
+   * ({@code clashes}), nothing being saved; the same call with {@code evenIfBusy=true} saves all the same.
+   */
+  async function save(res: Response, status: number, write: Promise<unknown>): Promise<void> {
+    try {
+      res.status(status).json(await write);
+    } catch (f) {
+      if (!(f instanceof ServiceError) || f.code() !== 'InstructorBusy') throw relayDetail(f, UNAVAILABLE);
+      const { clashes } = f.body as Json;
+      res.status(409).type('application/problem+json')
+        .send(JSON.stringify({ ...problem(409, f.detail() ?? 'The instructor is busy.', 'InstructorBusy').body(), clashes }));
+    }
+  }
+  const refuseBusy = (req: Request) => !flag(req.query.evenIfBusy);
 
   /** Participant id → name; empty when pta-customer cannot answer, so that the bookings stay listed. */
   async function participantNames(req: Request): Promise<Map<string, string>> {
@@ -106,21 +122,29 @@ export function sessionRoutes(api: Router, services: Services): void {
   api.post('/sessions', async (req, res) => {
     if (req.body?.articleId == null) throw problem(400, "Choose the session's article.");
     const input = checked(req.body);
-    res.status(201).json(await booking.post('/sessions', inBusiness(req, { body: input })).catch(relay));
+    await save(res, 201, booking.post('/sessions', inBusiness(req, { body: input, query: { refuseBusy: refuseBusy(req) } })));
   });
   /** Schedules the session on each of {@code days}, as a series; the sessions made. */
   api.post('/sessions/series', async (req, res) => {
     if (req.body?.articleId == null) throw problem(400, "Choose the session's article.");
     const days = seriesDays(req.body.days);
     const session = checked({ ...req.body, day: days[0] });
-    res.status(201).json(await booking.post('/sessions/series', inBusiness(req, { body: { session, days } })).catch(relay));
+    await save(res, 201, booking.post('/sessions/series',
+      inBusiness(req, { body: { session, days }, query: { refuseBusy: refuseBusy(req) } })));
   });
   /** Changes the session; {@code following}: the later ones of its series too, in what changed. */
   api.put('/sessions/:id', async (req, res) => {
     const id = uuid(req.params.id);
     const input = checked(req.body);
-    res.json(await booking.put(`/sessions/${id}`,
-      inBusiness(req, { body: input, query: { following: flag(req.query.following) } })).catch(relay));
+    await save(res, 200, booking.put(`/sessions/${id}`,
+      inBusiness(req, { body: input, query: { following: flag(req.query.following), refuseBusy: refuseBusy(req) } })));
+  });
+  /** Gives the session its instructor (null: none); {@code following}: the later ones like it too. The sessions changed. */
+  api.put('/sessions/:id/instructor', async (req, res) => {
+    const id = uuid(req.params.id);
+    const instructorId = bodyUuid(req.body?.instructorId) ?? null;
+    await save(res, 200, booking.put(`/sessions/${id}/instructor`,
+      inBusiness(req, { body: { instructorId }, query: { following: flag(req.query.following), refuseBusy: refuseBusy(req) } })));
   });
   /** Cancels the session: it is removed with its bookings; {@code following}: the later ones of its series too. */
   api.delete('/sessions/:id', async (req, res) => {
