@@ -94,7 +94,7 @@ public class PgSessionRepository implements SessionRepository {
     @Override
     public Uni<List<Session>> findInAgendaOf(InstructorId instructor, LocalDate from, LocalDate to) {
         return list(Where.of("(data->>'day')::date >= ? and (data->>'day')::date <= ?", from, to)
-                .and(Where.of("data->>'instructorId' = ? or data->>'instructorId' is null", instructor.id().toString())));
+                .and(Where.of("data->>'instructorId' = ?", instructor.id().toString())));
     }
 
     @Override

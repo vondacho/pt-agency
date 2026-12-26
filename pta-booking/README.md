@@ -26,6 +26,15 @@ session changes in the later ones (a change of day moves each by as many days), 
 and if one of them refuses, e.g. more seats booked than the new maximum, none changes. The MongoDB adapter has no
 transaction: there, those saved before a failure stay. A session without a `location` takes its venue's name.
 
+## Assigning an instructor
+
+`PUT /sessions/{id}/instructor` with `{"instructorId": "…"}` (null: nobody), and `?following=true` for the later sessions
+of the series which had the same instructor, or none as well. With `refuseBusy=true` (also on `POST /sessions`,
+`POST /sessions/series` and `PUT /sessions/{id}`), an instructor who already leads another session at that time gets a
+409 `InstructorBusy` with those sessions (`clashes`) and nothing is saved; without it, the check is not made. Only the
+business's own sessions are looked at, not those the coach leads elsewhere. A session without an instructor takes nobody's
+time: appointments can be booked then.
+
 ## Attendance
 
 Once a session has started, the coach tells who came: `PUT /sessions/{id}/bookings/{participant}/attendance` with

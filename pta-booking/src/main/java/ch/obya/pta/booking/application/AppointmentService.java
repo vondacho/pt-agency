@@ -290,7 +290,7 @@ public class AppointmentService {
                 });
     }
 
-    /** The instructor's busy slots between the days: their sessions, and those without an instructor. */
+    /** The instructor's busy slots between the days: the sessions they lead. */
     private Uni<List<Availability.Busy>> busyOf(InstructorId instructor, LocalDate from, LocalDate to) {
         return busyOf(instructor, from, to, null);
     }
@@ -302,8 +302,7 @@ public class AppointmentService {
         return sessions.findInAgendaOf(instructor, from, to)
                 .map(list -> list.stream()
                         .filter(s -> !s.id().equals(except))
-                        .filter(s -> !(s.isAppointment() && s.appointment().isHold() && s.bookings().isEmpty()
-                                && s.appointment().heldUntil() != null && s.appointment().heldUntil().isBefore(now)))
+                        .filter(s -> !s.isExpiredHold(now))
                         .map(s -> new Availability.Busy(s.startsAt(), LocalDateTime.of(s.state().slot().dow(), s.state().slot().stop()),
                                 s.isAppointment() && s.appointment().format() == Format.REMOTE))
                         .toList());

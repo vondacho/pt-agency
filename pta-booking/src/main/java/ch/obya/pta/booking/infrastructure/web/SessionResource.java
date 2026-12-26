@@ -187,16 +187,18 @@ public class SessionResource {
         });
     }
 
-    /** Schedules a session. */
+    /**
+     * Schedules a session. With {@code refuseBusy}, here and below: 409 ({@code InstructorBusy}, with the
+     * {@code clashes}) and nothing saved when the instructor already leads another session at that time.
+     */
     @ResponseStatus(201)
     @POST
     @Consumes("application/json")
-    public Uni<SessionDto> create(SessionInput input) {
+    public Uni<SessionDto> create(SessionInput input, @RestQuery boolean refuseBusy) {
         if (input == null || input.articleId() == null) {
             return Uni.createFrom().failure(HttpProblem.badRequest("articleId is required"));
         }
-        return plan(input).flatMap(p -> bookingService.create(new ch.obya.pta.booking.domain.vo.ArticleId(input.articleId()),
-                        p.title(), p.slot(), p.location(), p.quota(), p.instructor(), p.venue(), p.note()))
+        return plan(input).flatMap(p -> bookingService.create(new ch.obya.pta.booking.domain.vo.ArticleId(input.articleId()), p, refuseBusy))
                 .map(SessionDto::from);
     }
 
@@ -209,13 +211,13 @@ public class SessionResource {
     @POST
     @Path("series")
     @Consumes("application/json")
-    public Uni<List<SessionDto>> createSeries(SeriesInput input) {
+    public Uni<List<SessionDto>> createSeries(SeriesInput input, @RestQuery boolean refuseBusy) {
         if (input == null || input.session() == null || input.session().articleId() == null || input.days() == null
                 || input.days().isEmpty() || input.days().contains(null)) {
             return Uni.createFrom().failure(HttpProblem.badRequest("the session, its articleId and the days are required"));
         }
         return plan(input.session().on(input.days().getFirst()))
-                .flatMap(p -> bookingService.createSeries(new ch.obya.pta.booking.domain.vo.ArticleId(input.session().articleId()), p, input.days()))
+                .flatMap(p -> bookingService.createSeries(new ch.obya.pta.booking.domain.vo.ArticleId(input.session().articleId()), p, input.days(), refuseBusy))
                 .map(sessions -> sessions.stream().map(SessionDto::from).toList());
     }
 
@@ -233,14 +235,33 @@ public class SessionResource {
     @PUT
     @Path("{id}")
     @Consumes("application/json")
-    public Uni<SessionDto> update(SessionId id, @RestQuery boolean following, SessionInput input) {
+    public Uni<SessionDto> update(SessionId id, @RestQuery boolean following, @RestQuery boolean refuseBusy, SessionInput input) {
         if (input == null) {
             return Uni.createFrom().failure(HttpProblem.badRequest("the session's values are required"));
         }
-        return plan(input).flatMap(p -> following ? bookingService.modifyFollowing(id, p)
+        return plan(input).flatMap(p -> following ? bookingService.modifyFollowing(id, p, refuseBusy)
                         : bookingService.modify(id, m -> m.rename(p.title()).reschedule(p.slot()).relocate(p.location()).resize(p.quota())
-                                .assign(p.instructor()).host(p.venue()).annotate(p.note())))
+                                .assign(p.instructor()).host(p.venue()).annotate(p.note()), refuseBusy))
                 .map(SessionDto::from);
+    }
+
+    /** @param instructorId who leads the session; null: nobody yet */
+    public record AssignmentInput(UUID instructorId) {
+    }
+
+    /**
+     * Gives the session its instructor; with {@code following}, also the later ones of its series which had the same
+     * one, or none as well. The sessions changed, in chronological order.
+     */
+    @PUT
+    @Path("{id}/instructor")
+    @Consumes("application/json")
+    public Uni<List<SessionDto>> assign(SessionId id, @RestQuery boolean following, @RestQuery boolean refuseBusy, AssignmentInput input) {
+        var instructor = input == null || input.instructorId() == null ? null : new InstructorId(input.instructorId());
+        Uni<Instructor> known = instructor == null ? Uni.createFrom().nullItem()
+                : instructors.findOne(instructor).onItem().ifNull().failWith(() -> HttpProblem.badRequest("the instructor does not exist"));
+        return known.flatMap(i -> bookingService.assign(id, instructor, following, refuseBusy)
+                .map(sessions -> sessions.stream().map(s -> SessionDto.from(s, null, i == null ? null : i.name())).toList()));
     }
 
     /** Removes the session with its bookings; with {@code following}, the later ones of its series too. */

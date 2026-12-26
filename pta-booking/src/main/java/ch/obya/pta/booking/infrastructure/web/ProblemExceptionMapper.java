@@ -7,6 +7,7 @@ import jakarta.ws.rs.core.Response;
 
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 
+import ch.obya.pta.booking.application.InstructorBusy;
 import ch.obya.pta.common.domain.util.Problem;
 
 /**
@@ -28,10 +29,23 @@ public class ProblemExceptionMapper {
         return problem(status, problem.code(), problem.getMessage());
     }
 
+    /** The sessions the instructor already leads come with it ({@code clashes}), for staff to decide. */
+    @ServerExceptionMapper
+    public Response map(InstructorBusy busy) {
+        var body = body(409, "InstructorBusy", busy.getMessage());
+        body.put("clashes", busy.clashes().stream().map(s -> Map.of("id", s.id().id().toString(), "title", s.state().title(),
+                "day", s.state().slot().dow().toString(), "start", s.state().slot().start().toString(),
+                "stop", s.state().slot().stop().toString())).toList());
+        return Response.status(409).type("application/problem+json").entity(body).build();
+    }
+
     private static Response problem(int status, String code, String detail) {
+        return Response.status(status).type("application/problem+json").entity(body(status, code, detail)).build();
+    }
+
+    private static LinkedHashMap<String, Object> body(int status, String code, String detail) {
         var known = Response.Status.fromStatusCode(status);
         var title = known != null ? known.getReasonPhrase() : status == 422 ? "Unprocessable Content" : "Error";
-        var body = new LinkedHashMap<String, Object>(Map.of("title", title, "status", status, "code", code, "detail", detail));
-        return Response.status(status).type("application/problem+json").entity(body).build();
+        return new LinkedHashMap<>(Map.of("title", title, "status", status, "code", code, "detail", detail));
     }
 }
