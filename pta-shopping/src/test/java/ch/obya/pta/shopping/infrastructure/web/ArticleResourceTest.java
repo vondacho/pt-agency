@@ -97,6 +97,32 @@ class ArticleResourceTest {
     }
 
     @Test
+    void an_article_is_translated_and_keeps_its_translations_when_a_change_says_nothing_of_them() {
+        var article = """
+                {"name":{"content":"Yoga doux %d"},"description":{"content":"Pour tous"},"validity":{"from":"2026-01-01"},
+                 "price":{"value":18.0},"profile":[{"name":"SESSION"}],"grants":[]%s}""";
+        var n = System.nanoTime();
+        var id = as(FRANCOIS).contentType("application/json").body(article.formatted(n,
+                        ",\"translations\":{\"en\":{\"name\":\" Gentle Yoga \",\"description\":\"For all\",\"objectives\":[\"Breathe\",\" \",\"Stretch\"],\"level\":\"All levels\",\"prerequisites\":\"None\",\"whatToBring\":\"A mat\"},\"de\":{\"name\":\" \"}}"))
+                .when().post().then().statusCode(201).extract().<String>path("id");
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200)
+                .body("translations.keySet()", contains("en"),
+                        "translations.en.name", equalTo("Gentle Yoga"), "translations.en.description", equalTo("For all"),
+                        "translations.en.objectives", contains("Breathe", "Stretch"), "translations.en.whatToBring", equalTo("A mat"),
+                        "translations.en.level", equalTo("All levels"), "translations.en.prerequisites", equalTo("None"));
+
+        as(FRANCOIS).contentType("application/json").body(article.formatted(n, "")).when().put("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", id).then().body("translations.en.name", equalTo("Gentle Yoga"));
+
+        as(FRANCOIS).contentType("application/json").body(article.formatted(n, ",\"translations\":{\"english\":{\"name\":\"Yoga\"}}"))
+                .when().put("/{id}", id).then().statusCode(400).body("code", equalTo("LanguageInvalid"));
+
+        as(FRANCOIS).contentType("application/json").body(article.formatted(n, ",\"translations\":{}"))
+                .when().put("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", id).then().body("translations.size()", equalTo(0));
+    }
+
+    @Test
     void catalogue_lists_subscriptions_and_passes_on_sale() {
         as(FRANCOIS).queryParam("tag", "SUBSCRIPTION").queryParam("tag", "PASS").queryParam("onSale", true)
                 .when().get()

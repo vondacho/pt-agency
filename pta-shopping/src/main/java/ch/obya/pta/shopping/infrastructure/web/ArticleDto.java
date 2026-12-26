@@ -1,5 +1,6 @@
 package ch.obya.pta.shopping.infrastructure.web;
 
+import java.util.Map;
 import java.util.Set;
 
 import ch.obya.pta.common.domain.vo.Name;
@@ -11,6 +12,7 @@ import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
+import ch.obya.pta.shopping.domain.vo.Translation;
 
 @lombok.Builder(builderClassName = "Builder", toBuilder = true)
 public record ArticleDto(
@@ -25,7 +27,9 @@ public record ArticleDto(
         CourseDetails course,
         ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment,
         /* the programme template sold, for a PROGRAM article */
-        java.util.UUID program
+        java.util.UUID program,
+        /* the words translated, by language; absent from a change: kept */
+        Map<String, Translation> translations
 ) {
     public static ArticleDto from(Article article) {
         var state = article.state();
@@ -41,6 +45,7 @@ public record ArticleDto(
                 .course(state.course())
                 .appointment(state.appointment())
                 .program(state.program())
+                .translations(state.translations())
                 .build();
     }
 }

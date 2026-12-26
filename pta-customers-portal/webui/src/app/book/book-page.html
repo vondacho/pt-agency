@@ -15,7 +15,7 @@
     <div class="panel done" role="status">
       <p class="icon" aria-hidden="true">✓</p>
       <h2>{{ t('appointment.done') }}</h2>
-      <p>{{ t('appointment.doneText', { service: session.title, when: slot() ? when(slot()!) : session.day }) }}</p>
+      <p>{{ t('appointment.doneText', { service: titleOf(session), when: slot() ? when(slot()!) : session.day }) }}</p>
       <p>{{ t('appointment.where', { where: session.location }) }}</p>
       @if (session.meetingUrl) {
         <p><a class="action is-primary" [href]="session.meetingUrl" target="_blank" rel="noopener">{{ t('appointment.video') }}</a></p>
@@ -42,7 +42,7 @@
         @for (s of services.value(); track s.id) {
           <button type="button" class="choice" role="radio" [attr.aria-checked]="serviceId() === s.id"
                   [attr.data-service]="s.id" (click)="chooseService(s.id)">
-            <span class="name">{{ s.name }}</span>
+            <span class="name">{{ translated(s.name, s.names) }}</span>
             <span class="meta">{{ t('appointment.minutes', { n: s.durationMinutes }) }} · {{ t('appointment.fromPrice', { price: price(fromPrice(s.formats)) }) }}</span>
             @if (s.maxPeople > 1 || s.equipmentIncluded) {
               <span class="meta">
@@ -58,7 +58,7 @@
 
     @if (trial(); as tr) {
       <div class="notice try" role="note">
-        <p>{{ t('overview.tryClass', { name: tr.name, price: price(tr.price ?? undefined) }) }}</p>
+        <p>{{ t('overview.tryClass', { name: translated(tr.name, tr.names), price: price(tr.price ?? undefined) }) }}</p>
         <a class="action" routerLink="/shop">{{ t('overview.seeShop') }}</a>
       </div>
     }
@@ -153,7 +153,7 @@
       @if (slot(); as chosen) {
         <section class="step confirm" aria-labelledby="step-confirm">
           <h2 id="step-confirm">{{ t('appointment.step4') }}</h2>
-          <p class="summary">{{ t('appointment.summary', { service: s.name, when: when(chosen), where: where() }) }}</p>
+          <p class="summary">{{ t('appointment.summary', { service: translated(s.name, s.names), when: when(chosen), where: where() }) }}</p>
           @if (formatPrice() !== undefined) {
             <p class="note">{{ t('appointment.price', { price: price(formatPrice()) }) }} · {{ t('appointment.credit') }}</p>
           }

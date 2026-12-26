@@ -16,7 +16,8 @@ public enum ArticleProblem implements Problem {
     AlreadyExisting("Article (%s) already exists in the period (%s,%s)."),
     CancellationHoursInvalid("Cancellation hours (%s) must not be negative."),
     AppointmentInvalid("An appointment service needs %s."),
-    ProgramInvalid("A programme %s.");
+    ProgramInvalid("A programme %s."),
+    LanguageInvalid("A language is given by its two letters, such as fr, not %s.");
 
     private final String text;
 }

@@ -4,8 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 
 import { problemDetail, today } from '../api';
 import { AuthService } from '../auth/auth.service';
-import { t } from '../i18n/i18n';
-import { Article, ArticlesService, Template } from './articles.service';
+import { defaultLanguage, LANG_NAMES, languages, t } from '../i18n/i18n';
+import { Article, ArticlesService, Template, Translation } from './articles.service';
 import {
   ArticleType, DURATIONS, isAccess, isSession, opens, read, tagLabel, themesFor, themeTag, toggleGrant, typeHint, typeLabel, TYPES, write,
 } from './badges';
@@ -63,6 +63,13 @@ export class ArticleFormPage {
   protected readonly typeLabel = typeLabel;
   protected readonly typeHint = typeHint;
   protected readonly tagLabel = tagLabel;
+
+  protected readonly langNames: Record<string, string> = LANG_NAMES;
+  /** by language; those in a language no longer offered are kept */
+  protected readonly translations = signal<Record<string, Translation>>({});
+  /** The business's languages but its default one, which the article's own name is in; and any already translated. */
+  protected readonly otherLanguages = computed(() =>
+    languages().filter(l => l !== defaultLanguage() || this.translations()[l]));
 
   /** what the article is; null until chosen, for a new article */
   protected readonly type = signal<ArticleType | null>(null);
@@ -130,6 +137,17 @@ export class ArticleFormPage {
     input.value = '';
   }
 
+  protected translate(language: string, field: keyof Translation, text: string) {
+    // one objective per line
+    const value = field === 'objectives' ? text.split('\n') : text;
+    this.translations.update(all => ({ ...all, [language]: { ...all[language], [field]: value } }));
+  }
+
+  protected translated(language: string): boolean {
+    const words = this.translations()[language];
+    return [words?.name, words?.description, ...(this.isSession() ? [words?.level, words?.prerequisites, words?.whatToBring, ...(words?.objectives ?? [])] : [])].some(w => w?.trim());
+  }
+
   protected toggleGrant(tag: string) {
     this.grants.update(grants => toggleGrant(grants, tag));
   }
@@ -160,6 +178,7 @@ export class ArticleFormPage {
         level: a.course?.level ?? '', prerequisites: a.course?.prerequisites ?? '', whatToBring: a.course?.whatToBring ?? '',
         cancellationHours: a.course?.cancellationHours ?? null, program: a.program ?? '',
       });
+      this.translations.set(a.translations ?? {});
       const badges = read(a.profile);
       this.type.set(badges.type);
       this.duration.set(badges.duration);
@@ -198,6 +217,9 @@ export class ArticleFormPage {
         cancellationHours: v.cancellationHours,
       } : null,
       program: this.isProgram() ? v.program : null,
+      // only a session has course details
+      translations: this.isSession() ? this.translations() : Object.fromEntries(Object.entries(this.translations())
+        .map(([language, words]) => [language, { name: words.name, description: words.description }])),
     };
     await this.run(async () => {
       const result = await this.service.save(article);

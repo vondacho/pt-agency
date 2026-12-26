@@ -27,6 +27,7 @@ import ch.obya.pta.shopping.domain.repository.ArticleRepository;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
+import ch.obya.pta.shopping.domain.vo.Translation;
 
 import static ch.obya.pta.common.util.search.AttributeFilter.equal;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,6 +60,8 @@ class ArticleRepositoryAdapterTest {
     void saved_article_should_be_found_with_the_same_state_and_without_creation_event(UniAsserter asserter) {
         var article = article("Yoga " + System.nanoTime(),
                 Set.of(Tag.Default.SESSION.toTag(), Tag.Default.COURSE.toTag()), Set.of(), Quota.of(1, 12));
+        article.modify().translate(Map.of("en", new Translation("Yoga for all", null), "de", new Translation("Yoga", "Für alle", List.of("Atmen", "Dehnen"), "Alle", "Ab 16", "Eine Matte"))).done();
+        article.domainEvents();
 
         asserter.assertThat(
                 () -> asFrancois(() -> repository.save(article).flatMap(repository::findOne)),

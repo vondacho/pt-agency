@@ -24,6 +24,9 @@ customer's id), set when it signs up here;
 `GET /api/sessions?from=YYYY-MM-DD&to=YYYY-MM-DD`: sessions taking place in the period, in chronological order,
 with their seat availability. Answers `502` with a problem document when pta-booking is unavailable.
 
+Articles are shown in the visitor's language where the business translated them (`names`, `descriptions`, a course's `translations`). A session has
+its article's translated name (`titles`) as long as its title is that article's name; a title of its own stays as written.
+
 ## Run locally
 
 `scripts/dev-all.sh` at the repository's root starts it on http://localhost:8081 (each business: http://<slug>.localhost:8081) with the rest of the stack (Zitadel on :8180, set up from

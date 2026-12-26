@@ -49,6 +49,12 @@ account: in each, pta-booking's instructor names their account (the token's subj
 | pta-storage | The services' storage in PostgreSQL (a library): each aggregate a JSONB document in its service's schema | – |
 | pta-training | Each business's exercise library (pictures, linked videos, what they train and need, contraindications) and its clients' training profiles (anamneses, health data) | 8089 |
 
+## Checks
+
+A pull request runs the tests of the modules it changes, and of all those built on them (`ci-pull-request`); it
+publishes nothing. The images and packages are built and published from `main` and the version tags, by each module's
+own workflow.
+
 ## Run locally
 
 Requirements: Java 21+, Maven 3.9, Node 24 (`.nvmrc`), Docker with Compose v2. In dev mode the services share

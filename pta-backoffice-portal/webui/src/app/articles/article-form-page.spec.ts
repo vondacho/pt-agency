@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 
 import { ptaRequestHeader } from '../api';
 import { AuthService } from '../auth/auth.service';
+import { configure } from '../i18n/i18n';
 import { ArticleFormPage } from './article-form-page';
 
 describe('ArticleFormPage', () => {
@@ -116,6 +117,30 @@ describe('ArticleFormPage', () => {
     const create = http.expectOne('/api/articles');
     expect(create.request.body).toEqual(expect.objectContaining({ profile: ['PROGRAM'], program: 't1', course: null }));
     create.flush({ id: 'a10', name: 'Programme Dance fit', onSale: true });
+  });
+
+  it('translates its words in the other languages, the rest kept', async () => {
+    configure(['fr', 'en'], 'fr');
+    const fixture = TestBed.createComponent(ArticleFormPage);
+    fixture.componentRef.setInput('id', 's1');
+    fixture.detectChanges();
+    http.expectOne('/api/articles').flush([]);
+    http.expectOne('/api/articles/s1').flush({ id: 's1', name: 'Yoga doux', description: 'Pour tous', validFrom: '2026-01-01', price: 20,
+      profile: ['SESSION', 'COURSE'], grants: [], onSale: true, translations: { en: { name: 'Soft yoga' }, de: { name: 'Sanftes Yoga' } } });
+    await new Promise(r => setTimeout(r));
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect([...page.querySelectorAll('.translations details')].map(d => d.getAttribute('data-lang'))).toEqual(['en']);
+    const field = (name: string) => page.querySelector<HTMLInputElement>(`[name=${name}-en]`)!;
+    expect(field('name').value).toBe('Soft yoga');
+    for (const [name, value] of [['name', 'Gentle yoga'], ['description', 'For all'], ['objectives', 'Breathe\nStretch'], ['level', 'All levels'], ['prerequisites', 'None'], ['whatToBring', 'A mat']]) {
+      field(name).value = value;
+      field(name).dispatchEvent(new Event('input'));
+    }
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    expect(http.expectOne('/api/articles/s1').request.body).toEqual(expect.objectContaining({ name: 'Yoga doux',
+      translations: { en: { name: 'Gentle yoga', description: 'For all', objectives: ['Breathe', 'Stretch'], level: 'All levels', prerequisites: 'None', whatToBring: 'A mat' }, de: { name: 'Sanftes Yoga' } } }));
+    configure(null, 'en');
   });
 
   it('changes a pass: what it opens, a trial, the rest kept', async () => {

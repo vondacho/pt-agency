@@ -1,0 +1,117 @@
+# The tests of the modules a pull request changes. It only reads: images and packages are built and published by each
+# module's own workflow, from main and from the version tags.
+name: ci-pull-request
+
+on:
+  pull_request:
+
+# a new push replaces the run of the previous one
+concurrency:
+  group: ci-pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.modules.outputs.services }}
+      node: ${{ steps.modules.outputs.node }}
+    steps:
+      # the pull request merged into its base: the first parent is the base
+      - name: Checkout the pull request
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Modules changed
+        id: modules
+        run: |
+          git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/files"
+          .github/scripts/changed-modules.sh < "$RUNNER_TEMP/files" | tee -a "$GITHUB_OUTPUT"
+
+  service:
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    name: ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.changes.outputs.services) }}
+    env:
+      MODULE: ${{ matrix.module }}
+      # Maven Central throttles parallel CI downloads (HTTP 429): retry with backoff
+      MAVEN_ARGS: "-Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.interval=10000 -Daether.connector.http.retryHandler.serviceUnavailable=429,503"
+    steps:
+      - name: Checkout the pull request
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      # with pta-common and pta-storage as they are here (-am), published or not
+      - name: Test
+        run: mvn -B -f pta-modules/pom.xml -pl "../$MODULE" -am verify
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  node:
+    needs: changes
+    if: needs.changes.outputs.node != '[]'
+    name: ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.changes.outputs.node) }}
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - name: Checkout the pull request
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            pta-*/webui/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Test the server
+        run: npm test -w "$MODULE"
+
+      # pta-portal-kit has no web UI
+      - name: Test and build the web UI
+        if: matrix.module != 'pta-portal-kit'
+        run: |
+          npm --prefix "$MODULE/webui" ci
+          npm run test:webui -w "$MODULE"
+          npm run build -w "$MODULE"
+
+  # one check for them all, whatever modules changed: the one to require on main
+  tests:
+    needs: [changes, service, node]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: All passed, or nothing to test
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = false

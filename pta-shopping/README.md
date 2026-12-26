@@ -15,6 +15,11 @@ business's programme templates in pta-training); no other article names one (pro
 only, the customer then gets their own copy of the template (pta-invoicing, pta-training). Luisa's dev catalogue sells
 "Programme Dance fit" (CHF 39).
 
+**Translations**: an article has words of its own, and may have others by language, as typed (`translations: {"en": {"name": …,
+"description": …, "objectives": […], "level": …, "prerequisites": …, "whatToBring": …}}`; the objectives replace all of its own); what is not translated is shown in its own words. A
+change (`PUT`) without `translations` keeps them, `{}` removes them. The own name alone is unique, searched by, and
+copied to sessions, orders and payments.
+
 ## Storage
 
 PostgreSQL, schema `shopping` (see [pta-storage](../pta-storage/README.md)): `article`, an article as a JSONB

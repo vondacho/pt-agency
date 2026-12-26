@@ -84,6 +84,11 @@ export const es: Messages = {
     closed: 'Cerrado',
   },
   article: {
+    translations: "Traducciones",
+    translationsNote: "Los clientes ven estos textos en su idioma. Lo que dejes vacío se muestra con el texto principal del artículo. Los pagos usan siempre el nombre principal.",
+    objectivesLines: "Objetivos, uno por línea",
+    translated: "traducido",
+    notTranslated: "sin traducir",
     programme: "El programa vendido",
     programmeNote: "Una vez pagado en línea, el cliente recibe su propia copia de la plantilla, asignada a él: la sigue en «Mi programa» en el sitio, su entrenador puede adaptarla.",
     template: "Plantilla",

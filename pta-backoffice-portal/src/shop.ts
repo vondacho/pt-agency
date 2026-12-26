@@ -28,6 +28,7 @@ export function articleView(a: Json, day: string): Json {
     },
     onSale: from != null && from <= day && (to == null || to >= day),
     program: a.program ?? null,
+    translations: a.translations ?? {},
   };
 }
 
@@ -50,6 +51,8 @@ function toArticle(input: Json): Json {
       whatToBring: bodyText(course.whatToBring), cancellationHours: bodyNumber(course.cancellationHours),
     } : null,
     program: input.program,
+    // left out (not {}): the shop keeps those it has
+    translations: input.translations,
   };
 }
 
@@ -61,6 +64,18 @@ function keptAppointment(before: Json, profile: Json[]): Json | null {
   const after = new Set(profile.map((t) => t.name));
   const becomesGroupClass = after.has('COURSE') && !names(before.profile).includes('COURSE');
   return after.has('SESSION') && !becomesGroupClass ? before.appointment ?? null : null;
+}
+
+/** The words translated, by language, undefined when absent; the blank ones are left out by the shop. */
+function translationsOf(value: unknown): Json | undefined {
+  if (value == null) return undefined;
+  if (typeof value !== 'object' || Array.isArray(value)) throw problem(400, 'The request is not valid.');
+  return Object.fromEntries(Object.entries(value as Json).map(([language, words]) => {
+    if (!/^[a-z]{2}$/.test(language) || words == null || typeof words !== 'object') throw problem(400, 'The request is not valid.');
+    return [language, { name: bodyText(words.name), description: bodyText(words.description),
+      objectives: bodyTexts(words.objectives), level: bodyText(words.level),
+      prerequisites: bodyText(words.prerequisites), whatToBring: bodyText(words.whatToBring) }];
+  }));
 }
 
 function names(tags: Json[] | null | undefined): string[] {
@@ -79,6 +94,7 @@ function required(body: unknown): Json {
     name: bodyText(b.name), description: bodyText(b.description), validFrom: bodyDate(b.validFrom),
     validTo: bodyDate(b.validTo), price: bodyNumber(b.price), profile: bodyTexts(b.profile), grants: bodyTexts(b.grants),
     quotaMin: bodyNumber(b.quotaMin), quotaMax: bodyNumber(b.quotaMax), course: b.course, program: bodyUuid(b.program),
+    translations: translationsOf(b.translations),
   };
   if (!input.name?.trim() || !input.description?.trim() || input.validFrom == null || input.price == null) {
     throw problem(400, 'Name, description, first day on sale and price are required.');

@@ -3,12 +3,15 @@ import { Injectable, Signal } from '@angular/core';
 
 import { Session } from './session.model';
 import { locale, t, tp } from '../i18n/i18n';
+import { Texts } from '../i18n/translated';
 
 /** Everything to know about a session before booking it, as served by `GET /api/sessions/{id}/overview`. */
 export interface SessionOverview {
   session: Session;
   /** What the course is about; absent when the catalogue is unavailable. */
-  course?: { objectives: string[]; level?: string; prerequisites?: string; whatToBring?: string };
+  course?: { objectives: string[]; level?: string; prerequisites?: string; whatToBring?: string;
+    /** the texts translated, by language; the objectives, all of them */
+    translations?: Partial<Record<string, { objectives?: string[]; level?: string; prerequisites?: string; whatToBring?: string }>> };
   instructor?: { id: string; name: string; bio?: string };
   venue?: { id: string; name: string; address?: string; accessNotes?: string; mapUrl?: string };
   /** The session's own note, e.g. "Focus on core strength this week." */
@@ -19,7 +22,7 @@ export interface SessionOverview {
   cancellableUntil?: string;
   cancellationOpen: boolean;
   /** Subscriptions and passes giving access: those on sale, and those the participant holds. */
-  access: { id: string; name: string; onSale: boolean; held: boolean; trial?: boolean; price?: number | null }[];
+  access: { id: string; name: string; names?: Texts; onSale: boolean; held: boolean; trial?: boolean; price?: number | null }[];
   /** Whether the signed-in participant holds one valid on the session's day; absent when not signed in. */
   youHoldOne?: boolean;
   /** A part could not be fetched (catalogue or subscriptions). */

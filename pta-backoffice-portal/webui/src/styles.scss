@@ -314,6 +314,18 @@ td .badge + .badge {
   }
 }
 
+.translations details {
+  padding: 0.5rem 0;
+
+  summary {
+    cursor: pointer;
+  }
+
+  .form {
+    margin-top: 0.75rem;
+  }
+}
+
 .coach + .coach {
   margin-top: 1rem;
 }
@@ -447,6 +459,7 @@ td .badge + .badge {
 }
 
 .objectives {
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 1rem;
 
   .objective {
@@ -455,6 +468,7 @@ td .badge + .badge {
 
     input {
       flex: 1;
+      min-width: 0;
     }
   }
 }

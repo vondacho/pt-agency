@@ -47,6 +47,20 @@ describe("the catalogue and the participant's space", () => {
     expect(c.body[1]).toMatchObject({ kind: 'PASS', duration: '1 year', sessions: 10 });
   });
 
+  it('gives the names and descriptions in their other languages', async () => {
+    onSale = [{ ...monthly, translations: { fr: { name: 'Abonnement mensuel', description: 'Tous les cours' } } }, card];
+    const bootcamp = sessions[0] as any;
+    bootcamp.translations = { fr: { name: 'Plein air' } };
+    try {
+      const c = await request(s.app).get('/api/catalogue');
+      expect(c.body[0]).toMatchObject({ name: 'Monthly group pass', names: { fr: 'Abonnement mensuel' }, descriptions: { fr: 'Tous les cours' },
+        opens: ['Bootcamp', 'Small group hiit'], openNames: { Bootcamp: { fr: 'Plein air' } } });
+      expect(c.body[1].names).toBeUndefined();
+    } finally {
+      delete bootcamp.translations;
+    }
+  });
+
   it('sells a programme after the rest, online only', async () => {
     const program = article(randomUUID(), 'Programme Dance fit', 39, ['PROGRAM'], []);
     onSale = [program, monthly];

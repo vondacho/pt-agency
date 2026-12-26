@@ -1,9 +1,12 @@
 import { t, tp } from '../i18n/i18n';
+import { Texts } from '../i18n/translated';
 
 /** A training session as served by `GET /api/sessions` (source of truth: pta-booking). */
 export interface Session {
   id: string;
   title: string;
+  /** The title in other languages, when it is its article's name and that is translated: see {@link titleOf}. */
+  titles?: Texts;
   /** ISO local date, e.g. `2026-11-23` */
   day: string;
   /** ISO local time, e.g. `18:00:00` */

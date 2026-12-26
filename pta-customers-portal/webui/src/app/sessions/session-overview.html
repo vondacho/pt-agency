@@ -3,7 +3,7 @@
     <header class="top">
       <div class="heading">
         @if (session(); as s) {
-          <h2 id="overview-title">{{ s.title }}</h2>
+          <h2 id="overview-title">{{ titleOf(s) }}</h2>
           <p class="when"><time [attr.datetime]="s.day + 'T' + s.start">{{ when() }}</time></p>
         } @else {
           <h2 id="overview-title">{{ t('overview.session') }}</h2>
@@ -48,7 +48,7 @@
             @if (o.note) {
               <p class="note">{{ o.note }}</p>
             }
-            @if (o.course; as course) {
+            @if (course(); as course) {
               @if (course.objectives.length) {
                 <h3>{{ t('overview.workOn') }}</h3>
                 <ul class="objectives">
@@ -111,7 +111,7 @@
                       <p class="caution">{{ t('overview.youHoldNone') }}</p>
                     }
                     @if (trial(); as tr) {
-                      <p class="try">{{ t('overview.tryClass', { name: tr.name, price: price(tr.price ?? undefined) }) }}</p>
+                      <p class="try">{{ t('overview.tryClass', { name: translated(tr.name, tr.names), price: price(tr.price ?? undefined) }) }}</p>
                     }
                     @if (onSale()) {
                       <a class="link" routerLink="/shop" (click)="closed.emit()">{{ t('overview.seeShop') }}</a>
@@ -134,16 +134,16 @@
                   <p class="secondary">{{ t('overview.leaveUntilStart') }}</p>
                 </dd>
               </div>
-              @if (o.course?.prerequisites) {
+              @if (course()?.prerequisites) {
                 <div>
                   <dt>{{ t('overview.prerequisites') }}</dt>
-                  <dd><p>{{ o.course!.prerequisites }}</p></dd>
+                  <dd><p>{{ course()!.prerequisites }}</p></dd>
                 </div>
               }
-              @if (o.course?.whatToBring) {
+              @if (course()?.whatToBring) {
                 <div>
                   <dt>{{ t('overview.whatToBring') }}</dt>
-                  <dd><p>{{ o.course!.whatToBring }}</p></dd>
+                  <dd><p>{{ course()!.whatToBring }}</p></dd>
                 </div>
               }
             </dl>

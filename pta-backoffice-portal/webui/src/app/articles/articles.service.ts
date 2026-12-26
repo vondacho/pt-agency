@@ -10,6 +10,17 @@ export interface Course {
   cancellationHours?: number | null;
 }
 
+/** An article's words in another language; blank or absent: not translated. */
+export interface Translation {
+  name?: string | null;
+  description?: string | null;
+  /** in place of all the article's own */
+  objectives?: string[] | null;
+  level?: string | null;
+  prerequisites?: string | null;
+  whatToBring?: string | null;
+}
+
 export interface Article {
   id?: string;
   name: string;
@@ -25,6 +36,8 @@ export interface Article {
   onSale?: boolean;
   /** For a programme (PROGRAM): the template it sells, the customer's own copy once bought. */
   program?: string | null;
+  /** by language, e.g. `en` */
+  translations?: Record<string, Translation>;
 }
 
 /** A programme template of the business, for a programme article to sell. */

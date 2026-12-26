@@ -98,7 +98,8 @@ public class ArticleResource {
                 input.price(),
                 input.course(),
                 input.appointment(),
-                input.program());
+                input.program(),
+                input.translations());
     }
 
     @ResponseStatus(204)
@@ -107,6 +108,7 @@ public class ArticleResource {
     public Uni<Void> modify(ArticleId id, ArticleDto input) {
         return service.modify(id, article -> article
                 .rename(input.name(), input.description())
+                .translate(input.translations())
                 .price(input.price())
                 .sellDuring(input.validity())
                 .reallocate(input.quota())

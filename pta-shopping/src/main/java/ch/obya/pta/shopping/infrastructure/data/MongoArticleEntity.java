@@ -2,6 +2,7 @@ package ch.obya.pta.shopping.infrastructure.data;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,7 @@ import ch.obya.pta.shopping.domain.vo.AppointmentDetails;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
+import ch.obya.pta.shopping.domain.vo.Translation;
 
 /** An article: one document, whose id is the article's (a UUID, as a string). */
 @MongoEntity(collection = "article")
@@ -63,6 +65,23 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
     public List<FormatDocument> appointmentFormats;
     public Integer maxPeople;
     public Boolean equipmentIncluded;
+
+    /** the words translated, by language */
+    public Map<String, TranslationDocument> translations;
+
+    /** An article's words in another language; null: not translated. */
+    public static class TranslationDocument {
+        public String name;
+        public String description;
+        public List<String> objectives;
+        public String level;
+        public String prerequisites;
+        public String whatToBring;
+
+        Translation toDomain() {
+            return new Translation(name, description, objectives, level, prerequisites, whatToBring);
+        }
+    }
 
     /** A format of an appointment service and its price. */
     public static class FormatDocument {
@@ -107,8 +126,10 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse() || appointmentMinutes != null || program != null) {
+        if (hasCourse() || appointmentMinutes != null || program != null || translations != null) {
             article.modify()
+                    .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
+                            Map.Entry::getKey, e -> e.getValue().toDomain())))
                     .sells(program == null ? null : UUID.fromString(program))
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
@@ -150,6 +171,17 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
         this.maxPeople = appointment == null ? null : appointment.maxPeople();
         this.equipmentIncluded = appointment == null ? null : appointment.equipmentIncluded();
         this.program = state.program() == null ? null : state.program().toString();
+        this.translations = state.translations().isEmpty() ? null : new HashMap<>();
+        state.translations().forEach((language, t) -> {
+            var document = new TranslationDocument();
+            document.name = t.name();
+            document.description = t.description();
+            document.objectives = new ArrayList<>(t.objectives());
+            document.level = t.level();
+            document.prerequisites = t.prerequisites();
+            document.whatToBring = t.whatToBring();
+            this.translations.put(language, document);
+        });
         return this;
     }
 

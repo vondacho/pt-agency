@@ -15,6 +15,8 @@ the business it serves. It stores no data.
   tags: the form shows which open a session, or which sessions one opens. How a session is booked as an appointment
   (duration, formats) is not edited here, and kept when the article changes, unless it becomes a group class or is no
   longer a session.
+  The name, the description and a session's objectives, level, prerequisites and what to bring can be translated into the business's other languages; customers see theirs, else the
+  article's own words. Orders and payments keep the article's own name.
   To let newcomers try the business, sell a pass marked as a trial (`TRIAL`) (e.g. one class at a reduced price): only someone who
   has never been a customer may buy it.
 - **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription

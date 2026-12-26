@@ -44,6 +44,9 @@ apply(current());
 /** The languages the business offers, in the order of the language switch. */
 export const languages = offered.asReadonly();
 
+/** The language the business's own words are in, unless translated. */
+export const defaultLanguage = fallback.asReadonly();
+
 /** The business's languages and default language; the current language is chosen again among them. */
 export function configure(langs: readonly string[] | null | undefined, defaultLang: string | null | undefined): void {
   const valid = (langs ?? []).filter(isLang);
