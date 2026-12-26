@@ -77,7 +77,7 @@ public class DevSeed {
                 "Coach sportive, Léa anime la Zumba Gold du mercredi : en douceur, pour tous les âges."))));
         var venues = new ArrayList<>(venues());
         venues.add(of(LUISA, venue(LUISA_STUDIO, "Salle de danse", "Lausanne",
-                "Salle au rez-de-chaussée, vestiaires sur place.", null)));
+                "Salle au rez-de-chaussée, vestiaires sur place.", null, 46.5236, 6.6296)));
         var sessions = new ArrayList<>(sessions(today));
         sessions.addAll(zumba(today));
         seeds.registry(instructors, venues).flatMap(x -> seeds.sessions(sessions)).await().indefinitely();
@@ -150,10 +150,10 @@ public class DevSeed {
         return Stream.of(
                 venue(STUDIO, "PT Agency studio", "Rue du Lac 12, 1003 Lausanne",
                         "Ground floor, entrance on the courtyard. Studio A on the left, Studio B at the end of the corridor. Changing rooms and showers on site.",
-                        "https://www.openstreetmap.org/search?query=Rue%20du%20Lac%2012%2C%201003%20Lausanne"),
+                        "https://www.openstreetmap.org/search?query=Rue%20du%20Lac%2012%2C%201003%20Lausanne", 46.5172, 6.6291),
                 venue(PARC, "Parc de Milan", "Avenue de Milan, 1007 Lausanne",
                         "Meeting point at the fountain near the main entrance. In case of storm, the session moves to the studio.",
-                        "https://www.openstreetmap.org/search?query=Parc%20de%20Milan%2C%20Lausanne"))
+                        "https://www.openstreetmap.org/search?query=Parc%20de%20Milan%2C%20Lausanne", 46.5147, 6.6219))
                 .map(v -> of(FRANCOIS, v)).toList();
     }
 
@@ -260,13 +260,15 @@ public class DevSeed {
         return i;
     }
 
-    private static VenueDocument venue(String id, String name, String address, String accessNotes, String mapUrl) {
+    private static VenueDocument venue(String id, String name, String address, String accessNotes, String mapUrl,
+                                       double latitude, double longitude) {
         var v = new VenueDocument();
         v.id = id;
         v.name = name;
         v.address = address;
         v.accessNotes = accessNotes;
         v.mapUrl = mapUrl;
+        v.position = VenueDocument.PositionDocument.of(new ch.obya.pta.booking.domain.vo.Position(latitude, longitude));
         return v;
     }
 }

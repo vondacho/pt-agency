@@ -21,6 +21,7 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         "ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument$BookingDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument$Loaded",
         "ch.obya.pta.booking.infrastructure.data.postgresql.VenueDocument",
+        "ch.obya.pta.booking.infrastructure.data.postgresql.VenueDocument$PositionDocument",
         "ch.obya.pta.booking.infrastructure.messaging.BookingEventMessage"
 })
 public final class NativeReflection {

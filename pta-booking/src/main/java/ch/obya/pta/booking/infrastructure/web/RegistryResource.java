@@ -81,7 +81,8 @@ public class RegistryResource {
     public record InstructorInput(String name, String bio, String account) {
     }
 
-    public record VenueInput(String name, String address, String accessNotes, String mapUrl) {
+    public record VenueInput(String name, String address, String accessNotes, String mapUrl,
+                             SessionDetailsDto.PositionDto position) {
     }
 
     /** Registers (201) or changes (200) the instructor; 409 when another instructor of the business is the account. */
@@ -113,8 +114,9 @@ public class RegistryResource {
     @Path("venues/{id}")
     @Consumes("application/json")
     public Uni<Response> saveVenue(@RestPath UUID id, VenueInput input) {
-        var venue = input == null ? new Venue(new VenueId(id), null, null, null, null)
-                : new Venue(new VenueId(id), input.name(), input.address(), input.accessNotes(), input.mapUrl());
+        var venue = input == null ? new Venue(new VenueId(id), null, null, null, null, null)
+                : new Venue(new VenueId(id), input.name(), input.address(), input.accessNotes(), input.mapUrl(),
+                        input.position() == null ? null : input.position().toDomain());
         return venues.findOne(venue.id()).flatMap(before -> venues.save(venue)
                 .replaceWith(Response.status(before == null ? 201 : 200).entity(SessionDetailsDto.VenueDto.from(venue)).build()));
     }

@@ -255,6 +255,19 @@
           }
         }
       },
+      "PositionDto" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
       "ProposalDto" : {
         "type" : "object",
         "properties" : {
@@ -495,6 +508,9 @@
           },
           "mapUrl" : {
             "type" : "string"
+          },
+          "position" : {
+            "$ref" : "#/components/schemas/PositionDto"
           }
         }
       },
@@ -512,6 +528,9 @@
           },
           "mapUrl" : {
             "type" : "string"
+          },
+          "position" : {
+            "$ref" : "#/components/schemas/PositionDto"
           }
         }
       }

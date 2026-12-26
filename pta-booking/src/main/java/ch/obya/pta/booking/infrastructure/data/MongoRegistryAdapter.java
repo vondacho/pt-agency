@@ -78,6 +78,7 @@ public class MongoRegistryAdapter implements InstructorRepository, VenueReposito
         e.address = venue.address();
         e.accessNotes = venue.accessNotes();
         e.mapUrl = venue.mapUrl();
+        e.position = MongoVenueEntity.PositionDocument.of(venue.position());
         return e.persistOrUpdate().replaceWithVoid();
     }
 
