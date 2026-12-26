@@ -1,6 +1,6 @@
 import type { Request, Response, Router } from 'express';
 import {
-  bodyDate, bodyText, bodyUuid, plusDays, problem, publicUrl, relay, ServiceError, today, uuid,
+  bodyDate, bodyText, bodyUuid, plusDays, problem, publicUrl, relay, ServiceError, tenantOf, today, uuid,
 } from '@pta/portal-kit';
 import type { Participant } from './participant.ts';
 import type { Services } from './services.ts';
@@ -70,7 +70,8 @@ function address(value: unknown): Address | undefined {
 export function shopRoutes(api: Router, services: Services, participantOf: (req: Request, res: Response) => Promise<Participant>,
   configuredUrl: string | undefined): void {
   const { shopping, customer, invoicing, booking } = services;
-  let known: { available: boolean; at: number } | undefined;
+  /** whether each business (its slug) can be paid online */
+  const payable = new Map<string, { available: boolean; at: number }>();
 
   /** The trial first, then subscriptions, then passes, then programmes; cheapest first within each kind. */
   async function catalogue(req: Request): Promise<Json[]> {
@@ -83,11 +84,14 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
   api.get('/catalogue', async (req, res) => {
     res.json(await catalogue(req).catch((f) => { throw relay(f, () => null, 'The catalogue is temporarily unavailable.'); }));
   });
-  /** Whether the catalogue's items can be paid online (otherwise: requested, and confirmed by the coach); remembered a minute. */
+  /** Whether the catalogue's items can be paid online (otherwise: requested, and confirmed by the coach); remembered a minute, for each business. */
   api.get('/catalogue/payment', async (req, res) => {
+    const business = tenantOf(req);
+    let known = payable.get(business);
     if (!known || known.at + REMEMBERED <= Date.now()) {
       const available = await invoicing.get<Json>('/checkouts/availability', services.of(req)).then((a) => a.available === true, () => false);
       known = { available, at: Date.now() };
+      payable.set(business, known);
     }
     res.json({ online: known.available });
   });
