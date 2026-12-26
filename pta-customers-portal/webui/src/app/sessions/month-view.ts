@@ -5,6 +5,7 @@ import { longDay, shortDay } from './calendar';
 import { hasStarted } from './schedule';
 import { availabilityLabel, availabilityOf, participantBookingLabel, Session, shortTime } from './session.model';
 import { t, tp } from '../i18n/i18n';
+import { titleOf } from '../i18n/translated';
 
 /** Sessions listed in a day cell before "+N more". */
 const VISIBLE_PER_DAY = 3;
@@ -33,6 +34,7 @@ interface DayCell {
 })
 export class MonthView {
   protected readonly t = t;
+  protected readonly titleOf = titleOf;
   /** Weeks of the grid, from Monday to Sunday. */
   readonly weeks = input.required<string[][]>();
   /** Any day of the displayed month: days of other months are shown dimmed. */
@@ -84,7 +86,7 @@ export class MonthView {
 
   protected describe(session: Session): string {
     return [
-      session.title,
+      titleOf(session),
       t('sessions.fromTo', { day: longDay(session.day), start: shortTime(session.start), stop: shortTime(session.stop) }),
       session.location,
       availabilityLabel(availabilityOf(session)),

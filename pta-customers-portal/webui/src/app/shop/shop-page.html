@@ -30,7 +30,7 @@
             @let o = offer(item);
             <article class="item" role="listitem" [attr.data-article]="item.id" [class.is-owned]="o.kind === 'owned'">
               <header>
-                <h3>{{ item.name }}</h3>
+                <h3>{{ translated(item.name, item.names) }}</h3>
                 <p class="price">{{ price(item.price) }}</p>
               </header>
               <ul class="facts">
@@ -42,13 +42,13 @@
                 }
               </ul>
               @if (item.description) {
-                <p class="description">{{ item.description }}</p>
+                <p class="description">{{ translated(item.description, item.descriptions) }}</p>
               }
               @if (item.opens.length) {
                 <p class="opens-title">{{ t('shop.givesAccess') }}</p>
                 <ul class="opens">
                   @for (session of item.opens; track session) {
-                    <li>{{ session }}</li>
+                    <li>{{ translated(session, item.openNames?.[session]) }}</li>
                   }
                 </ul>
               }
@@ -105,7 +105,7 @@
                     <label [for]="'start-' + item.id">{{ t('shop.startsOn') }}</label>
                     <input type="date" [id]="'start-' + item.id" [min]="today" [max]="lastStart" [value]="startDate()"
                            [attr.aria-invalid]="!startValid()" [attr.aria-describedby]="'buy-note-' + item.id" (input)="setStart($event)" required>
-                    <p class="summary">{{ item.name }} · {{ price(item.price) }}</p>
+                    <p class="summary">{{ translated(item.name, item.names) }} · {{ price(item.price) }}</p>
                     <p class="note" [id]="'buy-note-' + item.id">
                       @if (!startValid()) {
                         <span class="invalid">{{ t('shop.chooseDay', { date: shortDate(lastStart) }) }}</span>

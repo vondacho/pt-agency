@@ -7,6 +7,7 @@ import { availabilityLabel, availabilityOf, Me, shortTime } from './session.mode
 import { cancellationLabel, seatsRules, SessionOverviewService } from './session-overview.model';
 import { longDay } from './calendar';
 import { Key, t } from '../i18n/i18n';
+import { titleOf, translated } from '../i18n/translated';
 import { price } from '../me/my-space.model';
 
 export type OverviewTab = 'about' | 'place' | 'join';
@@ -24,6 +25,8 @@ export type OverviewTab = 'about' | 'place' | 'join';
 })
 export class SessionOverviewDialog {
   protected readonly t = t;
+  protected readonly titleOf = titleOf;
+  protected readonly translated = translated;
   readonly sessionId = input.required<string>();
   readonly me = input.required<Me>();
   readonly today = input.required<string>();
@@ -70,8 +73,8 @@ export class SessionOverviewDialog {
   /** What gives access, the trial only for a newcomer. */
   private readonly access = computed(() => (this.value()?.access ?? []).filter(a => !a.trial || a.held || this.me().newcomer !== false));
   protected readonly onSale = computed(() => this.access().some(a => a.onSale));
-  protected readonly heldNames = computed(() => this.access().filter(a => a.held).map(a => a.name).join(', '));
-  protected readonly accessNames = computed(() => this.access().map(a => a.name).join(', '));
+  protected readonly heldNames = computed(() => this.access().filter(a => a.held).map(a => translated(a.name, a.names)).join(', '));
+  protected readonly accessNames = computed(() => this.access().map(a => translated(a.name, a.names)).join(', '));
   /** A trial on sale for this session, offered to a newcomer: "try it for CHF 10". */
   protected readonly trial = computed(() => this.access().find(a => a.trial && a.onSale && !a.held) ?? null);
   protected readonly price = price;

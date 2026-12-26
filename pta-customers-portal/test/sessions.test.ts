@@ -44,6 +44,21 @@ describe('sessions and bookings', () => {
     expect(s.stub.received('GET', '/sessions')[1].query.has('participant')).toBe(false);
   });
 
+  it("have their article's name in its other languages, unless given a title of their own", async () => {
+    const zumba = { ...named(COURSE, 'Zumba douce'), translations: { en: { name: 'Gentle Zumba' }, de: { description: 'Sanft' } } };
+    s.stub.on('GET', '/articles', articles((tags) => (tags === 'SESSION' ? [zumba] : [])));
+    s.stub.on('GET', '/sessions', { json: [{ id: SESSION, title: 'Zumba douce' }, { id: SESSION, title: 'Zumba de Noël' }] });
+    const list = await request(s.app).get('/api/sessions');
+    expect(list.body.map((x: any) => x.titles)).toEqual([{ en: 'Gentle Zumba' }, undefined]);
+    s.stub.on('GET', '/articles', { status: 500 });
+    const without = await request(s.app).get('/api/sessions');
+    expect([without.status, without.body[0].title]).toEqual([200, 'Zumba douce']);
+
+    s.stub.on('GET', `/articles/${COURSE}`, { json: { ...named(COURSE, 'Bootcamp'), translations: { fr: { name: 'Entraînement en plein air' } } } });
+    const overview = await request(s.app).get(`/api/sessions/${SESSION}/overview`);
+    expect(overview.body.session).toMatchObject({ title: 'Bootcamp', titles: { fr: 'Entraînement en plein air' } });
+  });
+
   it('relays an invalid period as 400 and an unavailable booking as 502', async () => {
     s.stub.on('GET', '/sessions', { status: 400 });
     const invalid = await request(s.app).get('/api/sessions');

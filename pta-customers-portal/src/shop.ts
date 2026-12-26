@@ -5,6 +5,7 @@ import {
 import type { Participant } from './participant.ts';
 import type { Services } from './services.ts';
 import { opens } from './sessions.ts';
+import { descriptionsOf, namesOf, type Texts, translated } from './translations.ts';
 
 type Json = Record<string, any>;
 const KINDS = ['SUBSCRIPTION', 'PASS', 'PROGRAM'];
@@ -26,14 +27,20 @@ const has = (article: Json, tag: string) => (article.profile ?? []).some((t: Jso
  */
 function toItem(offer: Json, sessions: Json[]): Json {
   const kind = has(offer, 'SUBSCRIPTION') ? 'SUBSCRIPTION' : has(offer, 'PROGRAM') ? 'PROGRAM' : 'PASS';
-  const base = { id: offer.id.id, kind, name: offer.name?.content, description: offer.description?.content ?? null,
-    price: offer.price?.value ?? null };
+  const base = { id: offer.id.id, kind, name: offer.name?.content, names: namesOf(offer),
+    description: offer.description?.content ?? null, descriptions: descriptionsOf(offer), price: offer.price?.value ?? null };
   if (kind === 'PROGRAM') return { ...base, duration: null, sessions: null, opens: [], trial: false };
   const duration = (offer.profile ?? []).map((t: Json) => DURATIONS[t.name]).find((d: string | undefined) => d) ?? DEFAULT_DURATION;
   const included = kind === 'PASS' && offer.quota != null ? offer.quota.max ?? null : null;
-  const opened = [...new Set(sessions.filter((s) => opens(offer, s)).map((s) => s.name?.content as string))].sort();
-  return { ...base, duration, sessions: included, opens: opened, trial: has(offer, 'TRIAL') };
+  const open = sessions.filter((s) => opens(offer, s));
+  const opened = [...new Set(open.map((s) => s.name?.content as string))].sort();
+  // the translated ones: name → its names by language
+  const openNames = Object.fromEntries(open.flatMap((s) => { const names = namesOf(s); return names ? [[s.name.content, names]] : []; }));
+  return { ...base, duration, sessions: included, opens: opened, openNames, trial: has(offer, 'TRIAL') };
 }
+
+interface Named { name: string; names?: Texts }
+const UNNAMED: Named = { name: 'Subscription' };
 
 function payment(o: Json): Json {
   return {
@@ -122,24 +129,25 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
   /** Coming sessions the participant is booked on, pre-booked for or waiting for. */
   api.get('/me/bookings', async (req, res) => {
     const id = (await participantOf(req, res)).requireLinked();
-    res.json(await booking.get(`/participants/${id}/bookings`, services.of(req, { query: { from: today() } }))
-      .catch((f) => { throw relay(f, () => null, 'Your bookings are temporarily unavailable.'); }));
+    const bookings = await booking.get<Json[]>(`/participants/${id}/bookings`, services.of(req, { query: { from: today() } }))
+      .catch((f) => { throw relay(f, () => null, 'Your bookings are temporarily unavailable.'); });
+    res.json(await translated(services, req, bookings));
   });
 
   /** Names of every subscription and pass, including those no longer on sale. */
-  async function articleNames(req: Request): Promise<Map<string, string>> {
+  async function articleNames(req: Request): Promise<Map<string, Named>> {
     try {
       const articles = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SUBSCRIPTION', 'PASS'], onSale: false } }));
-      const names = new Map<string, string>();
-      for (const a of articles) if (!names.has(a.id.id)) names.set(a.id.id, a.name?.content);
+      const names = new Map<string, Named>();
+      for (const a of articles) if (!names.has(a.id.id)) names.set(a.id.id, { name: a.name?.content, names: namesOf(a) });
       return names;
     } catch {
       // names are a nicety: subscriptions still show without them
       return new Map();
     }
   }
-  const toRequest = (r: Json, names: Map<string, string>) => ({
-    id: r.id, articleId: r.articleId, name: names.get(r.articleId) ?? 'Subscription', requestedAt: r.requestedAt, status: r.status,
+  const toRequest = (r: Json, names: Map<string, Named>) => ({
+    id: r.id, articleId: r.articleId, ...(names.get(r.articleId) ?? UNNAMED), requestedAt: r.requestedAt, status: r.status,
   });
 
   /** Current and coming subscriptions, and pending requests. */
@@ -156,7 +164,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
         .filter((s) => s.validity.to == null || s.validity.to >= day)
         .sort((a, b) => (a.validity.from < b.validity.from ? -1 : a.validity.from > b.validity.from ? 1 : 0))
         .map((s) => ({
-          id: s.id.id, articleId: s.articleId.id, name: names.get(s.articleId.id) ?? 'Subscription',
+          id: s.id.id, articleId: s.articleId.id, ...(names.get(s.articleId.id) ?? UNNAMED),
           from: s.validity.from, to: s.validity.to ?? null, sessions: s.credits == null || s.credits === 0 ? null : s.credits,
           expiresSoon: s.validity.to != null && s.validity.to <= soon, upcoming: s.validity.from > day,
         })),
@@ -182,7 +190,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
         ? 'The trial is for newcomers: you have already been a customer, or asked for it.' : null), 'Requests are temporarily unavailable.')
         : failure);
     }
-    res.status(201).json(toRequest(request, new Map([[item.id, item.name]])));
+    res.status(201).json(toRequest(request, new Map([[item.id, { name: item.name, names: item.names }]])));
   });
   /** Cancels a pending request. */
   api.delete('/me/subscription-requests/:request', async (req, res) => {

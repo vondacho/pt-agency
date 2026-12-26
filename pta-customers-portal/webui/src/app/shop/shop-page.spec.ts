@@ -7,6 +7,7 @@ import { CatalogueItem, MySubscriptions } from '../me/my-space.model';
 import { ptaRequestHeader } from '../sessions/booking-actions.service';
 import { addDays, today } from '../sessions/calendar';
 import { price } from '../me/my-space.model';
+import { configure, LANGS, setLang } from '../i18n/i18n';
 import { NAVIGATE_AWAY } from './payment.service';
 import { ShopPage } from './shop-page';
 
@@ -57,6 +58,22 @@ describe('ShopPage', () => {
   });
 
   afterEach(() => http.verify());
+
+  it('shows the articles in the language chosen, else as written', async () => {
+    configure(['fr', 'en'], 'fr');
+    setLang('en');
+    const fixture = await render({ authenticated: false, linked: false }, undefined, false, [
+      { id: 'mois', kind: 'SUBSCRIPTION', name: 'Abonnement mensuel', names: { en: 'Monthly pass' }, description: 'Tous les cours',
+        opens: ['Zumba douce', 'Zumba'], openNames: { 'Zumba douce': { en: 'Gentle Zumba' } } }]);
+    const words = () => [card(fixture, 'mois').querySelector('h3')!, card(fixture, 'mois').querySelector('.description')!,
+      ...card(fixture, 'mois').querySelectorAll('.opens li')].map(e => e.textContent);
+    expect(words()).toEqual(['Monthly pass', 'Tous les cours', 'Gentle Zumba', 'Zumba']);
+    setLang('fr');
+    fixture.detectChanges();
+    expect(words()).toEqual(['Abonnement mensuel', 'Tous les cours', 'Zumba douce', 'Zumba']);
+    localStorage.removeItem('pta-lang');
+    configure(LANGS, 'en');
+  });
 
   it('groups subscriptions and passes, with what each one gives access to', async () => {
     const fixture = await render({ authenticated: false, linked: false });

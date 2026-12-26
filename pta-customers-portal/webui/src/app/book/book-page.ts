@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
 import { Key, t, tp } from '../i18n/i18n';
+import { titleOf, translated } from '../i18n/translated';
 import { price } from '../me/my-space.model';
 import { MyBookings, MyProfile } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
@@ -28,6 +29,8 @@ const KNOWN_REFUSALS = ['SlotNotFree', 'NoActiveSubscription', 'OutsideHomeArea'
 })
 export class BookPage {
   protected readonly t = t;
+  protected readonly titleOf = titleOf;
+  protected readonly translated = translated;
   protected readonly tp = tp;
   protected readonly price = price;
   /** For the sign-in links: they tell the sign-in pages the mode and the language. */

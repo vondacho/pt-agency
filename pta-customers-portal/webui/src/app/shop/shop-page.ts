@@ -10,6 +10,7 @@ import { CatalogueService } from './catalogue.service';
 import { MAX_DAYS_AHEAD, PaymentService } from './payment.service';
 import { ThemeService } from '../theme/theme.service';
 import { t, tp } from '../i18n/i18n';
+import { translated } from '../i18n/translated';
 
 /**
  * The catalogue of subscriptions and passes. Participants buy one online (Stripe), starting on the day they choose,
@@ -23,6 +24,7 @@ import { t, tp } from '../i18n/i18n';
 })
 export class ShopPage {
   protected readonly t = t;
+  protected readonly translated = translated;
   protected readonly tp = tp;
   /** For the sign-in links: they tell the sign-in pages the daylight/night mode. */
   protected readonly themes = inject(ThemeService);

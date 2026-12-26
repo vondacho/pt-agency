@@ -4,6 +4,7 @@ import { Axis, hasStarted, hoursOf, layoutDay } from './schedule';
 import { SessionActions } from './session-actions';
 import { availabilityLabel, availabilityOf, Me, Session, shortTime } from './session.model';
 import { t } from '../i18n/i18n';
+import { titleOf } from '../i18n/translated';
 
 /** Height of one hour on the day grid, in pixels. */
 const HOUR_HEIGHT = 120;
@@ -21,6 +22,7 @@ const MIN_BLOCK_MINUTES = 60;
 })
 export class DayView {
   protected readonly t = t;
+  protected readonly titleOf = titleOf;
   readonly day = input.required<string>();
   /** Sessions of the day (others are ignored). */
   readonly sessions = input.required<Session[]>();

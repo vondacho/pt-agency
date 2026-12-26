@@ -43,7 +43,7 @@
           @for (session of nextBookings(); track session.id) {
             <li class="booking" [attr.data-session]="session.id">
               <div class="what">
-                <a class="title" routerLink="/sessions" [queryParams]="planningLink(session)">{{ session.title }}</a>
+                <a class="title" routerLink="/sessions" [queryParams]="planningLink(session)">{{ titleOf(session) }}</a>
                 <span class="meta">{{ when(session) }} · {{ session.location }}</span>
                 @if (session.meetingUrl) {
                   <a class="video" [href]="session.meetingUrl" target="_blank" rel="noopener">{{ t('home.joinVideo') }}</a>
@@ -77,7 +77,7 @@
           @for (s of mine().subscriptions; track s.id) {
             <li class="subscription" [class.is-expiring]="s.expiresSoon">
               <div class="what">
-                <span class="title">{{ s.name }}</span>
+                <span class="title">{{ translated(s.name, s.names) }}</span>
                 <span class="meta">
                   {{ s.upcoming ? t('home.from', { date: shortDate(s.from) }) + ' ' : '' }}{{ s.to ? t('home.until', { date: shortDate(s.to) }) : t('home.noEnd') }}
                   @if (s.sessions) { · {{ tp('home.sessions', s.sessions) }} }
@@ -95,7 +95,7 @@
           @for (r of mine().requests; track r.id) {
             <li class="request">
               <div class="what">
-                <span class="title">{{ r.name }}</span>
+                <span class="title">{{ translated(r.name, r.names) }}</span>
                 <span class="meta">{{ t('home.requestedOn', { date: shortDate(r.requestedAt) }) }}</span>
               </div>
               <button type="button" class="action" [disabled]="cancelling() === r.id" (click)="cancelRequest(r.id)">

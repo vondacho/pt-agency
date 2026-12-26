@@ -3,6 +3,7 @@ import { inject, Injectable, Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { lang } from '../i18n/i18n';
+import { Texts } from '../i18n/translated';
 import { NAVIGATE_AWAY } from '../shop/payment.service';
 import { Session } from '../sessions/session.model';
 
@@ -13,14 +14,16 @@ export type Format = 'HOME' | 'REMOTE' | 'GYM';
 export interface Service {
   id: string;
   name: string;
+  names?: Texts;
   description?: string;
+  descriptions?: Texts;
   durationMinutes: number;
   /** The session's price in each format. */
   formats: { format: Format; price: number }[];
   maxPeople: number;
   equipmentIncluded: boolean;
   /** The business's trial that opens it, if one is on sale: offered to newcomers. */
-  trial?: { id: string; name: string; price?: number | null } | null;
+  trial?: { id: string; name: string; names?: Texts; price?: number | null } | null;
 }
 
 export interface Slot {

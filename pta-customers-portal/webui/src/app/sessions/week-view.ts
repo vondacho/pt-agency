@@ -4,6 +4,7 @@ import { longDay, shortDay } from './calendar';
 import { Axis, hasStarted, hoursOf, layoutDay, Placed } from './schedule';
 import { availabilityLabel, availabilityOf, participantBookingLabel, Session, shortTime } from './session.model';
 import { t } from '../i18n/i18n';
+import { titleOf } from '../i18n/translated';
 
 /** Height of one hour on the week grid, in pixels. */
 const HOUR_HEIGHT = 84;
@@ -30,6 +31,7 @@ interface DayColumn {
 })
 export class WeekView {
   protected readonly t = t;
+  protected readonly titleOf = titleOf;
   readonly days = input.required<string[]>();
   readonly sessions = input.required<Session[]>();
   readonly axis = input.required<Axis>();
@@ -84,7 +86,7 @@ export class WeekView {
   /** Everything the block conveys visually, for screen readers. */
   protected describe(session: Session): string {
     return [
-      session.title,
+      titleOf(session),
       t('sessions.fromTo', { day: longDay(session.day), start: shortTime(session.start), stop: shortTime(session.stop) }),
       session.location,
       availabilityLabel(availabilityOf(session)),

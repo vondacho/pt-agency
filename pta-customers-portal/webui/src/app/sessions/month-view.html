@@ -31,7 +31,7 @@
                             [attr.aria-label]="describe(session)"
                             (click)="open.emit({ day: cell.day, session: session.id })">
                       <span class="time">{{ time(session) }}</span>
-                      <span class="title">{{ session.title }}</span>
+                      <span class="title">{{ titleOf(session) }}</span>
                     </button>
                   </li>
                 }

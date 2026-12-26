@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
+import { titleOf, translated } from '../i18n/translated';
 import { MySubscriptions, shortDate } from '../me/my-space.model';
 import { MyBookings, MyProfile, MySubscriptionsService } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
@@ -37,6 +38,8 @@ export class HomePage {
   };
 
   protected readonly t = t;
+  protected readonly titleOf = titleOf;
+  protected readonly translated = translated;
   protected readonly tp = tp;
   private readonly payments = inject(MyPayments).payments;
   /** Online payments, the latest five. */

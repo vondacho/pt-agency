@@ -4,6 +4,7 @@ import {
 } from '@pta/portal-kit';
 import type { Participant } from './participant.ts';
 import type { Services } from './services.ts';
+import { descriptionsOf, namesOf, translated, withTitles } from './translations.ts';
 
 type Json = Record<string, any>;
 const FORMATS = new Set(['HOME', 'REMOTE', 'GYM']);
@@ -74,7 +75,8 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
   api.get('/sessions', async (req, res) => {
     const participant = (await participantOf(req, res)).id();
     const query = { from: optionalDate(req.query.from), to: optionalDate(req.query.to), participant };
-    res.json(await booking.get('/sessions', services.of(req, { query })).catch((f) => { throw toClientError(f); }));
+    const sessions = await booking.get<Json[]>('/sessions', services.of(req, { query })).catch((f) => { throw toClientError(f); });
+    res.json(await translated(services, req, sessions));
   });
 
   /**
@@ -94,7 +96,7 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
     const deadline: string | undefined = details.cancellableUntil ?? undefined;
     const course = article?.course;
     res.json({
-      session: details.session,
+      session: withTitles(details.session, article ? [article] : []),
       course: course == null ? null : {
         objectives: course.objectives, level: course.level, prerequisites: course.prerequisites, whatToBring: course.whatToBring,
       },
@@ -131,7 +133,7 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
     return all
       .filter((a) => eligible.some((e) => e.id === a.id?.id))
       .map((a) => ({
-        id: a.id.id, name: a.name?.content, onSale: saleIds.has(a.id.id), held: holds.has(a.id.id), trial: has(a, 'TRIAL'),
+        id: a.id.id, name: a.name?.content, names: namesOf(a), onSale: saleIds.has(a.id.id), held: holds.has(a.id.id), trial: has(a, 'TRIAL'),
         price: a.price?.value ?? null,
       }))
       .filter((a) => a.onSale || a.held)
@@ -173,10 +175,11 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
     res.json(list.filter((a) => a.appointment != null).map((a) => {
       const trial = offers.find((o) => has(o, 'TRIAL') && opens(o, a));
       return {
-        id: a.id.id, name: a.name?.content, description: a.description?.content ?? null,
+        id: a.id.id, name: a.name?.content, names: namesOf(a),
+        description: a.description?.content ?? null, descriptions: descriptionsOf(a),
         durationMinutes: a.appointment.durationMinutes ?? 0, formats: a.appointment.formats, maxPeople: a.appointment.maxPeople ?? 0,
         equipmentIncluded: a.appointment.equipmentIncluded ?? false,
-        trial: trial ? { id: trial.id.id, name: trial.name?.content, price: trial.price?.value ?? null } : null,
+        trial: trial ? { id: trial.id.id, name: trial.name?.content, names: namesOf(trial), price: trial.price?.value ?? null } : null,
       };
     }));
   });
@@ -198,7 +201,8 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
   api.post('/me/appointments', async (req, res) => {
     const participant = (await participantOf(req, res)).requireLinkedFromSpa();
     const appointment = newAppointment(req.body, participant);
-    res.status(201).json(await booking.post('/appointments', services.of(req, { body: appointment })).catch((f) => { throw refusal(f); }));
+    const booked = await booking.post<Json>('/appointments', services.of(req, { body: appointment })).catch((f) => { throw refusal(f); });
+    res.status(201).json((await translated(services, req, [booked]))[0]);
   });
   /**
    * Pays for the session and books it: the slot is held for the participant, then they pay on Stripe's page (in their

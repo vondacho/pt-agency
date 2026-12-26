@@ -3,6 +3,7 @@ import { Injectable, Signal } from '@angular/core';
 
 import { Session } from './session.model';
 import { locale, t, tp } from '../i18n/i18n';
+import { Texts } from '../i18n/translated';
 
 /** Everything to know about a session before booking it, as served by `GET /api/sessions/{id}/overview`. */
 export interface SessionOverview {
@@ -19,7 +20,7 @@ export interface SessionOverview {
   cancellableUntil?: string;
   cancellationOpen: boolean;
   /** Subscriptions and passes giving access: those on sale, and those the participant holds. */
-  access: { id: string; name: string; onSale: boolean; held: boolean; trial?: boolean; price?: number | null }[];
+  access: { id: string; name: string; names?: Texts; onSale: boolean; held: boolean; trial?: boolean; price?: number | null }[];
   /** Whether the signed-in participant holds one valid on the session's day; absent when not signed in. */
   youHoldOne?: boolean;
   /** A part could not be fetched (catalogue or subscriptions). */
