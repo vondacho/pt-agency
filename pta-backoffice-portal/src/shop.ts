@@ -73,7 +73,8 @@ function translationsOf(value: unknown): Json | undefined {
   return Object.fromEntries(Object.entries(value as Json).map(([language, words]) => {
     if (!/^[a-z]{2}$/.test(language) || words == null || typeof words !== 'object') throw problem(400, 'The request is not valid.');
     return [language, { name: bodyText(words.name), description: bodyText(words.description),
-      objectives: bodyTexts(words.objectives), whatToBring: bodyText(words.whatToBring) }];
+      objectives: bodyTexts(words.objectives), level: bodyText(words.level),
+      prerequisites: bodyText(words.prerequisites), whatToBring: bodyText(words.whatToBring) }];
   }));
 }
 

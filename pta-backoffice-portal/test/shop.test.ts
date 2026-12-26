@@ -55,7 +55,7 @@ describe('the articles', () => {
   });
 
   it('are translated, keeping the translations when a change says nothing of them', async () => {
-    const translations = { en: { name: 'Year pass', description: 'A year', objectives: ['Breathe'], whatToBring: 'A mat' } };
+    const translations = { en: { name: 'Year pass', description: 'A year', objectives: ['Breathe'], level: 'All levels', prerequisites: 'None', whatToBring: 'A mat' } };
     bo.stub.on('GET', `/articles/${PASS}`, { json: { ...article(PASS, 'Abonnement', yearAgo, null, 'SUBSCRIPTION'), translations } });
     bo.stub.on('PUT', `/articles/${PASS}`, { status: 204 });
     const put = (more: object) => request(bo.app).put(`/api/articles/${PASS}`).set('Cookie', dana).set('X-PTA-Request', '1')
@@ -65,7 +65,7 @@ describe('the articles', () => {
     const [first, second] = bo.stub.received('PUT', `/articles/${PASS}`).map((r) => r.body);
     expect(first.translations).toEqual(translations);
     expect(second).not.toHaveProperty('translations');
-    for (const wrong of [[], 'en', { english: {} }, { en: 'Year pass' }, { en: { name: 3 } }, { en: { objectives: 'Breathe' } }]) {
+    for (const wrong of [[], 'en', { english: {} }, { en: 'Year pass' }, { en: { name: 3 } }, { en: { objectives: 'Breathe' } }, { en: { level: 1 } }]) {
       expect((await put({ translations: wrong })).status).toBe(400);
     }
   });

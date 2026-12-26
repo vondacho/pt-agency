@@ -70,10 +70,11 @@ export class SessionOverviewDialog {
     const v = this.value();
     return v ? cancellationLabel(v) : '';
   });
-  private readonly courseTexts = computed(() => this.value()?.course?.translations?.[lang()]);
-  /** In the current language if translated, else as written. */
-  protected readonly objectives = computed(() => this.courseTexts()?.objectives ?? this.value()?.course?.objectives ?? []);
-  protected readonly whatToBring = computed(() => this.courseTexts()?.whatToBring ?? this.value()?.course?.whatToBring);
+  /** The course in the current language: each text translated, else as written. */
+  protected readonly course = computed(() => {
+    const course = this.value()?.course;
+    return course && { ...course, ...course.translations?.[lang()] };
+  });
   /** What gives access, the trial only for a newcomer. */
   private readonly access = computed(() => (this.value()?.access ?? []).filter(a => !a.trial || a.held || this.me().newcomer !== false));
   protected readonly onSale = computed(() => this.access().some(a => a.onSale));

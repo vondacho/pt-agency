@@ -133,13 +133,13 @@ describe('ArticleFormPage', () => {
     expect([...page.querySelectorAll('.translations details')].map(d => d.getAttribute('data-lang'))).toEqual(['en']);
     const field = (name: string) => page.querySelector<HTMLInputElement>(`[name=${name}-en]`)!;
     expect(field('name').value).toBe('Soft yoga');
-    for (const [name, value] of [['name', 'Gentle yoga'], ['description', 'For all'], ['objectives', 'Breathe\nStretch'], ['whatToBring', 'A mat']]) {
+    for (const [name, value] of [['name', 'Gentle yoga'], ['description', 'For all'], ['objectives', 'Breathe\nStretch'], ['level', 'All levels'], ['prerequisites', 'None'], ['whatToBring', 'A mat']]) {
       field(name).value = value;
       field(name).dispatchEvent(new Event('input'));
     }
     page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
     expect(http.expectOne('/api/articles/s1').request.body).toEqual(expect.objectContaining({ name: 'Yoga doux',
-      translations: { en: { name: 'Gentle yoga', description: 'For all', objectives: ['Breathe', 'Stretch'], whatToBring: 'A mat' }, de: { name: 'Sanftes Yoga' } } }));
+      translations: { en: { name: 'Gentle yoga', description: 'For all', objectives: ['Breathe', 'Stretch'], level: 'All levels', prerequisites: 'None', whatToBring: 'A mat' }, de: { name: 'Sanftes Yoga' } } }));
     configure(null, 'en');
   });
 

@@ -103,12 +103,13 @@ class ArticleResourceTest {
                  "price":{"value":18.0},"profile":[{"name":"SESSION"}],"grants":[]%s}""";
         var n = System.nanoTime();
         var id = as(FRANCOIS).contentType("application/json").body(article.formatted(n,
-                        ",\"translations\":{\"en\":{\"name\":\" Gentle Yoga \",\"description\":\"For all\",\"objectives\":[\"Breathe\",\" \",\"Stretch\"],\"whatToBring\":\"A mat\"},\"de\":{\"name\":\" \"}}"))
+                        ",\"translations\":{\"en\":{\"name\":\" Gentle Yoga \",\"description\":\"For all\",\"objectives\":[\"Breathe\",\" \",\"Stretch\"],\"level\":\"All levels\",\"prerequisites\":\"None\",\"whatToBring\":\"A mat\"},\"de\":{\"name\":\" \"}}"))
                 .when().post().then().statusCode(201).extract().<String>path("id");
         as(FRANCOIS).when().get("/{id}", id).then().statusCode(200)
                 .body("translations.keySet()", contains("en"),
                         "translations.en.name", equalTo("Gentle Yoga"), "translations.en.description", equalTo("For all"),
-                        "translations.en.objectives", contains("Breathe", "Stretch"), "translations.en.whatToBring", equalTo("A mat"));
+                        "translations.en.objectives", contains("Breathe", "Stretch"), "translations.en.whatToBring", equalTo("A mat"),
+                        "translations.en.level", equalTo("All levels"), "translations.en.prerequisites", equalTo("None"));
 
         as(FRANCOIS).contentType("application/json").body(article.formatted(n, "")).when().put("/{id}", id).then().statusCode(204);
         as(FRANCOIS).when().get("/{id}", id).then().body("translations.en.name", equalTo("Gentle Yoga"));

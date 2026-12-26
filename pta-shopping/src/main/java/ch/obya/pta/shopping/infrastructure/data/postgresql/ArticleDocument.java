@@ -64,16 +64,24 @@ public class ArticleDocument {
         public String name;
         public String description;
         public List<String> objectives;
+        public String level;
+        public String prerequisites;
         public String whatToBring;
 
         public Translated() {
         }
 
-        public Translated(String name, String description, List<String> objectives, String whatToBring) {
-            this.name = name;
-            this.description = description;
-            this.objectives = objectives;
-            this.whatToBring = whatToBring;
+        public Translated(Translation t) {
+            name = t.name();
+            description = t.description();
+            objectives = t.objectives();
+            level = t.level();
+            prerequisites = t.prerequisites();
+            whatToBring = t.whatToBring();
+        }
+
+        Translation toDomain() {
+            return new Translation(name, description, objectives, level, prerequisites, whatToBring);
         }
     }
 
@@ -104,7 +112,7 @@ public class ArticleDocument {
         if (hasCourse() || appointmentMinutes != null || program != null || translations != null) {
             article.modify()
                     .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
-                            Map.Entry::getKey, e -> new Translation(e.getValue().name, e.getValue().description, e.getValue().objectives, e.getValue().whatToBring))))
+                            Map.Entry::getKey, e -> e.getValue().toDomain())))
                     .sells(program)
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
@@ -148,7 +156,7 @@ public class ArticleDocument {
         d.program = state.program();
         if (!state.translations().isEmpty()) {
             d.translations = new TreeMap<>();
-            state.translations().forEach((language, t) -> d.translations.put(language, new Translated(t.name(), t.description(), t.objectives(), t.whatToBring())));
+            state.translations().forEach((language, t) -> d.translations.put(language, new Translated(t)));
         }
         return d;
     }

@@ -55,10 +55,10 @@ describe('sessions and bookings', () => {
     expect([without.status, without.body[0].title]).toEqual([200, 'Zumba douce']);
 
     s.stub.on('GET', `/articles/${COURSE}`, { json: { ...named(COURSE, 'Bootcamp'), course: { objectives: ['Team spirit'] },
-      translations: { fr: { name: 'Entraînement en plein air', objectives: ['Esprit d’équipe'], whatToBring: 'De l’eau' }, de: { name: 'Draussen', objectives: [] } } } });
+      translations: { fr: { name: 'Entraînement en plein air', objectives: ['Esprit d’équipe'], level: 'Tous niveaux', prerequisites: 'Dès 14 ans', whatToBring: 'De l’eau' }, de: { name: 'Draussen', objectives: [] } } } });
     const overview = await request(s.app).get(`/api/sessions/${SESSION}/overview`);
     expect(overview.body.course).toMatchObject({ objectives: ['Team spirit'],
-      translations: { fr: { objectives: ['Esprit d’équipe'], whatToBring: 'De l’eau' } } });
+      translations: { fr: { objectives: ['Esprit d’équipe'], level: 'Tous niveaux', prerequisites: 'Dès 14 ans', whatToBring: 'De l’eau' } } });
     expect(overview.body.course.translations).not.toHaveProperty('de');
     expect(overview.body.session).toMatchObject({ title: 'Bootcamp', titles: { fr: 'Entraînement en plein air', de: 'Draussen' } });
   });

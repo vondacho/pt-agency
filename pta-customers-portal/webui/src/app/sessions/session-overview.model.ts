@@ -10,8 +10,8 @@ export interface SessionOverview {
   session: Session;
   /** What the course is about; absent when the catalogue is unavailable. */
   course?: { objectives: string[]; level?: string; prerequisites?: string; whatToBring?: string;
-    /** the objectives (all of them) and what to bring, by language, where translated */
-    translations?: Partial<Record<string, { objectives?: string[]; whatToBring?: string }>> };
+    /** the texts translated, by language; the objectives, all of them */
+    translations?: Partial<Record<string, { objectives?: string[]; level?: string; prerequisites?: string; whatToBring?: string }>> };
   instructor?: { id: string; name: string; bio?: string };
   venue?: { id: string; name: string; address?: string; accessNotes?: string; mapUrl?: string };
   /** The session's own note, e.g. "Focus on core strength this week." */

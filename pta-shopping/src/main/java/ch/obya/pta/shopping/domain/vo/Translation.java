@@ -14,20 +14,23 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
  * An article's words in another language than its own, as written; null (no objective): not translated, the article's
  * own is shown.
  *
- * @param objectives  a course's objectives, in order: shown in place of all of its own
- * @param whatToBring a course's
+ * @param objectives a course's objectives, in order: shown in place of all of its own; its level, prerequisites and what
+ *                   to bring are a course's too
  */
-public record Translation(String name, String description, List<String> objectives, String whatToBring) {
+public record Translation(String name, String description, List<String> objectives, String level, String prerequisites,
+                          String whatToBring) {
 
     public Translation {
         name = words(name);
         description = words(description);
         objectives = objectives == null ? List.of() : objectives.stream().map(Translation::words).filter(Objects::nonNull).toList();
+        level = words(level);
+        prerequisites = words(prerequisites);
         whatToBring = words(whatToBring);
     }
 
     public Translation(String name, String description) {
-        this(name, description, null, null);
+        this(name, description, null, null, null, null);
     }
 
     private static String words(String text) {
@@ -35,7 +38,8 @@ public record Translation(String name, String description, List<String> objectiv
     }
 
     private boolean translatesNothing() {
-        return name == null && description == null && objectives.isEmpty() && whatToBring == null;
+        return name == null && description == null && objectives.isEmpty()
+                && level == null && prerequisites == null && whatToBring == null;
     }
 
     /** By language (two letters, e.g. {@code fr}), without those that translate nothing. */

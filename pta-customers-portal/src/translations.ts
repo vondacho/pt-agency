@@ -17,11 +17,17 @@ export const namesOf = (article: Json | undefined) => by(article, 'name');
 /** The article's description in its other languages; undefined when it has none. */
 export const descriptionsOf = (article: Json | undefined) => by(article, 'description');
 
-/** What the course works on and what to bring, in the article's other languages; undefined when it has none. */
-export function courseTextsOf(article: Json | undefined): Record<string, { objectives?: string[]; whatToBring?: string }> | undefined {
+/** A course's texts in one language, without those not translated. */
+export interface CourseTexts { objectives?: string[]; level?: string; prerequisites?: string; whatToBring?: string }
+
+/** The course's texts in the article's other languages; undefined when it has none. */
+export function courseTextsOf(article: Json | undefined): Record<string, CourseTexts> | undefined {
   const texts = Object.entries<Json>(article?.translations ?? {})
-    .filter(([, t]) => t?.objectives?.length || t?.whatToBring)
-    .map(([l, t]) => [l, { objectives: t.objectives?.length ? t.objectives : undefined, whatToBring: t.whatToBring ?? undefined }]);
+    .map(([l, t]): [string, CourseTexts] => [l, {
+      ...(t?.objectives?.length && { objectives: t.objectives }), ...(t?.level && { level: t.level }),
+      ...(t?.prerequisites && { prerequisites: t.prerequisites }), ...(t?.whatToBring && { whatToBring: t.whatToBring }),
+    }])
+    .filter(([, t]) => Object.keys(t).length > 0);
   return texts.length ? Object.fromEntries(texts) : undefined;
 }
 

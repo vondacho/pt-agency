@@ -16,7 +16,7 @@ only, the customer then gets their own copy of the template (pta-invoicing, pta-
 "Programme Dance fit" (CHF 39).
 
 **Translations**: an article has words of its own, and may have others by language, as typed (`translations: {"en": {"name": …,
-"description": …, "objectives": […], "whatToBring": …}}`; the objectives replace all of its own); what is not translated is shown in its own words. A
+"description": …, "objectives": […], "level": …, "prerequisites": …, "whatToBring": …}}`; the objectives replace all of its own); what is not translated is shown in its own words. A
 change (`PUT`) without `translations` keeps them, `{}` removes them. The own name alone is unique, searched by, and
 copied to sessions, orders and payments.
 

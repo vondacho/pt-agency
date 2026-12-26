@@ -152,11 +152,13 @@ public class DevSeed {
                 "Bouger en douceur et garder la forme",
                 "Équilibre, mobilité et mémoire des pas"));
         translated(all.get(0), "en", "Zumba", "A dance fitness class to Latin rhythms, open to all",
+                "All levels", "No prerequisite: everyone dances at their own pace.",
                 "Comfortable clothes, clean trainers, a water bottle.",
                 "Burn energy dancing to Latin rhythms",
                 "Build coordination and endurance",
                 "Share the joy of moving as a group");
         translated(all.get(1), "en", "Gentle Zumba", "Zumba taken gently, for seniors and a fresh start",
+                "Beginner", "No prerequisite. Tell Luisa about any pain or health condition.",
                 "Comfortable clothes, stable shoes, a water bottle.",
                 "Move gently and stay in shape",
                 "Balance, mobility and memory for the steps");
@@ -170,8 +172,8 @@ public class DevSeed {
         all.add(article("51000000-0000-0000-0000-000000000002", "Abonnement mensuel",
                 "Tous les cours de Zumba pendant un mois", from, null, 79.0, null, null,
                 Set.of("SUBSCRIPTION", "ONE_MONTH"), Set.of("SESSION", "COURSE", "ZUMBA")));
-        translated(all.get(2), "en", "Trial class", "One Zumba class to try, within a month", null);
-        translated(all.get(3), "en", "10-class card", "Ten Zumba classes, to use within a year", null);
+        translated(all.get(2), "en", "Trial class", "One Zumba class to try, within a month", null, null, null);
+        translated(all.get(3), "en", "10-class card", "Ten Zumba classes, to use within a year", null, null, null);
         // her template "Dance fit, 4 weeks" (pta-training's DevSeed.DANCE_FIT), the customer's own once bought
         var danceFit = article("61000000-0000-0000-0000-000000000001", "Programme Dance fit",
                 "Quatre semaines d'exercices à la maison entre les cours, à votre nom", from, null, 39.0, null, null,
@@ -198,10 +200,11 @@ public class DevSeed {
     }
 
     private static void translated(Seeded seeded, String language, String name, String description,
-                                   String whatToBring, String... objectives) {
+                                   String level, String prerequisites, String whatToBring, String... objectives) {
         var a = seeded.document();
         if (a.translations == null) a.translations = new java.util.TreeMap<>();
-        a.translations.put(language, new ArticleDocument.Translated(name, description, List.of(objectives), whatToBring));
+        a.translations.put(language, new ArticleDocument.Translated(
+                new ch.obya.pta.shopping.domain.vo.Translation(name, description, List.of(objectives), level, prerequisites, whatToBring)));
     }
 
     /** Booked as an appointment: duration, people, equipment, then format and price pairs. */

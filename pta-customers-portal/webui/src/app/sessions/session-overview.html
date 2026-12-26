@@ -48,11 +48,11 @@
             @if (o.note) {
               <p class="note">{{ o.note }}</p>
             }
-            @if (o.course; as course) {
-              @if (objectives().length) {
+            @if (course(); as course) {
+              @if (course.objectives.length) {
                 <h3>{{ t('overview.workOn') }}</h3>
                 <ul class="objectives">
-                  @for (objective of objectives(); track $index) {
+                  @for (objective of course.objectives; track $index) {
                     <li>{{ objective }}</li>
                   }
                 </ul>
@@ -134,16 +134,16 @@
                   <p class="secondary">{{ t('overview.leaveUntilStart') }}</p>
                 </dd>
               </div>
-              @if (o.course?.prerequisites) {
+              @if (course()?.prerequisites) {
                 <div>
                   <dt>{{ t('overview.prerequisites') }}</dt>
-                  <dd><p>{{ o.course!.prerequisites }}</p></dd>
+                  <dd><p>{{ course()!.prerequisites }}</p></dd>
                 </div>
               }
-              @if (whatToBring()) {
+              @if (course()?.whatToBring) {
                 <div>
                   <dt>{{ t('overview.whatToBring') }}</dt>
-                  <dd><p>{{ whatToBring() }}</p></dd>
+                  <dd><p>{{ course()!.whatToBring }}</p></dd>
                 </div>
               }
             </dl>

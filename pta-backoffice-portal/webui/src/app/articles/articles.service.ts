@@ -16,6 +16,8 @@ export interface Translation {
   description?: string | null;
   /** in place of all the article's own */
   objectives?: string[] | null;
+  level?: string | null;
+  prerequisites?: string | null;
   whatToBring?: string | null;
 }
 

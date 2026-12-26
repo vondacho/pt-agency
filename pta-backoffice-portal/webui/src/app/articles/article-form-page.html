@@ -44,6 +44,12 @@
                 <label class="field wide"><span>{{ t('article.objectivesLines') }}</span>
                   <textarea [name]="'objectives-' + l" rows="4" [attr.lang]="l" [value]="(translations()[l]?.objectives ?? []).join('\n')" [placeholder]="objectives.value.join('\n')" (input)="translate(l, 'objectives', $any($event.target).value)"></textarea>
                 </label>
+                <label class="field wide"><span>{{ t('article.level') }}</span>
+                  <input [name]="'level-' + l" [attr.lang]="l" [value]="translations()[l]?.level ?? ''" [placeholder]="form.controls.level.value" (input)="translate(l, 'level', $any($event.target).value)">
+                </label>
+                <label class="field wide"><span>{{ t('article.prerequisites') }}</span>
+                  <textarea [name]="'prerequisites-' + l" [attr.lang]="l" [value]="translations()[l]?.prerequisites ?? ''" [placeholder]="form.controls.prerequisites.value" (input)="translate(l, 'prerequisites', $any($event.target).value)"></textarea>
+                </label>
                 <label class="field wide"><span>{{ t('article.whatToBring') }}</span>
                   <textarea [name]="'whatToBring-' + l" [attr.lang]="l" [value]="translations()[l]?.whatToBring ?? ''" [placeholder]="form.controls.whatToBring.value" (input)="translate(l, 'whatToBring', $any($event.target).value)"></textarea>
                 </label>

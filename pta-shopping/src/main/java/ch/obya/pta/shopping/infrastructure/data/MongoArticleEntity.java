@@ -74,7 +74,13 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
         public String name;
         public String description;
         public List<String> objectives;
+        public String level;
+        public String prerequisites;
         public String whatToBring;
+
+        Translation toDomain() {
+            return new Translation(name, description, objectives, level, prerequisites, whatToBring);
+        }
     }
 
     /** A format of an appointment service and its price. */
@@ -123,7 +129,7 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
         if (hasCourse() || appointmentMinutes != null || program != null || translations != null) {
             article.modify()
                     .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
-                            Map.Entry::getKey, e -> new Translation(e.getValue().name, e.getValue().description, e.getValue().objectives, e.getValue().whatToBring))))
+                            Map.Entry::getKey, e -> e.getValue().toDomain())))
                     .sells(program == null ? null : UUID.fromString(program))
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
@@ -171,6 +177,8 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
             document.name = t.name();
             document.description = t.description();
             document.objectives = new ArrayList<>(t.objectives());
+            document.level = t.level();
+            document.prerequisites = t.prerequisites();
             document.whatToBring = t.whatToBring();
             this.translations.put(language, document);
         });

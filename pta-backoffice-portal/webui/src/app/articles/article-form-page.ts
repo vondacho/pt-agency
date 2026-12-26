@@ -145,7 +145,7 @@ export class ArticleFormPage {
 
   protected translated(language: string): boolean {
     const words = this.translations()[language];
-    return [words?.name, words?.description, ...(this.isSession() ? [words?.whatToBring, ...(words?.objectives ?? [])] : [])].some(w => w?.trim());
+    return [words?.name, words?.description, ...(this.isSession() ? [words?.level, words?.prerequisites, words?.whatToBring, ...(words?.objectives ?? [])] : [])].some(w => w?.trim());
   }
 
   protected toggleGrant(tag: string) {

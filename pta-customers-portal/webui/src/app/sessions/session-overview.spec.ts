@@ -96,17 +96,20 @@ describe('SessionOverviewDialog', () => {
     expect(dialog.textContent).not.toContain('Avenue de Milan');
   });
 
-  it('tells the objectives and what to bring in the language chosen, else as written', async () => {
+  it('tells about the course in the language chosen, else as written', async () => {
     setLang('fr');
-    const { fixture, dialog } = await render(overview({ course: { objectives: ['Outdoor circuits', 'Team spirit'], whatToBring: 'Water and a mat.',
-      translations: { fr: { objectives: ['Esprit d’équipe'] }, de: { whatToBring: 'Wasser' } } } }));
+    const { fixture, dialog } = await render(overview({ course: { objectives: ['Outdoor circuits', 'Team spirit'], whatToBring: 'Water and a mat.', level: 'All levels', prerequisites: 'From 14 years.',
+      translations: { fr: { objectives: ['Esprit d’équipe'], level: 'Tous niveaux', prerequisites: 'Dès 14 ans.' }, de: { whatToBring: 'Wasser' } } } }));
     const objectives = () => [...dialog.querySelectorAll('.objectives li')].map(li => li.textContent);
     expect(objectives()).toEqual(['Esprit d’équipe']);
+    expect(dialog.querySelector('.chip')?.textContent).toBe('Tous niveaux');
     dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]')[2].click();
     fixture.detectChanges();
     expect(dialog.textContent).toContain('Water and a mat.');
+    expect(dialog.textContent).toContain('Dès 14 ans.');
     setLang('de');
     fixture.detectChanges();
+    expect(dialog.textContent).toContain('From 14 years.');
     expect(dialog.textContent).toContain('Wasser');
     setLang('en');
     localStorage.removeItem('pta-lang');

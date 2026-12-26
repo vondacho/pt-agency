@@ -133,6 +133,10 @@ components:
           type: array
           items:
             type: string
+        level:
+          type: string
+        prerequisites:
+          type: string
         whatToBring:
           type: string
     UUID:
