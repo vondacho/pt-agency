@@ -39,6 +39,7 @@ public enum BookingProblem implements Problem {
     SeriesInvalid("A series needs %s."),
     RatingInvalid("A rating goes from %d to %d."),
     PositionInvalid("The position (latitude %s, longitude %s) is not on the map."),
+    CountryInvalid("%s is not a country: two capital letters are needed, e.g. CH."),
     AccountTaken("Instructor %s already is the platform account %s in this business.");
 
     private final String text;

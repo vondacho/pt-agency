@@ -112,6 +112,7 @@ public class PgRegistry implements InstructorRepository, VenueRepository, SeedWr
         d.accessNotes = venue.accessNotes();
         d.mapUrl = venue.mapUrl();
         d.position = VenueDocument.PositionDocument.of(venue.position());
+        d.country = venue.country();
         return venues.put(business(), d.id, d);
     }
 

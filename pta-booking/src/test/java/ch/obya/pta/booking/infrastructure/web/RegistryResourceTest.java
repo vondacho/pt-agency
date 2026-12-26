@@ -62,6 +62,21 @@ class RegistryResourceTest {
     }
 
     @Test
+    void a_venue_tells_its_country() {
+        var id = "72000000-0000-0000-0000-0000000000a3";
+        as(LUISA).contentType("application/json").body("{\"name\":\"Salle Nord\",\"country\":\"PT\"}")
+                .when().put("/venues/{id}", id).then().statusCode(201).body("country", equalTo("PT"));
+        for (var country : new String[]{"pt", "PRT", ""}) {
+            as(LUISA).contentType("application/json").body("{\"name\":\"Salle Nord\",\"country\":\"" + country + "\"}")
+                    .when().put("/venues/{id}", id).then().statusCode(400).body("code", equalTo("CountryInvalid"));
+        }
+        as(LUISA).when().get("/venues/{id}", id).then().statusCode(200).body("country", equalTo("PT"));
+        as(LUISA).contentType("application/json").body("{\"name\":\"Salle Nord\"}")
+                .when().put("/venues/{id}", id).then().statusCode(200).body("country", nullValue());
+        as(LUISA).when().delete("/venues/{id}", id).then().statusCode(204);
+    }
+
+    @Test
     void a_venue_is_placed_on_the_map_and_taken_off_it() {
         var placed = "72000000-0000-0000-0000-0000000000a2";
         as(LUISA).contentType("application/json").body("""

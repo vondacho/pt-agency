@@ -23,10 +23,11 @@ public class MongoVenueEntity extends ReactivePanacheMongoEntityBase {
     public String accessNotes;
     public String mapUrl;
     public PositionDocument position;
+    public String country;
 
     Venue toDomain() {
         return new Venue(new VenueId(UUID.fromString(id)), name, address, accessNotes, mapUrl,
-                position == null ? null : new Position(position.latitude, position.longitude));
+                position == null ? null : new Position(position.latitude, position.longitude), country);
     }
 
     public static class PositionDocument {

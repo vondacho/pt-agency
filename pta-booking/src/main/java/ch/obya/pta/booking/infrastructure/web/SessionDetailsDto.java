@@ -26,10 +26,11 @@ public record SessionDetailsDto(SessionDto session, UUID articleId, InstructorDt
         }
     }
 
-    public record VenueDto(UUID id, String name, String address, String accessNotes, String mapUrl, PositionDto position) {
+    public record VenueDto(UUID id, String name, String address, String accessNotes, String mapUrl, PositionDto position,
+                           String country) {
         static VenueDto from(Venue venue) {
             return venue == null ? null : new VenueDto(venue.id().id(), venue.name(), venue.address(), venue.accessNotes(), venue.mapUrl(),
-                    PositionDto.from(venue.position()));
+                    PositionDto.from(venue.position()), venue.country());
         }
     }
 
