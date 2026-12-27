@@ -39,6 +39,26 @@ for one session of their choice. Internal API: the portals check who invites, an
 - Each day, the addresses of links used, cancelled or expired are erased; a keyed hash of each stays, enough to know it
   was invited (`PTA_INVITATION_HASH_KEY`: with another key, that is forgotten).
 
+## Gifts
+
+A pass or a subscription offered to an e-mail address (`POST /gifts`, with `giver`: their `kind`, like an inviter's), by a
+link (`https://<site>/gift#<token>`) that works once, for one year, for whoever has it, a customer already or not.
+
+- Subscriptions and passes on sale to customers only, no trials. Name, duration and sessions are fixed that day: later
+  changes to the article do not matter. The subscription starts the day the link is used, or the day after the one held
+  for the same article ends.
+- The owner's is free: its e-mail leaves at once, and it is not kept if the mail server refuses it. Anyone else's is
+  `UNPAID` until `PUT /gifts/{id}/payment/{order}`, idempotent and to be asked again after a failure. One not paid within
+  8 days is removed.
+- The giver's message: 300 characters, no links; the e-mail shows it as written.
+- `POST /gifts/{id}/resend` sends another link, to another address if given, 3 times at most; the former stops working,
+  unless the mail server refuses the new one. `DELETE /gifts/{id}` while it is not used.
+- `POST /gifts/acceptance` takes the link for the customer, then gives the subscription: one, however often they ask.
+- Invitations and gifts share the 50 e-mails a day per business, checked when offering; a gift paid is always sent.
+- The address and the message are erased each day once the link is used, cancelled or expired.
+
+## E-mails
+
 E-mails go from the platform's mailbox (`PTA_SMTP_HOST`, `_PORT` (587, STARTTLS), `_USER`, `_PASSWORD`, `_FROM`) in the
 business's name, answers to its contact address, in the language chosen among its own (pta-tenant, `PTA_TENANT_URL`). In
 development they go to GreenMail: http://localhost:8090. See
@@ -47,6 +67,6 @@ development they go to GreenMail: http://localhost:8090. See
 ## Storage
 
 PostgreSQL, schema `customer` (see [pta-storage](../pta-storage/README.md)): `customer`, a customer with their
-subscriptions and requests as one JSONB document; `invitation` and `invitation_settings`. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`),
+subscriptions and requests as one JSONB document; `invitation` and `invitation_settings`; `gift`. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`),
 `PTA_CUSTOMER_DB_USER`, `PTA_CUSTOMER_DB_PASSWORD`. `mvn verify -Pmongodb` builds and tests the MongoDB adapter
 instead.

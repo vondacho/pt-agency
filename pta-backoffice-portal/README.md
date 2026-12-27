@@ -36,6 +36,9 @@ the business it serves. It stores no data.
   invited, by whom, and who registered; send again (the former link then stops working) or cancel. The owner chooses the
   sessions offered; until then, nobody can invite. They also decide whether clients invite too, and how many people a client, a coach
   and a member of the staff may each invite a year (5 at first).
+- **Gifts** (from the customers' page, the owner's only): offer a pass or a subscription on sale to an e-mail address, for free,
+  with a few words of one's own; see who received which, send again (to a corrected address if needed, 3 times at most) or
+  cancel while it is not used.
 - **Sessions**: the agenda as customers see it (month, week, day) and the week as a list, with seats and instructors; schedule, change or cancel a session, see who is booked or waiting.
   A new session can **repeat** (weekdays, every so many weeks, a number of times or until a day; at most 104): the
   form shows the days (`webui/src/app/sessions/repeat.ts`), those without a session are unticked, and the rest are

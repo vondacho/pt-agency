@@ -5,6 +5,7 @@ import {
 import { ZitadelAccounts } from './accounts.ts';
 import { Brand } from './brand.ts';
 import type { Config } from './config.ts';
+import { acceptGift, giftRoutes } from './gifts.ts';
 import { accept, invitationRoutes, invited, type Outcome } from './invitations.ts';
 import { Participant, requireSpa } from './participant.ts';
 import { Services } from './services.ts';
@@ -69,7 +70,8 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
   /**
    * The sign-up of a participant, after creating an account and checking its e-mail at the identity provider: the
    * profile pta-customer needs, then the account linked to the participant. A customer the business already knows by
-   * this (verified) e-mail is linked rather than created again. With an invitation, a new one gets their free pass.
+   * this (verified) e-mail is linked rather than created again. With an invitation, a new one gets their free pass; with a
+   * gift, anyone gets it.
    */
   api.post('/me/participant', async (req, res) => {
     const participant = await participantOf(req, res);
@@ -83,6 +85,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
     if (!names) throw problem(403, 'Your account has no first and last name.');
     const input = checked(req.body);
     const invitation = invited(req.body.invitation);
+    const gift = bodyText(req.body.gift);
     const business = tenantOf(req);
     const account = participant.accountId()!;
     try {
@@ -105,9 +108,10 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
       } else {
         throw problem(409, 'Several participants have this e-mail address: please contact the agency.');
       }
+      const gifted = gift ? await acceptGift(services, req, linked.participant, gift) : undefined;
       await zitadel.link(business, account, linked.participant);
       log.info(`account ${account} linked to participant ${linked.participant} (${linked.known ? 'known' : 'new'})`);
-      res.status(201).json({ ...linked, invitation: outcome });
+      res.status(201).json({ ...linked, invitation: outcome, gift: gifted });
     } catch (failure) {
       throw relay(failure, (status) => (status === 400 ? 'Please check your details: the birth date, the phone number and the address.'
         : null), 'Signing up is temporarily unavailable. Please try again later.');
@@ -125,6 +129,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
   });
 
   invitationRoutes(api, services, participantOf);
+  giftRoutes(api, services, participantOf);
   sessionRoutes(api, services, participantOf, config.publicUrl);
   shopRoutes(api, services, participantOf, config.publicUrl);
   trainingRoutes(api, services, participantOf);

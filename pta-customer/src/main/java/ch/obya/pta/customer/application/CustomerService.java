@@ -4,6 +4,7 @@ import ch.obya.pta.common.application.EventPublisher;
 import ch.obya.pta.common.domain.util.CommonProblem;
 import ch.obya.pta.common.domain.util.EntityFinder;
 import ch.obya.pta.customer.domain.aggregate.Customer;
+import ch.obya.pta.customer.domain.aggregate.Gift;
 import ch.obya.pta.customer.domain.event.CustomerRemoved;
 import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import ch.obya.pta.customer.domain.util.CustomerProblem;
@@ -152,6 +153,17 @@ public class CustomerService {
                 .flatMap(c -> subscriptionTo(article, from)
                         .map(subscription -> c.purchase(subscription, payment))
                         .flatMap(purchased -> repository.save(c).replaceWith(purchased)));
+    }
+
+    /**
+     * The customer has what they were offered, from today or from the day after the one they hold for the same article.
+     * Idempotent for a gift.
+     */
+    public Uni<SubscriptionRequest> receive(CustomerId customerId, Gift gift) {
+        return findOne(customerId).flatMap(c -> {
+            var received = c.receive(gift.item(), LocalDate.now(), "gift:" + gift.id());
+            return repository.save(c).replaceWith(received);
+        });
     }
 
     /** The business gives the customer a free pass for one session of the article, valid one month from today. */

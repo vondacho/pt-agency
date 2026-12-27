@@ -31,6 +31,7 @@ export const routes: Routes = [
   { path: 'me/programs', loadComponent: () => import('./training/program-page').then(m => m.ProgramPage), title: 'titles.programs' },
   { path: 'me/library', loadComponent: () => import('./library/library-page').then(m => m.LibraryPage), title: 'titles.library' },
   { path: 'invitation', loadComponent: () => import('./invitation/invitation-page').then(m => m.InvitationPage), title: 'titles.invitation' },
+  { path: 'gift', loadComponent: () => import('./gift/gift-page').then(m => m.GiftPage), title: 'titles.gift' },
   { path: 'contact', component: InfoPage, data: { topic: 'contact' }, title: 'titles.contact' },
   { path: 'terms', component: InfoPage, data: { topic: 'terms' }, title: 'titles.terms' },
   { path: 'privacy', component: InfoPage, data: { topic: 'privacy' }, title: 'titles.privacy' },

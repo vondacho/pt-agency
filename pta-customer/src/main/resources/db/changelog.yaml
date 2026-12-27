@@ -74,3 +74,18 @@ databaseChangeLog:
             collectionName: invitation
             keys: '{ "tenantId": 1, "addressKey": 1, "status": 1 }'
             options: '{ "name": "invitation_open_address", "unique": true, "partialFilterExpression": { "status": "SENT" } }'
+  - changeSet:
+      id: 2.2.0-gift
+      author: pt-agency
+      comment: Passes and subscriptions offered by e-mail.
+      changes:
+        - createCollection:
+            collectionName: gift
+        - createIndex:
+            collectionName: gift
+            keys: '{ "tenantId": 1, "tokenHash": 1 }'
+            options: '{ "name": "gift_tenant_token" }'
+        - createIndex:
+            collectionName: gift
+            keys: '{ "tenantId": 1, "giverId": 1 }'
+            options: '{ "name": "gift_tenant_giver" }'

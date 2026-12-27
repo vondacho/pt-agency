@@ -1,0 +1,34 @@
+<section class="welcome" aria-labelledby="gift-title">
+  @if (offer.error()) {
+    <h1 id="gift-title">{{ t('gift.title') }}</h1>
+    <p class="problem" role="alert">{{ t('gift.unavailable') }}
+      <button type="button" class="link" (click)="offer.reload()">{{ t('common.tryAgain') }}</button></p>
+  } @else if (!loaded() || !offer.hasValue()) {
+    <div class="skeleton is-small" aria-busy="true" [attr.aria-label]="t('common.loading')"></div>
+  } @else {
+    @let o = offer.value();
+    @if (o.state !== 'SENT' || !o.item) {
+      <h1 id="gift-title">{{ t('gift.closed') }}</h1>
+      <p>{{ t(o.state === 'USED' ? 'gift.used' : o.state === 'EXPIRED' ? 'gift.expired' : 'gift.invalid') }}</p>
+      <div class="links">
+        <a class="action is-primary" routerLink="/">{{ t(me().linked ? 'home.mySpace' : 'invitation.site') }}</a>
+        <a class="action" routerLink="/sessions">{{ t('common.seeSessions') }}</a>
+      </div>
+    } @else {
+      <h1 id="gift-title">{{ t('gift.offers', { name: o.giver ?? brand().name }) }}</h1>
+      <p>{{ t('gift.at', { brand: brand().name }) }}</p>
+      <p class="item"><strong>{{ translated(o.item.name, o.item.names) }}</strong><br>{{ terms(o.item) }}</p>
+      @if (o.message) { <p class="message">{{ o.message }}</p> }
+      <p>{{ t('gift.free') }} @if (o.expiresAt) { {{ t('gift.until', { date: day(o.expiresAt) }) }} }</p>
+      @if (error()) { <p class="problem" role="alert">{{ error() }}</p> }
+      @if (me().linked) {
+        <div class="links"><button type="button" class="action is-primary" [disabled]="busy()" (click)="take()">{{ t('gift.accept') }}</button></div>
+      } @else if (me().authenticated) {
+        <div class="links"><a class="action is-primary" routerLink="/me/complete">{{ t('common.completeProfile') }}</a></div>
+      } @else {
+        <p>{{ t('gift.how') }}</p>
+        <div class="links"><a class="action is-primary" [href]="themes.signInUrl()">{{ t('gift.start') }}</a></div>
+      }
+    }
+  }
+</section>

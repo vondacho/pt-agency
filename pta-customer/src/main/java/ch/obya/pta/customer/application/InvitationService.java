@@ -2,13 +2,10 @@ package ch.obya.pta.customer.application;
 
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
-import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
@@ -36,6 +33,7 @@ import ch.obya.pta.customer.domain.aggregate.Customer;
 import ch.obya.pta.customer.domain.aggregate.Invitation;
 import ch.obya.pta.customer.domain.aggregate.Invitation.Inviter;
 import ch.obya.pta.customer.domain.repository.CustomerRepository;
+import ch.obya.pta.customer.domain.repository.GiftRepository;
 import ch.obya.pta.customer.domain.repository.InvitationRepository;
 import ch.obya.pta.customer.domain.util.CustomerProblem;
 import ch.obya.pta.customer.domain.vo.ArticleId;
@@ -55,7 +53,7 @@ public class InvitationService {
 
     private static final Logger LOG = Logger.getLogger(InvitationService.class);
 
-    /** The e-mails a business may send in 24 hours, whoever sends them. */
+    /** The e-mails a business may send in 24 hours, invitations and gifts, whoever sends them. */
     static final int MOST_PER_DAY = 50;
 
     /** The years invitations are counted in. */
@@ -63,6 +61,8 @@ public class InvitationService {
 
     @Inject
     InvitationRepository invitations;
+    @Inject
+    GiftRepository gifts;
     @Inject
     CustomerRepository customers;
     @Inject
@@ -145,9 +145,9 @@ public class InvitationService {
         return situationToInvite().flatMap(possible -> inviter(by, addressKey(address), possible.settings())
                 .flatMap(inviter -> check(address, inviter, now)
                         .flatMap(former -> {
-                            var token = token();
+                            var token = Links.token();
                             var business = possible.business();
-                            var invitation = Invitation.send(hash(token), addressKey(address), address, inviter,
+                            var invitation = Invitation.send(Links.hash(token), addressKey(address), address, inviter,
                                     business.languages().contains(language) ? language : business.defaultLanguage(),
                                     possible.settings().sessions(), now);
                             return replace(former, invitation)
@@ -203,6 +203,12 @@ public class InvitationService {
         });
     }
 
+    /** The e-mails the business sent in the last 24 hours. */
+    Uni<Long> sentToday(Instant now) {
+        var since = now.minus(Duration.ofDays(1));
+        return invitations.countSince(since).flatMap(n -> gifts.countSentSince(since).map(m -> n + m));
+    }
+
     /** Forgets the addresses of the links no longer working, for every business (each day). */
     public Uni<Integer> forgetAddresses() {
         return invitations.forgetAddresses(now());
@@ -254,7 +260,7 @@ public class InvitationService {
 
     /** The invitations sent to the address before, for one it may replace; refused otherwise. */
     private Uni<List<Invitation>> check(String address, Inviter inviter, Instant now) {
-        return invitations.countSince(now.minus(Duration.ofDays(1)))
+        return sentToday(now)
                 .invoke(n -> {
                     if (n >= MOST_PER_DAY) throw CustomerProblem.InvitationLimitReached.toException("%d a day".formatted(MOST_PER_DAY)).get();
                 })
@@ -309,7 +315,7 @@ public class InvitationService {
 
     private Uni<Invitation> byToken(String token) {
         if (token == null || token.isBlank()) throw unknown().get();
-        return invitations.byToken(hash(token)).onItem().ifNull().failWith(unknown());
+        return invitations.byToken(Links.hash(token)).onItem().ifNull().failWith(unknown());
     }
 
     private static Supplier<Problem.Exception> unknown() {
@@ -318,21 +324,6 @@ public class InvitationService {
 
     private static Instant now() {
         return Instant.now().truncatedTo(ChronoUnit.SECONDS);
-    }
-
-    private static String token() {
-        var bytes = new byte[32];
-        // made here: a native image refuses one made while it is built
-        new SecureRandom().nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    static String hash(String token) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
-        } catch (GeneralSecurityException e) {
-            throw new IllegalStateException(e);
-        }
     }
 
     /** The address's hash, of this business only: nobody can tell from it whether another one invited the address. */

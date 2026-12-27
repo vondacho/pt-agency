@@ -16,6 +16,7 @@ describe('CompleteProfilePage', () => {
   beforeEach(() => {
     localStorage.removeItem('pta-theme');
     localStorage.removeItem('pta-invitation');
+    localStorage.removeItem('pta-gift');
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
     });
@@ -89,6 +90,23 @@ describe('CompleteProfilePage', () => {
     const page = (await render({ authenticated: true, name: 'Alice', linked: true })).nativeElement as HTMLElement;
     expect(page.querySelector('form')).toBeNull();
     expect(page.textContent).toContain('Your profile is complete');
+  });
+
+  it('sends the gift they came with, and keeps what became of it', async () => {
+    localStorage.setItem('pta-gift', '{"token":"the-gift"}');
+    const fixture = await render({ authenticated: true, name: 'Erin', linked: false });
+    const page = fixture.nativeElement as HTMLElement;
+    vi.spyOn(fixture.componentInstance as unknown as { navigate: (url: string) => void }, 'navigate').mockImplementation(() => {});
+    expect(page.querySelector('[data-gift]')?.textContent).toContain('Your gift will be added');
+    for (const [name, value] of [['birth', '1992-03-04'], ['gender', 'FEMALE'], ['zip', '1003'], ['city', 'Lausanne']]) set(page, name, value);
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    const signUp = http.expectOne('/api/me/participant');
+    expect(signUp.request.body.gift).toBe('the-gift');
+    expect(signUp.request.body.invitation).toBeUndefined();
+    signUp.flush({ participant: 'p1', known: false, gift: 'FAILED' });
+    await settle();
+    expect(localStorage.getItem('pta-gift')).toBe('{"token":"the-gift","outcome":"FAILED"}');
+    http.expectOne('/api/me/session/refresh').flush(null);
   });
 
   it('has who was invited choose their free session, and sends it with the profile', async () => {

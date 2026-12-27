@@ -38,6 +38,14 @@ public enum CustomerProblem implements Problem {
     InvitationLimitReached("No invitation left: %s."),
     SessionNotOffered("This session is not offered with an invitation."),
     InvitationNotSent("The invitation could not be sent: try again later."),
+    GiftsUnavailable("Gifts are not possible: %s."),
+    GiftUnknown("There is no such gift."),
+    GiftNotOpen("This gift is no longer open: %s."),
+    NotGiftable("%s can't be offered: only a subscription or a pass on sale can."),
+    GiftMessageInvalid("The message is not valid: %s."),
+    GiftLimitReached("No more gifts for now: %s."),
+    GiftBeingSent("The gift is being sent: try again in a minute."),
+    GiftNotSent("The gift could not be sent: try again later."),
     ServiceUnavailable("Service %s is unavailable: %s");
 
     private final String text;

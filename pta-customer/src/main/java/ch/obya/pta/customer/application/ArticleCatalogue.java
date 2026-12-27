@@ -18,10 +18,11 @@ public interface ArticleCatalogue {
      * @param name     the article's name
      * @param trial    an article to try the business (profile tag TRIAL): for newcomers only
      * @param session  a session (profile tag SESSION), not what gives access to some
+     * @param giftable a subscription or a pass on sale to customers, no trial: may be offered to someone
      */
-    record Terms(Period duration, Quota quota, String name, boolean trial, boolean session) {
+    record Terms(Period duration, Quota quota, String name, boolean trial, boolean session, boolean giftable) {
         public Terms(Period duration, Quota quota) {
-            this(duration, quota, null, false, false);
+            this(duration, quota, null, false, false, false);
         }
 
         /** Sessions included, 0 when unlimited. */

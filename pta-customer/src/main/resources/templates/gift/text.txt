@@ -1,0 +1,18 @@
+{texts.offers}
+{texts.offered}
+
+{#if message}
+{message}
+
+{/if}
+{texts.how}
+
+{texts.use}:
+{link}
+
+{texts.validity}
+
+{business}
+
+--
+{texts.why}
