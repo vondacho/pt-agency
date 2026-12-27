@@ -81,7 +81,7 @@ label {
   }
 }
 
-input:not([type='checkbox']) {
+input:not([type='checkbox'], [type='radio']) {
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
@@ -98,6 +98,14 @@ input:not([type='checkbox']) {
   &[aria-invalid='true'] {
     border-color: var(--caution);
   }
+}
+
+.gift {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .field-error {

@@ -26,6 +26,18 @@ public enum CustomerProblem implements Problem {
     TrialForNewcomers("%s is for newcomers, to try: you have already been a customer."),
     NotASession("%s is not a session: a free pass is for one session."),
     FreePassAlreadyHeld("This customer still has an unused free pass for this session."),
+    InvitationLimitInvalid("A client's yearly invitations are between 1 and %s."),
+    InvitationsUnavailable("Invitations are not possible: %s."),
+    InvitationUnknown("There is no such invitation."),
+    InvitationNotOpen("This invitation is no longer open: %s."),
+    InvitationForNewClients("The invitation is for a new client."),
+    InvitationAlreadySent("An invitation was just sent to this address."),
+    AlreadyClient("This address belongs to a client already."),
+    AddressNotInvitable("This address can't be invited."),
+    ClientsMayNotInvite("Clients of this business do not send invitations."),
+    InvitationLimitReached("No invitation left: %s."),
+    SessionNotOffered("This session is not offered with an invitation."),
+    InvitationNotSent("The invitation could not be sent: try again later."),
     ServiceUnavailable("Service %s is unavailable: %s");
 
     private final String text;

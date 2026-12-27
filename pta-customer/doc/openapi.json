@@ -2,6 +2,23 @@
   "openapi" : "3.1.0",
   "components" : {
     "schemas" : {
+      "Acceptance" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          },
+          "customer" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "session" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "registering" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ArticleId" : {
         "type" : "object",
         "properties" : {
@@ -127,6 +144,71 @@
         "format" : "date-time",
         "examples" : [ "2022-03-10T16:15:50Z" ]
       },
+      "InvitationDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "address" : {
+            "type" : "string"
+          },
+          "inviter" : {
+            "$ref" : "#/components/schemas/Inviter"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "expiresAt" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "customer" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "customerName" : {
+            "type" : "string"
+          },
+          "session" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "passGiven" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "Inviter" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "$ref" : "#/components/schemas/Kind"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Kind" : {
+        "type" : "string",
+        "enum" : [ "OWNER", "STAFF", "COACH", "CUSTOMER" ]
+      },
+      "Left" : {
+        "type" : "object",
+        "properties" : {
+          "left" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "LocalDate" : {
         "type" : "string",
         "format" : "date",
@@ -148,6 +230,20 @@
           }
         }
       },
+      "NewInvitation" : {
+        "type" : "object",
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "inviter" : {
+            "$ref" : "#/components/schemas/Inviter"
+          }
+        }
+      },
       "NewRequest" : {
         "type" : "object",
         "properties" : {
@@ -161,6 +257,25 @@
         "properties" : {
           "newcomer" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "Offer" : {
+        "type" : "object",
+        "properties" : {
+          "state" : {
+            "$ref" : "#/components/schemas/State"
+          },
+          "inviter" : {
+            "type" : "string"
+          },
+          "sessions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid",
+              "pattern" : "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+            }
           }
         }
       },
@@ -216,6 +331,33 @@
           }
         }
       },
+      "SettingsDto" : {
+        "type" : "object",
+        "properties" : {
+          "sessions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid",
+              "pattern" : "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+            }
+          },
+          "clientsMayInvite" : {
+            "type" : "boolean"
+          },
+          "perClientPerYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "obstacle" : {
+            "type" : "string"
+          }
+        }
+      },
+      "State" : {
+        "type" : "string",
+        "enum" : [ "SENT", "USED", "CANCELLED", "EXPIRED" ]
+      },
       "SubscriptionDto" : {
         "type" : "object",
         "properties" : {
@@ -267,6 +409,14 @@
             "$ref" : "#/components/schemas/UUID"
           },
           "payment" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Token" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
             "type" : "string"
           }
         }
@@ -1286,6 +1436,338 @@
         },
         "summary" : "Charge",
         "tags" : [ "Customer Resource" ]
+      }
+    },
+    "/invitation-settings" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Settings",
+        "tags" : [ "Invitation Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      },
+      "put" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SettingsDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Decide",
+        "tags" : [ "Invitation Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
+    "/invitations" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "inviter",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InvitationDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InvitationDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Sent",
+        "tags" : [ "Invitation Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewInvitation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InvitationDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InvitationDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Invite",
+        "tags" : [ "Invitation Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
+    "/invitations/acceptance" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Acceptance"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InvitationDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InvitationDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Accept",
+        "tags" : [ "Invitation Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
+    "/invitations/left/{customer}" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "customer",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Left"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Left"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Left",
+        "tags" : [ "Invitation Resource" ]
+      }
+    },
+    "/invitations/lookup" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Token"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Offer"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Look Up",
+        "tags" : [ "Invitation Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
+    "/invitations/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "inviter",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Cancel",
+        "tags" : [ "Invitation Resource" ]
       }
     },
     "/subscription-requests" : {

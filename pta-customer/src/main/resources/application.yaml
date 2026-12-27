@@ -53,6 +53,14 @@ quarkus:
       url: ${PTA_SHOPPING_URL:http://localhost:8083}
       connect-timeout: 2000
       read-timeout: 5000
+    # pta-tenant: the business an invitation is sent for (name, languages, contact, its site's host)
+    tenant:
+      url: ${PTA_TENANT_URL:http://localhost:8086}
+      connect-timeout: 2000
+      read-timeout: 5000
+  # Invitations, from the platform's mailbox (production: application-prod.yaml)
+  mailer:
+    from: ${PTA_SMTP_FROM:no-reply@localhost}
 
 # The business that ran alone before several shared the platform: its documents, and the messages that name no
 # business, are its own.
@@ -91,6 +99,11 @@ quarkus:
 pta:
   tenant:
     legacy: ${PTA_TENANT_LEGACY:francois-marques}
+  invitation:
+    # the site of a business, {host} its host in pta-tenant (another one: PTA_INVITATION_SITE)
+    site: https://{host}
+    # the key of the hashes that tell an address invited before; another one forgets who was
+    hash-key: development-only
 
 # pta-booking's events: the sessions paid with a pass (SubscriptionCharged) and given back (SubscriptionCredited),
 # through the durable consumer pta-customer on the stream PTA_BOOKING. A message that failed is given again later, up

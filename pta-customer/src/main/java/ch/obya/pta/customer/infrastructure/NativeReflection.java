@@ -9,6 +9,11 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
  * class goes here too.
  */
 @RegisterForReflection(classNames = {
+        "ch.obya.pta.customer.domain.aggregate.Invitation",
+        "ch.obya.pta.customer.domain.aggregate.Invitation$Inviter",
+        "ch.obya.pta.customer.domain.aggregate.Invitation$Inviter$Kind",
+        "ch.obya.pta.customer.domain.aggregate.Invitation$Status",
+        "ch.obya.pta.customer.domain.vo.InvitationSettings",
         "ch.obya.pta.customer.domain.entity.SubscriptionRequest$Status",
         "ch.obya.pta.customer.domain.vo.Person$Gender",
         "ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument",

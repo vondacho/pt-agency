@@ -8,6 +8,15 @@ quarkus:
     jdbc:
       url: jdbc:postgresql://${PTA_POSTGRESQL_HOST}:${PTA_POSTGRESQL_PORT:5432}/${PTA_POSTGRESQL_DATABASE:pta}
 
+  # The platform's mailbox (the one Zitadel sends from), over TLS from the start of the exchange (STARTTLS)
+  mailer:
+    host: ${PTA_SMTP_HOST}
+    port: ${PTA_SMTP_PORT:587}
+    start-tls: REQUIRED
+    username: ${PTA_SMTP_USER}
+    password: ${PTA_SMTP_PASSWORD}
+    from: ${PTA_SMTP_FROM}
+
   # NATS from the environment: PTA_NATS_URL nats://host:4222 or tls://host:4222
   messaging:
     nats:
@@ -15,3 +24,7 @@ quarkus:
         servers: ${PTA_NATS_URL}
         username: ${PTA_NATS_USERNAME:}
         password: ${PTA_NATS_PASSWORD:}
+
+pta:
+  invitation:
+    hash-key: ${PTA_INVITATION_HASH_KEY}

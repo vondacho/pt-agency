@@ -98,6 +98,8 @@ is registered in the console with the hosts `PTA_WWW_HOST` (customers), `PTA_OFF
 2. **PostgreSQL**: a database `pta` (`create database pta;`), then `pta-schemas.sql` run in it as its owner.
 3. **Stripe**, test mode: in the Dashboard, two webhook endpoints at the URL above, one for the account's events, one
    for Connect's (`account.updated`); their signing secrets and the secret key `sk_test_…` in `pta-invoicing.env`.
+   **The mailbox** invitations are sent from: its password, as given to Zitadel's setup, as `PTA_SMTP_PASSWORD` in
+   `pta-customer.env`.
 4. **The Secrets**: for each of `pta-nats`, `pta-tenant`, `pta-shopping`, `pta-training`, `pta-customer`,
    `pta-booking`, `pta-invoicing` and the four `pta-*-portal-zitadel`:
    `kubectl -n pta create secret generic <name> --from-env-file=.env/secrets/<name>.env`.

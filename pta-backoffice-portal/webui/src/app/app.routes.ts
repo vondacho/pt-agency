@@ -10,6 +10,7 @@ export const routes: Routes = [
   { path: 'articles/:id', loadComponent: () => import('./articles/article-form-page').then(m => m.ArticleFormPage), title: 'titles.article' },
   { path: 'requests', component: RequestsPage, title: 'titles.requests' },
   { path: 'customers', loadComponent: () => import('./customers/customers-page').then(m => m.CustomersPage), title: 'titles.customers' },
+  { path: 'invitations', loadComponent: () => import('./invitations/invitations-page').then(m => m.InvitationsPage), title: 'titles.invitations' },
   { path: 'customers/:id', loadComponent: () => import('./customers/customer-page').then(m => m.CustomerPage), title: 'titles.customer' },
   { path: 'sessions', loadComponent: () => import('./sessions/sessions-page').then(m => m.SessionsPage), title: 'titles.sessions' },
   { path: 'sessions/new', loadComponent: () => import('./sessions/session-form-page').then(m => m.SessionFormPage), title: 'titles.newSession' },

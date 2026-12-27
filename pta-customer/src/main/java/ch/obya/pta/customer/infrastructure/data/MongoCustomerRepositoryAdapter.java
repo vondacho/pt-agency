@@ -55,6 +55,12 @@ public class MongoCustomerRepositoryAdapter implements CustomerRepository {
                 .map(l -> l.stream().map(MongoCustomerEntity::toDomain).toList());
     }
 
+    @Override
+    public Uni<Boolean> knows(String address) {
+        var same = Filters.regex("email", "^" + java.util.regex.Pattern.quote(address) + "$", "i");
+        return MongoCustomerEntity.count(tenant.filter(same)).map(n -> n > 0);
+    }
+
     /**
      * Creates or updates a customer together with its subscriptions, which are not part of {@link Customer.State}.
      */

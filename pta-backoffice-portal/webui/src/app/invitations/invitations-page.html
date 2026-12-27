@@ -1,0 +1,102 @@
+<p><a routerLink="/customers">‹ {{ t('customer.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t('invitations.title') }}</h1>
+  <span class="muted">{{ t('invitations.lead') }}</span>
+</div>
+
+@if (done(); as message) { <p class="message is-ok" role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
+
+@if (settings(); as s) {
+  @if (s.obstacle === 'DEMO') {
+    <p class="message is-kept">{{ t('invitations.demo') }}</p>
+  } @else if (s.obstacle === 'NO_SITE') {
+    <p class="message is-kept">{{ t('invitations.noSite') }}</p>
+  } @else if (s.obstacle === 'NO_SESSION') {
+    <p class="message is-kept">{{ t(auth.owner() ? 'invitations.chooseFirst' : 'invitations.notOpen') }}</p>
+  } @else {
+    <section class="panel" data-invite>
+      <h2>{{ t('invitations.invite') }}</h2>
+      <form class="form" (submit)="$event.preventDefault(); send()">
+        <label class="field"><span>{{ t('invitations.address') }}</span>
+          <input type="email" name="address" required autocomplete="off" maxlength="254" [value]="address()" (input)="address.set($any($event.target).value)">
+        </label>
+        @if (languages().length > 1) {
+          <label class="field"><span>{{ t('invitations.language') }}</span>
+            <select name="language" (change)="language.set($any($event.target).value)">
+              @for (l of languages(); track l) { <option [value]="l" [selected]="l === language()">{{ langNames[l] }}</option> }
+            </select>
+          </label>
+        }
+        <p class="muted wide">{{ t('invitations.terms') }}</p>
+        <div class="actions wide">
+          <button type="submit" class="button is-primary" [disabled]="busy() || !address().trim()">{{ t('invitations.send') }}</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (auth.owner() && s.obstacle !== 'DEMO') {
+    <section class="panel" data-settings>
+      <h2>{{ t('invitations.settings') }}</h2>
+      <form class="form" (submit)="$event.preventDefault(); saveSettings()">
+        <fieldset class="field wide">
+          <legend>{{ t('invitations.sessions') }}</legend>
+          @for (a of sessions(); track a.id) {
+            <label class="field inline">
+              <input type="checkbox" [checked]="chosen().includes(a.id)" (change)="toggle(a.id, $any($event.target).checked)">
+              {{ a.name }}
+            </label>
+          } @empty { <p class="muted">{{ t('customer.noSession') }}</p> }
+        </fieldset>
+        <div class="actions wide">
+          <button type="submit" class="button" [class.is-primary]="s.obstacle === 'NO_SESSION'" [disabled]="busy()">{{ t('common.save') }}</button>
+        </div>
+      </form>
+    </section>
+  }
+}
+
+<h2>{{ t('invitations.sentOnes') }}</h2>
+@if (invitations.error()) {
+  <p class="message" role="alert">{{ t('invitations.unavailable') }}</p>
+} @else if (invitations.isLoading() && !invitations.hasValue()) {
+  <p class="muted">{{ t('common.loading') }}</p>
+} @else if (rows().length === 0) {
+  <p class="empty">{{ t('invitations.none') }}</p>
+} @else {
+  <div class="scroll">
+    <table class="list">
+      <thead>
+        <tr><th ptaSort="address" [sorting]="sorting">{{ t('invitations.whom') }}</th><th ptaSort="by" [sorting]="sorting">{{ t('invitations.by') }}</th><th ptaSort="sent" [sorting]="sorting">{{ t('invitations.sentOn') }}</th><th ptaSort="state" [sorting]="sorting">{{ t('common.status') }}</th><th><span class="visually-hidden">{{ t('common.actions') }}</span></th></tr>
+      </thead>
+      <tbody>
+        @for (i of rows(); track i.id) {
+          <tr [attr.data-invitation]="i.id">
+            <td>
+              @if (i.customer; as c) { <a [routerLink]="['/customers', c.id]">{{ c.name }}</a> }
+              @else if (i.address) { {{ i.address }} }
+              @else { <span class="muted">{{ t('invitations.forgotten') }}</span> }
+            </td>
+            <td>{{ i.inviter }} <span class="muted">{{ t(kinds[i.inviterKind]) }}</span></td>
+            <td>{{ moment(i.sentAt) }}</td>
+            <td>
+              @switch (i.state) {
+                @case ('SENT') { <span class="badge">{{ t('invitations.waiting') }}</span> <div class="muted">{{ t('invitations.until', { date: moment(i.expiresAt) }) }}</div> }
+                @case ('USED') { <span class="badge is-ok">{{ t('invitations.registered') }}</span> @if (i.session) { <div class="muted">{{ i.session }}</div> } }
+                @case ('EXPIRED') { <span class="badge">{{ t('invitations.expired') }}</span> }
+                @case ('CANCELLED') { <span class="badge">{{ t('customer.cancelled') }}</span> }
+              }
+            </td>
+            <td>
+              <div class="row-actions">
+                @if (i.address && i.state !== 'USED' && !settings()?.obstacle) { <button type="button" class="button" [disabled]="busy()" (click)="again(i)">{{ t('invitations.again') }}</button> }
+                @if (i.state === 'SENT') { <button type="button" class="button" [disabled]="busy()" (click)="cancel(i)">{{ t('customer.cancelOffer') }}</button> }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

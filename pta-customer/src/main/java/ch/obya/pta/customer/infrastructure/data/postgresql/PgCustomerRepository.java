@@ -72,6 +72,11 @@ public class PgCustomerRepository implements CustomerRepository {
         return list(Where.of("data->'requests' @> ?::text::jsonb", "[{\"status\":\"" + status.name() + "\"}]"));
     }
 
+    @Override
+    public Uni<Boolean> knows(String address) {
+        return customers.count(business(), Where.of("lower(data->>'email') = lower(?)", address)).map(n -> n > 0);
+    }
+
     /** Creates or updates a customer together with its subscriptions, which are not part of {@link Customer.State}. */
     @Override
     public Uni<CustomerId> save(Entity<Customer, CustomerId, Customer.State> entity) {

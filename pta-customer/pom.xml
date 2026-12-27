@@ -8,7 +8,7 @@
         <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
     </parent>
     <artifactId>pta-customer</artifactId>
-    <version>0.18.0</version>
+    <version>0.19.0</version>
     <packaging>jar</packaging>
     <properties>
         <!-- MongoDB adapters (Mongo*.java), kept for later: compiled with the Maven profile mongodb only -->
@@ -36,6 +36,15 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest-client-jackson</artifactId>
+        </dependency>
+        <!-- invitations by e-mail, and the daily forgetting of their addresses -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-mailer</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-scheduler</artifactId>
         </dependency>
         <!-- pta-booking's events (sessions paid with a pass), on NATS JetStream -->
         <dependency>
@@ -84,6 +93,20 @@
                     <testExcludes>
                         <exclude>${pta.storage.mongodb.sources}</exclude>
                     </testExcludes>
+                </configuration>
+            </plugin>
+            <!-- the packaged service, tested with production's settings, does not start without these; it sends nothing -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <environmentVariables>
+                        <PTA_SMTP_HOST>localhost</PTA_SMTP_HOST>
+                        <PTA_SMTP_USER>test</PTA_SMTP_USER>
+                        <PTA_SMTP_PASSWORD>test</PTA_SMTP_PASSWORD>
+                        <PTA_SMTP_FROM>no-reply@localhost</PTA_SMTP_FROM>
+                        <PTA_INVITATION_HASH_KEY>test</PTA_INVITATION_HASH_KEY>
+                    </environmentVariables>
                 </configuration>
             </plugin>
         </plugins>

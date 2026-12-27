@@ -88,7 +88,7 @@ Then open http://localhost:8081 and sign in with one of the development accounts
 Passwords are in that file.
 
 Anyone can also sign up on pta-customers-portal ("Create an account" on the sign-in page): the verification e-mail lands in
-GreenMail (http://localhost:8090), then the new participant completes their profile and can book.
+GreenMail (http://localhost:8090; invitations too), then the new participant completes their profile and can book.
 
 Each service stores its data in PostgreSQL, in a schema of its own: a row per aggregate, its state a JSONB document
 ([pta-storage](pta-storage/README.md), [ADR 0007](docs/architecture/0007-postgresql-documents.md)); Dev Services start

@@ -100,4 +100,58 @@ describe('signing up', () => {
     expect(String(refreshed.headers['set-cookie'])).toMatch(/Max-Age=0|Expires=Thu, 01 Jan 1970/);
     expect((await request(s.app).post('/api/me/session/refresh').set('Cookie', erin)).status).toBe(403);
   });
+
+  describe('with an invitation', () => {
+    const ZUMBA = randomUUID();
+    const invitation = { token: 'the-token', session: ZUMBA };
+    const accepted = () => s.stub.received('POST', '/invitations/acceptance').map((r) => r.body);
+
+    it('gives a new participant their free pass', async () => {
+      s.stub.on('POST', '/invitations/acceptance', { json: { state: 'USED', passGiven: true } });
+      const done = await signUp(erin, { ...PROFILE, invitation });
+      expect([done.status, done.body]).toEqual([201, { participant: NEW, known: false, invitation: 'GIVEN' }]);
+      expect(accepted()).toEqual([{ token: 'the-token', customer: NEW, session: ZUMBA, registering: true }]);
+    });
+
+    it('is not for a participant known already, unless they were just created', async () => {
+      s.stub.on('GET', '/customers', { json: [{ id: { id: KNOWN } }] });
+      s.stub.on('POST', '/invitations/acceptance', { status: 409, json: { code: 'InvitationForNewClients' } });
+      const done = await signUp(erin, { ...PROFILE, invitation });
+      expect([done.status, done.body]).toEqual([201, { participant: KNOWN, known: true, invitation: 'REFUSED' }]);
+      expect(accepted()).toEqual([{ token: 'the-token', customer: KNOWN, session: ZUMBA, registering: false }]);
+    });
+
+    it('registers all the same when the pass cannot be given yet, asked again later', async () => {
+      s.stub.on('POST', '/invitations/acceptance', { status: 502, json: {} });
+      const done = await signUp(erin, { ...PROFILE, invitation });
+      expect([done.status, done.body.invitation]).toEqual([201, 'FAILED']);
+      expect(linked()).toEqual([NEW]);
+      expect(accepted()).toHaveLength(2);
+
+      s.stub.on('POST', '/invitations/acceptance', { json: { state: 'USED', passGiven: true } });
+      const again = (cookie: string) => request(s.app).post('/api/me/invitation').set('Cookie', cookie).set('X-PTA-Request', '1')
+        .send({ ...invitation, customer: KNOWN });
+      expect((await again(erin)).status).toBe(403);
+      expect((await again(s.alice)).body).toEqual({ invitation: 'GIVEN' });
+      expect(accepted()[2]).toEqual({ token: 'the-token', customer: ALICE, session: ZUMBA, registering: false });
+    });
+
+    it('needs the free session chosen', async () => {
+      expect((await signUp(erin, { ...PROFILE, invitation: { token: 'the-token' } })).status).toBe(400);
+      expect(s.stub.received('POST', '/customers')).toHaveLength(0);
+    });
+
+    it('shows anyone with the link what it offers', async () => {
+      const lookUp = (header = '1') => request(s.app).post('/api/invitations/lookup').set('X-PTA-Request', header).send({ token: 'the-token' });
+      s.stub.on('POST', '/invitations/lookup', { json: { state: 'SENT', inviter: 'Lia', sessions: [ZUMBA] } });
+      s.stub.on('GET', '/articles', { json: [{ id: { id: randomUUID() }, name: { content: 'Yoga' } },
+        { id: { id: ZUMBA }, name: { content: 'Zumba' }, translations: { fr: { name: 'Zumba fr' } } }] });
+      expect((await lookUp()).body).toMatchObject({ state: 'SENT', inviter: 'Lia', sessions: [{ id: ZUMBA, name: 'Zumba' }] });
+      expect((await lookUp('')).status).toBe(403);
+      s.stub.on('POST', '/invitations/lookup', { status: 404, json: {} });
+      expect((await lookUp()).body).toEqual({ state: 'UNKNOWN', sessions: [] });
+      s.stub.on('POST', '/invitations/lookup', { status: 500, json: {} });
+      expect((await lookUp()).status).toBe(502);
+    });
+  });
 });
