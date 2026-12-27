@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, resource, signal } from '@angular/core';
 
 import { moment, problemDetail } from '../api';
 import { lang, LANG_NAMES, languages, t, tp } from '../i18n/i18n';
@@ -28,7 +28,8 @@ export class InvitationsPage {
   protected readonly rows = computed(() => this.sorting.sort(this.mine()?.sent ?? []));
 
   protected readonly address = signal('');
-  protected readonly language = signal<string>(lang());
+  /** the e-mail's: the site's, whenever that changes, until another is picked */
+  protected readonly language = linkedSignal<string>(() => lang());
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly done = signal('');

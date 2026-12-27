@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { setLang } from '../i18n/i18n';
 import { ptaRequestHeader } from '../api';
 import { InvitationsPage } from './invitations-page';
 
@@ -62,6 +63,27 @@ describe('InvitationsPage', () => {
     fixture.detectChanges();
     expect(page.querySelector('[data-invite]')?.textContent).toContain('You can invite 1 more person this year.');
     expect(page.querySelector('[role=status]')?.textContent).toBe('Invitation sent to new@example.test.');
+  });
+
+  it('writes in the language picked, the site’s at first', async () => {
+    const { fixture, page } = await render(false);
+    const select = page.querySelector<HTMLSelectElement>('[name=language]')!;
+    expect(select.value).toBe('en');
+    setLang('fr');
+    fixture.detectChanges();
+    expect(select.value).toBe('fr');
+    select.value = 'de';
+    select.dispatchEvent(new Event('change'));
+    const address = page.querySelector<HTMLInputElement>('[name=address]')!;
+    address.value = 'new@example.test';
+    address.dispatchEvent(new Event('input'));
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    const call = http.expectOne(r => r.method === 'POST');
+    expect(call.request.body).toEqual({ address: 'new@example.test', language: 'de' });
+    call.flush({ detail: 'x' }, { status: 409, statusText: 'Conflict' });
+    await settle();
+    setLang('en');
+    localStorage.removeItem('pta-lang');
   });
 
   it('sends again in the same language, only while the address is known', async () => {

@@ -70,7 +70,7 @@ export function invitationRoutes(api: Router, services: Services, participantOf:
       const articles = wanted.size === 0 ? []
         : await services.shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SESSION'] } }));
       res.json({
-        state: offer.state, inviter: offer.inviter ?? null,
+        state: offer.state, inviter: offer.inviter ?? null, language: offer.language,
         sessions: articles.filter((a) => wanted.has(a.id?.id)).map((a) => ({ id: a.id.id, name: a.name?.content, names: namesOf(a) })),
       });
     } catch (failure) {
