@@ -254,6 +254,11 @@ its own such as `zumba.lc-impact.ch`) ✏️:
    kubectl get certificate | grep <host with dashes>     # READY True
    curl -sI https://<host>/ | head -1                    # 404 until step 3
    ```
+   The deployments from GitHub have their own copy of that file, the secret `PTA_JCLOUD_ENV`: give it the new one, or
+   the next of them takes the host away again:
+   ```sh
+   gh secret set PTA_JCLOUD_ENV --env jcloud < .env/deploy/.jcloud.env
+   ```
 3. In the console, the business: add the host for its portal (keep the others), save, then **bring up to date**:
    sign-in then accepts the address (the portal's app at Zitadel comes back to it).
 
@@ -300,20 +305,32 @@ diff <(helm get manifest pta-zitadel) \
 
 ## 13. Demo businesses
 
-Six made-up businesses, `demo-*` ([demo/README.md](../demo/README.md)), with no online payment. Their accounts'
+Seven made-up businesses, `demo-*` ([demo/README.md](../demo/README.md)), with no online payment. Their accounts'
 passwords are in `demo/.passwords.env` (not in git).
 
 First time ✏️:
 1. DNS: for each business, `<slug>.operhythm.online`, `<slug>.office.operhythm.online` and
    `<slug>.coach.operhythm.online` to the ingress node (section 11, step 1).
 2. Add them to `.env/deploy/.jcloud.env`: `demo/demo.sh add all --dry-run` prints the three lists at its end, for
-   `PTA_WWW_EXTRA_HOSTS`, `PTA_OFFICE_EXTRA_HOSTS` and `PTA_COACH_EXTRA_HOSTS`. Then deploy the three portals and wait
-   for the certificates (section 11, step 2).
+   `PTA_WWW_EXTRA_HOSTS`, `PTA_OFFICE_EXTRA_HOSTS` and `PTA_COACH_EXTRA_HOSTS`. Then give
+   GitHub its copy, deploy the three portals and wait for the certificates (section 11, step 2).
 3. Add them:
    ```sh
    demo/demo.sh add demo-gym          # one first: check its three portals and a sign-in
    demo/demo.sh add all
    ```
+
+One more later, its folder merged into `demo/businesses` ✏️, e.g. `demo-winter-scooter`:
+1. Its three hosts, printed at the end of `demo/demo.sh add demo-winter-scooter --dry-run`: a DNS record for each.
+2. Each **added** to the end of its list in `.env/deploy/.jcloud.env`, after a comma: the dry run prints the new
+   business's alone, and what a list no longer has loses its address. Then GitHub's copy, and the three portals:
+   ```sh
+   for h in demo-winter-scooter{,.office,.coach}.operhythm.online; do dig +short $h; done   # 🔎 the ingress node's IP, three times
+   gh secret set PTA_JCLOUD_ENV --env jcloud < .env/deploy/.jcloud.env
+   scripts/deploy-services.sh pta-customers-portal pta-backoffice-portal pta-coaches-portal
+   kubectl get certificate | grep demo-winter-scooter                                       # 🔎 READY True, three times
+   ```
+3. The business: `demo/demo.sh add demo-winter-scooter`. The others are left as they are.
 
 Then ✏️:
 
