@@ -107,21 +107,26 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
       cancellationHours: details.cancellationHours,
       cancellableUntil: deadline,
       cancellationOpen: deadline == null || Date.now() < new Date(deadline).getTime(),
-      access: access ?? [],
+      access: (access ?? []).map((a) => (a.offered && article ? { ...a, name: article.name?.content ?? a.name, names: namesOf(article) } : a)),
       youHoldOne: linked == null || access == null ? null : access.some((a) => a.held),
       incomplete: article === undefined || access === undefined,
     });
   });
 
-  /** Subscriptions and passes opening the session: those on sale, and those the participant holds on its day. */
+  /**
+   * Subscriptions and passes opening the session: those on sale, and those the participant holds on its day, a free pass
+   * for it first.
+   */
   async function accessTo(req: Request, details: Json, linked: string | undefined): Promise<Json[]> {
     const day: string = details.session?.day;
     const held = async () => {
-      if (linked == null) return new Set<string>();
-      const subscriptions = await customer.get<Json[]>(`/customers/${linked}/subscriptions`, services.of(req));
-      return new Set(subscriptions
-        .filter((s) => s.validity == null || (day >= s.validity.from && (s.validity.to == null || day <= s.validity.to)))
-        .map((s) => s.articleId?.id));
+      if (linked == null) return { articles: new Set<string>(), free: false };
+      const subscriptions = (await customer.get<Json[]>(`/customers/${linked}/subscriptions`, services.of(req)))
+        .filter((s) => s.validity == null || (day >= s.validity.from && (s.validity.to == null || day <= s.validity.to)));
+      return {
+        articles: new Set(subscriptions.filter((s) => !s.offered).map((s) => s.articleId?.id)),
+        free: subscriptions.some((s) => s.offered && s.credits > 0 && s.articleId?.id === details.articleId),
+      };
     };
     const kinds = ['SUBSCRIPTION', 'PASS'];
     const [eligible, all, onSale, holds] = await Promise.all([
@@ -131,14 +136,15 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
       held(),
     ]);
     const saleIds = new Set(onSale.map((a) => a.id?.id));
-    return all
+    const free = holds.free ? [{ id: details.articleId, name: details.session?.title, onSale: false, held: true, offered: true }] : [];
+    return [...free, ...all
       .filter((a) => eligible.some((e) => e.id === a.id?.id))
       .map((a) => ({
-        id: a.id.id, name: a.name?.content, names: namesOf(a), onSale: saleIds.has(a.id.id), held: holds.has(a.id.id), trial: has(a, 'TRIAL'),
+        id: a.id.id, name: a.name?.content, names: namesOf(a), onSale: saleIds.has(a.id.id), held: holds.articles.has(a.id.id), trial: has(a, 'TRIAL'),
         price: a.price?.value ?? null,
       }))
       .filter((a) => a.onSale || a.held)
-      .sort((a, b) => Number(b.held) - Number(a.held) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      .sort((a, b) => Number(b.held) - Number(a.held) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))];
   }
 
   /** Books a seat (or a place on the waiting list) for the signed-in participant. */

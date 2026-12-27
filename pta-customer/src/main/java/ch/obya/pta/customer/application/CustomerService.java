@@ -154,6 +154,19 @@ public class CustomerService {
                         .flatMap(purchased -> repository.save(c).replaceWith(purchased)));
     }
 
+    /** The business gives the customer a free pass for one session of the article, valid one month from today. */
+    public Uni<Subscription> offerSession(CustomerId customerId, ArticleId session) {
+        return catalogue.termsOf(session)
+                .invoke(terms -> {
+                    if (!terms.session()) throw CustomerProblem.NotASession.toException(terms.name()).get();
+                })
+                .flatMap(terms -> findOne(customerId))
+                .flatMap(c -> {
+                    var pass = c.offer(session, LocalDate.now());
+                    return repository.save(c).replaceWith(pass);
+                });
+    }
+
     /**
      * Whether the customer can buy the article from {@code from}, checked before taking a payment: not when it would
      * overlap a subscription they hold ({@code heldUntil} its last day), nor a trial for who is no newcomer.

@@ -11,7 +11,9 @@ public record SubscriptionDto(
     ArticleId articleId,
     Validity validity,
     Quota quota,
-    Integer credits) {
+    Integer credits,
+    /* a free pass, for one session of the article */
+    boolean offered) {
 
     public static SubscriptionDto from(Subscription subscription) {
         var state = subscription.state();
@@ -20,7 +22,8 @@ public record SubscriptionDto(
                 subscription.articleId(),
                 state.validity(),
                 state.quota(),
-                state.credits()
+                state.credits(),
+                subscription.offered()
         );
     }
 }

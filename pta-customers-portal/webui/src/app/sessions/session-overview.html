@@ -107,7 +107,9 @@
               <div>
                 <dt>{{ t('overview.subscription') }}</dt>
                 <dd>
-                  @if (o.youHoldOne === true) {
+                  @if (free(); as f) {
+                    <p class="ok">{{ t('home.freeSession', { name: translated(f.name, f.names) }) }}</p>
+                  } @else if (o.youHoldOne === true) {
                     <p class="ok">{{ t('overview.youHaveOne', { names: heldNames() }) }}</p>
                   } @else {
                     @if (o.access.length) {

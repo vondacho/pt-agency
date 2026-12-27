@@ -15,12 +15,12 @@ import { venueRoutes } from './venues.ts';
 
 /** The role every API call but {@code /api/me} requires. */
 export const STAFF = 'staff';
-/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace, its brand. */
+/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace, its brand, free passes. */
 export const OWNER = 'owner';
 
 /**
  * The business's back office, for its staff: everything behind sign-in; the API for the business's staff only (its
- * owner's for its payments' setup, its marketplace and its brand). The business is the host's, as pta-tenant registers it.
+ * owner's for its payments' setup, its marketplace, its brand and giving free passes). The business is the host's, as pta-tenant registers it.
  */
 export function createApp(config: Config) {
   const portal = businessPortal(config, 'BACKOFFICE', true);
@@ -54,7 +54,7 @@ export function createApp(config: Config) {
   api.use(requireRequestHeader);
 
   shopRoutes(api, services);
-  customerRoutes(api, services);
+  customerRoutes(api, services, requireRole(signIn, OWNER));
   sessionRoutes(api, services);
   venueRoutes(api, services);
   mapRoutes(api, config.map, new Geocoder(config.geocoderUrl));

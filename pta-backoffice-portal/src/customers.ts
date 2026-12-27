@@ -1,5 +1,5 @@
-import type { Router } from 'express';
-import { optionalDate, relayDetail, text, today, uuid } from '@pta/portal-kit';
+import type { RequestHandler, Router } from 'express';
+import { bodyUuid, optionalDate, problem, relayDetail, text, today, uuid } from '@pta/portal-kit';
 import { articleNames, compare, inBusiness, type Json, type Services } from './services.ts';
 
 const CUSTOMERS_UNAVAILABLE = 'The customers are temporarily unavailable.';
@@ -38,7 +38,7 @@ function address(a: Json | null | undefined): Json | null {
 }
 
 /** The customers (a searchable list, each with its subscriptions and requests) and the requests waiting at the desk. */
-export function customerRoutes(api: Router, services: Services): void {
+export function customerRoutes(api: Router, services: Services, ownerOnly: RequestHandler): void {
   const customers = services.customer;
   const relayCustomers = (f: unknown) => { throw relayDetail(f, CUSTOMERS_UNAVAILABLE); };
   const relayRequests = (f: unknown) => { throw relayDetail(f, REQUESTS_UNAVAILABLE); };
@@ -68,7 +68,9 @@ export function customerRoutes(api: Router, services: Services): void {
       return {
         id: s.id?.id ?? null, articleId: article, articleName: names.get(article) ?? null, from, to,
         quotaMax: s.quota?.max ?? null, credits: s.credits ?? null,
-        active: from != null && from <= day && (to == null || to >= day),
+        offered: s.offered === true,
+        // a free pass is over once used
+        active: from != null && from <= day && (to == null || to >= day) && !(s.offered === true && !s.credits),
       };
     }).sort((a, b) => (a.from == null ? (b.from == null ? 0 : 1) : b.from == null ? -1 : compare(b.from, a.from)));
     res.json({
@@ -88,6 +90,15 @@ export function customerRoutes(api: Router, services: Services): void {
         id: r.id, articleId: r.articleId, articleName: names.get(r.articleId) ?? null, requestedAt: r.requestedAt, status: r.status,
       })),
     });
+  });
+
+  /** The owner gives the customer a free pass: one session of the article, within a month from today. */
+  api.post('/customers/:id/free-passes', ownerOnly, async (req, res) => {
+    const id = uuid(req.params.id);
+    const articleId = bodyUuid((req.body as Json | undefined)?.articleId);
+    if (articleId == null) throw problem(400, 'Please choose a session.');
+    const pass = await customers.post<Json>(`/customers/${id}/free-passes`, inBusiness(req, { body: { articleId } })).catch(relayCustomers);
+    res.status(201).json({ id: pass.id?.id ?? null, articleId, from: pass.validity?.from ?? null, to: pass.validity?.to ?? null });
   });
 
   /** The pending requests (a subscription or pass paid at the desk), oldest first. */

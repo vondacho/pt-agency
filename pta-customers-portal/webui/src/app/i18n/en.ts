@@ -75,6 +75,8 @@ export const en = {
     noBooking: 'No booking yet.',
     findSession: 'Find a session',
     more: '+{n} more in the planning',
+    freeSession: 'Free session: {name}',
+    offered: 'Offered',
     mySubscriptions: 'My subscriptions',
     shop: 'Shop',
     subscriptionsFailed: 'Your subscriptions could not be loaded.',

@@ -108,6 +108,20 @@ describe('sessions and bookings', () => {
     expect(s.stub.received('GET', `/sessions/${SESSION}/details`)[0].query.get('participant')).toBe(ALICE);
   });
 
+  it('tells a participant they hold a free pass for the session, unused', async () => {
+    const pass = (credits: number, article = COURSE) => ({ id: { id: randomUUID() }, articleId: { id: article },
+      validity: { from: plusDays(DAY, -3), to: plusDays(DAY, 20) }, quota: { min: 0, max: 1 }, credits, offered: true });
+    const overview = async (...held: object[]) => {
+      s.stub.on('GET', `/customers/${ALICE}/subscriptions`, { json: held });
+      return (await request(s.app).get(`/api/sessions/${SESSION}/overview`).set('Cookie', s.alice)).body;
+    };
+    const free = await overview(pass(1));
+    expect(free.access[0]).toMatchObject({ id: COURSE, name: 'Bootcamp', offered: true, held: true, onSale: false });
+    expect(free.youHoldOne).toBe(true);
+    expect((await overview(pass(0))).youHoldOne).toBe(false);
+    expect((await overview(pass(1, randomUUID()))).youHoldOne).toBe(false);
+  });
+
   it('is incomplete but readable without the catalogue', async () => {
     s.stub.on('GET', `/articles/${COURSE}`, { status: 503 });
     s.stub.on('GET', `/articles/${COURSE}/subscriptions`, { status: 503 });

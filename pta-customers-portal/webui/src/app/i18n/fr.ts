@@ -77,6 +77,8 @@ export const fr: Messages = {
     noBooking: 'Aucune réservation pour le moment.',
     findSession: 'Trouver une séance',
     more: '+{n} de plus dans le planning',
+    freeSession: 'Séance offerte : {name}',
+    offered: 'Offerte',
     mySubscriptions: 'Mes abonnements',
     shop: 'Boutique',
     subscriptionsFailed: "Vos abonnements n'ont pas pu être chargés.",

@@ -138,10 +138,10 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     res.json(await translated(services, req, bookings));
   });
 
-  /** Names of every subscription and pass, including those no longer on sale. */
+  /** Names of every subscription and pass, and of the sessions free passes are for, including those no longer on sale. */
   async function articleNames(req: Request): Promise<Map<string, Named>> {
     try {
-      const articles = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SUBSCRIPTION', 'PASS'], onSale: false } }));
+      const articles = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SUBSCRIPTION', 'PASS', 'SESSION'], onSale: false } }));
       const names = new Map<string, Named>();
       for (const a of articles) if (!names.has(a.id.id)) names.set(a.id.id, { name: a.name?.content, names: namesOf(a) });
       return names;
@@ -154,7 +154,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     id: r.id, articleId: r.articleId, ...(names.get(r.articleId) ?? UNNAMED), requestedAt: r.requestedAt, status: r.status,
   });
 
-  /** Current and coming subscriptions, and pending requests. */
+  /** Current and coming subscriptions, unused free passes, and pending requests. */
   api.get('/me/subscriptions', async (req, res) => {
     const id = (await participantOf(req, res)).requireLinked();
     const day = today();
@@ -165,12 +165,13 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     const requests = await customer.get<Json[]>(`/customers/${id}/subscription-requests`, services.of(req)).catch(unavailable);
     res.json({
       subscriptions: subscriptions
-        .filter((s) => s.validity.to == null || s.validity.to >= day)
+        .filter((s) => (s.validity.to == null || s.validity.to >= day) && !(s.offered && !s.credits))
         .sort((a, b) => (a.validity.from < b.validity.from ? -1 : a.validity.from > b.validity.from ? 1 : 0))
         .map((s) => ({
           id: s.id.id, articleId: s.articleId.id, ...(names.get(s.articleId.id) ?? UNNAMED),
           from: s.validity.from, to: s.validity.to ?? null, sessions: s.credits == null || s.credits === 0 ? null : s.credits,
-          expiresSoon: s.validity.to != null && s.validity.to <= soon, upcoming: s.validity.from > day,
+          // a free pass always ends within the month, and is not renewed
+          offered: s.offered === true, expiresSoon: !s.offered && s.validity.to != null && s.validity.to <= soon, upcoming: s.validity.from > day,
         })),
       requests: requests.filter((r) => r.status === 'PENDING').map((r) => toRequest(r, names)),
     });

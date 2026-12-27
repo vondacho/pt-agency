@@ -51,6 +51,34 @@ describe('the customers', () => {
       subscriptions: [{ articleName: 'Unlimited pass', active: true }], requests: [{ articleName: 'Unlimited pass', status: 'CONFIRMED' }] });
   });
 
+  it('are given a free pass by the owner only', async () => {
+    const SESSION = '10000000-0000-0000-0000-000000000003';
+    const path = `/customers/${ALICE}/free-passes`;
+    bo.stub.on('POST', path, { status: 201, json: { id: { id: '40000000-0000-0000-0000-000000000009' }, articleId: { id: SESSION },
+      validity: { from: '2026-12-27', to: '2027-01-26' }, quota: { min: 0, max: 1 }, credits: 1, offered: true } });
+    const offer = (cookie: string, body: object) => request(bo.app).post(`/api${path}`).set('Cookie', cookie).set('X-PTA-Request', '1').send(body);
+    expect((await offer(dana, { articleId: SESSION })).status).toBe(403);
+    expect(bo.stub.received('POST', path)).toHaveLength(0);
+    const owner = bo.as('francois', { 'francois-marques': ['staff', 'owner'] });
+    expect((await offer(owner, {})).status).toBe(400);
+    const given = await offer(owner, { articleId: SESSION });
+    expect([given.status, given.body]).toEqual([201, { id: '40000000-0000-0000-0000-000000000009', articleId: SESSION, from: '2026-12-27', to: '2027-01-26' }]);
+    bo.stub.on('POST', path, { status: 409, json: { code: 'FreePassAlreadyHeld', detail: 'This customer still has an unused free pass for this session.' } });
+    const again = await offer(owner, { articleId: SESSION });
+    expect([again.status, again.body.detail]).toEqual([409, 'This customer still has an unused free pass for this session.']);
+  });
+
+  it('show a free pass, over once used', async () => {
+    const day = today();
+    const pass = (n: number, credits: number) => ({ id: { id: `40000000-0000-0000-0000-00000000000${n}` }, articleId: { id: PASS },
+      validity: { from: plusDays(day, -n), to: plusDays(day, 20) }, quota: { min: 0, max: 1 }, credits, offered: true });
+    bo.stub.on('GET', `/customers/${ALICE}`, { json: customer(ALICE, 'Alice', 'Martin', 'alice@example.ch', 'Lausanne') });
+    bo.stub.on('GET', `/customers/${ALICE}/subscriptions`, { json: [pass(1, 1), pass(2, 0)] });
+    bo.stub.on('GET', `/customers/${ALICE}/subscription-requests`, { json: [] });
+    expect((await get(`/api/customers/${ALICE}`)).body.subscriptions)
+      .toMatchObject([{ offered: true, active: true, credits: 1 }, { offered: true, active: false, credits: 0 }]);
+  });
+
   it('are a 404 when unknown', async () => {
     bo.stub.on('GET', `/customers/${BOB}`, { status: 404 });
     expect((await get(`/api/customers/${BOB}`)).status).toBe(404);

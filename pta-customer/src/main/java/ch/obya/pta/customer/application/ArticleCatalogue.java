@@ -17,10 +17,11 @@ public interface ArticleCatalogue {
      * @param quota    the article's quota, if any: its maximum is the number of sessions included
      * @param name     the article's name
      * @param trial    an article to try the business (profile tag TRIAL): for newcomers only
+     * @param session  a session (profile tag SESSION), not what gives access to some
      */
-    record Terms(Period duration, Quota quota, String name, boolean trial) {
+    record Terms(Period duration, Quota quota, String name, boolean trial, boolean session) {
         public Terms(Period duration, Quota quota) {
-            this(duration, quota, null, false);
+            this(duration, quota, null, false, false);
         }
 
         /** Sessions included, 0 when unlimited. */

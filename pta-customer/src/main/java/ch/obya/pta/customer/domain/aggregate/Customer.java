@@ -105,6 +105,19 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
         this.subscriptions.add(other);
     }
 
+    /**
+     * Gives the customer a free pass for one session of the article, valid one month from {@code from}; refused while
+     * they still hold an unused one for it.
+     */
+    public Subscription offer(ArticleId session, LocalDate from) {
+        ifThrow(() -> subscriptions.stream().anyMatch(s -> s.offered() && s.articleId().equals(session)
+                        && s.state().credits() > 0 && s.state().validity().includes(from)),
+                CustomerProblem.FreePassAlreadyHeld.toException());
+        var pass = Subscription.freePass(session, from);
+        add(pass);
+        return pass;
+    }
+
     public List<SubscriptionRequest> requests() {
         return List.copyOf(requests);
     }
@@ -167,10 +180,10 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
 
     /**
      * Whether the customer may take a trial ({@code trial}, an article to try the business): never a customer of it, i.e.
-     * no subscription ever, whatever its state, and no request waiting for another article.
+     * no subscription ever, whatever its state (a free pass does not count), and no request waiting for another article.
      */
     public boolean newcomer(ArticleId trial) {
-        return subscriptions.isEmpty() && requests.stream().noneMatch(r -> r.isPending() && !r.articleId().equals(trial));
+        return subscriptions.stream().allMatch(Subscription::offered) && requests.stream().noneMatch(r -> r.isPending() && !r.articleId().equals(trial));
     }
 
     /** {@link #newcomer(ArticleId)} for no article in particular. */

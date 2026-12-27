@@ -5,6 +5,7 @@ The business staff's back office (replaces pta-backoffice). A Node server (backe
 SPA and relays its API calls (`/api/**`) to pta-shopping, pta-customer, pta-booking, pta-invoicing and pta-training, in
 the business it serves. It stores no data.
 
+- **Free session**: on a customer's page, the owner gives one session of the article chosen, valid one month from today.
 - **Articles**: the shop's sessions, subscriptions, passes and programmes; create, change, close (no longer on sale) or
   remove. A programme (`PROGRAM`) sells one of the business's templates (pta-training's, chosen in the form): once
   paid online, the customer gets their own copy, assigned to them, which their coach may adapt.

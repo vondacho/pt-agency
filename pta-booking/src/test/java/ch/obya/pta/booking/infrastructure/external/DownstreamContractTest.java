@@ -66,12 +66,22 @@ class DownstreamContractTest {
                         [{"id":{"id":"40000000-0000-0000-0000-000000000001"},
                           "articleId":{"id":"50000000-0000-0000-0000-000000000001"},
                           "validity":{"from":"2026-11-01","to":"2027-10-31"},
-                          "credits":0}]""")));
+                          "credits":0},
+                         {"id":{"id":"40000000-0000-0000-0000-000000000002"},
+                          "articleId":{"id":"10000000-0000-0000-0000-000000000003"},
+                          "validity":{"from":"2026-12-01","to":"2026-12-31"},
+                          "quota":{"min":0,"max":1},"credits":1,"offered":true}]""")));
 
         var subscriptions = customers.validSubscriptionsOf(new ParticipantId(participant), day)
                 .collect().asList().await().atMost(TIMEOUT);
 
-        assertThat(subscriptions).singleElement().satisfies(s -> {
+        assertThat(subscriptions).hasSize(2);
+        assertThat(subscriptions.get(1)).satisfies(s -> {
+            assertThat(s.offered()).isTrue();
+            assertThat(s.credits()).isEqualTo(1);
+        });
+        assertThat(subscriptions.get(0)).satisfies(s -> {
+            assertThat(s.offered()).isFalse();
             assertThat(s.id().id()).hasToString("40000000-0000-0000-0000-000000000001");
             assertThat(s.articleId().id()).hasToString("50000000-0000-0000-0000-000000000001");
             assertThat(s.validity().to()).isEqualTo(LocalDate.of(2027, 10, 31));

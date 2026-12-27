@@ -77,13 +77,15 @@
           @for (s of mine().subscriptions; track s.id) {
             <li class="subscription" [class.is-expiring]="s.expiresSoon">
               <div class="what">
-                <span class="title">{{ translated(s.name, s.names) }}</span>
+                <span class="title">{{ s.offered ? t('home.freeSession', { name: translated(s.name, s.names) }) : translated(s.name, s.names) }}</span>
                 <span class="meta">
                   {{ s.upcoming ? t('home.from', { date: shortDate(s.from) }) + ' ' : '' }}{{ s.to ? t('home.until', { date: shortDate(s.to) }) : t('home.noEnd') }}
                   @if (s.sessions) { · {{ tp('home.sessions', s.sessions) }} }
                 </span>
               </div>
-              @if (s.expiresSoon) {
+              @if (s.offered) {
+                <span class="badge is-active">{{ t('home.offered') }}</span>
+              } @else if (s.expiresSoon) {
                 <span class="badge is-warning">{{ t('home.endsSoon') }} · <a routerLink="/shop">{{ t('home.renew') }}</a></span>
               } @else if (s.upcoming) {
                 <span class="badge">{{ t('home.coming') }}</span>

@@ -37,10 +37,14 @@ public class ArticleCatalogueAdapter implements ArticleCatalogue {
         return client.article(article.id())
                 .map(a -> new Terms(durationOf(a.profile()), a.quota() == null ? null : new Quota(a.quota().min(), a.quota().max()),
                         a.name() == null ? null : a.name().content(),
-                        a.profile() != null && a.profile().stream().anyMatch(t -> "TRIAL".equals(t.name()))))
+                        tagged(a, "TRIAL"), tagged(a, "SESSION")))
                 .onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
                         ? CustomerProblem.UnknownArticle.toException(article.id()).get()
                         : CustomerProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
+    }
+
+    private static boolean tagged(ArticleView article, String tag) {
+        return article.profile() != null && article.profile().stream().anyMatch(t -> tag.equals(t.name()));
     }
 
     static Period durationOf(List<ArticleView.TagView> profile) {

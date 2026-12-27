@@ -54,6 +54,8 @@ public class CustomerDocument {
         public Integer quotaMin;
         public Integer quotaMax;
         public int credits;
+        /** a free pass; false in what was stored before there were any */
+        public boolean offered;
         /** the sessions it paid for (pta-booking's ids) */
         public List<String> charges = new ArrayList<>();
     }
@@ -101,7 +103,7 @@ public class CustomerDocument {
                 new Validity(s.validFrom, s.validTo),
                 s.quotaMin == null && s.quotaMax == null ? null : new Quota(s.quotaMin, s.quotaMax),
                 s.credits,
-                new ArticleId(UUID.fromString(s.articleId))).restoreCharges(s.charges)));
+                new ArticleId(UUID.fromString(s.articleId)), s.offered).restoreCharges(s.charges)));
         requests.stream()
                 .sorted(Comparator.comparing((RequestDocument r) -> r.requestedAt))
                 .forEach(r -> customer.restore(new SubscriptionRequest(
@@ -129,6 +131,7 @@ public class CustomerDocument {
             document.quotaMin = state.quota() == null ? null : state.quota().min();
             document.quotaMax = state.quota() == null ? null : state.quota().max();
             document.credits = state.credits();
+            document.offered = s.offered();
             document.charges = new ArrayList<>(s.charges());
             return document;
         }).collect(Collectors.toCollection(ArrayList::new));

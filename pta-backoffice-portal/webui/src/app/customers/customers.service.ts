@@ -26,8 +26,11 @@ export interface SubscriptionRow {
   from?: string;
   to?: string | null;
   quotaMax?: number | null;
+  /** the sessions left, when their number is limited */
   credits?: number;
   active: boolean;
+  /** a free pass for one session of the article, given by the owner */
+  offered?: boolean;
 }
 
 export interface RequestRow {
@@ -65,5 +68,10 @@ export class CustomersService {
 
   get(id: string): Promise<CustomerDetail> {
     return firstValueFrom(this.http.get<CustomerDetail>(`/api/customers/${id}`));
+  }
+
+  /** Gives a free pass for one session of the article, valid one month from today. */
+  offerSession(customer: string, articleId: string): Promise<{ id: string; to: string }> {
+    return firstValueFrom(this.http.post<{ id: string; to: string }>(`/api/customers/${customer}/free-passes`, { articleId }));
   }
 }

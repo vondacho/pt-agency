@@ -77,6 +77,8 @@ export const de: Messages = {
     noBooking: 'Noch keine Buchung.',
     findSession: 'Training finden',
     more: '+{n} weitere im Kalender',
+    freeSession: 'Gratis-Training: {name}',
+    offered: 'Geschenkt',
     mySubscriptions: 'Meine Abos',
     shop: 'Shop',
     subscriptionsFailed: 'Ihre Abos konnten nicht geladen werden.',

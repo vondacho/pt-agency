@@ -14,6 +14,8 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
+import java.time.LocalDate;
+
 import static ch.obya.pta.common.domain.util.CommonProblem.ifNullThrow;
 import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
 
@@ -23,6 +25,8 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
 public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subscription.State> {
 
     private ArticleId articleId;
+    /** Given by the business, not sold: a free pass for one session of the article, itself a session. */
+    private boolean offered;
     /** The sessions (pta-booking's ids) this subscription paid for: each once, whatever the retries. */
     private java.util.Set<String> charges = new java.util.LinkedHashSet<>();
 
@@ -33,13 +37,24 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
         }
     }
 
-    public Subscription(SubscriptionId id, Validity validity, Quota quota, int credits, ArticleId articleId) {
+    public Subscription(SubscriptionId id, Validity validity, Quota quota, int credits, ArticleId articleId, boolean offered) {
         super(id, new State(validity, quota, credits));
         this.articleId = articleId;
+        this.offered = offered;
+    }
+
+    public Subscription(SubscriptionId id, Validity validity, Quota quota, int credits, ArticleId articleId) {
+        this(id, validity, quota, credits, articleId, false);
     }
 
     public Subscription(Validity validity, Quota quota, int credits, ArticleId articleId) {
         this(SubscriptionId.create(), validity, quota, credits, articleId);
+    }
+
+    /** A free pass for one session of the article, valid one month from {@code from}. */
+    public static Subscription freePass(ArticleId session, LocalDate from) {
+        return new Subscription(SubscriptionId.create(), new Validity(from, from.plusMonths(1).minusDays(1)),
+                new Quota(0, 1), 1, session, true);
     }
 
     @Override
@@ -92,8 +107,9 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
         }
     }
 
+    /** Whether both are sold for the same article and overlap; a free pass overlaps nothing. */
     public boolean overlappedBy(Subscription other) {
-        return articleId.equals(other.articleId) && state.validity.overlappedBy(other.state.validity);
+        return !offered && !other.offered && articleId.equals(other.articleId) && state.validity.overlappedBy(other.state.validity);
     }
 
     public Subscription.Modifier modify() {

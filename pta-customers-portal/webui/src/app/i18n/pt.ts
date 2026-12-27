@@ -77,6 +77,8 @@ export const pt: Messages = {
     noBooking: 'Ainda não tem reservas.',
     findSession: 'Encontrar uma sessão',
     more: 'Mais {n} no calendário',
+    freeSession: 'Sessão grátis: {name}',
+    offered: 'Oferta',
     mySubscriptions: 'As minhas assinaturas',
     shop: 'Loja',
     subscriptionsFailed: 'Não foi possível carregar as suas assinaturas.',

@@ -14,6 +14,11 @@ at the desk is refused otherwise (409 `TrialForNewcomers`), and `GET /customers/
 subscription). A trial already paid for is recorded anyway. `GET /customers/{id}/purchases/newcomer` tells whether the
 customer may still take it.
 
+**Free passes**: the business may give a customer one session of an article tagged `SESSION`, within a month from today
+(`POST /customers/{id}/free-passes`, the owner's in the back office). It is a subscription to the session's own article,
+marked `offered`, with one credit: pta-booking spends it before anything sold. One unused pass per session article at a
+time (409 `FreePassAlreadyHeld`); a newcomer given one may still take the trial.
+
 ## Storage
 
 PostgreSQL, schema `customer` (see [pta-storage](../pta-storage/README.md)): `customer`, a customer with their
