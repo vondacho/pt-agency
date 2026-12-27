@@ -86,9 +86,10 @@ export class SessionOverviewDialog {
   private readonly access = computed(() => (this.value()?.access ?? []).filter(a => !a.trial || a.held || this.me().newcomer !== false));
   protected readonly onSale = computed(() => this.access().some(a => a.onSale));
   /** The participant holds a free pass for this session: it pays before anything else. */
-  protected readonly free = computed(() => this.access().find(a => a.offered));
+  protected readonly free = computed(() => this.access().find(a => a.offered && !a.reserved));
+  protected readonly reserved = computed(() => this.access().some(a => a.reserved));
   protected readonly heldNames = computed(() => this.access().filter(a => a.held).map(a => translated(a.name, a.names)).join(', '));
-  protected readonly accessNames = computed(() => this.access().map(a => translated(a.name, a.names)).join(', '));
+  protected readonly accessNames = computed(() => this.access().filter(a => !a.offered).map(a => translated(a.name, a.names)).join(', '));
   /** A trial on sale for this session, offered to a newcomer: "try it for CHF 10". */
   protected readonly trial = computed(() => this.access().find(a => a.trial && a.onSale && !a.held) ?? null);
   protected readonly price = price;

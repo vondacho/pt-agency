@@ -36,6 +36,8 @@ export interface MySubscription {
   sessions?: number;
   /** a free pass the business gave: one session of the article, named after it */
   offered?: boolean;
+  /** that pass is reserved by a booking to come */
+  reserved?: boolean;
   expiresSoon: boolean;
   upcoming: boolean;
 }

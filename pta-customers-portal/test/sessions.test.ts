@@ -118,8 +118,20 @@ describe('sessions and bookings', () => {
     const free = await overview(pass(1));
     expect(free.access[0]).toMatchObject({ id: COURSE, name: 'Bootcamp', offered: true, held: true, onSale: false });
     expect(free.youHoldOne).toBe(true);
+    const other = pass(1);
+    s.stub.on('GET', `/participants/${ALICE}/reserved-subscriptions`, { json: [other.id.id] });
+    const reserved = await overview(other);
+    expect(reserved.access[0]).toMatchObject({ id: COURSE, offered: true, held: false, reserved: true });
+    expect(reserved.youHoldOne).toBe(false);
     expect((await overview(pass(0))).youHoldOne).toBe(false);
     expect((await overview(pass(1, randomUUID()))).youHoldOne).toBe(false);
+  });
+
+  it('says a free pass is reserved by another booking', async () => {
+    s.stub.on('POST', `/sessions/${SESSION}/bookings/${ALICE}`, { status: 422, json: { code: 'FreePassReserved', detail: '-' } });
+    const refused = await request(s.app).post(`/api/sessions/${SESSION}/booking`).set('Cookie', s.alice).set('X-PTA-Request', '1');
+    expect([refused.status, refused.body.code, refused.body.detail])
+      .toEqual([422, 'FreePassReserved', 'Your free session is reserved by another booking: cancel that one to use it here.']);
   });
 
   it('is incomplete but readable without the catalogue', async () => {

@@ -19,7 +19,7 @@ public class ProblemExceptionMapper {
     public Response map(Problem.Exception problem) {
         var status = switch (problem.code()) {
             case "EntityNotFound", "NoSession", "NoBooking", "NoSessionForBooking" -> 404;
-            case "NoActiveSubscription", "SubscriptionStillNotActive", "SubscriptionNoMoreActive", "CancellationClosed",
+            case "NoActiveSubscription", "FreePassReserved", "SubscriptionStillNotActive", "SubscriptionNoMoreActive", "CancellationClosed",
                  "NotAnAppointment", "FormatNotOffered", "TooManyPeople", "AddressNeeded", "OutsideHomeArea", "VenueNeeded",
                  "NoAvailability", "AttendanceTooEarly", "NotSeated" -> 422;
             case "SessionQuotaReached", "SubscriptionQuotaReached", "ConcurrentModification", "QuotaBelowBookings", "SlotNotFree", "NotAHold", "AccountTaken" -> 409;

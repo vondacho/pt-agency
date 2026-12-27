@@ -65,11 +65,11 @@ describe('CustomerPage', () => {
     await settle();
     fixture.detectChanges();
     http.expectOne('/api/customers/c1').flush({ ...alice, subscriptions: [
-      { id: 's3', articleId: 'zumba', articleName: 'Zumba', from: '2026-12-27', to: '2027-01-26', quotaMax: 1, credits: 1, active: true, offered: true }] });
+      { id: 's3', articleId: 'zumba', articleName: 'Zumba', from: '2026-12-27', to: '2027-01-26', quotaMax: 1, credits: 1, active: true, offered: true, reserved: true }] });
     await settle();
     fixture.detectChanges();
     expect(page.querySelector('[role=status]')?.textContent).toContain('Free session of Zumba offered, valid until');
     expect(page.querySelector('tbody td')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Zumba Free');
-    expect(page.querySelector('td.num')?.textContent?.trim()).toBe('0 / 1');
+    expect(page.querySelector('td.num')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('0 / 1 1 reserved');
   });
 });

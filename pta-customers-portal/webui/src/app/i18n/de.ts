@@ -18,6 +18,7 @@ export const de: Messages = {
     programs: "Mein Programm",
   },
   common: {
+    freePassReserved: "Ihr Gratis-Training ist durch eine andere Buchung reserviert: Stornieren Sie diese, um es hier zu nutzen.",
     loading: 'Wird geladen',
     tryAgain: 'Erneut versuchen',
     cancelling: 'Wird storniert…',
@@ -78,6 +79,7 @@ export const de: Messages = {
     findSession: 'Training finden',
     more: '+{n} weitere im Kalender',
     freeSession: 'Gratis-Training: {name}',
+    reserved: 'Reserviert',
     offered: 'Geschenkt',
     mySubscriptions: 'Meine Abos',
     shop: 'Shop',

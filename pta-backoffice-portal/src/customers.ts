@@ -61,6 +61,10 @@ export function customerRoutes(api: Router, services: Services, ownerOnly: Reque
     const subscriptions = await customers.get<Json[]>(`/customers/${id}/subscriptions`, inBusiness(req)).catch(relayCustomers);
     const requests = await customers.get<Json[]>(`/customers/${id}/subscription-requests`, inBusiness(req)).catch(relayCustomers);
     const names = await articleNames(services, req);
+    // a nicety: without it, a free pass reserved by a pre-booking shows as unused
+    const reserved = subscriptions.some((s) => s.offered === true && s.credits > 0)
+      ? new Set(await services.booking.get<string[]>(`/participants/${id}/reserved-subscriptions`, inBusiness(req)).catch(() => []))
+      : new Set<string>();
     const subscriptionRows = subscriptions.map((s) => {
       const article = s.articleId?.id ?? null;
       const from: string | null = s.validity?.from ?? null;
@@ -69,6 +73,7 @@ export function customerRoutes(api: Router, services: Services, ownerOnly: Reque
         id: s.id?.id ?? null, articleId: article, articleName: names.get(article) ?? null, from, to,
         quotaMax: s.quota?.max ?? null, credits: s.credits ?? null,
         offered: s.offered === true,
+        reserved: s.offered === true && s.credits > 0 && reserved.has(s.id?.id),
         // a free pass is over once used
         active: from != null && from <= day && (to == null || to >= day) && !(s.offered === true && !s.credits),
       };

@@ -65,7 +65,7 @@
           <tr>
             <td>{{ s.articleName ?? t('common.unknownArticle') }} @if (s.offered) { <span class="badge">{{ t('customer.free') }}</span> }</td>
             <td>{{ day(s.from) }} – {{ s.to ? day(s.to) : t('customer.open') }}</td>
-            <td class="num">@if (used(s) != null) { {{ used(s) }} / {{ s.quotaMax }} } @else { – }</td>
+            <td class="num">@if (used(s) != null) { {{ used(s) }} / {{ s.quotaMax }} @if (s.reserved) { <div class="muted">{{ t('customer.reserved') }}</div> } } @else { – }</td>
             <td>@if (s.active) { <span class="badge is-ok">{{ t('customer.active') }}</span> } @else { <span class="badge">{{ t('customer.notActive') }}</span> }</td>
           </tr>
         }

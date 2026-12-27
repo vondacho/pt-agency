@@ -124,7 +124,9 @@ describe("the catalogue and the participant's space", () => {
     s.stub.on('GET', `/customers/${ALICE}/subscription-requests`, { json: [] });
     const mine = await request(s.app).get('/api/me/subscriptions').set('Cookie', s.alice);
     expect(mine.body.subscriptions).toHaveLength(1);
-    expect(mine.body.subscriptions[0]).toMatchObject({ offered: true, expiresSoon: false, sessions: 1 });
+    expect(mine.body.subscriptions[0]).toMatchObject({ offered: true, reserved: false, expiresSoon: false, sessions: 1 });
+    s.stub.on('GET', `/participants/${ALICE}/reserved-subscriptions`, { json: [mine.body.subscriptions[0].id] });
+    expect((await request(s.app).get('/api/me/subscriptions').set('Cookie', s.alice)).body.subscriptions[0].reserved).toBe(true);
   });
 
   it('requests a subscription of the catalogue', async () => {

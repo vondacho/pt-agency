@@ -4,7 +4,7 @@ import {
 } from '@pta/portal-kit';
 import type { Participant } from './participant.ts';
 import type { Services } from './services.ts';
-import { opens } from './sessions.ts';
+import { opens, reservedBy } from './sessions.ts';
 import { descriptionsOf, namesOf, type Texts, translated } from './translations.ts';
 
 type Json = Record<string, any>;
@@ -163,6 +163,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     const names = await articleNames(req);
     const subscriptions = await customer.get<Json[]>(`/customers/${id}/subscriptions`, services.of(req)).catch(unavailable);
     const requests = await customer.get<Json[]>(`/customers/${id}/subscription-requests`, services.of(req)).catch(unavailable);
+    const reserved = subscriptions.some((s) => s.offered && s.credits) ? await reservedBy(services, req, id) : new Set<string>();
     res.json({
       subscriptions: subscriptions
         .filter((s) => (s.validity.to == null || s.validity.to >= day) && !(s.offered && !s.credits))
@@ -171,7 +172,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
           id: s.id.id, articleId: s.articleId.id, ...(names.get(s.articleId.id) ?? UNNAMED),
           from: s.validity.from, to: s.validity.to ?? null, sessions: s.credits == null || s.credits === 0 ? null : s.credits,
           // a free pass always ends within the month, and is not renewed
-          offered: s.offered === true, expiresSoon: !s.offered && s.validity.to != null && s.validity.to <= soon, upcoming: s.validity.from > day,
+          offered: s.offered === true, reserved: s.offered === true && reserved.has(s.id.id), expiresSoon: !s.offered && s.validity.to != null && s.validity.to <= soon, upcoming: s.validity.from > day,
         })),
       requests: requests.filter((r) => r.status === 'PENDING').map((r) => toRequest(r, names)),
     });

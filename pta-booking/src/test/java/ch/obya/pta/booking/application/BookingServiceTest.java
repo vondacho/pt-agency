@@ -152,6 +152,7 @@ public class BookingServiceTest {
         var sold = Samples.oneYearlySubscription.get();
         var pass = freePass(session.articleId(), 1);
         when(clientProfile.validSubscriptionsOf(any(), any())).thenReturn(Multi.createFrom().items(sold, pass));
+        when(sessionRepository.findBookedBy(any(), any())).thenReturn(Uni.createFrom().item(java.util.List.of()));
 
         var paying = bookingService.subscriptionFor(session.articleId(), session.state().slot().dow(), Samples.oneParticipant.get(), session.id());
 
@@ -172,6 +173,50 @@ public class BookingServiceTest {
                 .subscribe().withSubscriber(UniAssertSubscriber.create())
                 .awaitFailure()
                 .assertFailedWith(BookingProblem.Exception.class);
+    }
+
+    @Test
+    void a_free_pass_reserved_by_another_booking_waits_for_its_cancellation() {
+        var article = ArticleId.create();
+        var participant = Samples.oneParticipant.get();
+        var pass = freePass(article, 1);
+        var tomorrow = java.time.LocalDate.now().plusDays(1);
+        // three are needed: the first booking is a pre-booking, which does not charge the pass yet
+        var first = session(article, tomorrow);
+        assertThat(first.book(participant, pass.id()).status()).isEqualTo(Booking.Status.PREBOOKED);
+        when(clientProfile.validSubscriptionsOf(any(), any())).thenAnswer(i -> Multi.createFrom().item(pass));
+        when(articleStore.eligibleSubscriptionsFor(any())).thenAnswer(i -> Multi.createFrom().empty());
+        when(sessionRepository.findBookedBy(any(), any())).thenAnswer(i -> Uni.createFrom().item(java.util.List.of(first)));
+
+        bookingService.subscriptionFor(article, tomorrow, participant, "another")
+                .subscribe().withSubscriber(UniAssertSubscriber.create()).awaitFailure()
+                .assertFailedWith(BookingProblem.Exception.class, "reserved by another booking");
+
+        // a session sold pays for the other booking
+        var sold = new Subscription(SubscriptionId.create(), ArticleId.create(), new Validity(tomorrow, tomorrow));
+        when(clientProfile.validSubscriptionsOf(any(), any())).thenAnswer(i -> Multi.createFrom().items(pass, sold));
+        when(articleStore.eligibleSubscriptionsFor(any())).thenAnswer(i -> Multi.createFrom().item(sold.articleId()));
+        assertThat(bookingService.subscriptionFor(article, tomorrow, participant, "another").await().indefinitely()).isEqualTo(sold.id());
+
+        // cancelled: the pass is free again
+        first.cancel(participant);
+        assertThat(bookingService.subscriptionFor(article, tomorrow, participant, "another").await().indefinitely()).isEqualTo(pass.id());
+    }
+
+    @Test
+    void a_session_over_without_its_minimum_reserves_nothing() {
+        var participant = Samples.oneParticipant.get();
+        var missed = session(ArticleId.create(), java.time.LocalDate.now().minusDays(1));
+        missed.book(participant, SubscriptionId.create());
+        when(sessionRepository.findBookedBy(any(), any())).thenReturn(Uni.createFrom().item(java.util.List.of(missed)));
+
+        assertThat(bookingService.reservedBy(participant).await().indefinitely()).isEmpty();
+    }
+
+    private static Session session(ArticleId article, java.time.LocalDate day) {
+        return new Session(article, "Zumba",
+                new Session.TimeSlot(day, java.time.LocalTime.of(10, 0), java.time.LocalTime.of(11, 0), java.time.Duration.ofHours(1)),
+                Samples.onePrivateSession.get().state().location(), new ch.obya.pta.common.domain.vo.Quota(3, 10));
     }
 
     private static Subscription freePass(ArticleId session, int left) {

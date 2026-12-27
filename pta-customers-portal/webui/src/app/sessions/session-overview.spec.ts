@@ -205,6 +205,16 @@ describe('SessionOverviewDialog', () => {
     expect(panel(fixture, 'How to join')).toContain('Free session: Bootcamp');
   });
 
+  it('tells a participant their free session is reserved elsewhere', async () => {
+    const { fixture } = await render(overview({
+      youHoldOne: false,
+      access: [{ id: 'hiit', name: 'Bootcamp', onSale: false, held: false, offered: true, reserved: true }],
+    }));
+    const text = panel(fixture, 'How to join');
+    expect(text).toContain('Your free session is reserved by another booking');
+    expect(text).not.toContain("You don't hold one yet");
+  });
+
   it('moves between tabs with the keyboard, only the selected tab being focusable', async () => {
     const { fixture, dialog } = await render(overview());
     const tabs = () => [...dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]')];

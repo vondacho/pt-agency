@@ -31,6 +31,8 @@ export interface SubscriptionRow {
   active: boolean;
   /** a free pass for one session of the article, given by the owner */
   offered?: boolean;
+  /** a free pass not used yet, but reserved by a booking to come */
+  reserved?: boolean;
 }
 
 export interface RequestRow {

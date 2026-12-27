@@ -75,6 +75,10 @@ describe('the customers', () => {
     bo.stub.on('GET', `/customers/${ALICE}`, { json: customer(ALICE, 'Alice', 'Martin', 'alice@example.ch', 'Lausanne') });
     bo.stub.on('GET', `/customers/${ALICE}/subscriptions`, { json: [pass(1, 1), pass(2, 0)] });
     bo.stub.on('GET', `/customers/${ALICE}/subscription-requests`, { json: [] });
+    // pre-booked with the first one
+    bo.stub.on('GET', `/participants/${ALICE}/reserved-subscriptions`, { json: ['40000000-0000-0000-0000-000000000001'] });
+    expect((await get(`/api/customers/${ALICE}`)).body.subscriptions.map((s: any) => s.reserved)).toEqual([true, false]);
+    bo.stub.on('GET', `/participants/${ALICE}/reserved-subscriptions`, { status: 503 });
     expect((await get(`/api/customers/${ALICE}`)).body.subscriptions)
       .toMatchObject([{ offered: true, active: true, credits: 1 }, { offered: true, active: false, credits: 0 }]);
   });

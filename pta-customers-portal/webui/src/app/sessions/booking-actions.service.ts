@@ -40,7 +40,8 @@ export class BookingActions {
 export function problemDetail(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 401) return t('common.sessionExpired');
-    const detail = (error.error as { detail?: unknown } | null)?.detail;
+    const { detail, code } = (error.error ?? {}) as { detail?: unknown; code?: unknown };
+    if (code === 'FreePassReserved') return t('common.freePassReserved');
     if (typeof detail === 'string' && detail) return detail;
   }
   return t('common.failed');

@@ -261,25 +261,52 @@ public class BookingService {
 
     /**
      * An active subscription of the participant on that day giving access to the article: first a free pass for it (the
-     * one ending first), else one sold for such sessions; fails with {@code NoActiveSubscription} (about
-     * {@code session}) when there is none.
+     * one ending first) that no other booking reserves, else one sold for such sessions. Without any, fails with
+     * {@code FreePassReserved} when a free pass is reserved, else {@code NoActiveSubscription} (about {@code session}).
      */
     public Uni<SubscriptionId> subscriptionFor(ArticleId article, LocalDate day, ParticipantId participant, Object session) {
         return activeSubscriptionsOf(participant, day)
                 // a pass with no session left cannot pay for another one
                 .select().where(Subscription::hasCredit)
                 .collect().asList()
-                .flatMap(held -> held.stream()
-                        .filter(s -> s.offered() && s.articleId().equals(article))
-                        .min(Comparator.comparing(s -> s.validity().to()))
-                        .map(pass -> Uni.createFrom().item(pass))
-                        .orElseGet(() -> eligibleSubscriptions(held.stream()
-                                .filter(s -> !s.offered())
-                                .collect(Collectors.toMap(Subscription::articleId, s -> s, (one, other) -> other)), article)
-                                .select().first().toUni()))
-                // no eligible subscription: an empty result, not a timeout, so that slow services are not misreported
-                .onItem().ifNull().failWith(BookingProblem.NoActiveSubscription.toException(participant, session, article))
+                .flatMap(held -> {
+                    var passes = held.stream()
+                            .filter(s -> s.offered() && s.articleId().equals(article))
+                            .sorted(Comparator.comparing(s -> s.validity().to()))
+                            .toList();
+                    return unreserved(passes, participant)
+                            .onItem().ifNull().switchTo(() -> eligibleSubscriptions(held.stream()
+                                    .filter(s -> !s.offered())
+                                    .collect(Collectors.toMap(Subscription::articleId, s -> s, (one, other) -> other)), article)
+                                    .select().first().toUni())
+                            // no eligible subscription: an empty result, not a timeout, so that slow services are not misreported
+                            .onItem().ifNull().failWith(passes.isEmpty()
+                                    ? BookingProblem.NoActiveSubscription.toException(participant, session, article)
+                                    : BookingProblem.FreePassReserved.toException(participant));
+                })
                 .map(Subscription::id);
+    }
+
+    /** The first of the free passes that no booking reserves; null when there is none. */
+    private Uni<Subscription> unreserved(List<Subscription> passes, ParticipantId participant) {
+        if (passes.isEmpty()) return Uni.createFrom().nullItem();
+        return reservedBy(participant).map(reserved -> passes.stream()
+                .filter(pass -> !reserved.contains(pass.id()))
+                .findFirst().orElse(null));
+    }
+
+    /**
+     * The subscriptions paying for the participant's bookings to come, confirmed or not: pre-booked and waiting ones are
+     * charged once confirmed only. One whose session started without being confirmed reserves nothing any more.
+     */
+    public Uni<Set<SubscriptionId>> reservedBy(ParticipantId participant) {
+        var now = LocalDateTime.now();
+        return sessionRepository.findBookedBy(participant, now.toLocalDate()).map(sessions -> sessions.stream()
+                .flatMap(s -> s.findBooking(participant).stream()
+                        .filter(b -> b.subscription() != null)
+                        .filter(b -> b.status() == Booking.Status.DONE || s.startsAt().isAfter(now)))
+                .map(Booking::subscription)
+                .collect(Collectors.toSet()));
     }
 
     private Multi<Subscription> activeSubscriptionsOf(ParticipantId participant, LocalDate sessionDate) {

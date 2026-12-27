@@ -16,6 +16,7 @@ export const en = {
     programs: "My programme",
   },
   common: {
+    freePassReserved: "Your free session is reserved by another booking: cancel that one to use it here.",
     loading: 'Loading',
     tryAgain: 'Try again',
     cancelling: 'Cancelling…',
@@ -76,6 +77,7 @@ export const en = {
     findSession: 'Find a session',
     more: '+{n} more in the planning',
     freeSession: 'Free session: {name}',
+    reserved: 'Reserved',
     offered: 'Offered',
     mySubscriptions: 'My subscriptions',
     shop: 'Shop',

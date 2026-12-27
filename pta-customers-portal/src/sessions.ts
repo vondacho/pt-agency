@@ -13,6 +13,7 @@ const APPOINTMENTS_UNAVAILABLE = 'Appointments are temporarily unavailable.';
 const REFUSALS: Record<string, string> = {
   SlotNotFree: 'This slot was just taken: please choose another one.',
   NoActiveSubscription: 'You need a pass giving access to this service: buy one in the shop.',
+  FreePassReserved: 'Your free session is reserved by another booking: cancel that one to use it here.',
   OutsideHomeArea: 'Home sessions are not offered at this postcode.',
   AddressNeeded: 'Please give the address of the session, with its postcode.',
   VenueNeeded: 'Please choose the gym.',
@@ -23,6 +24,7 @@ const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\
 
 /** Problems of pta-booking, relayed with a message for the participant. */
 function toClientError(failure: unknown): Problem {
+  if (failure instanceof ServiceError && failure.code() === 'FreePassReserved') return refusal(failure);
   return relay(failure, (status) => ({
     422: 'You have no active subscription valid for this session.',
     409: 'This session has just changed. Please try again.',
@@ -46,6 +48,11 @@ export const opens = (offer: Json, session: Json) => {
   const grants = names(offer.grants);
   return offer.grants != null && [...names(session.profile)].every((t) => grants.has(t));
 };
+
+/** The subscriptions paying for the participant's bookings to come; none when pta-booking cannot tell. */
+export async function reservedBy(services: Services, req: Request, participant: string): Promise<Set<string>> {
+  return new Set(await services.booking.get<string[]>(`/participants/${participant}/reserved-subscriptions`, services.of(req)).catch(() => []));
+}
 
 /** What a participant asks for an appointment: the service, its format and slot, where it takes place. */
 function newAppointment(body: unknown, participant: string): Json {
@@ -120,12 +127,16 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
   async function accessTo(req: Request, details: Json, linked: string | undefined): Promise<Json[]> {
     const day: string = details.session?.day;
     const held = async () => {
-      if (linked == null) return { articles: new Set<string>(), free: false };
+      if (linked == null) return { articles: new Set<string>(), pass: false, free: false };
       const subscriptions = (await customer.get<Json[]>(`/customers/${linked}/subscriptions`, services.of(req)))
         .filter((s) => s.validity == null || (day >= s.validity.from && (s.validity.to == null || day <= s.validity.to)));
+      const passes = subscriptions.filter((s) => s.offered && s.credits > 0 && s.articleId?.id === details.articleId);
+      // reserved by the booking of this session, or by another one
+      const reserved = passes.length && details.session?.participantBooking == null ? await reservedBy(services, req, linked) : new Set<string>();
       return {
         articles: new Set(subscriptions.filter((s) => !s.offered).map((s) => s.articleId?.id)),
-        free: subscriptions.some((s) => s.offered && s.credits > 0 && s.articleId?.id === details.articleId),
+        pass: passes.length > 0,
+        free: passes.some((s) => !reserved.has(s.id?.id)),
       };
     };
     const kinds = ['SUBSCRIPTION', 'PASS'];
@@ -136,7 +147,7 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
       held(),
     ]);
     const saleIds = new Set(onSale.map((a) => a.id?.id));
-    const free = holds.free ? [{ id: details.articleId, name: details.session?.title, onSale: false, held: true, offered: true }] : [];
+    const free = holds.pass ? [{ id: details.articleId, name: details.session?.title, onSale: false, held: holds.free, offered: true, reserved: !holds.free }] : [];
     return [...free, ...all
       .filter((a) => eligible.some((e) => e.id === a.id?.id))
       .map((a) => ({

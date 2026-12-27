@@ -238,6 +238,7 @@ export const en = {
     offerTerms: 'One session, taking place within a month from today. The customer sees it in their space at once.',
     offer: 'Offer',
     noSession: 'No session is on sale.',
+    reserved: '1 reserved',
     cancelOffer: 'Cancel',
     offered: 'Free session of {session} offered, valid until {date}.',
     free: 'Free',
