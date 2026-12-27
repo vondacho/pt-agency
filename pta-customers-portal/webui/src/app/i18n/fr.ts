@@ -18,6 +18,7 @@ export const fr: Messages = {
     programs: "Mon programme",
   },
   common: {
+    freePassReserved: "Votre séance offerte est réservée par une autre réservation : annulez celle-ci pour l'utiliser ici.",
     loading: 'Chargement',
     tryAgain: 'Réessayer',
     cancelling: 'Annulation…',
@@ -78,6 +79,7 @@ export const fr: Messages = {
     findSession: 'Trouver une séance',
     more: '+{n} de plus dans le planning',
     freeSession: 'Séance offerte : {name}',
+    reserved: 'Réservée',
     offered: 'Offerte',
     mySubscriptions: 'Mes abonnements',
     shop: 'Boutique',

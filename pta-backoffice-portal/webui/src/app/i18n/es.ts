@@ -239,6 +239,7 @@ export const es: Messages = {
     offerTerms: 'Una sesión que tenga lugar en un mes a partir de hoy. El cliente la ve enseguida en su espacio.',
     offer: 'Regalar',
     noSession: 'No hay ninguna sesión a la venta.',
+    reserved: '1 reservada',
     cancelOffer: 'Cancelar',
     offered: 'Sesión de {session} regalada, válida hasta el {date}.',
     free: 'Gratis',

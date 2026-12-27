@@ -18,6 +18,7 @@ export const pt: Messages = {
     programs: "O meu programa",
   },
   common: {
+    freePassReserved: "A sua sessão grátis está reservada por outra marcação: cancele-a para a usar aqui.",
     loading: 'A carregar',
     tryAgain: 'Tentar novamente',
     cancelling: 'A cancelar…',
@@ -78,6 +79,7 @@ export const pt: Messages = {
     findSession: 'Encontrar uma sessão',
     more: 'Mais {n} no calendário',
     freeSession: 'Sessão grátis: {name}',
+    reserved: 'Reservada',
     offered: 'Oferta',
     mySubscriptions: 'As minhas assinaturas',
     shop: 'Loja',

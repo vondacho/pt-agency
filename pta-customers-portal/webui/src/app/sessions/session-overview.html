@@ -112,12 +112,15 @@
                   } @else if (o.youHoldOne === true) {
                     <p class="ok">{{ t('overview.youHaveOne', { names: heldNames() }) }}</p>
                   } @else {
-                    @if (o.access.length) {
+                    @if (reserved()) {
+                      <p class="caution">{{ t('common.freePassReserved') }}</p>
+                    }
+                    @if (accessNames()) {
                       <p>{{ t('overview.includedIn', { names: accessNames() }) }}</p>
                     } @else if (!o.incomplete) {
                       <p>{{ t('overview.noneOnSale') }}</p>
                     }
-                    @if (o.youHoldOne === false) {
+                    @if (o.youHoldOne === false && !reserved()) {
                       <p class="caution">{{ t('overview.youHoldNone') }}</p>
                     }
                     @if (trial(); as tr) {

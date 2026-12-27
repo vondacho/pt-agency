@@ -15,6 +15,7 @@ public enum BookingProblem implements Problem {
     SessionQuotaReached("Session %s: no more participant allowed, the quota (%d) is reached."),
     SubscriptionQuotaReached("Subscription %s: no more session allowed, the quota (%d) is reached."),
     NoActiveSubscription("No active subscription of participant %s applies to session %s (article %s)."),
+    FreePassReserved("The free pass of participant %s is reserved by another booking: it can be used once that one is cancelled."),
     SubscriptionStillNotActive("Subscription %s is still not active (%s < %s)"),
     SubscriptionNoMoreActive("Subscription %s is no more active (%s > %s)."),
     NoBooking("Booking on session %s for participant %s does not exist."),

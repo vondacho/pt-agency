@@ -239,6 +239,7 @@ export const fr: Messages = {
     offerTerms: "Une séance, qui a lieu dans le mois dès aujourd'hui. Le client la voit tout de suite dans son espace.",
     offer: 'Offrir',
     noSession: "Aucune séance n'est en vente.",
+    reserved: '1 réservée',
     cancelOffer: 'Annuler',
     offered: "Séance de {session} offerte, valable jusqu'au {date}.",
     free: 'Offerte',

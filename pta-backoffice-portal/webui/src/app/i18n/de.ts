@@ -239,6 +239,7 @@ export const de: Messages = {
     offerTerms: 'Ein Training, das ab heute innerhalb eines Monats stattfindet. Der Kunde sieht es sofort in seinem Bereich.',
     offer: 'Schenken',
     noSession: 'Kein Training ist im Verkauf.',
+    reserved: '1 reserviert',
     cancelOffer: 'Abbrechen',
     offered: 'Gratis-Training {session} geschenkt, gültig bis {date}.',
     free: 'Gratis',
