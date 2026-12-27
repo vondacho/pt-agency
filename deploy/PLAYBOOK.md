@@ -56,7 +56,9 @@ kubectl -n kubernetes-monitoring get secret monitoring-grafana -o 'jsonpath={.da
 
 ## 2. Deploy ✏️
 
-Push to `main`, let CI publish the image, then deploy from this machine. Nothing deploys by itself.
+Push to `main`, let CI publish the image, then deploy: from GitHub (Actions → cd-deploy → Run workflow, also from the
+phone; by itself after each merge when `PTA_DEPLOY_MODE` is `continuous`: [README.md](README.md#deploying-from-github)),
+or from this machine:
 
 ```sh
 git push origin main
