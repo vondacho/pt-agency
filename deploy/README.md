@@ -115,3 +115,57 @@ Each service's image is by default the one its last successful `ci-<module>` run
 checks its Secrets' keys (by name, never the values) and waits for the pods to be ready; a service migrates its
 schema at start (Liquibase). A Secret changed later is taken at the next start:
 `kubectl -n pta rollout restart deployment/<name>`.
+
+## Deploying from GitHub
+
+The same script, run by GitHub Actions (`.github/workflows/cd-deploy.yml`): from the phone, without this machine.
+
+- **By hand**: Actions → cd-deploy → Run workflow, with the modules (`pta-booking pta-tenant`, or `all`), and
+  optionally an image tag (`sha-1234567`, `0.4.0`; empty: each one's last successful image of `main`) and the variant.
+  Going back to an earlier version is the same, with its tag.
+- **By itself**: after each successful `ci-<module>` run of a push to `main`, that module with the image the run
+  published (`sha-<commit>`), when the repository variable `PTA_DEPLOY_MODE` is `continuous`. Otherwise (`manual`, or
+  not set) such a run is skipped: nothing deploys by itself. Version tags (`v*-<module>`) never deploy by themselves.
+
+| Mode | `PTA_DEPLOY_MODE` | Required reviewer on `jcloud` |
+|---|---|---|
+| By hand only | `manual` (or not set) | no |
+| Every merge, after one tap on Approve | `continuous` | yes |
+| Every merge | `continuous` | no |
+
+With a required reviewer, every deployment, by hand too, waits for its approval (Review deployments, also in the
+GitHub app's notification). Switching modes changes nothing else.
+
+Once:
+
+1. **The deployer**, an identity that is admin of the namespace `pta` only, never the cluster's:
+   `kubectl apply -f deploy/ci-deployer.yaml` (with the cluster's own kubeconfig).
+2. **Its kubeconfig**, built in a temporary file without showing the token:
+
+   ```sh
+   K=$(mktemp)
+   kubectl config view --minify --raw -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > "$K.ca"
+   KUBECONFIG=$K kubectl config set-cluster pta-remote \
+     --server="$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')" \
+     --certificate-authority="$K.ca" --embed-certs
+   KUBECONFIG=$K kubectl config set-credentials pta-deployer \
+     --token="$(kubectl -n pta get secret pta-deployer-token -o jsonpath='{.data.token}' | base64 -d)"
+   KUBECONFIG=$K kubectl config set-context pta-deployer --cluster=pta-remote --user=pta-deployer --namespace=pta
+   KUBECONFIG=$K kubectl config use-context pta-deployer
+   KUBECONFIG=$K kubectl auth can-i create deployments -n pta   # yes
+   KUBECONFIG=$K kubectl auth can-i get nodes                   # no
+   ```
+
+   (If the cluster's kubeconfig has no `certificate-authority-data`, give its CA file to `--certificate-authority`.)
+3. **The environment** `jcloud` (Settings → Environments → New environment):
+   - its secrets `PTA_KUBECONFIG`, the file of step 2 (`gh secret set PTA_KUBECONFIG --env jcloud < "$K"`, then
+     `rm "$K" "$K.ca"`), and `PTA_JCLOUD_ENV`, the file `.env/deploy/.jcloud.env`
+     (`gh secret set PTA_JCLOUD_ENV --env jcloud < .env/deploy/.jcloud.env`);
+   - Deployment branches and tags: Selected, `main`;
+   - optionally Required reviewers: yourself.
+4. **The mode**: `gh variable set PTA_DEPLOY_MODE --body manual` (or `continuous`).
+
+The cluster's API must answer GitHub's runners, at the address of the kubeconfig. Each run's summary shows the modules'
+last Helm revisions and their images. A changed `.env/deploy/.jcloud.env` must be set again as `PTA_JCLOUD_ENV`. A
+token that leaks: `kubectl -n pta delete secret pta-deployer-token`, `kubectl apply -f deploy/ci-deployer.yaml`, then
+steps 2 and 3 again.

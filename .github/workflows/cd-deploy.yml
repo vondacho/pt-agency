@@ -1,0 +1,148 @@
+name: cd-deploy
+
+# Deploys to the cluster with scripts/deploy-services.sh, as from a laptop (deploy/README.md, Deploying from GitHub):
+# - by hand (Run workflow): the modules and, optionally, a precise image tag;
+# - by itself after each successful ci-<module> run on main, when the repository variable PTA_DEPLOY_MODE is
+#   continuous (else such a run is skipped: nothing deploys by itself).
+# Both go through the environment jcloud: its secrets, and its required reviewer if one is set (one tap on Approve).
+
+on:
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: "modules, space separated (e.g. pta-booking pta-tenant), or all"
+        required: true
+        type: string
+      tag:
+        description: "image tag (sha-1234567, 0.4.0); empty: each one's last successful ci-<module> run on main"
+        required: false
+        type: string
+        default: ""
+      variant:
+        description: "a Quarkus service's image: native or jvm"
+        required: true
+        type: choice
+        options: [native, jvm]
+        default: native
+  workflow_run:
+    # the deployable modules' CI (not the libraries', nor ci-auth: pta-login is deployed with Zitadel)
+    workflows:
+      - ci-tenant
+      - ci-shopping
+      - ci-training
+      - ci-customer
+      - ci-booking
+      - ci-invoicing
+      - ci-customers-portal
+      - ci-backoffice-portal
+      - ci-coaches-portal
+      - ci-admin-portal
+    types: [completed]
+    branches: [main]
+
+# one deployment at a time per module (by hand: one at a time); none is cancelled once started
+concurrency:
+  group: cd-deploy-${{ github.event.workflow_run.name || 'manual' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read # scripts/k8s-lib.sh's ci_tag lists the CI runs
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.PTA_DEPLOY_MODE == 'continuous' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    environment: jcloud
+    timeout-minutes: 60
+
+    steps:
+      - name: What to deploy
+        id: what
+        env:
+          EVENT: ${{ github.event_name }}
+          RUN_NAME: ${{ github.event.workflow_run.name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          IN_MODULES: ${{ inputs.modules }}
+          IN_TAG: ${{ inputs.tag }}
+        run: |
+          if [[ $EVENT == workflow_run ]]; then
+            # ci-booking -> pta-booking, ci-admin-portal -> pta-admin-portal; the image this very run published
+            modules="pta-${RUN_NAME#ci-}"
+            tag="sha-${RUN_SHA:0:7}"
+          else
+            modules=$(tr -s ' ,' '  ' <<<"$IN_MODULES" | xargs)
+            [[ $modules == all ]] && modules=""
+            tag=$IN_TAG
+            [[ -z $tag || $tag =~ ^[A-Za-z0-9._-]{1,128}$ ]] || { echo "::error::not an image tag: $tag"; exit 1; }
+          fi
+          for m in $modules; do
+            [[ $m =~ ^[a-z][a-z-]*$ ]] || { echo "::error::not a module: $m"; exit 1; }
+          done
+          echo "modules=$modules" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Deploying ${modules:-all modules} (${tag:-the last successful images of main})"
+
+      - name: Checkout (continuous, the commit the image was built from)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: The cluster's access and the instance's values
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.PTA_KUBECONFIG }}
+          INSTANCE_ENV: ${{ secrets.PTA_JCLOUD_ENV }}
+        run: |
+          [[ -n $KUBECONFIG_CONTENT ]] || { echo "::error::the environment jcloud has no secret PTA_KUBECONFIG"; exit 1; }
+          [[ -n $INSTANCE_ENV ]] || { echo "::error::the environment jcloud has no secret PTA_JCLOUD_ENV"; exit 1; }
+          umask 077
+          printf '%s\n' "$KUBECONFIG_CONTENT" > "$RUNNER_TEMP/kubeconfig"
+          printf '%s\n' "$INSTANCE_ENV" > "$RUNNER_TEMP/jcloud.env"
+
+      - name: Deploy
+        env:
+          KUBECONFIG: ${{ runner.temp }}/kubeconfig
+          PTA_INSTANCE_ENV: ${{ runner.temp }}/jcloud.env
+          PTA_IMAGE_TAG: ${{ steps.what.outputs.tag }}
+          PTA_IMAGE_VARIANT: ${{ inputs.variant || 'native' }}
+          MODULES: ${{ steps.what.outputs.modules }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ -n $PTA_IMAGE_TAG ]] || unset PTA_IMAGE_TAG
+          # shellcheck disable=SC2086 # one word per module
+          scripts/deploy-services.sh $MODULES
+
+      - name: Summary
+        if: always() && steps.what.outcome == 'success'
+        env:
+          KUBECONFIG: ${{ runner.temp }}/kubeconfig
+          MODULES: ${{ steps.what.outputs.modules }}
+        run: |
+          [[ -n $MODULES ]] || MODULES="pta-nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal"
+          {
+            echo "### Namespace pta"
+            for m in $MODULES; do
+              [[ $m == nats ]] && m=pta-nats
+              echo "#### $m"
+              echo '```'
+              helm -n pta history "$m" --max 3 2>&1 || true
+              kubectl -n pta get deploy,statefulset -l "app.kubernetes.io/instance=$m" \
+                -o custom-columns='NAME:.metadata.name,READY:.status.readyReplicas,IMAGE:.spec.template.spec.containers[0].image' 2>&1 || true
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Forget the access
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kubeconfig" "$RUNNER_TEMP/jcloud.env"

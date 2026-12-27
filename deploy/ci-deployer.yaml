@@ -1,0 +1,60 @@
+# The identity GitHub Actions deploys with (.github/workflows/cd-deploy.yml): the namespace pta's admin, nothing outside
+# it but reading the namespace itself. Applied once, with the cluster's own kubeconfig:
+#   kubectl apply -f deploy/ci-deployer.yaml
+# Its token (the Secret pta-deployer-token) goes into the kubeconfig of the GitHub secret PTA_KUBECONFIG
+# (README.md, Deploying from GitHub). Revoke it: kubectl -n pta delete secret pta-deployer-token (a new one comes with
+# the next apply).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pta-deployer
+  namespace: pta
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pta-deployer-token
+  namespace: pta
+  annotations:
+    kubernetes.io/service-account.name: pta-deployer
+type: kubernetes.io/service-account-token
+---
+# Helm's releases (Secrets of the namespace), the Deployments, Services, Ingresses, NATS' StatefulSet, ConfigMaps,
+# ServiceAccount and PodDisruptionBudget: the built-in ClusterRole admin, in this namespace only
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pta-deployer-admin
+  namespace: pta
+subjects:
+  - kind: ServiceAccount
+    name: pta-deployer
+    namespace: pta
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: admin
+---
+# scripts/k8s-lib.sh checks that the namespace exists
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pta-deployer-namespace
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    resourceNames: [pta]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: pta-deployer-namespace
+subjects:
+  - kind: ServiceAccount
+    name: pta-deployer
+    namespace: pta
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: pta-deployer-namespace

@@ -182,6 +182,8 @@ the build. The image is published to the GitHub Container Registry as `ghcr.io/v
 
 Each published image carries a build provenance attestation.
 
+The images are deployed to the cluster by hand or after each merge, from GitHub: [deploy/README.md](deploy/README.md#deploying-from-github).
+
 The libraries (pta-common, pta-storage) and their parent POM (pta-quarkus-parent) are published to GitHub Packages,
 the Maven registry the services' CI builds resolve them from, with the shared action `.github/actions/maven-publish`:
 from `main` and from their version tags, each version once (one already in the registry is left as it is). A new
