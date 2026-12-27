@@ -8,5 +8,10 @@ theme.rel = 'stylesheet';
 theme.href = '/brand/theme.css';
 document.head.appendChild(theme);
 
+// its icon in the browser's tab, once known to be there: else the platform's
+const icon = new Image();
+icon.onload = () => document.getElementById('favicon')?.setAttribute('href', icon.src);
+icon.src = '/brand/favicon';
+
 bootstrapApplication(App, appConfig)
   .catch((err) => console.error(err));

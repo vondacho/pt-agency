@@ -35,6 +35,7 @@ describe('App', () => {
   it('offers the operator the businesses and the fees', async () => {
     const page = await render({ name: 'Olga Brun', operator: true });
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.trim())).toEqual(['Businesses', 'Fees']);
+    expect(page.querySelector('.brand')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('ACAdmin console');
     expect(page.querySelector('.account .me')?.textContent).toBe('Olga Brun');
   });
 
@@ -50,6 +51,6 @@ describe('App', () => {
     await new Promise(r => setTimeout(r));
     TestBed.tick();
     expect(document.documentElement.lang).toBe('pt');
-    expect(document.title).toBe('Consola · PT Agency');
+    expect(document.title).toBe('Consola de administração · PT Agency');
   });
 });

@@ -94,8 +94,21 @@ h2 {
   font-size: 1.15rem;
 }
 
+/* no line under a link until it is pointed at (or reached with the keyboard), as on the other portals */
 a {
   color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+
+  &:where(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+}
+
+/* links standing among other facts */
+td a,
+dd a {
+  font-weight: 600;
 }
 
 .page-head {
@@ -115,6 +128,14 @@ a {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
+}
+
+.panel + .panel {
+  margin-top: 1.25rem;
+}
+
+.panel > h2:first-child {
+  margin-top: 0;
 }
 
 table.list {

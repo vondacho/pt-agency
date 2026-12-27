@@ -2,8 +2,8 @@
   <header class="site-header">
     <div class="bar container">
       <a class="brand" routerLink="/" [attr.aria-label]="t('app.home')">
-        <span class="logo" aria-hidden="true">PT</span>
-        <span class="brand-name">PT Agency <span class="sub">{{ t('app.sub') }}</span></span>
+        <span class="logo" aria-hidden="true">AC</span>
+        <span class="brand-name">{{ t('app.name') }}</span>
       </a>
 
       @if (auth.operator()) {
@@ -64,7 +64,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p class="copyright">© {{ year }} PT Agency · {{ t('app.sub') }}</p>
+      <p class="copyright">© {{ year }} PT Agency · {{ t('app.name') }}</p>
     </div>
   </footer>
 </div>

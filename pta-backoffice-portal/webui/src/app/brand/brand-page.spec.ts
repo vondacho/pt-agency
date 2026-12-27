@@ -14,7 +14,7 @@ describe('BrandPage', () => {
     tagline: { fr: 'Centre de Massages' }, subline: {}, contact: { place: 'Prilly', email: 'zora@example.ch' },
     links: [{ label: 'Instagram', url: 'https://instagram.com/cmt' }], bannerSeconds: null,
     texts: { fr: { 'home.title': 'Prendre soin de soi' }, en: {} },
-    logo: { name: 'logo.png', size: 2048, width: 160, height: 160 },
+    logo: { name: 'logo.png', size: 2048, width: 160, height: 160 }, favicon: { name: 'favicon.png', size: 900 },
     banners: [{ name: 'banner-1.jpg', size: 80_000, width: 443, height: 590, position: '50% 22%' }],
     maxBanners: 9,
   };
@@ -128,6 +128,62 @@ describe('BrandPage', () => {
     remove.click();
     http.expectOne(r => r.method === 'DELETE' && r.url === '/api/brand/logo').flush({ ...brand, logo: undefined });
     await settle(fixture);
-    expect(page.querySelector('.brand-logo .empty')?.textContent).toContain('No logo');
+    expect(page.querySelector('[data-no-logo]')?.textContent).toContain('No logo');
+  });
+
+  /** A browser that draws: this one's has no canvas. */
+  function drawing() {
+    const icon = new Blob(['icon'], { type: 'image/png' });
+    const drawn = vi.fn();
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 400, height: 100, close: () => undefined }));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: drawn } as never);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(done => done(icon));
+    return { icon, drawn };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  function drop(area: Element, files: File[]) {
+    const event = new Event('drop', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'dataTransfer', { value: { files } });
+    area.dispatchEvent(event);
+    return event;
+  }
+
+  it('takes a logo dropped, and makes the browser tab icon from it in the background', async () => {
+    const { icon, drawn } = drawing();
+    const { fixture, page } = await render();
+    const png = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'mine.png', { type: 'image/png' });
+    expect(drop(page.querySelector('[data-panel="logo"]')!, [new File(['x'], 'a.txt', { type: 'text/plain' }), png]).defaultPrevented).toBe(true);
+    await vi.waitFor(() => {
+      const put = http.expectOne(r => r.method === 'PUT' && r.url === '/api/brand/logo');
+      expect(put.request.body).toBe(png);
+      put.flush({ ...brand, favicon: undefined });
+    });
+    await settle(fixture);
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('The logo is saved');
+    expect(page.querySelector('[data-favicon]')).toBeNull();
+    http.expectOne('/api/brand/pictures/logo.png?v=1').flush(png);
+    await vi.waitFor(() => {
+      const put = http.expectOne(r => r.method === 'PUT' && r.url === '/api/brand/favicon');
+      expect(put.request.body).toBe(icon);
+      put.flush(brand);
+    });
+    await settle(fixture);
+    // the whole logo, in the middle of the square
+    expect(drawn.mock.calls[0].slice(1)).toEqual([0, 72, 192, 48]);
+    expect(page.querySelector('[data-favicon]')!.getAttribute('src')).toBe('/api/brand/pictures/favicon.png?v=2');
+  });
+
+  it('says so when what is dropped is no picture, and never leaves the page for a file', async () => {
+    const { fixture, page } = await render();
+    drop(page.querySelector('[data-panel="logo"]')!, [new File(['x'], 'a.txt', { type: 'text/plain' })]);
+    await settle(fixture);
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('could not be read');
+    expect(drop(document.body, [new File(['x'], 'a.txt')]).defaultPrevented).toBe(true);
+    http.expectNone(r => r.method === 'PUT');
   });
 });

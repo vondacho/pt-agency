@@ -10,6 +10,8 @@ export const MAX_BANNERS = 9;
 const BANNER = /^banner(-[1-9])?\.(jpg|png|webp|svg)$/;
 const NUMBERED = /^banner-([1-9])\./;
 const LOGOS = ['logo.svg', 'logo.png'];
+/** The icon of its sites' browser tabs, in the order the portals take them. */
+const FAVICONS = ['favicon.svg', 'favicon.png', 'favicon.ico'];
 /** The texts of the business's site the owner words, per language: keys of its dictionaries (messages.json). */
 export const SITE_TEXTS = ['home.title', 'home.intro', 'shop.lead', 'info.contactIntro'];
 const LIMITS = { line: 200, text: 2000, links: 10, label: 40, url: 500 };
@@ -40,7 +42,7 @@ export function pictureType(data: Buffer): 'png' | 'jpg' | 'webp' | undefined {
   return undefined;
 }
 
-const TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml' };
+const TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', ico: 'image/x-icon' };
 
 /** The header's pictures in the order the portals show them: the numbered ones, else the single one. */
 export function bannersOf(assets: Asset[]): Asset[] {
@@ -148,6 +150,7 @@ export class BrandEditor {
       bannerSeconds: brand.bannerSeconds ?? null,
       texts: Object.fromEntries(languages.map((l) => [l, Object.fromEntries(SITE_TEXTS.map((k) => [k, getKey(messages[l], k)]))])),
       logo: LOGOS.map((n) => assets.find((a) => a.name === n)).find(Boolean) ?? null,
+      favicon: FAVICONS.map((n) => assets.find((a) => a.name === n)).find(Boolean) ?? null,
       banners: banners.map((b, i) => ({ ...b, position: positions[i]?.trim() || null })),
       maxBanners: MAX_BANNERS,
     };
@@ -249,29 +252,45 @@ export class BrandEditor {
       .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
   }
 
-  /** A picture of the brand (its logo or a header picture), to look at in the back office. */
+  /** A picture of the brand (its logo, icon or a header picture), to look at in the back office. */
   async picture(req: Request, name: string) {
-    if (!LOGOS.includes(name) && !BANNER.test(name)) throw problem(404, `No picture ${name}.`);
+    if (!LOGOS.includes(name) && !FAVICONS.includes(name) && !BANNER.test(name)) throw problem(404, `No picture ${name}.`);
     return this.tenants.bytes(`/tenants/${seg(tenantOf(req))}/assets/${seg(name)}`)
       .catch((f) => { throw isStatus(f, 404) ? problem(404, `No picture ${name}.`) : relayDetail(f, TENANT_UNAVAILABLE); });
   }
 
-  /** The logo: a PNG (the back office turns another picture into one); an SVG logo the operator gave makes way for it. */
+  /**
+   * The logo: a PNG (the back office turns another picture into one); an SVG logo the operator gave makes way for it, as
+   * does the icon of the former logo ({@link saveFavicon} brings the new one).
+   */
   async saveLogo(req: Request, data: unknown) {
     const picture = checked(data);
     if (pictureType(picture) !== 'png') throw problem(415, 'The logo is a PNG picture.');
     const id = tenantOf(req);
     const assets = await this.assets(id);
     await this.put(id, 'logo.png', picture, 'png');
-    if (assets.some((a) => a.name === 'logo.svg')) await this.remove(id, 'logo.svg');
+    for (const a of assets) if (a.name === 'logo.svg' || FAVICONS.includes(a.name)) await this.remove(id, a.name);
     this.changed();
     return this.get(req);
   }
 
-  /** No logo: the business's initials. */
+  /** The icon of its sites' browser tabs, a PNG the back office draws from the logo; in place of any other. 409 without a logo. */
+  async saveFavicon(req: Request, data: unknown) {
+    const picture = checked(data);
+    if (pictureType(picture) !== 'png') throw problem(415, 'The icon is a PNG picture.');
+    const id = tenantOf(req);
+    const assets = await this.assets(id);
+    if (!assets.some((a) => LOGOS.includes(a.name))) throw problem(409, 'The icon is made from the logo: there is none.');
+    await this.put(id, 'favicon.png', picture, 'png');
+    for (const a of assets) if (FAVICONS.includes(a.name) && a.name !== 'favicon.png') await this.remove(id, a.name);
+    this.changed();
+    return this.get(req);
+  }
+
+  /** No logo: the business's initials, and no icon made from it. */
   async removeLogo(req: Request) {
     const id = tenantOf(req);
-    for (const a of await this.assets(id)) if (LOGOS.includes(a.name)) await this.remove(id, a.name);
+    for (const a of await this.assets(id)) if (LOGOS.includes(a.name) || FAVICONS.includes(a.name)) await this.remove(id, a.name);
     this.changed();
     return this.get(req);
   }
@@ -386,6 +405,7 @@ export function brandRoutes(api: Router, editor: BrandEditor) {
   });
   api.put('/brand/logo', raw, async (req, res) => { res.json(await editor.saveLogo(req, req.body)); });
   api.delete('/brand/logo', async (req, res) => { res.json(await editor.removeLogo(req)); });
+  api.put('/brand/favicon', raw, async (req, res) => { res.json(await editor.saveFavicon(req, req.body)); });
   api.post('/brand/banners', raw, async (req, res) => { res.json(await editor.addBanner(req, req.body)); });
   api.put('/brand/banners/:name', raw, async (req, res) => {
     res.json(await editor.replaceBanner(req, String(req.params.name), req.body));
