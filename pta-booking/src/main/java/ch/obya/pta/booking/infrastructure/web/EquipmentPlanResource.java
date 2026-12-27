@@ -30,6 +30,7 @@ import ch.obya.pta.booking.domain.vo.EquipmentReport;
 import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.booking.infrastructure.web.EquipmentResource.ByDto;
 import ch.obya.pta.booking.infrastructure.web.EquipmentResource.EntryInput;
+import ch.obya.pta.booking.infrastructure.web.EquipmentResource.WorthDto;
 import ch.obya.pta.common.infrastructure.web.HttpProblem;
 
 /** What the classes need of the equipment, what their sessions will lack, and what coaches found damaged or missing. */
@@ -123,6 +124,17 @@ public class EquipmentPlanResource {
             throw HttpProblem.badRequest("'to' must be within %d days from 'from'".formatted(MOST_DAYS));
         }
         return plan.shortages(start, end).map(l -> l.stream().map(ShortageDto::from).toList());
+    }
+
+    /** What there is cost and is worth on the day (default: today), kind by kind; those of nothing left aside. */
+    @GET
+    @Path("equipment-value")
+    public Uni<List<WorthDto>> value(@RestQuery LocalDate on) {
+        var day = on == null ? LocalDate.now() : on;
+        return service.all().map(l -> l.stream().filter(e -> e.total() > 0).map(e -> {
+            var worth = e.worth(day);
+            return new WorthDto(e.id(), worth.paid(), worth.value(), worth.unpriced());
+        }).toList());
     }
 
     /** Those not settled yet, the oldest first. */

@@ -32,7 +32,8 @@ export class VenuesPage {
 
   protected readonly venues = this.service.venues;
   /** the equipment coaches found damaged or missing, for the staff to settle */
-  protected readonly reports = inject(EquipmentService).openReports();
+  private readonly waiting = inject(EquipmentService).attention();
+  protected readonly attention = computed(() => (this.waiting.hasValue() ? this.waiting.value().reports + this.waiting.value().maintenance : 0));
   protected readonly t = t;
   protected readonly busy = signal(false);
   protected readonly error = signal('');

@@ -141,8 +141,9 @@ public class MongoEquipmentRepositoryAdapter implements EquipmentRepository {
     }
 
     @Override
-    public Uni<List<EquipmentEntry>> history(UUID id, int most) {
-        return MongoEquipmentEntryEntity.<MongoEquipmentEntryEntity>find(tenant.filter(Filters.eq("data.equipment", id.toString())),
+    public Uni<List<EquipmentEntry>> history(UUID id, Integer piece, int most) {
+        var its = Filters.eq("data.equipment", id.toString());
+        return MongoEquipmentEntryEntity.<MongoEquipmentEntryEntity>find(tenant.filter(piece == null ? its : Filters.and(its, Filters.eq("data.pieces", piece))),
                         Sorts.descending("data.day", "data.at")).page(0, most).list()
                 .map(l -> l.stream().map(e -> e.data.toDomain(e.id)).toList());
     }

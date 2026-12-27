@@ -1,7 +1,7 @@
 <div class="page-head">
   <h1>{{ t('venues.title') }}</h1>
   <div class="row-actions">
-    <a class="button" routerLink="/equipment">{{ t('equipment.title') }}@if (reports.value().length; as n) { ({{ n }}) }</a>
+    <a class="button" routerLink="/equipment">{{ t('equipment.title') }}@if (attention(); as n) { ({{ n }}) }</a>
     <button type="button" class="button is-primary" (click)="edit('new')">{{ t('venues.create') }}</button>
   </div>
 </div>

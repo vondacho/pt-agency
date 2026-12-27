@@ -66,7 +66,7 @@ export function createApp(config: Config) {
   orderRoutes(api, services);
   sessionRoutes(api, services);
   venueRoutes(api, services);
-  equipmentRoutes(api, services, signIn);
+  equipmentRoutes(api, services, signIn, requireRole(signIn, OWNER));
   mapRoutes(api, config.map, new Geocoder(config.geocoderUrl));
   moneyRoutes(api, services, signIn, config.publicUrl);
   brandRoutes(api, new BrandEditor(services, () => portal.resolver.forget()));

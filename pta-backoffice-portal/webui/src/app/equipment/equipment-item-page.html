@@ -9,15 +9,22 @@
 } @else if (item.value(); as e) {
   <div class="page-head">
     <h1>{{ e.name }} @if (e.archived) { <span class="badge">{{ t('equipment.archived') }}</span> }</h1>
-    <button type="button" class="button" (click)="describing.set(!describing())" [attr.aria-expanded]="describing()">{{ t('venues.change') }}</button>
+    <div class="row-actions">
+      <a class="button" [routerLink]="['/equipment', id(), 'labels']">{{ t('equipment.labels') }}</a>
+      <button type="button" class="button" data-edit (click)="describing.set(!describing())" [attr.aria-expanded]="describing()">{{ t('venues.change') }}</button>
+    </div>
   </div>
   @if (e.note) { <p class="muted">{{ e.note }}</p> }
 
   @if (describing()) {
-    <form class="panel" data-describe (submit)="$event.preventDefault(); describe(name.value, note.value, e.archived)">
+    <form class="panel" data-describe (submit)="$event.preventDefault(); describe(name.value, note.value, e.archived, { labelled: each.checked, months: months.value, years: owner() ? years.value : undefined })">
       <div class="form">
         <label class="field"><span>{{ t('common.name') }}</span><input #name name="name" required maxlength="80" [value]="e.name"></label>
         <label class="field wide"><span>{{ t('equipment.note') }}</span><textarea #note name="note" maxlength="300" [value]="e.note ?? ''"></textarea></label>
+        <label class="field"><span>{{ t('equipment.everyMonths') }}</span><input #months type="number" name="months" min="0" max="120" step="1" [value]="e.maintenanceMonths ?? ''"></label>
+        <label class="field" [hidden]="!owner()"><span>{{ t('equipment.lifeYears') }}</span><input #years type="number" name="years" min="0" max="50" step="1" [value]="e.lifeYears ?? ''"></label>
+        <label class="wide check"><input #each type="checkbox" name="labelled" [checked]="e.labelled">
+          <span>{{ t('equipment.labelEach') }}<br><span class="muted">{{ t(e.labelled ? 'equipment.unlabelHint' : 'equipment.labelHint') }}</span></span></label>
       </div>
       <div class="actions">
         <button type="submit" class="button is-primary" [disabled]="busy()">{{ t('common.save') }}</button>
@@ -49,17 +56,34 @@
     <p class="empty">{{ t('equipment.noneYet') }}</p>
   }
 
+  @if (gone()) { <p class="message" role="status">{{ t('equipment.pieceGone', { n: number()! }) }}</p> }
+  @if (pieces().length) {
+    <h2>{{ t('equipment.eachPiece') }}</h2>
+    <div class="scroll">
+      <table class="list" data-pieces>
+        <thead><tr><th>{{ t('equipment.pieceNumber') }}</th><th>{{ t('equipment.where') }}</th><th>{{ t('equipment.health') }}</th></tr></thead>
+        <tbody>
+          @for (p of pieces(); track p.number) {
+            <tr [class.is-shown]="p.number === number()" [attr.aria-current]="p.number === number() ? 'true' : null">
+              <td><a routerLink="." [queryParams]="{ piece: p.number }">{{ t('equipment.no', { n: p.number }) }}</a></td><td>{{ nameOf(p.venue ?? '') }}</td><td>{{ t(states[p.health]) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
   <form class="panel" data-change (submit)="$event.preventDefault(); change()">
     <h2>{{ t('equipment.what') }}</h2>
     <div class="form">
       <label class="field"><span>{{ t('equipment.happened') }}</span>
-        <select name="kind" (change)="kind.set($any($event.target).value)">
-          @for (k of kinds; track k) { <option [value]="k" [selected]="k === kind()">{{ t(actions[k]) }}</option> }
+        <select name="kind" (change)="kind.set($any($event.target).value); chosen.set([])">
+          @for (k of kinds(); track k) { <option [value]="k" [selected]="k === kind()">{{ t(actions[k]) }}</option> }
         </select></label>
-      <label class="field"><span>{{ t(kind() === 'COUNTED' ? 'equipment.found' : 'equipment.number') }}</span>
-        <input type="number" name="quantity" required [min]="kind() === 'COUNTED' ? 0 : 1" max="10000" step="1" [value]="quantity()" (input)="quantity.set($any($event.target).value)"></label>
+      @if (!picking()) { <label class="field"><span>{{ t(kind() === 'COUNTED' ? 'equipment.found' : 'equipment.number') }}</span>
+        <input type="number" name="quantity" required [min]="kind() === 'COUNTED' ? 0 : 1" max="10000" step="1" [value]="quantity()" (input)="quantity.set($any($event.target).value)"></label> }
       <label class="field"><span>{{ t(kind() === 'MOVED' ? 'equipment.from' : 'equipment.where') }}</span>
-        <select name="venue" (change)="venue.set($any($event.target).value)">
+        <select name="venue" (change)="venue.set($any($event.target).value); chosen.set([])">
           <option value="" [selected]="!venue()">{{ t('equipment.nowhere') }}</option>
           @for (v of venues.value(); track v.id) { <option [value]="v.id" [selected]="v.id === venue()">{{ v.name }}</option> }
         </select></label>
@@ -72,11 +96,17 @@
       }
       @if (kind() !== 'USED') {
         <label class="field"><span>{{ t(kind() === 'HEALTH' ? 'equipment.was' : 'equipment.health') }}</span>
-          <select name="health" (change)="health.set($any($event.target).value)">
+          <select name="health" (change)="health.set($any($event.target).value); chosen.set([])">
             @for (h of healths; track h) { <option [value]="h" [selected]="h === health()">{{ t(states[h]) }}</option> }
           </select></label>
       } @else {
         <label class="field"><span>{{ t('common.day') }}</span><input type="date" name="day" required [max]="today" [value]="day()" (input)="day.set($any($event.target).value)"></label>
+      }
+      @if (kind() === 'ADDED') {
+        <label class="field"><span>{{ t('equipment.bought') }}</span><input type="date" name="bought" [max]="today" [value]="bought()" (input)="bought.set($any($event.target).value)"></label>
+        @if (owner()) {
+          <label class="field"><span>{{ t('equipment.price') }} ({{ currency() }})</span><input name="price" inputmode="decimal" [value]="price()" (input)="price.set($any($event.target).value)"></label>
+        }
       }
       @if (kind() === 'HEALTH') {
         <label class="field"><span>{{ t('equipment.now') }}</span>
@@ -93,8 +123,12 @@
       <label class="field wide"><span>{{ t(kind() === 'USED' ? 'equipment.usedFor' : 'equipment.words') }}</span>
         <input name="note" maxlength="300" [value]="note()" (input)="note.set($any($event.target).value)"></label>
     </div>
+    @if (picking()) { <pta-piece-picker [pieces]="pieces()" [venue]="venue()" [health]="health()" [(chosen)]="chosen" /> }
     <div class="actions"><button type="submit" class="button is-primary" [disabled]="busy()">{{ t('common.save') }}</button></div>
   </form>
+
+  <pta-equipment-maintenance [item]="e" (changed)="refresh()" />
+  @if (owner()) { <pta-equipment-prices [item]="e" (changed)="refresh()" /> }
 
   <div class="page-head">
     <h2>{{ t('equipment.usage') }}</h2>
@@ -124,7 +158,8 @@
     }
   }
 
-  <h2>{{ t('equipment.history') }}</h2>
+  <h2>{{ number() ? t('equipment.historyOf', { n: number()! }) : t('equipment.history') }}</h2>
+  @if (number()) { <p><a routerLink=".">{{ t('equipment.wholeHistory') }}</a></p> }
   @if (e.entries.length) {
     <div class="scroll">
       <table class="list" data-history>

@@ -1,7 +1,9 @@
 package ch.obya.pta.booking.infrastructure.data.postgresql;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import ch.obya.pta.booking.domain.aggregate.Equipment.Health;
@@ -32,6 +34,8 @@ public class EquipmentEntryDocument {
     public String session;
     public String article;
     public String title;
+    public List<Integer> pieces;
+    public BigDecimal cost;
 
     public static EquipmentEntryDocument of(EquipmentEntry e) {
         var d = new EquipmentEntryDocument();
@@ -55,6 +59,8 @@ public class EquipmentEntryDocument {
         d.reason = c.reason();
         d.before = e.before();
         d.note = e.note();
+        d.pieces = c.pieces().isEmpty() ? null : c.pieces();
+        d.cost = e.cost();
         if (e.use() != null) {
             d.session = text(e.use().session());
             d.article = text(e.use().article());
@@ -66,9 +72,9 @@ public class EquipmentEntryDocument {
     public EquipmentEntry toDomain(String id) {
         return new EquipmentEntry(UUID.fromString(id), UUID.fromString(equipment), at, day,
                 role == null ? null : new EquipmentEntry.By(role, account, by),
-                new EquipmentChange(kind, uuid(place), health, quantity, uuid(toPlace), toHealth, reason),
+                new EquipmentChange(kind, uuid(place), health, quantity, uuid(toPlace), toHealth, reason, pieces),
                 placeName, toPlaceName, before, note,
-                session == null ? null : new EquipmentUse(uuid(session), uuid(article), title));
+                session == null ? null : new EquipmentUse(uuid(session), uuid(article), title), cost);
     }
 
     static String text(UUID id) {

@@ -62,6 +62,10 @@ the business it serves. It stores no data.
   *What classes need* says how many each session takes, per participant or per session: the usage is then noted by itself
   the night after, and the agenda marks the sessions that will be short. *Reports* lists what coaches found damaged or
   missing, for staff to settle.
+  *Labels* prints QR codes from the browser: a phone's camera opens the kind's page here, after sign-in. With *Label each
+  piece*, every piece has its own number, label and history. *Maintenance* comes back every so many months; what is late
+  or due within 30 days counts, with the reports, on the venues' page. What was paid, and what it is worth today or at the
+  year's end, is the **owner**'s only: the server takes it out of the staff's answers.
 - **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here
   afterwards.

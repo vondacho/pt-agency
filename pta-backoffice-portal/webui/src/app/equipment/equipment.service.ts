@@ -9,7 +9,7 @@ export type Health = (typeof HEALTHS)[number];
 export const REASONS = ['BROKEN', 'LOST', 'SOLD', 'GIVEN'] as const;
 export type Reason = (typeof REASONS)[number];
 export const KINDS = ['ADDED', 'COUNTED', 'HEALTH', 'MOVED', 'REMOVED', 'USED'] as const;
-export type Kind = (typeof KINDS)[number];
+export type Kind = (typeof KINDS)[number] | 'MAINTAINED';
 
 /** As the pages say them. */
 export const STATES: Record<Health, Key> = { GOOD: 'equipment.is.GOOD', WORN: 'equipment.is.WORN', TO_REPAIR: 'equipment.is.TO_REPAIR' };
@@ -32,6 +32,50 @@ export interface Equipment {
   /** no longer used, kept for its history */
   archived: boolean;
   stock: Stock[];
+  /** each piece has a number and a label of its own: then its pieces */
+  labelled?: boolean;
+  pieces?: Piece[];
+  maintenanceMonths?: number | null;
+  /** when it was last maintained, and when it is to be */
+  maintained?: string | null;
+  maintenanceDue?: string | null;
+  /** the owner's only: how long one lasts, when they were bought, and how many of which that is not known */
+  lifeYears?: number | null;
+  purchases?: Purchase[];
+  unknown?: number;
+}
+
+export interface Piece {
+  number: number;
+  venue?: string | null;
+  health: Health;
+}
+
+/** Pieces bought together, `left` of them still there; `price`: what one cost. */
+export interface Purchase {
+  id: string;
+  bought: string;
+  price?: number | null;
+  quantity: number;
+  left: number;
+}
+
+/** What it cost and is worth, `unpriced` left aside. */
+export interface Worth {
+  equipment: string;
+  paid: number;
+  value: number;
+  unpriced: number;
+}
+
+/** What is said of a kind; left out: as it is, 0: none. */
+export interface Description {
+  name: string;
+  note: string;
+  archived: boolean;
+  labelled?: boolean;
+  maintenanceMonths?: number;
+  lifeYears?: number;
 }
 
 /** What happened to some pieces; see pta-booking's `EquipmentChange`. */
@@ -46,6 +90,11 @@ export interface Change {
   /** when it was used */
   day?: string | null;
   note?: string | null;
+  /** the numbers of those concerned, when each has one */
+  pieces?: number[] | null;
+  /** added: when they were bought, and what one cost (the owner's) */
+  bought?: string | null;
+  price?: number | null;
 }
 
 /** A line of its history. */
@@ -62,6 +111,8 @@ export interface Entry extends Change {
   title?: string | null;
   /** counted: how many were known */
   before?: number | null;
+  /** maintained: what it cost (the owner's) */
+  cost?: number | null;
 }
 
 /** So many for each session of a class, or for each of its participants. */
@@ -119,6 +170,13 @@ export interface Report {
   by?: string | null;
 }
 
+/** An amount typed: null when empty, undefined when it is not one. */
+export function amount(typed: string): number | null | undefined {
+  const text = typed.trim().replace(',', '.');
+  if (!text) return null;
+  return /^\d{1,7}(\.\d{1,2})?$/.test(text) ? Number(text) : undefined;
+}
+
 /** How many of the pieces are in this health; all of them without one. */
 export function countOf(stock: Stock[], health?: Health): number {
   return stock.filter(s => !health || s.health === health).reduce((n, s) => n + s.quantity, 0);
@@ -137,16 +195,17 @@ export class EquipmentService {
     return firstValueFrom(this.http.get<Equipment[]>('/api/equipment'));
   }
 
-  one(id: string): Promise<Equipment & { entries: Entry[] }> {
-    return firstValueFrom(this.http.get<Equipment & { entries: Entry[] }>(`/api/equipment/${id}`));
+  /** With its history, or that of one of its pieces. */
+  one(id: string, piece?: number): Promise<Equipment & { entries: Entry[] }> {
+    return firstValueFrom(this.http.get<Equipment & { entries: Entry[] }>(`/api/equipment/${id}`, { params: piece ? { piece } : {} }));
   }
 
   add(name: string, note: string): Promise<Equipment> {
     return firstValueFrom(this.http.post<Equipment>('/api/equipment', { name, note }));
   }
 
-  describe(id: string, name: string, note: string, archived: boolean): Promise<Equipment> {
-    return firstValueFrom(this.http.put<Equipment>(`/api/equipment/${id}`, { name, note, archived }));
+  describe(id: string, as: Description): Promise<Equipment> {
+    return firstValueFrom(this.http.put<Equipment>(`/api/equipment/${id}`, as));
   }
 
   remove(id: string): Promise<unknown> {
@@ -173,6 +232,26 @@ export class EquipmentService {
   /** Without a change, nothing was wrong. */
   settle(id: string, change: Change | null): Promise<unknown> {
     return firstValueFrom(this.http.post(`/api/equipment-reports/${id}/settlement`, { change }));
+  }
+
+  /** Reports to settle, and kinds to maintain soon. */
+  attention() {
+    return httpResource<{ reports: number; maintenance: number }>(() => '/api/equipment-attention');
+  }
+
+  /** The owner's: kind by kind, on the day. */
+  value(on: string): Promise<Worth[]> {
+    return firstValueFrom(this.http.get<Worth[]>('/api/equipment-value', { params: { on } }));
+  }
+
+  maintained(id: string, done: { day: string; note: string | null; cost?: number }): Promise<unknown> {
+    return firstValueFrom(this.http.post(`/api/equipment/${id}/maintenance`, done));
+  }
+
+  /** Those bought together, or `quantity` of which that is not known. */
+  bought(id: string, purchase: string | null, as: { bought: string; price: number | null; quantity?: number }): Promise<unknown> {
+    const path = `/api/equipment/${id}/purchases`;
+    return firstValueFrom(purchase ? this.http.put(`${path}/${purchase}`, as) : this.http.post(path, as));
   }
 
   change(id: string, change: Change): Promise<Equipment> {
