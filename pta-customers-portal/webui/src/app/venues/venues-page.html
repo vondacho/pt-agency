@@ -26,12 +26,16 @@
   <ul class="venues">
     @for (venue of venues.value(); track venue.id) {
       <li class="venue" tabindex="-1" [attr.data-place]="placeOf(venue)" [class.is-selected]="!!placeOf(venue) && selected() === placeOf(venue)">
-        <h2>{{ venue.name }}</h2>
-        @if (venue.address) { <p>{{ venue.address }}</p> }
-        @if (venue.accessNotes) { <p class="muted">{{ venue.accessNotes }}</p> }
-        @if (pinOf().get(venue.id); as pin) {
-          <pta-map-toggle [pins]="pin" [country]="venue.country" [venue]="venue.name" />
-        }
+        <div class="place">
+          <div>
+            <h2>{{ venue.name }}</h2>
+            @if (venue.address) { <p>{{ venue.address }}</p> }
+            @if (venue.accessNotes) { <p class="muted">{{ venue.accessNotes }}</p> }
+          </div>
+          @if (pinOf().get(venue.id); as pin) {
+            <pta-map-toggle class="corner" [pins]="pin" [country]="venue.country" [venue]="venue.name" />
+          }
+        </div>
         @if (venue.mapUrl; as link) {
           <p><a [href]="link" target="_blank" rel="noopener" [attr.aria-label]="t('overview.openMap') + ' · ' + venue.name + t('overview.newTab')">{{ t('overview.openMap') }}</a></p>
         }
