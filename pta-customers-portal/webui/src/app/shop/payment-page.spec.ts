@@ -58,6 +58,15 @@ describe('PaymentPage', () => {
     expect(page.querySelector('a[href="/sessions"]')).toBeNull();
   });
 
+  it('says a gift is on its way, or given back', async () => {
+    const gift = await render({ ...payment('ACTIVATED'), gift: true });
+    expect(gift.page.textContent).toContain('Your gift, Monthly group pass, is on its way');
+    expect(gift.page.querySelector('a[href="/sessions"]')).toBeNull();
+    const returned = await render({ ...payment('REFUNDED'), gift: true });
+    expect(returned.page.textContent).toContain('refunded in full');
+    expect(returned.page.querySelector('a[href="/book"]')).toBeNull();
+  });
+
   it('leads to the programme bought', async () => {
     const { page } = await render({ ...payment('ACTIVATED'), name: 'Programme Dance fit', program: true });
     expect(page.textContent).toContain('Programme Dance fit is yours');

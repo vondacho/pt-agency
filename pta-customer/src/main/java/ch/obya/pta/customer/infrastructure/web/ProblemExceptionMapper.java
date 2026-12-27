@@ -22,7 +22,7 @@ public class ProblemExceptionMapper {
                  "SubscriptionWithoutCredit", "TrialForNewcomers", "FreePassAlreadyHeld",
                  "InvitationsUnavailable", "InvitationNotOpen", "InvitationForNewClients", "InvitationAlreadySent",
                  "AlreadyClient", "AddressNotInvitable",
-                 "GiftsUnavailable", "GiftNotOpen" -> 409;
+                 "GiftsUnavailable", "GiftNotOpen", "GiftPaid" -> 409;
             case "ClientsMayNotInvite" -> 403;
             case "InvitationLimitReached", "GiftLimitReached" -> 429;
             case "RequestNotPending", "UnknownArticle", "NotASession", "SessionNotOffered", "NotGiftable" -> 422;

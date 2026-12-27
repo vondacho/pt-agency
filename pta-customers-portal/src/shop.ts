@@ -56,7 +56,7 @@ function payment(o: Json): Json {
   return {
     id: o.id, articleId: o.article, name: o.articleName, amount: o.amount, currency: o.currency, startDate: o.startDate,
     status: o.status, createdAt: o.createdAt, paidAt: o.paidAt, appointment: o.appointment != null, program: o.program != null,
-    product: o.product === true, digital: o.digital === true, pack: o.pack != null, handedOverAt: o.handedOverAt,
+    product: o.product === true, digital: o.digital === true, pack: o.pack != null, gift: o.gift != null, handedOverAt: o.handedOverAt,
   };
 }
 

@@ -228,7 +228,7 @@ console pta-admin-portal.
 | `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the machine user `pta-registration` at Zitadel, with which pta-customers-portal links new accounts to their participant |
 | `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | www, backoffice, workspace, console | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-www`, resp. `pta-backoffice`, `pta-workspace`, `pta-console` (made by `pta-auth/zitadel/setup`) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |
-| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL` | workspace | base URLs of the services |
+| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL`, `PTA_SHOPPING_URL`, `PTA_INVOICING_URL` | workspace | base URLs of the services |
 | `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | booking | base URLs of pta-customer and pta-shopping |
 | `PTA_POSTGRESQL_HOST`, `PTA_POSTGRESQL_PORT`, `PTA_POSTGRESQL_DATABASE` | booking, customer, invoicing, shopping, tenant, training | the platform's PostgreSQL database (port `5432`, database `pta` by default) |
 | `PTA_<MODULE>_DB_USER`, `PTA_<MODULE>_DB_PASSWORD` | booking, customer, invoicing, shopping, tenant, training | the service's user, owner of its schema only (default user: the schema's name: `booking`, `customer`, `invoicing`, `shopping`, `tenant`, `training`); see [pta-storage/README.md](pta-storage/README.md) |

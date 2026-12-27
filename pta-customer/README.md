@@ -52,7 +52,8 @@ link (`https://<site>/gift#<token>`) that works once, for one year, for whoever 
   8 days is removed.
 - The giver's message: 300 characters, no links; the e-mail shows it as written.
 - `POST /gifts/{id}/resend` sends another link, to another address if given, 3 times at most; the former stops working,
-  unless the mail server refuses the new one. `DELETE /gifts/{id}` while it is not used.
+  unless the mail server refuses the new one. `DELETE /gifts/{id}` while it is not used; with `giver`, only one
+  not paid (`GiftPaid`, 409): the owner cancels and refunds a paid one.
 - `POST /gifts/acceptance` takes the link for the customer, then gives the subscription: one, however often they ask.
 - Invitations and gifts share the 50 e-mails a day per business, checked when offering; a gift paid is always sent.
 - The address and the message are erased each day once the link is used, cancelled or expired.

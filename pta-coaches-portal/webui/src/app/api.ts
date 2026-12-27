@@ -25,6 +25,11 @@ export function chf(amount: number | null | undefined): string {
   return new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF' }).format(amount);
 }
 
+/** 1200, "chf" → CHF 1,200.00, in the page's language */
+export function money(amount: number, currency: string): string {
+  return new Intl.NumberFormat(locale(), { style: 'currency', currency: currency.toUpperCase() }).format(amount);
+}
+
 /** 2026-12-01 → Tue 1 Dec 2026 */
 export function day(iso: string | null | undefined, weekday = false): string {
   if (!iso) return '';

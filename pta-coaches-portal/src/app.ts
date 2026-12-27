@@ -1,11 +1,12 @@
 import express, { type Request, type Response } from 'express';
 import {
-  apiEnd, brandFiles, businessPortal, displayName, languagesOf, problem, problems, requireRequestHeader, Service, spa,
+  apiEnd, brandFiles, businessPortal, displayName, Gifts, languagesOf, problem, problems, requireRequestHeader, Service, spa,
   tenantOf,
 } from '@pta/portal-kit';
 import { agendaRoutes } from './agenda.ts';
 import { coachOf } from './coach.ts';
 import type { Config } from './config.ts';
+import { giftRoutes } from './gifts.ts';
 import { invitationRoutes } from './invitations.ts';
 import { trainingRoutes } from './training.ts';
 
@@ -19,6 +20,9 @@ export function createApp(config: Config) {
   const booking = new Service('pta-booking', config.bookingUrl, 7000);
   const customers = new Service('pta-customer', config.customerUrl, 7000);
   const training = new Service('pta-training', config.trainingUrl, 12_000);
+  const shopping = new Service('pta-shopping', config.shoppingUrl, 7000);
+  // opening a payment page asks Stripe
+  const invoicing = new Service('pta-invoicing', config.invoicingUrl, 17_000);
   const coach = (req: Request, res: Response) => coachOf(req, res, signIn, portal, booking);
 
   app.get('/brand/:file', brandFiles(portal.resolver));
@@ -60,6 +64,7 @@ export function createApp(config: Config) {
   agendaRoutes(api, coach, booking, customers);
   trainingRoutes(api, coach, training, customers);
   invitationRoutes(api, signIn, customers);
+  giftRoutes(api, signIn, new Gifts(customers, invoicing), shopping, async (req) => (await portal.business(req))?.tenant.currency, config.publicUrl);
 
   apiEnd(api);
   app.use('/api', api);

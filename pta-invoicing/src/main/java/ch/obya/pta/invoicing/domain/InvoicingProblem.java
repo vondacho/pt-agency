@@ -34,6 +34,9 @@ public enum InvoicingProblem implements Problem {
     NotForBusinesses("%s is not offered to other businesses: %s."),
     BusinessHolds("%s already bought %s: open it from the marketplace."),
     PackHeld("%s already holds pack %s."),
+    UnknownGift("Gift %s does not exist."),
+    GiftNotPayable("This gift cannot be paid for: %s."),
+    GiftNotRefundable("This gift was used or has expired: it cannot be refunded."),
     ConcurrentModification("Order %s was changed meanwhile: try again.");
 
     private final String text;

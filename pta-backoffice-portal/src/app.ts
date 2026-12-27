@@ -18,7 +18,7 @@ import { venueRoutes } from './venues.ts';
 
 /** The role every API call but {@code /api/me} requires. */
 export const STAFF = 'staff';
-/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace, its brand, free passes, gifts, what invitations offer. */
+/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace, its brand, free passes, free gifts and their refunds, what invitations offer. */
 export const OWNER = 'owner';
 
 /**
@@ -59,7 +59,7 @@ export function createApp(config: Config) {
   shopRoutes(api, services);
   customerRoutes(api, services, requireRole(signIn, OWNER));
   invitationRoutes(api, services, signIn, requireRole(signIn, OWNER));
-  giftRoutes(api, services, signIn, requireRole(signIn, OWNER));
+  giftRoutes(api, services, signIn, requireRole(signIn, OWNER), config.publicUrl);
   orderRoutes(api, services);
   sessionRoutes(api, services);
   venueRoutes(api, services);

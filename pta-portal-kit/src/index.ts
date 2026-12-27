@@ -60,6 +60,7 @@ export {
   today,
   uuid,
 } from './portal.ts';
+export { type Back, giftable, type Giver, Gifts } from './gifts.ts';
 export { withoutNulls } from './json.ts';
 export { BRAND_TYPES, brandFiles, requireRole, rolesHere } from './access.ts';
 export { type MapSettings, mapSettings, type PortalConfig, portalConfig, type PortalDefaults, testConfig } from './config.ts';

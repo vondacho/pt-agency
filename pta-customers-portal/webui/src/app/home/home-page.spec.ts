@@ -1,6 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, DeferBlockBehavior } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { BookingActions, ptaRequestHeader } from '../sessions/booking-actions.service';
@@ -30,6 +30,8 @@ describe('HomePage', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      // the gifts they offered have their own spec
+      deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);

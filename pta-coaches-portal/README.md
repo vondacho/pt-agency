@@ -24,6 +24,11 @@ Coming next: a participant's history.
 free session; they see, send again and cancel their own only. Once the owner chose the sessions offered (back office), as many people a year
 as the owner decided.
 
+**Gifts** (`/gifts`): a coach offers a subscription or a pass of the host's business to an e-mail address and pays the
+shop's price online; the e-mail leaves once paid. They follow, pay, send again and cancel (while not paid) their own only,
+and are not told who used one. For that the portal also calls pta-shopping (`PTA_SHOPPING_URL`) and pta-invoicing
+(`PTA_INVOICING_URL`); `PTA_COACHES_PUBLIC_URL` is where Stripe sends them back when the business is fixed (`PTA_TENANT`).
+
 **Header**: the business's, as on its sign-in pages: its picture under its shade and colours, its logo (else its
 initials), the portal's name; the menu under them. Drawn with the business's brand files in pta-tenant, served at
 `/brand/logo`, `/brand/banner` and `/brand/theme.css` (its colours, for the whole portal).

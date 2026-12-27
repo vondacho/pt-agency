@@ -1,66 +1,69 @@
 import type { Request, RequestHandler, Response, Router } from 'express';
-import { bodyText, bodyUuid, claim, displayName, isStatus, problem, relayDetail, type SignIn, uuid } from '@pta/portal-kit';
-import { inBusiness, type Json, type Services } from './services.ts';
+import { bodyText, claim, displayName, type Giver, Gifts, publicUrl, rolesHere, type SignIn, tenantOf, uuid } from '@pta/portal-kit';
+import type { Json, Services } from './services.ts';
 
-const UNAVAILABLE = 'The gifts are temporarily unavailable.';
-const relay = (f: unknown) => { throw relayDetail(f, UNAVAILABLE); };
-
-/** Passes and subscriptions offered by e-mail: the owner's, free. */
-export function giftRoutes(api: Router, services: Services, signIn: SignIn, ownerOnly: RequestHandler): void {
-  const customers = services.customer;
+/** Passes and subscriptions offered by e-mail: the owner's are free, the staff pay theirs. The owner sees and refunds everyone's. */
+export function giftRoutes(api: Router, services: Services, signIn: SignIn, ownerOnly: RequestHandler, configuredUrl: string | undefined): void {
+  const gifts = new Gifts(services.customer, services.invoicing);
 
   /** Who offers is who is signed in: their first name goes into the e-mail. */
-  async function giver(req: Request, res: Response): Promise<Json> {
+  async function giver(req: Request, res: Response): Promise<Giver> {
     const user = (await signIn.user(req, res))!;
-    return { kind: 'OWNER', id: user.sub, name: claim(user, 'given_name') ?? displayName(user) };
+    const owner = (await rolesHere(signIn, req, res)).has('owner');
+    return { kind: owner ? 'OWNER' : 'STAFF', id: user.sub, name: claim(user, 'given_name') ?? displayName(user), email: claim(user, 'email') };
   }
+  /** Whose gifts they may touch: the owner anyone's, the staff their own. */
+  const only = (g: Giver) => (g.kind === 'OWNER' ? undefined : g.id);
+  const back = (req: Request) => {
+    const page = `${publicUrl(req, configuredUrl)}/gifts`;
+    return { successUrl: `${page}?order={order}`, cancelUrl: `${page}?cancelled=1` };
+  };
 
-  /** Why nobody can offer; none when gifts are possible. */
-  api.get('/gifts/availability', ownerOnly, async (req, res) => {
-    const { obstacle } = await customers.get<Json>('/gifts/availability', inBusiness(req)).catch(relay) as Json;
-    res.json({ obstacle: obstacle ?? null });
+  /** Why they cannot offer; none when they can. */
+  api.get('/gifts/availability', async (req, res) => {
+    res.json({ obstacle: await gifts.obstacle(tenantOf(req), (await giver(req, res)).kind) });
   });
 
-  /** Everyone's, the latest first, with whose they are. */
-  api.get('/gifts', ownerOnly, async (req, res) => {
-    const all = await customers.get<Json[]>('/gifts', inBusiness(req)).catch(relay) as Json[];
-    res.json(all.map(gift));
+  /** The latest first: everyone's for the owner, with whose they are now; their own for the staff, who are not told. */
+  api.get('/gifts', async (req, res) => {
+    const me = await giver(req, res);
+    const all = await gifts.list(tenantOf(req), only(me));
+    res.json(all.map(({ gift, view: { refundable, ...view } }) => (me.kind === 'OWNER'
+      ? { ...view, refundable, ...whose(gift), customer: gift.customerName ? { id: gift.customer, name: gift.customerName } : null }
+      : { ...view, ...whose(gift) })));
   });
 
-  /** Offers a pass or a subscription, for free: the e-mail leaves at once. */
-  api.post('/gifts', ownerOnly, async (req, res) => {
-    const address = bodyText(req.body?.address)?.trim();
-    if (!address) throw problem(400, 'Please give an e-mail address.');
-    const body = {
-      address, language: bodyText(req.body.language), message: bodyText(req.body.message), article: bodyUuid(req.body.article),
-      giver: await giver(req, res),
-    };
-    if (!body.article) throw problem(400, 'Please choose what to offer.');
-    res.status(201).json(gift(await customers.post<Json>('/gifts', inBusiness(req, { body })).catch(refused) as Json));
+  /** Offers one. The owner's e-mail leaves at once; for the staff, {@code checkoutUrl}: where to pay it first. */
+  api.post('/gifts', async (req, res) => {
+    const me = await giver(req, res);
+    if (me.kind !== 'OWNER') return void res.status(201).json(await gifts.offerAndPay(tenantOf(req), req.body, me, back(req)));
+    const { id, address } = await gifts.offer(tenantOf(req), req.body, me);
+    res.status(201).json({ id, address });
+  });
+  /** Where to pay one that was not. */
+  api.post('/gifts/:id/payment', async (req, res) => {
+    res.json({ checkoutUrl: await gifts.checkout(tenantOf(req), uuid(req.params.id), await giver(req, res), bodyText(req.body?.language), back(req)) });
+  });
+  /** How a payment goes. */
+  api.get('/gifts/payments/:order', async (req, res) => {
+    res.json(await gifts.payment(tenantOf(req), uuid(req.params.order), await giver(req, res)));
   });
 
   /** Another link, to another address if given: the former no longer works. */
-  api.post('/gifts/:id/resend', ownerOnly, async (req, res) => {
-    const body = { address: bodyText(req.body?.address)?.trim() };
-    res.json(gift(await customers.post<Json>(`/gifts/${uuid(req.params.id)}/resend`, inBusiness(req, { body })).catch(refused) as Json));
+  api.post('/gifts/:id/resend', async (req, res) => {
+    const { id, address, resends } = await gifts.sendAgain(tenantOf(req), uuid(req.params.id), req.body, only(await giver(req, res)));
+    res.json({ id, address, resends });
   });
 
-  /** Its link no longer works. */
-  api.delete('/gifts/:id', ownerOnly, async (req, res) => {
-    await customers.delete(`/gifts/${uuid(req.params.id)}`, inBusiness(req)).catch(relay);
+  /** Its link no longer works: a free one, or one not paid. */
+  api.delete('/gifts/:id', async (req, res) => {
+    await gifts.cancel(tenantOf(req), uuid(req.params.id), only(await giver(req, res)));
     res.status(204).end();
   });
+  /** Cancels a paid one that nobody used, and gives the payment back. */
+  api.post('/gifts/:id/refund', ownerOnly, async (req, res) => {
+    res.json(await gifts.refund(tenantOf(req), uuid(req.params.id)));
+  });
 }
 
-function refused(f: unknown): never {
-  if (isStatus(f, 400) && (f as { body?: Json }).body?.code !== 'GiftMessageInvalid') throw problem(400, 'This is not a valid e-mail address.');
-  throw relayDetail(f, UNAVAILABLE);
-}
-
-function gift(g: Json): Json {
-  return {
-    id: g.id, address: g.address ?? null, giver: g.giver?.name ?? null, giverKind: g.giver?.kind ?? null, language: g.language,
-    article: g.item?.name ?? null, createdAt: g.createdAt, expiresAt: g.expiresAt ?? null, state: g.state, resends: g.resends,
-    customer: g.customerName ? { id: g.customer, name: g.customerName } : null,
-  };
-}
+const whose = (g: Json) => ({ giver: g.giver?.name ?? null, giverKind: g.giver?.kind ?? null });

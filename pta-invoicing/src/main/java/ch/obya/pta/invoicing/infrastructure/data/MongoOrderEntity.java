@@ -51,6 +51,9 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
     /** For a physical product: collected at the studio, when it was handed over. */
     public boolean product;
     public Instant handedOverAt;
+    /** The gift it pays for. */
+    public String gift;
+    public Instant attemptedAt;
     public long version;
 
     /** An order read from the database: it remembers the version it was read at. */
@@ -68,6 +71,7 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
             product(e.product, e.handedOverAt);
             pack(e.pack == null ? null : UUID.fromString(e.pack));
             digital(e.digital);
+            gift(e.gift == null ? null : UUID.fromString(e.gift), e.attemptedAt);
             this.version = e.version;
         }
     }
@@ -99,6 +103,8 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
         pack = order.pack() == null ? null : order.pack().toString();
         digital = order.isDigital();
         handedOverAt = order.handedOverAt();
+        gift = order.gift() == null ? null : order.gift().toString();
+        attemptedAt = order.attemptedAt();
         return this;
     }
 

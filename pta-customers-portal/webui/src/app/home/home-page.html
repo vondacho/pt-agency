@@ -116,10 +116,12 @@
             @for (p of paid(); track p.id) {
               <li>
                 <div class="what">
-                  <span class="title">{{ p.name }}</span>
+                  <span class="title">{{ p.gift ? t('offer.paidGift', { name: p.name }) : p.name }}</span>
                   <span class="meta">{{ t('home.paidOn', { amount: amount(p.amount, p.currency), date: shortDate(p.paidAt ?? p.createdAt) }) }}</span>
                 </div>
-                @if (p.status === 'PAID') {
+                @if (p.gift && (p.status === 'PAID' || p.status === 'REFUNDED')) {
+                  <span class="badge">{{ t(p.status === 'PAID' ? 'offer.SENDING' : 'offer.REFUNDED') }}</span>
+                } @else if (p.status === 'PAID') {
                   <span class="badge">{{ t('home.activating') }}</span>
                 } @else if (toCollect(p)) {
                   <span class="badge">{{ t('home.toCollect') }}</span>
@@ -139,6 +141,8 @@
     </section>
 
     <pta-invite-panel class="friends" />
+    <!-- loaded apart: most have offered nothing -->
+    @defer (on immediate) { <pta-my-gifts class="friends" [unpaid]="gift() === 'unpaid'" /> }
     </div>
 
     <div class="column">

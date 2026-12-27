@@ -292,7 +292,48 @@ describe('ShopPage', () => {
         requests: [{ id: 'r1', articleId: 'card', name: '10-session group card', requestedAt: '2026-11-23T10:00:00Z', status: 'PENDING' }],
       }, true);
       const labels = [...card(fixture, 'card').querySelectorAll('button')].map(b => b.textContent?.trim());
-      expect(labels).toEqual(['Pay online now', 'Cancel request']);
+      expect(labels).toEqual(['Pay online now', 'Cancel request', 'Offer it']);
+    });
+
+    it('lets a participant offer a subscription or a pass, held or not, and pay it', async () => {
+      const trial = { ...catalogue[1], id: 'trial', trial: true };
+      const unpriced = { ...catalogue[1], id: 'unpriced', price: undefined };
+      const offer = (f: ComponentFixture<ShopPage>, id: string) => [...card(f, id).querySelectorAll('button')].find(b => b.textContent?.trim() === 'Offer it');
+      const holds = { subscriptions: [{ id: 's', articleId: 'monthly', name: 'Monthly group pass', from: today(), to: addDays(today(), 20), sessions: 1 }], requests: [] } as unknown as MySubscriptions;
+      const fixture = await render(bob, holds, true, [...catalogue, trial, unpriced] as CatalogueItem[]);
+      expect(['monthly', 'card', 'trial', 'unpriced'].map(id => !!offer(fixture, id))).toEqual([true, true, false, false]);
+      offer(fixture, 'monthly')!.click();
+      // its form is loaded apart
+      for (let i = 0; i < 200 && !card(fixture, 'monthly').querySelector('pta-offer-form'); i++) await settle(fixture);
+      const form = card(fixture, 'monthly').querySelector('pta-offer-form form')!;
+      const type = (name: string, value: string) => {
+        const field = form.querySelector<HTMLInputElement>(`[name=${name}]`)!;
+        field.value = value;
+        field.dispatchEvent(new Event('input'));
+      };
+      type('address', ' friend@example.test ');
+      type('message', 'Bravo');
+      const send = async (answer: object, status = 201) => {
+        form.dispatchEvent(new Event('submit'));
+        const call = http.expectOne(r => r.method === 'POST' && r.url === '/api/me/gifts');
+        call.flush(answer, { status, statusText: 'x' });
+        await settle(fixture);
+        return call.request.body;
+      };
+      expect(await send({ detail: 'x', code: 'GiftMessageInvalid' }, 400)).toEqual({ article: 'monthly', address: 'friend@example.test', language: 'en', message: 'Bravo' });
+      expect(form.querySelector('[role=alert]')?.textContent).toContain('no links');
+      await send({ id: 'g1' });
+      expect(form.querySelector('[role=alert]')?.textContent).toContain('nothing was charged');
+      expect(form.querySelector<HTMLInputElement>('[name=address]')!.value).toBe('');
+      expect(leftFor).toBeUndefined();
+      type('address', 'friend@example.test');
+      await send({ id: 'g2', checkoutUrl: 'https://checkout.stripe.test/1' });
+      expect(leftFor).toBe('https://checkout.stripe.test/1');
+    });
+
+    it('offers nothing where nothing can be paid online', async () => {
+      const fixture = await render(bob, { subscriptions: [], requests: [] }, false);
+      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Offer it');
     });
 
     it('tells a participant back from a cancelled payment that nothing was charged', async () => {

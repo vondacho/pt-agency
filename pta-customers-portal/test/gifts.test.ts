@@ -48,3 +48,55 @@ describe('a gift’s link', () => {
     expect((await post('/api/me/gift', s.alice)).body).toEqual({ gift: 'FAILED' });
   });
 });
+
+/** What a participant offers to someone, and pays. */
+describe('offering a gift', () => {
+  const ID = randomUUID();
+  const ORDER = randomUUID();
+  const PAGE = 'https://checkout.stripe.test/1';
+  const gift = (more: object = {}) => ({ id: ID, address: 'friend@example.test', giver: { kind: 'CUSTOMER', id: ALICE, name: 'Alice' }, language: 'fr',
+    item: { article: CARD, name: 'Carte 10' }, createdAt: '2026-12-01T10:00:00Z', state: 'UNPAID', mailed: false, resends: 3, ...more });
+  let s: Site;
+  beforeAll(async () => { s = await site(); });
+  afterAll(() => s.stub.close());
+  beforeEach(() => s.stub.reset());
+  const call = (method: 'get' | 'post' | 'delete', path: string, body?: object, cookie = s.alice) =>
+    request(s.app)[method](path).set('Cookie', cookie).set('X-PTA-Request', '1').send(body);
+
+  it('is in their own name, paid before it leaves', async () => {
+    s.stub.on('POST', '/gifts', { status: 201, json: gift() });
+    s.stub.on('POST', '/checkouts/gifts', { status: 201, json: { id: ORDER, checkoutUrl: PAGE } });
+    const body = { address: 'friend@example.test', language: 'fr', message: 'Bravo', article: CARD };
+    const done = await call('post', '/api/me/gifts', { ...body, giver: { kind: 'OWNER', id: randomUUID() } });
+    expect([done.status, done.body]).toEqual([201, { id: ID, checkoutUrl: PAGE }]);
+    expect(s.stub.received('POST', '/gifts')[0].body).toEqual({ ...body, giver: { kind: 'CUSTOMER', id: ALICE } });
+    expect(s.stub.received('POST', '/checkouts/gifts')[0].body).toEqual({ gift: ID, giver: ALICE, language: 'fr',
+      successUrl: 'http://localhost:8081/shop/payment?order={order}', cancelUrl: 'http://localhost:8081/?gift=unpaid' });
+    expect((await call('post', `/api/me/gifts/${ID}/payment`, {})).body).toEqual({ checkoutUrl: PAGE });
+
+    s.stub.on('POST', '/gifts', { status: 429, json: { code: 'GiftLimitReached', detail: 'x' } });
+    expect((await call('post', '/api/me/gifts', body)).body).toMatchObject({ status: 429, code: 'GiftLimitReached' });
+    s.stub.on('POST', '/gifts', { status: 400, json: { detail: 'should match ^(...)$' } });
+    expect((await call('post', '/api/me/gifts', body)).body).toMatchObject({ status: 400, code: 'InvalidAddress' });
+  });
+
+  it('is for participants, from the site', async () => {
+    expect((await request(s.app).get('/api/me/gifts')).status).toBe(401);
+    expect((await call('post', '/api/me/gifts', { address: 'a@example.test', article: CARD }, s.as('erin'))).status).toBe(403);
+    expect((await request(s.app).post('/api/me/gifts').set('Cookie', s.alice).send({ address: 'a@example.test', article: CARD })).status).toBe(403);
+    expect(s.stub.received('POST', '/gifts')).toHaveLength(0);
+  });
+
+  it('is followed, without who used it', async () => {
+    s.stub.on('GET', '/gifts', { json: [gift({ state: 'USED', payment: ORDER, customer: randomUUID(), customerName: 'Gina Guest' }), gift()] }, { giver: ALICE });
+    s.stub.on('GET', '/orders/gifts', { json: [{ id: ORDER, gift: ID, amount: 12000, currency: 'chf', status: 'ACTIVATED' }] });
+    const { body } = await call('get', '/api/me/gifts');
+    expect(body[0]).toMatchObject({ state: 'USED', article: 'Carte 10', amount: 12000 });
+    expect(JSON.stringify(body)).not.toMatch(/Gina|customer|refundable/);
+    s.stub.on('DELETE', `/gifts/${ID}`, { status: 204 });
+    expect((await call('delete', `/api/me/gifts/${ID}`)).status).toBe(204);
+    s.stub.on('POST', `/gifts/${ID}/resend`, { json: gift({ state: 'SENT', resends: 2 }) });
+    expect((await call('post', `/api/me/gifts/${ID}/resend`, { address: 'right@example.test' })).body.resends).toBe(2);
+    for (const r of [s.stub.received('DELETE', `/gifts/${ID}`)[0], s.stub.received('POST', `/gifts/${ID}/resend`)[0]]) expect(r.query.get('giver')).toBe(ALICE);
+  });
+});

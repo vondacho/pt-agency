@@ -75,6 +75,9 @@ public class CheckoutService {
     Programmes programmes;
 
     @Inject
+    Gifts gifts;
+
+    @Inject
     ch.obya.pta.common.tenant.TenantContext tenant;
 
     /** What a product's checkout says, in its language. */
@@ -93,6 +96,12 @@ public class CheckoutService {
             "en", "To open in your back office, for good", "fr", "À ouvrir dans votre back-office, pour de bon",
             "de", "In Ihrem Büro zu öffnen, auf Dauer", "es", "Para abrir en tu oficina, para siempre",
             "pt", "Para abrir no seu escritório, para sempre");
+
+    /** What a gift's checkout says, in its language: not to whom. */
+    private static final java.util.Map<String, String> GIFT = java.util.Map.of(
+            "en", "A gift: its link leaves by e-mail once paid", "fr", "Un cadeau : son lien part par e-mail une fois payé",
+            "de", "Ein Geschenk: Der Link wird nach der Zahlung per E-Mail verschickt",
+            "es", "Un regalo: su enlace sale por correo una vez pagado", "pt", "Um presente: a ligação segue por e-mail depois de pago");
 
     /** What a pack's checkout says, in its language. */
     private static final java.util.Map<String, String> LICENCE = java.util.Map.of(
@@ -274,6 +283,92 @@ public class CheckoutService {
                         .call(c -> orders.save(order)))));
     }
 
+    /**
+     * Opens a checkout for {@code giver} to pay the gift they offer: its article's price today, whatever they hold
+     * themselves. The one still open for it is returned rather than another, so that it is not paid twice. {@code email}
+     * pre-fills the address of a coach or a staff member; a customer's is known.
+     */
+    public Uni<Order> checkoutGift(UUID giftId, String giver, String email, String successUrl, String cancelUrl, String language) {
+        var lang = language == null ? null : language.toLowerCase(Locale.ROOT);
+        var checkoutLanguage = lang != null && GIFT.containsKey(lang) ? lang : null;
+        return gifts.gift(giftId).invoke(g -> {
+            if (!g.giver().equals(giver)) throw InvoicingProblem.UnknownGift.toException(giftId).get();
+            if (g.free()) throw InvoicingProblem.GiftNotPayable.toException("it is free").get();
+        }).flatMap(g -> openFor(g).flatMap(open -> {
+            if (open != null) return Uni.createFrom().item(open);
+            if (!g.unpaid()) throw InvoicingProblem.GiftNotPayable.toException("it is paid already, or cancelled").get();
+            return newCheckout(g, email, successUrl, cancelUrl, checkoutLanguage);
+        }));
+    }
+
+    /** The gift's checkout still open, if any: null otherwise. Refused when it turns out to be paid. */
+    private Uni<Order> openFor(Gifts.Gift gift) {
+        return orders.findByCustomer(gift.payer())
+                .map(l -> l.stream().filter(o -> gift.id().equals(o.gift())).toList())
+                .flatMap(l -> Multi.createFrom().iterable(l)
+                        .onItem().transformToUniAndConcatenate(o -> order(o.id(), null))
+                        .collect().asList())
+                .map(l -> {
+                    if (l.stream().anyMatch(o -> o.status() == Order.Status.PAID || o.status() == Order.Status.ACTIVATED)) {
+                        throw InvoicingProblem.GiftNotPayable.toException("it is paid already").get();
+                    }
+                    return l.stream().filter(o -> o.status() == Order.Status.PENDING && o.checkoutUrl() != null).findFirst().orElse(null);
+                });
+    }
+
+    private Uni<Order> newCheckout(Gifts.Gift gift, String email, String successUrl, String cancelUrl, String checkoutLanguage) {
+        return accounts.payee().flatMap(payee -> accounts.currency().flatMap(currency -> catalogue.article(gift.article())
+                .map(a -> {
+                    if (!a.offered()) throw InvoicingProblem.NotForSale.toException(a.name(), "not on sale").get();
+                    if (a.price() == null || a.price() <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "no price").get();
+                    return Order.open(gift.payer(), gift.article(), a.name(), Math.round(a.price() * 100), currency, LocalDate.now())
+                            .gift(gift.id(), null);
+                })
+                .map(order -> order.payTo(payee.account(), payee.fee(order.amount())))
+                .call(orders::save)
+                .call(order -> (gift.customer() ? customers.email(order.customer()).onFailure().recoverWithItem(Optional.empty())
+                                : Uni.createFrom().item(Optional.ofNullable(email)))
+                        .flatMap(address -> gateway.createCheckout(order, address.orElse(null), checkoutLanguage,
+                                GIFT.get(checkoutLanguage == null ? "en" : checkoutLanguage),
+                                successUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
+                                cancelUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
+                                Instant.now().plus(expiry)))
+                        .invoke(c -> order.checkout(c.session(), c.url()))
+                        .onFailure().call(f -> {
+                            order.failed();
+                            return orders.save(order);
+                        })
+                        .call(c -> orders.save(order)))));
+    }
+
+    /** The orders of gifts that were paid, refunded since or not, the latest first. */
+    public Uni<List<Order>> giftOrders() {
+        return orders.findGifts();
+    }
+
+    /**
+     * Cancels the gift the order paid for, then gives the payment back: refused once it was used or has expired. To be
+     * asked again when the payment provider failed in between: idempotent.
+     */
+    public Uni<Order> refundGift(UUID orderId) {
+        return orders.findOne(orderId)
+                .onItem().ifNull().failWith(InvoicingProblem.NoOrder.toException(orderId))
+                .flatMap(order -> {
+                    if (!order.isGift()) throw InvoicingProblem.NoOrder.toException(orderId).get();
+                    if (order.status() == Order.Status.REFUNDED) return Uni.createFrom().item(order);
+                    if (order.status() != Order.Status.PAID && order.status() != Order.Status.ACTIVATED) {
+                        throw InvoicingProblem.IllegalTransition.toException(orderId, order.status(), Order.Status.REFUNDED).get();
+                    }
+                    return gifts.gift(order.gift())
+                            // paid with another order: that one's gift, which stays
+                            .flatMap(g -> g.payment() != null && !g.payment().equals(orderId.toString())
+                                    ? Uni.createFrom().voidItem() : gifts.cancel(g.id()))
+                            // removed, never paid as far as it knew: it was never sent
+                            .onFailure(f -> is(f, InvoicingProblem.UnknownGift)).recoverWithNull()
+                            .flatMap(x -> refund(orderId));
+                });
+    }
+
     /** The products and digital products the business {@code buyer} paid for, whoever sold them, the latest first. */
     public Uni<List<OrderRepository.Paid>> boughtByBusiness(String buyer) {
         return orders.paidBy(Order.businessAsCustomer(buyer))
@@ -384,6 +479,8 @@ public class CheckoutService {
         // a product: nothing to create, it waits at the studio, or in the shop's files once the order says it is theirs
         Uni<CustomerAccounts.Activation> attempt = order.isProduct() || order.isDigital()
                 ? Uni.createFrom().item(new CustomerAccounts.Activation.Done())
+                : order.isGift()
+                ? gifts.paid(order.gift(), order.id())
                 : order.isLicence()
                 ? licences.grant(order.buyer(), order.article(), order.id())
                 : order.isProgram()
@@ -395,9 +492,9 @@ public class CheckoutService {
                 : customers.purchase(order.customer(), order.article(), order.startDate(), order.id());
         return attempt
                 .call(result -> {
-                    // a session whose slot is lost will never be booked: its payment is given back at once
-                    if (order.isAppointment() && result instanceof CustomerAccounts.Activation.Failed failed && !failed.transientFailure()) {
-                        LOG.warnf("order %s: the slot is lost (%s), refunding", order.id(), failed.error());
+                    // a session whose slot is lost will never be booked, a gift cancelled never sent: the payment is given back at once
+                    if ((order.isAppointment() || order.isGift()) && result instanceof CustomerAccounts.Activation.Failed failed && !failed.transientFailure()) {
+                        LOG.warnf("order %s: the slot or the gift is lost (%s), refunding", order.id(), failed.error());
                         return refund(order.id()).onFailure().invoke(f -> LOG.errorf("order %s: refund failed: %s", order.id(), f.getMessage()))
                                 .onFailure().recoverWithNull();
                     }
@@ -429,14 +526,17 @@ public class CheckoutService {
     Uni<Void> retryActivationsHere() {
         return ordersIn(Order.Status.PAID)
                 .onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
-                .filter(Order::awaitsActivation)
+                .filter(order -> order.activationDue(Instant.now()))
                 .onItem().transformToUniAndConcatenate(this::activate)
                 .collect().asList()
                 .replaceWithVoid();
     }
 
     private static boolean conflict(Throwable f) {
-        return f instanceof ch.obya.pta.common.domain.util.Problem.Exception p
-                && InvoicingProblem.ConcurrentModification.name().equals(p.code());
+        return is(f, InvoicingProblem.ConcurrentModification);
+    }
+
+    private static boolean is(Throwable f, InvoicingProblem problem) {
+        return f instanceof ch.obya.pta.common.domain.util.Problem.Exception p && problem.name().equals(p.code());
     }
 }

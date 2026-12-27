@@ -5,7 +5,7 @@
     <input type="search" [placeholder]="t('customers.searchPlaceholder')" (input)="search($any($event.target).value)">
   </label>
   <a class="button" routerLink="/invitations">{{ t('invitations.title') }}</a>
-  @if (auth.owner()) { <a class="button" routerLink="/gifts">{{ t('gifts.title') }}</a> }
+  <a class="button" routerLink="/gifts">{{ t('gifts.title') }}</a>
 </div>
 
 @if (customers.error()) {

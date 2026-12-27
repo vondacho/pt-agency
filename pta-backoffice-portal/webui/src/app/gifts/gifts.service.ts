@@ -1,6 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, InjectionToken } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+
+/** Leaves for the payment page; replaced in tests. */
+export const NAVIGATE_AWAY = new InjectionToken<(url: string) => void>('navigate away', {
+  providedIn: 'root',
+  factory: () => (url: string) => window.location.assign(url),
+});
 
 /** A pass or a subscription offered by e-mail. */
 export interface Gift {
@@ -13,10 +19,16 @@ export interface Gift {
   article: string;
   createdAt: string;
   expiresAt?: string | null;
-  state: 'UNPAID' | 'SENT' | 'USED' | 'CANCELLED' | 'EXPIRED';
+  /** SENDING: paid, its e-mail on the way */
+  state: 'UNPAID' | 'SENDING' | 'SENT' | 'USED' | 'CANCELLED' | 'REFUNDED' | 'EXPIRED';
   /** how many times it can be sent again */
   resends: number;
-  /** whose it is, once used */
+  /** what was paid for it, in the currency's minor unit; none: free, or not paid */
+  amount?: number | null;
+  currency?: string | null;
+  /** paid, and its payment can still be given back; told to the owner */
+  refundable?: boolean;
+  /** whose it is, once used; told to the owner */
   customer?: { id: string; name: string } | null;
 }
 
@@ -27,26 +39,45 @@ export interface NewGift {
   article: string;
 }
 
+/** Why someone cannot offer; NO_PAYMENT: only the owner can, for free. */
+export type Obstacle = 'DEMO' | 'NO_SITE' | 'NO_PAYMENT';
+export type PaymentStatus = 'PENDING' | 'PAID' | 'ACTIVATED' | 'EXPIRED' | 'FAILED' | 'REFUNDED';
+
 @Injectable({ providedIn: 'root' })
 export class GiftsService {
   private readonly http = inject(HttpClient);
 
   /** Why nobody can offer; none when gifts are possible. */
-  async obstacle(): Promise<'DEMO' | 'NO_SITE' | null> {
-    return (await firstValueFrom(this.http.get<{ obstacle?: 'DEMO' | 'NO_SITE' | null }>('/api/gifts/availability'))).obstacle ?? null;
+  async obstacle(): Promise<Obstacle | null> {
+    return (await firstValueFrom(this.http.get<{ obstacle?: Obstacle | null }>('/api/gifts/availability'))).obstacle ?? null;
   }
 
   list(): Promise<Gift[]> {
     return firstValueFrom(this.http.get<Gift[]>('/api/gifts'));
   }
 
-  offer(gift: NewGift): Promise<Gift> {
-    return firstValueFrom(this.http.post<Gift>('/api/gifts', gift));
+  /** The owner's leaves at once. The staff's: where to pay it, or nothing when that page could not be opened. */
+  offer(gift: NewGift): Promise<{ id: string; address?: string; checkoutUrl?: string }> {
+    return firstValueFrom(this.http.post<{ id: string; address?: string; checkoutUrl?: string }>('/api/gifts', gift));
+  }
+
+  /** Where to pay one that was not. */
+  async pay(id: string, language: string): Promise<string> {
+    return (await firstValueFrom(this.http.post<{ checkoutUrl: string }>(`/api/gifts/${id}/payment`, { language }))).checkoutUrl;
+  }
+
+  async payment(order: string): Promise<PaymentStatus> {
+    return (await firstValueFrom(this.http.get<{ status: PaymentStatus }>(`/api/gifts/payments/${order}`))).status;
+  }
+
+  /** Cancels a paid one that nobody used, and gives its payment back. */
+  refund(id: string): Promise<{ amount: number; currency: string }> {
+    return firstValueFrom(this.http.post<{ amount: number; currency: string }>(`/api/gifts/${id}/refund`, null));
   }
 
   /** Another link, to {@code address}: the former no longer works. */
-  sendAgain(id: string, address: string): Promise<Gift> {
-    return firstValueFrom(this.http.post<Gift>(`/api/gifts/${id}/resend`, { address }));
+  sendAgain(id: string, address: string): Promise<{ address?: string }> {
+    return firstValueFrom(this.http.post<{ address?: string }>(`/api/gifts/${id}/resend`, { address }));
   }
 
   cancel(id: string): Promise<void> {

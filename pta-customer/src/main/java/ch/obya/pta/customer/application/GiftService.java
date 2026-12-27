@@ -138,10 +138,13 @@ public class GiftService {
     /**
      * Cancels a gift not used yet: its link no longer works.
      *
-     * @param giver only one of theirs; null: anyone's
+     * @param giver only one of theirs, not paid: a payment is given back by the owner (pta-invoicing); null: anyone's
      */
     public Uni<Gift> cancel(UUID id, String giver) {
-        return theirs(id, giver).flatMap(x -> gifts.change(id, g -> g.cancel(now())));
+        return theirs(id, giver).flatMap(x -> gifts.change(id, g -> {
+            if (giver != null && g.payment() != null && g.status() != Gift.Status.CANCELLED) throw CustomerProblem.GiftPaid.toException().get();
+            return g.cancel(now());
+        }));
     }
 
     public Uni<Gift> one(UUID id) {

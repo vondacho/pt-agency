@@ -26,6 +26,10 @@ address that cannot be invited is refused in the same words whether it is a clie
 takes it at once (`POST /api/me/gift`); anyone else signs in or creates an account first, the token kept in the browser,
 then sent with their profile (`POST /api/me/participant`, `gift`). Unlike an invitation, it is for participants known
 already too. What could not be given is asked again in their space.
+Where the business takes online payments, a participant offers a subscription or a pass from the shop (*Offer it*, trials
+apart) and pays its price; the e-mail leaves once paid. Their space lists their gifts (`GET|POST /api/me/gifts`): one not
+paid is paid or cancelled there, one waiting is sent again. They see what became of a gift, not who used it; only the
+owner cancels and refunds a paid one.
 
 **My purchases** (`/me/library`): exercise packs, and digital products (files, and links to videos hosted elsewhere), are
 bought online only, once, and opened there for good: sounds and videos play on the page, the rest opens in a new tab. A
