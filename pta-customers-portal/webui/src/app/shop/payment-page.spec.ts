@@ -52,6 +52,12 @@ describe('PaymentPage', () => {
     expect(page.querySelector('a[href="/sessions"]')?.textContent).toContain('Book a session');
   });
 
+  it('says where to collect the product bought', async () => {
+    const { page } = await render({ ...payment('ACTIVATED'), name: 'Steel bottle', product: true });
+    expect(page.textContent).toContain('Steel bottle is waiting for you at the studio');
+    expect(page.querySelector('a[href="/sessions"]')).toBeNull();
+  });
+
   it('leads to the programme bought', async () => {
     const { page } = await render({ ...payment('ACTIVATED'), name: 'Programme Dance fit', program: true });
     expect(page.textContent).toContain('Programme Dance fit is yours');

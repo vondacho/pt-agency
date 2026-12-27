@@ -33,7 +33,7 @@
           <td class="num">{{ price(article.price) }}</td>
           <td>{{ t('articles.fromTo', { from: day(article.validFrom) }) }}@if (article.validTo) {{{ t('articles.to', { to: day(article.validTo) }) }}}</td>
           <td>
-            @if (article.onSale) { <span class="badge is-ok">{{ t('articles.onSale') }}</span> } @else { <span class="badge">{{ t('articles.closed') }}</span> }
+            @if (article.onSale && article.soldOut) { <span class="badge is-caution">{{ t('article.soldOut') }}</span> } @else if (article.onSale) { <span class="badge is-ok">{{ t('articles.onSale') }}</span> } @else { <span class="badge">{{ t('articles.closed') }}</span> }
           </td>
         </tr>
       }

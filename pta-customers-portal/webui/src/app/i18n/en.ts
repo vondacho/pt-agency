@@ -101,6 +101,8 @@ export const en = {
     address: 'Address',
     profileFailed: 'Your profile could not be loaded.',
     paidOnline: 'Paid online',
+    toCollect: "To collect at the studio",
+    collectedOn: "Collected on {date}",
     paidOn: '{amount} · paid on {date}',
     activating: 'Being activated',
     joinVideo: 'Join the video session',
@@ -225,6 +227,10 @@ export const en = {
     and: ' and ',
   },
   shop: {
+    products: "Products",
+    productsIntro: "Paid online, waiting for you at the studio.",
+    productFact: "Collected at the studio",
+    soldOut: "Sold out",
     programs: "Programmes",
     programsIntro: "Exercises to do at home, session by session: yours once paid, in “My programme”.",
     programFact: "Yours to follow, in “My programme”",
@@ -326,6 +332,7 @@ export const en = {
     missing: 'Please give your birth date, your gender and your address (postcode, town, country).',
   },
   payment: {
+    productReady: "{name} is waiting for you at the studio. You paid {amount}; Stripe sends the receipt by e-mail.",
     programReady: "{name} is yours: open it in “My programme”. You paid {amount}; Stripe sends the receipt by e-mail.",
     myProgram: "My programme",
     title: 'Payment',

@@ -22,6 +22,9 @@ public interface OrderRepository {
 
     Uni<List<Order>> findByStatus(Order.Status status);
 
+    /** The products paid and not handed over yet, oldest first. */
+    Uni<List<Order>> findToCollect();
+
     /**
      * The business of a checkout session's order, or a null item: the payment provider's notifications name no
      * business, but each session belongs to one order. Not scoped to the current tenant.

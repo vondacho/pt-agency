@@ -103,6 +103,8 @@ export const fr: Messages = {
     address: 'Adresse',
     profileFailed: "Votre profil n'a pas pu être chargé.",
     paidOnline: 'Payé en ligne',
+    toCollect: "À retirer au studio",
+    collectedOn: "Retiré le {date}",
     paidOn: '{amount} · payé le {date}',
     activating: 'En cours d’activation',
     joinVideo: 'Rejoindre la séance vidéo',
@@ -227,6 +229,10 @@ export const fr: Messages = {
     and: ' et ',
   },
   shop: {
+    products: "Produits",
+    productsIntro: "Payés en ligne, ils vous attendent au studio.",
+    productFact: "À retirer au studio",
+    soldOut: "Épuisé",
     programs: "Programmes",
     programsIntro: "Des exercices à faire chez vous, séance par séance : à vous une fois payé, dans « Mon programme ».",
     programFact: "À suivre dans « Mon programme »",
@@ -328,6 +334,7 @@ export const fr: Messages = {
     missing: 'Veuillez indiquer votre date de naissance, votre genre et votre adresse (NPA, localité, pays).',
   },
   payment: {
+    productReady: "{name} vous attend au studio. Vous avez payé {amount} ; Stripe envoie le reçu par e-mail.",
     programReady: "{name} est à vous : ouvrez-le dans « Mon programme ». Vous avez payé {amount} ; Stripe envoie le reçu par e-mail.",
     myProgram: "Mon programme",
     title: 'Paiement',

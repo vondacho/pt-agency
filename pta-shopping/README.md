@@ -15,6 +15,11 @@ business's programme templates in pta-training); no other article names one (pro
 only, the customer then gets their own copy of the template (pta-invoicing, pta-training). Luisa's dev catalogue sells
 "Programme Dance fit" (CHF 39).
 
+**A product**: an article whose profile has the tag `PRODUCT` is a physical product (a drink, equipment…), paid online
+and collected at the studio (pta-invoicing). No stock is counted: `soldOut` (`true`: shown in the shop, not sold) is
+switched by hand; a change (`PUT`) without it keeps it, and no other article is ever sold out. Luisa's dev catalogue
+sells a bottle, and a T-shirt that is sold out.
+
 **Translations**: an article has words of its own, and may have others by language, as typed (`translations: {"en": {"name": …,
 "description": …, "objectives": […], "level": …, "prerequisites": …, "whatToBring": …}}`; the objectives replace all of its own); what is not translated is shown in its own words. A
 change (`PUT`) without `translations` keeps them, `{}` removes them. The own name alone is unique, searched by, and

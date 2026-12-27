@@ -15,10 +15,11 @@ const TYPE_TAGS: Record<ArticleType, readonly string[]> = {
   SUBSCRIPTION: ['SUBSCRIPTION'],
   PASS: ['PASS'],
   PROGRAM: ['PROGRAM'],
-  PRODUCT: [],
+  PRODUCT: ['PRODUCT'],
 };
-/** The first type whose tags the article has is its own (the shop's order: a subscription, a programme, then a pass). */
-const RECOGNISED: readonly ArticleType[] = ['SUBSCRIPTION', 'PROGRAM', 'PASS', 'GROUP', 'PERSONAL', 'OTHER_SESSION', 'PRODUCT'];
+/** The first type whose tags the article has is its own (the shop's order: a subscription, a programme, then a pass); otherwise it is a product,
+ * tagged so since products are sold online: saving an older one tags it. */
+const RECOGNISED: readonly ArticleType[] = ['SUBSCRIPTION', 'PROGRAM', 'PASS', 'GROUP', 'PERSONAL', 'OTHER_SESSION'];
 
 export const DURATIONS = ['ONE_SESSION', 'ONE_DAY', 'ONE_WEEK', 'ONE_MONTH', 'TWO_MONTHS', 'THREE_MONTHS', 'ONE_YEAR'] as const;
 const TRIAL = 'TRIAL';
@@ -57,7 +58,7 @@ export function isSession(type: ArticleType | null): boolean {
 
 export function read(profile: readonly string[] | null | undefined): Badges {
   const tags = [...new Set(profile ?? [])];
-  const type = RECOGNISED.find(candidate => TYPE_TAGS[candidate].every(tag => tags.includes(tag)))!;
+  const type = RECOGNISED.find(candidate => TYPE_TAGS[candidate].every(tag => tags.includes(tag))) ?? 'PRODUCT';
   const access = isAccess(type);
   const duration = access ? DURATIONS.find(d => tags.includes(d)) ?? '' : '';
   const trial = access && tags.includes(TRIAL);

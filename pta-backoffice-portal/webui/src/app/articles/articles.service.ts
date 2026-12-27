@@ -36,6 +36,8 @@ export interface Article {
   onSale?: boolean;
   /** For a programme (PROGRAM): the template it sells, the customer's own copy once bought. */
   program?: string | null;
+  /** For a product: none is left for now; shown in the shop, not sold. */
+  soldOut?: boolean;
   /** by language, e.g. `en` */
   translations?: Record<string, Translation>;
 }
@@ -48,7 +50,7 @@ export interface Template {
 }
 
 /** The kinds the list filters on. */
-export const KINDS = ['SESSION', 'SUBSCRIPTION', 'PASS', 'PROGRAM'] as const;
+export const KINDS = ['SESSION', 'SUBSCRIPTION', 'PASS', 'PROGRAM', 'PRODUCT'] as const;
 
 @Injectable({ providedIn: 'root' })
 export class ArticlesService {

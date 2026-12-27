@@ -8,6 +8,7 @@ import type { Config } from './config.ts';
 import { customerRoutes } from './customers.ts';
 import { Geocoder, mapRoutes } from './geocoding.ts';
 import { moneyRoutes } from './marketplace.ts';
+import { orderRoutes } from './orders.ts';
 import { Services } from './services.ts';
 import { sessionRoutes } from './sessions.ts';
 import { shopRoutes } from './shop.ts';
@@ -55,6 +56,7 @@ export function createApp(config: Config) {
 
   shopRoutes(api, services);
   customerRoutes(api, services, requireRole(signIn, OWNER));
+  orderRoutes(api, services);
   sessionRoutes(api, services);
   venueRoutes(api, services);
   mapRoutes(api, config.map, new Geocoder(config.geocoderUrl));

@@ -56,6 +56,9 @@ public class ArticleDocument {
     /** the programme template sold, for a PROGRAM article */
     public UUID program;
 
+    /** for a PRODUCT article: none is left for now; null: some are */
+    public Boolean soldOut;
+
     /** the words translated, by language */
     public Map<String, Translated> translations;
 
@@ -109,11 +112,12 @@ public class ArticleDocument {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse() || appointmentMinutes != null || program != null || translations != null) {
+        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || translations != null) {
             article.modify()
                     .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
                             Map.Entry::getKey, e -> e.getValue().toDomain())))
                     .sells(program)
+                    .soldOut(soldOut)
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
                             appointmentFormats == null ? List.of() : appointmentFormats.stream()
@@ -154,6 +158,7 @@ public class ArticleDocument {
             d.equipmentIncluded = appointment.equipmentIncluded();
         }
         d.program = state.program();
+        d.soldOut = state.soldOut() ? true : null;
         if (!state.translations().isEmpty()) {
             d.translations = new TreeMap<>();
             state.translations().forEach((language, t) -> d.translations.put(language, new Translated(t)));

@@ -57,6 +57,22 @@ describe('HomePage', () => {
     expect(page.querySelector('.paid .badge')?.textContent).toBe('Being activated');
   });
 
+  it('keeps the products to collect in sight', async () => {
+    const fixture = await render({ authenticated: true, name: 'Alice', linked: true });
+    http.expectOne('/api/me/bookings').flush([]);
+    http.expectOne('/api/me/subscriptions').flush({ subscriptions: [], requests: [] });
+    http.expectOne('/api/me/profile').flush({ firstName: 'Alice' });
+    const paid = (id: string, more: object) => ({ id, articleId: 'm', name: id, amount: 2400, currency: 'eur', startDate: '2026-11-26',
+      status: 'ACTIVATED', createdAt: '2026-11-24T10:00:00Z', paidAt: '2026-11-24T10:01:00Z', ...more });
+    http.expectOne('/api/me/payments').flush([paid('Shirt', { product: true, handedOverAt: '2026-11-25T10:00:00Z' }),
+      ...['1', '2', '3', '4', '5'].map(n => paid(`Pass ${n}`, {})), paid('Bottle', { product: true })]);
+    await settle(fixture);
+    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.paid li')].map(li => li.textContent!.replace(/\s+/g, ' ').trim());
+    expect(rows).toHaveLength(5);
+    expect(rows[0]).toMatch(/^Bottle.*To collect at the studio$/);
+    expect(rows[1]).toMatch(/^Shirt.*Collected on 25 Nov 2026$/);
+  });
+
   it('welcomes visitors with a way to sign in, the sessions and the shop', async () => {
     const page = (await render({ authenticated: false, linked: false })).nativeElement as HTMLElement;
     expect(page.querySelector('h1')?.textContent).toBe('Train with PT Agency');

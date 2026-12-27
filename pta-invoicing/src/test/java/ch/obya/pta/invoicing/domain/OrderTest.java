@@ -71,4 +71,24 @@ class OrderTest {
         assertThatThrownBy(() -> Order.open(UUID.randomUUID(), UUID.randomUUID(), "Free", 0, "chf", LocalDate.now()))
                 .satisfies(e -> assertThat(code(e)).isEqualTo("AmountInvalid"));
     }
+
+    @Test
+    void a_product_is_collected_once_paid() {
+        var order = order().product(true, null);
+        assertThatThrownBy(order::handedOver).satisfies(e -> assertThat(code(e)).isEqualTo("NothingToCollect"));
+        order.paid();
+        order.activated();
+        assertThat(order.toCollect()).isTrue();
+        order.handedOver();
+        var at = order.handedOverAt();
+        order.handedOver();
+        assertThat(order.toCollect()).isFalse();
+        assertThat(order.handedOverAt()).isNotNull().isEqualTo(at);
+
+        var pass = order();
+        pass.paid();
+        pass.activated();
+        assertThat(pass.toCollect()).isFalse();
+        assertThatThrownBy(pass::handedOver).satisfies(e -> assertThat(code(e)).isEqualTo("NothingToCollect"));
+    }
 }

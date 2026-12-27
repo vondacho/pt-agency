@@ -87,6 +87,12 @@ public class PgOrderRepository implements OrderRepository {
     }
 
     @Override
+    public Uni<List<Order>> findToCollect() {
+        return list(Where.of("data->>'status' = ? and data->>'product' = 'true' and data->>'handedOverAt' is null",
+                Order.Status.ACTIVATED.name()), "data->>'createdAt'");
+    }
+
+    @Override
     public Uni<String> tenantOfSession(String session) {
         return orders.acrossBusinesses(Where.of("data->>'checkoutSession' = ?", session), null)
                 .map(l -> l.isEmpty() ? null : l.get(0).tenant());

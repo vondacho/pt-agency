@@ -123,6 +123,20 @@ public class CheckoutResource {
         return service.ordersIn(status).map(list -> list.stream().map(OrderDto::from).toList());
     }
 
+    /** The products paid online and waiting to be collected at the studio, oldest first. */
+    @GET
+    @Path("orders/to-collect")
+    public Uni<List<OrderDto>> toCollect() {
+        return service.toCollect().map(list -> list.stream().map(OrderDto::from).toList());
+    }
+
+    /** The order's product was handed over to the customer. Idempotent. */
+    @POST
+    @Path("orders/{id}/hand-over")
+    public Uni<OrderDto> handOver(@RestPath UUID id) {
+        return service.handOver(id).map(OrderDto::from);
+    }
+
     /** A customer's orders, latest first. */
     @GET
     @Path("customers/{id}/orders")

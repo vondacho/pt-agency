@@ -34,6 +34,9 @@ public class OrderDocument {
     /** For a pack bought by another business: that business. */
     public String buyer;
     public String program;
+    /** For a physical product: collected at the studio, when it was handed over. */
+    public boolean product;
+    public Instant handedOverAt;
 
     /** An order read from the database: it remembers the version it was read at. */
     static final class Loaded extends Order {
@@ -47,6 +50,7 @@ public class OrderDocument {
             payTo(e.merchantAccount, e.applicationFee);
             licence(e.buyer);
             program(e.program == null ? null : UUID.fromString(e.program));
+            product(e.product, e.handedOverAt);
             this.version = version;
         }
     }
@@ -74,6 +78,8 @@ public class OrderDocument {
         d.applicationFee = order.applicationFee();
         d.buyer = order.buyer();
         d.program = order.program() == null ? null : order.program().toString();
+        d.product = order.isProduct();
+        d.handedOverAt = order.handedOverAt();
         return d;
     }
 }

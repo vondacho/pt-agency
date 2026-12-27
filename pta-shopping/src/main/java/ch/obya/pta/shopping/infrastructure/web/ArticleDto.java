@@ -28,6 +28,8 @@ public record ArticleDto(
         ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment,
         /* the programme template sold, for a PROGRAM article */
         java.util.UUID program,
+        /* for a PRODUCT article: none is left for now; absent from a change: kept */
+        Boolean soldOut,
         /* the words translated, by language; absent from a change: kept */
         Map<String, Translation> translations
 ) {
@@ -45,6 +47,7 @@ public record ArticleDto(
                 .course(state.course())
                 .appointment(state.appointment())
                 .program(state.program())
+                .soldOut(state.soldOut())
                 .translations(state.translations())
                 .build();
     }

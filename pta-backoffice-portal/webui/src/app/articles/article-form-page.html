@@ -86,8 +86,15 @@
         <label class="field"><span>{{ t('article.priceIn', { currency: currency() }) }}</span><input type="number" min="0" step="0.05" formControlName="price" required></label>
         <label class="field"><span>{{ t('article.validFrom') }}</span><input type="date" formControlName="validFrom" required></label>
         <label class="field"><span>{{ t('article.validTo') }}</span><input type="date" formControlName="validTo"></label>
+        @if (!isProduct()) {
         <label class="field"><span>{{ t('article.quotaMin') }}</span><input type="number" min="0" formControlName="quotaMin"></label>
         <label class="field"><span>{{ t('article.quotaMax') }}</span><input type="number" min="0" formControlName="quotaMax"></label>
+        } @else {
+          <label class="tag">
+            <input type="checkbox" name="soldOut" [checked]="soldOut()" (change)="soldOut.set(!soldOut())">
+            <span>{{ t('article.soldOut') }} <span class="muted">{{ t('article.soldOutNote') }}</span></span>
+          </label>
+        }
         @if (isSession()) {
           <label class="field"><span>{{ t('article.cancellation') }}</span><input type="number" min="0" formControlName="cancellationHours"></label>
         }

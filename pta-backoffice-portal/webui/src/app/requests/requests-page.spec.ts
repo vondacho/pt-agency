@@ -21,10 +21,11 @@ describe('RequestsPage', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  async function render(requests: unknown[]) {
+  async function render(requests: unknown[], products: unknown[] = []) {
     const fixture = TestBed.createComponent(RequestsPage);
     fixture.detectChanges();
     http.expectOne('/api/subscription-requests').flush(requests);
+    http.expectOne('/api/orders/to-collect').flush(products);
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture;
@@ -68,5 +69,27 @@ describe('RequestsPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(page.querySelector('.message[role=alert]')?.textContent).toContain('Request r1 is no longer pending.');
+  });
+
+  it('hands over a product paid online, once confirmed', async () => {
+    const order = { id: 'o1', customerId: 'c1', customerName: 'Bob Keller', email: 'bob@example.ch', articleName: 'Steel bottle',
+      amount: 2400, currency: 'chf', paidAt: '2026-12-27T09:00:00Z' };
+    const fixture = await render([], [order]);
+    const page = fixture.nativeElement as HTMLElement;
+    const row = page.querySelector('section tbody tr')!;
+    expect(row.textContent).toMatch(/Bob Keller.*Steel bottle.*24\.00/s);
+    const asked = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const button = row.querySelector<HTMLButtonElement>('button')!;
+    button.click();
+    http.expectNone('/api/orders/o1/hand-over');
+    button.click();
+    http.expectOne('/api/orders/o1/hand-over').flush(null);
+    await settle();
+    http.expectOne('/api/orders/to-collect').flush([]);
+    await settle();
+    fixture.detectChanges();
+    expect(asked).toHaveBeenCalledWith('Steel bottle handed over to Bob Keller?');
+    expect(page.querySelector('.message.is-ok')?.textContent).toContain('Steel bottle is handed over to Bob Keller.');
+    expect(page.querySelector('section .empty')?.textContent).toContain('No product to hand over');
   });
 });

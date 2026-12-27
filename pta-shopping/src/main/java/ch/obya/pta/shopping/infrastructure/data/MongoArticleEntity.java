@@ -62,6 +62,9 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
     public Integer appointmentMinutes;
     /** the programme template sold, for a PROGRAM article */
     public String program;
+
+    /** for a PRODUCT article: none is left for now; null: some are */
+    public Boolean soldOut;
     public List<FormatDocument> appointmentFormats;
     public Integer maxPeople;
     public Boolean equipmentIncluded;
@@ -126,11 +129,12 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse() || appointmentMinutes != null || program != null || translations != null) {
+        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || translations != null) {
             article.modify()
                     .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
                             Map.Entry::getKey, e -> e.getValue().toDomain())))
                     .sells(program == null ? null : UUID.fromString(program))
+                    .soldOut(soldOut)
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
                             appointmentFormats == null ? List.of() : appointmentFormats.stream()
@@ -171,6 +175,7 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
         this.maxPeople = appointment == null ? null : appointment.maxPeople();
         this.equipmentIncluded = appointment == null ? null : appointment.equipmentIncluded();
         this.program = state.program() == null ? null : state.program().toString();
+        this.soldOut = state.soldOut() ? true : null;
         this.translations = state.translations().isEmpty() ? null : new HashMap<>();
         state.translations().forEach((language, t) -> {
             var document = new TranslationDocument();

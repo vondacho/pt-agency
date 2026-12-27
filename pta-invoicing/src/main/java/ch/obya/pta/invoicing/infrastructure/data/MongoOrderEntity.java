@@ -44,6 +44,9 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
     /** For a pack bought by another business: that business. */
     public String buyer;
     public String program;
+    /** For a physical product: collected at the studio, when it was handed over. */
+    public boolean product;
+    public Instant handedOverAt;
     public long version;
 
     /** An order read from the database: it remembers the version it was read at. */
@@ -58,6 +61,7 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
             payTo(e.merchantAccount, e.applicationFee);
             licence(e.buyer);
             program(e.program == null ? null : UUID.fromString(e.program));
+            product(e.product, e.handedOverAt);
             this.version = e.version;
         }
     }
@@ -85,6 +89,8 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
         applicationFee = order.applicationFee();
         buyer = order.buyer();
         program = order.program() == null ? null : order.program().toString();
+        product = order.isProduct();
+        handedOverAt = order.handedOverAt();
         return this;
     }
 

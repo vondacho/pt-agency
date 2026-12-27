@@ -51,13 +51,14 @@ public class ArticleService {
                                  CourseDetails course,
                                  ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment,
                                  java.util.UUID program,
+                                 Boolean soldOut,
                                  Map<String, Translation> translations) {
         return checkUniqueness(null, name, validity).replaceWith(
                 Uni.createFrom().item(() -> {
                             Article.checkProgram(profile, program);
                             var article = new Article(name.standardize(), description, validity, profile, grants, quota, price);
-                            if (course != null || appointment != null || program != null || translations != null) {
-                                article.modify().describe(course).offer(appointment).sells(program).translate(translations).done();
+                            if (course != null || appointment != null || program != null || soldOut != null || translations != null) {
+                                article.modify().describe(course).offer(appointment).sells(program).soldOut(soldOut).translate(translations).done();
                             }
                             return article;
                         })

@@ -16,6 +16,8 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
  * A subscription or pass bought online by a customer, or a session booked in a free slot of the coach
  * ({@code appointment}: the slot held for them in pta-booking, in a {@code format}).
  * <p>
+ * A physical product ({@code product}) is ACTIVATED once paid: it then waits at the studio until handed over.
+ * <p>
  * PENDING (checkout open) → PAID → ACTIVATED (the subscription exists in pta-customer, or the appointment is booked);
  * PENDING → EXPIRED (checkout abandoned) or FAILED (payment refused); PAID or ACTIVATED → REFUNDED (the slot was lost
  * meanwhile, or the session was cancelled in time).
@@ -63,6 +65,9 @@ public class Order {
     private String buyer;
     /** For a programme bought by a customer: the template (pta-training's) their own copy is made of, once paid. */
     private UUID program;
+    /** A physical product, collected at the studio: when it was handed over, null until then. */
+    private boolean product;
+    private Instant handedOverAt;
 
     public Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
                  Instant createdAt, Status status, String checkoutSession, String checkoutUrl, Instant paidAt,
@@ -147,6 +152,28 @@ public class Order {
 
     public boolean isProgram() {
         return program != null;
+    }
+
+    /** The order of a physical product, as stored or once the article is known. */
+    public Order product(boolean product, Instant handedOverAt) {
+        this.product = product;
+        this.handedOverAt = handedOverAt;
+        return this;
+    }
+
+    public boolean isProduct() {
+        return product;
+    }
+
+    /** Whether the customer still has to collect their product. */
+    public boolean toCollect() {
+        return product && status == Status.ACTIVATED && handedOverAt == null;
+    }
+
+    /** The product was handed over at the studio. Idempotent. */
+    public void handedOver() {
+        ifThrow(() -> !product || status != Status.ACTIVATED, InvoicingProblem.NothingToCollect.toException(id));
+        if (handedOverAt == null) handedOverAt = Instant.now();
     }
 
     /** The payment was given back. Idempotent; only a paid order can be refunded. */

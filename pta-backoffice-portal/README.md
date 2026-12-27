@@ -6,9 +6,11 @@ SPA and relays its API calls (`/api/**`) to pta-shopping, pta-customer, pta-book
 the business it serves. It stores no data.
 
 - **Free session**: on a customer's page, the owner gives one session of the article chosen, valid one month from today.
-- **Articles**: the shop's sessions, subscriptions, passes and programmes; create, change, close (no longer on sale) or
+- **Articles**: the shop's sessions, subscriptions, passes, programmes and products; create, change, close (no longer on sale) or
   remove. A programme (`PROGRAM`) sells one of the business's templates (pta-training's, chosen in the form): once
   paid online, the customer gets their own copy, assigned to them, which their coach may adapt.
+  A product (`PRODUCT`) is paid online and collected at the studio; a switch says it is **sold out** (still shown, not
+  sold). A product from before they were sold online has no such tag: it is in the shop once saved again.
   The form asks what the article is (group class: `SESSION` and `COURSE`; personal training: `SESSION` and
   `PERSONAL_TRAINING`; another session: `SESSION`; subscription, pass, programme or product), how long a subscription
   or pass is valid, and themes, the usual ones or the business's own (`ZUMBA`); the tags are written from these
@@ -21,7 +23,8 @@ the business it serves. It stores no data.
   To let newcomers try the business, sell a pass marked as a trial (`TRIAL`) (e.g. one class at a reduced price): only someone who
   has never been a customer may buy it.
 - **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription
-  starts on the chosen day) or turn down. The menu shows how many are waiting.
+  starts on the chosen day) or turn down. Below, the products paid online and **to hand over**, until marked as such.
+  The menu shows how many of both are waiting.
 - **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.
 - **Sessions**: the agenda as customers see it (month, week, day) and the week as a list, with seats and instructors; schedule, change or cancel a session, see who is booked or waiting.
   A new session can **repeat** (weekdays, every so many weeks, a number of times or until a day; at most 104): the
