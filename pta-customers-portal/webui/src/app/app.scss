@@ -119,13 +119,22 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
+  min-width: 0;
   color: inherit;
   font-weight: 650;
   text-decoration: none;
 }
 
+/* on one line, cut when there is no room: never pushing the account out of the header */
+.brand-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .logo {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   width: 2.1rem;
   height: 2.1rem;
@@ -157,6 +166,7 @@
     border-radius: 999px;
     color: rgb(255 255 255 / 0.85);
     font-size: 0.95rem;
+    white-space: nowrap;
     text-decoration: none;
 
     &:hover {
@@ -214,6 +224,7 @@
 
 .account {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 0.6rem;
   font-size: 0.9rem;
@@ -224,6 +235,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
   max-width: 14rem;
   padding: 0.2rem 0.85rem 0.2rem 0.2rem;
   border: 1px solid rgb(255 255 255 / 0.45);
@@ -272,6 +284,7 @@
   border: 1px solid rgb(255 255 255 / 0.45);
   border-radius: 999px;
   color: #ffffff;
+  white-space: nowrap;
   text-decoration: none;
 
   &:hover {
@@ -418,6 +431,37 @@
   font-size: 0.85rem;
 }
 
+/* The initials alone: the business's name needs the room. */
+@media (max-width: 1023px) {
+  .me {
+    padding: 0.2rem;
+
+    .name {
+      display: none;
+    }
+  }
+}
+
+/* A tablet: the pages on a line of their own, under the business and the account. */
+@media (min-width: 720px) and (max-width: 1199px) {
+  .bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 0.75rem;
+    row-gap: 0.5rem;
+  }
+
+  .brand {
+    flex: 1 1 0;
+  }
+
+  .main-nav {
+    order: 3;
+    width: 100%;
+    margin-left: -0.8rem;
+  }
+}
+
 @media (max-width: 719px) {
   .container {
     width: auto;
@@ -432,13 +476,8 @@
     row-gap: 0.5rem;
   }
 
-  .brand-name,
-  .me .name {
+  .brand-name {
     display: none;
-  }
-
-  .me {
-    padding: 0.2rem;
   }
 
   .main-nav {
