@@ -1,0 +1,415 @@
+{
+  "id": "demo-winter-scooter",
+  "name": "Glisse Boréale",
+  "currency": "CHF",
+  "offerings": [
+    "GROUP_CLASSES",
+    "PASSES"
+  ],
+  "languages": [
+    "fr",
+    "en"
+  ],
+  "defaultLanguage": "fr",
+  "look": {
+    "motif": "ribbons",
+    "accent": "#087f83",
+    "accentDark": "#43e8df",
+    "header": "#07132e",
+    "tint": "#effafa"
+  },
+  "tagline": {
+    "fr": "L'hiver autrement.",
+    "en": "Experience winter differently."
+  },
+  "subline": {
+    "fr": "Des balades guidées en trottinette des neiges non motorisée, sur des itinéraires hivernaux dédiés reliés au domaine skiable. Une entreprise de démonstration.",
+    "en": "Guided non-motorized snow scooter rides on dedicated winter routes connected to the ski area. A demonstration business."
+  },
+  "contact": {
+    "place": "Glisse Boréale",
+    "address": "Point d'accueil fictif du domaine\n1997 Haute-Nendaz",
+    "email": "info@demo-winter-scooter.example.com",
+    "phone": "027 000 00 07"
+  },
+  "links": {},
+  "texts": {
+    "fr": {
+      "home.title": "Découvrez la montagne autrement avec {brand}",
+      "home.intro": "Glisse Boréale est une entreprise de démonstration : ses guides, ses clients et ses itinéraires sont fictifs. Parcourez les départs de la semaine, choisissez votre balade ou votre carte, puis connectez-vous pour réserver. Les points de rendez-vous sont des exemples, non des indications d'accès réelles.",
+      "shop.lead": "Choisissez une carte de trois ou cinq balades guidées. Demandez-la ici et réglez-la à l'accueil dans le scénario de démonstration ; aucun paiement réel ne doit être effectué.",
+      "info.contactIntro": "Découvrez les points de rendez-vous fictifs et les modalités de départ. Dans une exploitation réelle, les départs seraient confirmés selon la météo, l'état des parcours et leur ouverture."
+    },
+    "en": {
+      "home.title": "Discover the mountains differently with {brand}",
+      "home.intro": "Glisse Boréale is a demonstration business: its guides, customers and routes are fictional. Browse the week's departures, choose your ride or pass, then sign in to book. Meeting points are examples only, not real access directions.",
+      "shop.lead": "Choose a three- or five-ride pass. Request it here and pay at the welcome desk in the demonstration scenario; do not make any real payment.",
+      "info.contactIntro": "Explore the fictional meeting points and departure arrangements. For a real operator, departures would depend on weather, trail conditions and trail opening."
+    }
+  },
+  "people": [
+    {
+      "key": "owner",
+      "first": "Solène",
+      "last": "Dayer",
+      "roles": [
+        "owner",
+        "coach"
+      ],
+      "bio": "Fondatrice de Glisse Boréale et guide de balades hivernales."
+    },
+    {
+      "key": "desk",
+      "first": "Loïc",
+      "last": "Perraudin",
+      "roles": [
+        "staff"
+      ]
+    },
+    {
+      "key": "coach1",
+      "first": "Mélina",
+      "last": "Bessard",
+      "roles": [
+        "coach"
+      ],
+      "bio": "Guide spécialisée dans les balades de découverte et l'accueil des familles."
+    },
+    {
+      "key": "coach2",
+      "first": "Mathis",
+      "last": "Crittin",
+      "roles": [
+        "coach"
+      ],
+      "bio": "Guide de sorties panoramiques et de balades au crépuscule."
+    }
+  ],
+  "venues": [
+    {
+      "key": "base",
+      "name": "Point de départ - Accueil Boréale",
+      "address": "Secteur de départ fictif, 1997 Haute-Nendaz",
+      "country": "CH",
+      "accessNotes": "Point de rendez-vous de démonstration pour l'accueil, les consignes et la remise du matériel. Coordonnées illustratives uniquement.",
+      "position": {
+        "latitude": 46.183,
+        "longitude": 7.292
+      }
+    },
+    {
+      "key": "forest",
+      "name": "Point de départ - Clairière des Mélèzes",
+      "address": "Secteur forestier fictif, 1997 Haute-Nendaz",
+      "country": "CH",
+      "accessNotes": "Deuxième point de rendez-vous fictif pour les balades panoramiques. Les coordonnées ne désignent pas un parcours ni un accès autorisé.",
+      "position": {
+        "latitude": 46.169,
+        "longitude": 7.286
+      }
+    }
+  ],
+  "articles": [
+    {
+      "key": "first-glide",
+      "name": "Première Glisse",
+      "description": "Balade guidée d'une heure pour découvrir la trottinette des neiges non motorisée, matériel compris dans le scénario de démonstration.",
+      "price": 45,
+      "profile": [
+        "SESSION",
+        "COURSE"
+      ],
+      "course": {
+        "level": "Découverte",
+        "cancellationHours": 24,
+        "whatToBring": "Tenue d'hiver, gants, chaussures adaptées et casque selon les consignes de l'organisateur.",
+        "objectives": [
+          "Découvrir le matériel et les consignes de la sortie",
+          "Profiter d'une première balade guidée"
+        ]
+      }
+    },
+    {
+      "key": "white-escape",
+      "name": "Échappée Blanche",
+      "description": "Une heure et demie de balade guidée dans une ambiance de forêt enneigée.",
+      "price": 65,
+      "profile": [
+        "SESSION",
+        "COURSE"
+      ],
+      "course": {
+        "level": "Découverte et intermédiaire",
+        "cancellationHours": 24,
+        "whatToBring": "Tenue d'hiver, gants, lunettes, chaussures adaptées et casque.",
+        "objectives": [
+          "Découvrir un itinéraire hivernal en groupe",
+          "Apprécier le paysage alpin"
+        ]
+      }
+    },
+    {
+      "key": "alpine-panorama",
+      "name": "Panorama Alpin",
+      "description": "Deux heures de balade guidée dans un décor alpin, avec des pauses pour admirer le paysage.",
+      "price": 85,
+      "profile": [
+        "SESSION",
+        "COURSE"
+      ],
+      "course": {
+        "level": "Intermédiaire",
+        "cancellationHours": 24,
+        "whatToBring": "Tenue d'hiver, gants, lunettes, chaussures adaptées, casque et gourde.",
+        "objectives": [
+          "Découvrir un itinéraire panoramique",
+          "Partager une expérience de glisse en pleine nature"
+        ]
+      }
+    },
+    {
+      "key": "twilight",
+      "name": "Glisse au Crépuscule",
+      "description": "Une expérience guidée de deux heures autour des dernières lumières de la journée, sous réserve des conditions du parcours.",
+      "price": 95,
+      "profile": [
+        "SESSION",
+        "COURSE"
+      ],
+      "course": {
+        "level": "Intermédiaire",
+        "cancellationHours": 24,
+        "whatToBring": "Tenue chaude, gants, chaussures adaptées, casque et éclairage selon les consignes de l'organisateur."
+      }
+    },
+    {
+      "key": "family",
+      "name": "Aventure en Famille",
+      "description": "Une balade guidée d'une heure et demie adaptée au groupe familial. Prix par participant ; conditions de participation à confirmer par l'organisateur.",
+      "price": 48,
+      "profile": [
+        "SESSION",
+        "COURSE"
+      ],
+      "course": {
+        "level": "Découverte en famille",
+        "cancellationHours": 24,
+        "whatToBring": "Tenue d'hiver et équipement individuel selon les consignes de l'organisateur. Pour les mineurs, réservation par un adulte responsable."
+      }
+    },
+    {
+      "key": "card3",
+      "name": "Carte 3 balades",
+      "description": "Trois places individuelles sur les balades guidées au choix, valables un an.",
+      "price": 195,
+      "profile": [
+        "PASS",
+        "ONE_YEAR"
+      ],
+      "grants": [
+        "SESSION",
+        "COURSE"
+      ],
+      "quota": {
+        "min": 0,
+        "max": 3
+      }
+    },
+    {
+      "key": "card5",
+      "name": "Carte 5 balades",
+      "description": "Cinq places individuelles sur les balades guidées au choix, valables un an.",
+      "price": 315,
+      "profile": [
+        "PASS",
+        "ONE_YEAR"
+      ],
+      "grants": [
+        "SESSION",
+        "COURSE"
+      ],
+      "quota": {
+        "min": 0,
+        "max": 5
+      }
+    }
+  ],
+  "timetable": [
+    {
+      "article": "first-glide",
+      "title": "Première Glisse - Matin",
+      "days": [
+        "MONDAY",
+        "WEDNESDAY",
+        "FRIDAY"
+      ],
+      "start": "09:30",
+      "stop": "10:30",
+      "venue": "base",
+      "coach": "coach1",
+      "minSeats": 2,
+      "maxSeats": 8
+    },
+    {
+      "article": "white-escape",
+      "title": "Échappée Blanche",
+      "days": [
+        "TUESDAY",
+        "THURSDAY"
+      ],
+      "start": "10:00",
+      "stop": "11:30",
+      "venue": "base",
+      "coach": "owner",
+      "minSeats": 3,
+      "maxSeats": 8
+    },
+    {
+      "article": "alpine-panorama",
+      "title": "Panorama Alpin - Matin",
+      "days": [
+        "MONDAY",
+        "WEDNESDAY",
+        "SATURDAY"
+      ],
+      "start": "10:00",
+      "stop": "12:00",
+      "venue": "forest",
+      "coach": "coach2",
+      "minSeats": 3,
+      "maxSeats": 8
+    },
+    {
+      "article": "family",
+      "title": "Aventure en Famille",
+      "days": [
+        "WEDNESDAY",
+        "SATURDAY",
+        "SUNDAY"
+      ],
+      "start": "13:30",
+      "stop": "15:00",
+      "venue": "base",
+      "coach": "coach1",
+      "minSeats": 3,
+      "maxSeats": 8
+    },
+    {
+      "article": "white-escape",
+      "title": "Échappée Blanche - Après-midi",
+      "days": [
+        "FRIDAY",
+        "SUNDAY"
+      ],
+      "start": "13:30",
+      "stop": "15:00",
+      "venue": "forest",
+      "coach": "owner",
+      "minSeats": 3,
+      "maxSeats": 8
+    },
+    {
+      "article": "twilight",
+      "title": "Glisse au Crépuscule",
+      "days": [
+        "FRIDAY",
+        "SATURDAY"
+      ],
+      "start": "15:00",
+      "stop": "17:00",
+      "venue": "forest",
+      "coach": "coach2",
+      "minSeats": 3,
+      "maxSeats": 6
+    }
+  ],
+  "customers": [
+    {
+      "first": "Émilie",
+      "last": "Maret",
+      "gender": "FEMALE",
+      "birth": "1991-02-14",
+      "zip": "1950",
+      "city": "Sion",
+      "holds": [
+        "card3"
+      ],
+      "account": true
+    },
+    {
+      "first": "Romain",
+      "last": "Tissières",
+      "gender": "MALE",
+      "birth": "1987-11-23",
+      "zip": "1920",
+      "city": "Martigny",
+      "holds": [
+        "card5"
+      ],
+      "account": true
+    },
+    {
+      "first": "Léna",
+      "last": "Clivaz",
+      "gender": "FEMALE",
+      "birth": "1996-07-08",
+      "zip": "3960",
+      "city": "Sierre",
+      "holds": [
+        "card3"
+      ]
+    },
+    {
+      "first": "Adrien",
+      "last": "Dorsaz",
+      "gender": "MALE",
+      "birth": "1982-05-17",
+      "zip": "1000",
+      "city": "Lausanne",
+      "holds": [
+        "card5"
+      ]
+    },
+    {
+      "first": "Maëlle",
+      "last": "Bourban",
+      "gender": "FEMALE",
+      "birth": "1994-10-02",
+      "zip": "1997",
+      "city": "Haute-Nendaz",
+      "holds": [
+        "card3"
+      ]
+    },
+    {
+      "first": "Nicolas",
+      "last": "Barman",
+      "gender": "MALE",
+      "birth": "1989-08-26",
+      "zip": "1870",
+      "city": "Monthey",
+      "holds": [
+        "card3"
+      ]
+    },
+    {
+      "first": "Sofia",
+      "last": "Morel",
+      "gender": "FEMALE",
+      "birth": "1999-03-12",
+      "zip": "1200",
+      "city": "Genève",
+      "holds": []
+    },
+    {
+      "first": "Lucas",
+      "last": "Mercier",
+      "gender": "MALE",
+      "birth": "1993-12-05",
+      "zip": "1800",
+      "city": "Vevey",
+      "holds": [],
+      "account": true
+    }
+  ]
+}
