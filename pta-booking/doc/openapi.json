@@ -212,6 +212,16 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "pieces" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "cost" : {
+            "type" : "number"
           }
         }
       },
@@ -248,6 +258,19 @@
           },
           "by" : {
             "$ref" : "#/components/schemas/ByDto"
+          },
+          "pieces" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "bought" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "price" : {
+            "type" : "number"
           }
         }
       },
@@ -271,6 +294,39 @@
             "items" : {
               "$ref" : "#/components/schemas/StockDto"
             }
+          },
+          "labelled" : {
+            "type" : "boolean"
+          },
+          "pieces" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PieceDto"
+            }
+          },
+          "lifeYears" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "purchases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PurchaseDto"
+            }
+          },
+          "unknown" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maintenanceMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maintained" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "maintenanceDue" : {
+            "$ref" : "#/components/schemas/LocalDate"
           }
         }
       },
@@ -285,6 +341,17 @@
           },
           "archived" : {
             "type" : "boolean"
+          },
+          "labelled" : {
+            "type" : "boolean"
+          },
+          "lifeYears" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maintenanceMonths" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -352,7 +419,7 @@
       },
       "Kind" : {
         "type" : "string",
-        "enum" : [ "ADDED", "REMOVED", "MOVED", "HEALTH", "COUNTED", "USED" ]
+        "enum" : [ "ADDED", "REMOVED", "MOVED", "HEALTH", "COUNTED", "USED", "MAINTAINED" ]
       },
       "LocalDate" : {
         "type" : "string",
@@ -371,6 +438,23 @@
         "externalDocs" : {
           "description" : "As defined by 'partial-time' in RFC3339",
           "url" : "https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6"
+        }
+      },
+      "MaintenanceInput" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "cost" : {
+            "type" : "number"
+          },
+          "by" : {
+            "$ref" : "#/components/schemas/ByDto"
+          }
         }
       },
       "NeedDto" : {
@@ -474,6 +558,21 @@
         "type" : "string",
         "enum" : [ "PARTICIPANT", "SESSION" ]
       },
+      "PieceDto" : {
+        "type" : "object",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "venue" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "health" : {
+            "$ref" : "#/components/schemas/Health"
+          }
+        }
+      },
       "PositionDto" : {
         "type" : "object",
         "properties" : {
@@ -502,6 +601,43 @@
             "items" : {
               "$ref" : "#/components/schemas/CandidateDto"
             }
+          }
+        }
+      },
+      "PurchaseDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "bought" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "left" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PurchaseInput" : {
+        "type" : "object",
+        "properties" : {
+          "bought" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -947,6 +1083,24 @@
           },
           "country" : {
             "type" : "string"
+          }
+        }
+      },
+      "WorthDto" : {
+        "type" : "object",
+        "properties" : {
+          "equipment" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "paid" : {
+            "type" : "number"
+          },
+          "value" : {
+            "type" : "number"
+          },
+          "unpriced" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       }
@@ -1565,6 +1719,51 @@
         "tags" : [ "Equipment Plan Resource" ]
       }
     },
+    "/equipment-value" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "on",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WorthDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WorthDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Value",
+        "tags" : [ "Equipment Plan Resource" ]
+      }
+    },
     "/equipment/{id}" : {
       "delete" : {
         "parameters" : [ {
@@ -1692,6 +1891,13 @@
             "default" : 100
           }
         }, {
+          "name" : "piece",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
@@ -1776,6 +1982,172 @@
           }
         },
         "summary" : "Change",
+        "tags" : [ "Equipment Resource" ]
+      }
+    },
+    "/equipment/{id}/maintenance" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MaintenanceInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Maintained",
+        "tags" : [ "Equipment Resource" ]
+      }
+    },
+    "/equipment/{id}/purchases" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PurchaseInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Purchase",
+        "tags" : [ "Equipment Resource" ]
+      }
+    },
+    "/equipment/{id}/purchases/{purchase}" : {
+      "put" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "purchase",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PurchaseInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Correct",
         "tags" : [ "Equipment Resource" ]
       }
     },

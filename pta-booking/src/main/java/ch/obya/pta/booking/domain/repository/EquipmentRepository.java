@@ -30,8 +30,8 @@ public interface EquipmentRepository {
     /** Changes it, one change after the other, and writes its line: both or none. Null when unknown. */
     Uni<Equipment> change(UUID id, Function<Equipment, Changed> change);
 
-    /** The latest lines first. */
-    Uni<List<EquipmentEntry>> history(UUID id, int most);
+    /** The latest lines first; those of one piece by its number (null: all). */
+    Uni<List<EquipmentEntry>> history(UUID id, Integer piece, int most);
 
     /** Writes down a use, once: false when it is (by its id), or when the equipment is unknown. */
     Uni<Boolean> use(EquipmentEntry entry);

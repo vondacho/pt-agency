@@ -144,8 +144,10 @@ public class PgEquipmentRepository implements EquipmentRepository {
     }
 
     @Override
-    public Uni<List<EquipmentEntry>> history(UUID id, int most) {
-        return entries.listVersioned(business(), Where.of("data->>'equipment' = ?", id.toString()), "data->>'day' desc, updated_at desc, id limit " + most)
+    public Uni<List<EquipmentEntry>> history(UUID id, Integer piece, int most) {
+        var lines = piece == null ? Where.of("data->>'equipment' = ?", id.toString())
+                : Where.of("data->>'equipment' = ? and data->'pieces' @> ?::text::jsonb", id.toString(), piece.toString());
+        return entries.listVersioned(business(), lines, "data->>'day' desc, updated_at desc, id limit " + most)
                 .map(l -> l.stream().map(v -> v.data().toDomain(v.id())).toList());
     }
 

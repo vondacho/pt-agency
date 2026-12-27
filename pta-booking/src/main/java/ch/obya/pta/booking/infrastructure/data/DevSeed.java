@@ -91,7 +91,8 @@ public class DevSeed {
         tenants.run(TenantId.of(FRANCOIS), () -> equip("Yoga mats", "80000000-0000-0000-0000-000000000001", STUDIO, 14)
                 .flatMap(x -> equip("Kettlebells 12 kg", "80000000-0000-0000-0000-000000000002", STUDIO, 6))
                 .flatMap(x -> need(HIIT, "80000000-0000-0000-0000-000000000001"))).await().indefinitely();
-        tenants.run(TenantId.of(LUISA), () -> equip("Speaker", "81000000-0000-0000-0000-000000000001", LUISA_STUDIO, 1)).await().indefinitely();
+        tenants.run(TenantId.of(LUISA), () -> equip("Speaker", "81000000-0000-0000-0000-000000000001", LUISA_STUDIO, 1)
+                .flatMap(x -> equip("Reformer", "81000000-0000-0000-0000-000000000002", LUISA_STUDIO, 3, true, 12, new java.math.BigDecimal("2400")))).await().indefinitely();
     }
 
     /** One for each participant. */
@@ -104,11 +105,18 @@ public class DevSeed {
 
     /** Added once: unlike the other seeds, its counts and history stay over the restarts. */
     private io.smallrye.mutiny.Uni<Void> equip(String name, String id, String venue, int quantity) {
+        return equip(name, id, venue, quantity, false, null, null);
+    }
+
+    /** @param price what one cost, a year ago: its maintenance is then due */
+    private io.smallrye.mutiny.Uni<Void> equip(String name, String id, String venue, int quantity, boolean labelled, Integer months,
+                                               java.math.BigDecimal price) {
         var key = java.util.UUID.fromString(id);
         var add = new ch.obya.pta.booking.domain.vo.EquipmentChange(ch.obya.pta.booking.domain.vo.EquipmentChange.Kind.ADDED,
                 java.util.UUID.fromString(venue), ch.obya.pta.booking.domain.aggregate.Equipment.Health.GOOD, quantity, null, null, null);
-        return equipment.describe(key, name, null, false)
-                .flatMap(r -> r.added() ? equipment.change(key, add, null, null, null).replaceWithVoid() : io.smallrye.mutiny.Uni.createFrom().voidItem());
+        return equipment.describe(key, new ch.obya.pta.booking.application.EquipmentService.Described(name, null, false, labelled ? true : null, price == null ? null : 8, months))
+                .flatMap(r -> r.added() ? equipment.change(key, add, null, null, null, price == null ? null
+                        : new ch.obya.pta.booking.application.EquipmentService.Bought(LocalDate.now().minusYears(1), price)).replaceWithVoid() : io.smallrye.mutiny.Uni.createFrom().voidItem());
     }
 
     /**

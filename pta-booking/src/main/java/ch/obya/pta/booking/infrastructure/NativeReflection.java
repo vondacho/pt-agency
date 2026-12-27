@@ -23,6 +23,8 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         "ch.obya.pta.booking.infrastructure.data.postgresql.AvailabilityDocument$DaysOffDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.AvailabilityDocument$HoursDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.EquipmentDocument",
+        "ch.obya.pta.booking.infrastructure.data.postgresql.EquipmentDocument$PieceDocument",
+        "ch.obya.pta.booking.infrastructure.data.postgresql.EquipmentDocument$PurchaseDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.EquipmentDocument$StockDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.EquipmentEntryDocument",
         "ch.obya.pta.booking.infrastructure.data.postgresql.EquipmentNeedsDocument",

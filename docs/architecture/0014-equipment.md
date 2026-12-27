@@ -21,6 +21,12 @@ where and how they are used.
   once the coach could tell who came. A line's id comes from its session and equipment: written once however often it runs.
 - **A shortage warns, and blocks nothing**: planning goes on, someone may bring some more.
 - **Coaches report, staff settle**: a coach's report changes no count.
+- **A piece has a number only where its kind asks for it**: most are not worth telling apart. Its number is never used
+  again, so that an old label never shows another piece. The counts are then derived from the pieces, and usage and
+  shortages stay by kind.
+- **A label holds an address**, the back office's page: any phone reads it, and signing in protects it.
+- **Value is straight-line** over the kind's useful life: simple to explain, an indication and not the accounts'.
+- **Kept in the kind's own document**: no new table; those stored before read as without labels, prices or maintenance.
 
 ## Consequences
 

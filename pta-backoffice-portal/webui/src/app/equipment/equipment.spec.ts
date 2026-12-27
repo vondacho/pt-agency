@@ -7,6 +7,7 @@ import { ptaRequestHeader } from '../api';
 import { addDays, today } from '../sessions/calendar';
 import { EquipmentItemPage } from './equipment-item-page';
 import { EquipmentPage } from './equipment-page';
+import { LabelsPage } from './labels-page';
 import { NeedsPage } from './needs-page';
 import { ReportsPage } from './reports-page';
 
@@ -17,8 +18,11 @@ const mats = { id: 'e1', name: 'Mats', note: 'Blue', archived: false, stock: [
 
 describe('Equipment', () => {
   let http: HttpTestingController;
+  let owner = false;
+  const me = () => http.expectOne('/api/me').flush({ name: 'x', staff: true, owner, business: { id: 'l', name: 'Luisa', currency: 'CHF' } });
   beforeEach(() => {
     sessionStorage.clear();
+    owner = false;
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
   });
@@ -29,6 +33,7 @@ describe('Equipment', () => {
       const fixture = TestBed.createComponent(EquipmentPage);
       const step = async () => { await settle(); fixture.detectChanges(); };
       fixture.detectChanges();
+      me();
       http.expectOne('/api/equipment').flush(list);
       http.expectOne('/api/equipment-shortages').flush(shortages);
       http.expectOne('/api/equipment-reports').flush(reports);
@@ -55,6 +60,12 @@ describe('Equipment', () => {
       expect(page.querySelector('a[href="/equipment/reports"]')?.textContent?.trim()).toBe('Reports (2)');
     });
 
+    it('tells which are to be maintained soon', async () => {
+      const { page } = await render([{ ...mats, maintenanceDue: addDays(today(), 30) }, { ...mats, id: 'e2', name: 'Bikes', maintenanceDue: addDays(today(), 31) }]);
+      expect(page.querySelector('[data-equipment=e1]')?.textContent).toContain('Maintenance due on');
+      expect(page.querySelector('[data-equipment=e2]')?.textContent).not.toContain('Maintenance');
+    });
+
     it('goes to the one added, to count it', async () => {
       const { step, page } = await render([]);
       const go = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -78,10 +89,11 @@ describe('Equipment', () => {
       const step = async () => { await settle(); fixture.detectChanges(); };
       const load = async (it: object) => {
         await step();
-        http.expectOne('/api/equipment/e1').flush(it);
+        http.expectOne(r => r.url === '/api/equipment/e1').flush(it);
         await step();
       };
       fixture.detectChanges();
+      me();
       http.expectOne('/api/venues').flush(venues);
       http.expectOne(r => r.url === '/api/equipment/e1/usage').flush(usage);
       await load(item);
@@ -142,7 +154,7 @@ describe('Equipment', () => {
         return call.request.body;
       };
       await set('venue', 'v1');
-      expect(await send('3')).toEqual({ ...none, kind: 'ADDED', quantity: 3, venue: 'v1', health: 'GOOD' });
+      expect(await send('3')).toEqual({ ...none, kind: 'ADDED', quantity: 3, venue: 'v1', health: 'GOOD', bought: today() });
       expect(page.querySelector('[role=status]')?.textContent).toBe('Saved.');
       expect(page.querySelector<HTMLInputElement>('[name=quantity]')!.value).toBe('');
       await set('kind', 'COUNTED');
@@ -180,9 +192,116 @@ describe('Equipment', () => {
       expect(page.querySelector<HTMLInputElement>('[name=quantity]')!.value).toBe('1');
     });
 
+    const numbered = { ...mats, labelled: true, stock: [{ venue: 'v1', health: 'GOOD', quantity: 2 }, { health: 'GOOD', quantity: 1 }],
+      pieces: [{ number: 1, venue: 'v1', health: 'GOOD' }, { number: 2, venue: 'v1', health: 'GOOD' }, { number: 4, health: 'GOOD' }], entries: [] };
+
+    it('asks which pieces when each has a number', async () => {
+      const { step, page, set, submit } = await render(numbered);
+      const kinds = [...page.querySelectorAll('[data-change] [name=kind] option')].map(o => o.getAttribute('value'));
+      expect(kinds).not.toContain('COUNTED');
+      expect(kinds).not.toContain('MAINTAINED');
+      await set('kind', 'REMOVED');
+      expect(page.querySelector('[data-change] [name=quantity]')).toBeNull();
+      await submit();
+      expect(page.querySelector('[role=alert]')?.textContent).toBe('Choose at least one.');
+      const offered = () => [...page.querySelectorAll<HTMLInputElement>('[name=piece]')];
+      expect(offered().map(o => o.value)).toEqual(['4']);
+      await set('venue', 'v1');
+      expect(offered().map(o => o.value)).toEqual(['1', '2']);
+      offered()[1].click();
+      await step();
+      await submit();
+      const call = http.expectOne(r => r.method === 'POST');
+      expect(call.request.body).toMatchObject({ kind: 'REMOVED', venue: 'v1', health: 'GOOD', quantity: 1, pieces: [2], reason: 'BROKEN' });
+    });
+
+    it('shows the piece whose label was read, with its own history', async () => {
+      const fixture = TestBed.createComponent(EquipmentItemPage);
+      fixture.componentRef.setInput('id', 'e1');
+      fixture.componentRef.setInput('piece', '2');
+      fixture.detectChanges();
+      me();
+      http.expectOne('/api/venues').flush(venues);
+      http.expectOne(r => r.url.endsWith('/usage')).flush({ pieces: 0, venues: [], classes: [] });
+      const asked = http.expectOne(r => r.url === '/api/equipment/e1');
+      expect(asked.request.params.get('piece')).toBe('2');
+      asked.flush({ ...numbered, entries: [{ ...line, kind: 'MOVED', pieces: [2], quantity: 1 }] });
+      await settle();
+      fixture.detectChanges();
+      const page = fixture.nativeElement as HTMLElement;
+      expect(page.querySelector('[data-pieces] [aria-current]')?.textContent).toContain('No. 2');
+      expect(page.textContent).toContain('History of no. 2');
+      expect(page.querySelector('[data-history]')?.textContent).toContain('Moved: 1 [No. 2] (Good)');
+      fixture.componentRef.setInput('piece', '3');
+      fixture.detectChanges();
+      http.expectOne(r => r.url === '/api/equipment/e1').flush(numbered);
+      await settle();
+      fixture.detectChanges();
+      expect(page.textContent).toContain('No. 3 is no longer there');
+    });
+
+    it('is described with its labels and maintenance; without prices for the staff', async () => {
+      const { step, page } = await render({ ...mats, maintenanceMonths: 6, maintenanceDue: '2020-01-01', entries: [{ ...line, kind: 'MAINTAINED', health: null }] });
+      expect(page.querySelector('pta-equipment-maintenance .is-caution')?.textContent).toMatch(/late since .*2020/);
+      expect(page.querySelector('pta-equipment-prices')).toBeNull();
+      expect(page.querySelector('[name=price]')).toBeNull();
+      page.querySelector<HTMLButtonElement>('[data-edit]')!.click();
+      await step();
+      const form = page.querySelector('[data-describe]')!;
+      form.querySelector<HTMLInputElement>('[name=labelled]')!.checked = true;
+      form.querySelector<HTMLInputElement>('[name=months]')!.value = '';
+      form.dispatchEvent(new Event('submit'));
+      expect(http.expectOne(r => r.method === 'PUT').request.body).toEqual({ name: 'Mats', note: 'Blue', archived: false, labelled: true, maintenanceMonths: 0 });
+    });
+
+    it('is noted as maintained', async () => {
+      const { step, load, page } = await render({ ...mats, entries: [] });
+      page.querySelector<HTMLButtonElement>('pta-equipment-maintenance button')!.click();
+      await step();
+      expect(page.querySelector('[name=cost]')).toBeNull();
+      page.querySelector('pta-equipment-maintenance form')!.dispatchEvent(new Event('submit'));
+      const call = http.expectOne('/api/equipment/e1/maintenance');
+      expect(call.request.body).toEqual({ day: today(), note: null });
+      call.flush({});
+      await load({ ...mats, entries: [] });
+      expect(page.querySelector('[role=status]')?.textContent).toBe('Saved.');
+    });
+
+    it('tells the owner what it cost and is worth, and takes prices', async () => {
+      owner = true;
+      const owned = { ...mats, lifeYears: 5, unknown: 2, purchases: [{ id: 'p1', bought: '2025-01-01', price: 20, quantity: 10, left: 10 }], entries: [] };
+      const { step, page, set, submit } = await render(owned);
+      const worth = async () => {
+        http.match(r => r.url === '/api/equipment-value').forEach(r => r.flush([{ equipment: 'e1', paid: 200, value: r.request.params.get('on') === today() ? 160 : 120, unpriced: 2 }, { equipment: 'other', paid: 9, value: 9, unpriced: 9 }]));
+        await step();
+      };
+      await worth();
+      expect([...page.querySelectorAll('[data-worth] dd')].map(d => d.textContent!.replace(/\s/g, ' '))).toEqual(today().endsWith('12-31') ? ['CHF 200.00', 'CHF 160.00', 'CHF 160.00'] : ['CHF 200.00', 'CHF 160.00', 'CHF 120.00']);
+      expect(page.textContent).toContain('2 pieces without a price');
+      expect([...page.querySelectorAll('[data-purchases] tbody tr')].map(r => r.querySelector('td')!.textContent)).toEqual(['Not told', '1 Jan 2025']);
+      // those of no known purchase first
+      page.querySelector<HTMLButtonElement>('[data-purchases] button')!.click();
+      await step();
+      const form = page.querySelector('pta-equipment-prices form')!;
+      const price = form.querySelector<HTMLInputElement>('[name=price]')!;
+      const type = (value: string) => { price.value = value; price.dispatchEvent(new Event('input')); form.dispatchEvent(new Event('submit')); };
+      type('12.345');
+      await step();
+      expect(page.querySelector('pta-equipment-prices [role=alert]')?.textContent).toContain('Enter an amount');
+      type('12,50');
+      const told = http.expectOne('/api/equipment/e1/purchases');
+      expect(told.request.body).toEqual({ bought: today(), price: 12.5, quantity: 2 });
+      told.flush({}, { status: 500, statusText: 'x' });
+      await step();
+      await set('quantity', '1');
+      await set('price', '30');
+      await submit();
+      expect(http.expectOne(r => r.method === 'POST').request.body).toMatchObject({ kind: 'ADDED', quantity: 1, price: 30, bought: today() });
+    });
+
     it('is archived once it has a history, removed before', async () => {
       const { step, load, page } = await render({ ...mats, entries: [{ ...line, kind: 'ADDED' }] });
-      const open = async () => { page.querySelector<HTMLButtonElement>('.page-head button')!.click(); await step(); };
+      const open = async () => { page.querySelector<HTMLButtonElement>('[data-edit]')!.click(); await step(); };
       await open();
       expect(page.querySelector('[data-remove]')).toBeNull();
       page.querySelector<HTMLButtonElement>('[data-archive]')!.click();
@@ -244,14 +363,49 @@ describe('Equipment', () => {
     expect(yoga.textContent).toContain('Bands: 3 per session');
   });
 
+  describe('labels', () => {
+    async function render(item: object) {
+      const fixture = TestBed.createComponent(LabelsPage);
+      fixture.componentRef.setInput('id', 'e1');
+      const step = async () => { await settle(); fixture.detectChanges(); };
+      fixture.detectChanges();
+      http.expectOne('/api/equipment/e1').flush(item);
+      await step();
+      const page = fixture.nativeElement as HTMLElement;
+      const labels = () => [...page.querySelectorAll('.label')].map(l => [l.querySelector('svg')!.getAttribute('aria-label'), l.textContent!.trim()]);
+      return { step, page, labels };
+    }
+
+    it('are one for the kind, as many times as wanted', async () => {
+      const { step, page, labels } = await render({ ...mats, entries: [] });
+      expect(labels()).toEqual([[`${location.origin}/equipment/e1`, 'Mats']]);
+      enter(page, 'copies', '3');
+      await step();
+      expect(labels()).toHaveLength(3);
+      const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+      page.querySelector('button')!.click();
+      expect(print).toHaveBeenCalled();
+    });
+
+    it('are one for each piece when each has a number', async () => {
+      const { step, page, labels } = await render({ ...mats, labelled: true, entries: [], pieces: [{ number: 1, health: 'GOOD' }, { number: 3, health: 'GOOD' }] });
+      expect(labels()).toEqual([[`${location.origin}/equipment/e1?piece=1`, 'Mats1'], [`${location.origin}/equipment/e1?piece=3`, 'Mats3']]);
+      page.querySelector<HTMLInputElement>('[name=piece]')!.click();
+      await step();
+      expect(labels()).toHaveLength(1);
+    });
+  });
+
   describe('reports', () => {
     const report = { id: 'r1', equipment: 'e1', title: 'Yoga', day: '2026-12-20', venue: 'v1', venueName: 'Studio', problem: 'DAMAGED', quantity: 2, note: 'Torn', by: 'Léa' };
+    let kinds: object[] = [mats];
+    beforeEach(() => { kinds = [mats]; });
     async function render(...reports: object[]) {
       const fixture = TestBed.createComponent(ReportsPage);
       const step = async () => { await settle(); fixture.detectChanges(); };
       fixture.detectChanges();
       http.expectOne('/api/equipment-reports').flush(reports);
-      http.expectOne('/api/equipment').flush([mats]);
+      http.expectOne('/api/equipment').flush(kinds);
       http.expectOne('/api/venues').flush(venues);
       await step();
       const page = fixture.nativeElement as HTMLElement;
@@ -277,8 +431,22 @@ describe('Equipment', () => {
       second.flush({});
       await step();
       http.expectOne('/api/equipment-reports').flush([]);
+      http.expectOne('/api/equipment').flush(kinds);
       await step();
       expect(page.querySelector('.empty')?.textContent).toBe('Nothing to settle.');
+    });
+
+    it('ask which piece when each has a number', async () => {
+      kinds = [{ ...mats, labelled: true, pieces: [{ number: 1, venue: 'v1', health: 'GOOD' }, { number: 2, health: 'GOOD' }] }];
+      const { step, page, open, submit } = await render(report);
+      await open('r1');
+      expect(page.querySelector('[name=quantity]')).toBeNull();
+      await submit();
+      expect(page.querySelector('[role=alert]')?.textContent).toBe('Choose at least one.');
+      page.querySelector<HTMLInputElement>('[name=piece]')!.click();
+      await step();
+      await submit();
+      expect(http.expectOne('/api/equipment-reports/r1/settlement').request.body.change).toMatchObject({ kind: 'HEALTH', quantity: 1, venue: 'v1', pieces: [1] });
     });
 
     it('may be about nothing', async () => {
@@ -293,6 +461,7 @@ describe('Equipment', () => {
       call.flush({});
       await step();
       http.expectOne('/api/equipment-reports').flush([]);
+      http.expectOne('/api/equipment').flush(kinds);
     });
   });
 });

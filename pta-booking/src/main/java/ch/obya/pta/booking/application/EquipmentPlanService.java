@@ -170,7 +170,7 @@ public class EquipmentPlanService {
         return new EquipmentEntry(id, n.equipment(), Instant.now(), s.state().slot().dow(), null,
                 new EquipmentChange(EquipmentChange.Kind.USED, place, null, n.forPeople(came(s)), null, null, null),
                 place == null ? s.state().location().name() : venues.get(place), null, null, null,
-                new EquipmentUse(s.id().id(), s.articleId().id(), s.state().title()));
+                new EquipmentUse(s.id().id(), s.articleId().id(), s.state().title()), null);
     }
 
     public Uni<Usage> usage(UUID id, LocalDate from, LocalDate to) {

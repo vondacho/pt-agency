@@ -2,15 +2,18 @@ import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { day, problemDetail } from '../api';
+import { AuthService } from '../auth/auth.service';
 import { t } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
 import { VenuesService } from '../venues/venues.service';
 import { countOf, Equipment, EquipmentService, Shortage } from './equipment.service';
+import { dueSoon, dueText } from './maintenance';
+import { WorthPanel } from './prices';
 
 /** The equipment the business owns: how many of each kind, in what health and where. */
 @Component({
   selector: 'pta-equipment-page',
-  imports: [RouterLink, SortHeader],
+  imports: [RouterLink, SortHeader, WorthPanel],
   template: `
     <p><a routerLink="/venues">‹ {{ t('equipment.toVenues') }}</a></p>
     <div class="page-head">
@@ -43,6 +46,7 @@ import { countOf, Equipment, EquipmentService, Shortage } from './equipment.serv
     } @else if (all.isLoading() && !all.hasValue()) {
       <p class="muted">{{ t('common.loading') }}</p>
     } @else {
+      @if (owner() && known().length) { <section class="worth" [attr.aria-label]="t('equipment.prices')"><pta-equipment-worth /></section> }
       @if (rows().length) {
         <div class="scroll">
           <table class="list">
@@ -65,6 +69,7 @@ import { countOf, Equipment, EquipmentService, Shortage } from './equipment.serv
                     @if (countOf(e.stock, 'GOOD'); as n) { <span class="badge is-ok">{{ t('equipment.is.GOOD') }}: {{ n }}</span> }
                     @if (countOf(e.stock, 'WORN'); as n) { <span class="badge">{{ t('equipment.is.WORN') }}: {{ n }}</span> }
                     @if (countOf(e.stock, 'TO_REPAIR'); as n) { <span class="badge is-caution">{{ t('equipment.is.TO_REPAIR') }}: {{ n }}</span> }
+                    @if (dueSoon(e)) { <span class="badge is-caution">{{ dueText(e) }}</span> }
                     @if (short().get(e.id); as s) { <span class="badge is-caution">{{ t('equipment.short', { n: s.missing, date: day(s.day) }) }}</span> }
                   </div></td>
                   <td>{{ where(e) }}</td>
@@ -90,6 +95,9 @@ export class EquipmentPage {
 
   protected readonly t = t;
   protected readonly countOf = countOf;
+  protected readonly dueSoon = dueSoon;
+  protected readonly dueText = dueText;
+  protected readonly owner = inject(AuthService).owner;
   protected readonly day = day;
   protected readonly adding = signal(false);
   protected readonly withArchived = signal(false);
@@ -107,7 +115,7 @@ export class EquipmentPage {
     }
     return worst;
   });
-  private readonly known = computed(() => (this.all.hasValue() ? this.all.value() : []));
+  protected readonly known = computed(() => (this.all.hasValue() ? this.all.value() : []));
   protected readonly archived = computed(() => this.known().filter(e => e.archived).length);
   protected readonly sorting = new Sorting<Equipment>('equipment', {
     name: e => e.name, total: e => countOf(e.stock), state: e => countOf(e.stock, 'TO_REPAIR') * 1e5 + countOf(e.stock, 'WORN'),

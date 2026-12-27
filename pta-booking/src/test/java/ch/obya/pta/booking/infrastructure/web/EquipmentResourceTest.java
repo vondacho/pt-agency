@@ -165,4 +165,85 @@ class EquipmentResourceTest {
         happens(id, "\"kind\":\"ADDED\",\"health\":\"GOOD\",\"quantity\":1,\"venue\":\"70000000-0000-0000-0000-000000000001\"").statusCode(404);
         assertThat(count(id, null, "GOOD")).isEqualTo(1);
     }
+
+    private static ValidatableResponse put(String path, String body, int status) {
+        return as(LUISA).contentType("application/json").body(body).when().put(path).then().statusCode(status);
+    }
+
+    private static ValidatableResponse post(String path, String body, int status) {
+        return as(LUISA).contentType("application/json").body(body).when().post(path).then().statusCode(status);
+    }
+
+    @Test
+    void its_pieces_are_numbered_once_labelled() {
+        var id = register("Reformers");
+        happens(id, "\"kind\":\"ADDED\",\"venue\":\"" + STUDIO + "\",\"health\":\"GOOD\",\"quantity\":2").statusCode(200).body("labelled", equalTo(false), "pieces", empty());
+        put("/equipment/" + id, "{\"name\":\"Reformers\",\"labelled\":true}", 200).body("pieces.number", contains(1, 2), "pieces[0].venue", equalTo(STUDIO));
+        // left out: as it is
+        put("/equipment/" + id, "{\"name\":\"Reformers\"}", 200).body("labelled", equalTo(true));
+        happens(id, "\"kind\":\"ADDED\",\"health\":\"GOOD\",\"quantity\":2").statusCode(200).body("pieces.number", contains(1, 2, 3, 4));
+        happens(id, "\"kind\":\"MOVED\",\"health\":\"GOOD\",\"quantity\":1,\"toVenue\":\"" + STUDIO + "\",\"pieces\":[3]").statusCode(200)
+                .body("pieces.find { it.number == 3 }.venue", equalTo(STUDIO));
+        happens(id, "\"kind\":\"MOVED\",\"health\":\"GOOD\",\"quantity\":1,\"toVenue\":\"" + STUDIO + "\",\"pieces\":[3]").statusCode(409);
+        happens(id, "\"kind\":\"COUNTED\",\"health\":\"GOOD\",\"quantity\":1").statusCode(400);
+        as(LUISA).queryParam("piece", 3).when().get("/equipment/{id}/entries", id).then().statusCode(200)
+                .body("kind", contains("MOVED", "ADDED"), "[0].pieces", contains(3), "[1].pieces", contains(3, 4));
+        put("/equipment/" + id, "{\"name\":\"Reformers\",\"labelled\":false}", 200).body("pieces", empty(), "stock.sum { it.quantity }", equalTo(4));
+    }
+
+    @Test
+    void the_pieces_of_a_venue_removed_have_no_fixed_place() {
+        var venue = UUID.randomUUID().toString();
+        put("/venues/" + venue, "{\"name\":\"Salle Ouest\"}", 201);
+        var id = register("Towers");
+        put("/equipment/" + id, "{\"name\":\"Towers\",\"labelled\":true}", 200);
+        happens(id, "\"kind\":\"ADDED\",\"venue\":\"" + venue + "\",\"health\":\"GOOD\",\"quantity\":2").statusCode(200);
+        as(LUISA).when().delete("/venues/{id}", venue).then().statusCode(204);
+        as(LUISA).when().get("/equipment/{id}", id).then().body("pieces.venue", contains(nullValue(), nullValue()), "pieces.number", contains(1, 2));
+        as(LUISA).when().get("/equipment/{id}/entries", id).then().body("[0].kind", equalTo("MOVED"), "[0].pieces", contains(1, 2));
+    }
+
+    @Test
+    void what_it_cost_tells_what_it_is_worth() {
+        var id = register("Bikes");
+        var bought = LocalDate.now().minusYears(1);
+        happens(id, "\"kind\":\"ADDED\",\"health\":\"GOOD\",\"quantity\":2,\"price\":800.5,\"bought\":\"" + bought + "\"").statusCode(200)
+                .body("purchases[0].price", equalTo(800.5f), "purchases[0].bought", equalTo(bought.toString()), "unknown", equalTo(0));
+        var purchase = happens(id, "\"kind\":\"ADDED\",\"health\":\"GOOD\",\"quantity\":1").statusCode(200)
+                .body("purchases[1].price", nullValue(), "purchases[1].bought", equalTo(LocalDate.now().toString())).extract().<String>path("purchases[1].id");
+        put("/equipment/" + id, "{\"name\":\"Bikes\",\"lifeYears\":1}", 200).body("lifeYears", equalTo(1));
+        put("/equipment/" + id + "/purchases/" + purchase, "{\"bought\":\"" + LocalDate.now() + "\",\"price\":100}", 200);
+        var worth = as(LUISA).when().get("/equipment-value").then().statusCode(200).extract().jsonPath().getMap("find { it.equipment == '" + id + "' }");
+        assertThat(worth.get("paid").toString()).isEqualTo("1701.0");
+        assertThat(worth.get("value").toString()).isEqualTo("100.0");
+        assertThat(worth.get("unpriced")).isEqualTo(0);
+        put("/equipment/" + id, "{\"name\":\"Bikes\",\"lifeYears\":0}", 200).body("lifeYears", nullValue());
+        // found on a count: told when it was bought later
+        happens(id, "\"kind\":\"COUNTED\",\"health\":\"GOOD\",\"quantity\":4").statusCode(200).body("unknown", equalTo(1));
+        post("/equipment/" + id + "/purchases", "{\"quantity\":2,\"price\":5}", 409);
+        post("/equipment/" + id + "/purchases", "{\"quantity\":1,\"price\":5}", 200).body("unknown", equalTo(0), "purchases", hasSize(3));
+        // money, and not of tomorrow
+        for (var wrong : List.of("\"price\":-1", "\"price\":1.005", "\"bought\":\"" + LocalDate.now().plusDays(1) + "\"")) {
+            happens(id, "\"kind\":\"ADDED\",\"health\":\"GOOD\",\"quantity\":1," + wrong).statusCode(400);
+        }
+        happens(id, "\"kind\":\"REMOVED\",\"health\":\"GOOD\",\"quantity\":1,\"reason\":\"SOLD\",\"price\":3").statusCode(400);
+        put("/equipment/" + id + "/purchases/" + UUID.randomUUID(), "{\"bought\":\"" + bought + "\"}", 404);
+    }
+
+    @Test
+    void its_maintenance_comes_back() {
+        var id = register("Rowers");
+        var by = "\"by\":{\"role\":\"STAFF\",\"id\":\"acct-1\",\"name\":\"Luisa\"}";
+        put("/equipment/" + id, "{\"name\":\"Rowers\",\"maintenanceMonths\":6}", 200).body("maintenanceDue", nullValue());
+        post("/equipment/" + id + "/maintenance", "{" + by + "}", 409);
+        happens(id, "\"kind\":\"ADDED\",\"health\":\"GOOD\",\"quantity\":2").statusCode(200)
+                .body("maintenanceDue", equalTo(LocalDate.now().plusMonths(6).toString()));
+        var day = LocalDate.now().minusDays(10);
+        post("/equipment/" + id + "/maintenance", "{\"day\":\"" + day + "\",\"note\":\"Oiled\",\"cost\":45.5," + by + "}", 200)
+                .body("maintained", equalTo(day.toString()), "maintenanceDue", equalTo(day.plusMonths(6).toString()));
+        as(LUISA).when().get("/equipment/{id}/entries", id).then().body("find { it.kind == 'MAINTAINED' }.cost", equalTo(45.5f));
+        post("/equipment/" + id + "/maintenance", "{\"day\":\"" + LocalDate.now().plusDays(1) + "\"," + by + "}", 400);
+        happens(id, "\"kind\":\"MAINTAINED\",\"quantity\":1").statusCode(400);
+        put("/equipment/" + id, "{\"name\":\"Rowers\",\"maintenanceMonths\":0}", 200).body("maintenanceDue", nullValue(), "maintained", equalTo(day.toString()));
+    }
 }

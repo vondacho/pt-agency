@@ -6,13 +6,14 @@ import { day, problemDetail } from '../api';
 import { t } from '../i18n/i18n';
 import { VenuesService } from '../venues/venues.service';
 import { Change, EquipmentService, Health, HEALTHS, Reason, REASONS, Report, STATES, WHY } from './equipment.service';
+import { PiecePicker } from './piece-picker';
 
 type Outcome = 'HEALTH' | 'REMOVED' | 'NOTHING';
 
 /** What coaches found damaged or missing: the staff settle each, with the change of the counts it leads to. */
 @Component({
   selector: 'pta-equipment-reports-page',
-  imports: [RouterLink],
+  imports: [PiecePicker, RouterLink],
   template: `
     <p><a routerLink="/equipment">‹ {{ t('equipment.back') }}</a></p>
     <div class="page-head"><h1>{{ t('equipment.reports') }}</h1></div>
@@ -44,15 +45,15 @@ type Outcome = 'HEALTH' | 'REMOVED' | 'NOTHING';
                     <option value="NOTHING" [selected]="outcome() === 'NOTHING'">{{ t('equipment.nothingWrong') }}</option>
                   </select></label>
                 @if (outcome() !== 'NOTHING') {
-                  <label class="field"><span>{{ t('equipment.number') }}</span>
-                    <input type="number" name="quantity" min="1" max="10000" step="1" [value]="quantity()" (input)="quantity.set($any($event.target).value)"></label>
+                  @if (!pieces()) { <label class="field"><span>{{ t('equipment.number') }}</span>
+                    <input type="number" name="quantity" min="1" max="10000" step="1" [value]="quantity()" (input)="quantity.set($any($event.target).value)"></label> }
                   <label class="field"><span>{{ t('equipment.where') }}</span>
-                    <select name="venue" (change)="venue.set($any($event.target).value)">
+                    <select name="venue" (change)="venue.set($any($event.target).value); chosen.set([])">
                       <option value="" [selected]="!venue()">{{ t('equipment.nowhere') }}</option>
                       @for (v of venues.value(); track v.id) { <option [value]="v.id" [selected]="v.id === venue()">{{ v.name }}</option> }
                     </select></label>
                   <label class="field"><span>{{ t('equipment.was') }}</span>
-                    <select name="health" (change)="health.set($any($event.target).value)">
+                    <select name="health" (change)="health.set($any($event.target).value); chosen.set([])">
                       @for (h of healths(); track h) { <option [value]="h" [selected]="h === health()">{{ t(states[h]) }}</option> }
                     </select></label>
                   @if (outcome() === 'REMOVED') {
@@ -63,6 +64,7 @@ type Outcome = 'HEALTH' | 'REMOVED' | 'NOTHING';
                   }
                 }
               </div>
+              @if (outcome() !== 'NOTHING' && pieces(); as its) { <pta-piece-picker [pieces]="its" [venue]="venue()" [health]="healthNow()" [(chosen)]="chosen" /> }
               <div class="actions">
                 <button type="submit" class="button is-primary" [disabled]="busy()">{{ t('common.save') }}</button>
                 <button type="button" class="button" [disabled]="busy()" (click)="settling.set(null)">{{ t('venues.close') }}</button>
@@ -100,6 +102,16 @@ export class ReportsPage {
   /** what is to repair cannot become so again */
   protected readonly healths = computed(() => HEALTHS.filter(h => this.outcome() === 'REMOVED' || h !== 'TO_REPAIR'));
 
+  /** the one kept when it fits what is decided */
+  protected readonly healthNow = computed(() => (this.healths().includes(this.health()) ? this.health() : 'GOOD'));
+  /** when each has a number: which ones is asked, not how many */
+  protected readonly pieces = computed(() => {
+    const id = this.reports.value().find(r => r.id === this.settling())?.equipment;
+    const kind = (this.kinds.hasValue() ? this.kinds.value() : []).find(e => e.id === id);
+    return kind?.labelled ? kind.pieces ?? [] : null;
+  });
+  protected readonly chosen = signal<number[]>([]);
+
   /** As the report says: damaged is to repair, missing is lost. */
   protected open(r: Report) {
     this.error.set('');
@@ -109,6 +121,7 @@ export class ReportsPage {
     this.quantity.set(String(r.quantity));
     this.venue.set((this.venues.hasValue() ? this.venues.value() : []).some(v => v.id === r.venue) ? r.venue! : '');
     this.health.set('GOOD');
+    this.chosen.set([]);
     this.settling.set(r.id);
   }
 
@@ -117,12 +130,14 @@ export class ReportsPage {
     this.error.set('');
     this.done.set('');
     const outcome = this.outcome();
-    const quantity = Number(this.quantity());
+    const pieces = this.pieces() && this.chosen();
+    if (outcome !== 'NOTHING' && pieces && !pieces.length) return this.error.set(t('equipment.needPiece'));
+    const quantity = pieces ? pieces.length : Number(this.quantity());
     if (outcome !== 'NOTHING' && (!Number.isInteger(quantity) || quantity < 1)) return this.error.set(t('equipment.needNumber'));
-    const health = this.healths().includes(this.health()) ? this.health() : 'GOOD';
     const change: Change | null = outcome === 'NOTHING' ? null : {
-      kind: outcome, quantity, venue: this.venue() || null, health, note: r.note ?? null,
+      kind: outcome, quantity, venue: this.venue() || null, health: this.healthNow(), note: r.note ?? null,
       toHealth: outcome === 'HEALTH' ? 'TO_REPAIR' : null, reason: outcome === 'REMOVED' ? this.reason() : null,
+      ...(pieces && { pieces }),
     };
     this.busy.set(true);
     try {
@@ -130,6 +145,7 @@ export class ReportsPage {
       this.settling.set(null);
       this.done.set(t('equipment.settled'));
       this.reports.reload();
+      this.kinds.reload();
     } catch (e) {
       const code = e instanceof HttpErrorResponse ? (e.error as { code?: string } | null)?.code : undefined;
       this.error.set(code === 'NotEnoughEquipment' ? t('equipment.notEnough') : problemDetail(e));

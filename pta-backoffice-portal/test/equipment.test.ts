@@ -1,3 +1,4 @@
+import { plusDays, today } from '@pta/portal-kit';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { backOffice } from './setup.ts';
@@ -105,5 +106,75 @@ describe('equipment', () => {
     expect(first).toMatchObject({ change, by: { role: 'STAFF' } });
     expect(second.change ?? null).toBeNull();
     expect((await call('post', `/api${path}`, { change: { ...change, quantity: 'x' } })).status).toBe(400);
+  });
+
+  describe('money', () => {
+    const owner = () => bo.as('francois', { 'francois-marques': ['staff', 'owner'] });
+    const reformer = { id: MATS, name: 'Reformer', archived: false, stock: [], labelled: true, pieces: [{ number: 1, health: 'GOOD' }], lifeYears: 8, unknown: 2,
+      purchases: [{ id: 'p', bought: '2026-01-01', price: 2400, quantity: 1, left: 1 }], maintenanceDue: '2026-01-31' };
+    beforeEach(() => {
+      bo.stub.on('GET', '/equipment', { json: [reformer] });
+      bo.stub.on('GET', `/equipment/${MATS}`, { json: reformer });
+      bo.stub.on('GET', `/equipment/${MATS}/entries`, { json: [{ id: 'e', kind: 'MAINTAINED', quantity: 1, cost: 77.5 }] });
+      bo.stub.on('PUT', `/equipment/${MATS}`, { json: reformer });
+      bo.stub.on('POST', `/equipment/${MATS}/entries`, { json: reformer });
+      bo.stub.on('POST', `/equipment/${MATS}/maintenance`, { json: reformer });
+    });
+
+    it('is seen by the owner, in no answer to the staff', async () => {
+      const asked = [['get', ''], ['get', `/${MATS}`], ['put', `/${MATS}`], ['post', `/${MATS}/entries`], ['post', `/${MATS}/maintenance`]] as const;
+      for (const [method, path] of asked) {
+        const body = method === 'get' ? undefined : { name: 'x', ...added };
+        const staff = await call(method, `/api/equipment${path}`, body);
+        expect(staff.status).toBeLessThan(300);
+        expect(staff.text).toContain('Reformer');
+        expect(staff.text).not.toMatch(/2400|77\.5|lifeYears|purchases|unknown|cost/);
+        expect((await call(method, `/api/equipment${path}`, body, owner())).text).toContain('2400');
+      }
+      expect((await call('get', `/api/equipment/${MATS}`, undefined, owner())).body.entries[0].cost).toBe(77.5);
+    });
+
+    it('is told by the owner only', async () => {
+      const purchase = `/api/equipment/${MATS}/purchases`;
+      const refused = [['post', `/api/equipment/${MATS}/entries`, { ...added, price: 1 }], ['put', `/api/equipment/${MATS}`, { name: 'x', lifeYears: 3 }],
+        ['post', `/api/equipment/${MATS}/maintenance`, { cost: 0 }], ['post', '/api/equipment', { name: 'x', lifeYears: 3 }],
+        ['post', purchase, { quantity: 1 }], ['put', `${purchase}/${STUDIO}`, { bought: '2026-01-01' }], ['get', '/api/equipment-value', undefined]] as const;
+      for (const [method, path, body] of refused) expect((await call(method, path, body)).status, path).toBe(403);
+      expect(bo.stub.received('POST', `/equipment/${MATS}/entries`)).toHaveLength(0);
+      bo.stub.on('POST', `/equipment/${MATS}/purchases`, { json: reformer });
+      bo.stub.on('PUT', `/equipment/${MATS}/purchases/${STUDIO}`, { json: reformer });
+      bo.stub.on('GET', '/equipment-value', { json: [] });
+      for (const [method, path, body] of refused.filter((r) => r[1] !== '/api/equipment')) {
+        expect((await call(method, path, body, owner())).status, path).toBeLessThan(300);
+      }
+      expect(bo.stub.received('POST', `/equipment/${MATS}/entries`)[0].body).toMatchObject({ price: 1 });
+      expect(bo.stub.received('PUT', `/equipment/${MATS}`)[0].body).toMatchObject({ lifeYears: 3 });
+    });
+  });
+
+  it('passes on the pieces, the day bought, and what is said of a kind, only when told', async () => {
+    bo.stub.on('POST', `/equipment/${MATS}/entries`, { json: { id: MATS } });
+    bo.stub.on('GET', `/equipment/${MATS}`, { json: { id: MATS } });
+    bo.stub.on('GET', `/equipment/${MATS}/entries`, { json: [] });
+    bo.stub.on('PUT', `/equipment/${MATS}`, { json: { id: MATS } });
+    const path = `/api/equipment/${MATS}`;
+    expect((await call('post', `${path}/entries`, { ...added, bought: '2026-01-02', pieces: [1, 2] })).status).toBe(201);
+    expect(bo.stub.received('POST', `/equipment/${MATS}/entries`)[0].body).toMatchObject({ bought: '2026-01-02', pieces: [1, 2] });
+    for (const wrong of [{ pieces: 'x' }, { pieces: [1.5] }, { bought: 'soon' }]) expect((await call('post', `${path}/entries`, { ...added, ...wrong })).status).toBe(400);
+    await call('put', path, { name: 'Mats' });
+    expect(bo.stub.received('PUT', `/equipment/${MATS}`)[0].body).toEqual({ name: 'Mats', archived: false });
+    await call('put', path, { name: 'Mats', labelled: true, maintenanceMonths: 0 });
+    expect(bo.stub.received('PUT', `/equipment/${MATS}`)[1].body).toEqual({ name: 'Mats', archived: false, labelled: true, maintenanceMonths: 0 });
+    expect((await call('put', path, { name: 'Mats', maintenanceMonths: -1 })).status).toBe(400);
+    expect((await call('get', `${path}?piece=3`)).status).toBe(200);
+    expect(bo.stub.received('GET', `/equipment/${MATS}/entries`)[0].query.get('piece')).toBe('3');
+    expect((await call('get', `${path}?piece=x`)).status).toBe(400);
+  });
+
+  it('counts what waits for the staff', async () => {
+    const due = (maintenanceDue: string | null, archived = false) => ({ id: MATS, archived, maintenanceDue });
+    bo.stub.on('GET', '/equipment-reports', { json: [{}, {}] });
+    bo.stub.on('GET', '/equipment', { json: [due(null), due('2020-01-01'), due('2020-01-01', true), due(plusDays(today(), 30)), due(plusDays(today(), 31))] });
+    expect((await call('get', '/api/equipment-attention')).body).toEqual({ reports: 2, maintenance: 2 });
   });
 });

@@ -50,6 +50,21 @@ between leaves the change without its line), and never changed afterwards. A lin
 keeps the venue's name of that day. More than there are is refused (409 `NotEnoughEquipment`). When a venue is removed, what
 was there has no fixed place any more. See [0014](../docs/architecture/0014-equipment.md).
 
+**Labels, prices and maintenance**, all optional, said of a kind with `PUT /equipment/{id}` (left out: as it is):
+
+| | |
+|---|---|
+| `labelled` | each piece has a number, never used again, and its place, health and history (`GET /equipment/{id}/entries?piece=3`). A change then names its pieces (`pieces`), and there is no `COUNTED`; the counts are the pieces'. 500 pieces at most |
+| `lifeYears` (0: none) | the value goes evenly to nothing over it, from the day bought |
+| `maintenanceMonths` (0: none) | `maintenanceDue`: so many months after it was last done, else after the oldest purchase, else after it was said |
+| `POST /equipment/{id}/maintenance` (`day`, `note`, `cost`, `by`) | it was done: a line of the history |
+| `POST /equipment/{id}/entries` with `bought`, `price` (`ADDED`) | when those added were bought (default: today), and what one cost |
+| `POST /equipment/{id}/purchases`, `PUT /equipment/{id}/purchases/{purchase}` (`bought`, `price`) | the same, told or corrected later |
+| `GET /equipment-value?on=` | what each kind cost and is worth on the day, and how many are without a price |
+
+Pieces leave with their own purchase when numbered; else those of no known purchase first, then the oldest. Who may see
+the money is the portal's to check: every answer has it. Kinds stored before this read as having none of it.
+
 What the classes need of it, and what comes from that:
 
 | | |
