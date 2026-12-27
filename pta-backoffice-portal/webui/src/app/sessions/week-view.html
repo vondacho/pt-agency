@@ -30,7 +30,7 @@
                 [attr.aria-label]="describe(block.session)"
                 (click)="open.emit(block.session.id)">
           <span class="line">
-            <span class="time">{{ time(block.session.start) }}</span>
+            <span class="time">{{ time(block.session.start) }}@if (block.session.short) { <span class="short" [attr.title]="t('sessions.short', { what: block.session.short })">⚠</span> }</span>
             <span class="seats">{{ seats(block.session) }}</span>
           </span>
           <span class="title">{{ block.session.title }}</span>

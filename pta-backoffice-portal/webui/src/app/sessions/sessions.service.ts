@@ -22,6 +22,8 @@ export interface Session {
   instructor?: string;
   /** the series it was scheduled with, if any */
   series?: string | null;
+  /** the equipment it will lack if it is full, in words ("Mats: 3") */
+  short?: string;
 }
 
 export interface BookingRow {

@@ -50,6 +50,23 @@ between leaves the change without its line), and never changed afterwards. A lin
 keeps the venue's name of that day. More than there are is refused (409 `NotEnoughEquipment`). When a venue is removed, what
 was there has no fixed place any more. See [0014](../docs/architecture/0014-equipment.md).
 
+What the classes need of it, and what comes from that:
+
+| | |
+|---|---|
+| `GET /equipment-needs`, `PUT /equipment-needs/{article}` (`needs`: `equipment`, `quantity`, `per`: `PARTICIPANT` or `SESSION`) | what each session of a class needs |
+| `GET /equipment-needs/sessions/{id}` | what a session needs for those who booked |
+| `GET /equipment-shortages?from=&to=` | what the sessions to come will lack if they are full (without a maximum: for those who booked), over 43 days at most |
+| `GET /equipment/{id}/usage?from=&to=` | how often it was used, by venue and by class |
+| `GET /equipment-reports`, `POST /equipment-reports` | what coaches found damaged or missing in a session: no count changes |
+| `POST /equipment-reports/{id}/settlement` (`change`, as for an entry: `HEALTH` or `REMOVED`; none: nothing was wrong) | settles one, once |
+
+- **Usage**: every hour (`pta.equipment.usage-every`), the sessions up to yesterday write a `USED` line each, once: for the
+  participants with a seat, less the no-shows. Nothing for a session under its minimum, where nobody came, held before its
+  class's need was told, or remote. It looks 7 days back, so that a stop loses nothing.
+- **Shortages**: sessions at the same time share what is good or worn at their venue, then, between venues, what has no
+  fixed place. A shortage blocks nothing.
+
 ## Assigning an instructor
 
 `PUT /sessions/{id}/instructor` with `{"instructorId": "…"}` (null: nobody), and `?following=true` for the later sessions

@@ -22,6 +22,7 @@ import org.jboss.resteasy.reactive.RestQuery;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.booking.application.EquipmentPlanService;
 import ch.obya.pta.booking.application.EquipmentService;
 import ch.obya.pta.booking.domain.aggregate.Equipment;
 import ch.obya.pta.booking.domain.aggregate.Equipment.Health;
@@ -36,8 +37,13 @@ public class EquipmentResource {
 
     private static final int MOST_LINES = 500;
 
+    private static final int MOST_DAYS = 366;
+
     @Inject
     EquipmentService service;
+
+    @Inject
+    EquipmentPlanService plan;
 
     /** @param venue null: no fixed place */
     public record StockDto(UUID venue, Health health, int quantity) {
@@ -56,6 +62,9 @@ public class EquipmentResource {
     }
 
     public record ByDto(EquipmentEntry.Role role, String id, String name) {
+        EquipmentEntry.By toDomain() {
+            return new EquipmentEntry.By(role, id, name);
+        }
     }
 
     /**
@@ -64,17 +73,21 @@ public class EquipmentResource {
      */
     public record EntryInput(EquipmentChange.Kind kind, UUID venue, Health health, Integer quantity, UUID toVenue, Health toHealth,
                              EquipmentChange.Reason reason, LocalDate day, String note, ByDto by) {
+        EquipmentChange change() {
+            return new EquipmentChange(kind, venue, health, quantity, toVenue, toHealth, reason);
+        }
     }
 
-    /** @param before for {@code COUNTED}: how many were known; {@code by}: null when the application did it */
+    /** @param before for {@code COUNTED}: how many were known; {@code by}: null when the application did it; {@code session}: used in, of the class {@code article} */
     public record EntryDto(UUID id, Instant at, LocalDate day, ByDto by, EquipmentChange.Kind kind, UUID venue, String venueName, Health health,
                            int quantity, UUID toVenue, String toVenueName, Health toHealth, EquipmentChange.Reason reason, Integer before,
-                           String note) {
+                           String note, UUID session, UUID article, String title) {
         static EntryDto from(EquipmentEntry e) {
             var c = e.change();
             return new EntryDto(e.id(), e.at(), e.day(), e.by() == null ? null : new ByDto(e.by().role(), e.by().id(), e.by().name()),
                     c.kind(), c.place(), e.placeName(), c.health(), c.quantity(), c.toPlace(), e.toPlaceName(), c.toHealth(), c.reason(),
-                    e.before(), e.note());
+                    e.before(), e.note(),
+                    e.use() == null ? null : e.use().session(), e.use() == null ? null : e.use().article(), e.use() == null ? null : e.use().title());
         }
     }
 
@@ -114,14 +127,22 @@ public class EquipmentResource {
         return service.history(id, Math.clamp(limit, 1, MOST_LINES)).map(l -> l.stream().map(EntryDto::from).toList());
     }
 
+    /** How often and where it was used between the days (default: the last 30, today included; at most {@value MOST_DAYS}). */
+    @GET
+    @Path("{id}/usage")
+    public Uni<EquipmentPlanService.Usage> usage(@RestPath UUID id, @RestQuery LocalDate from, @RestQuery LocalDate to) {
+        var end = to == null ? LocalDate.now() : to;
+        var start = from == null ? end.minusDays(29) : from;
+        if (end.isBefore(start) || end.isAfter(start.plusDays(MOST_DAYS))) throw HttpProblem.badRequest("'to' must be within %d days from 'from'".formatted(MOST_DAYS));
+        return plan.usage(id, start, end);
+    }
+
     /** Changes the counts, or notes a use; the equipment as it is then. */
     @POST
     @Path("{id}/entries")
     @Consumes("application/json")
     public Uni<EquipmentDto> change(@RestPath UUID id, EntryInput input) {
         if (input == null || input.quantity() == null || input.by() == null) throw HttpProblem.badRequest("the number and who does it are required");
-        var change = new EquipmentChange(input.kind(), input.venue(), input.health(), input.quantity(), input.toVenue(), input.toHealth(), input.reason());
-        var by = new EquipmentEntry.By(input.by().role(), input.by().id(), input.by().name());
-        return service.change(id, change, input.day(), by, input.note()).map(EquipmentDto::from);
+        return service.change(id, input.change(), input.day(), input.by().toDomain(), input.note()).map(EquipmentDto::from);
     }
 }

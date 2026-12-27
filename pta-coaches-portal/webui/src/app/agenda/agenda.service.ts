@@ -90,6 +90,20 @@ export interface Calendar {
   sessions: CalendarSession[];
 }
 
+/** The equipment a session needs for those who booked, and the kinds the business has. */
+export interface SessionEquipment {
+  needed: { id: string; name: string; quantity: number }[];
+  kinds: { id: string; name: string }[];
+}
+
+/** Equipment found damaged or missing in a session. */
+export interface EquipmentReport {
+  equipment: string;
+  problem: 'DAMAGED' | 'MISSING';
+  quantity: number;
+  note: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AgendaService {
   private readonly http = inject(HttpClient);
@@ -100,6 +114,14 @@ export class AgendaService {
 
   calendar(from: string, to: string): Promise<Calendar> {
     return firstValueFrom(this.http.get<Calendar>('/api/agenda/calendar', { params: { from, to } }));
+  }
+
+  equipment(session: string, business?: string | null): Promise<SessionEquipment> {
+    return firstValueFrom(this.http.get<SessionEquipment>(`/api/agenda/sessions/${session}/equipment`, business ? { params: { business } } : {}));
+  }
+
+  report(session: string, report: EquipmentReport, business?: string | null): Promise<unknown> {
+    return firstValueFrom(this.http.post(`/api/agenda/sessions/${session}/equipment-reports`, report, business ? { params: { business } } : {}));
   }
 
   /** Tells whether the participant came (null: not told); answers what is recorded. */

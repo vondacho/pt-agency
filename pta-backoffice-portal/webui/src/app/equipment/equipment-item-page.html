@@ -96,6 +96,34 @@
     <div class="actions"><button type="submit" class="button is-primary" [disabled]="busy()">{{ t('common.save') }}</button></div>
   </form>
 
+  <div class="page-head">
+    <h2>{{ t('equipment.usage') }}</h2>
+    <label class="field"><span class="visually-hidden">{{ t('equipment.period') }}</span>
+      <select name="period" (change)="period.set(+$any($event.target).value)">
+        @for (n of periods; track n) { <option [value]="n" [selected]="n === period()">{{ t('equipment.lastDays', { n }) }}</option> }
+      </select></label>
+  </div>
+  @if (usage.error()) {
+    <p class="message" role="alert">{{ t('equipment.unavailable') }}</p>
+  } @else if (usage.hasValue()) {
+    @if (usage.value(); as u) {
+      @if (u.pieces) {
+        <p>{{ tp('equipment.inSessions', u.sessions) }} · {{ tp('equipment.pieces', u.pieces) }}@if (u.byHand) { · {{ tp('equipment.byHand', u.byHand) }} }</p>
+        <div class="scroll">
+          <table class="list" data-usage>
+            <thead><tr><th>{{ t('equipment.used') }}</th><th class="num">{{ t('equipment.sessionCount') }}</th><th class="num">{{ t('equipment.pieceCount') }}</th></tr></thead>
+            <tbody>
+              @for (v of u.venues; track v.id) { <tr><td>{{ v.name ?? t('equipment.elsewhere') }}</td><td class="num">{{ v.sessions }}</td><td class="num">{{ v.pieces }}</td></tr> }
+              @for (c of u.classes; track c.id) { <tr><td>{{ c.name }}</td><td class="num">{{ c.sessions }}</td><td class="num">{{ c.pieces }}</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty">{{ t('equipment.notUsed') }}</p>
+      }
+    }
+  }
+
   <h2>{{ t('equipment.history') }}</h2>
   @if (e.entries.length) {
     <div class="scroll">
@@ -107,7 +135,7 @@
               <td>{{ dayOf(line.day) }}</td>
               <td>{{ told(line) }} @if (line.note) { <div class="muted">{{ line.note }}</div> }</td>
               <td>{{ placeOf(line) }}</td>
-              <td>{{ line.by ?? t('equipment.itself') }}</td>
+              <td>{{ line.by ?? t(line.session ? 'equipment.fromSession' : 'equipment.itself') }}</td>
             </tr>
           }
         </tbody>

@@ -1,11 +1,11 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { problemDetail } from '../api';
+import { day, problemDetail } from '../api';
 import { t } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
 import { VenuesService } from '../venues/venues.service';
-import { countOf, Equipment, EquipmentService } from './equipment.service';
+import { countOf, Equipment, EquipmentService, Shortage } from './equipment.service';
 
 /** The equipment the business owns: how many of each kind, in what health and where. */
 @Component({
@@ -15,7 +15,11 @@ import { countOf, Equipment, EquipmentService } from './equipment.service';
     <p><a routerLink="/venues">‹ {{ t('equipment.toVenues') }}</a></p>
     <div class="page-head">
       <h1>{{ t('equipment.title') }}</h1>
-      <button type="button" class="button is-primary" (click)="adding.set(true)">{{ t('equipment.create') }}</button>
+      <div class="row-actions">
+        <a class="button" routerLink="/equipment/reports">{{ t('equipment.reports') }}@if (reports.value().length; as n) { ({{ n }}) }</a>
+        <a class="button" routerLink="/equipment/needs">{{ t('equipment.needs') }}</a>
+        <button type="button" class="button is-primary" (click)="adding.set(true)">{{ t('equipment.create') }}</button>
+      </div>
     </div>
     <p class="muted">{{ t('equipment.lead') }}</p>
     @if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
@@ -61,6 +65,7 @@ import { countOf, Equipment, EquipmentService } from './equipment.service';
                     @if (countOf(e.stock, 'GOOD'); as n) { <span class="badge is-ok">{{ t('equipment.is.GOOD') }}: {{ n }}</span> }
                     @if (countOf(e.stock, 'WORN'); as n) { <span class="badge">{{ t('equipment.is.WORN') }}: {{ n }}</span> }
                     @if (countOf(e.stock, 'TO_REPAIR'); as n) { <span class="badge is-caution">{{ t('equipment.is.TO_REPAIR') }}: {{ n }}</span> }
+                    @if (short().get(e.id); as s) { <span class="badge is-caution">{{ t('equipment.short', { n: s.missing, date: day(s.day) }) }}</span> }
                   </div></td>
                   <td>{{ where(e) }}</td>
                 </tr>
@@ -85,12 +90,23 @@ export class EquipmentPage {
 
   protected readonly t = t;
   protected readonly countOf = countOf;
+  protected readonly day = day;
   protected readonly adding = signal(false);
   protected readonly withArchived = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
   protected readonly all = resource({ loader: () => this.service.list() });
+  protected readonly reports = this.service.openReports();
+  private readonly shortages = resource({ loader: () => this.service.shortages() });
+  /** the worst of the coming two weeks, by kind */
+  protected readonly short = computed(() => {
+    const worst = new Map<string, Shortage>();
+    for (const s of this.shortages.hasValue() ? this.shortages.value() : []) {
+      if (s.missing > (worst.get(s.equipment)?.missing ?? 0)) worst.set(s.equipment, s);
+    }
+    return worst;
+  });
   private readonly known = computed(() => (this.all.hasValue() ? this.all.value() : []));
   protected readonly archived = computed(() => this.known().filter(e => e.archived).length);
   protected readonly sorting = new Sorting<Equipment>('equipment', {

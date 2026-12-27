@@ -16,11 +16,15 @@ import ch.obya.pta.booking.domain.aggregate.Equipment.Health;
 import ch.obya.pta.booking.domain.aggregate.Equipment.Slot;
 import ch.obya.pta.booking.domain.repository.EquipmentRepository;
 import ch.obya.pta.booking.domain.repository.EquipmentRepository.Changed;
+import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.repository.VenueRepository;
 import ch.obya.pta.booking.domain.util.BookingProblem;
 import ch.obya.pta.booking.domain.vo.EquipmentChange;
 import ch.obya.pta.booking.domain.vo.EquipmentEntry;
 import ch.obya.pta.booking.domain.vo.EquipmentEntry.By;
+import ch.obya.pta.booking.domain.vo.EquipmentReport;
+import ch.obya.pta.booking.domain.vo.EquipmentUse;
+import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.booking.domain.vo.Venue;
 import ch.obya.pta.booking.domain.vo.VenueId;
 import ch.obya.pta.common.domain.util.CommonProblem;
@@ -34,6 +38,9 @@ public class EquipmentService {
 
     @Inject
     VenueRepository venues;
+
+    @Inject
+    SessionRepository sessions;
 
     public record Registered(Equipment equipment, boolean added) {
     }
@@ -71,7 +78,7 @@ public class EquipmentService {
         }
         return venue(change.place()).flatMap(place -> venue(change.toPlace()).flatMap(to ->
                 equipment.change(id, e -> new Changed(e.with(change), new EquipmentEntry(UUID.randomUUID(), id, Instant.now(),
-                        day == null ? today : day, by, change, nameOf(place), nameOf(to), before(e, change), note)))))
+                        day == null ? today : day, by, change, nameOf(place), nameOf(to), before(e, change), note, null)))))
                 .onItem().ifNull().failWith(unknown(id));
     }
 
@@ -97,9 +104,42 @@ public class EquipmentService {
                             if (there == 0) return new Changed(now, null);
                             var move = new EquipmentChange(EquipmentChange.Kind.MOVED, venue.id(), h, there, null, null, null);
                             return new Changed(now.with(move), new EquipmentEntry(UUID.randomUUID(), e.id(), Instant.now(),
-                                    LocalDate.now(), null, move, name, null, null, null));
+                                    LocalDate.now(), null, move, name, null, null, null, null));
                         })))
                 .collect().asList().replaceWithVoid());
+    }
+
+    /** What a coach found in a session: written down for the staff, no count changes. */
+    public Uni<EquipmentReport> report(UUID id, UUID session, EquipmentReport.Problem problem, int quantity, String note, By by) {
+        return sessions.findOne(new SessionId(session)).onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("Session", session))
+                .flatMap(s -> {
+                    var state = s.state();
+                    // a venue removed since still has its name in the session's place
+                    return (state.venue() == null ? Uni.createFrom().<Venue>nullItem() : venues.findOne(state.venue()))
+                            .map(venue -> new EquipmentReport(UUID.randomUUID(), id, new EquipmentUse(session, s.articleId().id(), state.title()),
+                                    state.slot().dow(), venue == null ? null : venue.id().id(), venue == null ? state.location().name() : venue.name(),
+                                    problem, quantity, note, by, Instant.now(), null));
+                }).call(report -> equipment.report(report).invoke(known -> {
+                    if (!known) throw unknown(id).get();
+                }));
+    }
+
+    public Uni<List<EquipmentReport>> openReports() {
+        return equipment.openReports();
+    }
+
+    /** Settles a report, once, with the change of the counts it leads to; no change: nothing was wrong. */
+    public Uni<EquipmentReport> settle(UUID report, EquipmentChange change, By by, String note) {
+        var settled = change == null ? EquipmentReport.Outcome.NOTHING : switch (change.kind()) {
+            case HEALTH -> EquipmentReport.Outcome.HEALTH;
+            case REMOVED -> EquipmentReport.Outcome.REMOVED;
+            default -> throw BookingProblem.EquipmentInvalid.toException("a report is settled by a change of health, or by removing some").get();
+        };
+        return venue(change == null ? null : change.place()).flatMap(place -> equipment.settle(report,
+                        new EquipmentReport.Settlement(settled, by, Instant.now()),
+                        change == null ? null : e -> new Changed(e.with(change), new EquipmentEntry(UUID.randomUUID(), e.id(), Instant.now(), LocalDate.now(),
+                                by, change, nameOf(place), null, null, note, null))))
+                .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("EquipmentReport", report));
     }
 
     private static Integer before(Equipment e, EquipmentChange change) {

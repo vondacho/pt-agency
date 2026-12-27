@@ -102,3 +102,26 @@ databaseChangeLog:
                 updated_at timestamptz not null
               );
               create index equipment_entry_history on equipment_entry (tenant_id, (data->>'equipment'), (data->>'day'));
+  - changeSet:
+      id: 1.4.0-equipment-usage
+      author: pt-agency
+      comment: What each class needs of the equipment (the id is the article's), and what coaches found damaged or missing.
+      changes:
+        - sql:
+            sql: >
+              create table equipment_need (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index equipment_need_tenant on equipment_need (tenant_id);
+              create table equipment_report (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index equipment_report_equipment on equipment_report (tenant_id, (data->>'equipment'));

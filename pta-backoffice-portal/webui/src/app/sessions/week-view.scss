@@ -1,6 +1,8 @@
 :host {
   display: block;
   overflow-x: auto;
+  // scrolls by itself: on a tablet, it must not widen the page
+  contain: inline-size;
 }
 
 .week {
@@ -201,6 +203,10 @@
   line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.block .short {
+  color: var(--caution);
 }
 
 .block .who.is-missing {

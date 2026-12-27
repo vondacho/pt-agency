@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, effect, inject, input, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
+import { EquipmentService } from '../equipment/equipment.service';
 import { Key, t, tp } from '../i18n/i18n';
 import {
   addDays, addMonths, isIsoDate, longDay, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, today, weekDays,
@@ -9,7 +10,7 @@ import { DayView } from './day-view';
 import { MonthView } from './month-view';
 import { axisFor } from './schedule';
 import { SessionsList } from './sessions-list';
-import { SessionsService } from './sessions.service';
+import { Session, SessionsService } from './sessions.service';
 import { WeekView } from './week-view';
 
 export type View = 'month' | 'week' | 'day' | 'list';
@@ -31,6 +32,7 @@ const NARROW = '(max-width: 719px)';
 })
 export class SessionsPage {
   private readonly service = inject(SessionsService);
+  private readonly equipment = inject(EquipmentService);
   private readonly router = inject(Router);
   protected readonly t = t;
   protected readonly tp = tp;
@@ -73,7 +75,17 @@ export class SessionsPage {
     params: () => this.period(),
     loader: ({ params }) => this.service.list(params.from, params.to),
   });
-  protected readonly all = computed(() => (this.sessions.hasValue() ? this.sessions.value() : []));
+  /** what the equipment lacks: the sessions show without it when it cannot be told */
+  private readonly shortages = resource({
+    params: () => this.period(),
+    loader: ({ params }) => this.equipment.shortages(params.from, params.to),
+  });
+  protected readonly all = computed((): Session[] => {
+    const sessions = this.sessions.hasValue() ? this.sessions.value() : [];
+    const short = new Map<string, string[]>();
+    for (const s of this.shortages.hasValue() ? this.shortages.value() : []) short.set(s.session, [...short.get(s.session) ?? [], `${s.name}: ${s.missing}`]);
+    return short.size ? sessions.map(s => short.has(s.id) ? { ...s, short: short.get(s.id)!.join(', ') } : s) : sessions;
+  });
   protected readonly toAssign = computed(() => this.all().filter(s => !s.instructor).length);
   /** in the list, only the sessions without an instructor; kept from week to week */
   protected readonly onlyToAssign = signal(false);

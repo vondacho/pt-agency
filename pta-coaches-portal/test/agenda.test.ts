@@ -99,6 +99,33 @@ describe('the agenda', () => {
 
   const leads = (instructor: string) => ws.stub.on('GET', `/sessions/${SESSION}/details`,
     { json: { session: { id: SESSION, title: 'Zumba Gold' }, instructor: { id: instructor, name: 'x' } } }, { appointments: 'true' });
+  it('tells what a session needs, and passes on what the coach found, for their own sessions only', async () => {
+    const mats = '80000000-0000-0000-0000-000000000001';
+    const path = `/api/agenda/sessions/${SESSION}`;
+    const details = (instructor: string) => ws.stub.on('GET', `/sessions/${SESSION}/details`, of('luisa-castaneda', { json: { instructor: { id: instructor } } }));
+    details(LEA_HERE);
+    ws.stub.on('GET', `/equipment-needs/sessions/${SESSION}`, of('luisa-castaneda', { json: [{ equipment: mats, name: 'Mats', quantity: 12 }] }));
+    ws.stub.on('GET', '/equipment', of('luisa-castaneda', { json: [
+      { id: mats, name: 'Mats', archived: false, stock: [{ health: 'GOOD', quantity: 14 }] }, { id: 'old', name: 'Old', archived: true, stock: [] }] }));
+    ws.stub.on('POST', '/equipment-reports', of('luisa-castaneda', { status: 201, json: { id: 'r1' } }));
+    const lea = ws.as(LEA, LUISA_COACH, { name: 'Léa Dubois', given_name: 'Léa' });
+    const read = (cookie: string) => request(ws.app).get(`${path}/equipment`).set('Cookie', cookie);
+    const report = (cookie: string, body: object) => request(ws.app).post(`${path}/equipment-reports`).set('Cookie', cookie).set('X-PTA-Request', '1').send(body);
+    const torn = { equipment: mats, problem: 'DAMAGED', quantity: 2, note: ' Torn ' };
+    expect((await read(lea)).body).toEqual({ needed: [{ id: mats, name: 'Mats', quantity: 12 }], kinds: [{ id: mats, name: 'Mats' }] });
+    expect((await report(lea, { ...torn, by: { role: 'OWNER', id: 'x' }, session: 'other' })).status).toBe(201);
+    expect(ws.stub.received('POST', '/equipment-reports')[0].body)
+      .toEqual({ equipment: mats, session: SESSION, problem: 'DAMAGED', quantity: 2, note: 'Torn', by: { role: 'COACH', id: LEA, name: 'Léa' } });
+    for (const wrong of [{ quantity: 0 }, { quantity: '2' }, { problem: 'STOLEN' }, { equipment: null }]) {
+      expect((await report(lea, { ...torn, ...wrong })).status).toBe(400);
+    }
+    // another coach's
+    details('60000000-0000-0000-0000-000000000099');
+    expect((await read(lea)).status).toBe(404);
+    expect((await report(lea, torn)).status).toBe(404);
+    expect(ws.stub.received('POST', '/equipment-reports')).toHaveLength(1);
+  });
+
   const attendance = `/api/agenda/sessions/${SESSION}/participants/${CAMILLE}/attendance`;
 
   it('lets the coach tell who came to their session', async () => {

@@ -68,6 +68,9 @@ public class DevSeed {
     ch.obya.pta.booking.application.EquipmentService equipment;
 
     @Inject
+    ch.obya.pta.booking.application.EquipmentPlanService plan;
+
+    @Inject
     Tenants tenants;
 
     /** Written through the seed writer and the repositories: the same with either storage. */
@@ -86,8 +89,17 @@ public class DevSeed {
         seeds.registry(instructors, venues).flatMap(x -> seeds.sessions(sessions)).await().indefinitely();
         tenants.run(TenantId.of(FRANCOIS), () -> availabilities.save(availability())).await().indefinitely();
         tenants.run(TenantId.of(FRANCOIS), () -> equip("Yoga mats", "80000000-0000-0000-0000-000000000001", STUDIO, 14)
-                .flatMap(x -> equip("Kettlebells 12 kg", "80000000-0000-0000-0000-000000000002", STUDIO, 6))).await().indefinitely();
+                .flatMap(x -> equip("Kettlebells 12 kg", "80000000-0000-0000-0000-000000000002", STUDIO, 6))
+                .flatMap(x -> need(HIIT, "80000000-0000-0000-0000-000000000001"))).await().indefinitely();
         tenants.run(TenantId.of(LUISA), () -> equip("Speaker", "81000000-0000-0000-0000-000000000001", LUISA_STUDIO, 1)).await().indefinitely();
+    }
+
+    /** One for each participant. */
+    private io.smallrye.mutiny.Uni<Void> need(String article, String equipment) {
+        var need = new ch.obya.pta.booking.domain.vo.EquipmentNeeds.Need(java.util.UUID.fromString(equipment), 1,
+                ch.obya.pta.booking.domain.vo.EquipmentNeeds.Per.PARTICIPANT, java.time.LocalDateTime.now());
+        return plan.need(new ch.obya.pta.booking.domain.vo.EquipmentNeeds(
+                new ch.obya.pta.booking.domain.vo.ArticleId(java.util.UUID.fromString(article)), java.util.List.of(need))).replaceWithVoid();
     }
 
     /** Added once: unlike the other seeds, its counts and history stay over the restarts. */

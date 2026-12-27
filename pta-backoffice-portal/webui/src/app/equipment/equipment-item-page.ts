@@ -3,15 +3,11 @@ import { Component, computed, inject, input, resource, signal } from '@angular/c
 import { Router, RouterLink } from '@angular/router';
 
 import { day as dayOf, problemDetail } from '../api';
-import { type Key, t } from '../i18n/i18n';
-import { today } from '../sessions/calendar';
+import { type Key, t, tp } from '../i18n/i18n';
+import { addDays, today } from '../sessions/calendar';
 import { VenuesService } from '../venues/venues.service';
-import { Change, countOf, Entry, EquipmentService, Health, HEALTHS, Kind, KINDS, Reason, REASONS, Stock } from './equipment.service';
+import { Change, countOf, Entry, EquipmentService, Health, HEALTHS, Kind, KINDS, Reason, REASONS, STATES, Stock, WHY } from './equipment.service';
 
-const STATES: Record<Health, Key> = { GOOD: 'equipment.is.GOOD', WORN: 'equipment.is.WORN', TO_REPAIR: 'equipment.is.TO_REPAIR' };
-const WHY: Record<Reason, Key> = {
-  BROKEN: 'equipment.why.BROKEN', LOST: 'equipment.why.LOST', SOLD: 'equipment.why.SOLD', GIVEN: 'equipment.why.GIVEN',
-};
 const ACTIONS: Record<Kind, Key> = {
   ADDED: 'equipment.do.ADDED', COUNTED: 'equipment.do.COUNTED', HEALTH: 'equipment.do.HEALTH', MOVED: 'equipment.do.MOVED',
   REMOVED: 'equipment.do.REMOVED', USED: 'equipment.do.USED',
@@ -32,6 +28,7 @@ export class EquipmentItemPage {
   protected readonly venues = inject(VenuesService).venues;
 
   protected readonly t = t;
+  protected readonly tp = tp;
   protected readonly dayOf = dayOf;
   protected readonly countOf = countOf;
   protected readonly kinds = KINDS;
@@ -43,6 +40,12 @@ export class EquipmentItemPage {
   protected readonly today = today();
 
   protected readonly item = resource({ params: () => this.id(), loader: ({ params }) => this.service.one(params) });
+  protected readonly periods = [30, 90, 365];
+  protected readonly period = signal(30);
+  protected readonly usage = resource({
+    params: () => ({ id: this.id(), days: this.period() }),
+    loader: ({ params }) => this.service.usage(params.id, addDays(today(), 1 - params.days), today()),
+  });
   protected readonly describing = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
@@ -79,7 +82,7 @@ export class EquipmentItemPage {
       case 'HEALTH': return `${said} (${health} → ${t(STATES[e.toHealth!])})`;
       case 'COUNTED': return `${said} (${health}; ${t('equipment.before', { n: e.before ?? 0 })})`;
       case 'REMOVED': return `${said} (${health}; ${t(WHY[e.reason!])})`;
-      case 'USED': return said;
+      case 'USED': return e.title ? `${said} (${e.title})` : said;
       default: return `${said} (${health})`;
     }
   }
@@ -112,6 +115,7 @@ export class EquipmentItemPage {
       this.note.set('');
       this.done.set(t('equipment.saved'));
       this.item.reload();
+      if (kind === 'USED') this.usage.reload();
     });
   }
 

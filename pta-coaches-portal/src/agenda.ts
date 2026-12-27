@@ -1,5 +1,8 @@
 import type { Request, Response, Router } from 'express';
-import { bodyNumber, isStatus, bodyText, bodyTexts, optionalDate, plusDays, problem, relayDetail, type Service, text, today, uuid } from '@pta/portal-kit';
+import {
+  bodyNumber, bodyText, bodyTexts, bodyUuid, claim, displayName, isStatus, optionalDate, plusDays, problem, relayDetail, type Service, type SignIn, text,
+  today, uuid,
+} from '@pta/portal-kit';
 import type { Coach, CoachBusiness } from './coach.ts';
 
 type Json = Record<string, any>;
@@ -52,7 +55,7 @@ function availability(body: unknown): Json {
  * order, each with its business and who comes, and how to reach them; their availability for appointments. Only the
  * coach's own sessions and their participants.
  */
-export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response) => Coach, booking: Service, customers: Service): void {
+export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response) => Coach, booking: Service, customers: Service, signIn: SignIn): void {
   const relay = (f: unknown) => { throw relayDetail(f, UNAVAILABLE); };
 
   /** Who booked, as pta-customer knows them; a participant it cannot tell about keeps its booking. */
@@ -93,6 +96,22 @@ export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response)
       format: s.format, people: s.people, meetingUrl: s.meetingUrl, started: started(s.day, s.start), participants,
       venue: venues.get(s.venue) ?? null,
     };
+  }
+
+  /**
+   * The business of one of the coach's sessions: {@code business} (default: the request's), one the coach coaches for.
+   * Another coach's session is unknown here (404).
+   */
+  async function ownBusiness(req: Request, res: Response, session: string): Promise<string> {
+    const coach = coachOf(req, res);
+    const asked = text(req.query.business);
+    const of = asked == null || !asked.trim() ? coach.here() : asked;
+    if (!(await coach.coaches(of))) throw problem(404, NOT_YOURS);
+    const instructor = await coach.instructorIn(of);
+    if (!instructor) throw problem(404, NOT_YOURS);
+    const details = await booking.get<Json>(`/sessions/${session}/details`, { tenant: of, query: { appointments: true } }).catch(relay);
+    if (details.instructor == null || details.instructor.id !== instructor.id) throw problem(404, NOT_YOURS);
+    return of;
   }
 
   /** The coach's day ({@code day}, default today), across their businesses. */
@@ -159,20 +178,43 @@ export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response)
    * coaches for. Another coach's session is unknown here (404).
    */
   api.put('/agenda/sessions/:session/participants/:participant/attendance', async (req, res) => {
-    const coach = coachOf(req, res);
     const session = uuid(req.params.session);
     const participantId = uuid(req.params.participant);
     const attendance = bodyText(req.body?.attendance) ?? null;
-    const asked = text(req.query.business);
-    const of = asked == null || !asked.trim() ? coach.here() : asked;
-    if (!(await coach.coaches(of))) throw problem(404, NOT_YOURS);
-    const instructor = await coach.instructorIn(of);
-    if (!instructor) throw problem(404, NOT_YOURS);
-    const details = await booking.get<Json>(`/sessions/${session}/details`, { tenant: of, query: { appointments: true } }).catch(relay);
-    if (details.instructor == null || details.instructor.id !== instructor.id) throw problem(404, NOT_YOURS);
+    const of = await ownBusiness(req, res, session);
     const told = await booking.put<Json>(`/sessions/${session}/bookings/${participantId}/attendance`,
       { tenant: of, body: { attendance } }).catch(relay);
     res.json({ attendance: told.attendance ?? null });
+  });
+
+  /** What one of the coach's sessions needs of the business's equipment, and the kinds there are, to report one. */
+  api.get('/agenda/sessions/:session/equipment', async (req, res) => {
+    const session = uuid(req.params.session);
+    const tenant = await ownBusiness(req, res, session);
+    const [needed, all] = await Promise.all([
+      booking.get<Json[]>(`/equipment-needs/sessions/${session}`, { tenant }), booking.get<Json[]>('/equipment', { tenant }),
+    ]).catch(relay) as [Json[], Json[]];
+    res.json({
+      needed: needed.map((n) => ({ id: n.equipment, name: n.name, quantity: n.quantity })),
+      kinds: all.filter((e) => !e.archived).map((e) => ({ id: e.id, name: e.name })),
+    });
+  });
+
+  /** Tells the staff that some equipment was damaged or missing in one of the coach's sessions. */
+  api.post('/agenda/sessions/:session/equipment-reports', async (req, res) => {
+    const session = uuid(req.params.session);
+    const { equipment, problem: wrong, quantity, note } = (req.body ?? {}) as Json;
+    if (!['DAMAGED', 'MISSING'].includes(wrong) || !Number.isInteger(quantity) || quantity < 1) {
+      throw problem(400, 'Please say what is wrong, and with how many.');
+    }
+    const kind = bodyUuid(equipment);
+    if (!kind) throw problem(400, 'Please choose the equipment.');
+    const tenant = await ownBusiness(req, res, session);
+    const me = (await signIn.user(req, res))!;
+    const by = { role: 'COACH', id: me.sub, name: claim(me, 'given_name') ?? displayName(me) };
+    const body = { equipment: kind, session, problem: wrong, quantity, note: bodyText(note)?.trim() || null, by };
+    const report = await booking.post<Json>('/equipment-reports', { tenant, body }).catch(relay);
+    res.status(201).json({ id: report.id });
   });
 
   /** When the coach takes appointments in the request's business. */

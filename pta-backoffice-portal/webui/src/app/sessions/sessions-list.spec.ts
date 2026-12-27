@@ -47,6 +47,22 @@ describe('SessionsPage, as a list', () => {
     expect(rows[1].textContent).toContain('Minimum 2 not reached');
   });
 
+  it('marks the sessions that will lack equipment', async () => {
+    const fixture = TestBed.createComponent(SessionsPage);
+    fixture.componentRef.setInput('view', 'list');
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(r => r.url === '/api/sessions').flush([session('s1', monday, '18:00:00', 5, 5, true), session('s2', monday, '19:00:00', 5, 5, true)]);
+    const asked = http.expectOne(r => r.url === '/api/equipment-shortages');
+    expect(asked.request.params.get('to')).toBe(plusDays(monday, 6));
+    asked.flush([{ session: 's2', name: 'Mats', missing: 3 }, { session: 's2', name: 'Bands', missing: 1 }]);
+    await settle();
+    fixture.detectChanges();
+    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')].map(r => r.textContent);
+    expect(rows[0]).not.toContain('short');
+    expect(rows[1]).toContain('Equipment short: Mats: 3, Bands: 1');
+  });
+
   describe('without an instructor', () => {
     const lonely = { ...session('s2', monday, '18:00:00', 0, 5, false), instructor: undefined, series: 'x' };
 

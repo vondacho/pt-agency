@@ -59,6 +59,9 @@ the business it serves. It stores no data.
 - **Equipment** (from the venues' page): what the business owns, by kind: how many, in what condition (good, worn, to
   repair) and at which venue. Staff add, count again, move, take off (broken, lost, sold, given away) or note a use; the
   history tells who did what and when. A kind with a history is archived, not removed.
+  *What classes need* says how many each session takes, per participant or per session: the usage is then noted by itself
+  the night after, and the agenda marks the sessions that will be short. *Reports* lists what coaches found damaged or
+  missing, for staff to settle.
 - **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here
   afterwards.

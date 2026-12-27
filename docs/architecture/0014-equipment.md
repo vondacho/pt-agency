@@ -17,8 +17,14 @@ where and how they are used.
 - **Not the shop's products**: what is sold is an article, with its *sold out* switch, and is not counted here.
 - Changes made at once follow each other (the row is locked), so that none is lost.
 
+- **Usage comes from the sessions**: a class says what each session needs, and a job writes what was used the night after,
+  once the coach could tell who came. A line's id comes from its session and equipment: written once however often it runs.
+- **A shortage warns, and blocks nothing**: planning goes on, someone may bring some more.
+- **Coaches report, staff settle**: a coach's report changes no count.
+
 ## Consequences
 
 - The history grows by a line for each change, and names the staff who made it.
 - A kind with a history is archived, never removed.
+- An attendance corrected after that night does not change the usage; staff can note a use by hand.
 - With MongoDB, a failure between a change and its line leaves the change without it.

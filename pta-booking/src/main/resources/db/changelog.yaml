@@ -97,3 +97,11 @@ databaseChangeLog:
             collectionName: equipmentEntry
             keys: '{ "tenantId": 1, "data.equipment": 1, "data.day": -1 }'
             options: '{ "name": "equipment_entry_history" }'
+  - changeSet:
+      id: 2.3.0-equipment-usage
+      author: pt-agency
+      changes:
+        - createIndex:
+            collectionName: equipmentReport
+            keys: '{ "tenantId": 1, "data.equipment": 1 }'
+            options: '{ "name": "equipment_report_equipment" }'

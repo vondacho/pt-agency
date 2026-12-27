@@ -37,6 +37,7 @@
           <p class="meta">
             @if (session.instructor) { {{ session.instructor }} } @else { <span class="missing">{{ t('assign.toAssign') }}</span> }
           </p>
+          @if (session.short) { <p class="meta"><span class="missing">{{ t('sessions.short', { what: session.short }) }}</span></p> }
         </article>
       }
     </div>

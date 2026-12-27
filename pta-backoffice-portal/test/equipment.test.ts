@@ -65,4 +65,45 @@ describe('equipment', () => {
     expect((await call('put', `/api/equipment/${MATS}`, { name: 'Mats' })).status).toBe(404);
     expect(bo.stub.received('PUT', `/equipment/${MATS}`)).toHaveLength(0);
   });
+
+  it('counts in the classes’ needs, checked before they are sent', async () => {
+    const path = `/api/equipment-needs/${STUDIO}`;
+    const need = { equipment: MATS, quantity: 1, per: 'PARTICIPANT' };
+    bo.stub.on('PUT', `/equipment-needs/${STUDIO}`, { json: { article: STUDIO, needs: [need] } });
+    for (const needs of [undefined, [null], [{ ...need, quantity: 0 }], [{ ...need, per: 'HEAD' }], [{ ...need, per: null }]]) {
+      expect((await call('put', path, { needs })).status).toBe(400);
+    }
+    expect(bo.stub.received('PUT', `/equipment-needs/${STUDIO}`)).toHaveLength(0);
+    expect((await call('put', path, { needs: [{ ...need, since: '2020-01-01' }] })).status).toBe(200);
+    expect(bo.stub.received('PUT', `/equipment-needs/${STUDIO}`)[0].body).toEqual({ needs: [need] });
+    const coach = bo.as('lea', { 'francois-marques': ['coach'] });
+    for (const p of ['equipment-needs', 'equipment-shortages', 'equipment-reports', `equipment/${MATS}/usage`]) {
+      expect((await call('get', `/api/${p}`, undefined, coach)).status).toBe(403);
+    }
+  });
+
+  it('passes the days on', async () => {
+    bo.stub.on('GET', '/equipment-shortages', { json: [] });
+    bo.stub.on('GET', `/equipment/${MATS}/usage`, { json: { sessions: 1 } });
+    expect((await call('get', '/api/equipment-shortages?from=2026-12-28&to=2027-01-03')).status).toBe(200);
+    expect(Object.fromEntries(bo.stub.received('GET', '/equipment-shortages')[0].query)).toEqual({ from: '2026-12-28', to: '2027-01-03' });
+    expect((await call('get', `/api/equipment/${MATS}/usage?from=2026-12-01&to=2026-12-27`)).body.sessions).toBe(1);
+  });
+
+  it('settles a coach’s report in the name of who is signed in', async () => {
+    const report = '90000000-0000-0000-0000-000000000001';
+    bo.stub.on('GET', '/equipment-reports', { json: [{ id: report, equipment: MATS, by: { role: 'COACH', id: 'account-of-lea', name: 'Léa' } }] });
+    const { body } = await call('get', '/api/equipment-reports');
+    expect(body[0].by).toBe('Léa');
+    expect(JSON.stringify(body)).not.toContain('account-of-lea');
+    const path = `/equipment-reports/${report}/settlement`;
+    bo.stub.on('POST', path, { json: { id: report, outcome: 'HEALTH' } });
+    const change = { kind: 'HEALTH', health: 'GOOD', toHealth: 'TO_REPAIR', quantity: 1, venue: STUDIO };
+    expect((await call('post', `/api${path}`, { change })).body).toEqual({ id: report, outcome: 'HEALTH' });
+    expect((await call('post', `/api${path}`, {})).status).toBe(200);
+    const [first, second] = bo.stub.received('POST', path).map((r) => r.body as any);
+    expect(first).toMatchObject({ change, by: { role: 'STAFF' } });
+    expect(second.change ?? null).toBeNull();
+    expect((await call('post', `/api${path}`, { change: { ...change, quantity: 'x' } })).status).toBe(400);
+  });
 });
