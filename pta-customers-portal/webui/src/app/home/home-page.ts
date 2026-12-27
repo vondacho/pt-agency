@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
 import { titleOf, translated } from '../i18n/translated';
+import { GiftNotice } from '../gift/gift-notice';
 import { InvitationNotice } from '../invitation/invitation-notice';
 import { InvitePanel } from '../invitation/invite-panel';
 import { MySubscriptions, shortDate } from '../me/my-space.model';
@@ -24,7 +25,7 @@ const NEXT_BOOKINGS = 5;
  */
 @Component({
   selector: 'pta-home-page',
-  imports: [InvitationNotice, InvitePanel, RouterLink, SessionActions],
+  imports: [GiftNotice, InvitationNotice, InvitePanel, RouterLink, SessionActions],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })

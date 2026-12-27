@@ -1,6 +1,7 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
+import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
 import { CustomerRow, CustomersService } from './customers.service';
@@ -14,6 +15,7 @@ import { CustomerRow, CustomersService } from './customers.service';
 export class CustomersPage {
   private readonly service = inject(CustomersService);
   private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
 
   protected readonly q = signal('');
   protected readonly t = t;

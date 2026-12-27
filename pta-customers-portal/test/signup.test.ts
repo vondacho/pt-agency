@@ -101,6 +101,17 @@ describe('signing up', () => {
     expect((await request(s.app).post('/api/me/session/refresh').set('Cookie', erin)).status).toBe(403);
   });
 
+  it('gives a gift too, to a new participant or one known already', async () => {
+    s.stub.on('POST', '/gifts/acceptance', { json: { state: 'USED' } });
+    const accepted = () => s.stub.received('POST', '/gifts/acceptance').map((r) => r.body);
+    expect((await signUp(erin, { ...PROFILE, gift: 'the-gift' })).body).toEqual({ participant: NEW, known: false, gift: 'GIVEN' });
+    s.stub.on('GET', '/customers', { json: [{ id: { id: KNOWN } }] });
+    s.stub.on('POST', '/invitations/acceptance', { status: 409, json: {} });
+    const both = await signUp(erin, { ...PROFILE, gift: 'the-gift', invitation: { token: 'the-token', session: randomUUID() } });
+    expect(both.body).toEqual({ participant: KNOWN, known: true, invitation: 'REFUSED', gift: 'GIVEN' });
+    expect(accepted()).toEqual([{ token: 'the-gift', customer: NEW }, { token: 'the-gift', customer: KNOWN }]);
+  });
+
   describe('with an invitation', () => {
     const ZUMBA = randomUUID();
     const invitation = { token: 'the-token', session: ZUMBA };

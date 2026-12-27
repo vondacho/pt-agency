@@ -1,0 +1,112 @@
+<p><a routerLink="/customers">‹ {{ t('customer.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t('gifts.title') }}</h1>
+  <span class="muted">{{ t('gifts.lead') }}</span>
+</div>
+
+@if (done(); as message) { <p class="message is-ok" role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
+
+@if (auth.me() && !auth.owner()) {
+  <p class="message is-kept">{{ t('gifts.ownerOnly') }}</p>
+} @else {
+  @if (obstacle(); as why) {
+    <p class="message is-kept">{{ t(why === 'DEMO' ? 'invitations.demo' : 'invitations.noSite') }}</p>
+  } @else if (articles(); as all) {
+    <section class="panel" data-offer>
+      <h2>{{ t('gifts.offer') }}</h2>
+      @if (all.length === 0) {
+        <p>{{ t('gifts.nothing') }}</p>
+      } @else {
+        <form class="form" (submit)="$event.preventDefault(); offer()">
+          <label class="field"><span>{{ t('gifts.what') }}</span>
+            <select name="article" required (change)="article.set($any($event.target).value)">
+              <option value="" [selected]="!article()">{{ t('common.choose') }}</option>
+              @for (a of all; track a.id) { <option [value]="a.id" [selected]="a.id === article()">{{ a.name }}</option> }
+            </select>
+          </label>
+          <label class="field"><span>{{ t('invitations.address') }}</span>
+            <input type="email" name="address" required autocomplete="off" maxlength="254" [value]="address()" (input)="address.set($any($event.target).value)">
+          </label>
+          @if (languages().length > 1) {
+            <label class="field"><span>{{ t('invitations.language') }}</span>
+              <select name="language" (change)="language.set($any($event.target).value)">
+                @for (l of languages(); track l) { <option [value]="l" [selected]="l === language()">{{ langNames[l] }}</option> }
+              </select>
+            </label>
+          }
+          <label class="field wide"><span>{{ t('gifts.message', { n: longest }) }}</span>
+            <textarea name="message" rows="3" [maxLength]="longest" [value]="message()" (input)="message.set($any($event.target).value)"></textarea>
+          </label>
+          <p class="muted wide">{{ t('gifts.terms') }}</p>
+          <div class="actions wide">
+            <button type="submit" class="button is-primary" [disabled]="busy() || !address().trim() || !article()">{{ t('gifts.send') }}</button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+
+  <h2>{{ t('gifts.offered') }}</h2>
+  @if (gifts.error()) {
+    <p class="message" role="alert">{{ t('gifts.unavailable') }}</p>
+  } @else if (!gifts.hasValue()) {
+    <p class="muted">{{ t('common.loading') }}</p>
+  } @else if (rows().length === 0) {
+    <p class="empty">{{ t('gifts.none') }}</p>
+  } @else {
+    @if (resending(); as g) {
+      <section class="panel" data-again>
+        <h3>{{ t('invitations.again') }} · {{ g.article }}</h3>
+        <form class="form" (submit)="$event.preventDefault(); sendAgain()">
+          <label class="field"><span>{{ t('invitations.address') }}</span>
+            <input type="email" name="newAddress" required autocomplete="off" maxlength="254" [value]="again()!.address" (input)="again.set({ id: g.id, address: $any($event.target).value })">
+          </label>
+          <p class="muted wide">{{ t('gifts.againTerms', { n: g.resends }) }}</p>
+          <div class="actions wide">
+            <button type="submit" class="button is-primary" [disabled]="busy() || !again()!.address.trim()">{{ t('gifts.newLink') }}</button>
+            <button type="button" class="button" (click)="again.set(null)">{{ t('common.close') }}</button>
+          </div>
+        </form>
+      </section>
+    }
+    <div class="scroll">
+      <table class="list">
+        <thead>
+          <tr><th ptaSort="address" [sorting]="sorting">{{ t('gifts.whom') }}</th><th ptaSort="article" [sorting]="sorting">{{ t('gifts.what') }}</th><th ptaSort="by" [sorting]="sorting">{{ t('invitations.by') }}</th><th ptaSort="day" [sorting]="sorting">{{ t('gifts.on') }}</th><th ptaSort="state" [sorting]="sorting">{{ t('common.status') }}</th><th><span class="visually-hidden">{{ t('common.actions') }}</span></th></tr>
+        </thead>
+        <tbody>
+          @for (g of rows(); track g.id) {
+            <tr [attr.data-gift]="g.id">
+              <td>
+                @if (g.customer; as c) { <a [routerLink]="['/customers', c.id]">{{ c.name }}</a> }
+                @else if (g.address) { {{ g.address }} }
+                @else { <span class="muted">{{ t('invitations.forgotten') }}</span> }
+              </td>
+              <td>{{ g.article }}</td>
+              <td>{{ g.giver }} <span class="muted">{{ t(kinds[g.giverKind]) }}</span></td>
+              <td>{{ moment(g.createdAt) }}</td>
+              <td>
+                @switch (g.state) {
+                  @case ('UNPAID') { <span class="badge">{{ t('gifts.unpaid') }}</span> }
+                  @case ('SENT') { <span class="badge">{{ t('invitations.waiting') }}</span> @if (g.expiresAt) { <div class="muted">{{ t('invitations.until', { date: moment(g.expiresAt) }) }}</div> } }
+                  @case ('USED') { <span class="badge is-ok">{{ t('gifts.received') }}</span> }
+                  @case ('EXPIRED') { <span class="badge">{{ t('gifts.expired') }}</span> }
+                  @case ('CANCELLED') { <span class="badge">{{ t('gifts.cancelledState') }}</span> }
+                }
+              </td>
+              <td>
+                <div class="row-actions">
+                  @if (g.state === 'SENT' && g.giverKind === 'OWNER') {
+                    @if (g.resends > 0) { <button type="button" class="button" [disabled]="busy()" (click)="startAgain(g)">{{ t('invitations.again') }}</button> }
+                    <button type="button" class="button" [disabled]="busy()" (click)="cancel(g)">{{ t('customer.cancelOffer') }}</button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

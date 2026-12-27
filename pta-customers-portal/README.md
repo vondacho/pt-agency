@@ -22,6 +22,11 @@ Where the owner lets clients invite, a participant invites friends from their sp
 `DELETE …/{id}`), in their own name, a few times a year. They see what became of an invitation, not who registered; an
 address that cannot be invited is refused in the same words whether it is a client's or was invited before.
 
+**Gifts**: a gift's link (`/gift#<token>`) shows who offers which pass or subscription, and their message. A participant
+takes it at once (`POST /api/me/gift`); anyone else signs in or creates an account first, the token kept in the browser,
+then sent with their profile (`POST /api/me/participant`, `gift`). Unlike an invitation, it is for participants known
+already too. What could not be given is asked again in their space.
+
 **My purchases** (`/me/library`): exercise packs, and digital products (files, and links to videos hosted elsewhere), are
 bought online only, once, and opened there for good: sounds and videos play on the page, the rest opens in a new tab. A
 file or an exercise's picture is served to the participants who bought it only; the shop tells what a digital product

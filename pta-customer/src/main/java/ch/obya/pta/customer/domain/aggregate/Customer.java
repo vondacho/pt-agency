@@ -155,6 +155,15 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
         return replace(request, request.confirmed(subscription.id()));
     }
 
+    /** What they were offered, from {@code day}, or from the day after the one held for the same article. */
+    public SubscriptionRequest receive(Gift.Item item, LocalDate day, String reference) {
+        var subscription = item.from(day);
+        for (var held = overlapping(subscription); held.isPresent() && held.get().state().validity().to() != null; held = overlapping(subscription)) {
+            subscription = item.from(held.get().state().validity().to().plusDays(1));
+        }
+        return purchase(subscription, reference);
+    }
+
     /**
      * Records a subscription bought online with the given payment: the customer's pending request for the article,
      * if any, is confirmed with it; otherwise a confirmed request is added. Buying again with the same payment

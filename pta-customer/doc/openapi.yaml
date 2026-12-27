@@ -9,15 +9,32 @@ components:
           type: string
         customer:
           $ref: "#/components/schemas/UUID"
+    Acceptance1:
+      type: object
+      properties:
+        token:
+          type: string
+        customer:
+          $ref: "#/components/schemas/UUID"
         session:
           $ref: "#/components/schemas/UUID"
         registering:
           type: boolean
+    Again:
+      type: object
+      properties:
+        address:
+          type: string
     ArticleId:
       type: object
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+    Availability:
+      type: object
+      properties:
+        obstacle:
+          type: string
     Birth:
       type: object
       properties:
@@ -93,6 +110,38 @@ components:
       enum:
       - MALE
       - FEMALE
+    GiftDto:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        address:
+          type: string
+        giver:
+          $ref: "#/components/schemas/Inviter"
+        language:
+          type: string
+        item:
+          $ref: "#/components/schemas/Item"
+        createdAt:
+          $ref: "#/components/schemas/Instant"
+        sentAt:
+          $ref: "#/components/schemas/Instant"
+        expiresAt:
+          $ref: "#/components/schemas/Instant"
+        state:
+          type: string
+        mailed:
+          type: boolean
+        resends:
+          type: integer
+          format: int32
+        payment:
+          type: string
+        customer:
+          $ref: "#/components/schemas/UUID"
+        customerName:
+          type: string
     Instant:
       type: string
       format: date-time
@@ -132,6 +181,18 @@ components:
           type: string
         name:
           type: string
+    Item:
+      type: object
+      properties:
+        article:
+          $ref: "#/components/schemas/UUID"
+        name:
+          type: string
+        duration:
+          type: string
+        sessions:
+          type: integer
+          format: int32
     Kind:
       type: string
       enum:
@@ -160,6 +221,19 @@ components:
       properties:
         articleId:
           $ref: "#/components/schemas/UUID"
+    NewGift:
+      type: object
+      properties:
+        address:
+          type: string
+        language:
+          type: string
+        message:
+          type: string
+        article:
+          $ref: "#/components/schemas/UUID"
+        giver:
+          $ref: "#/components/schemas/Inviter"
     NewInvitation:
       type: object
       properties:
@@ -184,6 +258,21 @@ components:
       properties:
         state:
           $ref: "#/components/schemas/State"
+        giver:
+          type: string
+        language:
+          type: string
+        message:
+          type: string
+        item:
+          $ref: "#/components/schemas/Item"
+        expiresAt:
+          $ref: "#/components/schemas/Instant"
+    Offer1:
+      type: object
+      properties:
+        state:
+          $ref: "#/components/schemas/State1"
         inviter:
           type: string
         language:
@@ -253,6 +342,14 @@ components:
     State:
       type: string
       enum:
+      - UNPAID
+      - SENT
+      - USED
+      - CANCELLED
+      - EXPIRED
+    State1:
+      type: string
+      enum:
       - SENT
       - USED
       - CANCELLED
@@ -294,6 +391,11 @@ components:
         payment:
           type: string
     Token:
+      type: object
+      properties:
+        token:
+          type: string
+    Token1:
       type: object
       properties:
         token:
@@ -1014,6 +1116,277 @@ paths:
       summary: Charge
       tags:
       - Customer Resource
+  /gifts:
+    get:
+      parameters:
+      - name: giver
+        in: query
+        schema:
+          type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GiftDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GiftDto"
+      summary: Offered
+      tags:
+      - Gift Resource
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewGift"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+        "400":
+          description: Bad Request
+      summary: Offer
+      tags:
+      - Gift Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /gifts/acceptance:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Acceptance"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+        "400":
+          description: Bad Request
+      summary: Accept
+      tags:
+      - Gift Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /gifts/availability:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+      summary: Availability
+      tags:
+      - Gift Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /gifts/lookup:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Token"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offer"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Offer"
+        "400":
+          description: Bad Request
+      summary: Look Up
+      tags:
+      - Gift Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /gifts/{id}:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+      summary: One
+      tags:
+      - Gift Resource
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: giver
+        in: query
+        schema:
+          type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "204":
+          description: No Content
+      summary: Cancel
+      tags:
+      - Gift Resource
+  /gifts/{id}/payment/{payment}:
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: payment
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+      summary: Paid
+      tags:
+      - Gift Resource
+  /gifts/{id}/resend:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: giver
+        in: query
+        schema:
+          type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Again"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/GiftDto"
+        "400":
+          description: Bad Request
+      summary: Send Again
+      tags:
+      - Gift Resource
   /invitation-settings:
     get:
       responses:
@@ -1134,7 +1507,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/Acceptance"
+              $ref: "#/components/schemas/Acceptance1"
         required: true
       responses:
         "200":
@@ -1224,7 +1597,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/Token"
+              $ref: "#/components/schemas/Token1"
         required: true
       responses:
         "200":
@@ -1232,10 +1605,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Offer"
+                $ref: "#/components/schemas/Offer1"
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Offer"
+                $ref: "#/components/schemas/Offer1"
         "400":
           description: Bad Request
       summary: Look Up

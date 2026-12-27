@@ -43,3 +43,19 @@ databaseChangeLog:
                 data jsonb not null,
                 updated_at timestamptz not null
               );
+  - changeSet:
+      id: 1.2.0-gift
+      author: pt-agency
+      comment: Passes and subscriptions offered by e-mail, one row each.
+      changes:
+        - sql:
+            sql: >
+              create table gift (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index gift_tenant_token on gift (tenant_id, (data->>'tokenHash'));
+              create index gift_tenant_giver on gift (tenant_id, (data->'giver'->>'id'));

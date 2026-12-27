@@ -33,14 +33,18 @@ export function invited(value: unknown): Invited | undefined {
  * to take; asked twice then, as only the first answer may be lost.
  */
 export async function accept(services: Services, req: Request, customer: string, { token, session }: Invited, registering: boolean): Promise<Outcome> {
-  const body = { token, customer, session, registering };
-  for (let attempt = registering ? 2 : 1; ; attempt--) {
+  return use(services, req, '/invitations/acceptance', { token, customer, session, registering }, registering ? 2 : 1);
+}
+
+/** Uses a link for the customer, asked up to {@code attempts} times while the service does not answer. */
+export async function use(services: Services, req: Request, path: string, body: Json, attempts: number): Promise<Outcome> {
+  for (let attempt = attempts; ; attempt--) {
     try {
-      await services.customer.post('/invitations/acceptance', services.of(req, { body }));
+      await services.customer.post(path, services.of(req, { body }));
       return 'GIVEN';
     } catch (failure) {
       if (failure instanceof ServiceError && failure.status < 500) return 'REFUSED';
-      log.warn(`invitation not applied for participant ${customer}: ${String(failure)}`);
+      log.warn(`${path} failed for participant ${body.customer}: ${String(failure)}`);
       if (attempt <= 1) return 'FAILED';
     }
   }

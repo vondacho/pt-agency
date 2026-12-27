@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="{texts.language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{texts.subject}</title>
+</head>
+<body style="margin:0;padding:24px 12px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+  <div style="max-width:520px;margin:0 auto;padding:28px;background:#ffffff;border-radius:8px;font-size:16px;line-height:1.5">
+    <p style="margin:0 0 20px;font-size:20px;font-weight:bold">{business}</p>
+    <p style="margin:0 0 12px">{texts.offers}</p>
+    <p style="margin:0 0 16px;font-size:18px;font-weight:bold">{texts.offered}</p>
+    {#if message}<p style="margin:0 0 16px;padding:12px 16px;border-left:3px solid #9ca3af;background:#f9fafb;white-space:pre-line">{message}</p>{/if}
+    <p style="margin:0 0 24px">{texts.how}</p>
+    <p style="margin:0 0 24px"><a href="{link}" style="display:inline-block;padding:12px 22px;background:#1f2937;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:bold">{texts.use}</a></p>
+    <p style="margin:0 0 20px;font-size:14px;color:#4b5563">{texts.validity}</p>
+    <p style="margin:0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280">{texts.why}</p>
+  </div>
+</body>
+</html>

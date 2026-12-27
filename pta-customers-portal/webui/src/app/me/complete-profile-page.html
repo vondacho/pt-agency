@@ -34,6 +34,8 @@
         }
       }
 
+      @if (gifts.token()) { <p class="note" data-gift>{{ t('gift.registering') }}</p> }
+
       <h2 id="about-title">{{ t('complete.about') }}</h2>
       <label>
         <span>{{ t('complete.salutation') }}</span>

@@ -1,5 +1,6 @@
 package ch.obya.pta.customer.infrastructure.external;
 
+import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
 import java.util.UUID;
@@ -37,7 +38,7 @@ public class ArticleCatalogueAdapter implements ArticleCatalogue {
         return client.article(article.id())
                 .map(a -> new Terms(durationOf(a.profile()), a.quota() == null ? null : new Quota(a.quota().min(), a.quota().max()),
                         a.name() == null ? null : a.name().content(),
-                        tagged(a, "TRIAL"), tagged(a, "SESSION")))
+                        tagged(a, "TRIAL"), tagged(a, "SESSION"), giftable(a)))
                 .onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
                         ? CustomerProblem.UnknownArticle.toException(article.id()).get()
                         : CustomerProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
@@ -45,6 +46,16 @@ public class ArticleCatalogueAdapter implements ArticleCatalogue {
 
     private static boolean tagged(ArticleView article, String tag) {
         return article.profile() != null && article.profile().stream().anyMatch(t -> tag.equals(t.name()));
+    }
+
+    /** A trial is for newcomers, and to be paid by who tries. */
+    private static boolean giftable(ArticleView article) {
+        var today = LocalDate.now();
+        var validity = article.validity();
+        return (tagged(article, "SUBSCRIPTION") || tagged(article, "PASS")) && !tagged(article, "TRIAL") && !tagged(article, "PROGRAM")
+                && (article.market() == null || article.market().clients())
+                && (validity == null || (validity.from() == null || !today.isBefore(validity.from()))
+                && (validity.to() == null || !today.isAfter(validity.to())));
     }
 
     static Period durationOf(List<ArticleView.TagView> profile) {
@@ -70,7 +81,14 @@ public class ArticleCatalogueAdapter implements ArticleCatalogue {
     }
 
     /** The part of pta-shopping's article representation needed here. */
-    public record ArticleView(NameView name, List<TagView> profile, QuotaView quota) {
+    public record ArticleView(NameView name, List<TagView> profile, QuotaView quota, ValidityView validity, MarketView market) {
+        public record ValidityView(LocalDate from, LocalDate to) {
+        }
+
+        /** To whom it is offered; absent from an older pta-shopping: to customers. */
+        public record MarketView(boolean clients) {
+        }
+
         public record NameView(String content) {
         }
 

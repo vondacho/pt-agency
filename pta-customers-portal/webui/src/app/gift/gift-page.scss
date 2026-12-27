@@ -1,0 +1,17 @@
+@use '../home/home-page';
+
+.welcome .item {
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.welcome .message {
+  max-width: 34rem;
+  color: var(--text);
+  padding: 0.7rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

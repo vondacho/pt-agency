@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
+import { GiftService } from '../gift/gift.service';
 import { InvitationService, Offer, Outcome } from '../invitation/invitation.service';
 import { AuthService } from '../auth/auth.service';
 import { problemDetail } from '../sessions/booking-actions.service';
@@ -14,7 +15,8 @@ import { translated } from '../i18n/translated';
 /**
  * The last step of signing up: the participant's details the agency needs (birth date, gender, phone, address). The
  * account gives the names and the e-mail. Once saved, the account is linked to its participant and pta-www signs in
- * again (silently) to take the link into account. Who comes with an invitation chooses their free session here.
+ * again (silently) to take the link into account. Who comes with an invitation chooses their free session here; with a
+ * gift, it is added too.
  */
 @Component({
   selector: 'pta-complete-profile-page',
@@ -47,6 +49,7 @@ export class CompleteProfilePage {
   });
 
   private readonly invitations = inject(InvitationService);
+  protected readonly gifts = inject(GiftService);
   protected readonly translated = translated;
   /** the invitation they came with; its state unknown until read */
   protected readonly offer = signal<Offer | null>(null);
@@ -92,16 +95,19 @@ export class CompleteProfilePage {
       this.error.set(t(this.offer() ? 'invitation.choose' : 'invitation.unavailable'));
       return;
     }
+    const gift = this.gifts.token();
     const v = this.form.getRawValue();
     this.saving.set(true);
     this.error.set('');
     try {
-      const { invitation } = await firstValueFrom(this.http.post<{ invitation?: Outcome }>('/api/me/participant', {
+      const { invitation, gift: gifted } = await firstValueFrom(this.http.post<{ invitation?: Outcome; gift?: Outcome }>('/api/me/participant', {
         salutation: v.salutation || null, birth: v.birth, gender: v.gender, phone: v.phone || null,
         delivery: { streetNo: v.streetNo || null, zip: v.zip, city: v.city, country: v.country },
         ...(token ? { invitation: { token, session: this.session() } } : {}),
+        ...(gift ? { gift } : {}),
       }));
       if (token && invitation) this.invitations.settled(token, this.session(), invitation);
+      if (gift && gifted) this.gifts.settled(gift, gifted);
       // pta-www's session still has the token without the link: end it, then sign in again (silently)
       await firstValueFrom(this.http.post('/api/me/session/refresh', null));
       this.navigate(this.themes.signInUrl());
