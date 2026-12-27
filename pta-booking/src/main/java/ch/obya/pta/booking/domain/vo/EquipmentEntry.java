@@ -14,9 +14,10 @@ import ch.obya.pta.booking.domain.util.BookingProblem;
  * @param by          who wrote it; null: the application itself
  * @param placeName   the place's name then: a venue may be renamed or removed since
  * @param before      for a count: how many were known
+ * @param use         the session it was used in; null: not a session's use
  */
 public record EquipmentEntry(UUID id, UUID equipment, Instant at, LocalDate day, By by, EquipmentChange change,
-                             String placeName, String toPlaceName, Integer before, String note) {
+                             String placeName, String toPlaceName, Integer before, String note, EquipmentUse use) {
 
     public enum Role {
         OWNER, STAFF, COACH

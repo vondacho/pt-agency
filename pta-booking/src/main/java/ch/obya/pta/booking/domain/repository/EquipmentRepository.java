@@ -1,5 +1,6 @@
 package ch.obya.pta.booking.domain.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
@@ -8,6 +9,8 @@ import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.booking.domain.aggregate.Equipment;
 import ch.obya.pta.booking.domain.vo.EquipmentEntry;
+import ch.obya.pta.booking.domain.vo.EquipmentReport;
+import ch.obya.pta.booking.domain.vo.EquipmentReport.Settlement;
 
 /** The equipment of the current business, and its history. */
 public interface EquipmentRepository {
@@ -30,6 +33,21 @@ public interface EquipmentRepository {
     /** The latest lines first. */
     Uni<List<EquipmentEntry>> history(UUID id, int most);
 
-    /** Removes one without a history; false when it has one. */
+    /** Writes down a use, once: false when it is (by its id), or when the equipment is unknown. */
+    Uni<Boolean> use(EquipmentEntry entry);
+
+    /** Its uses between the days, in their order. */
+    Uni<List<EquipmentEntry>> uses(UUID id, LocalDate from, LocalDate to);
+
+    /** False when the equipment is unknown. */
+    Uni<Boolean> report(EquipmentReport report);
+
+    /** Those not settled yet, the oldest first. */
+    Uni<List<EquipmentReport>> openReports();
+
+    /** Settles a report once, with the change it leads to (null: none): both or none. Null when unknown. */
+    Uni<EquipmentReport> settle(UUID report, Settlement settlement, Function<Equipment, Changed> change);
+
+    /** Removes one without a history nor a report; false when it has one. */
     Uni<Boolean> remove(UUID id);
 }

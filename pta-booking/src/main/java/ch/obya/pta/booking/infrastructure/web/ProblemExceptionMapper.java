@@ -23,7 +23,7 @@ public class ProblemExceptionMapper {
                  "NotAnAppointment", "FormatNotOffered", "TooManyPeople", "AddressNeeded", "OutsideHomeArea", "VenueNeeded",
                  "NoAvailability", "AttendanceTooEarly", "NotSeated" -> 422;
             case "SessionQuotaReached", "SubscriptionQuotaReached", "ConcurrentModification", "QuotaBelowBookings", "SlotNotFree", "NotAHold", "AccountTaken",
-                 "NotEnoughEquipment", "EquipmentHasHistory", "EquipmentBusy" -> 409;
+                 "NotEnoughEquipment", "EquipmentHasHistory", "EquipmentBusy", "EquipmentReportSettled" -> 409;
             case "ServiceUnavailable" -> 502;
             default -> 400;
         };

@@ -30,5 +30,6 @@ export function describe(session: Session): string {
     session.location,
     session.instructor || t('assign.toAssign'),
     availabilityLabel(session),
+    ...(session.short ? [t('sessions.short', { what: session.short })] : []),
   ].join(', ');
 }

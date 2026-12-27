@@ -7,6 +7,7 @@ import java.util.UUID;
 import ch.obya.pta.booking.domain.aggregate.Equipment.Health;
 import ch.obya.pta.booking.domain.vo.EquipmentChange;
 import ch.obya.pta.booking.domain.vo.EquipmentEntry;
+import ch.obya.pta.booking.domain.vo.EquipmentUse;
 
 /** A line of a kind of equipment's history, as stored (in PostgreSQL and in MongoDB). */
 public class EquipmentEntryDocument {
@@ -28,6 +29,9 @@ public class EquipmentEntryDocument {
     public EquipmentChange.Reason reason;
     public Integer before;
     public String note;
+    public String session;
+    public String article;
+    public String title;
 
     public static EquipmentEntryDocument of(EquipmentEntry e) {
         var d = new EquipmentEntryDocument();
@@ -51,6 +55,11 @@ public class EquipmentEntryDocument {
         d.reason = c.reason();
         d.before = e.before();
         d.note = e.note();
+        if (e.use() != null) {
+            d.session = text(e.use().session());
+            d.article = text(e.use().article());
+            d.title = e.use().title();
+        }
         return d;
     }
 
@@ -58,14 +67,15 @@ public class EquipmentEntryDocument {
         return new EquipmentEntry(UUID.fromString(id), UUID.fromString(equipment), at, day,
                 role == null ? null : new EquipmentEntry.By(role, account, by),
                 new EquipmentChange(kind, uuid(place), health, quantity, uuid(toPlace), toHealth, reason),
-                placeName, toPlaceName, before, note);
+                placeName, toPlaceName, before, note,
+                session == null ? null : new EquipmentUse(uuid(session), uuid(article), title));
     }
 
-    private static String text(UUID id) {
+    static String text(UUID id) {
         return id == null ? null : id.toString();
     }
 
-    private static UUID uuid(String id) {
+    static UUID uuid(String id) {
         return id == null ? null : UUID.fromString(id);
     }
 }

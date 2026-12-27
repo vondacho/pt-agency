@@ -4,9 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
 import { ptaRequestHeader } from '../api';
-import { today } from '../sessions/calendar';
+import { addDays, today } from '../sessions/calendar';
 import { EquipmentItemPage } from './equipment-item-page';
 import { EquipmentPage } from './equipment-page';
+import { NeedsPage } from './needs-page';
+import { ReportsPage } from './reports-page';
 
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r)); };
 const venues = [{ id: 'v1', name: 'Studio' }, { id: 'v2', name: 'Park' }];
@@ -23,11 +25,13 @@ describe('Equipment', () => {
   afterEach(() => http.verify());
 
   describe('list', () => {
-    async function render(list: object[]) {
+    async function render(list: object[], shortages: object[] = [], reports: object[] = []) {
       const fixture = TestBed.createComponent(EquipmentPage);
       const step = async () => { await settle(); fixture.detectChanges(); };
       fixture.detectChanges();
       http.expectOne('/api/equipment').flush(list);
+      http.expectOne('/api/equipment-shortages').flush(shortages);
+      http.expectOne('/api/equipment-reports').flush(reports);
       http.expectOne('/api/venues').flush(venues);
       await step();
       return { step, page: fixture.nativeElement as HTMLElement };
@@ -42,6 +46,13 @@ describe('Equipment', () => {
       page.querySelector<HTMLButtonElement>('[aria-pressed]')!.click();
       await step();
       expect(page.querySelector('[data-equipment=e2]')?.textContent).toContain('Archived');
+    });
+
+    it('tells the worst shortage to come, and how many reports are open', async () => {
+      const short = (day: string, missing: number) => ({ session: day, equipment: 'e1', name: 'Mats', day, missing });
+      const { page } = await render([mats], [short('2026-12-28', 1), short('2026-12-30', 4), short('2026-12-31', 2)], [{ id: 'r' }, { id: 's' }]);
+      expect(page.querySelector('[data-equipment=e1]')?.textContent).toMatch(/4 short on .*30/);
+      expect(page.querySelector('a[href="/equipment/reports"]')?.textContent?.trim()).toBe('Reports (2)');
     });
 
     it('goes to the one added, to count it', async () => {
@@ -61,7 +72,7 @@ describe('Equipment', () => {
 
   describe('one', () => {
     const line = { id: 'l', at: '', day: '2026-12-01', quantity: 2, health: 'GOOD', by: 'Dana', venueName: 'Studio' };
-    async function render(item: object) {
+    async function render(item: object, usage: object = { sessions: 0, pieces: 0, byHand: 0, venues: [], classes: [] }) {
       const fixture = TestBed.createComponent(EquipmentItemPage);
       fixture.componentRef.setInput('id', 'e1');
       const step = async () => { await settle(); fixture.detectChanges(); };
@@ -72,6 +83,7 @@ describe('Equipment', () => {
       };
       fixture.detectChanges();
       http.expectOne('/api/venues').flush(venues);
+      http.expectOne(r => r.url === '/api/equipment/e1/usage').flush(usage);
       await load(item);
       const page = fixture.nativeElement as HTMLElement;
       const set = async (name: string, value: string) => {
@@ -88,6 +100,22 @@ describe('Equipment', () => {
       const { page } = await render({ ...mats, entries: [] });
       expect([...page.querySelectorAll('[data-counts] tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent)))
         .toEqual([['Studio', '9', '–', '1', '10'], ['No fixed place', '2', '–', '–', '2'], ['Total', '11', '–', '1', '12']]);
+    });
+
+    it('tells how often and where it was used', async () => {
+      const { step, page } = await render({ ...mats, entries: [{ ...line, kind: 'USED', health: null, by: null, session: 's', title: 'Yoga' }] },
+        { sessions: 1, pieces: 12, byHand: 2, venues: [{ id: 'v1', name: 'Studio', sessions: 1, pieces: 9 }, { sessions: 0, pieces: 3 }], classes: [{ id: 'a', name: 'Yoga', sessions: 1, pieces: 9 }] });
+      expect(page.textContent).toContain('1 session · 12 pieces used · 2 uses noted by hand');
+      expect([...page.querySelectorAll('[data-usage] tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent)))
+        .toEqual([['Studio', '1', '9'], ['Elsewhere', '0', '3'], ['Yoga', '1', '9']]);
+      expect(page.querySelector('[data-history]')?.textContent).toContain('Used: 2 (Yoga)');
+      expect(page.querySelector('[data-history]')?.textContent).toContain('From the session');
+      const period = page.querySelector<HTMLSelectElement>('[name=period]')!;
+      period.value = '365';
+      period.dispatchEvent(new Event('change'));
+      await step();
+      const asked = http.expectOne(r => r.url === '/api/equipment/e1/usage');
+      expect([asked.request.params.get('from'), asked.request.params.get('to')]).toEqual([addDays(today(), -364), today()]);
     });
 
     it('tells its history in words', async () => {
@@ -110,6 +138,7 @@ describe('Equipment', () => {
         const call = http.expectOne(r => r.method === 'POST');
         call.flush({ ...mats });
         await load({ ...mats, entries: [] });
+        http.match(r => r.url.endsWith('/usage')).forEach(r => r.flush({ sessions: 0, pieces: 0, venues: [], classes: [] }));
         return call.request.body;
       };
       await set('venue', 'v1');
@@ -168,6 +197,102 @@ describe('Equipment', () => {
       http.expectOne(r => r.method === 'DELETE').flush(null);
       await step();
       expect(go).toHaveBeenCalledWith(['/equipment']);
+    });
+  });
+
+  const enter = (page: Element, name: string, value: string, at = 0) => {
+    const field = page.querySelectorAll<HTMLInputElement>(`[name=${name}]`)[at];
+    field.value = value;
+    field.dispatchEvent(new Event(field.tagName === 'SELECT' ? 'change' : 'input'));
+  };
+
+  it('is what the classes need, class by class', async () => {
+    const fixture = TestBed.createComponent(NeedsPage);
+    const step = async () => { await settle(); fixture.detectChanges(); };
+    fixture.detectChanges();
+    // the sessions' service asks for its own lists too
+    http.match(r => ['/api/instructors', '/api/venues'].includes(r.url)).forEach(r => r.flush([]));
+    http.expectOne(r => r.url === '/api/articles').flush([{ id: 'yoga', name: 'Yoga' }, { id: 'hiit', name: 'HIIT' }]);
+    http.expectOne('/api/equipment').flush([mats, { ...mats, id: 'e2', name: 'Bands' }, { ...mats, id: 'e3', name: 'Old', archived: true }]);
+    http.expectOne('/api/equipment-needs').flush([{ article: 'yoga', needs: [{ equipment: 'e1', quantity: 1, per: 'PARTICIPANT' }, { equipment: 'gone', quantity: 1, per: 'SESSION' }] }]);
+    await step();
+    const page = fixture.nativeElement as HTMLElement;
+    const yoga = page.querySelector('[data-class=yoga]')!;
+    expect(yoga.textContent).toContain('Mats: 1 per participant');
+    expect(page.querySelector('[data-class=hiit]')!.textContent).toContain('Needs nothing.');
+    yoga.querySelector('button')!.click();
+    await step();
+    expect([...yoga.querySelectorAll('[name=equipment]')].map(s => [...s.querySelectorAll('option')].map(o => o.textContent))).toEqual([['Choose…', 'Mats', 'Bands']]);
+    yoga.querySelector<HTMLButtonElement>('[data-add]')!.click();
+    await step();
+    enter(yoga, 'equipment', 'e1', 1);
+    await step();
+    yoga.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await step();
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('twice');
+    enter(yoga, 'equipment', 'e2', 1);
+    enter(yoga, 'quantity', '3', 1);
+    enter(yoga, 'per', 'SESSION', 1);
+    await step();
+    yoga.querySelector('form')!.dispatchEvent(new Event('submit'));
+    const call = http.expectOne(r => r.method === 'PUT');
+    expect(call.request.url).toBe('/api/equipment-needs/yoga');
+    const needs = [{ equipment: 'e1', quantity: 1, per: 'PARTICIPANT' }, { equipment: 'e2', quantity: 3, per: 'SESSION' }];
+    expect(call.request.body).toEqual({ needs });
+    call.flush({ article: 'yoga', needs });
+    await step();
+    expect(yoga.textContent).toContain('Bands: 3 per session');
+  });
+
+  describe('reports', () => {
+    const report = { id: 'r1', equipment: 'e1', title: 'Yoga', day: '2026-12-20', venue: 'v1', venueName: 'Studio', problem: 'DAMAGED', quantity: 2, note: 'Torn', by: 'Léa' };
+    async function render(...reports: object[]) {
+      const fixture = TestBed.createComponent(ReportsPage);
+      const step = async () => { await settle(); fixture.detectChanges(); };
+      fixture.detectChanges();
+      http.expectOne('/api/equipment-reports').flush(reports);
+      http.expectOne('/api/equipment').flush([mats]);
+      http.expectOne('/api/venues').flush(venues);
+      await step();
+      const page = fixture.nativeElement as HTMLElement;
+      const open = async (id: string) => { page.querySelector<HTMLButtonElement>(`[data-report=${id}] button`)!.click(); await step(); };
+      const submit = async () => { page.querySelector('form')!.dispatchEvent(new Event('submit')); await step(); };
+      return { step, page, open, submit };
+    }
+
+    it('are settled as they say, unless the staff say otherwise', async () => {
+      const { step, page, open, submit } = await render(report, { ...report, id: 'r2', problem: 'MISSING', quantity: 1, note: null, venue: 'gone' });
+      expect(page.querySelector('[data-report=r1]')!.textContent).toMatch(/Mats.*Damaged: 2.*Torn.*Yoga.*Studio · Léa/s);
+      await open('r1');
+      await submit();
+      const first = http.expectOne('/api/equipment-reports/r1/settlement');
+      expect(first.request.body).toEqual({ change: { kind: 'HEALTH', quantity: 2, venue: 'v1', health: 'GOOD', note: 'Torn', toHealth: 'TO_REPAIR', reason: null } });
+      first.flush({ code: 'NotEnoughEquipment' }, { status: 409, statusText: 'x' });
+      await step();
+      expect(page.querySelector('[role=alert]')?.textContent).toContain('not so many');
+      await open('r2');
+      await submit();
+      const second = http.expectOne('/api/equipment-reports/r2/settlement');
+      expect(second.request.body).toEqual({ change: { kind: 'REMOVED', quantity: 1, venue: null, health: 'GOOD', note: null, toHealth: null, reason: 'LOST' } });
+      second.flush({});
+      await step();
+      http.expectOne('/api/equipment-reports').flush([]);
+      await step();
+      expect(page.querySelector('.empty')?.textContent).toBe('Nothing to settle.');
+    });
+
+    it('may be about nothing', async () => {
+      const { step, page, open, submit } = await render(report);
+      await open('r1');
+      enter(page, 'outcome', 'NOTHING');
+      await step();
+      expect(page.querySelector('[name=quantity]')).toBeNull();
+      await submit();
+      const call = http.expectOne('/api/equipment-reports/r1/settlement');
+      expect(call.request.body).toEqual({ change: null });
+      call.flush({});
+      await step();
+      http.expectOne('/api/equipment-reports').flush([]);
     });
   });
 });

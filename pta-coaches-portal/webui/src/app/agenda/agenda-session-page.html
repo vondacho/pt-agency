@@ -73,6 +73,7 @@
         </table>
       </div>
     }
+    @if (s.format !== 'REMOTE') { <pta-session-equipment [session]="s.id" [business]="s.business?.id ?? null" /> }
   } @else {
     <p class="empty">{{ t('agenda.notFound') }}</p>
   }

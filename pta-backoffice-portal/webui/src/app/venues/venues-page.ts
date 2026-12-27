@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { problemDetail } from '../api';
 import { AuthService } from '../auth/auth.service';
 import { COUNTRIES, countryName } from '../countries';
+import { EquipmentService } from '../equipment/equipment.service';
 import { t } from '../i18n/i18n';
 import { MapService } from '../map/map.service';
 import { Pin, Position, VenueMap } from '../map/venue-map';
@@ -30,6 +31,8 @@ export class VenuesPage {
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly venues = this.service.venues;
+  /** the equipment coaches found damaged or missing, for the staff to settle */
+  protected readonly reports = inject(EquipmentService).openReports();
   protected readonly t = t;
   protected readonly busy = signal(false);
   protected readonly error = signal('');

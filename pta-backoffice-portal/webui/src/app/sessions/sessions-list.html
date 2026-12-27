@@ -72,6 +72,7 @@
             <td>
               @if (s.confirmed) { <span class="badge is-ok">{{ t('common.confirmed') }}</span> }
               @else { <span class="badge is-caution">{{ t('common.minimumNotReached', { n: s.minSeats ?? 0 }) }}</span> }
+              @if (s.short) { <p class="missing-note">{{ t('sessions.short', { what: s.short }) }}</p> }
             </td>
           </tr>
         }

@@ -61,7 +61,7 @@ export function createApp(config: Config) {
   });
   api.use(requireRequestHeader);
 
-  agendaRoutes(api, coach, booking, customers);
+  agendaRoutes(api, coach, booking, customers, signIn);
   trainingRoutes(api, coach, training, customers);
   invitationRoutes(api, signIn, customers);
   giftRoutes(api, signIn, new Gifts(customers, invoicing), shopping, async (req) => (await portal.business(req))?.tenant.currency, config.publicUrl);

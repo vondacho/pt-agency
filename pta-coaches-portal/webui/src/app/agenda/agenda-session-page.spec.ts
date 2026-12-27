@@ -39,6 +39,12 @@ describe('AgendaSessionPage', () => {
     await new Promise(r => setTimeout(r));
     http.expectOne(r => r.url === '/api/agenda' && r.params.get('day') === today()).flush(answer);
     await navigation;
+    // the session's equipment, once the session shows
+    for (let i = 0; i < 5; i++) {
+      await new Promise(r => setTimeout(r));
+      harness.detectChanges();
+      http.match(r => r.url.endsWith('/equipment')).forEach(r => r.flush({ needed: [], kinds: [] }));
+    }
     await harness.fixture.whenStable();
     harness.detectChanges();
     return harness;

@@ -9,6 +9,8 @@ relays its API calls (`/api/**`) to pta-booking, pta-customer and pta-training. 
   and to confirm, or waiting), with their phone, e-mail and the business's notes about them. A session at a venue tells its address, how to get in, and
   leads to it on a map (the venue's own link, else OpenStreetMap's site at its position).
 
+- **Equipment**: a session's page says what its class needs for those who booked; the coach reports what was damaged or
+  missing, for the business's staff to settle.
 - **Attendance**: once a session has started, the coach tells who came (Came / No-show; again to clear it) for each
   participant who had a seat, the roll call in alphabetical order; the session shows how many came, did not, or are
   still to tell. Recorded in pta-booking, on the coach's own sessions only.

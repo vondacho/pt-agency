@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { Request, Response, Router } from 'express';
 import {
-  bodyDate, bodyText, bodyUuid, claim, displayName, problem, relayDetail, rolesHere, ServiceError, type SignIn, uuid,
+  bodyDate, bodyText, bodyUuid, claim, displayName, optionalDate, problem, relayDetail, rolesHere, ServiceError, type SignIn, uuid,
 } from '@pta/portal-kit';
 import { inBusiness, type Json, type Services } from './services.ts';
 
 const UNAVAILABLE = 'The equipment is temporarily unavailable.';
-const relay = (f: unknown) => { throw relayDetail(f, UNAVAILABLE); };
+const relay = (f: unknown): never => { throw relayDetail(f, UNAVAILABLE); };
 
 const KINDS = ['ADDED', 'REMOVED', 'MOVED', 'HEALTH', 'COUNTED', 'USED'];
 const HEALTHS = ['GOOD', 'WORN', 'TO_REPAIR'];
@@ -71,19 +71,67 @@ export function equipmentRoutes(api: Router, services: Services, signIn: SignIn)
 
   /** Changes the counts, or notes a use. */
   api.post('/equipment/:id/entries', async (req, res) => {
-    const b = (req.body ?? {}) as Json;
     const id = uuid(req.params.id);
-    const kind = oneOf(b.kind, KINDS);
-    if (!kind || !Number.isInteger(b.quantity) || b.quantity < 0) throw problem(400, 'Please say what happened, and to how many.');
-    const body = {
-      kind, venue: bodyUuid(b.venue), health: oneOf(b.health, HEALTHS), quantity: b.quantity, toVenue: bodyUuid(b.toVenue),
-      toHealth: oneOf(b.toHealth, HEALTHS), reason: oneOf(b.reason, REASONS), day: bodyDate(b.day), note: bodyText(b.note)?.trim() || null,
-      by: await by(req, res),
-    };
-    res.status(201).json(await booking.post(`/equipment/${id}/entries`, inBusiness(req, { body })).catch((f) => {
-      // by its code: the page says it in the user's language
-      if (f instanceof ServiceError && f.code() === 'NotEnoughEquipment') throw problem(409, f.detail() ?? 'There are not so many.', f.code());
-      return relay(f);
-    }));
+    const body = { ...change(req.body), by: await by(req, res) };
+    res.status(201).json(await booking.post(`/equipment/${id}/entries`, inBusiness(req, { body })).catch(relayCount));
   });
+
+  /** How often and where it was used, by default over 30 days. */
+  api.get('/equipment/:id/usage', async (req, res) => {
+    const query = { from: optionalDate(req.query.from), to: optionalDate(req.query.to) };
+    res.json(await booking.get(`/equipment/${uuid(req.params.id)}/usage`, inBusiness(req, { query })).catch(relay));
+  });
+
+  /** What each session of the classes needs. */
+  api.get('/equipment-needs', async (req, res) => {
+    res.json(await booking.get('/equipment-needs', inBusiness(req)).catch(relay));
+  });
+
+  api.put('/equipment-needs/:article', async (req, res) => {
+    const article = uuid(req.params.article);
+    if (!Array.isArray(req.body?.needs)) throw problem(400, 'The request is not valid.');
+    const needs = (req.body.needs as Json[]).map((n) => {
+      const per = oneOf(n?.per, ['PARTICIPANT', 'SESSION']);
+      if (!per || !Number.isInteger(n.quantity) || n.quantity < 1) throw problem(400, 'Please say how many, and for whom.');
+      return { equipment: bodyUuid(n.equipment), quantity: n.quantity, per };
+    });
+    res.json(await booking.put(`/equipment-needs/${article}`, inBusiness(req, { body: { needs } })).catch(relay));
+  });
+
+  /** What the sessions to come will lack if they are full: by default over the coming two weeks. */
+  api.get('/equipment-shortages', async (req, res) => {
+    const query = { from: optionalDate(req.query.from), to: optionalDate(req.query.to) };
+    res.json(await booking.get('/equipment-shortages', inBusiness(req, { query })).catch(relay));
+  });
+
+  /** What coaches found damaged or missing, not settled yet. */
+  api.get('/equipment-reports', async (req, res) => {
+    const reports = await booking.get<Json[]>('/equipment-reports', inBusiness(req)).catch(relay);
+    res.json(reports.map((r) => ({ ...r, by: r.by?.name ?? null })));
+  });
+
+  /** Settles one with a change of the counts, or without: nothing was wrong. */
+  api.post('/equipment-reports/:id/settlement', async (req, res) => {
+    const id = uuid(req.params.id);
+    const body = { change: req.body?.change == null ? null : change(req.body.change), by: await by(req, res) };
+    const settled = await booking.post<Json>(`/equipment-reports/${id}/settlement`, inBusiness(req, { body })).catch(relayCount);
+    res.json({ id, outcome: settled.outcome });
+  });
+}
+
+/** A change of the counts, as pta-booking takes it: its known fields only. */
+function change(input: unknown): Json {
+  const b = (input ?? {}) as Json;
+  const kind = oneOf(b.kind, KINDS);
+  if (!kind || !Number.isInteger(b.quantity) || b.quantity < 0) throw problem(400, 'Please say what happened, and to how many.');
+  return {
+    kind, venue: bodyUuid(b.venue), health: oneOf(b.health, HEALTHS), quantity: b.quantity, toVenue: bodyUuid(b.toVenue),
+    toHealth: oneOf(b.toHealth, HEALTHS), reason: oneOf(b.reason, REASONS), day: bodyDate(b.day), note: bodyText(b.note)?.trim() || null,
+  };
+}
+
+/** Too few there: by its code, as the page says it in the user's language. */
+function relayCount(f: unknown): never {
+  if (f instanceof ServiceError && f.code() === 'NotEnoughEquipment') throw problem(409, f.detail() ?? 'There are not so many.', f.code());
+  return relay(f);
 }

@@ -941,3 +941,10 @@ table.list th.num button.sort {
     min-width: 0;
   }
 }
+
+/* what a row lacks, in words too long for a badge */
+.missing-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--caution);
+}

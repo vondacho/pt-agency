@@ -6,6 +6,7 @@ import { t } from '../i18n/i18n';
 import { bookingStatus, mapLink, seats, where } from './agenda-format';
 import { SortHeader, Sorting } from '../sort';
 import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.service';
+import { SessionEquipmentPanel } from './session-equipment';
 
 /**
  * One of the coach's sessions, opened from the agenda: who comes and how to reach them, their notes; once it has
@@ -13,7 +14,7 @@ import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.
  */
 @Component({
   selector: 'pta-agenda-session-page',
-  imports: [RouterLink, SortHeader],
+  imports: [RouterLink, SessionEquipmentPanel, SortHeader],
   templateUrl: './agenda-session-page.html',
 })
 export class AgendaSessionPage {
