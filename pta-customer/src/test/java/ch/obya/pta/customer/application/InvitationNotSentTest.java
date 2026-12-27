@@ -48,7 +48,7 @@ class InvitationNotSentTest {
         when(directory.current()).thenReturn(Uni.createFrom().item(
                 new BusinessDirectory.Business("Silent", "silent.test", List.of("en"), "en", null, false)));
         var owner = new Inviter(Inviter.Kind.OWNER, "account-1", "Lia");
-        tenants.run(business, () -> invitations.save(new InvitationSettings(List.of(UUID.randomUUID()), false, 5))).await().atMost(AWAIT);
+        tenants.run(business, () -> invitations.save(new InvitationSettings(List.of(UUID.randomUUID()), false, 5, 5, 5))).await().atMost(AWAIT);
 
         when(mail.send(any(), any(), any())).thenReturn(Uni.createFrom().failure(new IllegalStateException("550 no such user")));
         assertThatThrownBy(() -> tenants.run(business, () -> service.invite("guest@example.test", "en", owner)).await().atMost(AWAIT))

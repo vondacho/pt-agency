@@ -27,5 +27,5 @@ Until now only Zitadel sent e-mails (codes, passwords), and people a business do
 
 - pta-customer needs the mail server, pta-tenant and two keys more in its Secret; without the mail server only sending
   invitations fails.
-- The daily limit per business (50) and the yearly one per client protect the shared mailbox's reputation.
+- The daily limit per business (50) and the yearly ones per client, coach and member of the staff protect the shared mailbox's reputation.
 - An address refused later by its own server is seen in the mailbox only.

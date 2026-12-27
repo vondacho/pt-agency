@@ -21,6 +21,7 @@ import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.customer.application.InvitationService;
 import ch.obya.pta.customer.domain.aggregate.Invitation;
+import ch.obya.pta.customer.domain.aggregate.Invitation.Inviter;
 import ch.obya.pta.customer.domain.vo.CustomerId;
 import ch.obya.pta.customer.domain.vo.InvitationSettings;
 
@@ -33,18 +34,20 @@ import ch.obya.pta.customer.domain.vo.InvitationSettings;
 public class InvitationResource {
 
     /** @param obstacle why nobody can invite (DEMO, NO_SESSION, NO_SITE); none when invitations are possible */
-    public record SettingsDto(List<UUID> sessions, boolean clientsMayInvite, Integer perClientPerYear, String obstacle) {
+    public record SettingsDto(List<UUID> sessions, boolean clientsMayInvite, Integer perClientPerYear,
+                              Integer perCoachPerYear, Integer perStaffPerYear, String obstacle) {
         static SettingsDto from(InvitationService.Situation s) {
             return new SettingsDto(s.settings().sessions(), s.settings().clientsMayInvite(), s.settings().perClientPerYear(),
+                    s.settings().perCoachPerYear(), s.settings().perStaffPerYear(),
                     s.obstacle() == null ? null : s.obstacle().name());
         }
     }
 
-    public record NewInvitation(String address, String language, Invitation.Inviter inviter) {
+    public record NewInvitation(String address, String language, Inviter inviter) {
     }
 
     /** @param address none once forgotten */
-    public record InvitationDto(UUID id, String address, Invitation.Inviter inviter, String language, Instant sentAt,
+    public record InvitationDto(UUID id, String address, Inviter inviter, String language, Instant sentAt,
                                 Instant expiresAt, String state, UUID customer, String customerName, UUID session, boolean passGiven) {
         static InvitationDto from(InvitationService.Followed f) {
             var i = f.invitation();
@@ -63,7 +66,8 @@ public class InvitationResource {
     public record Acceptance(String token, UUID customer, UUID session, boolean registering) {
     }
 
-    public record Left(int left) {
+    /** @param left none: no limit */
+    public record Left(Integer left) {
     }
 
     @Inject
@@ -80,7 +84,8 @@ public class InvitationResource {
     public Uni<SettingsDto> decide(SettingsDto input) {
         if (input == null) throw new BadRequestException("the settings are required");
         var perYear = input.perClientPerYear() == null ? InvitationSettings.DEFAULT.perClientPerYear() : input.perClientPerYear();
-        return service.decide(new InvitationSettings(input.sessions(), input.clientsMayInvite(), perYear)).map(SettingsDto::from);
+        return service.decide(new InvitationSettings(input.sessions(), input.clientsMayInvite(), perYear,
+                input.perCoachPerYear(), input.perStaffPerYear())).map(SettingsDto::from);
     }
 
     /** The invitations sent, the latest first; {@code inviter}: only theirs. */
@@ -94,7 +99,15 @@ public class InvitationResource {
     @GET
     @Path("invitations/left/{customer}")
     public Uni<Left> left(@RestPath UUID customer) {
-        return service.left(new CustomerId(customer)).map(Left::new);
+        return service.left(Inviter.Kind.CUSTOMER, customer.toString()).map(Left::new);
+    }
+
+    /** How many more people {@code inviter}, an account inviting as {@code kind}, may invite this year; none: no limit. */
+    @GET
+    @Path("invitations/left")
+    public Uni<Left> left(@RestQuery Inviter.Kind kind, @RestQuery String inviter) {
+        if (kind == null || blankToNull(inviter) == null) throw new BadRequestException("kind and inviter are required");
+        return service.left(kind, inviter).map(Left::new);
     }
 
     /** Sends an invitation (201); for who works for the business, it replaces an open one to the same address. */

@@ -1,7 +1,7 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 
 import { moment, problemDetail } from '../api';
-import { lang, LANG_NAMES, languages, t } from '../i18n/i18n';
+import { lang, LANG_NAMES, languages, t, tp } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
 import { Invitation, InvitationsService } from './invitations.service';
 
@@ -15,6 +15,7 @@ export class InvitationsPage {
   private readonly service = inject(InvitationsService);
 
   protected readonly t = t;
+  protected readonly tp = tp;
   protected readonly moment = moment;
   protected readonly languages = languages;
   protected readonly langNames = LANG_NAMES;

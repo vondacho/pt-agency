@@ -64,6 +64,8 @@ export const fr: Messages = {
     actions: "Actions",
     cancelled: "Annulée",
     cancel: "Annuler",
+    noneLeft: "Vous n’avez plus d’invitation cette année. Vous pouvez encore renvoyer un lien à une personne que vous avez invitée.",
+    left: { one: "Vous pouvez encore inviter {n} personne cette année.", other: "Vous pouvez encore inviter {n} personnes cette année." },
   },
   errors: {
     expired: 'Votre session a expiré. Rechargez la page pour vous reconnecter.',

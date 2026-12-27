@@ -25,7 +25,9 @@ for one session of their choice. Internal API: the portals check who invites, an
 `COACH` or `CUSTOMER`).
 
 - The owner lists the session articles offered (`PUT /invitation-settings`); without any, nobody invites. Clients invite
-  only if the owner lets them, a few times a calendar year. A demonstration business sends none.
+  only if the owner lets them. A client, a coach and a member of the staff each invite a few people a calendar year, 5
+  unless the owner decides otherwise (`GET /invitations/left`); the owner as many as they like. Another link to someone
+  they invited that year does not count again. A demonstration business sends none.
 - The link (`https://<site>/invitation#<token>`) works once, for 30 days. Only the token's SHA-256 is stored; it comes in
   bodies, never in addresses, which are logged.
 - Who works for the business may send another link to an address, which cancels the former. A client is refused an address

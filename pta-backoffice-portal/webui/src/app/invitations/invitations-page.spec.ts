@@ -10,7 +10,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 
 describe('InvitationsPage', () => {
   let http: HttpTestingController;
-  const settings = { sessions: ['zumba'], clientsMayInvite: true, perClientPerYear: 3, obstacle: null };
+  const settings = { sessions: ['zumba'], clientsMayInvite: true, perClientPerYear: 3, perCoachPerYear: 4, perStaffPerYear: 6, obstacle: null };
   const base = { inviter: 'Dana', inviterKind: 'STAFF', language: 'de', sentAt: '2026-12-01T10:00:00Z', expiresAt: '2026-12-31T10:00:00Z', customer: null, session: null };
   const sent = [
     { ...base, id: 'i1', address: 'guest@example.test', state: 'SENT' },
@@ -26,7 +26,7 @@ describe('InvitationsPage', () => {
   });
   afterEach(() => http.verify());
 
-  async function render(owner: boolean, s: object = settings) {
+  async function render(owner: boolean, s: object = settings, left?: number) {
     const fixture = TestBed.createComponent(InvitationsPage);
     fixture.detectChanges();
     http.expectOne('/api/me').flush({ name: 'x', staff: true, owner });
@@ -34,6 +34,7 @@ describe('InvitationsPage', () => {
     http.expectOne('/api/invitations').flush(sent);
     await settle();
     fixture.detectChanges();
+    if (!owner) http.expectOne('/api/invitations/left').flush({ left });
     if (owner) http.expectOne(r => r.url === '/api/articles').flush([{ id: 'zumba', name: 'Zumba', onSale: true }, { id: 'yoga', name: 'Yoga', onSale: true }, { id: 'old', name: 'Old', onSale: false }]);
     await settle();
     fixture.detectChanges();
@@ -56,7 +57,10 @@ describe('InvitationsPage', () => {
     await settle();
     fixture.detectChanges();
     http.expectOne('/api/invitations').flush(sent);
+    http.expectOne('/api/invitations/left').flush({ left: 1 });
     await settle();
+    fixture.detectChanges();
+    expect(page.querySelector('[data-invite]')?.textContent).toContain('You can invite 1 more person this year.');
     expect(page.querySelector('[role=status]')?.textContent).toBe('Invitation sent to new@example.test.');
   });
 
@@ -84,7 +88,7 @@ describe('InvitationsPage', () => {
     boxes[1].dispatchEvent(new Event('change'));
     page.querySelector('[data-settings] form')!.dispatchEvent(new Event('submit'));
     const call = http.expectOne(r => r.method === 'PUT');
-    expect(call.request.body).toEqual({ sessions: ['yoga'], clientsMayInvite: true, perClientPerYear: 3 });
+    expect(call.request.body).toEqual({ sessions: ['yoga'], clientsMayInvite: true, perClientPerYear: 3, perCoachPerYear: 4, perStaffPerYear: 6 });
     call.flush({ ...settings, sessions: ['yoga'] });
   });
 
@@ -99,10 +103,20 @@ describe('InvitationsPage', () => {
     expect(limit()!.value).toBe('5');
     limit()!.value = '2';
     limit()!.dispatchEvent(new Event('input'));
+    const coaches = page.querySelector<HTMLInputElement>('[name=perCoachPerYear]')!;
+    coaches.value = '1';
+    coaches.dispatchEvent(new Event('input'));
     page.querySelector('[data-settings] form')!.dispatchEvent(new Event('submit'));
     const call = http.expectOne(r => r.method === 'PUT');
-    expect(call.request.body).toEqual({ sessions: ['zumba'], clientsMayInvite: true, perClientPerYear: 2 });
+    expect(call.request.body).toEqual({ sessions: ['zumba'], clientsMayInvite: true, perClientPerYear: 2, perCoachPerYear: 1, perStaffPerYear: 6 });
     call.flush({ ...settings, perClientPerYear: 2 });
+  });
+
+  it('tells the staff when they have invited as many as they may', async () => {
+    const { page } = await render(false, settings, 0);
+    expect(page.querySelector('[data-invite] form')).toBeNull();
+    expect(page.querySelector('[data-invite]')?.textContent).toContain('You have no invitation left this year.');
+    expect(button(page.querySelector('[data-invitation=i1]')!, 'Send again')).toBeTruthy();
   });
 
   it('tells the staff why nobody can invite', async () => {

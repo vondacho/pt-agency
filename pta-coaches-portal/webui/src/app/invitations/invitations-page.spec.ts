@@ -72,6 +72,13 @@ describe('InvitationsPage', () => {
     expect(page.querySelector('.empty')?.textContent).toBe('No invitation yet.');
   });
 
+  it('says how many more people the coach may invite', async () => {
+    expect((await render({ left: 3, sent })).page.textContent).toContain('You can invite 3 more people this year.');
+    const { page } = await render({ left: 0, sent });
+    expect(page.querySelector('form')).toBeNull();
+    expect(button(page.querySelector('[data-invitation=i1]')!, 'Send again')).toBeTruthy();
+  });
+
   it('says why nobody can invite', async () => {
     const { page } = await render({ obstacle: 'NO_SESSION', sent: [] });
     expect(page.querySelector('[data-invite]')).toBeNull();

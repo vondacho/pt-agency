@@ -17,6 +17,8 @@ export interface Invitation {
 export interface MyInvitations {
   /** why nobody can invite; none when it is possible */
   obstacle?: 'DEMO' | 'NO_SESSION' | 'NO_SITE' | null;
+  /** how many more people they may invite this year; none when it is not known */
+  left?: number;
   sent: Invitation[];
 }
 

@@ -63,6 +63,8 @@ export const en = {
     actions: "Actions",
     cancelled: "Cancelled",
     cancel: "Cancel",
+    noneLeft: "You have no invitation left this year. You can still send a new link to someone you invited.",
+    left: { one: "You can invite {n} more person this year.", other: "You can invite {n} more people this year." },
   },
   errors: {
     expired: 'Your session has expired. Please reload the page to sign in again.',
