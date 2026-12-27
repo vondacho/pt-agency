@@ -17,7 +17,7 @@ import type { Pin } from './venue-map';
       <button type="button" class="toggle" [attr.aria-expanded]="shown()" [attr.aria-label]="t(shown() ? 'overview.hideMap' : 'overview.showMap') + (venue() ? ' · ' + venue() : '')" (click)="toggle()">{{ t(shown() ? 'overview.hideMap' : 'overview.showMap') }}</button>
       @if (shown()) {
         @if (map(); as component) {
-          <ng-container *ngComponentOutlet="component; inputs: { pins: pins() }" />
+          <div class="map"><ng-container *ngComponentOutlet="component; inputs: { pins: pins() }" /></div>
         } @else if (failed()) {
           <p role="status">{{ t('map.failed') }}</p>
         }
@@ -26,6 +26,10 @@ import type { Pin } from './venue-map';
   `,
   styles: `
     :host { display: grid; gap: 0.5rem; }
+    /* in a grid of two columns: the button in its top right corner, the map across below */
+    :host(.corner) { display: contents; }
+    :host(.corner) .toggle { grid-area: 1 / 2; align-self: start; }
+    :host(.corner) :is(.map, p) { grid-column: 1 / -1; }
     .toggle {
       justify-self: start; padding: 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: 999px;
       background: var(--surface); color: var(--text); font: inherit; cursor: pointer;

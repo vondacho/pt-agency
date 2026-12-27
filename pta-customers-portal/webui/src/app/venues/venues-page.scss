@@ -87,10 +87,13 @@
   p {
     margin: 0 0 0.3rem;
   }
+}
 
-  pta-map-toggle {
-    margin: 0.6rem 0;
-  }
+// the venue, the button of its map in the top right corner, the map across below
+.place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem 0.75rem;
 }
 
 .next {
