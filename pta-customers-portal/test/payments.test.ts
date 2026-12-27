@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { plusDays, today } from '@pta/portal-kit';
+import { tenantJson } from '@pta/portal-kit/testing';
 import { ALICE, site, type Site } from './setup.ts';
 
 const MONTHLY = randomUUID();
@@ -69,5 +70,22 @@ describe('paying online', () => {
     }
     s.stub.on('GET', '/checkouts/availability', { json: { available: true } });
     expect((await request(s.app).get('/api/catalogue/payment')).body).toEqual({ online: true });
+  });
+
+  it("tells each business's shop its own answer, remembered", async () => {
+    const both = await site({ tenant: undefined });
+    try {
+      for (const business of ['paid', 'unpaid']) {
+        both.stub.on('GET', `/tenants/by-host/${business}.example`, { json: tenantJson(business, business) });
+        both.stub.on('GET', `/tenants/${business}/assets`, { json: [] });
+      }
+      both.stub.on('GET', '/checkouts/availability', (r) => ({ json: { available: r.headers['x-pta-tenant'] === 'paid' } }));
+      const online = async (business: string) =>
+        (await request(both.app).get('/api/catalogue/payment').set('Host', `${business}.example`)).body.online;
+      expect([await online('paid'), await online('unpaid'), await online('paid'), await online('unpaid')]).toEqual([true, false, true, false]);
+      expect(both.stub.received('GET', '/checkouts/availability').map((r) => r.headers['x-pta-tenant'])).toEqual(['paid', 'unpaid']);
+    } finally {
+      await both.stub.close();
+    }
   });
 });
