@@ -26,7 +26,9 @@
   </header>
   <pta-invitation-notice />
 
+  <!-- two columns, each as long as its own panels; one on a phone, in the order of home-page.scss -->
   <div class="grid">
+    <div class="column">
     <section class="panel bookings" aria-labelledby="bookings-title">
       <header>
         <h2 id="bookings-title">{{ t('home.nextBookings') }}</h2>
@@ -135,6 +137,16 @@
       }
     </section>
 
+    <pta-invite-panel class="friends" />
+    </div>
+
+    <div class="column">
+    <nav class="panel open" [attr.aria-label]="t('home.mySpace')">
+      <a routerLink="/me/library" class="library"><span class="title">{{ t('home.library') }}</span> <span class="meta">{{ t('home.libraryLead') }}</span></a>
+      <a routerLink="/me/programs" class="programs"><span class="title">{{ t('home.programs') }}</span> <span class="meta">{{ t('home.programsLead') }}</span></a>
+      <a routerLink="/me/training" class="training"><span class="title">{{ t('home.trainingProfile') }}</span> <span class="meta">{{ t('home.trainingLead') }}</span></a>
+    </nav>
+
     <section class="panel profile" aria-labelledby="profile-title">
       <header>
         <h2 id="profile-title">{{ t('home.myProfile') }}</h2>
@@ -158,31 +170,6 @@
         <div class="skeleton is-small" aria-busy="true"></div>
       }
     </section>
-
-    <section class="panel training" aria-labelledby="training-title">
-      <header>
-        <h2 id="training-title">{{ t('home.trainingProfile') }}</h2>
-        <a routerLink="/me/training">{{ t('home.trainingOpen') }}</a>
-      </header>
-      <p>{{ t('home.trainingLead') }}</p>
-    </section>
-
-    <section class="panel programs" aria-labelledby="programs-title">
-      <header>
-        <h2 id="programs-title">{{ t('home.programs') }}</h2>
-        <a routerLink="/me/programs">{{ t('home.programsOpen') }}</a>
-      </header>
-      <p>{{ t('home.programsLead') }}</p>
-    </section>
-
-    <section class="panel library" aria-labelledby="library-title">
-      <header>
-        <h2 id="library-title">{{ t('home.library') }}</h2>
-        <a routerLink="/me/library">{{ t('home.programsOpen') }}</a>
-      </header>
-      <p>{{ t('home.libraryLead') }}</p>
-    </section>
-
-    <pta-invite-panel class="friends" />
+    </div>
   </div>
 }

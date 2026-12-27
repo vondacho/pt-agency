@@ -21,7 +21,8 @@ Until now only Zitadel sent e-mails (codes, passwords), and people a business do
   asks again.
 - **Only at registration.** A customer created that moment may take an open invitation, nobody else: the registration
   creates the customer, uses the invitation, then links the account, so that a failure of the last step loses nothing.
-- **The address is kept while the link works**, then erased; a keyed hash per business stays, for "once per address".
+- **The address is kept while the link works**, then erased; a keyed hash per business stays: a client
+  invites nobody twice, nor whom someone else invited, unless that invitation was cancelled.
 
 ## Consequences
 

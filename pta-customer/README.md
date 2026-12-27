@@ -31,7 +31,7 @@ for one session of their choice. Internal API: the portals check who invites, an
 - The link (`https://<site>/invitation#<token>`) works once, for 30 days. Only the token's SHA-256 is stored; it comes in
   bodies, never in addresses, which are logged.
 - Who works for the business may send another link to an address, which cancels the former. A client is refused an address
-  invited before by anyone, or a client's, by the same answer (`AddressNotInvitable`). At most 50 a day per business.
+  invited before (unless cancelled since; their own even so), or a client's, by the same answer (`AddressNotInvitable`). At most 50 a day per business.
 - `POST /invitations/acceptance` takes the link for the customer registering, then gives the pass; when that fails
   (pta-shopping down), the link stays theirs and the same customer asks again: one pass, however often.
 - An invitation the mail server refuses is not kept. Accepted is not delivered: a mistyped address shows nowhere but in
