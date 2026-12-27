@@ -180,9 +180,10 @@ public class DevSeed {
                 Set.of("PROGRAM"), Set.of());
         danceFit.document().program = java.util.UUID.fromString("72000000-0000-0000-0000-000000000011");
         all.add(danceFit);
-        // physical products: paid online, collected at the studio
+        // physical products (the bottle offered to other businesses too): paid online, collected at the studio
         all.add(article("61000000-0000-0000-0000-000000000002", "Gourde Luisa Move",
                 "Gourde en inox, 750 ml", from, null, 24.0, null, null, Set.of("PRODUCT"), Set.of()));
+        all.get(all.size() - 1).document().businessPrice = 16.0;
         var shirt = article("61000000-0000-0000-0000-000000000003", "T-shirt Zumba",
                 "En coton bio, coupe ample", from, null, 35.0, null, null, Set.of("PRODUCT"), Set.of());
         shirt.document().soldOut = true;
@@ -192,6 +193,7 @@ public class DevSeed {
                 "Dix minutes pour se mettre en route, à la maison", from, null, 12.0, null, null, Set.of("DIGITAL"), Set.of());
         warmUp.document().contents = new ArrayList<>(List.of(new ArticleDocument.ContentDocument(new ch.obya.pta.shopping.domain.vo.Content(
                 java.util.UUID.fromString("61000000-0000-0000-0001-000000000001"), "L'échauffement", "https://vimeo.com/76979871", null, null, null))));
+        warmUp.document().businessPrice = 40.0;
         all.add(warmUp);
         var latin = article("61000000-0000-0000-0000-000000000005", "Exercices cardio latino",
                 "Des pas de danse qui font monter le cardio", from, null, 15.0, null, null, Set.of("EXERCISES"), Set.of());

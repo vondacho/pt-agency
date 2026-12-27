@@ -13,11 +13,12 @@ export interface DeskRequest {
   requestedAt: string;
 }
 
-/** A product a customer paid online, to be handed over at the studio. */
+/** A product a customer or another business paid online, to be handed over at the studio. */
 export interface ToHandOver {
   id: string;
-  customerId: string;
-  customerName: string | null;
+  /** absent for another business */
+  customerId?: string | null;
+  customerName?: string | null;
   email?: string | null;
   articleName: string;
   /** in the currency's minor unit */

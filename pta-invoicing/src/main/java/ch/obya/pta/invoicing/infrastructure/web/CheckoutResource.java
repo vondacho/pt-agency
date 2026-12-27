@@ -51,11 +51,25 @@ public class CheckoutResource {
     public record NewLicenceCheckout(String buyer, UUID pack, String email, String successUrl, String cancelUrl, String language) {
     }
 
+    /**
+     * @param buyer the business buying the product or digital product (its slug)
+     * @param email the buyer's address, to pre-fill the checkout
+     */
+    public record NewBusinessCheckout(String buyer, UUID article, String email, String successUrl, String cancelUrl, String language) {
+    }
+
+    /** What a business bought from another ({@code seller}). */
+    public record PurchaseDto(String seller, OrderDto order) {
+    }
+
     public record Availability(boolean available) {
     }
 
     @Inject
     CheckoutService service;
+
+    @Inject
+    ch.obya.pta.common.tenant.TenantContext tenant;
 
     /** Whether the business's customers can pay online: the provider configured and the business's account ready. */
     @GET
@@ -90,6 +104,29 @@ public class CheckoutResource {
         }
         return service.checkoutLicence(input.buyer(), input.pack(), input.email(), input.successUrl(), input.cancelUrl(),
                 input.language()).map(OrderDto::from);
+    }
+
+    /**
+     * Opens a checkout for another business to buy a product or a digital product of this one (the seller,
+     * {@code X-PTA-Tenant}), at its price for businesses: paid to the seller.
+     */
+    @POST
+    @Path("checkouts/businesses")
+    @ResponseStatus(201)
+    public Uni<OrderDto> checkoutBusiness(NewBusinessCheckout input) {
+        if (input == null || isBlank(input.buyer()) || input.article() == null || isBlank(input.successUrl()) || isBlank(input.cancelUrl())) {
+            throw new BadRequestException("buyer, article, successUrl and cancelUrl are required");
+        }
+        return service.checkoutBusiness(input.buyer(), input.article(), input.email(), input.successUrl(), input.cancelUrl(),
+                input.language()).map(OrderDto::from);
+    }
+
+    /** The products and digital products the request's business bought from others, paid, the latest first. */
+    @GET
+    @Path("purchases")
+    public Uni<List<PurchaseDto>> purchases() {
+        return service.boughtByBusiness(tenant.current().value())
+                .map(l -> l.stream().map(p -> new PurchaseDto(p.tenant(), OrderDto.from(p.order()))).toList());
     }
 
     /** Opens a checkout: the order is pending until paid; the customer pays at {@code checkoutUrl}. */

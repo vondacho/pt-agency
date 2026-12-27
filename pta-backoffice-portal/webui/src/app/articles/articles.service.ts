@@ -42,6 +42,9 @@ export interface Article {
   pack?: string | null;
   /** For a digital product (DIGITAL): what it gives access to; changed on its own, never by saving the article. */
   contents?: Content[];
+  /** For a product, digital or not, or a pack: whether customers can buy it; its price for other businesses. Read only here. */
+  clients?: boolean;
+  businessPrice?: number | null;
   /** by language, e.g. `en` */
   translations?: Record<string, Translation>;
 }

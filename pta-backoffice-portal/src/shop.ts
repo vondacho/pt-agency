@@ -37,6 +37,9 @@ export function articleView(a: Json, day: string): Json {
     soldOut: a.soldOut === true,
     pack: a.pack ?? null,
     contents: a.contents ?? [],
+    // to whom a product, digital product or pack is offered: changed on the marketplace page
+    clients: a.market?.clients !== false,
+    businessPrice: a.market?.businessPrice ?? null,
     translations: a.translations ?? {},
   };
 }

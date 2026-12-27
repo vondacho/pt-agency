@@ -31,6 +31,8 @@ public enum InvoicingProblem implements Problem {
     ServiceUnavailable("Service %s is unavailable: %s"),
     UnknownPack("Pack %s does not exist."),
     PackNotOffered("Pack %s is not offered: %s."),
+    NotForBusinesses("%s is not offered to other businesses: %s."),
+    BusinessHolds("%s already bought %s: open it from the marketplace."),
     PackHeld("%s already holds pack %s."),
     ConcurrentModification("Order %s was changed meanwhile: try again.");
 

@@ -60,8 +60,9 @@ public class Order {
     /** The platform's fee on a connected account, in the currency's minor unit. */
     private long applicationFee;
     /**
-     * For a pack of exercises bought by another business (a licence): the buying business (its slug). The order's
-     * {@code customer} then stands for that business ({@link #businessAsCustomer}), its {@code article} is the pack.
+     * For what another business bought: that business (its slug). The order's {@code customer} then stands for it
+     * ({@link #businessAsCustomer}); a pack of exercises (a licence) is its {@code article}, a product or a digital
+     * product is one as for a customer.
      */
     private String buyer;
     /** For a programme bought by a customer: the template (pta-training's) their own copy is made of, once paid. */
@@ -128,7 +129,7 @@ public class Order {
         return appointment != null;
     }
 
-    /** The order of a pack bought by another business, as stored. */
+    /** The business that bought it, as stored; null: a customer. */
     public Order licence(String buyer) {
         this.buyer = buyer;
         return this;
@@ -145,8 +146,16 @@ public class Order {
         return UUID.nameUUIDFromBytes(("business:" + business).getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
+    /** A pack of exercises another business buys: pta-training grants it. */
     public boolean isLicence() {
-        return buyer != null;
+        return buyer != null && !product && !digital;
+    }
+
+    /** A new order for a product or a digital product the business {@code buyer} buys, waiting for its checkout. */
+    public static Order forBusiness(String buyer, UUID article, String name, long amount, String currency, boolean digital) {
+        ifNullThrow(buyer, CommonProblem.AttributeNotNull.toException("Order.buyer"));
+        return open(businessAsCustomer(buyer), article, name, amount, currency, LocalDate.now()).licence(buyer)
+                .digital(digital).product(!digital, null);
     }
 
     /** The programme template an order sells (as stored, or once the article is known). */

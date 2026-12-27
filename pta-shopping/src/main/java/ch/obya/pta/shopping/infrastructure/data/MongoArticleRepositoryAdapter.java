@@ -60,6 +60,13 @@ public class MongoArticleRepositoryAdapter implements ArticleRepository {
                 .map(MongoArticleRepositoryAdapter::toDomain);
     }
 
+    @Override
+    public Uni<List<Offered>> offeredToBusinesses() {
+        return MongoArticleEntity.<MongoArticleEntity>find(Filters.and(Filters.ne("businessPrice", null),
+                        Filters.ne("tenantId", tenant.current().value())), com.mongodb.client.model.Sorts.ascending("name")).list()
+                .map(l -> l.stream().map(e -> new Offered(e.tenantId, e.toDomain())).toList());
+    }
+
     /** An upsert filtered on the tenant too: an id taken by another tenant fails on the key, it is never replaced. */
     @Override
     public Uni<ArticleId> save(ArticleId id, Article.State state) {

@@ -10,7 +10,7 @@ import ch.obya.pta.invoicing.domain.Order;
  * @param amount      in the currency's minor unit (centimes)
  * @param checkoutUrl where the customer pays, while the order is pending
  * @param lastError   why the activation of a paid order failed, if it did
- * @param buyer       for a pack of exercises another business bought: that business
+ * @param buyer       for what another business bought: that business
  * @param product     a physical product, collected at the studio; {@code handedOverAt} once it was
  * @param pack        the pack of exercises a customer bought, opened in their account once activated
  * @param digital     a digital product, opened in the customer's account once activated

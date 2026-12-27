@@ -41,6 +41,9 @@ public interface OrderRepository {
     record Paid(String tenant, Order order) {
     }
 
+    /** The orders the customer (or the business standing as one) paid, not refunded, across businesses, latest first. */
+    Uni<List<Paid>> paidBy(UUID customer);
+
     /** The orders paid in {@code [from, to)}, across businesses (refunded since included). */
     Uni<List<Paid>> paidBetween(java.time.Instant from, java.time.Instant to);
 }

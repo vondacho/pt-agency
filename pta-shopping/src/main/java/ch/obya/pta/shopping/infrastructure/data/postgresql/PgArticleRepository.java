@@ -77,6 +77,12 @@ public class PgArticleRepository implements ArticleRepository {
         return list(Where.of("jsonb_exists_any(data->'profile', ?)", (Object) names));
     }
 
+    @Override
+    public Uni<List<Offered>> offeredToBusinesses() {
+        return articles.acrossBusinesses(Where.of("data->>'businessPrice' is not null and tenant_id <> ?", business()), "data->>'name', id")
+                .map(l -> l.stream().map(o -> new Offered(o.tenant(), o.document().data().toDomain(o.document().id()))).toList());
+    }
+
     /** Writes the current business's article; an id another business holds is refused, never overwritten. */
     @Override
     public Uni<ArticleId> save(ArticleId id, Article.State state) {

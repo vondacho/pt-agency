@@ -29,7 +29,7 @@ the business it serves. It stores no data.
   To let newcomers try the business, sell a pass marked as a trial (`TRIAL`) (e.g. one class at a reduced price): only someone who
   has never been a customer may buy it.
 - **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription
-  starts on the chosen day) or turn down. Below, the products paid online and **to hand over**, until marked as such.
+  starts on the chosen day) or turn down. Below, the products clients and other businesses paid online and **to hand over**, until marked as such.
   The menu shows how many of both are waiting.
 - **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.
 - **Sessions**: the agenda as customers see it (month, week, day) and the week as a list, with seats and instructors; schedule, change or cancel a session, see who is booked or waiting.
@@ -48,12 +48,17 @@ the business it serves. It stores no data.
 - **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here
   afterwards.
-- **Marketplace** (its **owner** only): the packs of its exercises for sale it sells to other businesses — title and
-  description in the portal's language, the exercises (those its coaches marked for sale), a price in the business's
-  currency; a draft, published or withdrawn (one sold is withdrawn, not removed) — and who bought them. The packs
-  other businesses sell, with what they hold: **buying** one opens Stripe Checkout, paid to the seller's Stripe account
-  (pta-invoicing, a licence order in the seller's business); back here, the page follows the order until the pack is
-  held, and the business's coaches find its exercises in their library, read only, as the seller keeps them.
+- **Marketplace** (its **owner** only): **what it sells**, in one list: its packs of exercises (title and description in
+  the portal's language, the exercises its coaches marked for sale), digital and physical products. Each is offered to
+  its clients, to other businesses, both or none, at a price for each, in the business's currency. A pack's price for
+  businesses is pta-training's (published or withdrawn), its price for clients that of the article selling it, made
+  here when it is first put in the shop; a product's are both pta-shopping's (`market`). Taken off sale, it stays with
+  those who bought it. Below, who among the other businesses bought what.
+  **What others sell**: buying opens Stripe Checkout, paid to the seller's Stripe account (pta-invoicing, an order in the
+  seller's business); back here, the page follows the order until it is the business's. A pack's exercises are then in
+  its coaches' library, read only; a digital product's files and links open here (served to the business that bought
+  them only); a product is collected at the seller's studio, whose venues are shown, and handed over by the seller
+  among its Requests.
 - **Brand** (its **owner** only): what its site and portals show, kept in pta-tenant, shown there within a few minutes.
   - **Words**, in each of the business's languages: the header's tagline and the line below it, and the main texts of
     its site (home page title and introduction, the shop's and the contact page's introductions), kept in its

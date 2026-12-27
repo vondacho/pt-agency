@@ -85,6 +85,12 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
     public Integer maxPeople;
     public Boolean equipmentIncluded;
 
+    /** not offered to the business's own customers; null: they are */
+    public Boolean notForClients;
+
+    /** its price for other businesses; null: not offered to them */
+    public Double businessPrice;
+
     /** the words translated, by language */
     public Map<String, TranslationDocument> translations;
 
@@ -145,7 +151,7 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || pack != null || contents != null || translations != null) {
+        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || pack != null || contents != null || notForClients != null || businessPrice != null || translations != null) {
             article.modify()
                     .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
                             Map.Entry::getKey, e -> e.getValue().toDomain())))
@@ -154,6 +160,7 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
                     .sellsPack(pack == null ? null : UUID.fromString(pack))
                     .contents(contents == null ? null : contents.stream()
                             .map(c -> new Content(UUID.fromString(c.id), c.title, c.url, c.fileName, c.contentType, c.size)).toList())
+                    .market(new ch.obya.pta.shopping.domain.vo.Market(!Boolean.TRUE.equals(notForClients), businessPrice))
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
                             appointmentFormats == null ? List.of() : appointmentFormats.stream()
@@ -196,6 +203,8 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
         this.program = state.program() == null ? null : state.program().toString();
         this.soldOut = state.soldOut() ? true : null;
         this.pack = state.pack() == null ? null : state.pack().toString();
+        this.notForClients = state.market().clients() ? null : true;
+        this.businessPrice = state.market().businessPrice();
         this.contents = state.contents().isEmpty() ? null : state.contents().stream().map(c -> {
             var document = new ContentDocument();
             document.id = c.id().toString();

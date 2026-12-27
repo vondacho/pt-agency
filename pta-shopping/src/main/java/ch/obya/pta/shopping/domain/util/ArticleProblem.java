@@ -19,6 +19,7 @@ public enum ArticleProblem implements Problem {
     ProgramInvalid("A programme %s."),
     PackInvalid("A pack of exercises %s."),
     ContentInvalid("%s."),
+    MarketInvalid("The price for other businesses (%s) must be positive."),
     LanguageInvalid("A language is given by its two letters, such as fr, not %s.");
 
     private final String text;

@@ -25,7 +25,11 @@ public class ShoppingCatalogueAdapter implements Catalogue {
 
     /** The part of pta-shopping's article representation needed here. */
     public record ArticleView(Ref id, Content name, Validity validity, Price price, Set<Tag> profile, Appointment appointment,
-                              UUID program, Boolean soldOut, UUID pack, java.util.List<Map<String, Object>> contents) {
+                              UUID program, Boolean soldOut, UUID pack, java.util.List<Map<String, Object>> contents, Market market) {
+    }
+
+    /** To whom it is offered; absent from an older pta-shopping: to customers. */
+    public record Market(boolean clients, Double businessPrice) {
     }
 
     public record Appointment(java.util.List<FormatPrice> formats) {
@@ -68,7 +72,8 @@ public class ShoppingCatalogueAdapter implements Catalogue {
                         a.appointment() == null || !onSale(a) ? java.util.Map.of() : a.appointment().formats().stream()
                                 .collect(java.util.stream.Collectors.toMap(FormatPrice::format, FormatPrice::price)),
                         isProgram(a) ? a.program() : null, isProduct(a), Boolean.TRUE.equals(a.soldOut()),
-                        isPack(a) ? a.pack() : null, isDigital(a), a.contents() == null || a.contents().isEmpty()))
+                        isPack(a) ? a.pack() : null, isDigital(a), a.contents() == null || a.contents().isEmpty(),
+                        a.market() != null && onSale(a) && (isProduct(a) || isDigital(a)) ? a.market().businessPrice() : null))
                 .onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
                         ? InvoicingProblem.UnknownArticle.toException(id).get()
                         : InvoicingProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
@@ -79,7 +84,7 @@ public class ShoppingCatalogueAdapter implements Catalogue {
         var kind = article.profile() != null
                 && (article.profile().contains(new Tag("SUBSCRIPTION")) || article.profile().contains(new Tag("PASS")) || isProgram(article)
                 || isPack(article) || isDigital(article) || isProduct(article));
-        return kind && onSale(article);
+        return kind && onSale(article) && (article.market() == null || article.market().clients());
     }
 
     /** A programme: one of the business's templates, the customer's own once bought. */

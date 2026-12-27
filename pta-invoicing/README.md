@@ -41,6 +41,15 @@ pta-customer). An abandoned checkout becomes `EXPIRED`, a refused asynchronous p
   digital product with nothing to open yet (`NotForSale`, 422). `GET /articles/{id}/sold` says whether customers paid
   for an article, so that what they hold is not removed.
 
+## A product bought by a business
+
+`POST /checkouts/businesses` (`buyer`, `article`, `email`, `successUrl`, `cancelUrl`, `language`; the seller is the
+request's business): a product or a digital product, at its price for businesses (pta-shopping's `market`), paid to the
+seller less the platform's fee. Refused: not offered to businesses or the business's own (`NotForBusinesses`, 422), sold
+out (`SoldOut`), a digital product bought already (`BusinessHolds`, 409). The order is the seller's, with its `buyer`: a
+product waits at the seller's studio, among the seller's `GET /orders/to-collect`; a digital one is the buyer's to open.
+`GET /purchases` lists what the request's business bought so, each with its `seller`.
+
 ## A pack of exercises bought by a business
 
 A **licence order** (`POST /checkouts/licences`: `buyer`, `pack`, `email`, `successUrl` — `{order}` replaced by the

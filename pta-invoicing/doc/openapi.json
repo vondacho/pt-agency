@@ -109,6 +109,29 @@
           }
         }
       },
+      "NewBusinessCheckout" : {
+        "type" : "object",
+        "properties" : {
+          "buyer" : {
+            "type" : "string"
+          },
+          "article" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "successUrl" : {
+            "type" : "string"
+          },
+          "cancelUrl" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          }
+        }
+      },
       "NewCheckout" : {
         "type" : "object",
         "properties" : {
@@ -241,6 +264,17 @@
           },
           "digital" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "PurchaseDto" : {
+        "type" : "object",
+        "properties" : {
+          "seller" : {
+            "type" : "string"
+          },
+          "order" : {
+            "$ref" : "#/components/schemas/OrderDto"
           }
         }
       },
@@ -442,6 +476,52 @@
           }
         },
         "summary" : "Availability",
+        "tags" : [ "Checkout Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
+    "/checkouts/businesses" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewBusinessCheckout"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Checkout Business",
         "tags" : [ "Checkout Resource" ],
         "parameters" : [ {
           "name" : "X-PTA-Tenant",
@@ -830,6 +910,45 @@
         },
         "summary" : "Fees",
         "tags" : [ "Platform Resource" ]
+      }
+    },
+    "/purchases" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PurchaseDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PurchaseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Purchases",
+        "tags" : [ "Checkout Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
       }
     },
     "/webhooks/stripe" : {

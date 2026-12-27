@@ -14,4 +14,11 @@ public interface ArticleRepository extends EntityRepository<Article, ArticleId, 
      * Articles whose profile contains at least one of the given tags.
      */
     Uni<List<Article>> findAllInTags(Tag... tags);
+
+    /** An article and the business selling it. */
+    record Offered(String seller, Article article) {
+    }
+
+    /** The articles the other businesses offer to businesses, by name: the one query across them. */
+    Uni<List<Offered>> offeredToBusinesses();
 }
