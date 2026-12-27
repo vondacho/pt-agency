@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 
 import com.github.tomakehurst.wiremock.client.WireMock;
 
+import tools.jackson.databind.ObjectMapper;
+
 import io.quarkiverse.wiremock.devservice.ConnectWireMock;
 import io.quarkus.mailer.MockMailbox;
 import io.quarkus.test.junit.QuarkusTest;
@@ -26,6 +28,7 @@ import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import ch.obya.pta.customer.domain.repository.InvitationRepository;
 import ch.obya.pta.customer.domain.util.Samples;
 import ch.obya.pta.customer.domain.vo.EmailAddress;
+import ch.obya.pta.customer.domain.vo.InvitationSettings;
 
 import static ch.obya.pta.customer.Tenancy.as;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
@@ -55,6 +58,8 @@ class InvitationFlowTest {
     CustomerRepository customers;
     @Inject
     InvitationRepository invitations;
+    @Inject
+    ObjectMapper json;
     @Inject
     Tenants tenants;
 
@@ -260,6 +265,44 @@ class InvitationFlowTest {
         invite(address(), client(UUID.randomUUID().toString())).statusCode(404);
         // the team may send again to whom a client invited
         invite(invited, OWNER).statusCode(201);
+    }
+
+    @Test
+    void coaches_and_staff_invite_a_few_people_a_year_the_owner_as_many_as_they_like() {
+        as(business).contentType("application/json").body("""
+                {"sessions":["%s"],"clientsMayInvite":false,"perClientPerYear":5,"perCoachPerYear":2,"perStaffPerYear":1}""".formatted(zumba))
+                .when().put("/invitation-settings").then().statusCode(200).body("perCoachPerYear", equalTo(2), "perStaffPerYear", equalTo(1));
+        left("COACH", "account-2").body("left", equalTo(2));
+        var first = address();
+        invite(first, COACH).statusCode(201);
+        invite(address(), COACH).statusCode(201);
+        left("COACH", "account-2").body("left", equalTo(0));
+        invite(address(), COACH).statusCode(429).body("code", equalTo("InvitationLimitReached"));
+        // another link to the same person does not count again
+        invite(first, COACH).statusCode(201);
+
+        // another coach has their own; the same account inviting as staff, the staff's
+        left("COACH", "account-3").body("left", equalTo(2));
+        invite(address(), COACH.replace("COACH", "STAFF")).statusCode(201);
+        invite(address(), COACH.replace("COACH", "STAFF")).statusCode(429);
+        left("STAFF", "account-2").body("left", equalTo(0));
+
+        for (int i = 0; i < 6; i++) invite(address(), OWNER).statusCode(201);
+        left("OWNER", "account-1").body("left", nullValue());
+    }
+
+    @Test
+    void settings_from_before_coaches_and_staff_had_a_limit_give_them_the_usual_one() {
+        // read by the storage's own mapper: the settings as they were stored
+        var before = json.readValue("{\"sessions\":[\"%s\"],\"clientsMayInvite\":true,\"perClientPerYear\":3}".formatted(zumba), InvitationSettings.class);
+        stored(() -> invitations.save(before));
+        as(business).when().get("/invitation-settings").then().statusCode(200)
+                .body("perClientPerYear", equalTo(3), "perCoachPerYear", equalTo(5), "perStaffPerYear", equalTo(5));
+        settings(true, 3, zumba).statusCode(200).body("perStaffPerYear", equalTo(5));
+    }
+
+    private ValidatableResponse left(String kind, String account) {
+        return as(business).when().get("/invitations/left?kind={kind}&inviter={account}", kind, account).then().statusCode(200);
     }
 
     @Test

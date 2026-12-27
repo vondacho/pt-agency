@@ -12,8 +12,10 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -44,7 +46,8 @@ import ch.obya.pta.customer.domain.vo.InvitationSettings;
 /**
  * Invitations: a link sent to an e-mail address, with which one person registers as a new client and gets a free pass
  * for one session of their choice. Who works for the business may send another link to an address, which cancels the
- * former; clients only invite an address nobody invited yet, a few times a year, if the owner lets them.
+ * former; clients only invite an address nobody invited yet, if the owner lets them. Everyone but the owner invites a
+ * few people a year, as many as the owner decided.
  */
 @ApplicationScoped
 public class InvitationService {
@@ -54,7 +57,7 @@ public class InvitationService {
     /** The e-mails a business may send in 24 hours, whoever sends them. */
     static final int MOST_PER_DAY = 50;
 
-    /** The years clients' invitations are counted in. */
+    /** The years invitations are counted in. */
     private static final ZoneId ZONE = ZoneId.of("Europe/Zurich");
 
     @Inject
@@ -118,11 +121,13 @@ public class InvitationService {
                         .collect().asList());
     }
 
-    /** How many invitations the client may still send this year; 0 when clients may not. */
-    public Uni<Integer> left(CustomerId customer) {
-        return situation().flatMap(s -> s.obstacle() != null || !s.settings().clientsMayInvite()
-                ? Uni.createFrom().item(0)
-                : sentThisYear(customer).map(n -> Math.max(0, s.settings().perClientPerYear() - n)));
+    /** How many more people they may invite this year; null: no limit; 0 when nobody can invite, or clients may not. */
+    public Uni<Integer> left(Inviter.Kind kind, String id) {
+        return situation().flatMap(s -> {
+            if (s.obstacle() != null || kind == Inviter.Kind.CUSTOMER && !s.settings().clientsMayInvite()) return Uni.createFrom().item(0);
+            var perYear = s.settings().perYear(kind);
+            return perYear == null ? Uni.createFrom().nullItem() : invitedThisYear(kind, id).map(l -> Math.max(0, perYear - l.size()));
+        });
     }
 
     /**
@@ -132,7 +137,7 @@ public class InvitationService {
     public Uni<Invitation> invite(String emailAddress, String language, Inviter by) {
         var address = new EmailAddress(emailAddress == null ? "" : emailAddress.strip().toLowerCase(Locale.ROOT)).checked().address();
         var now = now();
-        return situationToInvite().flatMap(possible -> inviter(by, possible.settings())
+        return situationToInvite().flatMap(possible -> inviter(by, addressKey(address), possible.settings())
                 .flatMap(inviter -> check(address, inviter, now)
                         .flatMap(former -> {
                             var token = token();
@@ -215,23 +220,31 @@ public class InvitationService {
         return settings.sessions().isEmpty() ? Obstacle.NO_SESSION : null;
     }
 
-    /** A client, by the first name the business knows, if clients may invite and this one has invitations left. */
-    private Uni<Inviter> inviter(Inviter by, InvitationSettings settings) {
-        if (!by.customer()) return Uni.createFrom().item(by);
-        if (!settings.clientsMayInvite()) throw CustomerProblem.ClientsMayNotInvite.toException().get();
-        var id = new CustomerId(UUID.fromString(by.id()));
-        return customerService.findOne(id).flatMap(c -> sentThisYear(id).map(n -> {
-            if (n >= settings.perClientPerYear()) {
-                throw CustomerProblem.InvitationLimitReached.toException("%d a year".formatted(settings.perClientPerYear())).get();
+    /**
+     * Who invites, if they have invitations left: another link to someone they invited this year does not count again. A
+     * client, by the first name the business knows, only if clients may invite.
+     */
+    private Uni<Inviter> inviter(Inviter by, String addressKey, InvitationSettings settings) {
+        if (by.customer() && !settings.clientsMayInvite()) throw CustomerProblem.ClientsMayNotInvite.toException().get();
+        var known = !by.customer() ? Uni.createFrom().item(by)
+                : customerService.findOne(new CustomerId(UUID.fromString(by.id())))
+                        .map(c -> new Inviter(by.kind(), by.id(), c.state().person().firstName().content()));
+        var perYear = settings.perYear(by.kind());
+        if (perYear == null) return known;
+        return known.flatMap(inviter -> invitedThisYear(by.kind(), by.id()).map(invited -> {
+            if (invited.size() >= perYear && !invited.contains(addressKey)) {
+                throw CustomerProblem.InvitationLimitReached.toException("%d a year".formatted(perYear)).get();
             }
-            return new Inviter(by.kind(), by.id(), c.state().person().firstName().content());
+            return inviter;
         }));
     }
 
-    private Uni<Integer> sentThisYear(CustomerId customer) {
+    /** The addresses (their hashes) they invited this year, as this kind of inviter. */
+    private Uni<Set<String>> invitedThisYear(Inviter.Kind kind, String id) {
         var year = Instant.now().atZone(ZONE).getYear();
-        return invitations.sentBy(customer.id().toString())
-                .map(l -> (int) l.stream().filter(i -> i.inviter().customer() && i.sentAt().atZone(ZONE).getYear() == year).count());
+        return invitations.sentBy(id).map(l -> l.stream()
+                .filter(i -> i.inviter().kind() == kind && i.sentAt().atZone(ZONE).getYear() == year)
+                .map(Invitation::addressKey).collect(Collectors.toSet()));
     }
 
     /** The invitations sent to the address before, for one it may replace; refused otherwise. */

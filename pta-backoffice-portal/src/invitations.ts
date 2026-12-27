@@ -41,6 +41,13 @@ export function invitationRoutes(api: Router, services: Services, signIn: SignIn
     res.status(201).json({ id: sent.id, address: sent.address, expiresAt: sent.expiresAt });
   });
 
+  /** How many more people who is signed in may invite this year; none given: no limit (the owner). */
+  api.get('/invitations/left', async (req, res) => {
+    const { kind, id } = await inviter(req, res);
+    const { left } = await customers.get<Json>('/invitations/left', inBusiness(req, { query: { kind, inviter: id } })).catch(relay) as Json;
+    res.json({ left });
+  });
+
   /** Its link no longer works. */
   api.delete('/invitations/:id', async (req, res) => {
     await customers.delete(`/invitations/${uuid(req.params.id)}`, inBusiness(req)).catch(relay);
@@ -54,15 +61,19 @@ export function invitationRoutes(api: Router, services: Services, signIn: SignIn
   api.put('/invitation-settings', ownerOnly, async (req, res) => {
     const input = (req.body ?? {}) as Json;
     if (!Array.isArray(input.sessions)) throw problem(400, 'Please choose the sessions to offer.');
+    const limit = (value: unknown) => (Number.isInteger(value) ? value : undefined);
     const body = {
       sessions: input.sessions.map((s: unknown) => bodyUuid(s)),
       clientsMayInvite: input.clientsMayInvite === true,
-      perClientPerYear: Number.isInteger(input.perClientPerYear) ? input.perClientPerYear : undefined,
+      perClientPerYear: limit(input.perClientPerYear), perCoachPerYear: limit(input.perCoachPerYear), perStaffPerYear: limit(input.perStaffPerYear),
     };
     res.json(settings(await customers.put<Json>('/invitation-settings', inBusiness(req, { body })).catch(relay)));
   });
 }
 
 function settings(s: Json): Json {
-  return { sessions: s.sessions ?? [], clientsMayInvite: s.clientsMayInvite === true, perClientPerYear: s.perClientPerYear, obstacle: s.obstacle ?? null };
+  return {
+    sessions: s.sessions ?? [], clientsMayInvite: s.clientsMayInvite === true, perClientPerYear: s.perClientPerYear,
+    perCoachPerYear: s.perCoachPerYear, perStaffPerYear: s.perStaffPerYear, obstacle: s.obstacle ?? null,
+  };
 }

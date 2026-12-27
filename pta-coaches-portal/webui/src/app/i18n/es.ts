@@ -64,6 +64,8 @@ export const es: Messages = {
     actions: "Acciones",
     cancelled: "Cancelada",
     cancel: "Cancelar",
+    noneLeft: "No te quedan invitaciones este año. Aún puedes enviar un nuevo enlace a quien hayas invitado.",
+    left: { one: "Aún puedes invitar a {n} persona este año.", other: "Aún puedes invitar a {n} personas este año." },
   },
   errors: {
     expired: 'Tu sesión ha caducado. Recarga la página para volver a iniciar sesión.',

@@ -287,7 +287,11 @@ export const de: Messages = {
     expired: "Abgelaufen",
     again: "Erneut senden",
     clientsMay: "Auch Kunden dürfen einladen",
-    perClient: "Einladungen pro Kunde und Jahr",
+    perClient: "Eingeladene Personen pro Kunde und Jahr",
+    perCoach: "Eingeladene Personen pro Coach und Jahr",
+    perStaff: "Eingeladene Personen pro Teammitglied und Jahr",
+    noneLeft: "Sie haben dieses Jahr keine Einladung mehr. Wen Sie eingeladen haben, dem können Sie weiterhin einen neuen Link senden.",
+    left: { one: "Sie können dieses Jahr noch {n} Person einladen.", other: "Sie können dieses Jahr noch {n} Personen einladen." },
   },
   customer: {
     cannotShow: 'Dieser Kunde kann nicht angezeigt werden.',

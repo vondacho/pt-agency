@@ -12,16 +12,18 @@ const relay = (f: unknown) => { throw relayDetail(f, UNAVAILABLE); };
 export function invitationRoutes(api: Router, signIn: SignIn, customers: Service): void {
   const user = async (req: Request, res: Response) => (await signIn.user(req, res))!;
 
-  /** Why nobody can invite, if so, and those they sent, the latest first. */
+  /** Why nobody can invite, if so, how many more people they may invite this year, and those they sent, the latest first. */
   api.get('/invitations', async (req, res) => {
     const tenant = tenantOf(req);
     const inviter = (await user(req, res)).sub;
-    const [settings, sent] = await Promise.all([
+    const [settings, sent, left] = await Promise.all([
       customers.get<Json>('/invitation-settings', { tenant }),
       customers.get<Json[]>('/invitations', { tenant, query: { inviter } }),
-    ]).catch(relay) as [Json, Json[]];
+      // not known: the page does without, the limit is the service's to keep
+      customers.get<Json>('/invitations/left', { tenant, query: { kind: 'COACH', inviter } }).catch(() => ({})),
+    ]).catch(relay) as [Json, Json[], Json];
     res.json({
-      obstacle: settings.obstacle ?? null,
+      obstacle: settings.obstacle ?? null, left: left.left,
       sent: sent.map((i) => ({
         id: i.id, address: i.address ?? null, language: i.language, sentAt: i.sentAt, expiresAt: i.expiresAt, state: i.state,
         customer: i.customerName ?? null,

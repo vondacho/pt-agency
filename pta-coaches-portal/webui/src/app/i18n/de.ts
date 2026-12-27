@@ -64,6 +64,8 @@ export const de: Messages = {
     actions: "Aktionen",
     cancelled: "Storniert",
     cancel: "Stornieren",
+    noneLeft: "Sie haben dieses Jahr keine Einladung mehr. Wen Sie eingeladen haben, dem können Sie weiterhin einen neuen Link senden.",
+    left: { one: "Sie können dieses Jahr noch {n} Person einladen.", other: "Sie können dieses Jahr noch {n} Personen einladen." },
   },
   errors: {
     expired: 'Ihre Sitzung ist abgelaufen. Laden Sie die Seite neu, um sich wieder anzumelden.',

@@ -29,8 +29,9 @@ describe('invitations', () => {
     ws.stub.on('GET', '/invitation-settings', { json: { sessions: [], clientsMayInvite: false, perClientPerYear: 5, obstacle: 'NO_SESSION' } });
     ws.stub.on('GET', '/invitations', { json: [{ id: ID, inviter: { kind: 'COACH', id: LEA, name: 'Léa' }, language: 'fr', sentAt: '2026-12-01T10:00:00Z',
       expiresAt: '2026-12-31T10:00:00Z', state: 'USED', customer: 'c', customerName: 'Gina Guest', passGiven: true }] });
+    ws.stub.on('GET', '/invitations/left', { json: { left: 4 } }, { kind: 'COACH', inviter: LEA });
     const res = await request(ws.app).get('/api/invitations?inviter=someone-else').set('Cookie', lea);
-    expect(res.body).toMatchObject({ obstacle: 'NO_SESSION', sent: [{ id: ID, state: 'USED', customer: 'Gina Guest' }] });
+    expect(res.body).toMatchObject({ obstacle: 'NO_SESSION', left: 4, sent: [{ id: ID, state: 'USED', customer: 'Gina Guest' }] });
     expect(ws.stub.received('GET', '/invitations')[0].query.getAll('inviter')).toEqual([LEA]);
   });
 

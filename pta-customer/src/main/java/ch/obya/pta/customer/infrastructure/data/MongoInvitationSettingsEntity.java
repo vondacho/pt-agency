@@ -20,6 +20,8 @@ public class MongoInvitationSettingsEntity extends ReactivePanacheMongoEntityBas
     public List<String> sessions = new ArrayList<>();
     public boolean clientsMayInvite;
     public int perClientPerYear;
+    public Integer perCoachPerYear;
+    public Integer perStaffPerYear;
 
     static MongoInvitationSettingsEntity of(InvitationSettings s, String tenant) {
         var e = new MongoInvitationSettingsEntity();
@@ -27,10 +29,13 @@ public class MongoInvitationSettingsEntity extends ReactivePanacheMongoEntityBas
         e.sessions = s.sessions().stream().map(UUID::toString).toList();
         e.clientsMayInvite = s.clientsMayInvite();
         e.perClientPerYear = s.perClientPerYear();
+        e.perCoachPerYear = s.perCoachPerYear();
+        e.perStaffPerYear = s.perStaffPerYear();
         return e;
     }
 
     InvitationSettings toDomain() {
-        return new InvitationSettings(sessions.stream().map(UUID::fromString).toList(), clientsMayInvite, perClientPerYear);
+        return new InvitationSettings(sessions.stream().map(UUID::fromString).toList(), clientsMayInvite, perClientPerYear,
+                perCoachPerYear, perStaffPerYear);
     }
 }

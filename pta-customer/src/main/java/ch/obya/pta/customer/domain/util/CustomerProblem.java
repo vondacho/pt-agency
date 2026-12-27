@@ -26,7 +26,7 @@ public enum CustomerProblem implements Problem {
     TrialForNewcomers("%s is for newcomers, to try: you have already been a customer."),
     NotASession("%s is not a session: a free pass is for one session."),
     FreePassAlreadyHeld("This customer still has an unused free pass for this session."),
-    InvitationLimitInvalid("A client's yearly invitations are between 1 and %s."),
+    InvitationLimitInvalid("Yearly invitations are between 1 and %s."),
     InvitationsUnavailable("Invitations are not possible: %s."),
     InvitationUnknown("There is no such invitation."),
     InvitationNotOpen("This invitation is no longer open: %s."),

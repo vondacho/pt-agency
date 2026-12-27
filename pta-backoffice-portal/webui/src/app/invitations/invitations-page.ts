@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { moment, problemDetail } from '../api';
 import { ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
-import { type Key, lang, LANG_NAMES, languages, t } from '../i18n/i18n';
+import { type Key, lang, LANG_NAMES, languages, t, tp } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
 import { Invitation, InvitationSettings, InvitationsService } from './invitations.service';
 
@@ -23,6 +23,7 @@ export class InvitationsPage {
   protected readonly auth = inject(AuthService);
 
   protected readonly t = t;
+  protected readonly tp = tp;
   protected readonly moment = moment;
   protected readonly languages = languages;
   protected readonly langNames = LANG_NAMES;
@@ -44,6 +45,10 @@ export class InvitationsPage {
   /** clients invite too, so many times a year each */
   protected readonly clientsMay = signal(false);
   protected readonly perClient = signal(5);
+  protected readonly perCoach = signal(5);
+  protected readonly perStaff = signal(5);
+  /** how many more people a member of the staff may invite this year; undefined: no limit, or not known */
+  protected readonly left = signal<number | undefined>(undefined);
 
   protected readonly address = signal('');
   protected readonly language = signal<string>(lang());
@@ -53,6 +58,9 @@ export class InvitationsPage {
 
   constructor() {
     void this.run(async () => this.show(await this.service.settings()));
+    effect(() => {
+      if (this.auth.me() && !this.auth.owner()) void this.count();
+    });
     let asked = false;
     effect(() => {
       if (!this.auth.owner() || !this.settings() || asked) return;
@@ -91,6 +99,7 @@ export class InvitationsPage {
       this.show(await this.service.save({
         sessions: this.chosen(), clientsMayInvite: this.clientsMay(),
         perClientPerYear: this.clientsMay() ? this.perClient() : this.settings()!.perClientPerYear,
+        perCoachPerYear: this.perCoach(), perStaffPerYear: this.perStaff(),
       }));
       this.done.set(t('invitations.saved'));
     });
@@ -102,7 +111,13 @@ export class InvitationsPage {
       sent();
       this.done.set(t('invitations.sent', { address: to }));
       this.invitations.reload();
+      if (!this.auth.owner()) await this.count();
     });
+  }
+
+  /** The limit is the service's to keep: not known, the form stays. */
+  private async count() {
+    this.left.set(await this.service.left().catch(() => undefined));
   }
 
   private show(settings: InvitationSettings) {
@@ -110,6 +125,8 @@ export class InvitationsPage {
     this.chosen.set(settings.sessions);
     this.clientsMay.set(settings.clientsMayInvite);
     this.perClient.set(settings.perClientPerYear);
+    this.perCoach.set(settings.perCoachPerYear);
+    this.perStaff.set(settings.perStaffPerYear);
   }
 
   private async run(action: () => Promise<void>) {

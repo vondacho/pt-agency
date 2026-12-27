@@ -287,7 +287,11 @@ export const pt: Messages = {
     expired: "Expirado",
     again: "Enviar de novo",
     clientsMay: "Os clientes também podem convidar",
-    perClient: "Convites por cliente e por ano",
+    perClient: "Pessoas convidadas por cliente e por ano",
+    perCoach: "Pessoas convidadas por treinador e por ano",
+    perStaff: "Pessoas convidadas por membro da equipa e por ano",
+    noneLeft: "Não tem mais convites este ano. Ainda pode enviar uma nova ligação a quem já convidou.",
+    left: { one: "Ainda pode convidar {n} pessoa este ano.", other: "Ainda pode convidar {n} pessoas este ano." },
   },
   customer: {
     cannotShow: 'Este cliente não pode ser mostrado.',

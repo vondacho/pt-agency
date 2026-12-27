@@ -5,7 +5,7 @@ import { backOffice } from './setup.ts';
 const ZUMBA = '50000000-0000-0000-0000-000000000003';
 const GUEST = '20000000-0000-0000-0000-00000000000c';
 const ID = '90000000-0000-0000-0000-000000000001';
-const SETTINGS = { sessions: [ZUMBA], clientsMayInvite: false, perClientPerYear: 5 };
+const SETTINGS = { sessions: [ZUMBA], clientsMayInvite: false, perClientPerYear: 5, perCoachPerYear: 4, perStaffPerYear: 3 };
 let bo: Awaited<ReturnType<typeof backOffice>>;
 let dana: string;
 let owner: string;
@@ -61,6 +61,13 @@ describe('invitations', () => {
     expect(res.body[0]).toMatchObject({ inviter: 'Marco', inviterKind: 'COACH', state: 'USED', customer: { id: GUEST, name: 'Gina Guest' }, session: 'Zumba' });
     expect(res.body[0].address).toBeUndefined();
     expect(res.body[1]).toMatchObject({ address: 'other@example.test', state: 'SENT' });
+  });
+
+  it('are counted for who is signed in', async () => {
+    bo.stub.on('GET', '/invitations/left', { json: { left: 2 } }, { kind: 'STAFF', inviter: 'dana' });
+    bo.stub.on('GET', '/invitations/left', { json: {} }, { kind: 'OWNER', inviter: 'francois' });
+    expect((await request(bo.app).get('/api/invitations/left?inviter=x').set('Cookie', dana)).body).toEqual({ left: 2 });
+    expect((await request(bo.app).get('/api/invitations/left').set('Cookie', owner)).body).toEqual({});
   });
 
   it('are cancelled', async () => {

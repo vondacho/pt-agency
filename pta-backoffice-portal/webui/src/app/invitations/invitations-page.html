@@ -17,6 +17,9 @@
   } @else {
     <section class="panel" data-invite>
       <h2>{{ t('invitations.invite') }}</h2>
+      @if (left() === 0) {
+        <p>{{ t('invitations.noneLeft') }}</p>
+      } @else {
       <form class="form" (submit)="$event.preventDefault(); send()">
         <label class="field"><span>{{ t('invitations.address') }}</span>
           <input type="email" name="address" required autocomplete="off" maxlength="254" [value]="address()" (input)="address.set($any($event.target).value)">
@@ -28,11 +31,12 @@
             </select>
           </label>
         }
-        <p class="muted wide">{{ t('invitations.terms') }}</p>
+        <p class="muted wide">{{ t('invitations.terms') }} @if (left(); as n) { {{ tp('invitations.left', n) }} }</p>
         <div class="actions wide">
           <button type="submit" class="button is-primary" [disabled]="busy() || !address().trim()">{{ t('invitations.send') }}</button>
         </div>
       </form>
+      }
     </section>
   }
 
@@ -52,6 +56,12 @@
         <label class="field inline wide">
           <input type="checkbox" name="clientsMayInvite" [checked]="clientsMay()" (change)="clientsMay.set($any($event.target).checked)">
           {{ t('invitations.clientsMay') }}
+        </label>
+        <label class="field"><span>{{ t('invitations.perCoach') }}</span>
+          <input type="number" name="perCoachPerYear" required min="1" max="100" step="1" [value]="perCoach()" (input)="perCoach.set($any($event.target).valueAsNumber)">
+        </label>
+        <label class="field"><span>{{ t('invitations.perStaff') }}</span>
+          <input type="number" name="perStaffPerYear" required min="1" max="100" step="1" [value]="perStaff()" (input)="perStaff.set($any($event.target).valueAsNumber)">
         </label>
         @if (clientsMay()) {
           <label class="field"><span>{{ t('invitations.perClient') }}</span>

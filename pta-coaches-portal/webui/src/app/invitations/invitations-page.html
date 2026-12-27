@@ -16,6 +16,9 @@
     @default {
       <section class="panel" data-invite>
         <h2>{{ t('invitations.invite') }}</h2>
+        @if (m.left === 0) {
+          <p>{{ t('invitations.noneLeft') }}</p>
+        } @else {
         <form class="form" (submit)="$event.preventDefault(); send()">
           <label class="field"><span>{{ t('invitations.address') }}</span>
             <input type="email" name="address" required autocomplete="off" maxlength="254" [value]="address()" (input)="address.set($any($event.target).value)">
@@ -27,11 +30,12 @@
               </select>
             </label>
           }
-          <p class="muted wide">{{ t('invitations.terms') }}</p>
+          <p class="muted wide">{{ t('invitations.terms') }} @if (m.left) { {{ tp('invitations.left', m.left) }} }</p>
           <div class="actions wide">
             <button type="submit" class="button is-primary" [disabled]="busy() || !address().trim()">{{ t('invitations.send') }}</button>
           </div>
         </form>
+        }
       </section>
     }
   }

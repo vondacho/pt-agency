@@ -240,6 +240,12 @@ components:
         perClientPerYear:
           type: integer
           format: int32
+        perCoachPerYear:
+          type: integer
+          format: int32
+        perStaffPerYear:
+          type: integer
+          format: int32
         obstacle:
           type: string
     State:
@@ -1151,6 +1157,37 @@ paths:
         schema:
           type: string
           pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /invitations/left:
+    get:
+      parameters:
+      - name: inviter
+        in: query
+        schema:
+          type: string
+      - name: kind
+        in: query
+        schema:
+          $ref: "#/components/schemas/Kind"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Left"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Left"
+      summary: Left
+      tags:
+      - Invitation Resource
   /invitations/left/{customer}:
     get:
       parameters:

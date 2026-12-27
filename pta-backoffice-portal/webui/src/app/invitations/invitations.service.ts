@@ -23,6 +23,8 @@ export interface InvitationSettings {
   sessions: string[];
   clientsMayInvite: boolean;
   perClientPerYear: number;
+  perCoachPerYear: number;
+  perStaffPerYear: number;
   /** why nobody can invite; none when it is possible */
   obstacle?: 'DEMO' | 'NO_SESSION' | 'NO_SITE' | null;
 }
@@ -38,6 +40,11 @@ export class InvitationsService {
   /** Sends an invitation, in place of an open one to the same address. */
   send(address: string, language: string): Promise<{ address: string; expiresAt: string }> {
     return firstValueFrom(this.http.post<{ address: string; expiresAt: string }>('/api/invitations', { address, language }));
+  }
+
+  /** How many more people who is signed in may invite this year; undefined: no limit. */
+  async left(): Promise<number | undefined> {
+    return (await firstValueFrom(this.http.get<{ left?: number }>('/api/invitations/left'))).left;
   }
 
   cancel(id: string): Promise<void> {

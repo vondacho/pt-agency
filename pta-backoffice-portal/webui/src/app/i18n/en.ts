@@ -286,7 +286,11 @@ export const en = {
     expired: "Expired",
     again: "Send again",
     clientsMay: "Clients may invite too",
-    perClient: "Invitations per client and year",
+    perClient: "People invited per client and year",
+    perCoach: "People invited per coach and year",
+    perStaff: "People invited per staff member and year",
+    noneLeft: "You have no invitation left this year. You can still send a new link to someone you invited.",
+    left: { one: "You can invite {n} more person this year.", other: "You can invite {n} more people this year." },
   },
   customer: {
     cannotShow: 'This customer cannot be shown.',
