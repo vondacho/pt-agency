@@ -67,22 +67,27 @@
 
           @case ('place') {
             <div class="card">
-              <h3>{{ t('overview.venue') }}</h3>
               @if (o.venue; as venue) {
-                <p class="name">{{ venue.name }}</p>
-                @if (venue.address) {
-                  <p>{{ venue.address }}</p>
-                }
-                @if (venue.accessNotes) {
-                  <p class="secondary">{{ venue.accessNotes }}</p>
-                }
-                @if (pins().length) {
-                  <pta-map-toggle [pins]="pins()" [country]="venue.country" />
-                }
+                <div class="place">
+                  <div class="where">
+                    <h3>{{ t('overview.venue') }}</h3>
+                    <p class="name">{{ venue.name }}</p>
+                    @if (venue.address) {
+                      <p>{{ venue.address }}</p>
+                    }
+                    @if (venue.accessNotes) {
+                      <p class="secondary">{{ venue.accessNotes }}</p>
+                    }
+                  </div>
+                  @if (pins().length) {
+                    <pta-map-toggle class="corner" [pins]="pins()" [country]="venue.country" />
+                  }
+                </div>
                 @if (venue.mapUrl; as url) {
                   <a class="link" [href]="url" target="_blank" rel="noopener noreferrer">{{ t('overview.openMap') }}<span class="visually-hidden">{{ t('overview.newTab') }}</span></a>
                 }
               } @else {
+                <h3>{{ t('overview.venue') }}</h3>
                 <p class="name">{{ o.session.location }}</p>
               }
             </div>
