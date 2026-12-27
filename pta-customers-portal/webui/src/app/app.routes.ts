@@ -29,6 +29,7 @@ export const routes: Routes = [
   { path: 'me/complete', component: CompleteProfilePage, title: 'titles.complete' },
   { path: 'me/training', loadComponent: () => import('./training/training-profile-page').then(m => m.TrainingProfilePage), title: 'titles.training' },
   { path: 'me/programs', loadComponent: () => import('./training/program-page').then(m => m.ProgramPage), title: 'titles.programs' },
+  { path: 'me/library', loadComponent: () => import('./library/library-page').then(m => m.LibraryPage), title: 'titles.library' },
   { path: 'contact', component: InfoPage, data: { topic: 'contact' }, title: 'titles.contact' },
   { path: 'terms', component: InfoPage, data: { topic: 'terms' }, title: 'titles.terms' },
   { path: 'privacy', component: InfoPage, data: { topic: 'privacy' }, title: 'titles.privacy' },

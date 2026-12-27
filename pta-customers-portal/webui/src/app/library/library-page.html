@@ -1,0 +1,57 @@
+<section class="page" aria-labelledby="library-title">
+  <header class="page-header">
+    <a class="back" routerLink="/">{{ t('common.home') }}</a>
+    <h1 id="library-title">{{ t('library.title') }}</h1>
+  </header>
+
+  @if (!loaded()) {
+    <div class="skeleton" aria-busy="true"></div>
+  } @else if (!me().authenticated) {
+    <p class="notice">{{ t('profile.pleaseBefore') }} <a [href]="themes.signInUrl()">{{ t('profile.signIn') }}</a>{{ t('library.pleaseAfter') }}</p>
+  } @else if (!me().linked) {
+    <p class="notice">{{ t('profile.notComplete') }} <a routerLink="/me/complete">{{ t('common.completeProfile') }}</a>.</p>
+  } @else if (loadError(); as message) {
+    <p class="notice is-error" role="alert">{{ message }} <button type="button" class="link" (click)="load()">{{ t('common.tryAgain') }}</button></p>
+  } @else {
+    @if (library(); as mine) {
+      @if (!mine.products.length && !mine.packs.length) {
+        <p class="notice">{{ t('library.none') }} <a routerLink="/shop">{{ t('library.toShop') }}</a></p>
+      }
+      @for (p of mine.products; track p.id) {
+        <article class="bought" [attr.data-product]="p.id">
+          <h2>{{ translated(p.name, p.names) }}</h2>
+          <p class="meta">{{ t('library.boughtOn', { date: shortDate(p.boughtAt) }) }}</p>
+          @for (c of p.contents; track c.id) {
+            <div class="content">
+              <p><a [href]="fileUrl(p, c)" target="_blank" rel="noopener noreferrer">{{ c.title }}</a> <span class="meta">{{ kindLabel(c) }}</span></p>
+              @switch (kind(c)) {
+                @case ('audio') { <audio controls preload="none" [src]="fileUrl(p, c)" [attr.aria-label]="c.title"></audio> }
+                @case ('video') { <video controls preload="none" playsinline [src]="fileUrl(p, c)" [attr.aria-label]="c.title"></video> }
+                @case ('image') { <img [src]="fileUrl(p, c)" [alt]="c.title" loading="lazy"> }
+              }
+            </div>
+          } @empty {
+            <p class="meta">{{ t('library.empty') }}</p>
+          }
+        </article>
+      }
+      @for (p of mine.packs; track p.id) {
+        <article class="bought" [attr.data-pack]="p.id">
+          <h2>{{ inLang(p.title, lang()) }}</h2>
+          <p class="meta">{{ t('library.boughtOn', { date: shortDate(p.boughtAt) }) }}</p>
+          @if (inLang(p.description, lang()); as d) { <p>{{ d }}</p> }
+          @for (e of p.exercises; track e.id) {
+            <section class="exercise">
+              <h3>{{ inLang(e.name, lang()) }}</h3>
+              <pta-exercise-details [exercise]="e" [picture]="packPictureUrl" />
+            </section>
+          } @empty {
+            <p class="meta">{{ t('library.empty') }}</p>
+          }
+        </article>
+      }
+    } @else {
+      <div class="skeleton" aria-busy="true"></div>
+    }
+  }
+</section>

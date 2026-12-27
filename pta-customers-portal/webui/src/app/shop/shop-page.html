@@ -28,7 +28,7 @@
         <div class="items" role="list">
           @for (item of group.items; track item.id) {
             @let o = offer(item);
-            <article class="item" role="listitem" [attr.data-article]="item.id" [class.is-owned]="o.kind === 'owned'">
+            <article class="item" role="listitem" [attr.data-article]="item.id" [class.is-owned]="o.kind === 'owned' || has(item)">
               <header>
                 <h3>{{ translated(item.name, item.names) }}</h3>
                 <p class="price">{{ price(item.price) }}</p>
@@ -38,6 +38,8 @@
                   <li>{{ t('shop.programFact') }}</li>
                 } @else if (item.kind === 'PRODUCT') {
                   <li>{{ t('shop.productFact') }}</li>
+                } @else if (item.kind === 'EXERCISES' || item.kind === 'DIGITAL') {
+                  <li>{{ t('shop.onlineFact') }}</li>
                 } @else {
                   <li>{{ item.duration }}</li>
                   <li>{{ item.sessions ? tp('shop.sessions', item.sessions) : t('shop.unlimited') }}</li>
@@ -45,6 +47,12 @@
               </ul>
               @if (item.description) {
                 <p class="description">{{ translated(item.description, item.descriptions) }}</p>
+              }
+              @if (item.holds?.length) {
+                <p class="opens-title">{{ t('shop.holds') }}</p>
+                <ul class="opens">
+                  @for (title of item.holds; track $index) { <li>{{ title }}</li> }
+                </ul>
               }
               @if (item.opens.length) {
                 <p class="opens-title">{{ t('shop.givesAccess') }}</p>
@@ -57,8 +65,11 @@
               <footer>
                 @if (item.soldOut) {
                   <span class="state">{{ t('shop.soldOut') }}</span>
-                } @else if ((item.kind === 'PROGRAM' || item.kind === 'PRODUCT') && o.kind !== 'sign-in' && o.kind !== 'not-linked') {
-                  <!-- a programme or a product: bought online, theirs once paid; never requested at the desk -->
+                } @else if (has(item)) {
+                  <span class="state is-owned">{{ t('shop.youHaveIt') }}</span>
+                  <a class="action is-link" routerLink="/me/library">{{ t('shop.open') }}</a>
+                } @else if (onlineOnly(item) && o.kind !== 'sign-in' && o.kind !== 'not-linked') {
+                  <!-- bought online, theirs once paid; never requested at the desk -->
                   @if (catalogue.online()) {
                     <button type="button" class="action is-primary" [disabled]="pending() === item.id" (click)="payNow(item)">
                       {{ t(pending() === item.id ? 'shop.opening' : 'shop.buyOnline', { price: price(item.price) }) }}

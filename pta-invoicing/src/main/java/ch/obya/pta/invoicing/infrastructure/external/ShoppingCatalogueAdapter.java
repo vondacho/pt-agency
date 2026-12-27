@@ -1,5 +1,6 @@
 package ch.obya.pta.invoicing.infrastructure.external;
 
+import java.util.Map;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
@@ -24,7 +25,7 @@ public class ShoppingCatalogueAdapter implements Catalogue {
 
     /** The part of pta-shopping's article representation needed here. */
     public record ArticleView(Ref id, Content name, Validity validity, Price price, Set<Tag> profile, Appointment appointment,
-                              UUID program, Boolean soldOut) {
+                              UUID program, Boolean soldOut, UUID pack, java.util.List<Map<String, Object>> contents) {
     }
 
     public record Appointment(java.util.List<FormatPrice> formats) {
@@ -66,23 +67,34 @@ public class ShoppingCatalogueAdapter implements Catalogue {
                 .map(a -> new Article(id, a.name().content(), a.price() == null ? null : a.price().value(), offered(a),
                         a.appointment() == null || !onSale(a) ? java.util.Map.of() : a.appointment().formats().stream()
                                 .collect(java.util.stream.Collectors.toMap(FormatPrice::format, FormatPrice::price)),
-                        isProgram(a) ? a.program() : null, isProduct(a), Boolean.TRUE.equals(a.soldOut())))
+                        isProgram(a) ? a.program() : null, isProduct(a), Boolean.TRUE.equals(a.soldOut()),
+                        isPack(a) ? a.pack() : null, isDigital(a), a.contents() == null || a.contents().isEmpty()))
                 .onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
                         ? InvoicingProblem.UnknownArticle.toException(id).get()
                         : InvoicingProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
     }
 
-    /** A subscription, a pass, a programme or a product, on sale today. */
+    /** A subscription, a pass, a programme, a pack of exercises or a product, on sale today. */
     private static boolean offered(ArticleView article) {
         var kind = article.profile() != null
                 && (article.profile().contains(new Tag("SUBSCRIPTION")) || article.profile().contains(new Tag("PASS")) || isProgram(article)
-                || isProduct(article));
+                || isPack(article) || isDigital(article) || isProduct(article));
         return kind && onSale(article);
     }
 
     /** A programme: one of the business's templates, the customer's own once bought. */
     private static boolean isProgram(ArticleView article) {
         return article.profile() != null && article.profile().contains(new Tag("PROGRAM")) && article.program() != null;
+    }
+
+    /** A pack of exercises (one of the business's, pta-training's): the customer opens it in their account. */
+    private static boolean isPack(ArticleView article) {
+        return article.profile() != null && article.profile().contains(new Tag("EXERCISES")) && article.pack() != null;
+    }
+
+    /** A digital product: files and links, opened in the customer's account. */
+    private static boolean isDigital(ArticleView article) {
+        return article.profile() != null && article.profile().contains(new Tag("DIGITAL"));
     }
 
     /** A physical product: paid online, collected at the studio. */

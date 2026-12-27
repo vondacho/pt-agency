@@ -12,7 +12,7 @@ import { hasStarted } from '../sessions/schedule';
 import { SessionActions } from '../sessions/session-actions';
 import { Session, shortTime } from '../sessions/session.model';
 import { ThemeService } from '../theme/theme.service';
-import { amount, MyPayments, toCollect } from '../shop/payment.service';
+import { amount, MyPayments, opensOnline, toCollect } from '../shop/payment.service';
 
 /** How many coming bookings the home space lists. */
 const NEXT_BOOKINGS = 5;
@@ -49,6 +49,7 @@ export class HomePage {
     return [...waiting, ...all.filter(p => !toCollect(p))].slice(0, Math.max(5, waiting.length));
   });
   protected readonly toCollect = toCollect;
+  protected readonly opensOnline = opensOnline;
   protected readonly amount = amount;
 
   protected readonly me = this.auth.me;

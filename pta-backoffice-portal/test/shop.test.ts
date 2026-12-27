@@ -54,6 +54,55 @@ describe('the articles', () => {
     expect(sent.profile).toEqual(expect.arrayContaining([{ name: 'SUBSCRIPTION' }, { name: 'ONE_YEAR' }]));
   });
 
+  it('hold the files and links of a digital product', async () => {
+    const id = '61000000-0000-0000-0000-000000000004';
+    const file = '61000000-0000-0000-0001-000000000002';
+    bo.stub.on('POST', `/articles/${id}/contents/files`, { status: 201, json: { id: file, title: 'Plan', contentType: 'application/pdf', size: 9 } });
+    const added = await post(`/api/articles/${id}/contents/files?name=Plan.pdf`).set('Content-Type', 'application/pdf').send(Buffer.from('%PDF-1.7 '));
+    expect([added.status, added.body.title]).toEqual([201, 'Plan']);
+    const [sent] = bo.stub.received('POST', `/articles/${id}/contents/files`);
+    expect(sent.query.get('name')).toBe('Plan.pdf');
+    const big = await post(`/api/articles/${id}/contents/files?name=big.mp4`).set('Content-Type', 'video/mp4').send(Buffer.alloc(25 * 1024 * 1024 + 1));
+    expect(big.status).toBe(413);
+
+    bo.stub.on('POST', `/articles/${id}/contents/links`, { status: 400, json: { detail: 'A video is linked by its address, starting with https://.' } });
+    const link = await post(`/api/articles/${id}/contents/links`).send({ title: 'Video', url: 'vimeo.com/1', id: 'x' });
+    expect([link.status, link.body.detail]).toEqual([400, 'A video is linked by its address, starting with https://.']);
+    expect(bo.stub.received('POST', `/articles/${id}/contents/links`)[0].body).toEqual({ title: 'Video', url: 'vimeo.com/1' });
+
+    bo.stub.on('GET', `/articles/${id}/contents/${file}`, { body: Buffer.from('%PDF-1.7 '), type: 'application/pdf' });
+    const opened = await request(bo.app).get(`/api/articles/${id}/contents/${file}`).set('Cookie', dana);
+    expect([opened.status, opened.type]).toEqual([200, 'application/pdf']);
+    bo.stub.on('DELETE', `/articles/${id}/contents/${file}`, { status: 204 });
+    expect((await request(bo.app).delete(`/api/articles/${id}/contents/${file}`).set('Cookie', dana).set('X-PTA-Request', '1')).status).toBe(204);
+  });
+
+  it('are not removed once customers bought what they hold', async () => {
+    const id = '61000000-0000-0000-0000-000000000004';
+    const contents = [{ id: '61000000-0000-0000-0001-000000000001', title: 'Video', url: 'https://vimeo.com/76979871' }];
+    bo.stub.on('GET', `/articles/${id}`, { json: { ...article(id, 'Warm-up', yearAgo, null, 'DIGITAL'), contents } });
+    bo.stub.on('DELETE', `/articles/${id}`, { status: 204 });
+    const remove = (force: boolean) => request(bo.app).delete(`/api/articles/${id}?force=${force}`).set('Cookie', dana).set('X-PTA-Request', '1');
+    bo.stub.on('GET', `/articles/${id}/sold`, { json: { sold: true } });
+    expect((await remove(true)).status).toBe(409);
+    bo.stub.on('GET', `/articles/${id}/sold`, { status: 500 });
+    expect((await remove(true)).status).toBe(502);
+    expect(bo.stub.received('DELETE', `/articles/${id}`)).toHaveLength(0);
+    expect((await remove(false)).status).toBe(204);
+    bo.stub.on('GET', `/articles/${id}/sold`, { json: { sold: false } });
+    expect((await remove(true)).status).toBe(204);
+  });
+
+  it('sell one of the packs of exercises of the business', async () => {
+    const pack = '73000000-0000-0000-0000-000000000011';
+    bo.stub.on('GET', '/packs', { json: [{ id: pack, title: { fr: 'Cardio latino' }, exercises: ['a', 'b'], price: 19 }] });
+    const packs = await request(bo.app).get('/api/articles/packs').set('Cookie', dana);
+    expect(packs.body).toEqual([{ id: pack, title: { fr: 'Cardio latino' }, exercises: 2 }]);
+    bo.stub.on('POST', '/articles', { status: 201, json: { id: PASS } });
+    await post('/api/articles').send({ name: 'Latin', description: 'Dance', validFrom: day, price: 15, profile: ['EXERCISES'], grants: [], pack });
+    expect(bo.stub.received('POST', '/articles')[0].body).toMatchObject({ pack, profile: [{ name: 'EXERCISES' }] });
+  });
+
   it('are sold out or not, kept when a change says nothing of it', async () => {
     const id = '61000000-0000-0000-0000-000000000003';
     bo.stub.on('GET', `/articles/${id}`, { json: { ...article(id, 'T-shirt', yearAgo, null, 'PRODUCT'), soldOut: true } });

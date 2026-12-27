@@ -17,7 +17,11 @@ public record Tag(String name) {
         /** a programme of exercises (one of the business's templates, pta-training's), the customer's own once bought */
         PROGRAM,
         /** a physical product (a drink, equipment…): paid online, collected at the studio */
-        PRODUCT;
+        PRODUCT,
+        /** a digital product (files, links to videos): paid online, opened in the customer's account */
+        DIGITAL,
+        /** a pack of exercises (one of the business's, pta-training's): paid online, opened in the customer's account */
+        EXERCISES;
 
         public Tag toTag() {
             return from(this);

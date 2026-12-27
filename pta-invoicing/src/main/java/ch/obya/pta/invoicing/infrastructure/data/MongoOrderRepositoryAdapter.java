@@ -71,6 +71,12 @@ public class MongoOrderRepositoryAdapter implements OrderRepository {
     }
 
     @Override
+    public Uni<Boolean> sold(UUID article) {
+        return MongoOrderEntity.count(tenant.filter(Filters.and(Filters.eq("articleId", article.toString()),
+                Filters.in("status", Order.Status.PAID.name(), Order.Status.ACTIVATED.name())))).map(n -> n > 0);
+    }
+
+    @Override
     public Uni<List<Order>> findToCollect() {
         return MongoOrderEntity.<MongoOrderEntity>find(tenant.filter(Filters.and(Filters.eq("status", Order.Status.ACTIVATED.name()),
                         Filters.eq("product", true), Filters.eq("handedOverAt", null))), Sorts.ascending("createdAt"))

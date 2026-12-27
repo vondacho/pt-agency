@@ -11,6 +11,7 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
 @RegisterForReflection(classNames = {
         "ch.obya.pta.shopping.domain.vo.AppointmentDetails$Format",
         "ch.obya.pta.shopping.infrastructure.data.postgresql.ArticleDocument",
+        "ch.obya.pta.shopping.infrastructure.data.postgresql.ArticleDocument$ContentDocument",
         "ch.obya.pta.shopping.infrastructure.data.postgresql.ArticleDocument$Format",
         "ch.obya.pta.shopping.infrastructure.data.postgresql.ArticleDocument$Translated"
 })

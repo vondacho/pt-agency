@@ -34,6 +34,10 @@ public class OrderDocument {
     /** For a pack bought by another business: that business. */
     public String buyer;
     public String program;
+    /** For a pack of exercises bought by a customer: the pack. */
+    public String pack;
+    /** For a digital product: opened in the customer's account. */
+    public boolean digital;
     /** For a physical product: collected at the studio, when it was handed over. */
     public boolean product;
     public Instant handedOverAt;
@@ -51,6 +55,8 @@ public class OrderDocument {
             licence(e.buyer);
             program(e.program == null ? null : UUID.fromString(e.program));
             product(e.product, e.handedOverAt);
+            pack(e.pack == null ? null : UUID.fromString(e.pack));
+            digital(e.digital);
             this.version = version;
         }
     }
@@ -79,6 +85,8 @@ public class OrderDocument {
         d.buyer = order.buyer();
         d.program = order.program() == null ? null : order.program().toString();
         d.product = order.isProduct();
+        d.pack = order.pack() == null ? null : order.pack().toString();
+        d.digital = order.isDigital();
         d.handedOverAt = order.handedOverAt();
         return d;
     }

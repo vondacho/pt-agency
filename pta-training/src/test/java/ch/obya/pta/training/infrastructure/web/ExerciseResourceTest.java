@@ -60,6 +60,9 @@ class ExerciseResourceTest {
 
         var picture = as(DevSeed.LUISA).contentType("image/png").body(PNG).post("/exercises/" + id + "/pictures")
                 .then().statusCode(201).body("contentType", equalTo("image/png")).extract().<String>path("name");
+        // as the portals ask
+        as(DevSeed.LUISA).header("Accept", "application/json, application/problem+json;q=0.9").get("/exercises/" + id + "/pictures/" + picture)
+                .then().statusCode(200).contentType("image/png");
         as(DevSeed.LUISA).get("/exercises/" + id + "/pictures/" + picture).then().statusCode(200)
                 .contentType("image/png").header("Cache-Control", "public, max-age=86400");
         as(DevSeed.FRANCOIS).get("/exercises/" + id + "/pictures/" + picture).then().statusCode(404);

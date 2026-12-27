@@ -1,10 +1,16 @@
-import type { Router } from 'express';
+import express, { type Router } from 'express';
 import {
-  bodyDate, bodyNumber, bodyText, bodyTexts, bodyUuid, flag, list, problem, relayDetail, today, uuid,
+  bodyDate, bodyNumber, bodyText, bodyTexts, bodyUuid, flag, list, problem, relayDetail, text, today, uuid,
 } from '@pta/portal-kit';
+import { sendFile } from './files.ts';
 import { compareIgnoringCase, inBusiness, type Json, type Services } from './services.ts';
 
 const UNAVAILABLE = 'The articles are temporarily unavailable.';
+const PACKS_UNAVAILABLE = 'The packs of exercises are temporarily unavailable.';
+/** The largest file of a digital product (pta-shopping's rule). */
+export const MAX_FILE = 25 * 1024 * 1024;
+/** Sending or reading such a file, in milliseconds. */
+const FILE_TIMEOUT = 60_000;
 
 /** An article as the back office shows and edits it; onSale: whether it is on sale today. */
 export function articleView(a: Json, day: string): Json {
@@ -29,6 +35,8 @@ export function articleView(a: Json, day: string): Json {
     onSale: from != null && from <= day && (to == null || to >= day),
     program: a.program ?? null,
     soldOut: a.soldOut === true,
+    pack: a.pack ?? null,
+    contents: a.contents ?? [],
     translations: a.translations ?? {},
   };
 }
@@ -52,6 +60,7 @@ function toArticle(input: Json): Json {
       whatToBring: bodyText(course.whatToBring), cancellationHours: bodyNumber(course.cancellationHours),
     } : null,
     program: input.program,
+    pack: input.pack,
     // left out: the shop keeps what it knows
     soldOut: input.soldOut,
     // left out (not {}): the shop keeps those it has
@@ -96,7 +105,7 @@ function required(body: unknown): Json {
   const input = {
     name: bodyText(b.name), description: bodyText(b.description), validFrom: bodyDate(b.validFrom),
     validTo: bodyDate(b.validTo), price: bodyNumber(b.price), profile: bodyTexts(b.profile), grants: bodyTexts(b.grants),
-    quotaMin: bodyNumber(b.quotaMin), quotaMax: bodyNumber(b.quotaMax), course: b.course, program: bodyUuid(b.program),
+    quotaMin: bodyNumber(b.quotaMin), quotaMax: bodyNumber(b.quotaMax), course: b.course, program: bodyUuid(b.program), pack: bodyUuid(b.pack),
     soldOut: typeof b.soldOut === 'boolean' ? b.soldOut : undefined, translations: translationsOf(b.translations),
   };
   if (!input.name?.trim() || !input.description?.trim() || input.validFrom == null || input.price == null) {
@@ -128,6 +137,38 @@ export function shopRoutes(api: Router, services: Services): void {
     res.json(programs.map((p) => ({ id: String(p.id), title: String(p.title), weeks: typeof p.weeks === 'number' ? Math.trunc(p.weeks) : null }))
       .sort((a, b) => compareIgnoringCase(a.title, b.title)));
   });
+  /** The business's packs of exercises (pta-training's), for an article to sell to its customers. */
+  api.get('/articles/packs', async (req, res) => {
+    const packs = await services.training.get<Json[]>('/packs', inBusiness(req)).catch((f) => { throw relayDetail(f, PACKS_UNAVAILABLE); });
+    res.json(packs.map((p) => ({ id: String(p.id), title: p.title ?? {}, exercises: Array.isArray(p.exercises) ? p.exercises.length : 0 })));
+  });
+
+  // what a digital product gives access to: files, and links to videos hosted elsewhere
+  api.post('/articles/:id/contents/files', express.raw({ type: () => true, limit: MAX_FILE }), async (req, res) => {
+    const id = uuid(req.params.id);
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) throw problem(400, 'The file is empty.');
+    res.status(201).json(await shopping.post(`/articles/${id}/contents/files`, inBusiness(req, {
+      query: { name: text(req.query.name), title: text(req.query.title) }, timeout: FILE_TIMEOUT,
+      bytes: { contentType: 'application/octet-stream', data: req.body } })).catch(relay));
+  });
+  api.post('/articles/:id/contents/links', async (req, res) => {
+    const id = uuid(req.params.id);
+    const link = { title: bodyText(req.body?.title), url: bodyText(req.body?.url) };
+    res.status(201).json(await shopping.post(`/articles/${id}/contents/links`, inBusiness(req, { body: link })).catch(relay));
+  });
+  /** One of its files, as the customers who bought it open it. */
+  api.get('/articles/:id/contents/:content', async (req, res) => {
+    const id = uuid(req.params.id);
+    const content = uuid(req.params.content);
+    const file = await shopping.bytes(`/articles/${id}/contents/${content}`, inBusiness(req, { timeout: FILE_TIMEOUT })).catch(relay);
+    sendFile(req, res, file!);
+  });
+  api.delete('/articles/:id/contents/:content', async (req, res) => {
+    const id = uuid(req.params.id);
+    const content = uuid(req.params.content);
+    await shopping.delete(`/articles/${id}/contents/${content}`, inBusiness(req)).catch(relay);
+    res.status(204).end();
+  });
   api.get('/articles/:id', async (req, res) => {
     const id = uuid(req.params.id);
     res.json(articleView(await shopping.get(`/articles/${id}`, inBusiness(req)).catch(relay), today()));
@@ -147,10 +188,20 @@ export function shopRoutes(api: Router, services: Services): void {
     await shopping.put(`/articles/${id}`, inBusiness(req, { body: article })).catch(relay);
     res.json(articleView(await shopping.get(`/articles/${id}`, inBusiness(req)).catch(relay), today()));
   });
-  /** Closes the article (no longer on sale, kept for the subscriptions holding it); {@code force}: removes it. */
+  /**
+   * Closes the article (no longer on sale, kept for the subscriptions holding it); {@code force}: removes it, but a
+   * digital product customers bought: they open it for good.
+   */
   api.delete('/articles/:id', async (req, res) => {
     const id = uuid(req.params.id);
-    await shopping.delete(`/articles/${id}`, inBusiness(req, { query: { force: flag(req.query.force) } })).catch(relay);
+    const force = flag(req.query.force);
+    if (force) {
+      const article = await shopping.get<Json>(`/articles/${id}`, inBusiness(req)).catch(relay);
+      if (article.contents?.length && (await services.invoicing.get<Json>(`/articles/${id}/sold`, inBusiness(req)).catch(relay)).sold !== false) {
+        throw problem(409, 'Customers bought this product and still open it: close it instead of removing it.');
+      }
+    }
+    await shopping.delete(`/articles/${id}`, inBusiness(req, { query: { force } })).catch(relay);
     res.status(204).end();
   });
 }

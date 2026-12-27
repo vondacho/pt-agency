@@ -1,5 +1,6 @@
 package ch.obya.pta.training.infrastructure.web;
 
+import ch.obya.pta.training.domain.Purchase;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -68,6 +69,14 @@ public class PackResource {
     public record GrantInput(UUID pack, UUID order) {
     }
 
+    public record SoldInput(UUID customer, UUID order) {
+    }
+
+    /** A pack a customer bought: its exercises as the library has them now (one removed is left out). */
+    public record BoughtView(UUID pack, Map<String, String> title, Map<String, String> description, UUID order, Instant at,
+                             List<Exercise> exercises) {
+    }
+
     @Inject
     PackService service;
 
@@ -128,6 +137,23 @@ public class PackResource {
     public Uni<Licence> grant(GrantInput input) {
         if (input == null || input.pack() == null || input.order() == null) throw new BadRequestException("The pack and its order are required.");
         return service.grant(input.pack(), input.order());
+    }
+
+    /** The pack, paid with the order, opened to the customer of the business (pta-invoicing, once paid): idempotent. */
+    @POST
+    @Path("/packs/{id}/sold")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Uni<Purchase> sold(@RestPath UUID id, SoldInput input) {
+        if (input == null || input.customer() == null || input.order() == null) throw new BadRequestException("The customer and the order are required.");
+        return service.sold(id, input.customer(), input.order());
+    }
+
+    /** The packs the customer bought in the business's shop, the latest first: what they open in their account. */
+    @GET
+    @Path("/customers/{customer}/packs")
+    public Uni<List<BoughtView>> boughtBy(@RestPath UUID customer) {
+        return service.boughtBy(customer).map(l -> l.stream().map(h -> new BoughtView(h.purchase().pack(), h.purchase().title(),
+                h.purchase().description(), h.purchase().order(), h.purchase().at(), h.exercises())).toList());
     }
 
     @GET

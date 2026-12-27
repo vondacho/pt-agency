@@ -1,5 +1,10 @@
 package ch.obya.pta.shopping.infrastructure.web;
 
+import org.jboss.resteasy.reactive.RestPath;
+import ch.obya.pta.shopping.domain.vo.Content;
+import java.util.UUID;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.MediaType;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -100,6 +105,7 @@ public class ArticleResource {
                 input.appointment(),
                 input.program(),
                 input.soldOut(),
+                input.pack(),
                 input.translations());
     }
 
@@ -117,7 +123,8 @@ public class ArticleResource {
                 .describe(input.course())
                 .offer(input.appointment())
                 .sells(input.program())
-                .soldOut(input.soldOut()));
+                .soldOut(input.soldOut())
+                .sellsPack(input.pack()));
     }
 
     @ResponseStatus(204)
@@ -149,6 +156,41 @@ public class ArticleResource {
     @Path("/{id}/naming")
     public Uni<Void> rename(ArticleId id, @RestQuery Name name, @RestQuery Text description) {
         return service.modify(id, article -> article.rename(name, description));
+    }
+
+    public record NewLink(String title, String url) {
+    }
+
+    /** Adds a file to a digital product (the request's body, at most 25 MB; its type is told by its first bytes). */
+    @ResponseStatus(201)
+    @POST
+    @Path("/{id}/contents/files")
+    @Consumes(MediaType.WILDCARD)
+    public Uni<Content> addFile(ArticleId id, @RestQuery String name, @RestQuery String title, byte[] bytes) {
+        return service.addFile(id, title, name, bytes);
+    }
+
+    /** Adds a link to a video hosted elsewhere to a digital product. */
+    @ResponseStatus(201)
+    @POST
+    @Path("/{id}/contents/links")
+    public Uni<Content> addLink(ArticleId id, NewLink link) {
+        return service.addLink(id, link == null ? null : link.title(), link == null ? null : link.url());
+    }
+
+    @GET
+    @Path("/{id}/contents/{content}")
+    @Produces(MediaType.WILDCARD)
+    public Uni<Response> file(ArticleId id, @RestPath UUID content) {
+        return service.file(id, content).map(f -> Response.ok(f.bytes(), f.content().contentType())
+                .header("X-Content-Type-Options", "nosniff").build());
+    }
+
+    @ResponseStatus(204)
+    @DELETE
+    @Path("/{id}/contents/{content}")
+    public Uni<Void> removeContent(ArticleId id, @RestPath UUID content) {
+        return service.removeContent(id, content);
     }
 
     @ResponseStatus(204)

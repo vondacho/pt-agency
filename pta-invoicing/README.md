@@ -1,7 +1,7 @@
 # pta-invoicing
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-invoicing.yml/badge.svg)
 
-Subscriptions, passes, programmes and products bought online, paid through [Stripe Checkout](https://docs.stripe.com/payments/checkout):
+Subscriptions, passes, programmes, packs of exercises and products bought online, paid through [Stripe Checkout](https://docs.stripe.com/payments/checkout):
 the participant pays on Stripe's hosted page, so no card data reaches the coach. Orders live in PostgreSQL (schema
 `invoicing`, a row per order, its state a JSONB document; tables by Liquibase, see pta-storage); an order is saved
 only if unchanged since read, so a notification and a reconciliation settling it at once cannot both win: the loser reads again.
@@ -34,6 +34,12 @@ pta-customer). An abandoned checkout becomes `EXPIRED`, a refused asynchronous p
   made, and the order (`product: true`) is `ACTIVATED` as soon as paid. `GET /orders/to-collect` lists those not
   collected yet, oldest first; `POST /orders/{id}/hand-over` marks one as handed over (`handedOverAt`), for good. A
   product `soldOut` is refused before any payment (`SoldOut`, 409); a checkout already open then can still be paid.
+- A **digital product** (tagged `DIGITAL`: files and links kept by pta-shopping) and a **pack of exercises** (tagged
+  `EXERCISES`, naming one of the business's packs) are paid online and opened in the customer's account, for good. The
+  order says so (`digital: true`, `pack`); a digital product is `ACTIVATED` as soon as paid, a pack once pta-training
+  opened it to the customer (`POST /packs/{id}/sold`). One bought already is refused (`AlreadyBought`, 409), as is a
+  digital product with nothing to open yet (`NotForSale`, 422). `GET /articles/{id}/sold` says whether customers paid
+  for an article, so that what they hold is not removed.
 
 ## A pack of exercises bought by a business
 

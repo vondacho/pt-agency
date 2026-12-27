@@ -19,20 +19,27 @@ import ch.obya.pta.common.tenant.TenantHeadersFactory;
 import ch.obya.pta.invoicing.application.CustomerAccounts;
 import ch.obya.pta.invoicing.application.Programmes;
 
-/** A programme bought: the customer's copy of the template, made by pta-training in the business of the order. */
+/**
+ * A programme bought: the customer's copy of the template; a pack of exercises bought: opened to the customer. Both by
+ * pta-training, in the business of the order.
+ */
 @ApplicationScoped
 public class TrainingProgrammesAdapter implements Programmes {
 
     public record Sold(UUID customer, UUID order) {
     }
 
-    @Path("/programs")
+    @Path("/")
     @RegisterRestClient(configKey = "training")
     @RegisterClientHeaders(TenantHeadersFactory.class)
     public interface TrainingClient {
         @POST
-        @Path("/{template}/sold")
+        @Path("/programs/{template}/sold")
         Uni<Map<String, Object>> sold(@RestPath UUID template, Sold sold);
+
+        @POST
+        @Path("/packs/{pack}/sold")
+        Uni<Map<String, Object>> packSold(@RestPath UUID pack, Sold sold);
     }
 
     @RestClient
@@ -40,7 +47,16 @@ public class TrainingProgrammesAdapter implements Programmes {
 
     @Override
     public Uni<CustomerAccounts.Activation> assign(UUID customer, UUID template, UUID order) {
-        return client.sold(template, new Sold(customer, order))
+        return activation(client.sold(template, new Sold(customer, order)));
+    }
+
+    @Override
+    public Uni<CustomerAccounts.Activation> open(UUID customer, UUID pack, UUID order) {
+        return activation(client.packSold(pack, new Sold(customer, order)));
+    }
+
+    private static Uni<CustomerAccounts.Activation> activation(Uni<Map<String, Object>> call) {
+        return call
                 .<CustomerAccounts.Activation>replaceWith(new CustomerAccounts.Activation.Done())
                 .onFailure().recoverWithItem(f -> {
                     var refused = f instanceof WebApplicationException wae && wae.getResponse().getStatus() < 500;

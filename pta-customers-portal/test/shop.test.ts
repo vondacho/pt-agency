@@ -32,7 +32,7 @@ describe("the catalogue and the participant's space", () => {
     s.stub.reset();
     onSale = [card, monthly];
     s.stub.on('GET', '/articles', articles((t, sale) => {
-      if (t === 'SUBSCRIPTION,PASS,PROGRAM,PRODUCT' && sale === 'true') return onSale;
+      if (t === 'SUBSCRIPTION,PASS,PROGRAM,EXERCISES,DIGITAL,PRODUCT' && sale === 'true') return onSale;
       if (t === 'SUBSCRIPTION,PASS,SESSION' && sale === 'false') return [card, monthly, summer];
       if (t === 'SESSION') return sessions;
       return undefined;
@@ -83,6 +83,20 @@ describe("the catalogue and the participant's space", () => {
       ['Monthly group pass', 'SUBSCRIPTION', undefined], ['Steel bottle', 'PRODUCT', false], ['T-shirt', 'PRODUCT', true]]);
     const asked = await request(s.app).post('/api/me/subscription-requests').set('Cookie', s.alice).set(SPA)
       .send({ articleId: bottle.id.id });
+    expect([asked.status, asked.body.detail]).toEqual([422, 'A product is bought online.']);
+  });
+
+  it('sells what is opened online, telling what it holds but never where', async () => {
+    const warmUp = { ...article(randomUUID(), 'Warm-up', 12, ['DIGITAL'], []),
+      contents: [{ id: randomUUID(), title: 'The video', url: 'https://vimeo.com/76979871' }] };
+    const empty = article(randomUUID(), 'Soon', 5, ['DIGITAL'], []);
+    const pack = { ...article(randomUUID(), 'Latin cardio', 15, ['EXERCISES'], []), pack: randomUUID() };
+    onSale = [warmUp, empty, pack, monthly];
+    const c = await request(s.app).get('/api/catalogue');
+    expect(c.body.map((i: any) => [i.name, i.kind, i.holds])).toEqual([['Monthly group pass', 'SUBSCRIPTION', undefined],
+      ['Latin cardio', 'EXERCISES', undefined], ['Warm-up', 'DIGITAL', ['The video']]]);
+    expect(JSON.stringify(c.body)).not.toContain('vimeo');
+    const asked = await request(s.app).post('/api/me/subscription-requests').set('Cookie', s.alice).set(SPA).send({ articleId: warmUp.id.id });
     expect([asked.status, asked.body.detail]).toEqual([422, 'A product is bought online.']);
   });
 

@@ -200,4 +200,83 @@ describe('ArticleFormPage', () => {
     saved.flush({ ...saved.request.body, onSale: true });
     await fixture.whenStable();
   });
+
+  it("sells one of the business's packs of exercises", async () => {
+    const fixture = TestBed.createComponent(ArticleFormPage);
+    fixture.detectChanges();
+    http.expectOne('/api/articles').flush([]);
+    const page = fixture.nativeElement as HTMLElement;
+    set(page, 'name', 'Latin cardio');
+    set(page, 'description', 'At home');
+    page.querySelector<HTMLInputElement>('input[value=EXERCISES]')!.click();
+    fixture.detectChanges();
+    http.expectOne('/api/articles/packs').flush([{ id: 'k1', title: { fr: 'Cardio latino' }, exercises: 2 }, { id: 'k2', title: { en: 'Empty' }, exercises: 0 }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const select = page.querySelector<HTMLSelectElement>('[formcontrolname=pack]')!;
+    expect([...select.options].map(o => [o.textContent?.trim(), o.disabled])).toEqual([
+      ['Choose the pack it sells', false], ['Cardio latino · 2 exercises', false], ['Empty · 0 exercises', true]]);
+    expect(page.querySelector('[formcontrolname=quotaMax]')).toBeNull();
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    http.expectNone('/api/articles');
+    select.value = 'k1';
+    select.dispatchEvent(new Event('change'));
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    expect(http.expectOne('/api/articles').request.body).toMatchObject({ profile: ['EXERCISES'], pack: 'k1', quotaMax: null });
+  });
+
+  it('holds the files and videos of a digital product, once saved', async () => {
+    const fixture = TestBed.createComponent(ArticleFormPage);
+    fixture.detectChanges();
+    http.expectOne('/api/articles').flush([]);
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLInputElement>('input[value=DIGITAL]')!.click();
+    fixture.detectChanges();
+    expect(page.querySelector('[data-save-first]')).not.toBeNull();
+    expect(page.querySelector('input[type=file]')).toBeNull();
+
+    fixture.componentRef.setInput('id', 'd1');
+    fixture.detectChanges();
+    http.expectOne('/api/articles/d1').flush({ id: 'd1', name: 'Warm-up', description: '-', validFrom: '2026-01-01', price: 12, profile: ['DIGITAL'],
+      grants: [], onSale: true, contents: [{ id: 'c1', title: 'The video', url: 'https://vimeo.com/1' }] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const listed = () => [...page.querySelectorAll('[data-content] a')].map(a => [a.textContent, a.getAttribute('href')]);
+    expect(listed()).toEqual([['The video', 'https://vimeo.com/1']]);
+
+    // dropped: a file too large is refused before it is sent
+    const drop = async (...files: File[]) => {
+      const event = new Event('drop', { bubbles: true, cancelable: true });
+      Object.assign(event, { dataTransfer: { files } });
+      page.querySelector('.drop-zone')!.dispatchEvent(event);
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const big = new File(['x'], 'long.mp4');
+    Object.defineProperty(big, 'size', { value: 26 * 1024 * 1024 });
+    await drop(big);
+    http.expectNone(r => r.method === 'POST');
+    expect(page.querySelector('pta-article-contents [role=alert]')?.textContent).toContain('long.mp4 is over 25 MB');
+
+    void drop(new File(['%PDF-'], 'Plan.pdf'));
+    const sent = http.expectOne('/api/articles/d1/contents/files?name=Plan.pdf');
+    expect(sent.request.headers.get('X-PTA-Request')).toBe('1');
+    sent.flush({ id: 'c2', title: 'Plan', fileName: 'Plan.pdf', contentType: 'application/pdf', size: 2_621_440 });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(listed()[1]).toEqual(['Plan', '/api/articles/d1/contents/c2']);
+    expect(page.querySelector('[data-content=c2]')?.textContent).toContain('Plan.pdf · 2.5 MB');
+
+    // removing asks first
+    const remove = page.querySelector<HTMLButtonElement>('[data-content=c1] button')!;
+    remove.click();
+    fixture.detectChanges();
+    expect(page.querySelector('pta-article-contents')?.textContent).toContain('will no longer have it either');
+    remove.click();
+    http.expectOne('/api/articles/d1/contents/c1').flush(null);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(listed().map(([title]) => title)).toEqual(['Plan']);
+  });
 });

@@ -6,13 +6,19 @@ SPA and relays its API calls (`/api/**`) to pta-shopping, pta-customer, pta-book
 the business it serves. It stores no data.
 
 - **Free session**: on a customer's page, the owner gives one session of the article chosen, valid one month from today.
-- **Articles**: the shop's sessions, subscriptions, passes, programmes and products; create, change, close (no longer on sale) or
+- **Articles**: the shop's sessions, subscriptions, passes, programmes, packs of exercises and products; create, change, close (no longer on sale) or
   remove. A programme (`PROGRAM`) sells one of the business's templates (pta-training's, chosen in the form): once
   paid online, the customer gets their own copy, assigned to them, which their coach may adapt.
   A product (`PRODUCT`) is paid online and collected at the studio; a switch says it is **sold out** (still shown, not
   sold). A product from before they were sold online has no such tag: it is in the shop once saved again.
+  A pack of exercises (`EXERCISES`) sells one of the business's packs (the Marketplace page's, published or not), at the
+  article's price; a digital product (`DIGITAL`) gives access to files (25 MB each at most) and links to videos hosted
+  elsewhere, added to the article once it is saved. Both are paid online and opened by the customer in their account,
+  for good: a digital product customers bought cannot be removed, only closed. Without files nor links, it is not in
+  the shop.
   The form asks what the article is (group class: `SESSION` and `COURSE`; personal training: `SESSION` and
-  `PERSONAL_TRAINING`; another session: `SESSION`; subscription, pass, programme or product), how long a subscription
+  `PERSONAL_TRAINING`; another session: `SESSION`; subscription, pass, programme, pack of exercises, digital or physical
+  product), how long a subscription
   or pass is valid, and themes, the usual ones or the business's own (`ZUMBA`); the tags are written from these
   (`webui/src/app/articles/badges.ts`). A subscription or pass opens a session when it grants **all** the session's
   tags: the form shows which open a session, or which sessions one opens. How a session is booked as an appointment

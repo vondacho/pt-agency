@@ -26,6 +26,7 @@ import ch.obya.pta.common.util.search.AttributeFilter;
 import ch.obya.pta.shopping.domain.aggregate.Article;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.AppointmentDetails;
+import ch.obya.pta.shopping.domain.vo.Content;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
@@ -62,6 +63,21 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
     public Integer appointmentMinutes;
     /** the programme template sold, for a PROGRAM article */
     public String program;
+
+    /** the pack of exercises sold, for an EXERCISES article */
+    public String pack;
+
+    /** what a DIGITAL article gives access to: files (their bytes in {@code article_file}) and links */
+    public List<ContentDocument> contents;
+
+    public static class ContentDocument {
+        public String id;
+        public String title;
+        public String url;
+        public String fileName;
+        public String contentType;
+        public Long size;
+    }
 
     /** for a PRODUCT article: none is left for now; null: some are */
     public Boolean soldOut;
@@ -129,12 +145,15 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || translations != null) {
+        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || pack != null || contents != null || translations != null) {
             article.modify()
                     .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
                             Map.Entry::getKey, e -> e.getValue().toDomain())))
                     .sells(program == null ? null : UUID.fromString(program))
                     .soldOut(soldOut)
+                    .sellsPack(pack == null ? null : UUID.fromString(pack))
+                    .contents(contents == null ? null : contents.stream()
+                            .map(c -> new Content(UUID.fromString(c.id), c.title, c.url, c.fileName, c.contentType, c.size)).toList())
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
                             appointmentFormats == null ? List.of() : appointmentFormats.stream()
@@ -176,6 +195,17 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
         this.equipmentIncluded = appointment == null ? null : appointment.equipmentIncluded();
         this.program = state.program() == null ? null : state.program().toString();
         this.soldOut = state.soldOut() ? true : null;
+        this.pack = state.pack() == null ? null : state.pack().toString();
+        this.contents = state.contents().isEmpty() ? null : state.contents().stream().map(c -> {
+            var document = new ContentDocument();
+            document.id = c.id().toString();
+            document.title = c.title();
+            document.url = c.url();
+            document.fileName = c.fileName();
+            document.contentType = c.contentType();
+            document.size = c.size();
+            return document;
+        }).collect(Collectors.toCollection(ArrayList::new));
         this.translations = state.translations().isEmpty() ? null : new HashMap<>();
         state.translations().forEach((language, t) -> {
             var document = new TranslationDocument();

@@ -67,3 +67,18 @@ databaseChangeLog:
                 updated_at timestamptz not null,
                 primary key (tenant_id, exercise, name)
               );
+  - changeSet:
+      id: 1.1.0-purchase
+      author: pt-agency
+      comment: The packs customers bought in their business's shop.
+      changes:
+        - sql:
+            sql: >
+              create table purchase (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index purchase_tenant_customer on purchase (tenant_id, (data->>'customer'));

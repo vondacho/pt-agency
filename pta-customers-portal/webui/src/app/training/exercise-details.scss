@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+p {
+  margin: 0.25rem 0;
+}
+
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+
+  img {
+    width: 8rem;
+    height: 6rem;
+    border-radius: 0.4rem;
+    object-fit: cover;
+  }
+}
+
+.steps {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+}
+
+@media print {
+  .no-print {
+    display: none;
+  }
+}
+
+a {
+  color: var(--accent);
+}

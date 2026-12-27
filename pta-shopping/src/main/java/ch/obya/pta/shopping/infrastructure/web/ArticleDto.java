@@ -30,6 +30,10 @@ public record ArticleDto(
         java.util.UUID program,
         /* for a PRODUCT article: none is left for now; absent from a change: kept */
         Boolean soldOut,
+        /* the pack of exercises sold (pta-training's), for an EXERCISES article */
+        java.util.UUID pack,
+        /* what a DIGITAL article gives access to: files and links; read only, changed by /articles/{id}/contents */
+        java.util.List<ch.obya.pta.shopping.domain.vo.Content> contents,
         /* the words translated, by language; absent from a change: kept */
         Map<String, Translation> translations
 ) {
@@ -48,6 +52,8 @@ public record ArticleDto(
                 .appointment(state.appointment())
                 .program(state.program())
                 .soldOut(state.soldOut())
+                .pack(state.pack())
+                .contents(state.contents().isEmpty() ? null : state.contents())
                 .translations(state.translations())
                 .build();
     }

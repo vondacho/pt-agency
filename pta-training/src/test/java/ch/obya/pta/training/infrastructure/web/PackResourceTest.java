@@ -82,6 +82,31 @@ class PackResourceTest {
     }
 
     @Test
+    void a_customer_who_bought_a_pack_opens_its_exercises_as_they_were_sold() {
+        var customer = UUID.randomUUID().toString();
+        var order = UUID.randomUUID().toString();
+        // a draft: not offered to other businesses, sold in the business's own shop
+        var draft = Map.of("title", Map.of("en", "At home"), "exercises", List.of(DEADLIFT), "price", 12.5, "currency", "EUR");
+        var id = as(DevSeed.FRANCOIS).body(draft).post("/packs").then().statusCode(201).extract().<String>path("id");
+        as(DevSeed.FRANCOIS).get("/customers/" + customer + "/packs").then().statusCode(200).body("size()", equalTo(0));
+
+        as(DevSeed.FRANCOIS).body(Map.of("customer", customer, "order", order)).post("/packs/" + id + "/sold").then().statusCode(200);
+        // once: a second notification changes nothing; another business's pack is not theirs to open
+        as(DevSeed.FRANCOIS).body(Map.of("customer", customer, "order", UUID.randomUUID().toString())).post("/packs/" + id + "/sold")
+                .then().statusCode(200).body("order", equalTo(order));
+        as(DevSeed.LUISA).body(Map.of("customer", customer, "order", order)).post("/packs/" + id + "/sold").then().statusCode(404);
+        as(DevSeed.LUISA).get("/customers/" + customer + "/packs").then().statusCode(200).body("size()", equalTo(0));
+
+        // the pack emptied since: what was sold stays theirs
+        as(DevSeed.FRANCOIS).body(Map.of("title", Map.of("en", "Renamed"), "exercises", List.of())).put("/packs/" + id).then().statusCode(200);
+        as(DevSeed.FRANCOIS).get("/customers/" + customer + "/packs").then().statusCode(200).body("pack", contains(id))
+                .body("[0].title.en", equalTo("At home")).body("[0].exercises.id", contains(DEADLIFT))
+                .body("[0].exercises[0].instructions.en", containsString("hips back"));
+        as(DevSeed.FRANCOIS).delete("/packs/" + id).then().statusCode(400).body("detail", containsString("withdraw"));
+        as(DevSeed.FRANCOIS).body(Map.of("customer", UUID.randomUUID().toString(), "order", order)).post("/packs/" + id + "/sold").then().statusCode(400);
+    }
+
+    @Test
     void a_business_does_not_buy_its_own_pack_and_invoicing_reads_any() {
         as(DevSeed.LUISA).body(Map.of("pack", DevSeed.LATIN_PACK.toString(), "order", UUID.randomUUID().toString())).post("/licences")
                 .then().statusCode(400);

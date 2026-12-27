@@ -7,7 +7,7 @@ import { MySubscriptionsService } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
 import { addDays, today } from '../sessions/calendar';
 import { CatalogueService } from './catalogue.service';
-import { MAX_DAYS_AHEAD, PaymentService } from './payment.service';
+import { MAX_DAYS_AHEAD, MyPayments, opensOnline, PaymentService } from './payment.service';
 import { ThemeService } from '../theme/theme.service';
 import { t, tp } from '../i18n/i18n';
 import { translated } from '../i18n/translated';
@@ -52,6 +52,19 @@ export class ShopPage {
   protected readonly pending = signal<string | null>(null);
   protected readonly errors = signal<Record<string, string>>({});
 
+  private readonly myPayments = inject(MyPayments).payments;
+  /** The digital products and packs of exercises they bought. */
+  private readonly bought = computed(() => new Set((this.myPayments.hasValue() ? this.myPayments.value() : []).filter(opensOnline).map(p => p.articleId)));
+
+  /** Bought online only, theirs once paid; never requested at the desk. */
+  protected onlineOnly(item: CatalogueItem): boolean {
+    return item.kind !== 'SUBSCRIPTION' && item.kind !== 'PASS';
+  }
+
+  protected has(item: CatalogueItem): boolean {
+    return this.bought().has(item.id);
+  }
+
   protected offer(item: CatalogueItem) {
     return offerFor(item, this.me(), this.mine());
   }
@@ -75,7 +88,7 @@ export class ShopPage {
     await this.run(item, () => this.payments.pay(item.id, this.startDate()));
   }
 
-  /** A programme or a product: no start to choose, theirs from the day it is paid. */
+  /** A programme, a pack of exercises or a product: no start to choose, theirs from the day it is paid. */
   protected async payNow(item: CatalogueItem) {
     this.startDate.set(this.today);
     await this.pay(item);

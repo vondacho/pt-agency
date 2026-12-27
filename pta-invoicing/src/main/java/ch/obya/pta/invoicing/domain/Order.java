@@ -17,6 +17,7 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
  * ({@code appointment}: the slot held for them in pta-booking, in a {@code format}).
  * <p>
  * A physical product ({@code product}) is ACTIVATED once paid: it then waits at the studio until handed over.
+ * A digital product ({@code digital}) or a pack of exercises ({@code pack}) is then the customer's to open, for good.
  * <p>
  * PENDING (checkout open) → PAID → ACTIVATED (the subscription exists in pta-customer, or the appointment is booked);
  * PENDING → EXPIRED (checkout abandoned) or FAILED (payment refused); PAID or ACTIVATED → REFUNDED (the slot was lost
@@ -65,6 +66,10 @@ public class Order {
     private String buyer;
     /** For a programme bought by a customer: the template (pta-training's) their own copy is made of, once paid. */
     private UUID program;
+    /** For a pack of exercises bought by a customer: the pack (pta-training's) they open in their account, once paid. */
+    private UUID pack;
+    /** A digital product: its files and links are opened in the customer's account, once paid. */
+    private boolean digital;
     /** A physical product, collected at the studio: when it was handed over, null until then. */
     private boolean product;
     private Instant handedOverAt;
@@ -152,6 +157,26 @@ public class Order {
 
     public boolean isProgram() {
         return program != null;
+    }
+
+    /** The pack of exercises an order sells to a customer (as stored, or once the article is known). */
+    public Order pack(UUID pack) {
+        this.pack = pack;
+        return this;
+    }
+
+    public boolean isPack() {
+        return pack != null;
+    }
+
+    /** The order of a digital product, as stored or once the article is known. */
+    public Order digital(boolean digital) {
+        this.digital = digital;
+        return this;
+    }
+
+    public boolean isDigital() {
+        return digital;
     }
 
     /** The order of a physical product, as stored or once the article is known. */

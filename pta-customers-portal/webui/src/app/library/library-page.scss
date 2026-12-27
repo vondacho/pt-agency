@@ -1,0 +1,76 @@
+:host {
+  display: block;
+}
+
+.page-header {
+  margin-bottom: 1rem;
+
+  h1 {
+    margin: 0.25rem 0 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 700;
+  }
+}
+
+.back {
+  font-size: 0.9rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.bought {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+
+  h2 {
+    margin: 0 0 0.25rem;
+  }
+
+  p {
+    margin: 0.25rem 0 0.5rem;
+  }
+}
+
+.meta {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.content,
+.exercise {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+
+  h3 {
+    margin: 0 0 0.25rem;
+  }
+}
+
+.content + .content,
+.exercise + .exercise {
+  margin-top: 0.75rem;
+}
+
+audio,
+video,
+.content img {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  border-radius: 0.4rem;
+}
+
+.content img {
+  width: auto;
+  max-width: 100%;
+  max-height: 24rem;
+}
+
+.content a {
+  margin-right: 0.35rem;
+  color: var(--accent);
+}

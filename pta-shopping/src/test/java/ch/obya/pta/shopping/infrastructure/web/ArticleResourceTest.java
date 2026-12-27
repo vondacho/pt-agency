@@ -1,5 +1,6 @@
 package ch.obya.pta.shopping.infrastructure.web;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 
+import static ch.obya.pta.shopping.Tenancy.LUISA;
 import static ch.obya.pta.shopping.Tenancy.FRANCOIS;
 import static ch.obya.pta.shopping.Tenancy.as;
 import static org.hamcrest.Matchers.contains;
@@ -217,6 +219,85 @@ class ArticleResourceTest {
                          "validity":{"from":"2026-01-01"},"price":{"value":49.0},"profile":[{"name":"PASS"}],"grants":[],
                          "program":"%s"}""".formatted(name, template))
                 .when().post().then().statusCode(400).body("code", equalTo("ProgramInvalid"));
+    }
+
+    private static final String ARTICLE = """
+            {"name":{"content":"%s"},"description":{"content":"-"},"validity":{"from":"2026-01-01"},
+             "price":{"value":24.0},"profile":[{"name":"%s"}],"grants":[]%s}""";
+
+    private static String created(String tag, String more) {
+        return as(FRANCOIS).contentType("application/json").body(ARTICLE.formatted("Article " + System.nanoTime(), tag, more))
+                .when().post().then().statusCode(201).extract().path("id");
+    }
+
+    @Test
+    void a_digital_product_gives_access_to_files_and_links() {
+        var id = created("DIGITAL", "");
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200).body("contents", nullValue());
+
+        var pdf = "%PDF-1.7 the training plan".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        // its type is told by its first bytes, whatever is claimed
+        String file = as(FRANCOIS).contentType("application/octet-stream").queryParam("name", "Training plan.pdf").body(pdf)
+                .when().post("/{id}/contents/files", id).then().statusCode(201)
+                .body("title", equalTo("Training plan"), "contentType", equalTo("application/pdf"), "size", equalTo(pdf.length))
+                .extract().path("id");
+        String link = as(FRANCOIS).contentType("application/json").body("{\"title\":\"The warm-up\",\"url\":\"https://vimeo.com/76979871\"}")
+                .when().post("/{id}/contents/links", id).then().statusCode(201).extract().path("id");
+        // as the portals ask, for JSON or for anything
+        for (var accept : List.of("application/json, application/problem+json;q=0.9", "*/*")) {
+            var bytes = as(FRANCOIS).header("Accept", accept).when().get("/{id}/contents/{c}", id, file).then().statusCode(200)
+                    .contentType("application/pdf").extract().asByteArray();
+            org.assertj.core.api.Assertions.assertThat(bytes).isEqualTo(pdf);
+        }
+        as(FRANCOIS).when().get("/{id}/contents/{c}", id, link).then().statusCode(404);
+        as(LUISA).when().get("/{id}/contents/{c}", id, file).then().statusCode(404);
+
+        // a change of the article keeps them, in their order
+        as(FRANCOIS).contentType("application/json").body(ARTICLE.formatted("Plan " + System.nanoTime(), "DIGITAL", ""))
+                .when().put("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200).body("contents.id", equalTo(List.of(file, link)));
+
+        as(FRANCOIS).when().delete("/{id}/contents/{c}", id, file).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200).body("contents.id", equalTo(List.of(link)));
+        as(FRANCOIS).when().get("/{id}/contents/{c}", id, file).then().statusCode(404);
+    }
+
+    @Test
+    void a_large_file_is_kept_and_a_larger_one_refused() {
+        var id = created("DIGITAL", "");
+        var sound = new byte[25 * 1024 * 1024];
+        sound[0] = 'I';
+        sound[1] = 'D';
+        sound[2] = '3';
+        as(FRANCOIS).contentType("audio/mpeg").queryParam("name", "breath.mp3").body(sound)
+                .when().post("/{id}/contents/files", id).then().statusCode(201).body("contentType", equalTo("audio/mpeg"));
+        as(FRANCOIS).contentType("audio/mpeg").queryParam("name", "breath.mp3").body(java.util.Arrays.copyOf(sound, sound.length + 1))
+                .when().post("/{id}/contents/files", id).then().statusCode(400).body("code", equalTo("ContentInvalid"));
+    }
+
+    @Test
+    void what_is_not_a_digital_products_content_is_refused() {
+        var id = created("DIGITAL", "");
+        as(FRANCOIS).contentType("application/pdf").queryParam("name", "plan.pdf").body("<html>not a plan</html>".getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .when().post("/{id}/contents/files", id).then().statusCode(400).body("code", equalTo("ContentInvalid"));
+        for (var url : List.of("http://example.test/video", "javascript:alert(1)", "https://user@example.test/", "")) {
+            as(FRANCOIS).contentType("application/json").body("{\"title\":\"A video\",\"url\":\"%s\"}".formatted(url))
+                    .when().post("/{id}/contents/links", id).then().statusCode(400).body("code", equalTo("ContentInvalid"));
+        }
+        var bottle = created("DRINK", "");
+        as(FRANCOIS).contentType("application/json").body("{\"title\":\"A video\",\"url\":\"https://vimeo.com/76979871\"}")
+                .when().post("/{id}/contents/links", bottle).then().statusCode(400).body("code", equalTo("ContentInvalid"));
+    }
+
+    @Test
+    void a_pack_of_exercises_names_the_pack_it_sells() {
+        var pack = java.util.UUID.randomUUID();
+        var id = created("EXERCISES", ",\"pack\":\"%s\"".formatted(pack));
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200).body("pack", equalTo(pack.toString()));
+        as(FRANCOIS).contentType("application/json").body(ARTICLE.formatted("Pack " + System.nanoTime(), "EXERCISES", ""))
+                .when().post().then().statusCode(400).body("code", equalTo("PackInvalid"));
+        as(FRANCOIS).contentType("application/json").body(ARTICLE.formatted("Pack " + System.nanoTime(), "DRINK", ",\"pack\":\"%s\"".formatted(pack)))
+                .when().post().then().statusCode(400).body("code", equalTo("PackInvalid"));
     }
 
     @Test

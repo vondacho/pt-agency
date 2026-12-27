@@ -17,6 +17,7 @@ import ch.obya.pta.common.domain.vo.Validity;
 import ch.obya.pta.shopping.domain.aggregate.Article;
 import ch.obya.pta.shopping.domain.vo.AppointmentDetails;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
+import ch.obya.pta.shopping.domain.vo.Content;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
@@ -59,8 +60,40 @@ public class ArticleDocument {
     /** for a PRODUCT article: none is left for now; null: some are */
     public Boolean soldOut;
 
+    /** the pack of exercises sold, for an EXERCISES article */
+    public UUID pack;
+
+    /** what a DIGITAL article gives access to: files (their bytes in {@code article_file}) and links */
+    public List<ContentDocument> contents;
+
     /** the words translated, by language */
     public Map<String, Translated> translations;
+
+    /** A file or a link of a digital product. */
+    public static class ContentDocument {
+        public UUID id;
+        public String title;
+        public String url;
+        public String fileName;
+        public String contentType;
+        public Long size;
+
+        public ContentDocument() {
+        }
+
+        public ContentDocument(Content c) {
+            id = c.id();
+            title = c.title();
+            url = c.url();
+            fileName = c.fileName();
+            contentType = c.contentType();
+            size = c.size();
+        }
+
+        Content toDomain() {
+            return new Content(id, title, url, fileName, contentType, size);
+        }
+    }
 
     /** An article's words in another language; null: not translated. */
     public static class Translated {
@@ -112,12 +145,14 @@ public class ArticleDocument {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || translations != null) {
+        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || pack != null || contents != null || translations != null) {
             article.modify()
                     .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
                             Map.Entry::getKey, e -> e.getValue().toDomain())))
                     .sells(program)
                     .soldOut(soldOut)
+                    .sellsPack(pack)
+                    .contents(contents == null ? null : contents.stream().map(ContentDocument::toDomain).toList())
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
                             appointmentFormats == null ? List.of() : appointmentFormats.stream()
@@ -159,6 +194,9 @@ public class ArticleDocument {
         }
         d.program = state.program();
         d.soldOut = state.soldOut() ? true : null;
+        d.pack = state.pack();
+        d.contents = state.contents().isEmpty() ? null : state.contents().stream().map(ContentDocument::new)
+                .collect(Collectors.toCollection(ArrayList::new));
         if (!state.translations().isEmpty()) {
             d.translations = new TreeMap<>();
             state.translations().forEach((language, t) -> d.translations.put(language, new Translated(t)));

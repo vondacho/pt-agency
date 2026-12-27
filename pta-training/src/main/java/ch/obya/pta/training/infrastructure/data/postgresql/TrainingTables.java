@@ -30,6 +30,7 @@ public class TrainingTables {
     private Documents<ExerciseDocument> exercises;
     private Documents<PackDocument> packs;
     private Documents<LicenceDocument> licences;
+    private Documents<PurchaseDocument> purchases;
     private Documents<AdoptionDocument> adoptions;
     private Documents<ProgramDocument> programs;
     private Documents<AnamnesisDocument> anamneses;
@@ -39,6 +40,7 @@ public class TrainingTables {
         exercises = new Documents<>(pool, json, SCHEMA, "exercise", ExerciseDocument.class);
         packs = new Documents<>(pool, json, SCHEMA, "pack", PackDocument.class);
         licences = new Documents<>(pool, json, SCHEMA, "licence", LicenceDocument.class);
+        purchases = new Documents<>(pool, json, SCHEMA, "purchase", PurchaseDocument.class);
         adoptions = new Documents<>(pool, json, SCHEMA, "adoption", AdoptionDocument.class);
         programs = new Documents<>(pool, json, SCHEMA, "program", ProgramDocument.class);
         anamneses = new Documents<>(pool, json, SCHEMA, "anamnesis", AnamnesisDocument.class);
@@ -67,6 +69,10 @@ public class TrainingTables {
 
     Documents<LicenceDocument> licences() {
         return licences;
+    }
+
+    Documents<PurchaseDocument> purchases() {
+        return purchases;
     }
 
     Documents<AdoptionDocument> adoptions() {

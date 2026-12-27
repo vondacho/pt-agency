@@ -38,8 +38,34 @@ export interface Article {
   program?: string | null;
   /** For a product: none is left for now; shown in the shop, not sold. */
   soldOut?: boolean;
+  /** For a pack of exercises (EXERCISES): the pack it sells. */
+  pack?: string | null;
+  /** For a digital product (DIGITAL): what it gives access to; changed on its own, never by saving the article. */
+  contents?: Content[];
   /** by language, e.g. `en` */
   translations?: Record<string, Translation>;
+}
+
+/** A file of a digital product, or a link (`url`) to a video hosted elsewhere. */
+export interface Content {
+  id: string;
+  title: string;
+  url?: string | null;
+  fileName?: string | null;
+  contentType?: string | null;
+  size?: number | null;
+}
+
+/** The largest file the shop keeps. */
+export const MAX_FILE = 25 * 1024 * 1024;
+/** At most this many files and links per product. */
+export const MAX_CONTENTS = 20;
+
+/** One of the business's packs of exercises, for an article to sell; its title by language. */
+export interface PackChoice {
+  id: string;
+  title: Record<string, string>;
+  exercises: number;
 }
 
 /** A programme template of the business, for a programme article to sell. */
@@ -50,7 +76,7 @@ export interface Template {
 }
 
 /** The kinds the list filters on. */
-export const KINDS = ['SESSION', 'SUBSCRIPTION', 'PASS', 'PROGRAM', 'PRODUCT'] as const;
+export const KINDS = ['SESSION', 'SUBSCRIPTION', 'PASS', 'PROGRAM', 'EXERCISES', 'DIGITAL', 'PRODUCT'] as const;
 
 @Injectable({ providedIn: 'root' })
 export class ArticlesService {
@@ -59,6 +85,24 @@ export class ArticlesService {
   /** The business's programme templates (asked when a programme is written). */
   templates(): Promise<Template[]> {
     return firstValueFrom(this.http.get<Template[]>('/api/articles/programs'));
+  }
+
+  /** The business's packs of exercises (asked when an article sells one). */
+  packs(): Promise<PackChoice[]> {
+    return firstValueFrom(this.http.get<PackChoice[]>('/api/articles/packs'));
+  }
+
+  addFile(article: string, file: File): Promise<Content> {
+    return firstValueFrom(this.http.post<Content>(`/api/articles/${article}/contents/files`, file,
+      { params: { name: file.name }, headers: { 'Content-Type': 'application/octet-stream' } }));
+  }
+
+  addLink(article: string, title: string, url: string): Promise<Content> {
+    return firstValueFrom(this.http.post<Content>(`/api/articles/${article}/contents/links`, { title, url }));
+  }
+
+  removeContent(article: string, content: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/articles/${article}/contents/${content}`));
   }
 
   list(kind: string | null): Promise<Article[]> {

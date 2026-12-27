@@ -23,7 +23,9 @@ import ch.obya.pta.shopping.domain.aggregate.Article;
 import ch.obya.pta.shopping.domain.event.ArticleRemoved;
 import ch.obya.pta.shopping.domain.repository.ArticleRepository;
 import ch.obya.pta.shopping.domain.util.ArticleProblem;
+import ch.obya.pta.shopping.domain.repository.FileStore;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
+import ch.obya.pta.shopping.domain.vo.Content;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
@@ -41,6 +43,9 @@ public class ArticleService {
     @Inject
     EventPublisher eventPublisher;
 
+    @Inject
+    FileStore files;
+
     public Uni<ArticleId> create(Name name,
                                  Text description,
                                  Validity validity,
@@ -52,13 +57,15 @@ public class ArticleService {
                                  ch.obya.pta.shopping.domain.vo.AppointmentDetails appointment,
                                  java.util.UUID program,
                                  Boolean soldOut,
+                                 java.util.UUID pack,
                                  Map<String, Translation> translations) {
         return checkUniqueness(null, name, validity).replaceWith(
                 Uni.createFrom().item(() -> {
                             Article.checkProgram(profile, program);
+                            Article.checkPack(profile, pack);
                             var article = new Article(name.standardize(), description, validity, profile, grants, quota, price);
-                            if (course != null || appointment != null || program != null || soldOut != null || translations != null) {
-                                article.modify().describe(course).offer(appointment).sells(program).soldOut(soldOut).translate(translations).done();
+                            if (course != null || appointment != null || program != null || soldOut != null || pack != null || translations != null) {
+                                article.modify().describe(course).offer(appointment).sells(program).soldOut(soldOut).sellsPack(pack).translate(translations).done();
                             }
                             return article;
                         })
@@ -97,8 +104,38 @@ public class ArticleService {
 
     public Uni<Void> remove(ArticleId articleId, Boolean force) {
         return findOne(articleId)
-                .flatMap(a -> (force ? repository.remove(articleId) : repository.save(a.close()).replaceWithVoid()).replaceWith(a))
+                .flatMap(a -> (force ? repository.remove(articleId).call(() -> files.removeAll(articleId)) : repository.save(a.close()).replaceWithVoid()).replaceWith(a))
                 .flatMap(a -> eventPublisher.publish(force ? Set.of(new ArticleRemoved(articleId)) : a.domainEvents()));
+    }
+
+    /** Keeps the file with the digital product, after its other contents. */
+    public Uni<Content> addFile(ArticleId article, String title, String fileName, byte[] bytes) {
+        return Uni.createFrom().item(() -> Content.file(title, fileName, bytes)).flatMap(content -> findOne(article)
+                // refused before the file is written: not a digital product, or full
+                .invoke(a -> a.modify().add(content))
+                .call(() -> files.put(article, content.id(), bytes))
+                .call(() -> modify(article, m -> m.add(content)).onFailure().call(() -> files.remove(article, content.id())))
+                .replaceWith(content));
+    }
+
+    public Uni<Content> addLink(ArticleId article, String title, String url) {
+        return Uni.createFrom().item(() -> Content.link(title, url))
+                .call(content -> modify(article, m -> m.add(content)));
+    }
+
+    /** A file of the digital product, with its bytes; those of a link, or unknown: 404. */
+    public Uni<FileContent> file(ArticleId article, java.util.UUID content) {
+        var unknown = CommonProblem.EntityNotFound.toException(Content.class.getSimpleName(), content);
+        return findOne(article).map(a -> a.state().contents().stream().filter(c -> c.id().equals(content) && c.isFile()).findFirst().orElseThrow(unknown))
+                .flatMap(c -> files.get(article, content).onItem().ifNull().failWith(unknown).map(bytes -> new FileContent(c, bytes)));
+    }
+
+    public record FileContent(Content content, byte[] bytes) {
+    }
+
+    /** Takes a file or link off the digital product: those who bought it no longer have it either. */
+    public Uni<Void> removeContent(ArticleId article, java.util.UUID content) {
+        return modify(article, m -> m.withdraw(content)).call(() -> files.remove(article, content));
     }
 
     public Uni<Article> findOne(ArticleId id) {

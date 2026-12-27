@@ -87,6 +87,12 @@ public class PgOrderRepository implements OrderRepository {
     }
 
     @Override
+    public Uni<Boolean> sold(UUID article) {
+        return list(Where.of("data->>'articleId' = ? and data->>'status' in ('PAID', 'ACTIVATED')", article.toString()), null)
+                .map(l -> !l.isEmpty());
+    }
+
+    @Override
     public Uni<List<Order>> findToCollect() {
         return list(Where.of("data->>'status' = ? and data->>'product' = 'true' and data->>'handedOverAt' is null",
                 Order.Status.ACTIVATED.name()), "data->>'createdAt'");

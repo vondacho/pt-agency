@@ -17,7 +17,7 @@ export class CatalogueService {
 
   private readonly auth = inject(AuthService);
 
-  /** The trial (to newcomers only), then subscriptions, passes, programmes and products, in the catalogue's order. */
+  /** The trial (to newcomers only), then subscriptions, passes, programmes, packs of exercises, digital and physical products, in the catalogue's order. */
   readonly groups = computed(() => {
     const all = this.items.hasValue() ? this.items.value() : [];
     const trials = this.auth.newcomer() ? all.filter(i => i.trial) : [];
@@ -27,6 +27,8 @@ export class CatalogueService {
       { kind: 'SUBSCRIPTION' as const, title: t('shop.subscriptions'), intro: t('shop.subscriptionsIntro'), items: items.filter(i => i.kind === 'SUBSCRIPTION') },
       { kind: 'PASS' as const, title: t('shop.passes'), intro: t('shop.passesIntro'), items: items.filter(i => i.kind === 'PASS') },
       { kind: 'PROGRAM' as const, title: t('shop.programs'), intro: t('shop.programsIntro'), items: items.filter(i => i.kind === 'PROGRAM') },
+      { kind: 'EXERCISES' as const, title: t('shop.exercises'), intro: t('shop.exercisesIntro'), items: items.filter(i => i.kind === 'EXERCISES') },
+      { kind: 'DIGITAL' as const, title: t('shop.digital'), intro: t('shop.digitalIntro'), items: items.filter(i => i.kind === 'DIGITAL') },
       { kind: 'PRODUCT' as const, title: t('shop.products'), intro: t('shop.productsIntro'), items: items.filter(i => i.kind === 'PRODUCT') },
     ].filter(g => g.items.length > 0);
   });

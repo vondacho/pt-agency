@@ -16,11 +16,14 @@ const pick = (value: unknown, keys: Set<string>): Json => (value != null && type
   ? Object.fromEntries(Object.entries(value).filter(([k]) => keys.has(k))) : {});
 const exercisesOf = (view: Json): Json => (view.exercises != null && typeof view.exercises === 'object' ? view.exercises : {});
 
+/** An exercise, reduced to what the client does it with. */
+export const exerciseForTheClient = (exercise: unknown): Json => pick(exercise, EXERCISE);
+
 /** The programme and its exercises, reduced to what the client follows them with. */
 function programForTheClient(view: Json): Json {
   return {
     ...pick(view.program, PROGRAM),
-    exercises: Object.fromEntries(Object.entries(exercisesOf(view)).map(([id, e]) => [id, pick(e, EXERCISE)])),
+    exercises: Object.fromEntries(Object.entries(exercisesOf(view)).map(([id, e]) => [id, exerciseForTheClient(e)])),
   };
 }
 
