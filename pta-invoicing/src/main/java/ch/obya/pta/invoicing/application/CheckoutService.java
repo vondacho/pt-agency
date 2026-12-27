@@ -88,6 +88,12 @@ public class CheckoutService {
             "de", "In Ihrem Konto zu öffnen, auf Dauer", "es", "Para abrir en tu cuenta, para siempre",
             "pt", "Para abrir na sua conta, para sempre");
 
+    /** What the checkout of a digital product a business buys says, in its language. */
+    private static final java.util.Map<String, String> OPEN_IN_OFFICE = java.util.Map.of(
+            "en", "To open in your back office, for good", "fr", "À ouvrir dans votre back-office, pour de bon",
+            "de", "In Ihrem Büro zu öffnen, auf Dauer", "es", "Para abrir en tu oficina, para siempre",
+            "pt", "Para abrir no seu escritório, para sempre");
+
     /** What a pack's checkout says, in its language. */
     private static final java.util.Map<String, String> LICENCE = java.util.Map.of(
             "en", "Exercises for your library, for good", "fr", "Des exercices pour votre bibliothèque, pour de bon",
@@ -226,6 +232,52 @@ public class CheckoutService {
                             return orders.save(order);
                         })
                         .call(c -> orders.save(order)))));
+    }
+
+    /**
+     * Opens a checkout for the business {@code buyer} to buy a product or a digital product of the current business
+     * (the seller): its price for businesses, paid to the seller's account with the platform's fee. A product is then
+     * collected at the seller's studio; a digital one is bought once. {@code email} pre-fills the buyer's address.
+     */
+    public Uni<Order> checkoutBusiness(String buyer, UUID article, String email, String successUrl, String cancelUrl, String language) {
+        var lang = language == null ? null : language.toLowerCase(Locale.ROOT);
+        var checkoutLanguage = lang != null && COLLECT.containsKey(lang) ? lang : null;
+        var said = checkoutLanguage == null ? "en" : checkoutLanguage;
+        var seller = tenant.current().value();
+        return accounts.notDemo(buyer).flatMap(x -> accounts.payee()).flatMap(payee -> accounts.currency().flatMap(currency -> catalogue.article(article)
+                .invoke(a -> {
+                    if (seller.equals(buyer)) throw InvoicingProblem.NotForBusinesses.toException(a.name(), "it is the business's own").get();
+                    if (a.businessPrice() == null || a.businessPrice() <= 0) throw InvoicingProblem.NotForBusinesses.toException(a.name(), "not on sale").get();
+                    if (a.digital() && a.empty()) throw InvoicingProblem.NotForBusinesses.toException(a.name(), "nothing to open yet").get();
+                    if (a.soldOut()) throw InvoicingProblem.SoldOut.toException(a.name()).get();
+                })
+                .call(a -> !a.digital() ? Uni.createFrom().voidItem() : orders.findByCustomer(Order.businessAsCustomer(buyer)).invoke(l -> {
+                    if (l.stream().anyMatch(o -> o.article().equals(article) && (o.status() == Order.Status.PAID || o.status() == Order.Status.ACTIVATED))) {
+                        throw InvoicingProblem.BusinessHolds.toException(buyer, a.name()).get();
+                    }
+                }))
+                .map(a -> {
+                    var order = Order.forBusiness(buyer, article, a.name(), Math.round(a.businessPrice() * 100), currency, a.digital());
+                    return order.payTo(payee.account(), payee.fee(order.amount()));
+                })
+                .call(orders::save)
+                .call(order -> gateway.createCheckout(order, email, checkoutLanguage,
+                                (order.isDigital() ? OPEN_IN_OFFICE : COLLECT).get(said),
+                                successUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
+                                cancelUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
+                                Instant.now().plus(expiry))
+                        .invoke(c -> order.checkout(c.session(), c.url()))
+                        .onFailure().call(f -> {
+                            order.failed();
+                            return orders.save(order);
+                        })
+                        .call(c -> orders.save(order)))));
+    }
+
+    /** The products and digital products the business {@code buyer} paid for, whoever sold them, the latest first. */
+    public Uni<List<OrderRepository.Paid>> boughtByBusiness(String buyer) {
+        return orders.paidBy(Order.businessAsCustomer(buyer))
+                .map(l -> l.stream().filter(p -> p.order().isProduct() || p.order().isDigital()).toList());
     }
 
     /**

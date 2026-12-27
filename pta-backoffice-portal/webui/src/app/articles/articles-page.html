@@ -19,6 +19,7 @@
 } @else if (articles.hasValue() && articles.value().length === 0) {
   <p class="empty">{{ t('articles.none') }}</p>
 } @else if (articles.hasValue()) {
+  <div class="scroll">
   <table class="list">
     <thead>
       <tr><th ptaSort="name" [sorting]="sorting">{{ t('common.name') }}</th><th ptaSort="kind" [sorting]="sorting">{{ t('articles.kind') }}</th><th class="num" ptaSort="price" [sorting]="sorting">{{ t('articles.price') }}</th><th ptaSort="onSale" [sorting]="sorting">{{ t('articles.onSaleColumn') }}</th><th ptaSort="status" [sorting]="sorting">{{ t('common.status') }}</th></tr>
@@ -33,10 +34,11 @@
           <td class="num">{{ price(article.price) }}</td>
           <td>{{ t('articles.fromTo', { from: day(article.validFrom) }) }}@if (article.validTo) {{{ t('articles.to', { to: day(article.validTo) }) }}}</td>
           <td>
-            @if (article.onSale && article.soldOut) { <span class="badge is-caution">{{ t('article.soldOut') }}</span> } @else if (article.onSale && article.profile.includes('DIGITAL') && !article.contents?.length) { <span class="badge is-caution">{{ t('article.contentsNone') }}</span> } @else if (article.onSale) { <span class="badge is-ok">{{ t('articles.onSale') }}</span> } @else { <span class="badge">{{ t('articles.closed') }}</span> }
+            @if (article.onSale && article.clients === false) { <span class="badge">{{ t(article.businessPrice != null ? 'marketplace.onlyBusinesses' : 'articles.closed') }}</span> } @else if (article.onSale && article.soldOut) { <span class="badge is-caution">{{ t('article.soldOut') }}</span> } @else if (article.onSale && article.profile.includes('DIGITAL') && !article.contents?.length) { <span class="badge is-caution">{{ t('article.contentsNone') }}</span> } @else if (article.onSale) { <span class="badge is-ok">{{ t('articles.onSale') }}</span> } @else { <span class="badge">{{ t('articles.closed') }}</span> }
           </td>
         </tr>
       }
     </tbody>
   </table>
+  </div>
 }

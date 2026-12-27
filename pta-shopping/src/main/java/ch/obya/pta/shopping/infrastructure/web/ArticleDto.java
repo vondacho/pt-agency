@@ -34,6 +34,8 @@ public record ArticleDto(
         java.util.UUID pack,
         /* what a DIGITAL article gives access to: files and links; read only, changed by /articles/{id}/contents */
         java.util.List<ch.obya.pta.shopping.domain.vo.Content> contents,
+        /* to whom a product, digital product or pack is offered; absent from a change: kept */
+        ch.obya.pta.shopping.domain.vo.Market market,
         /* the words translated, by language; absent from a change: kept */
         Map<String, Translation> translations
 ) {
@@ -54,6 +56,7 @@ public record ArticleDto(
                 .soldOut(state.soldOut())
                 .pack(state.pack())
                 .contents(state.contents().isEmpty() ? null : state.contents())
+                .market(state.market())
                 .translations(state.translations())
                 .build();
     }

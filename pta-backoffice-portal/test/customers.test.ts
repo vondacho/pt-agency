@@ -119,6 +119,13 @@ describe('the products paid online', () => {
     expect(bo.stub.received('POST', `/orders/${ORDER}/hand-over`)).toHaveLength(1);
   });
 
+  it('are handed over to other businesses too', async () => {
+    bo.stub.on('GET', '/tenants/luisa-castaneda', { json: { id: 'luisa-castaneda', name: 'Luisa Castañeda' } });
+    bo.stub.on('GET', '/orders/to-collect', { json: [{ ...order, customer: PASS, buyer: 'luisa-castaneda' }] });
+    expect((await get('/api/orders/to-collect')).body).toEqual([{ id: ORDER, customerName: 'Luisa Castañeda',
+      articleName: 'Steel bottle', amount: 2400, currency: 'chf', paidAt: '2026-12-27T09:00:00Z' }]);
+  });
+
   it('are still listed without the customers', async () => {
     bo.stub.on('GET', '/orders/to-collect', { json: [order] });
     bo.stub.on('GET', '/customers', { status: 503 });

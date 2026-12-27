@@ -42,6 +42,19 @@ export async function articleNames(services: Services, req: Request): Promise<Ma
   return names;
 }
 
+/** Each with the name of the business in {@code field}, as {@code <field>Name} (pta-tenant's; the slug when it cannot tell). */
+export async function named(services: Services, list: Json[], field: string): Promise<Json[]> {
+  const slugs = [...new Set(list.map((m) => m[field]).filter((v) => v != null).map(String))];
+  const names = new Map(await Promise.all(slugs.map(async (s) => {
+    try {
+      return [s, String((await services.tenant.get<Json>(`/tenants/${encodeURIComponent(s)}`)).name)] as const;
+    } catch {
+      return [s, s] as const;
+    }
+  })));
+  return list.map((m) => (m[field] != null ? { ...m, [`${field}Name`]: names.get(String(m[field])) } : m));
+}
+
 export function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }

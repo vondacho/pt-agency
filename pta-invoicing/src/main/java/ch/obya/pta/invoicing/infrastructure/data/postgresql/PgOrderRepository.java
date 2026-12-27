@@ -110,6 +110,13 @@ public class PgOrderRepository implements OrderRepository {
     }
 
     @Override
+    public Uni<List<Paid>> paidBy(UUID customer) {
+        return orders.acrossBusinesses(Where.of("data->>'customerId' = ? and data->>'status' in ('PAID', 'ACTIVATED')", customer.toString()),
+                        "data->>'createdAt' desc")
+                .map(l -> l.stream().map(o -> new Paid(o.tenant(), toDomain(o.document()))).toList());
+    }
+
+    @Override
     public Uni<List<Paid>> paidBetween(Instant from, Instant to) {
         return orders.acrossBusinesses(Where.of("(data->>'paidAt')::timestamptz >= ? and (data->>'paidAt')::timestamptz < ?",
                                 from.atOffset(ZoneOffset.UTC), to.atOffset(ZoneOffset.UTC)),

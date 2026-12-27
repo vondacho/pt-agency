@@ -14,6 +14,8 @@ import static ch.obya.pta.shopping.Tenancy.as;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.nullValue;
 
@@ -298,6 +300,40 @@ class ArticleResourceTest {
                 .when().post().then().statusCode(400).body("code", equalTo("PackInvalid"));
         as(FRANCOIS).contentType("application/json").body(ARTICLE.formatted("Pack " + System.nanoTime(), "DRINK", ",\"pack\":\"%s\"".formatted(pack)))
                 .when().post().then().statusCode(400).body("code", equalTo("PackInvalid"));
+    }
+
+    @Test
+    void a_product_is_offered_to_customers_to_other_businesses_or_both() {
+        var offers = "/offers";
+        var bottle = created("PRODUCT", "");
+        as(FRANCOIS).when().get("/{id}", bottle).then().statusCode(200).body("market.clients", equalTo(true), "market.businessPrice", nullValue());
+        as(LUISA).when().get(offers).then().statusCode(200).body("id", not(hasItem(bottle)));
+
+        var name = "Crate of bottles " + System.nanoTime();
+        as(FRANCOIS).contentType("application/json").body(ARTICLE.formatted(name, "PRODUCT", ",\"market\":{\"clients\":false,\"businessPrice\":180.0}"))
+                .when().put("/{id}", bottle).then().statusCode(204);
+        // left out of a change: kept
+        as(FRANCOIS).contentType("application/json").body(ARTICLE.formatted(name, "PRODUCT", "")).when().put("/{id}", bottle).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", bottle).then().statusCode(200).body("market.clients", equalTo(false), "market.businessPrice", equalTo(180.0f));
+        as(LUISA).when().get(offers).then().statusCode(200).body("find { it.id == '%s' }.price".formatted(bottle), equalTo(180.0f),
+                "find { it.id == '%s' }.seller".formatted(bottle), equalTo(FRANCOIS));
+        as(FRANCOIS).when().get(offers).then().statusCode(200).body("id", not(hasItem(bottle)));
+
+        // a digital product: once there is something to open, whose address is not told
+        var video = created("DIGITAL", ",\"market\":{\"clients\":true,\"businessPrice\":40.0}");
+        as(LUISA).when().get(offers).then().statusCode(200).body("id", not(hasItem(video)));
+        as(FRANCOIS).contentType("application/json").body("{\"title\":\"The warm-up\",\"url\":\"https://vimeo.com/123\"}")
+                .when().post("/{id}/contents/links", video).then().statusCode(201);
+        as(LUISA).when().get(offers).then().statusCode(200).body("find { it.id == '%s' }.holds".formatted(video), contains("The warm-up"))
+                .body(not(org.hamcrest.Matchers.containsString("vimeo.com/123")));
+
+        // no longer on sale
+        as(FRANCOIS).when().delete("/{id}", video).then().statusCode(204);
+        as(FRANCOIS).contentType("application/json").body(ARTICLE.formatted(name, "PRODUCT", ",\"market\":{\"clients\":true,\"businessPrice\":0}"))
+                .when().put("/{id}", bottle).then().statusCode(400);
+        // anything else is the customers' only
+        var drink = created("DRINK", ",\"market\":{\"clients\":false,\"businessPrice\":40.0}");
+        as(FRANCOIS).when().get("/{id}", drink).then().statusCode(200).body("market.clients", equalTo(true), "market.businessPrice", nullValue());
     }
 
     @Test

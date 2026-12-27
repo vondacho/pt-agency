@@ -81,6 +81,24 @@ public class ArticleResource {
         return service.findOne(id).map(ArticleDto::from);
     }
 
+    /** What another business offers this one: never where its files and videos are, only their titles ({@code holds}). */
+    public record OfferDto(java.util.UUID id, String seller, String name, String description, java.util.Map<String, ch.obya.pta.shopping.domain.vo.Translation> translations,
+                           boolean digital, double price, boolean soldOut, List<String> holds) {
+        static OfferDto from(ch.obya.pta.shopping.domain.repository.ArticleRepository.Offered o) {
+            var s = o.article().state();
+            return new OfferDto(o.article().id().id(), o.seller(), s.name().content(), s.description().content(), s.translations(),
+                    s.profile().contains(Tag.Default.DIGITAL.toTag()), s.market().businessPrice(), s.soldOut(),
+                    s.contents().stream().map(Content::title).toList());
+        }
+    }
+
+    /** The products and digital products the other businesses offer to businesses, on sale today, by name. */
+    @GET
+    @Path("offers")
+    public Uni<List<OfferDto>> offers() {
+        return service.offers().map(l -> l.stream().map(OfferDto::from).toList());
+    }
+
     /**
      * Subscription and pass articles which give access to the given article.
      */
@@ -106,6 +124,7 @@ public class ArticleResource {
                 input.program(),
                 input.soldOut(),
                 input.pack(),
+                input.market(),
                 input.translations());
     }
 
@@ -124,7 +143,8 @@ public class ArticleResource {
                 .offer(input.appointment())
                 .sells(input.program())
                 .soldOut(input.soldOut())
-                .sellsPack(input.pack()));
+                .sellsPack(input.pack())
+                .market(input.market()));
     }
 
     @ResponseStatus(204)

@@ -88,8 +88,8 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
   async function catalogue(req: Request): Promise<Json[]> {
     const offers = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: KINDS, onSale: true } }));
     const sessions = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SESSION'], onSale: true } }));
-    // a digital product with nothing to open yet is not sold
-    return offers.filter((o) => !has(o, 'DIGITAL') || o.contents?.length).map((o) => toItem(o, sessions))
+    // not what is sold to other businesses only; a digital product with nothing to open yet is not sold
+    return offers.filter((o) => o.market?.clients !== false).filter((o) => !has(o, 'DIGITAL') || o.contents?.length).map((o) => toItem(o, sessions))
       .sort((a, b) => Number(!a.trial) - Number(!b.trial) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.price ?? 0) - (b.price ?? 0));
   }
 

@@ -58,14 +58,15 @@ public class ArticleService {
                                  java.util.UUID program,
                                  Boolean soldOut,
                                  java.util.UUID pack,
+                                 ch.obya.pta.shopping.domain.vo.Market market,
                                  Map<String, Translation> translations) {
         return checkUniqueness(null, name, validity).replaceWith(
                 Uni.createFrom().item(() -> {
                             Article.checkProgram(profile, program);
                             Article.checkPack(profile, pack);
                             var article = new Article(name.standardize(), description, validity, profile, grants, quota, price);
-                            if (course != null || appointment != null || program != null || soldOut != null || pack != null || translations != null) {
-                                article.modify().describe(course).offer(appointment).sells(program).soldOut(soldOut).sellsPack(pack).translate(translations).done();
+                            if (course != null || appointment != null || program != null || soldOut != null || pack != null || market != null || translations != null) {
+                                article.modify().describe(course).offer(appointment).sells(program).soldOut(soldOut).sellsPack(pack).market(market).translate(translations).done();
                             }
                             return article;
                         })
@@ -128,6 +129,18 @@ public class ArticleService {
         var unknown = CommonProblem.EntityNotFound.toException(Content.class.getSimpleName(), content);
         return findOne(article).map(a -> a.state().contents().stream().filter(c -> c.id().equals(content) && c.isFile()).findFirst().orElseThrow(unknown))
                 .flatMap(c -> files.get(article, content).onItem().ifNull().failWith(unknown).map(bytes -> new FileContent(c, bytes)));
+    }
+
+    /**
+     * What the other businesses offer the current one today: products (sold out ones included) and digital products
+     * having something to open.
+     */
+    public Uni<List<ArticleRepository.Offered>> offers() {
+        var today = java.time.LocalDate.now();
+        return repository.offeredToBusinesses().map(l -> l.stream()
+                .filter(o -> o.article().state().validity().includes(today))
+                .filter(o -> !o.article().state().profile().contains(Tag.Default.DIGITAL.toTag()) || !o.article().state().contents().isEmpty())
+                .toList());
     }
 
     public record FileContent(Content content, byte[] bytes) {

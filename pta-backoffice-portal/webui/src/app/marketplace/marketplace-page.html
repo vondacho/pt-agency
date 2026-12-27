@@ -9,60 +9,94 @@
 @if (cancelled) { <p class="message" role="status">{{ t('marketplace.cancelled') }}</p> }
 @if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
 
-@if (loadError(); as message) {
-  <p class="message" role="alert">{{ message }}</p>
-} @else if (packs(); as list) {
-  <section class="panel">
-    <div class="page-head">
-      <h2>{{ t('marketplace.selling') }}</h2>
-      @if (!editing()) { <button type="button" class="button is-primary" (click)="create()">{{ t('marketplace.newPack') }}</button> }
-    </div>
-    <p class="muted">{{ t('marketplace.sellingLead') }}</p>
+<section class="panel" data-selling>
+  <div class="page-head">
+    <h2>{{ t('marketplace.selling') }}</h2>
+    <a class="button" routerLink="/articles/new">{{ t('marketplace.newProduct') }}</a>
+    <button type="button" class="button is-primary" (click)="create()">{{ t('marketplace.newPack') }}</button>
+  </div>
+  <p class="muted">{{ t('marketplace.sellingLead') }}</p>
 
-    @if (editing(); as e) {
-      <form class="form pack-editor" (submit)="$event.preventDefault(); save()">
-        <label class="field wide"><span>{{ t('marketplace.packTitle') }} ({{ lang().toUpperCase() }})</span>
-          <input name="title" maxlength="120" [value]="e.title[lang()] ?? ''" (input)="setText('title', $any($event.target).value)">
-        </label>
-        <label class="field wide"><span>{{ t('marketplace.description') }} ({{ lang().toUpperCase() }})</span>
-          <textarea name="description" rows="2" maxlength="2000" [value]="e.description[lang()] ?? ''" (input)="setText('description', $any($event.target).value)"></textarea>
-        </label>
-        <label class="field"><span>{{ t('marketplace.price', { currency: auth.currency() }) }}</span>
-          <input name="price" type="number" min="1" step="0.05" [value]="e.price ?? ''" (input)="setPrice($any($event.target).value)">
-        </label>
-        <fieldset class="field wide">
-          <legend>{{ t('marketplace.exercises') }}</legend>
-          @if (forSale().length === 0) { <p class="muted">{{ t('marketplace.noneForSale') }}</p> }
-          @for (x of forSale(); track x.id) {
-            <label class="field inline">
-              <input type="checkbox" [checked]="e.exercises.includes(x.id)" (change)="toggle(x.id, $any($event.target).checked)">
-              {{ inLang(x.name, lang()) }}
-            </label>
-          }
-        </fieldset>
-        <div class="actions wide">
-          <button type="submit" class="button" [disabled]="saving()">{{ t('common.save') }}</button>
-          @if (e.status !== 'PUBLISHED') {
-            <button type="button" class="button is-primary" [disabled]="saving()" (click)="save('PUBLISHED')">{{ t('marketplace.publish') }}</button>
-          } @else {
-            <button type="button" class="button" [disabled]="saving()" (click)="save('WITHDRAWN')">{{ t('marketplace.withdraw') }}</button>
-          }
-          <button type="button" class="button" (click)="editing.set(null)">{{ t('marketplace.cancel') }}</button>
-        </div>
-      </form>
-    }
+  @if (editing(); as e) {
+    <form class="form pack-editor" (submit)="$event.preventDefault(); save()">
+      <label class="field wide"><span>{{ t('marketplace.packTitle') }} ({{ lang().toUpperCase() }})</span>
+        <input name="title" maxlength="120" [value]="e.title[lang()] ?? ''" (input)="setText('title', $any($event.target).value)">
+      </label>
+      <label class="field wide"><span>{{ t('marketplace.description') }} ({{ lang().toUpperCase() }})</span>
+        <textarea name="description" rows="2" maxlength="2000" [value]="e.description[lang()] ?? ''" (input)="setText('description', $any($event.target).value)"></textarea>
+      </label>
+      <fieldset class="field wide">
+        <legend>{{ t('marketplace.exercises') }}</legend>
+        @if (forSale().length === 0) { <p class="muted">{{ t('marketplace.noneForSale') }}</p> }
+        @for (x of forSale(); track x.id) {
+          <label class="field inline">
+            <input type="checkbox" [checked]="e.exercises.includes(x.id)" (change)="toggle(x.id, $any($event.target).checked)">
+            {{ inLang(x.name, lang()) }}
+          </label>
+        }
+      </fieldset>
+      <div class="actions wide">
+        <button type="submit" class="button is-primary" [disabled]="saving()">{{ t('common.save') }}</button>
+        <button type="button" class="button" (click)="editing.set(null)">{{ t('marketplace.cancel') }}</button>
+      </div>
+    </form>
+  }
 
-    @if (list.length === 0 && !editing()) { <p class="empty">{{ t('marketplace.noPack') }}</p> }
+  @if (sellingError(); as message) {
+    <p class="message" role="alert">{{ message }}</p>
+  } @else if (selling(); as list) {
+    @if (list.length === 0 && !editing()) { <p class="empty">{{ t('marketplace.nothingToSell') }}</p> }
     <ul class="packs">
-      @for (p of list; track p.id) {
-        <li class="pack">
-          <strong>{{ inLang(p.title, lang()) }}</strong>
-          <span class="muted">{{ t('marketplace.exercisesN', { n: p.exercises.length }) }}@if (p.price != null) { · {{ price(p.price, p.currency) }} }</span>
-          <span class="badge" [class.is-ok]="p.status === 'PUBLISHED'">{{ statusName(p.status) }}</span>
-          <span class="actions">
-            <button type="button" class="button" (click)="edit(p)">{{ t('marketplace.edit') }}</button>
-            @if (p.status !== 'PUBLISHED') { <button type="button" class="button is-danger" (click)="remove(p)">{{ t('common.remove') }}</button> }
-          </span>
+      @for (item of list; track item.id) {
+        <li class="pack selling" [attr.data-item]="item.id">
+          <div class="selling-what">
+            <strong>{{ nameIn(item, lang()) }}</strong>
+            <span class="muted">{{ kindName(item.kind) }}@if (inside(item); as n) { · {{ n }} }</span>
+            @if (item.soldOut) { <span class="badge is-caution">{{ t('article.soldOut') }}</span> }
+            @if (item.kind === 'DIGITAL' && !item.count) { <span class="badge is-caution">{{ t('marketplace.nothingInside') }}</span> }
+          </div>
+          @if (offering(); as o) {
+            @if (o.item.id === item.id) {
+              <form class="offering" (submit)="$event.preventDefault(); saveOffer()">
+                <fieldset>
+                  <legend>{{ t('marketplace.forClients') }}</legend>
+                  <label class="field inline"><input type="checkbox" name="clients" [checked]="o.clients.on" (change)="set('clients', { on: $any($event.target).checked })"> {{ t('marketplace.onSale') }}</label>
+                  @if (o.clients.on) {
+                    <label class="field"><span>{{ t('marketplace.price', { currency: auth.currency() }) }}</span>
+                      <input name="clientsPrice" type="number" min="1" step="0.05" [value]="o.clients.price ?? ''" (input)="set('clients', { price: amount($any($event.target).value) })"></label>
+                  }
+                </fieldset>
+                <fieldset>
+                  <legend>{{ t('marketplace.forBusinesses') }}</legend>
+                  <label class="field inline"><input type="checkbox" name="businesses" [checked]="o.businesses.on" (change)="set('businesses', { on: $any($event.target).checked })"> {{ t('marketplace.onSale') }}</label>
+                  @if (o.businesses.on) {
+                    <label class="field"><span>{{ t('marketplace.price', { currency: auth.currency() }) }}</span>
+                      <input name="businessesPrice" type="number" min="1" step="0.05" [value]="o.businesses.price ?? ''" (input)="set('businesses', { price: amount($any($event.target).value) })"></label>
+                  }
+                  @if (item.kind === 'PRODUCT') { <p class="muted">{{ t('marketplace.collectedHere') }}</p> }
+                </fieldset>
+                <div class="actions">
+                  <button type="submit" class="button is-primary" [disabled]="saving()">{{ t('common.save') }}</button>
+                  <button type="button" class="button" (click)="offering.set(null)">{{ t('marketplace.cancel') }}</button>
+                </div>
+              </form>
+            }
+          }
+          @if (offering()?.item?.id !== item.id) {
+            <dl class="audiences">
+              <div><dt>{{ t('marketplace.forClients') }}</dt><dd data-clients>@if (item.clients.on) { <strong>{{ price(item.clients.price) }}</strong> } @else { <span class="muted">{{ t('marketplace.notOffered') }}</span> }</dd></div>
+              <div><dt>{{ t('marketplace.forBusinesses') }}</dt><dd data-businesses>@if (item.businesses.on) { <strong>{{ price(item.businesses.price) }}</strong> } @else { <span class="muted">{{ t('marketplace.notOffered') }}</span> }</dd></div>
+            </dl>
+            <span class="actions">
+              <button type="button" class="button" data-offer [disabled]="item.kind === 'EXERCISES' && !item.count" (click)="offer(item)">{{ t('marketplace.offer') }}</button>
+              @if (item.kind === 'EXERCISES') {
+                <button type="button" class="button" data-edit (click)="edit(item.id)">{{ t('marketplace.edit') }}</button>
+                @if (!item.clients.on && !item.businesses.on) { <button type="button" class="button is-danger" [disabled]="saving()" (click)="remove(item.id)">{{ t('common.remove') }}</button> }
+              } @else {
+                <a class="button" [routerLink]="['/articles', item.id]">{{ t('marketplace.edit') }}</a>
+              }
+            </span>
+          }
         </li>
       }
     </ul>
@@ -70,45 +104,77 @@
     <h3>{{ t('marketplace.sales') }}</h3>
     @if (sales().length === 0) { <p class="empty">{{ t('marketplace.noSale') }}</p> }
     <ul class="sales">
-      @for (s of sales(); track s.buyer + s.pack) {
-        <li>{{ t('marketplace.sale', { buyer: s.buyerName || s.buyer, pack: inLang(s.title, lang()), date: day(s.at.slice(0, 10)) }) }}</li>
+      @for (s of sales(); track s.order) {
+        <li>{{ t('marketplace.sale', { buyer: s.buyerName || s.buyer, name: nameIn(s, lang()), date: day(s.at.slice(0, 10)) }) }}</li>
       }
     </ul>
-  </section>
+  } @else {
+    <p class="muted">{{ t('common.loading') }}</p>
+  }
+</section>
 
-  <section class="panel">
-    <h2>{{ t('marketplace.buying') }}</h2>
-    <p class="muted">{{ t('marketplace.buyingLead') }}</p>
-    @if (offers()!.length === 0) { <p class="empty">{{ t('marketplace.noOffer') }}</p> }
+<section class="panel" data-buying>
+  <h2>{{ t('marketplace.buying') }}</h2>
+  <p class="muted">{{ t('marketplace.buyingLead') }}</p>
+  @if (buyingError(); as message) {
+    <p class="message" role="alert">{{ message }}</p>
+  } @else if (offers(); as list) {
+    @if (list.length === 0) { <p class="empty">{{ t('marketplace.noOffer') }}</p> }
     <ul class="offers">
-      @for (o of offers(); track o.id) {
-        <li class="offer">
+      @for (o of list; track o.id) {
+        <li class="offer" [attr.data-item]="o.id">
           <div class="offer-head">
-            <strong>{{ inLang(o.title, lang()) }}</strong>
-            <span class="muted">{{ t('marketplace.by', { seller: o.sellerName || o.seller }) }}</span>
-            <span class="price">{{ price(o.price, o.currency) }}</span>
+            <strong>{{ o.name }}</strong>
+            <span class="muted">{{ kindName(o.kind) }} · {{ t('marketplace.by', { seller: o.seller }) }}</span>
+            <span class="price">{{ o.price }}</span>
           </div>
-          @if (inLang(o.description, lang()); as d) { <p>{{ d }}</p> }
-          <ul class="items">
-            @for (x of o.items; track x.id) { <li>{{ inLang(x.name, lang()) }}</li> }
-          </ul>
-          @if (o.held) {
-            <span class="badge is-ok">{{ t('marketplace.held') }}</span>
-          } @else if (auth.owner()) {
-            <button type="button" class="button is-primary" [disabled]="buying() === o.id" (click)="buy(o)">{{ t('marketplace.buy', { price: price(o.price, o.currency) }) }}</button>
+          @if (o.description) { <p>{{ o.description }}</p> }
+          @if (o.inside.length) {
+            <ul class="items">
+              @for (x of o.inside; track $index) { <li>{{ x }}</li> }
+            </ul>
           }
+          @if (o.kind === 'PRODUCT') { <p class="muted">{{ t('marketplace.collectThere') }}</p> }
+          <div>
+            @if (o.held) {
+              <span class="badge is-ok">{{ t('marketplace.held') }}</span>
+            } @else if (o.soldOut) {
+              <span class="badge is-caution">{{ t('article.soldOut') }}</span>
+            } @else {
+              <button type="button" class="button is-primary" [disabled]="buying() === o.id" (click)="buy(o)">{{ t('marketplace.buy', { price: o.price }) }}</button>
+            }
+          </div>
         </li>
       }
     </ul>
 
-    <h3>{{ t('marketplace.held') }}</h3>
-    @if (licences().length === 0) { <p class="empty">{{ t('marketplace.noLicence') }}</p> }
+    <h3>{{ t('marketplace.bought') }}</h3>
+    @if (licences().length === 0 && purchases().length === 0) { <p class="empty">{{ t('marketplace.noPurchase') }}</p> }
     <ul class="licences">
+      @for (p of purchases(); track p.order) {
+        <li class="purchase" [attr.data-purchase]="p.order">
+          <span>{{ t('marketplace.purchase', { name: nameIn(p, lang()), seller: p.sellerName || p.seller, date: day(p.at.slice(0, 10)) }) }}</span>
+          @if (p.kind === 'PRODUCT') {
+            @if (p.handedOverAt) {
+              <span class="muted">{{ t('marketplace.collectedOn', { date: day(p.handedOverAt.slice(0, 10)) }) }}</span>
+            } @else {
+              <span><span class="badge">{{ t('marketplace.toCollect') }}</span></span>
+              @for (v of p.venues; track $index) { <span class="muted">{{ v.address ? v.name + ', ' + v.address : v.name }}</span> }
+            }
+          } @else {
+            <span class="purchase-files">
+              @for (c of p.contents; track c.id) {
+                <a [href]="openUrl(p, c)" target="_blank" rel="noopener noreferrer">{{ c.title }}</a>
+              } @empty { <span class="muted">{{ t('marketplace.nothingToOpen') }}</span> }
+            </span>
+          }
+        </li>
+      }
       @for (l of licences(); track l.pack) {
         <li>{{ t('marketplace.licence', { pack: inLang(l.title, lang()), seller: l.sellerName || l.seller, n: l.exercises.length, date: day(l.at.slice(0, 10)) }) }}</li>
       }
     </ul>
-  </section>
-} @else {
-  <p class="muted">{{ t('common.loading') }}</p>
-}
+  } @else {
+    <p class="muted">{{ t('common.loading') }}</p>
+  }
+</section>

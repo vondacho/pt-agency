@@ -29,6 +29,7 @@ export class ArticleFormPage {
   /** The article's id from the route; undefined for a new article. */
   readonly id = input<string>();
 
+  protected readonly auth = inject(AuthService);
   protected readonly t = t;
   /** the business's currency, for the price */
   protected readonly currency = inject(AuthService).currency;

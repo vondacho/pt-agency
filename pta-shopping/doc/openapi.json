@@ -80,6 +80,9 @@
               "$ref" : "#/components/schemas/Content"
             }
           },
+          "market" : {
+            "$ref" : "#/components/schemas/Market"
+          },
           "translations" : {
             "type" : "object",
             "additionalProperties" : {
@@ -168,6 +171,18 @@
         "format" : "date",
         "examples" : [ "2022-03-10" ]
       },
+      "Market" : {
+        "type" : "object",
+        "properties" : {
+          "clients" : {
+            "type" : "boolean"
+          },
+          "businessPrice" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
       "Name" : {
         "type" : "object",
         "properties" : {
@@ -184,6 +199,45 @@
           },
           "url" : {
             "type" : "string"
+          }
+        }
+      },
+      "OfferDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "seller" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "translations" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/Translation"
+            }
+          },
+          "digital" : {
+            "type" : "boolean"
+          },
+          "price" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "soldOut" : {
+            "type" : "boolean"
+          },
+          "holds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -364,6 +418,45 @@
           }
         },
         "summary" : "Create",
+        "tags" : [ "Article Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
+    "/articles/offers" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OfferDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OfferDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Offers",
         "tags" : [ "Article Resource" ],
         "parameters" : [ {
           "name" : "X-PTA-Tenant",

@@ -97,6 +97,13 @@ public class MongoOrderRepositoryAdapter implements OrderRepository {
     }
 
     @Override
+    public Uni<List<Paid>> paidBy(UUID customer) {
+        return MongoOrderEntity.<MongoOrderEntity>find(Filters.and(Filters.eq("customerId", customer.toString()),
+                        Filters.in("status", Order.Status.PAID.name(), Order.Status.ACTIVATED.name())), Sorts.descending("createdAt"))
+                .list().map(list -> list.stream().map(e -> new Paid(e.tenantId, e.toDomain())).toList());
+    }
+
+    @Override
     public Uni<List<Paid>> paidBetween(java.time.Instant from, java.time.Instant to) {
         return MongoOrderEntity.<MongoOrderEntity>find(Filters.and(Filters.gte("paidAt", from), Filters.lt("paidAt", to)),
                         Sorts.ascending("paidAt"))

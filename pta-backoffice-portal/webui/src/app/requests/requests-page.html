@@ -68,7 +68,9 @@
           <tr>
             <td>{{ moment(order.paidAt) }}</td>
             <td>
-              <a [routerLink]="['/customers', order.customerId]">{{ order.customerName ?? t('requests.customer') }}</a>
+              @if (order.customerId) {
+                <a [routerLink]="['/customers', order.customerId]">{{ order.customerName ?? t('requests.customer') }}</a>
+              } @else { {{ order.customerName }} }
               @if (order.email) { <div class="muted">{{ order.email }}</div> }
             </td>
             <td>{{ order.articleName }}</td>

@@ -66,6 +66,12 @@ public class ArticleDocument {
     /** what a DIGITAL article gives access to: files (their bytes in {@code article_file}) and links */
     public List<ContentDocument> contents;
 
+    /** not offered to the business's own customers; null: they are */
+    public Boolean notForClients;
+
+    /** its price for other businesses; null: not offered to them */
+    public Double businessPrice;
+
     /** the words translated, by language */
     public Map<String, Translated> translations;
 
@@ -145,7 +151,7 @@ public class ArticleDocument {
                 toTags(grants),
                 quotaMin == null && quotaMax == null ? null : new Quota(quotaMin, quotaMax),
                 new Price(price));
-        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || pack != null || contents != null || translations != null) {
+        if (hasCourse() || appointmentMinutes != null || program != null || soldOut != null || pack != null || contents != null || notForClients != null || businessPrice != null || translations != null) {
             article.modify()
                     .translate(translations == null ? null : translations.entrySet().stream().collect(Collectors.toMap(
                             Map.Entry::getKey, e -> e.getValue().toDomain())))
@@ -153,6 +159,7 @@ public class ArticleDocument {
                     .soldOut(soldOut)
                     .sellsPack(pack)
                     .contents(contents == null ? null : contents.stream().map(ContentDocument::toDomain).toList())
+                    .market(new ch.obya.pta.shopping.domain.vo.Market(!Boolean.TRUE.equals(notForClients), businessPrice))
                     .describe(hasCourse() ? new CourseDetails(objectives, level, prerequisites, whatToBring, cancellationHours) : null)
                     .offer(appointmentMinutes == null ? null : new AppointmentDetails(appointmentMinutes,
                             appointmentFormats == null ? List.of() : appointmentFormats.stream()
@@ -195,6 +202,8 @@ public class ArticleDocument {
         d.program = state.program();
         d.soldOut = state.soldOut() ? true : null;
         d.pack = state.pack();
+        d.notForClients = state.market().clients() ? null : true;
+        d.businessPrice = state.market().businessPrice();
         d.contents = state.contents().isEmpty() ? null : state.contents().stream().map(ContentDocument::new)
                 .collect(Collectors.toCollection(ArrayList::new));
         if (!state.translations().isEmpty()) {

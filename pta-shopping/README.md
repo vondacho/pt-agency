@@ -2,7 +2,7 @@
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/shopping.yml/badge.svg)
 The articles of each business: sessions, appointments, subscriptions and passes, with what each gives access to.
 Every call names its business in the `X-PTA-Tenant` header (see [pta-common](../pta-common/README.md#tenants)); a
-business never sees another's articles, and an article's name is unique within its business. In dev and test,
+business never sees another's articles but those offered to businesses, and an article's name is unique within its business. In dev and test,
 `DevSeed` writes François Marques' catalogue (personal training, and two trials: "Trial week" for his group courses,
 "Personal training trial", one session at 20) and Luisa Castañeda's (Zumba classes and cards, and "Cours d'essai", her
 trial).
@@ -35,6 +35,13 @@ who bought it too. Until it has contents, it is not sold.
 **A pack of exercises**: an article whose profile has the tag `EXERCISES` names the pack it sells (`pack`, one of the
 business's packs in pta-training); no other article names one (problem `PackInvalid`). Paid online, the customer then
 opens its exercises in their account. Luisa's dev catalogue sells one of each: a warm-up in video, "Latin cardio".
+
+**To whom**: `market` says to whom a product, a digital product or a pack is offered: the business's own customers
+(`clients`, true by default, at the article's `price`) and the other businesses (`businessPrice`; null: not offered to
+them). A pack has no business price here: businesses buy it from pta-training's marketplace. A change (`PUT`) without
+`market` keeps it; it says nothing of other articles. `GET /articles/offers` lists what the other businesses offer today,
+each with its `seller`, its price and the titles of what a digital product `holds` (nothing to open: not listed). Luisa's
+dev catalogue offers the bottle (CHF 16) and the warm-up video (CHF 40).
 
 **Translations**: an article has words of its own, and may have others by language, as typed (`translations: {"en": {"name": …,
 "description": …, "objectives": […], "level": …, "prerequisites": …, "whatToBring": …}}`; the objectives replace all of its own); what is not translated is shown in its own words. A

@@ -74,6 +74,15 @@ describe("the catalogue and the participant's space", () => {
     expect(s.stub.received('POST', `/customers/${ALICE}/subscription-requests`)).toHaveLength(0);
   });
 
+  it('leaves out what is sold to other businesses only', async () => {
+    const forBusinesses = { ...article(randomUUID(), 'Steel bottle', 24, ['PRODUCT'], []), market: { clients: false, businessPrice: 16 } };
+    const both = { ...article(randomUUID(), 'T-shirt', 35, ['PRODUCT'], []), market: { clients: true, businessPrice: 20 } };
+    onSale = [forBusinesses, both];
+    const c = await request(s.app).get('/api/catalogue');
+    expect(c.body.map((i: any) => i.name)).toEqual(['T-shirt']);
+    expect(JSON.stringify(c.body)).not.toContain('businessPrice');
+  });
+
   it('sells products last, online only, sold out or not', async () => {
     const bottle = article(randomUUID(), 'Steel bottle', 24, ['PRODUCT', 'DRINK'], []);
     const shirt = { ...article(randomUUID(), 'T-shirt', 35, ['PRODUCT'], []), soldOut: true };
