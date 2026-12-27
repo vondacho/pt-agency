@@ -89,3 +89,20 @@ databaseChangeLog:
             collectionName: gift
             keys: '{ "tenantId": 1, "giverId": 1 }'
             options: '{ "name": "gift_tenant_giver" }'
+  - changeSet:
+      id: 2.3.0-reward
+      author: pt-agency
+      comment: What clients get for the new clients they bring, and each business's settings for them.
+      changes:
+        - createCollection:
+            collectionName: reward
+        - createCollection:
+            collectionName: rewardSettings
+        - createIndex:
+            collectionName: reward
+            keys: '{ "tenantId": 1, "client": 1 }'
+            options: '{ "name": "reward_tenant_client" }'
+        - createIndex:
+            collectionName: invitation
+            keys: '{ "tenantId": 1, "usedBy": 1 }'
+            options: '{ "name": "invitation_tenant_used_by" }'

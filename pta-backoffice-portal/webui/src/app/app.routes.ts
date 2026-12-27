@@ -12,6 +12,7 @@ export const routes: Routes = [
   { path: 'customers', loadComponent: () => import('./customers/customers-page').then(m => m.CustomersPage), title: 'titles.customers' },
   { path: 'invitations', loadComponent: () => import('./invitations/invitations-page').then(m => m.InvitationsPage), title: 'titles.invitations' },
   { path: 'gifts', loadComponent: () => import('./gifts/gifts-page').then(m => m.GiftsPage), title: 'titles.gifts' },
+  { path: 'rewards', loadComponent: () => import('./rewards/rewards-page').then(m => m.RewardsPage), title: 'titles.rewards' },
   { path: 'customers/:id', loadComponent: () => import('./customers/customer-page').then(m => m.CustomerPage), title: 'titles.customer' },
   { path: 'sessions', loadComponent: () => import('./sessions/sessions-page').then(m => m.SessionsPage), title: 'titles.sessions' },
   { path: 'sessions/new', loadComponent: () => import('./sessions/session-form-page').then(m => m.SessionFormPage), title: 'titles.newSession' },

@@ -23,12 +23,14 @@ import ch.obya.pta.common.domain.util.Problem;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.application.CustomerService;
+import ch.obya.pta.customer.application.RewardService;
 import ch.obya.pta.customer.domain.vo.CustomerId;
 import ch.obya.pta.customer.domain.vo.SubscriptionId;
 
 /**
  * pta-booking's events about the sessions of a pass: a session booked with it costs a session (SubscriptionCharged),
  * a cancelled one gives it back (SubscriptionCredited). Applied once per session, however often a message comes.
+ * The first one of an invited friend may bring a reward to who invited them.
  * A failure of our own (database) is retried at once, then the message is given again later by JetStream (up to the
  * consumer's max-deliver; then its advisory lands in the stream PTA_DEAD). A message that can never be applied is
  * logged with its id and acknowledged: it stays in the stream PTA_BOOKING, not given again. Each is applied in the
@@ -49,6 +51,9 @@ public class BookingEventsConsumer {
 
     @Inject
     CustomerService service;
+
+    @Inject
+    RewardService rewards;
 
     @Inject
     Tenants tenants;
@@ -84,7 +89,8 @@ public class BookingEventsConsumer {
         var session = event.session().toString();
         var tenant = TenantId.of(event.tenant() == null ? legacy : event.tenant());
         Uni<?> applied = tenants.run(tenant, () -> switch (event.type()) {
-            case "SubscriptionCharged" -> service.chargeFor(customer, subscription, session).replaceWithVoid();
+            case "SubscriptionCharged" -> service.chargeFor(customer, subscription, session)
+                    .flatMap(charged -> rewards.booked(customer, charged));
             case "SubscriptionCredited" -> service.refundFor(customer, subscription, session).replaceWithVoid();
             default -> Uni.createFrom().voidItem();
         });

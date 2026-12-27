@@ -13,7 +13,9 @@ public record SubscriptionDto(
     Quota quota,
     Integer credits,
     /* a free pass, for one session of the article */
-    boolean offered) {
+    boolean offered,
+    /* earned by bringing a new client */
+    boolean reward) {
 
     public static SubscriptionDto from(Subscription subscription) {
         var state = subscription.state();
@@ -23,7 +25,8 @@ public record SubscriptionDto(
                 state.validity(),
                 state.quota(),
                 state.credits(),
-                subscription.offered()
+                subscription.offered(),
+                subscription.reward()
         );
     }
 }

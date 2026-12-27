@@ -131,6 +131,20 @@ describe("the catalogue and the participant's space", () => {
     expect([c.status, c.body.detail]).toEqual([502, 'The catalogue is temporarily unavailable.']);
   });
 
+  it('does not call one about to end that another follows', async () => {
+    const day = today();
+    const sub = (from: string, to: string, more = {}) => ({ id: { id: randomUUID() }, articleId: { id: MONTHLY }, validity: { from, to }, ...more });
+    const soon = async (...held: object[]) => {
+      s.stub.on('GET', `/customers/${ALICE}/subscriptions`, { json: held });
+      s.stub.on('GET', `/customers/${ALICE}/subscription-requests`, { json: [] });
+      return (await request(s.app).get('/api/me/subscriptions').set('Cookie', s.alice)).body.subscriptions[0].expiresSoon;
+    };
+    const held = sub(plusDays(day, -10), plusDays(day, 5));
+    expect(await soon(held, sub(plusDays(day, 6), plusDays(day, 60), { reward: true }))).toBe(false);
+    expect(await soon(held, sub(plusDays(day, 20), plusDays(day, 60)))).toBe(true);
+    expect(await soon(held)).toBe(true);
+  });
+
   it('lists current and coming subscriptions with their names, and pending requests', async () => {
     const day = today();
     const sub = (article: string, from: string, to: string, credits = 0) => ({ id: { id: randomUUID() }, articleId: { id: article }, validity: { from, to }, credits });

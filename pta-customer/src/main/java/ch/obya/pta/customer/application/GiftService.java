@@ -59,6 +59,8 @@ public class GiftService {
     @Inject
     InvitationService invitations;
     @Inject
+    RewardService rewards;
+    @Inject
     ArticleCatalogue catalogue;
     @Inject
     BusinessDirectory directory;
@@ -100,9 +102,9 @@ public class GiftService {
                 .invoke(terms -> {
                     if (!terms.giftable()) throw CustomerProblem.NotGiftable.toException(terms.name()).get();
                 })
-                .flatMap(terms -> named(by).map(giver -> Gift.offer(address, giver,
+                .flatMap(terms -> rewards.promised(by, article, terms).flatMap(reward -> named(by).map(giver -> Gift.offer(address, giver,
                         business.languages().contains(language) ? language : business.defaultLanguage(), words,
-                        new Gift.Item(article, terms.name(), terms.duration().toString(), terms.quota() == null ? null : terms.quota().max()), now)))
+                        new Gift.Item(article, terms.name(), terms.duration().toString(), terms.quota() == null ? null : terms.quota().max()), reward, now))))
                 .call(gifts::add)
                 .flatMap(gift -> by.kind() != Inviter.Kind.OWNER ? Uni.createFrom().item(gift)
                         : send(gift.id(), business, (g, hash) -> g.send(hash, null, now()))
@@ -176,12 +178,13 @@ public class GiftService {
     /**
      * The customer uses the link: the subscription is theirs from today, or from the day after the one they hold for the
      * same article. The link is taken first, so that nobody else uses it; interrupted then, the same customer asks again.
+     * The client who offered it to a new one has their reward too.
      */
     public Uni<Gift> accept(String token, CustomerId customer) {
         return byToken(token).flatMap(found -> found.usedBy(customer.id()) && found.given() ? Uni.createFrom().item(found)
                 : customerService.findOne(customer)
-                        .flatMap(c -> gifts.change(found.id(), g -> g.use(customer.id(), now())))
-                        .flatMap(taken -> customerService.receive(customer, taken))
+                        .flatMap(c -> gifts.change(found.id(), g -> g.use(customer.id(), c.newcomer(), now())))
+                        .flatMap(taken -> customerService.receive(customer, taken).flatMap(x -> rewards.used(taken)))
                         .flatMap(x -> gifts.change(found.id(), Gift::markGiven)));
     }
 

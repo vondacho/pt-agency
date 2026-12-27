@@ -40,6 +40,7 @@ import ch.obya.pta.customer.domain.vo.ArticleId;
 import ch.obya.pta.customer.domain.vo.CustomerId;
 import ch.obya.pta.customer.domain.vo.EmailAddress;
 import ch.obya.pta.customer.domain.vo.InvitationSettings;
+import ch.obya.pta.customer.domain.vo.SubscriptionId;
 
 /**
  * Invitations: a link sent to an e-mail address, with which one person registers as a new client and gets a free pass
@@ -198,7 +199,8 @@ public class InvitationService {
                         if (theirs && holdsFreePass(c, found.session())) return given(found);
                         return invitations.change(found.id(), i -> i.use(customer.id(), session, now()))
                                 .flatMap(taken -> taken.passGiven() ? Uni.createFrom().item(taken)
-                                        : customerService.offerSession(customer, new ArticleId(session)).flatMap(p -> given(taken)));
+                                        : customerService.offerSession(customer, new ArticleId(session),
+                                                new SubscriptionId(taken.id()), false).flatMap(p -> given(taken)));
                     });
         });
     }

@@ -30,6 +30,9 @@ public interface InvitationRepository {
     /** Those sent to the address. */
     Uni<List<Invitation>> sentTo(String addressKey);
 
+    /** Those the customer registered with. */
+    Uni<List<Invitation>> usedBy(UUID customer);
+
     Uni<Long> countSince(Instant from);
 
     /** False, and nothing written, when another with a link not cancelled nor used exists for the address. */

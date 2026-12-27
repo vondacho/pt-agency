@@ -84,6 +84,11 @@ public class PgInvitationRepository implements InvitationRepository {
     }
 
     @Override
+    public Uni<List<Invitation>> usedBy(UUID customer) {
+        return invitations.list(business(), Where.of("data->>'usedBy' = ?", customer.toString()), LATEST_FIRST);
+    }
+
+    @Override
     public Uni<Long> countSince(Instant from) {
         return invitations.count(business(), Where.of("(data->>'sentAt')::timestamptz >= ?", at(from)));
     }

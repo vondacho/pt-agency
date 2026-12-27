@@ -17,15 +17,15 @@ public class ProblemExceptionMapper {
     @ServerExceptionMapper
     public Response map(Problem.Exception problem) {
         var status = switch (problem.code()) {
-            case "EntityNotFound", "NoCustomer", "InvitationUnknown", "GiftUnknown" -> 404;
+            case "EntityNotFound", "NoCustomer", "InvitationUnknown", "GiftUnknown", "RewardUnknown" -> 404;
             case "AlreadyExisting", "RequestAlreadyPending", "SubscriptionOverlapsExisting", "RequestOfOtherArticle",
                  "SubscriptionWithoutCredit", "TrialForNewcomers", "FreePassAlreadyHeld",
                  "InvitationsUnavailable", "InvitationNotOpen", "InvitationForNewClients", "InvitationAlreadySent",
                  "AlreadyClient", "AddressNotInvitable",
-                 "GiftsUnavailable", "GiftNotOpen", "GiftPaid" -> 409;
+                 "GiftsUnavailable", "GiftNotOpen", "GiftPaid", "RewardNotOpen" -> 409;
             case "ClientsMayNotInvite" -> 403;
             case "InvitationLimitReached", "GiftLimitReached" -> 429;
-            case "RequestNotPending", "UnknownArticle", "NotASession", "SessionNotOffered", "NotGiftable" -> 422;
+            case "RequestNotPending", "UnknownArticle", "NotASession", "SessionNotOffered", "NotGiftable", "RewardInvalid" -> 422;
             case "ServiceUnavailable", "InvitationNotSent", "GiftNotSent", "GiftBeingSent" -> 502;
             default -> 400;
         };

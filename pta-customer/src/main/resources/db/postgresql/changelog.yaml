@@ -59,3 +59,28 @@ databaseChangeLog:
               );
               create index gift_tenant_token on gift (tenant_id, (data->>'tokenHash'));
               create index gift_tenant_giver on gift (tenant_id, (data->'giver'->>'id'));
+  - changeSet:
+      id: 1.3.0-reward
+      author: pt-agency
+      comment: What clients get for the new clients they bring, one row each, and each business's settings for them (one
+        row, its id the business's slug).
+      changes:
+        - sql:
+            sql: >
+              create table reward (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index reward_tenant_client on reward (tenant_id, (data->>'client'));
+              create index reward_untold on reward (id) where data->>'mailed' = 'false';
+              create table reward_settings (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index invitation_tenant_used_by on invitation (tenant_id, (data->>'usedBy'));

@@ -2,11 +2,19 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import type { Article } from '../articles/articles.service';
+
 /** Leaves for the payment page; replaced in tests. */
 export const NAVIGATE_AWAY = new InjectionToken<(url: string) => void>('navigate away', {
   providedIn: 'root',
   factory: () => (url: string) => window.location.assign(url),
 });
+
+/** Whether the article can be offered: a subscription or a pass on sale to clients, no trial. */
+export function giftable(a: Article): boolean {
+  return a.onSale === true && a.clients !== false && a.profile.some((p) => p === 'SUBSCRIPTION' || p === 'PASS')
+    && !a.profile.includes('TRIAL') && !a.profile.includes('PROGRAM');
+}
 
 /** A pass or a subscription offered by e-mail. */
 export interface Gift {

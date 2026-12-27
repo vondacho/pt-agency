@@ -47,6 +47,9 @@ public enum CustomerProblem implements Problem {
     GiftLimitReached("No more gifts for now: %s."),
     GiftBeingSent("The gift is being sent: try again in a minute."),
     GiftNotSent("The gift could not be sent: try again later."),
+    RewardInvalid("This reward is not possible: %s."),
+    RewardUnknown("There is no such reward."),
+    RewardNotOpen("This reward is no longer open: %s."),
     ServiceUnavailable("Service %s is unavailable: %s");
 
     private final String text;

@@ -142,7 +142,7 @@ class GiftFlowTest {
     private void rewrite(String id, String status, Instant createdAt, Instant expiresAt, boolean given) {
         stored(() -> gifts.change(UUID.fromString(id), g -> new Gift(g.id(), g.tokenHash(), g.address(), g.giver(), g.language(),
                 g.message(), g.item(), createdAt, g.sentAt(), expiresAt, Gift.Status.valueOf(status), g.sends(), g.mailed(),
-                g.sendingSince(), g.payment(), g.usedBy(), g.usedAt(), given)));
+                g.sendingSince(), g.payment(), g.usedBy(), g.usedAt(), given, g.reward(), g.newClient())));
     }
 
     @Test
@@ -204,7 +204,7 @@ class GiftFlowTest {
         // interrupted once the link was taken
         var other = address();
         var second = offered(other, OWNER);
-        stored(() -> gifts.change(UUID.fromString(second), g -> g.use(UUID.fromString(guest), Instant.now())));
+        stored(() -> gifts.change(UUID.fromString(second), g -> g.use(UUID.fromString(guest), false, Instant.now())));
         accept(token(other), customer()).statusCode(409);
         accept(token(other), guest).statusCode(200);
         subscriptions(guest).body("$", hasSize(2));
@@ -338,7 +338,7 @@ class GiftFlowTest {
             stored(() -> gifts.add(new Gift(UUID.randomUUID(), "hash" + n, null, new ch.obya.pta.customer.domain.aggregate.Invitation.Inviter(
                     ch.obya.pta.customer.domain.aggregate.Invitation.Inviter.Kind.OWNER, "x", "Lia"), "en", null,
                     new Gift.Item(UUID.fromString(pass), "Carte 10", "P3M", 10), Instant.now(), Instant.now(), Instant.now(), Gift.Status.CANCELLED,
-                    1, true, null, null, null, null, false)));
+                    1, true, null, null, null, null, false, null, null)));
         }
         offer(address(), pass, COACH, "").statusCode(429).body("code", equalTo("GiftLimitReached"));
         offer(address(), pass, OWNER, "").statusCode(429);

@@ -166,15 +166,32 @@ public class CustomerService {
         });
     }
 
+    /** The customer has the months or sessions they earned. Idempotent for the id. */
+    public Uni<Subscription> reward(CustomerId customerId, SubscriptionId id, Gift.Item item) {
+        return findOne(customerId).flatMap(c -> {
+            var earned = c.reward(id, item, LocalDate.now());
+            return repository.save(c).replaceWith(earned);
+        });
+    }
+
     /** The business gives the customer a free pass for one session of the article, valid one month from today. */
     public Uni<Subscription> offerSession(CustomerId customerId, ArticleId session) {
+        return offerSession(customerId, session, SubscriptionId.create(), false);
+    }
+
+    /**
+     * The same, idempotent for the pass's id.
+     *
+     * @param reward earned by bringing a new client
+     */
+    public Uni<Subscription> offerSession(CustomerId customerId, ArticleId session, SubscriptionId id, boolean reward) {
         return catalogue.termsOf(session)
                 .invoke(terms -> {
                     if (!terms.session()) throw CustomerProblem.NotASession.toException(terms.name()).get();
                 })
                 .flatMap(terms -> findOne(customerId))
                 .flatMap(c -> {
-                    var pass = c.offer(session, LocalDate.now());
+                    var pass = c.offer(id, session, LocalDate.now(), reward);
                     return repository.save(c).replaceWith(pass);
                 });
     }

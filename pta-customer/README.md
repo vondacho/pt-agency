@@ -58,6 +58,23 @@ link (`https://<site>/gift#<token>`) that works once, for one year, for whoever 
 - Invitations and gifts share the 50 e-mails a day per business, checked when offering; a gift paid is always sent.
 - The address and the message are erased each day once the link is used, cancelled or expired.
 
+## Rewards
+
+What a client gets for a new client they brought: as the owner decides (`PUT /reward-settings`), nothing until then.
+Never for the owner, the staff or a coach.
+
+- **For an invitation** (`forInvitations`): one free session, once the invited person has a booking confirmed with their
+  free pass (pta-booking's `SubscriptionCharged`). The client chooses it among the sessions offered to invited people
+  (`POST /rewards/{id}/choice`), within a year: a free pass, valid one month from that day.
+- **For a gift** (`forGifts`, by article): months for a subscription (12 at most), sessions for a pass (50 at most), once
+  someone who never was a client uses it. What was set the day the gift was offered counts. Months start after what the
+  client holds for the article; sessions are a pass of their own, usable at once, for the article's duration.
+- One per invitation or gift, whose id it has, and so has the subscription it gives: however often an event comes. Kept
+  when the friend cancels. A subscription earned is marked `reward`; it takes nobody's trial away.
+- `GET /rewards` (`client`: only theirs) names the new client: the portals never tell a client who it is.
+- The client is told by e-mail, in the business's first language, within a minute; one the mail server refuses is tried
+  again each hour for a day. These e-mails do not count in the 50 a day.
+
 ## E-mails
 
 E-mails go from the platform's mailbox (`PTA_SMTP_HOST`, `_PORT` (587, STARTTLS), `_USER`, `_PASSWORD`, `_FROM`) in the
@@ -68,6 +85,6 @@ development they go to GreenMail: http://localhost:8090. See
 ## Storage
 
 PostgreSQL, schema `customer` (see [pta-storage](../pta-storage/README.md)): `customer`, a customer with their
-subscriptions and requests as one JSONB document; `invitation` and `invitation_settings`; `gift`. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`),
+subscriptions and requests as one JSONB document; `invitation` and `invitation_settings`; `gift`; `reward` and `reward_settings`. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`),
 `PTA_CUSTOMER_DB_USER`, `PTA_CUSTOMER_DB_PASSWORD`. `mvn verify -Pmongodb` builds and tests the MongoDB adapter
 instead.
