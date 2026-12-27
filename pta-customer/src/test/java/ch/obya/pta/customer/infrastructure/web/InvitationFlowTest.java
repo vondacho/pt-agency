@@ -157,7 +157,7 @@ class InvitationFlowTest {
         assertThat(mail.getHtml()).contains("Konto erstellen", "Studio &quot;Été&quot;", "/invitation#" + token(address)).doesNotContain("{");
 
         var token = token(address);
-        lookUp(token).statusCode(200).body("state", equalTo("SENT"), "inviter", equalTo("Lia"), "sessions", contains(zumba));
+        lookUp(token).statusCode(200).body("state", equalTo("SENT"), "inviter", equalTo("Lia"), "language", equalTo("de"), "sessions", contains(zumba));
 
         // with another address than the invited one
         var guest = customer(address());

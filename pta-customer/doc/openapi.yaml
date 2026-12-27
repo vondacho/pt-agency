@@ -186,6 +186,8 @@ components:
           $ref: "#/components/schemas/State"
         inviter:
           type: string
+        language:
+          type: string
         sessions:
           type: array
           items:

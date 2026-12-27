@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { setLang } from '../i18n/i18n';
 import { ptaRequestHeader } from '../sessions/booking-actions.service';
 import { InvitePanel, MyInvitations } from './invite-panel';
 
@@ -58,6 +59,30 @@ describe('InvitePanel', () => {
     expect(page.querySelector('[role=status]')?.textContent).toBe('Invitation sent to friend@example.test.');
     expect(page.textContent).toContain('You can still send 1 invitation this year.');
     expect(page.querySelector<HTMLInputElement>('[name=address]')!.value).toBe('');
+  });
+
+  it('writes in the language picked, the site’s at first', async () => {
+    const { fixture, page } = await render({ open: true, left: 2, sent: [] });
+    const select = page.querySelector<HTMLSelectElement>('[name=language]')!;
+    expect(select.value).toBe('en');
+    setLang('fr');
+    fixture.detectChanges();
+    expect(select.value).toBe('fr');
+    select.value = 'de';
+    select.dispatchEvent(new Event('change'));
+    const address = page.querySelector<HTMLInputElement>('[name=address]')!;
+    address.value = 'new@example.test';
+    address.dispatchEvent(new Event('input'));
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    const call = http.expectOne(r => r.method === 'POST');
+    expect(call.request.body).toEqual({ address: 'new@example.test', language: 'de' });
+    call.flush({ detail: 'x' }, { status: 409, statusText: 'Conflict' });
+    await settle();
+    fixture.detectChanges();
+    http.expectOne('/api/me/invitations').flush({ open: true, left: 2, sent: [] });
+    await settle();
+    setLang('en');
+    localStorage.removeItem('pta-lang');
   });
 
   it('says a refusal in the visitor’s words, keeping the address', async () => {

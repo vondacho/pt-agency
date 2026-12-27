@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { moment, problemDetail } from '../api';
@@ -51,7 +51,8 @@ export class InvitationsPage {
   protected readonly left = signal<number | undefined>(undefined);
 
   protected readonly address = signal('');
-  protected readonly language = signal<string>(lang());
+  /** the e-mail's: the site's, whenever that changes, until another is picked */
+  protected readonly language = linkedSignal<string>(() => lang());
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly done = signal('');

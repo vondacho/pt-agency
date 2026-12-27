@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { type Key, lang, LANG_NAMES, languages, multilingual, t, tp } from '../i18n/i18n';
@@ -130,7 +130,8 @@ export class InvitePanel {
     return m && (m.open || m.sent.length) ? m : undefined;
   });
   protected readonly address = signal('');
-  protected readonly language = signal<string>(lang());
+  /** the e-mail's: the site's, whenever that changes, until another is picked */
+  protected readonly language = linkedSignal<string>(() => lang());
   protected readonly busy = signal(false);
   protected readonly done = signal('');
   protected readonly error = signal('');

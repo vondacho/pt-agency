@@ -143,10 +143,10 @@ describe('signing up', () => {
 
     it('shows anyone with the link what it offers', async () => {
       const lookUp = (header = '1') => request(s.app).post('/api/invitations/lookup').set('X-PTA-Request', header).send({ token: 'the-token' });
-      s.stub.on('POST', '/invitations/lookup', { json: { state: 'SENT', inviter: 'Lia', sessions: [ZUMBA] } });
+      s.stub.on('POST', '/invitations/lookup', { json: { state: 'SENT', inviter: 'Lia', language: 'de', sessions: [ZUMBA] } });
       s.stub.on('GET', '/articles', { json: [{ id: { id: randomUUID() }, name: { content: 'Yoga' } },
         { id: { id: ZUMBA }, name: { content: 'Zumba' }, translations: { fr: { name: 'Zumba fr' } } }] });
-      expect((await lookUp()).body).toMatchObject({ state: 'SENT', inviter: 'Lia', sessions: [{ id: ZUMBA, name: 'Zumba' }] });
+      expect((await lookUp()).body).toMatchObject({ state: 'SENT', inviter: 'Lia', language: 'de', sessions: [{ id: ZUMBA, name: 'Zumba' }] });
       expect((await lookUp('')).status).toBe(403);
       s.stub.on('POST', '/invitations/lookup', { status: 404, json: {} });
       expect((await lookUp()).body).toEqual({ state: 'UNKNOWN', sessions: [] });

@@ -106,18 +106,29 @@ export function setLang(value: Lang): void {
   apply(value);
 }
 
+/** Speaks this language, and keeps it for the pages that follow, unless the visitor chose one or it is not offered. */
+export function suggestLang(value: unknown): void {
+  if (isLang(value) && offered().includes(value) && !chosen()) setLang(value);
+}
+
 function lookup(messages: object, key: string): string | undefined {
   const value = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], messages);
   return typeof value === 'string' ? value : undefined;
 }
 
-function initial(): Lang {
+/** The language kept in this browser, if it is offered. */
+function chosen(): Lang | undefined {
   try {
     const kept = localStorage.getItem(KEY);
-    if (isLang(kept) && offered().includes(kept)) return kept;
+    return isLang(kept) && offered().includes(kept) ? kept : undefined;
   } catch {
-    // no storage
+    return undefined; // no storage
   }
+}
+
+function initial(): Lang {
+  const kept = chosen();
+  if (kept) return kept;
   const browser = (typeof navigator !== 'undefined' ? navigator.language : '').slice(0, 2).toLowerCase();
   return isLang(browser) && offered().includes(browser) ? browser : fallback();
 }

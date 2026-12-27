@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { lang, setLang } from '../i18n/i18n';
 import { ptaRequestHeader } from '../sessions/booking-actions.service';
 import { Me } from '../sessions/session.model';
 import { InvitationNotice } from './invitation-notice';
@@ -21,6 +22,11 @@ describe('Invitation', () => {
       providers: [provideRouter([{ path: 'invitation', component: InvitationPage }]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    setLang('en');
+    localStorage.removeItem('pta-lang');
   });
 
   async function open(url: string, me: Me, offer?: object) {
@@ -46,6 +52,19 @@ describe('Invitation', () => {
     expect(page.querySelector('.action')?.getAttribute('href')).toMatch(/^\/login\?/);
     expect(kept()).toBe('{"token":"the-token"}');
     expect(TestBed.inject(Router).url).toBe('/invitation');
+  });
+
+  it('speaks the e-mail’s language, and keeps it for signing in', async () => {
+    const page = await open('/invitation#the-token', visitor, { ...sent, language: 'de' });
+    expect(lang()).toBe('de');
+    expect(page.querySelector('.action')?.getAttribute('href')).toContain('ui_locales=de');
+    expect(localStorage.getItem('pta-lang')).toBe('de');
+  });
+
+  it('leaves the visitor the language they chose', async () => {
+    setLang('fr');
+    await open('/invitation#the-token', visitor, { ...sent, language: 'de' });
+    expect(lang()).toBe('fr');
   });
 
   it('is not for a client, whose browser keeps nothing', async () => {

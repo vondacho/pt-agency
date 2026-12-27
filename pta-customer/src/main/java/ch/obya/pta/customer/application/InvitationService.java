@@ -85,8 +85,12 @@ public class InvitationService {
     public record Situation(InvitationSettings settings, Obstacle obstacle) {
     }
 
-    /** What an invited person is shown. */
-    public record Offer(Invitation.State state, String inviter, List<UUID> sessions) {
+    /**
+     * What an invited person is shown.
+     *
+     * @param language the one their e-mail was written in
+     */
+    public record Offer(Invitation.State state, String inviter, String language, List<UUID> sessions) {
     }
 
     /** @param customer who registered with it, when they did */
@@ -169,7 +173,7 @@ public class InvitationService {
     public Uni<Offer> lookUp(String token) {
         return byToken(token).flatMap(i -> invitations.settings().map(s -> {
             var state = i.state(now());
-            return new Offer(state, i.inviter().name(), state == Invitation.State.SENT ? offered(i, s) : List.of());
+            return new Offer(state, i.inviter().name(), i.language(), state == Invitation.State.SENT ? offered(i, s) : List.of());
         }));
     }
 

@@ -8,6 +8,8 @@ import { Texts } from '../i18n/translated';
 export interface Offer {
   state: 'SENT' | 'USED' | 'CANCELLED' | 'EXPIRED' | 'UNKNOWN';
   inviter?: string | null;
+  /** the e-mail's */
+  language?: string;
   /** the free session is one of these */
   sessions: { id: string; name: string; names?: Texts | null }[];
 }
