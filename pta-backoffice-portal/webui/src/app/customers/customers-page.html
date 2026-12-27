@@ -4,6 +4,7 @@
     <span>{{ t('customers.search') }}</span>
     <input type="search" [placeholder]="t('customers.searchPlaceholder')" (input)="search($any($event.target).value)">
   </label>
+  <a class="button" routerLink="/invitations">{{ t('invitations.title') }}</a>
 </div>
 
 @if (customers.error()) {

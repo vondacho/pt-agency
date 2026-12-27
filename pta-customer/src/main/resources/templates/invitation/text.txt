@@ -1,0 +1,13 @@
+{texts.invites}
+
+{texts.offer}
+
+{texts.register}:
+{link}
+
+{texts.validity}
+
+{business}
+
+--
+{texts.why}

@@ -15,6 +15,7 @@ describe('CompleteProfilePage', () => {
 
   beforeEach(() => {
     localStorage.removeItem('pta-theme');
+    localStorage.removeItem('pta-invitation');
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting()],
     });
@@ -88,5 +89,46 @@ describe('CompleteProfilePage', () => {
     const page = (await render({ authenticated: true, name: 'Alice', linked: true })).nativeElement as HTMLElement;
     expect(page.querySelector('form')).toBeNull();
     expect(page.textContent).toContain('Your profile is complete');
+  });
+
+  it('has who was invited choose their free session, and sends it with the profile', async () => {
+    localStorage.setItem('pta-invitation', '{"token":"the-token"}');
+    const fixture = await render({ authenticated: true, name: 'Erin', linked: false });
+    const page = fixture.nativeElement as HTMLElement;
+    vi.spyOn(fixture.componentInstance as unknown as { navigate: (url: string) => void }, 'navigate').mockImplementation(() => {});
+    http.expectOne('/api/invitations/lookup').flush({ state: 'SENT', inviter: 'Lia', sessions: [{ id: 'yoga', name: 'Yoga' }, { id: 'zumba', name: 'Zumba' }] });
+    await settle();
+    fixture.detectChanges();
+    set(page, 'birth', '1992-03-04');
+    set(page, 'gender', 'FEMALE');
+    set(page, 'zip', '1003');
+    set(page, 'city', 'Lausanne');
+    const submit = () => { page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit')); fixture.detectChanges(); };
+    submit();
+    http.expectNone('/api/me/participant');
+    expect(page.querySelector('footer [role=alert]')?.textContent).toBe('Please choose your free session.');
+    page.querySelector<HTMLInputElement>('input[value=zumba]')!.dispatchEvent(new Event('change'));
+    submit();
+    const signUp = http.expectOne('/api/me/participant');
+    expect(signUp.request.body.invitation).toEqual({ token: 'the-token', session: 'zumba' });
+    signUp.flush({ participant: 'p1', known: false, invitation: 'GIVEN' });
+    await settle();
+    expect(localStorage.getItem('pta-invitation')).toBe('{"outcome":"GIVEN"}');
+    http.expectOne('/api/me/session/refresh').flush(null);
+  });
+
+  it('does not lose the free session while the invitation cannot be read', async () => {
+    localStorage.setItem('pta-invitation', '{"token":"the-token"}');
+    const fixture = await render({ authenticated: true, name: 'Erin', linked: false });
+    const page = fixture.nativeElement as HTMLElement;
+    http.expectOne('/api/invitations/lookup').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    await settle();
+    fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('button.link')!.click();
+    http.expectOne('/api/invitations/lookup').flush({ state: 'EXPIRED', inviter: 'Lia', sessions: [] });
+    await settle();
+    fixture.detectChanges();
+    expect(page.textContent).toContain('no longer open. You can register all the same.');
+    expect(localStorage.getItem('pta-invitation')).toBeNull();
   });
 });

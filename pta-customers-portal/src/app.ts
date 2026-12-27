@@ -5,6 +5,7 @@ import {
 import { ZitadelAccounts } from './accounts.ts';
 import { Brand } from './brand.ts';
 import type { Config } from './config.ts';
+import { accept, invitationRoutes, invited, type Outcome } from './invitations.ts';
 import { Participant, requireSpa } from './participant.ts';
 import { Services } from './services.ts';
 import { sessionRoutes } from './sessions.ts';
@@ -68,7 +69,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
   /**
    * The sign-up of a participant, after creating an account and checking its e-mail at the identity provider: the
    * profile pta-customer needs, then the account linked to the participant. A customer the business already knows by
-   * this (verified) e-mail is linked rather than created again.
+   * this (verified) e-mail is linked rather than created again. With an invitation, a new one gets their free pass.
    */
   api.post('/me/participant', async (req, res) => {
     const participant = await participantOf(req, res);
@@ -81,14 +82,18 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
     const names = participant.names();
     if (!names) throw problem(403, 'Your account has no first and last name.');
     const input = checked(req.body);
+    const invitation = invited(req.body.invitation);
     const business = tenantOf(req);
     const account = participant.accountId()!;
     try {
       const found = await services.customer.get<Json[]>('/customers', services.of(req, { query: { email: `eq:${email}` } }));
       let linked: { participant: string; known: boolean };
+      let outcome: Outcome | undefined;
       if (found.length === 0) {
         const created = await services.customer.post<Json>('/customers', services.of(req, { body: newCustomer(input, names, email) }));
         linked = { participant: created.id, known: false };
+        // before the account is linked: if that fails, they are known when they try again, and the invitation theirs
+        if (invitation) outcome = await accept(services, req, created.id, invitation, true);
       } else if (found.length === 1) {
         // a customer the business knows by this e-mail: linked, unless another account is linked to it already
         const customer = found[0].id.id;
@@ -96,12 +101,13 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
           throw problem(409, 'Another account is linked to your participant record: please contact the agency.');
         }
         linked = { participant: customer, known: true };
+        if (invitation) outcome = await accept(services, req, customer, invitation, false);
       } else {
         throw problem(409, 'Several participants have this e-mail address: please contact the agency.');
       }
       await zitadel.link(business, account, linked.participant);
       log.info(`account ${account} linked to participant ${linked.participant} (${linked.known ? 'known' : 'new'})`);
-      res.status(201).json(linked);
+      res.status(201).json({ ...linked, invitation: outcome });
     } catch (failure) {
       throw relay(failure, (status) => (status === 400 ? 'Please check your details: the birth date, the phone number and the address.'
         : null), 'Signing up is temporarily unavailable. Please try again later.');
@@ -118,6 +124,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
     res.status(204).end();
   });
 
+  invitationRoutes(api, services, participantOf);
   sessionRoutes(api, services, participantOf, config.publicUrl);
   shopRoutes(api, services, participantOf, config.publicUrl);
   trainingRoutes(api, services, participantOf);

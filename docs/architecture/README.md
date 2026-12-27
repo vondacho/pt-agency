@@ -16,3 +16,4 @@ record.
 | [0008](0008-node-portals.md) | The portals are Node servers in front of their Angular apps | Accepted |
 | [0009](0009-nats-jetstream-events.md) | Domain events on NATS JetStream | Accepted |
 | [0010](0010-zitadel-project-roles.md) | Zitadel instead of Keycloak: a business's roles are project roles | Accepted |
+| [0011](0011-invitations-and-emails.md) | Invitations: one-time links, and e-mails sent by a service | Accepted |

@@ -53,3 +53,24 @@ databaseChangeLog:
             collectionName: customer
             keys: '{ "tenantId": 1, "requests.status": 1 }'
             options: '{ "name": "customer_tenant_request_status" }'
+  - changeSet:
+      id: 2.1.0-invitation
+      author: pt-agency
+      comment: Invitations and each business's settings for them. An address has one open invitation at most.
+      changes:
+        - createCollection:
+            collectionName: invitation
+        - createCollection:
+            collectionName: invitationSettings
+        - createIndex:
+            collectionName: invitation
+            keys: '{ "tenantId": 1, "tokenHash": 1 }'
+            options: '{ "name": "invitation_tenant_token" }'
+        - createIndex:
+            collectionName: invitation
+            keys: '{ "tenantId": 1, "addressKey": 1 }'
+            options: '{ "name": "invitation_tenant_address" }'
+        - createIndex:
+            collectionName: invitation
+            keys: '{ "tenantId": 1, "addressKey": 1, "status": 1 }'
+            options: '{ "name": "invitation_open_address", "unique": true, "partialFilterExpression": { "status": "SENT" } }'

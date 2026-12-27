@@ -1,0 +1,36 @@
+<section class="welcome" aria-labelledby="invitation-title">
+  @if (offer.error()) {
+    <h1 id="invitation-title">{{ t('invitation.title') }}</h1>
+    <p class="problem" role="alert">{{ t('invitation.unavailable') }}
+      <button type="button" class="link" (click)="offer.reload()">{{ t('common.tryAgain') }}</button></p>
+  } @else if (!loaded() || !offer.hasValue()) {
+    <div class="skeleton is-small" aria-busy="true" [attr.aria-label]="t('common.loading')"></div>
+  } @else {
+    @let o = offer.value();
+    @if (o.state !== 'SENT') {
+      <h1 id="invitation-title">{{ t('invitation.closed') }}</h1>
+      <p>{{ t(o.state === 'USED' ? 'invitation.used' : o.state === 'EXPIRED' ? 'invitation.expired' : 'invitation.invalid') }}</p>
+      <div class="links">
+        <a class="action is-primary" routerLink="/sessions">{{ t('common.seeSessions') }}</a>
+        <a class="action" routerLink="/">{{ t('invitation.site') }}</a>
+      </div>
+    } @else {
+      <h1 id="invitation-title">{{ t('invitation.invites', { name: o.inviter ?? brand().name, brand: brand().name }) }}</h1>
+      @if (me().linked) {
+        <p>{{ t('invitation.already') }}</p>
+        <div class="links"><a class="action is-primary" routerLink="/">{{ t('home.mySpace') }}</a></div>
+      } @else {
+        <p>{{ t('invitation.free') }}</p>
+        <ul class="offered">
+          @for (s of o.sessions; track s.id) { <li>{{ translated(s.name, s.names) }}</li> }
+        </ul>
+        @if (me().authenticated) {
+          <div class="links"><a class="action is-primary" routerLink="/me/complete">{{ t('common.completeProfile') }}</a></div>
+        } @else {
+          <p>{{ t('invitation.how') }}</p>
+          <div class="links"><a class="action is-primary" [href]="themes.signInUrl()">{{ t('invitation.start') }}</a></div>
+        }
+      }
+    }
+  }
+</section>

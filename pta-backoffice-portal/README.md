@@ -32,6 +32,9 @@ the business it serves. It stores no data.
   starts on the chosen day) or turn down. Below, the products clients and other businesses paid online and **to hand over**, until marked as such.
   The menu shows how many of both are waiting.
 - **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.
+- **Invitations** (from the customers' page): invite someone by e-mail to become a client, with a free session; who was
+  invited, by whom, and who registered; send again (the former link then stops working) or cancel. The owner chooses the
+  sessions offered; until then, nobody can invite.
 - **Sessions**: the agenda as customers see it (month, week, day) and the week as a list, with seats and instructors; schedule, change or cancel a session, see who is booked or waiting.
   A new session can **repeat** (weekdays, every so many weeks, a number of times or until a day; at most 104): the
   form shows the days (`webui/src/app/sessions/repeat.ts`), those without a session are unticked, and the rest are

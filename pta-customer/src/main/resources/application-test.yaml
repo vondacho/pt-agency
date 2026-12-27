@@ -10,9 +10,11 @@ quarkus:
     test-port: 0
   log:
     level: INFO
-  # pta-shopping is stubbed by the WireMock Dev Service
+  # pta-shopping and pta-tenant are stubbed by the WireMock Dev Service
   rest-client:
     shopping:
+      url: http://localhost:${quarkus.wiremock.devservices.port}
+    tenant:
       url: http://localhost:${quarkus.wiremock.devservices.port}
 
 # the testing connector stands for the stream (a Dev Service is the NATS server)

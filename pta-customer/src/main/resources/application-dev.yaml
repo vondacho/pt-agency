@@ -9,5 +9,15 @@ quarkus:
   management:
     host: localhost
     port: 9002
+  # GreenMail (scripts/dev-all.sh), as Zitadel: read the e-mails at http://localhost:8090
+  mailer:
+    mock: false
+    host: localhost
+    port: 3025
+    start-tls: DISABLED
   smallrye-openapi:
     info-title: Customer API (development)
+
+pta:
+  invitation:
+    site: http://{host}:8081

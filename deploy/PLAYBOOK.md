@@ -164,6 +164,15 @@ kubectl rollout restart deploy/$m               # a portal: deploy/pta-<portal>,
 ```
 
 - A database password changes in PostgreSQL too (`alter user … with password …`), NATS's in every Secret that has it.
+- **Invitations** (from pta-customer 0.19.0) need two keys more in `pta-customer`, added **before** it is deployed; the
+  password is the mailbox's Zitadel sends from (change it in both):
+
+  ```sh
+  read -rsp 'Mailbox password: ' p; printf 'PTA_SMTP_PASSWORD=%s\nPTA_INVITATION_HASH_KEY=%s\n' "$p" "$(openssl rand -hex 32)" >> .env/secrets/pta-customer.env; unset p
+  ```
+
+  Then replace the Secret as above. Keep `PTA_INVITATION_HASH_KEY`: with another one, clients may invite again who was
+  invited already.
 - **Never change** `masterkey` of `pta-zitadel`: Zitadel could no longer read its own secrets.
 - Keep a copy of `.env/secrets` in your password manager: git does not have it.
 

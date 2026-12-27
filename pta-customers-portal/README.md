@@ -13,6 +13,11 @@ that a trial opens offers it to them ("New here? Try it with … for CHF 10"), a
 appointment service it opens (`/api/appointments/services` gives each service its `trial`). Someone who has already
 been a customer does not see it, and asking for it is refused.
 
+**Invitations**: an invitation's link (`/invitation#<token>`) shows who invites and the free session. The token, which
+browsers send to no server after a `#`, is kept in the browser while the visitor creates their account, then sent with
+their profile and the session chosen (`POST /api/me/participant`, `invitation`). A participant the business knew already
+is registered without a free session; one whose pass could not be given asks again in their space.
+
 **My purchases** (`/me/library`): exercise packs, and digital products (files, and links to videos hosted elsewhere), are
 bought online only, once, and opened there for good: sounds and videos play on the page, the rest opens in a new tab. A
 file or an exercise's picture is served to the participants who bought it only; the shop tells what a digital product

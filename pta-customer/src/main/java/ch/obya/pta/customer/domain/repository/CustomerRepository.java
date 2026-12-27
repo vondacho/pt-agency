@@ -10,5 +10,8 @@ public interface CustomerRepository extends EntityRepository<Customer, CustomerI
 
     /** The customers with at least one subscription request in that status. */
     Uni<java.util.List<Customer>> findWithRequestsIn(ch.obya.pta.customer.domain.entity.SubscriptionRequest.Status status);
+
+    /** Whether a customer has the e-mail address, in capitals or not. */
+    Uni<Boolean> knows(String address);
 }
 

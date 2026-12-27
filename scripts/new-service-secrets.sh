@@ -11,6 +11,7 @@
 # pta-<portal>-zitadel.env for the four portals, pta-schemas.sql. A file there already is kept. Then:
 #   1. run pta-schemas.sql in the database pta, as its owner (phpPgAdmin or psql);
 #   2. fill in the Stripe keys of pta-invoicing.env (test mode: sk_test_..., whsec_...);
+#      and PTA_SMTP_PASSWORD of pta-customer.env (the platform's mailbox, as given to Zitadel's setup);
 #   3. create each Secret: kubectl -n pta create secret generic <name> --from-env-file=<folder>/<name>.env
 set -euo pipefail
 
@@ -47,6 +48,7 @@ for module in tenant shopping training customer booking invoicing; do
   {
     printf 'PTA_%s_DB_PASSWORD=%s\n' "$(tr a-z A-Z <<<"$module")" "$password"
     case $module in customer|booking|invoicing) printf 'PTA_NATS_PASSWORD=%s\n' "$nats" ;; esac
+    [[ $module == customer ]] && printf 'PTA_SMTP_PASSWORD=\nPTA_INVITATION_HASH_KEY=%s\n' "$(secret)"
     [[ $module == invoicing ]] && printf 'STRIPE_SECRET_KEY=\nSTRIPE_WEBHOOK_SECRET=\nSTRIPE_CONNECT_WEBHOOK_SECRET=\n'
   } > "$file"
   if [[ $keep_sql == 0 ]]; then

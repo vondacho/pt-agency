@@ -18,3 +18,28 @@ databaseChangeLog:
               create index customer_tenant_name on customer (tenant_id, (data->>'lastName'), (data->>'firstName'));
               create index customer_tenant_email on customer (tenant_id, (data->>'email'));
               create index customer_requests on customer using gin ((data->'requests') jsonb_path_ops);
+  - changeSet:
+      id: 1.1.0-invitation
+      author: pt-agency
+      comment: Invitations, one row each, and each business's settings for them (one row, its id the business's slug).
+        An address has one open invitation at most.
+      changes:
+        - sql:
+            sql: >
+              create table invitation (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index invitation_tenant_token on invitation (tenant_id, (data->>'tokenHash'));
+              create index invitation_tenant_address on invitation (tenant_id, (data->>'addressKey'));
+              create unique index invitation_open_address on invitation (tenant_id, (data->>'addressKey')) where data->>'status' = 'SENT';
+              create table invitation_settings (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );

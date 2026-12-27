@@ -7,6 +7,7 @@ import { BrandEditor, brandRoutes } from './brand.ts';
 import type { Config } from './config.ts';
 import { customerRoutes } from './customers.ts';
 import { Geocoder, mapRoutes } from './geocoding.ts';
+import { invitationRoutes } from './invitations.ts';
 import { moneyRoutes } from './marketplace.ts';
 import { orderRoutes } from './orders.ts';
 import { Services } from './services.ts';
@@ -16,7 +17,7 @@ import { venueRoutes } from './venues.ts';
 
 /** The role every API call but {@code /api/me} requires. */
 export const STAFF = 'staff';
-/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace, its brand, free passes. */
+/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace, its brand, free passes, what invitations offer. */
 export const OWNER = 'owner';
 
 /**
@@ -56,6 +57,7 @@ export function createApp(config: Config) {
 
   shopRoutes(api, services);
   customerRoutes(api, services, requireRole(signIn, OWNER));
+  invitationRoutes(api, services, signIn, requireRole(signIn, OWNER));
   orderRoutes(api, services);
   sessionRoutes(api, services);
   venueRoutes(api, services);

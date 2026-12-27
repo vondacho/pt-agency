@@ -8,3 +8,10 @@ env:
   PTA_NATS_URL: nats://pta-nats:4222
   PTA_NATS_USERNAME: pta
   PTA_SHOPPING_URL: http://pta-shopping:8080
+  # Invitations: the business they are for (its name, site and contact), sent from the platform's mailbox, the one
+  # Zitadel sends from (pta-auth/zitadel/setup/operhythm.json); its password is PTA_SMTP_PASSWORD in the Secret
+  PTA_TENANT_URL: http://pta-tenant:8080
+  PTA_SMTP_HOST: mail.infomaniak.com
+  PTA_SMTP_PORT: "587"
+  PTA_SMTP_USER: no-reply@operhythm.online
+  PTA_SMTP_FROM: no-reply@operhythm.online
