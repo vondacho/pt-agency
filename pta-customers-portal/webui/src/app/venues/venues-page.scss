@@ -42,11 +42,16 @@
 
 .venues {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
   margin: 0;
   padding: 0;
   list-style: none;
+
+  // never more than two side by side: a venue's map needs the room
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .venue {
