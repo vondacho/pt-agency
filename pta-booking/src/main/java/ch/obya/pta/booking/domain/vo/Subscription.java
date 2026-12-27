@@ -11,10 +11,16 @@ public record Subscription(SubscriptionId id,
                            ArticleId articleId,
                            Validity validity,
                            /* sessions left on a pass; null when unlimited */
-                           Integer credits) {
+                           Integer credits,
+                           /* a free pass the business gave: for one session of the article, itself a session */
+                           boolean offered) {
+
+    public Subscription(SubscriptionId id, ArticleId articleId, Validity validity, Integer credits) {
+        this(id, articleId, validity, credits, false);
+    }
 
     public Subscription(SubscriptionId id, ArticleId articleId, Validity validity) {
-        this(id, articleId, validity, null);
+        this(id, articleId, validity, null, false);
     }
 
     /** Whether it can still pay for a session: unlimited, or a session left. */

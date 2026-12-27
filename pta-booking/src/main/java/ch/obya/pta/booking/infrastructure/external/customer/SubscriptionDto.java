@@ -10,5 +10,6 @@ public record SubscriptionDto(
     ArticleId articleId,
     Validity validity,
     Quota quota,
-    Integer credits) {
+    Integer credits,
+    boolean offered) {
 }

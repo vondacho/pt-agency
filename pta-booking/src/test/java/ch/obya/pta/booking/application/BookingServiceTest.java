@@ -23,6 +23,9 @@ import ch.obya.pta.booking.domain.util.Samples;
 import ch.obya.pta.booking.domain.vo.ArticleId;
 import ch.obya.pta.booking.domain.vo.BookingId;
 import ch.obya.pta.booking.domain.vo.SessionId;
+import ch.obya.pta.booking.domain.vo.Subscription;
+import ch.obya.pta.booking.domain.vo.SubscriptionId;
+import ch.obya.pta.common.domain.vo.Validity;
 import ch.obya.pta.common.application.EventPublisher;
 import ch.obya.pta.common.domain.event.Event;
 import ch.obya.pta.common.domain.util.CommonProblem;
@@ -141,6 +144,39 @@ public class BookingServiceTest {
                 .assertFailedWith(BookingProblem.Exception.class,
                         "No active subscription of participant %s applies to session %s (article %s)"
                                 .formatted(participant, session.id(), session.articleId()));
+    }
+
+    @Test
+    void a_free_pass_for_the_session_pays_before_what_was_sold() {
+        var session = Samples.onePrivateSession.get();
+        var sold = Samples.oneYearlySubscription.get();
+        var pass = freePass(session.articleId(), 1);
+        when(clientProfile.validSubscriptionsOf(any(), any())).thenReturn(Multi.createFrom().items(sold, pass));
+
+        var paying = bookingService.subscriptionFor(session.articleId(), session.state().slot().dow(), Samples.oneParticipant.get(), session.id());
+
+        assertThat(paying.await().indefinitely()).isEqualTo(pass.id());
+        verifyNoInteractions(articleStore);
+    }
+
+    @Test
+    void a_free_pass_used_or_for_another_session_does_not_pay() {
+        var session = Samples.onePrivateSession.get();
+        var other = ArticleId.create();
+        when(clientProfile.validSubscriptionsOf(any(), any()))
+                .thenReturn(Multi.createFrom().items(freePass(session.articleId(), 0), freePass(other, 1)));
+        // even when the shop lists the other session among what gives access: a free pass is for its own only
+        when(articleStore.eligibleSubscriptionsFor(any())).thenReturn(Multi.createFrom().items(other));
+
+        bookingService.subscriptionFor(session.articleId(), session.state().slot().dow(), Samples.oneParticipant.get(), session.id())
+                .subscribe().withSubscriber(UniAssertSubscriber.create())
+                .awaitFailure()
+                .assertFailedWith(BookingProblem.Exception.class);
+    }
+
+    private static Subscription freePass(ArticleId session, int left) {
+        var today = java.time.LocalDate.now();
+        return new Subscription(SubscriptionId.create(), session, new Validity(today, today.plusMonths(1)), left, true);
     }
 
     @Test

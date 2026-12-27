@@ -197,6 +197,14 @@ describe('SessionOverviewDialog', () => {
     expect(dialog.querySelector('a[href="/shop"]')).toBeNull();
   });
 
+  it('tells a participant they have a free session', async () => {
+    const { fixture } = await render(overview({
+      youHoldOne: true,
+      access: [{ id: 'hiit', name: 'Bootcamp', onSale: false, held: true, offered: true }],
+    }));
+    expect(panel(fixture, 'How to join')).toContain('Free session: Bootcamp');
+  });
+
   it('moves between tabs with the keyboard, only the selected tab being focusable', async () => {
     const { fixture, dialog } = await render(overview());
     const tabs = () => [...dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]')];

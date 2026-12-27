@@ -24,6 +24,8 @@ public enum CustomerProblem implements Problem {
     RequestOfOtherArticle("Subscription request %s is for article %s, not %s."),
     UnknownArticle("Article %s is not in the catalogue."),
     TrialForNewcomers("%s is for newcomers, to try: you have already been a customer."),
+    NotASession("%s is not a session: a free pass is for one session."),
+    FreePassAlreadyHeld("This customer still has an unused free pass for this session."),
     ServiceUnavailable("Service %s is unavailable: %s");
 
     private final String text;

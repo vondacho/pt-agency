@@ -33,7 +33,7 @@ describe("the catalogue and the participant's space", () => {
     onSale = [card, monthly];
     s.stub.on('GET', '/articles', articles((t, sale) => {
       if (t === 'SUBSCRIPTION,PASS,PROGRAM' && sale === 'true') return onSale;
-      if (t === 'SUBSCRIPTION,PASS' && sale === 'false') return [card, monthly, summer];
+      if (t === 'SUBSCRIPTION,PASS,SESSION' && sale === 'false') return [card, monthly, summer];
       if (t === 'SESSION') return sessions;
       return undefined;
     }));
@@ -115,6 +115,16 @@ describe("the catalogue and the participant's space", () => {
     expect(mine.body.subscriptions[0].sessions).toBeUndefined();
     expect(mine.body.subscriptions[1]).toMatchObject({ upcoming: true, sessions: 10 });
     expect(mine.body.requests.map((x: any) => x.name)).toEqual(['Monthly group pass']);
+  });
+
+  it('lists an unused free pass, neither expiring nor renewed; a used one no more', async () => {
+    const day = today();
+    const pass = (credits: number) => ({ id: { id: randomUUID() }, articleId: { id: MONTHLY }, validity: { from: day, to: plusDays(day, 30) }, quota: { min: 0, max: 1 }, credits, offered: true });
+    s.stub.on('GET', `/customers/${ALICE}/subscriptions`, { json: [pass(1), pass(0)] });
+    s.stub.on('GET', `/customers/${ALICE}/subscription-requests`, { json: [] });
+    const mine = await request(s.app).get('/api/me/subscriptions').set('Cookie', s.alice);
+    expect(mine.body.subscriptions).toHaveLength(1);
+    expect(mine.body.subscriptions[0]).toMatchObject({ offered: true, expiresSoon: false, sessions: 1 });
   });
 
   it('requests a subscription of the catalogue', async () => {

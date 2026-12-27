@@ -21,7 +21,40 @@
     </dl>
   </section>
 
-  <h2>{{ t('customer.subscriptions') }}</h2>
+  <div class="page-head">
+    <h2>{{ t('customer.subscriptions') }}</h2>
+    @if (auth.owner() && !choices()) {
+      <button type="button" class="button" [disabled]="busy()" (click)="openOffer()">{{ t('customer.offerSession') }}</button>
+    }
+  </div>
+  @if (error()) {
+    <p class="message" role="alert">{{ error() }}</p>
+  }
+  @if (done()) {
+    <p class="message is-ok" role="status">{{ done() }}</p>
+  }
+  @if (choices(); as sessions) {
+    <form class="panel" (submit)="$event.preventDefault(); offer()">
+      @if (sessions.length) {
+        <label class="field">
+          <span>{{ t('customer.whichSession') }}</span>
+          <select name="session" required [value]="chosen()" (change)="chosen.set($any($event.target).value)">
+            <option value="">{{ t('customer.chooseSession') }}</option>
+            @for (a of sessions; track a.id) { <option [value]="a.id">{{ a.name }}</option> }
+          </select>
+        </label>
+        <p class="muted">{{ t('customer.offerTerms') }}</p>
+      } @else {
+        <p class="empty">{{ t('customer.noSession') }}</p>
+      }
+      <div class="row-actions">
+        @if (sessions.length) {
+          <button type="submit" class="button is-primary" [disabled]="busy() || !chosen()">{{ t('customer.offer') }}</button>
+        }
+        <button type="button" class="button" [disabled]="busy()" (click)="choices.set(null)">{{ t('customer.cancelOffer') }}</button>
+      </div>
+    </form>
+  }
   @if (c.subscriptions.length === 0) {
     <p class="empty">{{ t('customer.noSubscription') }}</p>
   } @else {
@@ -30,9 +63,9 @@
       <tbody>
         @for (s of subscriptions(); track s.id) {
           <tr>
-            <td>{{ s.articleName ?? t('common.unknownArticle') }}</td>
+            <td>{{ s.articleName ?? t('common.unknownArticle') }} @if (s.offered) { <span class="badge">{{ t('customer.free') }}</span> }</td>
             <td>{{ day(s.from) }} – {{ s.to ? day(s.to) : t('customer.open') }}</td>
-            <td class="num">{{ s.credits ?? 0 }}@if (s.quotaMax != null) { / {{ s.quotaMax }} }</td>
+            <td class="num">@if (used(s) != null) { {{ used(s) }} / {{ s.quotaMax }} } @else { – }</td>
             <td>@if (s.active) { <span class="badge is-ok">{{ t('customer.active') }}</span> } @else { <span class="badge">{{ t('customer.notActive') }}</span> }</td>
           </tr>
         }

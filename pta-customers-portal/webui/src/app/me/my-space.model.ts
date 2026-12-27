@@ -34,6 +34,8 @@ export interface MySubscription {
   from: string;
   to?: string;
   sessions?: number;
+  /** a free pass the business gave: one session of the article, named after it */
+  offered?: boolean;
   expiresSoon: boolean;
   upcoming: boolean;
 }

@@ -3,6 +3,8 @@ package ch.obya.pta.booking.application;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.stream.Collectors;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -258,16 +260,23 @@ public class BookingService {
     }
 
     /**
-     * An active subscription of the participant on that day giving access to the article; fails with
-     * {@code NoActiveSubscription} (about {@code session}) when there is none.
+     * An active subscription of the participant on that day giving access to the article: first a free pass for it (the
+     * one ending first), else one sold for such sessions; fails with {@code NoActiveSubscription} (about
+     * {@code session}) when there is none.
      */
     public Uni<SubscriptionId> subscriptionFor(ArticleId article, LocalDate day, ParticipantId participant, Object session) {
         return activeSubscriptionsOf(participant, day)
                 // a pass with no session left cannot pay for another one
                 .select().where(Subscription::hasCredit)
-                .collect().asMap(Subscription::articleId, it -> it)
-                .onItem().transformToMulti(it -> eligibleSubscriptions(it, article))
-                .select().first().toUni()
+                .collect().asList()
+                .flatMap(held -> held.stream()
+                        .filter(s -> s.offered() && s.articleId().equals(article))
+                        .min(Comparator.comparing(s -> s.validity().to()))
+                        .map(pass -> Uni.createFrom().item(pass))
+                        .orElseGet(() -> eligibleSubscriptions(held.stream()
+                                .filter(s -> !s.offered())
+                                .collect(Collectors.toMap(Subscription::articleId, s -> s, (one, other) -> other)), article)
+                                .select().first().toUni()))
                 // no eligible subscription: an empty result, not a timeout, so that slow services are not misreported
                 .onItem().ifNull().failWith(BookingProblem.NoActiveSubscription.toException(participant, session, article))
                 .map(Subscription::id);

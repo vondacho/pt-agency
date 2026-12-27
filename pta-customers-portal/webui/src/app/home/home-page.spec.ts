@@ -77,7 +77,8 @@ describe('HomePage', () => {
       minSeats: 3, maxSeats: 20, bookedSeats: 4, availableSeats: 16, waitlisted: 0, confirmed: true, participantBooking: 'DONE',
     }]);
     http.expectOne('/api/me/subscriptions').flush({
-      subscriptions: [{ id: 's1', articleId: 'unlimited', name: 'Unlimited pass', from: '2026-10-24', to: '2027-10-23', expiresSoon: false, upcoming: false }],
+      subscriptions: [{ id: 's1', articleId: 'unlimited', name: 'Unlimited pass', from: '2026-10-24', to: '2027-10-23', expiresSoon: false, upcoming: false },
+        { id: 's2', articleId: 'zumba', name: 'Zumba', from: '2026-12-27', to: '2027-01-26', sessions: 1, offered: true, expiresSoon: false, upcoming: false }],
       requests: [{ id: 'r1', articleId: 'pt', name: 'Personal training 10x', requestedAt: '2026-11-23T10:00:00Z', status: 'PENDING' }],
     });
     http.expectOne('/api/me/profile').flush({
@@ -95,6 +96,8 @@ describe('HomePage', () => {
     expect(booking.querySelector('button.action')?.textContent?.trim()).toBe('Cancel booking');
     expect(page.querySelector('.subscription .title')?.textContent).toBe('Unlimited pass');
     expect(page.querySelector('.subscription .badge')?.textContent?.trim()).toBe('Active');
+    expect(page.querySelectorAll('.subscription')[1].querySelector('.title')?.textContent).toBe('Free session: Zumba');
+    expect(page.querySelectorAll('.subscription')[1].querySelector('.badge')?.textContent?.trim()).toBe('Offered');
     expect(page.querySelector('.request .meta')?.textContent).toContain('awaiting confirmation');
     expect(page.querySelector('.profile dl')?.textContent).toContain('alice@example.ch');
   });

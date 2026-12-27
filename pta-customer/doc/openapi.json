@@ -140,6 +140,14 @@
           }
         }
       },
+      "NewFreePass" : {
+        "type" : "object",
+        "properties" : {
+          "articleId" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }
+      },
       "NewRequest" : {
         "type" : "object",
         "properties" : {
@@ -226,6 +234,9 @@
           "credits" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "offered" : {
+            "type" : "boolean"
           }
         }
       },
@@ -667,6 +678,59 @@
         },
         "summary" : "Redefine",
         "tags" : [ "Customer Resource" ]
+      }
+    },
+    "/customers/{id}/free-passes" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewFreePass"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Offer",
+        "tags" : [ "Free Pass Resource" ]
       }
     },
     "/customers/{id}/location" : {
@@ -1270,15 +1334,8 @@
       }
     }
   },
-  "servers" : [ {
-    "url" : "http://localhost:8082",
-    "description" : "Auto-added by management interface"
-  }, {
-    "url" : "http://0.0.0.0:8082",
-    "description" : "Auto-added by management interface"
-  } ],
   "info" : {
-    "title" : "Customer API (development)",
+    "title" : "Customer API",
     "version" : "1.0.0",
     "description" : "Customer API",
     "termsOfService" : "Your terms here",
