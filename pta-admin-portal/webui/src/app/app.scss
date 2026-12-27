@@ -296,13 +296,7 @@
   }
 }
 
-/* Back office: the menu's count of waiting requests, the staff member's name as text. */
-.sub {
-  margin-left: 0.35rem;
-  color: rgb(255 255 255 / 0.7);
-  font-weight: 500;
-}
-
+/* The staff member's name as text. */
 .count {
   display: inline-grid;
   place-items: center;
@@ -331,8 +325,9 @@
   display: inline-flex;
   flex-shrink: 0;
   padding: 0.15rem;
-  border: 1px solid var(--border);
+  border: 1px solid rgb(255 255 255 / 0.45);
   border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
 }
 
 .lang {
@@ -341,7 +336,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-secondary);
+  color: rgb(255 255 255 / 0.85);
   font: inherit;
   font-size: 0.75rem;
   font-weight: 650;
@@ -349,11 +344,11 @@
   cursor: pointer;
 
   &:hover {
-    color: var(--text);
+    color: #ffffff;
   }
 
   &[aria-pressed='true'] {
-    background: var(--accent);
-    color: #ffffff;
+    background: #ffffff;
+    color: #1d2350;
   }
 }

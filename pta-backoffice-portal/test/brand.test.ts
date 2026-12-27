@@ -122,6 +122,27 @@ describe("the owner's brand", () => {
     expect(files.has('logo.png')).toBe(false);
   });
 
+  it('keeps the icon made from the logo, in place of the former', async () => {
+    files.set('favicon.svg', SVG);
+    expect((await request(bo.app).get('/api/brand').set('Cookie', owner)).body.favicon).toMatchObject({ name: 'favicon.svg' });
+    // another logo: the icon of the former one goes
+    expect((await picture('put', '/api/brand/logo', PNG)).body.favicon).toBeUndefined();
+    expect(files.has('favicon.svg')).toBe(false);
+
+    files.set('favicon.ico', PNG);
+    expect((await picture('put', '/api/brand/favicon', JPEG)).status).toBe(415);
+    expect((await send('put', '/api/brand/favicon', staff)).status).toBe(403);
+    const res = await picture('put', '/api/brand/favicon', PNG);
+    expect([res.status, res.body.favicon?.name]).toEqual([200, 'favicon.png']);
+    expect(files.has('favicon.ico')).toBe(false);
+    expect((await request(bo.app).get('/api/brand/pictures/favicon.png').set('Cookie', owner)).type).toBe('image/png');
+
+    // no logo any more: nor an icon made from it
+    expect((await send('delete', '/api/brand/logo')).body.favicon).toBeUndefined();
+    expect(files.has('favicon.png')).toBe(false);
+    expect((await picture('put', '/api/brand/favicon', PNG)).status).toBe(409);
+  });
+
   it('adds header pictures after the others, the single one first, each keeping the part of it in view', async () => {
     expect((await picture('post', '/api/brand/banners', SVG)).status).toBe(415);
     let res = await picture('post', '/api/brand/banners', PNG);

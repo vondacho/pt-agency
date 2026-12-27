@@ -19,9 +19,9 @@ export const fr: Messages = {
     show: 'Afficher',
   },
   app: {
-    sub: 'Console',
-    home: 'Console PT Agency, accueil',
-    title: 'Console · PT Agency',
+    name: "Console d'administration",
+    home: "Console d'administration, accueil",
+    title: "Console d'administration · PT Agency",
     noAccessTitle: "Pas d'accès à la console",
     noAccess: "La console est celle de l'exploitant de la plateforme. Votre compte n'est pas le sien.",
   },

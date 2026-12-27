@@ -18,9 +18,9 @@ export const en = {
     show: 'Show',
   },
   app: {
-    sub: 'Console',
-    home: 'PT Agency console, home',
-    title: 'Console · PT Agency',
+    name: 'Admin console',
+    home: 'Admin console, home',
+    title: 'Admin console · PT Agency',
     noAccessTitle: 'No access to the console',
     noAccess: "The console is the platform operator's. Your account is not theirs.",
   },

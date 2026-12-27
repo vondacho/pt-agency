@@ -27,6 +27,7 @@ export function requireRole(signIn: SignIn, role: string): RequestHandler {
 const BRAND_FILES: Record<string, string[]> = {
   logo: ['logo.svg', 'logo.png'],
   banner: ['banner-1', 'banner'].flatMap((n) => ['jpg', 'webp', 'png', 'svg'].map((ext) => `${n}.${ext}`)),
+  favicon: ['favicon.svg', 'favicon.png', 'favicon.ico'],
   'theme.css': ['theme.css'],
 };
 
@@ -42,7 +43,7 @@ export const BRAND_TYPES: Record<string, string> = {
 
 /**
  * The business's brand files a staff portal's header is drawn with, as on its sign-in pages: {@code /brand/logo} (SVG
- * first, else PNG), {@code /brand/banner} (its first header picture) and {@code /brand/theme.css} (its colours). Its own
+ * first, else PNG), {@code /brand/favicon} (its browser tab's icon), {@code /brand/banner} (its first header picture) and {@code /brand/theme.css} (its colours). Its own
  * files in pta-tenant; 404 when it has none (initials, the platform's navy).
  */
 export function brandFiles(resolver: TenantResolver): RequestHandler {

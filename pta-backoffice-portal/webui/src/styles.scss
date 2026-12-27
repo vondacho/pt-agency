@@ -609,10 +609,59 @@ td .badge + .badge {
   background: repeating-conic-gradient(var(--track) 0 25%, var(--surface) 0 50%) 0 0 / 12px 12px;
 }
 
-.panel.is-dragging {
-  outline: 2px dashed var(--accent);
-  outline-offset: -0.5rem;
+.brand-logo-facts {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
 }
+
+.brand-favicon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 18rem;
+  font-size: 0.85rem;
+
+  img {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+.brand-logo .drop-zone {
+  flex: 1 1 16rem;
+  margin-top: 0;
+}
+
+/* where files are dropped; a click chooses them (as in the console) */
+.drop-zone {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  margin-top: 1rem;
+  padding: 1.5rem 1rem;
+  border: 2px dashed var(--border);
+  border-radius: 0.5rem;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover,
+  &.is-dragging {
+    border-color: var(--accent);
+    background: var(--muted-tint);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &.is-busy {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
 
 .brand-banners {
   display: grid;

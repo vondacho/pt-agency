@@ -58,7 +58,8 @@ describe('the brand files', () => {
     bo.stub.on('GET', '/tenants/francois-marques', { json: { id: 'francois-marques', name: 'Someone', currency: 'CHF' } });
     bo.stub.on('GET', '/tenants/francois-marques/assets', { json: [
       { name: 'logo.png', contentType: 'image/png', size: 3 }, { name: 'banner-1.jpg', contentType: 'image/jpeg', size: 3 },
-      { name: 'theme.css', contentType: 'text/css', size: 10 }] });
+      { name: 'favicon.png', contentType: 'image/png', size: 3 }, { name: 'theme.css', contentType: 'text/css', size: 10 }] });
+    bo.stub.on('GET', '/tenants/francois-marques/assets/favicon.png', { body: Buffer.from([7, 8, 9]), type: 'application/octet-stream' });
     bo.stub.on('GET', '/tenants/francois-marques/assets/logo.png', { body: Buffer.from([1, 2, 3]), type: 'application/octet-stream' });
     bo.stub.on('GET', '/tenants/francois-marques/assets/banner-1.jpg', { body: Buffer.from([4, 5, 6]), type: 'application/octet-stream' });
     bo.stub.on('GET', '/tenants/francois-marques/assets/theme.css', { body: ':root { }', type: 'application/octet-stream' });
@@ -70,6 +71,8 @@ describe('the brand files', () => {
     expect([logo.status, logo.type]).toEqual([200, 'image/png']);
     const banner = await request(bo.app).get('/brand/banner').set('Cookie', someone);
     expect([banner.status, banner.type]).toEqual([200, 'image/jpeg']);
+    const icon = await request(bo.app).get('/brand/favicon').set('Cookie', someone);
+    expect([icon.status, icon.type]).toEqual([200, 'image/png']);
     const theme = await request(bo.app).get('/brand/theme.css').set('Cookie', someone);
     expect([theme.status, theme.type, theme.text]).toEqual([200, 'text/css', ':root { }']);
   });

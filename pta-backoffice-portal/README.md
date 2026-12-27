@@ -50,19 +50,22 @@ the business it serves. It stores no data.
     its site (home page title and introduction, the shop's and the contact page's introductions), kept in its
     `messages.json` beside the operator's other wording. Left empty, a text is the site's own; `{brand}` is its name.
   - **Contact and links:** place, address, e-mail and phone; the links at the site's foot (`https://` only).
-  - **Logo:** any picture, made a PNG of at most 512 pixels in the browser. It replaces an SVG logo the operator gave.
+  - **Logo:** any picture, made a PNG of at most 512 pixels in the browser, chosen or dropped. It replaces an SVG logo the operator
+    gave. The **icon** of the browser's tab (`favicon.png`, 192 pixels square) is made from it in the background, in place
+    of any other; for a logo without one, the next time the owner opens the page.
   - **Header pictures** (up to 9): JPEG, PNG or WebP, added after the others (chosen or dropped), each replaced or
     removed. A click on a picture sets the part kept in view on narrow screens. A single `banner.*` becomes `banner-1`
     once a second picture comes. A picture over 10 MB is made smaller in the browser.
   - **Seconds** each picture stays.
 
-  The colours (`theme.css`), the favicon, SVG files and the rest of `messages.json` stay the operator's, in the
+  The colours (`theme.css`), SVG files and the rest of `messages.json` stay the operator's, in the
   console. The API: `GET`/`PUT /api/brand` (what is left out stays), `PUT`/`DELETE /api/brand/logo`,
+  `PUT /api/brand/favicon`,
   `POST /api/brand/banners`, `PUT`/`DELETE /api/brand/banners/{name}`, `GET /api/brand/pictures/{name}` (served inert).
 
 **Header**: the business's, as on its sign-in pages: its picture under its shade and colours, its logo (else its
 initials), the portal's name; the menu under them. Drawn with the business's brand files in pta-tenant, served at
-`/brand/logo`, `/brand/banner` and `/brand/theme.css` (its colours, for the whole portal).
+`/brand/logo`, `/brand/favicon`, `/brand/banner` and `/brand/theme.css` (its colours, for the whole portal).
 
 **Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser), with the
 business's currency for its prices; the business's own languages (`brand.languages` in pta-tenant, set in

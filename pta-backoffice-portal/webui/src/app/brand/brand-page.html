@@ -9,43 +9,35 @@
 @if (loadError(); as message) {
   <p class="message" role="alert">{{ message }}</p>
 } @else if (brand(); as b) {
-  <section class="panel">
+  <section class="panel" [class.is-dragging]="dragging() === 'logo'" (dragenter)="dragOver($event, 'logo')"
+           (dragover)="dragOver($event, 'logo')" (dragleave)="dragging.set(null)" (drop)="drop($event, 'logo')" data-panel="logo">
     <h2>{{ t('brand.logo') }}</h2>
     <div class="brand-logo">
       @if (b.logo; as logo) {
         <img class="brand-logo-preview" [src]="picture(logo)" [alt]="t('brand.logoAlt', { business: b.name })">
-        <span class="muted">{{ size(logo) }}</span>
-      } @else {
-        <p class="empty">{{ t('brand.noLogo') }}</p>
-      }
-      <div class="row-actions">
-        <label class="button" [class.is-disabled]="busy()">{{ b.logo ? t('brand.replaceLogo') : t('brand.chooseLogo') }}
-          <input type="file" class="visually-hidden" accept="image/*" data-logo [disabled]="busy()" (change)="chooseLogo($any($event.target))">
-        </label>
-        @if (b.logo) {
+        <div class="brand-logo-facts">
+          <span class="muted">{{ size(logo) }}</span>
+          @if (b.favicon; as icon) {
+            <span class="brand-favicon muted"><img [src]="picture(icon)" alt="" data-favicon> {{ t('brand.favicon') }}</span>
+          }
           <button type="button" class="button" [class.is-danger]="removing() === 'logo'" [disabled]="busy()" data-remove-logo
                   (click)="removeLogo()">{{ removing() === 'logo' ? t('brand.confirmRemove') : t('common.remove') }}</button>
-        }
-      </div>
+        </div>
+      }
+      <label class="drop-zone" [class.is-dragging]="dragging() === 'logo'" [class.is-busy]="busy()">
+        <strong>{{ t('brand.dropLogo') }}</strong>
+        @if (!b.logo) { <span class="muted" data-no-logo>{{ t('brand.noLogo') }}</span> }
+        <input type="file" class="visually-hidden" accept="image/*" data-logo [disabled]="busy()" (change)="chooseLogo($any($event.target))">
+      </label>
     </div>
     <p class="muted">{{ t('brand.logoHint') }}</p>
   </section>
 
-  <section class="panel" [class.is-dragging]="dragging()" (dragenter)="dragOver($event)" (dragover)="dragOver($event)"
-           (dragleave)="dragging.set(false)" (drop)="drop($event)" data-banners>
-    <div class="page-head">
-      <h2>{{ t('brand.banners') }}</h2>
-      @if (!full()) {
-        <label class="button is-primary" [class.is-disabled]="busy()">{{ t('brand.addBanners') }}
-          <input type="file" class="visually-hidden" multiple accept="image/*" data-add-banners [disabled]="busy()"
-                 (change)="pick($any($event.target))">
-        </label>
-      }
-    </div>
+  <section class="panel" [class.is-dragging]="dragging() === 'banners'" (dragenter)="dragOver($event, 'banners')"
+           (dragover)="dragOver($event, 'banners')" (dragleave)="dragging.set(null)" (drop)="drop($event, 'banners')" data-banners>
+    <h2>{{ t('brand.banners') }}</h2>
     <p class="muted">{{ t('brand.bannersHint', { max: b.maxBanners }) }}</p>
-    @if (b.banners.length === 0) {
-      <p class="empty">{{ t('brand.noBanner') }}</p>
-    } @else {
+    @if (b.banners.length > 0) {
       <ol class="brand-banners">
         @for (p of b.banners; track p.name; let i = $index) {
           <li class="brand-banner">
@@ -71,6 +63,14 @@
           </li>
         }
       </ol>
+    }
+    @if (!full()) {
+      <label class="drop-zone" [class.is-dragging]="dragging() === 'banners'" [class.is-busy]="busy()">
+        <strong>{{ t('brand.dropBanners') }}</strong>
+        @if (b.banners.length === 0) { <span class="muted">{{ t('brand.noBanner') }}</span> }
+        <input type="file" class="visually-hidden" multiple accept="image/*" data-add-banners [disabled]="busy()"
+               (change)="pick($any($event.target))">
+      </label>
     }
   </section>
 
@@ -106,7 +106,6 @@
           </label>
         }
       </div>
-
     </section>
 
     <section class="panel" data-panel="contact">
@@ -125,7 +124,6 @@
           <textarea name="address" rows="3" maxlength="2000" [value]="d.contact.address ?? ''" (input)="setContact('address', $any($event.target).value)"></textarea>
         </label>
       </div>
-
     </section>
 
     <section class="panel" data-panel="links">
@@ -147,7 +145,6 @@
       @if (d.links.length < 10) {
         <button type="button" class="button" (click)="addLink()">{{ t('brand.addLink') }}</button>
       }
-
     </section>
 
     <section class="panel" data-panel="slideshow">
@@ -158,7 +155,6 @@
                  [value]="d.bannerSeconds ?? ''" (input)="setSeconds($any($event.target).value)">
         </label>
       </div>
-
     </section>
 
       <div class="actions save-bar">

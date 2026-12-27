@@ -19,9 +19,9 @@ export const pt: Messages = {
     show: 'Mostrar',
   },
   app: {
-    sub: 'Consola',
-    home: 'Consola da PT Agency, início',
-    title: 'Consola · PT Agency',
+    name: 'Consola de administração',
+    home: 'Consola de administração, início',
+    title: 'Consola de administração · PT Agency',
     noAccessTitle: 'Sem acesso à consola',
     noAccess: 'A consola é do operador da plataforma. A sua conta não é a dele.',
   },

@@ -4,17 +4,19 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { problemDetail } from '../api';
 import { Key, LANG_NAMES, t } from '../i18n/i18n';
 import {
-  asBanner, asLogo, Brand, BrandInput, BrandService, Contact, Link, Picture, SITE_TEXTS, SiteText,
+  asBanner, asFavicon, asLogo, Brand, BrandInput, BrandService, Contact, Link, Picture, SITE_TEXTS, SiteText,
 } from './brand.service';
 
 /**
  * The business's brand, for its owner: the header's words and the main texts of its site in each of its languages, its
  * contact and links, its logo and the header's pictures (each with the part kept in view). Its portals show the
- * changes within a few minutes. Its colours stay the platform operator's.
+ * changes within a few minutes. The icon of its sites' browser tabs is made from the logo, in the background. Its colours stay the platform operator's.
  */
 @Component({
   selector: 'pta-brand-page',
   templateUrl: './brand-page.html',
+  // a file dropped beside the areas made for it: the browser would leave the page to show it
+  host: { '(document:dragover)': '$event.preventDefault()', '(document:drop)': '$event.preventDefault()' },
 })
 export class BrandPage {
   private readonly service = inject(BrandService);
@@ -27,9 +29,12 @@ export class BrandPage {
   protected readonly error = signal<string | null>(null);
   protected readonly done = signal<string | null>(null);
   protected readonly busy = signal(false);
-  protected readonly dragging = signal(false);
+  /** the panel files are being dragged over */
+  protected readonly dragging = signal<'logo' | 'banners' | null>(null);
   /** the picture whose removal waits for a second click */
   protected readonly removing = signal<string | null>(null);
+  /** the logo's changes so far: an icon drawn from a former one is not kept */
+  private logos = 0;
   /** changes the pictures' address once one changed, so that the browser shows the new one */
   private readonly version = signal(0);
   protected readonly siteTexts = SITE_TEXTS;
@@ -42,7 +47,11 @@ export class BrandPage {
   });
 
   constructor() {
-    this.service.get().then(b => this.show(b, true)).catch(e => this.loadError.set(problemDetail(e)));
+    this.service.get().then(b => {
+      this.show(b, true);
+      // a logo given before icons were made from it, or by the operator
+      if (b.logo && !b.favicon) void this.drawFavicon();
+    }).catch(e => this.loadError.set(problemDetail(e)));
   }
 
   /** Shows the brand saved; the words being edited stay unless {@code fresh}. */
@@ -140,11 +149,33 @@ export class BrandPage {
   protected async chooseLogo(field: HTMLInputElement) {
     const file = field.files?.[0];
     field.value = '';
-    if (!file) return;
+    if (file) await this.saveLogo(file);
+  }
+
+  private async saveLogo(file: File) {
     await this.run(async () => {
       this.pictured(await this.service.saveLogo(await asLogo(file)));
+      this.logos++;
+      void this.drawFavicon();
       return t('brand.logoSaved');
     });
+  }
+
+  /** The browser tab's icon, from the logo saved: in the background; left for the page's next visit when it fails. */
+  private async drawFavicon() {
+    const logo = this.brand()?.logo;
+    if (!logo) return;
+    const drawn = this.logos;
+    try {
+      const icon = await asFavicon(await this.service.picture(logo.name, this.version()));
+      if (drawn !== this.logos) return;
+      const saved = await this.service.saveFavicon(icon);
+      if (drawn !== this.logos) return;
+      this.version.update(v => v + 1);
+      this.brand.update(b => b && { ...b, favicon: saved.favicon });
+    } catch (failure) {
+      console.warn('No icon made from the logo', failure);
+    }
   }
 
   protected async removeLogo() {
@@ -153,6 +184,7 @@ export class BrandPage {
       return;
     }
     await this.run(async () => {
+      this.logos++;
       this.pictured(await this.service.removeLogo());
       return t('brand.logoRemoved');
     });
@@ -160,8 +192,12 @@ export class BrandPage {
 
   /** Header pictures more, chosen or dropped, after the others; as many as there is room for. */
   protected async addBanners(files: File[]) {
+    if (files.length === 0) return;
     const pictures = files.filter(f => f.type.startsWith('image/'));
-    if (pictures.length === 0) return;
+    if (pictures.length === 0) {
+      this.notPicture();
+      return;
+    }
     await this.run(async () => {
       let added = 0;
       for (const file of pictures) {
@@ -182,15 +218,29 @@ export class BrandPage {
     await this.addBanners(files);
   }
 
-  protected dragOver(event: DragEvent) {
+  protected dragOver(event: DragEvent, panel: 'logo' | 'banners') {
     event.preventDefault();
-    this.dragging.set(true);
+    if (!this.busy()) this.dragging.set(panel);
   }
 
-  protected async drop(event: DragEvent) {
+  /** Pictures dropped anywhere on a panel: the logo (the first of them), or header pictures more. */
+  protected async drop(event: DragEvent, panel: 'logo' | 'banners') {
     event.preventDefault();
-    this.dragging.set(false);
-    await this.addBanners([...(event.dataTransfer?.files ?? [])]);
+    this.dragging.set(null);
+    const files = [...(event.dataTransfer?.files ?? [])];
+    if (this.busy() || files.length === 0) return;
+    if (panel === 'banners') {
+      await this.addBanners(files);
+      return;
+    }
+    const logo = files.find(f => f.type.startsWith('image/'));
+    if (logo) await this.saveLogo(logo);
+    else this.notPicture();
+  }
+
+  private notPicture() {
+    this.done.set(null);
+    this.error.set(t('brand.unreadable'));
   }
 
   protected async replaceBanner(name: string, field: HTMLInputElement) {
