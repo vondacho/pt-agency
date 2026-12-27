@@ -127,7 +127,7 @@
                       <p class="try">{{ t('overview.tryClass', { name: translated(tr.name, tr.names), price: price(tr.price ?? undefined) }) }}</p>
                     }
                     @if (onSale()) {
-                      <a class="link" routerLink="/shop" (click)="closed.emit()">{{ t('overview.seeShop') }}</a>
+                      <a class="link" routerLink="/shop">{{ t('overview.seeShop') }}</a>
                     }
                   }
                 </dd>
