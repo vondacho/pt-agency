@@ -140,6 +140,8 @@
       }
     </section>
 
+    <!-- loaded apart, like the gifts: most have none -->
+    @defer (on immediate) { <pta-my-rewards class="friends" [choosing]="reward() === 'choose'" (taken)="space.subscriptions.reload()" /> }
     <pta-invite-panel class="friends" />
     <!-- loaded apart: most have offered nothing -->
     @defer (on immediate) { <pta-my-gifts class="friends" [unpaid]="gift() === 'unpaid'" /> }

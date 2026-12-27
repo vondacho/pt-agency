@@ -6,6 +6,7 @@ import { ZitadelAccounts } from './accounts.ts';
 import { Brand } from './brand.ts';
 import type { Config } from './config.ts';
 import { acceptGift, giftRoutes } from './gifts.ts';
+import { rewardRoutes } from './rewards.ts';
 import { accept, invitationRoutes, invited, type Outcome } from './invitations.ts';
 import { Participant, requireSpa } from './participant.ts';
 import { Services } from './services.ts';
@@ -130,6 +131,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
 
   invitationRoutes(api, services, participantOf);
   giftRoutes(api, services, participantOf, config.publicUrl);
+  rewardRoutes(api, services, participantOf);
   sessionRoutes(api, services, participantOf, config.publicUrl);
   shopRoutes(api, services, participantOf, config.publicUrl);
   trainingRoutes(api, services, participantOf);

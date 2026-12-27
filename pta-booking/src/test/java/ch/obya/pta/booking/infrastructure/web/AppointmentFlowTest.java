@@ -55,6 +55,9 @@ class AppointmentFlowTest {
     @jakarta.inject.Inject
     ch.obya.pta.booking.infrastructure.data.SeedWriter seeds;
 
+    @jakarta.inject.Inject
+    ch.obya.pta.booking.application.BookingService bookings;
+
     @InjectMock
     ArticleStore articleStore;
 
@@ -160,6 +163,19 @@ class AppointmentFlowTest {
                 .statusCode(422).body("code", equalTo("VenueNeeded"));
         book(client, TOGETHER, "GYM", day + "T10:00:00", 3, ",\"venue\":\"" + STUDIO + "\"")
                 .statusCode(201).body("format", equalTo("GYM"), "people", equalTo(3), "location", equalTo("PT Agency studio"));
+    }
+
+    @Test
+    void of_two_passes_the_one_ending_first_pays() {
+        var day = monday(26);
+        var participant = new ParticipantId(UUID.randomUUID());
+        var first = new Subscription(SubscriptionId.create(), PT_10X, new Validity(day.minusMonths(1), day.plusWeeks(1)), 3);
+        var last = new Subscription(SubscriptionId.create(), PT_10X, new Validity(day.minusMonths(1), day.plusMonths(2)), 3);
+        for (var held : java.util.List.of(java.util.List.of(first, last), java.util.List.of(last, first))) {
+            when(customerProfile.validSubscriptionsOf(eq(participant), any())).thenReturn(Multi.createFrom().iterable(held));
+            org.assertj.core.api.Assertions.assertThat(bookings.subscriptionFor(PERSONAL_TRAINING, day, participant, "one")
+                    .await().atMost(Duration.ofSeconds(5))).isEqualTo(first.id());
+        }
     }
 
     @Test

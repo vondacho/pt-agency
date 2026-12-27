@@ -14,6 +14,7 @@ import { problemDetail } from '../sessions/booking-actions.service';
 import { longDay, nowMinutes, today } from '../sessions/calendar';
 import { hasStarted } from '../sessions/schedule';
 import { SessionActions } from '../sessions/session-actions';
+import { MyRewards } from '../reward/my-rewards';
 import { Session, shortTime } from '../sessions/session.model';
 import { ThemeService } from '../theme/theme.service';
 import { amount, MyPayments, opensOnline, toCollect } from '../shop/payment.service';
@@ -26,13 +27,15 @@ const NEXT_BOOKINGS = 5;
  */
 @Component({
   selector: 'pta-home-page',
-  imports: [GiftNotice, InvitationNotice, InvitePanel, MyGifts, RouterLink, SessionActions],
+  imports: [GiftNotice, InvitationNotice, InvitePanel, MyGifts, MyRewards, RouterLink, SessionActions],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })
 export class HomePage {
   /** `unpaid` when back from the payment page of a gift left without paying. */
   readonly gift = input<string>();
+  /** `choose` when come from the e-mail of a free session to choose. */
+  readonly reward = input<string>();
 
   /** For the sign-in links: they tell the sign-in pages the daylight/night mode. */
   protected readonly themes = inject(ThemeService);

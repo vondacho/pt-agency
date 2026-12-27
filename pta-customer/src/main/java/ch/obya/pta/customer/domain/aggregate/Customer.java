@@ -107,15 +107,38 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
 
     /**
      * Gives the customer a free pass for one session of the article, valid one month from {@code from}; refused while
-     * they still hold an unused one for it.
+     * they still hold an unused one for it. Idempotent for its id.
+     *
+     * @param reward earned by bringing a new client
      */
-    public Subscription offer(ArticleId session, LocalDate from) {
+    public Subscription offer(SubscriptionId id, ArticleId session, LocalDate from, boolean reward) {
+        var already = held(id);
+        if (already.isPresent()) return already.get();
         ifThrow(() -> subscriptions.stream().anyMatch(s -> s.offered() && s.articleId().equals(session)
                         && s.state().credits() > 0 && s.state().validity().includes(from)),
                 CustomerProblem.FreePassAlreadyHeld.toException());
-        var pass = Subscription.freePass(session, from);
+        var pass = Subscription.freePass(id, session, from, reward);
         add(pass);
         return pass;
+    }
+
+    /**
+     * Gives the customer what they earned: sessions from {@code day}, beside what they hold; months from {@code day}, or
+     * from the day after what they hold for the same article. Idempotent for its id.
+     */
+    public Subscription reward(SubscriptionId id, Gift.Item item, LocalDate day) {
+        var already = held(id);
+        if (already.isPresent()) return already.get();
+        var earned = item.reward(id, day);
+        for (var held = overlapping(earned); held.isPresent() && held.get().state().validity().to() != null; held = overlapping(earned)) {
+            earned = item.reward(id, held.get().state().validity().to().plusDays(1));
+        }
+        add(earned);
+        return earned;
+    }
+
+    private java.util.Optional<Subscription> held(SubscriptionId id) {
+        return subscriptions.stream().filter(s -> s.id().equals(id)).findFirst();
     }
 
     public List<SubscriptionRequest> requests() {
@@ -189,10 +212,10 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
 
     /**
      * Whether the customer may take a trial ({@code trial}, an article to try the business): never a customer of it, i.e.
-     * no subscription ever, whatever its state (a free pass does not count), and no request waiting for another article.
+     * no subscription ever, whatever its state (neither a free pass nor a reward counts), and no request waiting for another article.
      */
     public boolean newcomer(ArticleId trial) {
-        return subscriptions.stream().allMatch(Subscription::offered) && requests.stream().noneMatch(r -> r.isPending() && !r.articleId().equals(trial));
+        return subscriptions.stream().allMatch(s -> s.offered() || s.reward()) && requests.stream().noneMatch(r -> r.isPending() && !r.articleId().equals(trial));
     }
 
     /** {@link #newcomer(ArticleId)} for no article in particular. */

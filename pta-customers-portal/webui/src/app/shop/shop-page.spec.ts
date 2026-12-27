@@ -306,6 +306,9 @@ describe('ShopPage', () => {
       // its form is loaded apart
       for (let i = 0; i < 200 && !card(fixture, 'monthly').querySelector('pta-offer-form'); i++) await settle(fixture);
       const form = card(fixture, 'monthly').querySelector('pta-offer-form form')!;
+      http.expectOne('/api/me/reward-offers').flush({ monthly: 2 });
+      await settle(fixture);
+      expect(form.textContent).toContain('If a new client uses it, you get 2 months free.');
       const type = (name: string, value: string) => {
         const field = form.querySelector<HTMLInputElement>(`[name=${name}]`)!;
         field.value = value;

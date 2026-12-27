@@ -27,6 +27,8 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
     private ArticleId articleId;
     /** Given by the business, not sold: a free pass for one session of the article, itself a session. */
     private boolean offered;
+    /** Earned by bringing a new client, not sold. */
+    private boolean reward;
     /** The sessions (pta-booking's ids) this subscription paid for: each once, whatever the retries. */
     private java.util.Set<String> charges = new java.util.LinkedHashSet<>();
 
@@ -37,14 +39,16 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
         }
     }
 
-    public Subscription(SubscriptionId id, Validity validity, Quota quota, int credits, ArticleId articleId, boolean offered) {
+    public Subscription(SubscriptionId id, Validity validity, Quota quota, int credits, ArticleId articleId, boolean offered,
+                        boolean reward) {
         super(id, new State(validity, quota, credits));
         this.articleId = articleId;
         this.offered = offered;
+        this.reward = reward;
     }
 
     public Subscription(SubscriptionId id, Validity validity, Quota quota, int credits, ArticleId articleId) {
-        this(id, validity, quota, credits, articleId, false);
+        this(id, validity, quota, credits, articleId, false, false);
     }
 
     public Subscription(Validity validity, Quota quota, int credits, ArticleId articleId) {
@@ -52,9 +56,9 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
     }
 
     /** A free pass for one session of the article, valid one month from {@code from}. */
-    public static Subscription freePass(ArticleId session, LocalDate from) {
-        return new Subscription(SubscriptionId.create(), new Validity(from, from.plusMonths(1).minusDays(1)),
-                new Quota(0, 1), 1, session, true);
+    public static Subscription freePass(SubscriptionId id, ArticleId session, LocalDate from, boolean reward) {
+        return new Subscription(id, new Validity(from, from.plusMonths(1).minusDays(1)),
+                new Quota(0, 1), 1, session, true, reward);
     }
 
     @Override
@@ -107,9 +111,14 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
         }
     }
 
-    /** Whether both are sold for the same article and overlap; a free pass overlaps nothing. */
+    /** A free pass, or sessions earned: held beside another for the same article. */
+    private boolean beside() {
+        return offered || reward && !unlimited();
+    }
+
+    /** Whether both are for the same article and overlap; a free pass or sessions earned overlap nothing. */
     public boolean overlappedBy(Subscription other) {
-        return !offered && !other.offered && articleId.equals(other.articleId) && state.validity.overlappedBy(other.state.validity);
+        return !beside() && !other.beside() && articleId.equals(other.articleId) && state.validity.overlappedBy(other.state.validity);
     }
 
     public Subscription.Modifier modify() {

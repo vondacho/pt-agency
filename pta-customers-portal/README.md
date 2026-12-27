@@ -31,6 +31,11 @@ apart) and pays its price; the e-mail leaves once paid. Their space lists their 
 paid is paid or cancelled there, one waiting is sent again. They see what became of a gift, not who used it; only the
 owner cancels and refunds a paid one.
 
+**Rewards**: where the owner gives any, a participant is told what a new client would bring them, in the invitation's panel
+and when offering a pass or a subscription (`GET /api/me/reward-offers`). Their space lists what they got
+(`GET /api/me/rewards`), never for whom; a free session is theirs to choose there (`POST /api/me/rewards/{id}/choice`),
+where the e-mail's link (`/?reward=choose`) brings them.
+
 **My purchases** (`/me/library`): exercise packs, and digital products (files, and links to videos hosted elsewhere), are
 bought online only, once, and opened there for good: sounds and videos play on the page, the rest opens in a new tab. A
 file or an exercise's picture is served to the participants who bought it only; the shop tells what a digital product

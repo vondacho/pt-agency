@@ -61,6 +61,10 @@ function payment(o: Json): Json {
 }
 
 interface Address { streetNo?: string; zip?: string; city?: string; region?: string; country?: string }
+/** Whether {@code next}, for the same article, starts by the day after {@code s} ends, and lasts longer. */
+const follows = (next: Json, s: Json) => !next.offered && next.articleId.id === s.articleId.id
+  && next.validity.from <= plusDays(s.validity.to, 1) && (next.validity.to == null || next.validity.to > s.validity.to);
+
 const blank = (v: unknown) => v == null || String(v).trim() === '';
 const complete = (a: Address | undefined) => a != null && !blank(a.zip) && !blank(a.city) && !blank(a.country);
 const hasComma = (a: Address | undefined) => a != null
@@ -183,8 +187,8 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
         .map((s) => ({
           id: s.id.id, articleId: s.articleId.id, ...(names.get(s.articleId.id) ?? UNNAMED),
           from: s.validity.from, to: s.validity.to ?? null, sessions: s.credits == null || s.credits === 0 ? null : s.credits,
-          // a free pass always ends within the month, and is not renewed
-          offered: s.offered === true, reserved: s.offered === true && reserved.has(s.id.id), expiresSoon: !s.offered && s.validity.to != null && s.validity.to <= soon, upcoming: s.validity.from > day,
+          // a free pass always ends within the month, and is not renewed; nor is one that another follows
+          offered: s.offered === true, reserved: s.offered === true && reserved.has(s.id.id), expiresSoon: !s.offered && s.validity.to != null && s.validity.to <= soon && !subscriptions.some((o) => follows(o, s)), upcoming: s.validity.from > day,
         })),
       requests: requests.filter((r) => r.status === 'PENDING').map((r) => toRequest(r, names)),
     });

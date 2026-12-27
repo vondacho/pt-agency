@@ -12,6 +12,8 @@ export interface MyInvitations {
   open: boolean;
   /** how many they may still send this year */
   left: number;
+  /** they get a free session for each friend who books theirs */
+  rewarded?: boolean;
   sent: Sent[];
 }
 
@@ -52,7 +54,7 @@ const LISTED = 10;
         } @else if (m.left === 0) {
           <p>{{ t('invite.noneLeft') }}</p>
         } @else {
-          <p>{{ t('invite.lead') }}</p>
+          <p>{{ t('invite.lead') }} @if (m.rewarded) { <strong>{{ t('reward.forInvitation') }}</strong> }</p>
           <form (submit)="$event.preventDefault(); send()">
             <label>{{ t('invite.address') }}
               <input type="email" name="address" required maxlength="254" autocomplete="off" [value]="address()" (input)="address.set($any($event.target).value)">

@@ -6,7 +6,7 @@ import { ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
 import { type Key, lang, LANG_NAMES, languages, t } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
-import { Gift, GiftsService, NAVIGATE_AWAY, Obstacle } from './gifts.service';
+import { Gift, giftable, GiftsService, NAVIGATE_AWAY, Obstacle } from './gifts.service';
 
 /** The longest message to go with a gift. */
 export const LONGEST_MESSAGE = 300;
@@ -98,8 +98,7 @@ export class GiftsPage {
       void this.run(async () => {
         const [obstacle, all] = await Promise.all([this.service.obstacle(), this.catalogue.list(null)]);
         this.articles.set(all
-          .filter((a) => a.onSale && a.clients !== false && a.profile.some((p) => p === 'SUBSCRIPTION' || p === 'PASS')
-            && !a.profile.includes('TRIAL') && !a.profile.includes('PROGRAM') && (owner || a.price > 0))
+          .filter((a) => giftable(a) && (owner || a.price > 0))
           .map((a) => ({ id: a.id!, name: a.name, price: a.price })));
         this.obstacle.set(obstacle);
       });

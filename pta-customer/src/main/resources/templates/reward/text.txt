@@ -1,0 +1,12 @@
+{texts.reason}
+{texts.reward}
+
+{texts.how}
+
+{texts.see}:
+{link}
+
+{business}
+
+--
+{texts.why}

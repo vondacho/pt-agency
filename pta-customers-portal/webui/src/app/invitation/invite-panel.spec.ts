@@ -61,6 +61,11 @@ describe('InvitePanel', () => {
     expect(page.querySelector<HTMLInputElement>('[name=address]')!.value).toBe('');
   });
 
+  it('announces the reward, where there is one', async () => {
+    expect((await render({ open: true, left: 2, sent: [] })).page.textContent).not.toContain('You get a free session too');
+    expect((await render({ open: true, left: 2, rewarded: true, sent: [] })).page.textContent).toContain('You get a free session too');
+  });
+
   it('writes in the language picked, the site’s at first', async () => {
     const { fixture, page } = await render({ open: true, left: 2, sent: [] });
     const select = page.querySelector<HTMLSelectElement>('[name=language]')!;

@@ -67,6 +67,11 @@ public class MongoInvitationRepository implements InvitationRepository {
     }
 
     @Override
+    public Uni<List<Invitation>> usedBy(UUID customer) {
+        return list(Filters.eq("usedBy", customer.toString()));
+    }
+
+    @Override
     public Uni<Long> countSince(Instant from) {
         return MongoInvitationEntity.count(tenant.filter(Filters.gte("sentAt", from)));
     }

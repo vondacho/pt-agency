@@ -1,6 +1,7 @@
-import { afterNextRender, Component, ElementRef, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+import { afterNextRender, Component, computed, ElementRef, inject, input, linkedSignal, output, signal } from '@angular/core';
 
-import { lang, LANG_NAMES, languages, multilingual, t } from '../i18n/i18n';
+import { lang, LANG_NAMES, languages, multilingual, t, tp } from '../i18n/i18n';
 import { translated } from '../i18n/translated';
 import { CatalogueItem, price } from '../me/my-space.model';
 import { OffersService, refusal } from './offers.service';
@@ -27,7 +28,7 @@ export const LONGEST_MESSAGE = 300;
       <label>{{ t('offer.message', { n: longest }) }}
         <textarea name="message" rows="3" [maxLength]="longest" [value]="message()" (input)="message.set($any($event.target).value)"></textarea>
       </label>
-      <p>{{ t('offer.terms') }}</p>
+      <p>{{ t('offer.terms') }} @if (reward(); as n) { <strong>{{ tp(item().sessions ? 'reward.forPass' : 'reward.forSubscription', n) }}</strong> }</p>
       @if (error(); as said) { <p class="problem" role="alert">{{ said }}</p> }
       <button type="submit" class="send" [disabled]="busy() || !address().trim()">{{ busy() ? t('shop.opening') : t('offer.payIt', { price: price(item().price) }) }}</button>
       <button type="button" class="link" (click)="closed.emit()">{{ t('shop.back') }}</button>
@@ -43,7 +44,7 @@ export const LONGEST_MESSAGE = 300;
     }
     p { flex-basis: 100%; margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
     .problem { color: var(--caution); }
-    strong { flex-basis: 100%; }
+    form > strong { flex-basis: 100%; }
     form .link { align-self: center; }
     .send {
       padding: 0.45rem 1rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent);
@@ -60,6 +61,7 @@ export class OfferForm {
   readonly closed = output<void>();
 
   protected readonly t = t;
+  protected readonly tp = tp;
   protected readonly price = price;
   protected readonly languages = languages;
   protected readonly multilingual = multilingual;
@@ -70,6 +72,9 @@ export class OfferForm {
   protected readonly message = signal('');
   /** the e-mail's: the site's, whenever that changes, until another is picked */
   protected readonly language = linkedSignal<string>(() => lang());
+  /** the months or sessions they get if a new client uses it; none: nothing, or not known */
+  private readonly rewards = httpResource<Record<string, number>>(() => '/api/me/reward-offers');
+  protected readonly reward = computed(() => (this.rewards.hasValue() ? this.rewards.value()[this.item().id] : undefined));
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 

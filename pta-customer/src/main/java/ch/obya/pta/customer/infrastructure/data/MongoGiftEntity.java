@@ -41,6 +41,8 @@ public class MongoGiftEntity extends ReactivePanacheMongoEntityBase {
     public String payment;
     public Instant usedAt;
     public boolean given;
+    public Integer reward;
+    public Boolean newClient;
 
     static MongoGiftEntity of(Gift g, String tenant, long version) {
         var e = new MongoGiftEntity();
@@ -69,12 +71,15 @@ public class MongoGiftEntity extends ReactivePanacheMongoEntityBase {
         e.payment = g.payment();
         e.usedAt = g.usedAt();
         e.given = g.given();
+        e.reward = g.reward();
+        e.newClient = g.newClient();
         return e;
     }
 
     Gift toDomain() {
         return new Gift(UUID.fromString(id), tokenHash, address, new Inviter(giverKind, giverId, giverName), language, message,
                 new Gift.Item(UUID.fromString(article), articleName, duration, sessions), createdAt, sentAt, expiresAt, status,
-                sends, mailed, sendingSince, payment, usedBy == null ? null : UUID.fromString(usedBy), usedAt, given);
+                sends, mailed, sendingSince, payment, usedBy == null ? null : UUID.fromString(usedBy), usedAt, given,
+                reward, newClient);
     }
 }

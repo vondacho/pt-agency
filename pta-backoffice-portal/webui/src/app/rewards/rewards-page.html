@@ -1,0 +1,73 @@
+<p><a routerLink="/customers">‹ {{ t('customer.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t('rewards.title') }}</h1>
+  <span class="muted">{{ t('rewards.lead') }}</span>
+</div>
+
+@if (done(); as message) { <p class="message is-ok" role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
+
+@if (settings()) {
+  <section class="panel" data-settings>
+    <h2>{{ t('rewards.settings') }}</h2>
+    <form class="form" (submit)="$event.preventDefault(); save()">
+      <label class="field inline wide">
+        <input type="checkbox" name="forInvitations" [checked]="forInvitations()" (change)="forInvitations.set($any($event.target).checked)">
+        {{ t('rewards.forInvitations') }}
+      </label>
+      <p class="muted wide">{{ t('rewards.invitationTerms') }} <a routerLink="/invitations">{{ t('invitations.title') }}</a></p>
+      <fieldset class="field wide">
+        <legend>{{ t('rewards.forGifts') }}</legend>
+        <p class="muted">{{ t('rewards.giftTerms') }}</p>
+        <div class="form">
+          @for (a of articles(); track a.id) {
+            <label class="field"><span>{{ t(a.months ? 'rewards.monthsOf' : 'rewards.sessionsOf', { name: a.name }) }}</span>
+              <input type="number" [name]="a.id" min="0" [max]="a.months ? most.months : most.sessions" step="1" [placeholder]="t('rewards.nothing')"
+                [value]="amounts()[a.id] ?? ''" (input)="type(a.id, $any($event.target).value)">
+            </label>
+          } @empty { <p class="muted">{{ t('rewards.noArticle') }}</p> }
+        </div>
+      </fieldset>
+      <div class="actions wide">
+        <button type="submit" class="button is-primary" [disabled]="busy()">{{ t('common.save') }}</button>
+      </div>
+    </form>
+  </section>
+}
+
+<h2>{{ t('rewards.earned') }}</h2>
+@if (rewards.error()) {
+  <p class="message" role="alert">{{ t('rewards.unavailable') }}</p>
+} @else if (rewards.isLoading() && !rewards.hasValue()) {
+  <p class="muted">{{ t('common.loading') }}</p>
+} @else if (rows().length === 0) {
+  <p class="empty">{{ t('rewards.none') }}</p>
+} @else {
+  <div class="scroll">
+    <table class="list">
+      <thead>
+        <tr><th ptaSort="client" [sorting]="sorting">{{ t('rewards.client') }}</th><th ptaSort="what" [sorting]="sorting">{{ t('rewards.what') }}</th><th ptaSort="friend" [sorting]="sorting">{{ t('rewards.brought') }}</th><th ptaSort="day" [sorting]="sorting">{{ t('common.day') }}</th><th ptaSort="state" [sorting]="sorting">{{ t('common.status') }}</th></tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.id) {
+          <tr [attr.data-reward]="r.id">
+            <td>@if (r.client; as c) { <a [routerLink]="['/customers', c.id]">{{ c.name }}</a> } @else { <span class="muted">{{ t('rewards.gone') }}</span> }</td>
+            <td>{{ what(r) }}</td>
+            <td>
+              @if (r.friend; as c) { <a [routerLink]="['/customers', c.id]">{{ c.name }}</a> } @else { <span class="muted">{{ t('rewards.gone') }}</span> }
+              <div class="muted">{{ t(r.source === 'INVITATION' ? 'rewards.invited' : 'rewards.offered') }}</div>
+            </td>
+            <td>{{ moment(r.earnedAt) }}</td>
+            <td>
+              @switch (r.state) {
+                @case ('TO_CHOOSE') { <span class="badge">{{ t('rewards.toChoose') }}</span> <div class="muted">{{ t('invitations.until', { date: moment(r.chooseBefore!) }) }}</div> }
+                @case ('GIVEN') { <span class="badge is-ok">{{ t('rewards.given') }}</span> }
+                @case ('EXPIRED') { <span class="badge">{{ t('rewards.expired') }}</span> }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

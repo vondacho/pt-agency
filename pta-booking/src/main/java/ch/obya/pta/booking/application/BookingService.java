@@ -261,7 +261,8 @@ public class BookingService {
 
     /**
      * An active subscription of the participant on that day giving access to the article: first a free pass for it (the
-     * one ending first) that no other booking reserves, else one sold for such sessions. Without any, fails with
+     * one ending first) that no other booking reserves, else one sold for such sessions (of two for the same article, the
+     * one ending first). Without any, fails with
      * {@code FreePassReserved} when a free pass is reserved, else {@code NoActiveSubscription} (about {@code session}).
      */
     public Uni<SubscriptionId> subscriptionFor(ArticleId article, LocalDate day, ParticipantId participant, Object session) {
@@ -277,7 +278,7 @@ public class BookingService {
                     return unreserved(passes, participant)
                             .onItem().ifNull().switchTo(() -> eligibleSubscriptions(held.stream()
                                     .filter(s -> !s.offered())
-                                    .collect(Collectors.toMap(Subscription::articleId, s -> s, (one, other) -> other)), article)
+                                    .collect(Collectors.toMap(Subscription::articleId, s -> s, BookingService::endingFirst)), article)
                                     .select().first().toUni())
                             // no eligible subscription: an empty result, not a timeout, so that slow services are not misreported
                             .onItem().ifNull().failWith(passes.isEmpty()
@@ -285,6 +286,11 @@ public class BookingService {
                                     : BookingProblem.FreePassReserved.toException(participant));
                 })
                 .map(Subscription::id);
+    }
+
+    private static Subscription endingFirst(Subscription one, Subscription other) {
+        var ends = Comparator.comparing((Subscription s) -> s.validity().to(), Comparator.nullsLast(Comparator.naturalOrder()));
+        return ends.compare(other, one) < 0 ? other : one;
     }
 
     /** The first of the free passes that no booking reserves; null when there is none. */

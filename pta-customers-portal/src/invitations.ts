@@ -1,6 +1,7 @@
 import type { Request, Response, Router } from 'express';
 import { bodyText, bodyUuid, isStatus, log, problem, relay, ServiceError, uuid } from '@pta/portal-kit';
 import { type Participant, requireSpa } from './participant.ts';
+import { rewardSettings } from './rewards.ts';
 import type { Services } from './services.ts';
 import { namesOf } from './translations.ts';
 
@@ -91,17 +92,18 @@ export function invitationRoutes(api: Router, services: Services, participantOf:
     res.json({ invitation: await accept(services, req, id, input, false) });
   });
 
-  /** Whether clients may invite, how many the participant may still send this year, and theirs, the latest first. */
+  /** Whether clients may invite and get a reward, how many the participant may still send this year, and theirs, the latest first. */
   api.get('/me/invitations', async (req, res) => {
     const id = (await participantOf(req, res)).requireLinked();
     try {
-      const [settings, { left }, sent] = await Promise.all([
+      const [settings, { left }, sent, rewards] = await Promise.all([
         services.customer.get<Json>('/invitation-settings', services.of(req)),
         services.customer.get<Json>(`/invitations/left/${id}`, services.of(req)),
         services.customer.get<Json[]>('/invitations', services.of(req, { query: { inviter: id } })),
+        rewardSettings(services, req),
       ]);
       res.json({
-        open: settings.clientsMayInvite === true && !settings.obstacle, left,
+        open: settings.clientsMayInvite === true && !settings.obstacle, left, rewarded: rewards.forInvitations,
         // whether someone registered, not who: they may use another address than the one invited
         sent: sent.map((i) => ({ id: i.id, address: i.address, state: i.state, sentAt: i.sentAt, expiresAt: i.expiresAt })),
       });

@@ -39,7 +39,7 @@ describe('inviting a friend', () => {
     s.stub.on('GET', '/invitations', { json: [{ id: ID, inviter: { kind: 'CUSTOMER', id: ALICE, name: 'Alice' }, language: 'fr', sentAt: '2026-12-01T10:00:00Z',
       expiresAt: '2026-12-31T10:00:00Z', state: 'USED', customer: randomUUID(), customerName: 'Gina Guest', session: ID, passGiven: true }] });
     const mine = () => request(s.app).get('/api/me/invitations?inviter=someone-else').set('Cookie', s.alice);
-    expect((await mine()).body).toEqual({ open: true, left: 3, sent: [{ id: ID, state: 'USED', sentAt: '2026-12-01T10:00:00Z', expiresAt: '2026-12-31T10:00:00Z' }] });
+    expect((await mine()).body).toEqual({ open: true, left: 3, rewarded: false, sent: [{ id: ID, state: 'USED', sentAt: '2026-12-01T10:00:00Z', expiresAt: '2026-12-31T10:00:00Z' }] });
     expect(s.stub.received('GET', '/invitations')[0].query.getAll('inviter')).toEqual([ALICE]);
     s.stub.on('GET', '/invitation-settings', { json: { sessions: [], clientsMayInvite: true, perClientPerYear: 5, obstacle: 'NO_SESSION' } });
     expect((await mine()).body.open).toBe(false);
