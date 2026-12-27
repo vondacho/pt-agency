@@ -46,7 +46,8 @@ import ch.obya.pta.customer.domain.vo.InvitationSettings;
 /**
  * Invitations: a link sent to an e-mail address, with which one person registers as a new client and gets a free pass
  * for one session of their choice. Who works for the business may send another link to an address, which cancels the
- * former; clients only invite an address nobody invited yet, if the owner lets them. Everyone but the owner invites a
+ * former; clients, if the owner lets them, only invite an address without an invitation, or whose invitations were all
+ * cancelled, and never the same one twice. Everyone but the owner invites a
  * few people a year, as many as the owner decided.
  */
 @ApplicationScoped
@@ -256,7 +257,7 @@ public class InvitationService {
                 .flatMap(n -> customers.knows(address))
                 .flatMap(known -> invitations.sentTo(addressKey(address)).map(former -> {
                     // a client is not told which: whether someone is a client is nobody else's business
-                    if (inviter.customer() && (known || !former.isEmpty())) throw CustomerProblem.AddressNotInvitable.toException().get();
+                    if (inviter.customer() && (known || former.stream().anyMatch(i -> i.closesTo(inviter)))) throw CustomerProblem.AddressNotInvitable.toException().get();
                     if (known || former.stream().anyMatch(i -> i.status() == Invitation.Status.USED)) {
                         throw CustomerProblem.AlreadyClient.toException().get();
                     }

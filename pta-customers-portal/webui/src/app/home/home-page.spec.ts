@@ -118,6 +118,7 @@ describe('HomePage', () => {
     expect(page.querySelectorAll('.subscription')[1].querySelector('.badge')?.textContent?.trim()).toBe('Offered');
     expect(page.querySelector('.request .meta')?.textContent).toContain('awaiting confirmation');
     expect(page.querySelector('.profile dl')?.textContent).toContain('alice@example.ch');
+    expect([...page.querySelectorAll('.open a')].map(a => a.getAttribute('href'))).toEqual(['/me/library', '/me/programs', '/me/training']);
   });
 
   it('lists a session booked elsewhere (the planning) when the participant comes back', async () => {

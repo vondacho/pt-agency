@@ -306,6 +306,31 @@ class InvitationFlowTest {
     }
 
     @Test
+    void a_cancelled_invitation_leaves_the_address_to_others() {
+        settings(true, 5, zumba);
+        var alice = customer(address());
+        var bob = customer(address());
+        var address = address();
+        cancel(invite(address, OWNER));
+        // known by its hash too, once the address is erased
+        invitations.forgetAddresses(Instant.now()).await().atMost(AWAIT);
+
+        cancel(invite(address, client(alice)).statusCode(201));
+        // but a client writes to someone once
+        invite(address, client(alice)).statusCode(409).body("code", equalTo("AddressNotInvitable"));
+        invite(address, client(bob)).statusCode(201);
+        invite(address, client(customer(address()))).statusCode(409).body("code", equalTo("AddressNotInvitable"));
+
+        // used by someone who registered with another address, then nobody's to invite again
+        accept(token(address), customer(address()), zumba, true).statusCode(200);
+        invite(address, client(customer(address()))).statusCode(409);
+    }
+
+    private void cancel(ValidatableResponse sent) {
+        as(business).when().delete("/invitations/{id}", sent.extract().<String>path("id")).then().statusCode(204);
+    }
+
+    @Test
     void two_sent_at_once_to_an_address_give_one_link() {
         settings(true, 5, zumba);
         var address = address();
@@ -372,7 +397,8 @@ class InvitationFlowTest {
         invitations.forgetAddresses(Instant.now()).await().atMost(AWAIT);
         assertThat(stored(() -> invitations.all()).stream().map(Invitation::address).filter(java.util.Objects::nonNull)).containsExactly(kept);
         // still known as invited
-        invite(gone, client(customer(address()))).statusCode(409);
+        invite(expired, client(customer(address()))).statusCode(409);
+        invite(gone, client(customer(address()))).statusCode(201);
         invite(expired, OWNER).statusCode(201);
     }
 }

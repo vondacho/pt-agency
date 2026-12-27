@@ -31,27 +31,54 @@
   gap: 0.6rem;
 }
 
+/* What is coming and the passes, wide; the pages to open and the profile beside. */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  grid-template-areas:
-    'bookings subscriptions'
-    'bookings profile'
-    'bookings training'
-    'bookings programs'
-    'bookings library'
-    'bookings friends';
   gap: 1rem;
   align-items: start;
 }
 
-.bookings { grid-area: bookings; }
-.subscriptions { grid-area: subscriptions; }
-.profile { grid-area: profile; }
-.training { grid-area: training; }
-.programs { grid-area: programs; }
-.library { grid-area: library; }
-.friends { grid-area: friends; }
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.friends:empty { display: none; }
+
+/* The space's other pages, one row each */
+.open {
+  padding-block: 0.25rem;
+
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--border);
+    color: inherit;
+    text-decoration: none;
+
+    &:first-child { border-top: 0; }
+
+    &::after {
+      content: '›';
+      grid-area: 1 / 2 / span 2;
+      align-self: center;
+      color: var(--accent);
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    &:hover .title { color: var(--accent); }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+}
 
 .panel {
   padding: 1rem 1.1rem;
@@ -236,17 +263,14 @@ dl {
 }
 
 @media (max-width: 719px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'bookings'
-      'subscriptions'
-      'profile'
-      'training'
-      'programs'
-      'library'
-      'friends';
-  }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .column { display: contents; }
+
+  .bookings { order: 1; }
+  .subscriptions { order: 2; }
+  .open { order: 3; }
+  .friends { order: 4; }
+  .profile { order: 5; }
 }
 
 .paid-title {

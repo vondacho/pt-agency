@@ -87,6 +87,14 @@ public record Invitation(UUID id, String tokenHash, String addressKey, String ad
         return status == Status.USED && customer.equals(usedBy);
     }
 
+    /**
+     * Whether it keeps this client from inviting the address: any but a cancelled one, and theirs even cancelled, so that
+     * a client writes to someone once.
+     */
+    public boolean closesTo(Inviter client) {
+        return status != Status.CANCELLED || inviter.customer() && inviter.id().equals(client.id());
+    }
+
     public Invitation given() {
         return with(address, status, usedBy, usedAt, session, true);
     }
