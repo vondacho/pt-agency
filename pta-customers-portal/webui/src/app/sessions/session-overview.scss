@@ -1,5 +1,6 @@
 .overview {
-  width: min(34rem, calc(100vw - 2rem));
+  /* room for the venue's map; never narrower than its words need */
+  width: min(max(34rem, 60vw), calc(100vw - 2rem));
   max-height: calc(100dvh - 3rem);
   padding: 0;
   border: 1px solid var(--border);
@@ -185,10 +186,21 @@
   font-weight: 600;
 }
 
-.card {
+.card,
+.where {
   display: grid;
+  align-content: start;
   gap: 0.25rem;
+}
 
+/* the venue, the button of its map in the top right corner, the map across below */
+.place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem 0.75rem;
+}
+
+.card {
   & + .card {
     padding-top: 0.75rem;
     border-top: 1px solid var(--border);
