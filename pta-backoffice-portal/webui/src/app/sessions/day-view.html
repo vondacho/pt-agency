@@ -1,0 +1,44 @@
+@if (daySessions().length === 0) {
+  <div class="notice">
+    <p><strong>{{ t('agenda.noneThisDay') }}</strong></p>
+  </div>
+} @else {
+  <div class="day" [style.--hour-height.px]="hourHeight">
+    <div class="hours" aria-hidden="true" [style.height.px]="gridHeight()">
+      @for (hour of hours(); track hour) {
+        <span class="hour" [style.top.px]="(hour - axis().startHour) * hourHeight">{{ (hour < 10 ? '0' : '') + hour }}:00</span>
+      }
+    </div>
+
+    <div class="column" role="list" [attr.aria-label]="t('agenda.ofTheDay')" [style.height.px]="gridHeight()">
+      @if (nowTop() !== null) {
+        <div class="now" [style.top.px]="nowTop()" aria-hidden="true"></div>
+      }
+      @for (block of blocks(); track block.session.id) {
+        @let session = block.session;
+        <article role="listitem" [attr.data-session]="session.id"
+                 [class]="'block is-' + kind(session)"
+                 [class.is-started]="started(session)"
+                 [style.top.px]="px(block.top)" [style.min-height.px]="px(block.height) - 4"
+                 [style.left]="'calc(' + (block.lane * 100) / block.lanes + '% + 4px)'"
+                 [style.width]="'calc(' + 100 / block.lanes + '% - 8px)'">
+          <header class="head">
+            <h3 class="title">
+              <button type="button" class="title-button" (click)="open.emit(session.id)">{{ session.title }}</button>&ngsp;
+              @if (session.series) { <span class="muted" role="img" [attr.aria-label]="t('sessions.repeats')" [attr.title]="t('sessions.repeats')">↻</span> }
+            </h3>
+            <span class="badge">{{ label(session) }}</span>
+          </header>
+          <p class="meta">
+            <time [attr.datetime]="session.day + 'T' + session.start">{{ time(session.start) }}–{{ time(session.stop) }}</time>
+            <span class="sep" aria-hidden="true">·</span>{{ session.location }}
+            <span class="sep" aria-hidden="true">·</span>{{ seats(session) }}
+          </p>
+          <p class="meta">
+            @if (session.instructor) { {{ session.instructor }} } @else { <span class="missing">{{ t('assign.toAssign') }}</span> }
+          </p>
+        </article>
+      }
+    </div>
+  </div>
+}

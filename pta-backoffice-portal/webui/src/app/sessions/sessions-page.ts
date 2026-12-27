@@ -1,120 +1,157 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { day, mondayOf, plusDays, problemDetail, time, today } from '../api';
-import { t, tp } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
-import { Candidate, Instructor, Session, SessionsService } from './sessions.service';
+import { Key, t, tp } from '../i18n/i18n';
+import {
+  addDays, addMonths, isIsoDate, longDay, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, today, weekDays,
+} from './calendar';
+import { DayView } from './day-view';
+import { MonthView } from './month-view';
+import { axisFor } from './schedule';
+import { SessionsList } from './sessions-list';
+import { SessionsService } from './sessions.service';
+import { WeekView } from './week-view';
 
-/** A week of sessions, Monday to Sunday, with their seats; the previous and next weeks. Those
- * without an instructor are marked, can be shown alone, and are given one here. */
+export type View = 'month' | 'week' | 'day' | 'list';
+type Unit = 'month' | 'week' | 'day';
+
+/** Below this width the week grid is not readable: the day view (with its week strip) is shown instead. */
+const NARROW = '(max-width: 719px)';
+
+/**
+ * The agenda, as customers see it on the site: a month calendar, a week on a time grid, or one day with more on each
+ * session; and the week as a list, where sessions without an instructor are given one. Choosing a session opens it.
+ * The view lives in the URL (`?view=month|week|day|list&date=YYYY-MM-DD`).
+ */
 @Component({
   selector: 'pta-sessions-page',
-  imports: [RouterLink, SortHeader],
+  imports: [RouterLink, MonthView, WeekView, DayView, SessionsList],
   templateUrl: './sessions-page.html',
+  styleUrl: './sessions-page.scss',
 })
 export class SessionsPage {
   private readonly service = inject(SessionsService);
   private readonly router = inject(Router);
+  protected readonly t = t;
+  protected readonly tp = tp;
 
-  protected readonly monday = signal(mondayOf(today()));
-  protected readonly sunday = computed(() => plusDays(this.monday(), 6));
+  /** `week` (default), `month`, `day` or `list`. */
+  readonly view = input<string>();
+  /** Any day of the month or week to show, or the day to show. */
+  readonly date = input<string>();
+
+  protected readonly today = today();
+  protected readonly now = signal(nowMinutes());
+  protected readonly narrow = signal(matches(NARROW));
+
+  protected readonly selected = computed(() => {
+    const date = this.date();
+    return isIsoDate(date) ? date : this.today;
+  });
+  protected readonly effectiveView = computed<View>(() => {
+    const view = this.view();
+    if (view === 'month' || view === 'day' || view === 'list') return view;
+    return this.narrow() ? 'day' : 'week';
+  });
+  protected readonly views = computed<View[]>(() => (this.narrow() ? ['month', 'day', 'list'] : ['month', 'week', 'day', 'list']));
+  /** What the arrows move by: the list shows a week. */
+  protected readonly unit = computed<Unit>(() => {
+    const view = this.effectiveView();
+    return view === 'list' ? 'week' : view;
+  });
+  protected readonly days = computed(() => weekDays(this.selected()));
+  protected readonly weeks = computed(() => monthWeeks(this.selected()));
+  protected readonly period = computed(() => {
+    if (this.effectiveView() === 'month') {
+      const weeks = this.weeks();
+      return { from: weeks[0][0], to: weeks[weeks.length - 1][6] };
+    }
+    return { from: this.days()[0], to: this.days()[6] };
+  }, { equal: (a, b) => a.from === b.from && a.to === b.to });
+
   protected readonly sessions = resource({
-    params: () => ({ from: this.monday(), to: this.sunday() }),
+    params: () => this.period(),
     loader: ({ params }) => this.service.list(params.from, params.to),
   });
-
-  /** Day: the days one way or the other; any other column: the sessions of each day in its order. */
-  protected readonly sorting = new Sorting<Session>('sessions', {
-    day: (s) => s.day, time: (s) => s.start, session: (s) => s.title, instructor: (s) => s.instructor,
-    location: (s) => s.location, seats: (s) => s.bookedSeats, status: (s) => !s.confirmed,
-  }, { column: 'day' });
-  /** only the sessions without an instructor; kept from week to week */
+  protected readonly all = computed(() => (this.sessions.hasValue() ? this.sessions.value() : []));
+  protected readonly toAssign = computed(() => this.all().filter(s => !s.instructor).length);
+  /** in the list, only the sessions without an instructor; kept from week to week */
   protected readonly onlyToAssign = signal(false);
-  protected readonly toAssign = computed(() => this.sessions.hasValue() ? this.sessions.value().filter(s => !s.instructor).length : 0);
-  protected readonly instructors = this.service.instructors;
-  /** Those free for each session without an instructor, best first; read again with the week, as each assignment counts. */
-  private readonly proposals = resource({
-    params: () => this.toAssign() ? { from: this.monday(), to: this.sunday(), week: this.sessions.value() } : undefined,
-    loader: ({ params }) => this.service.proposals(params.from, params.to),
-  });
-  private readonly candidates = computed(() =>
-    new Map((this.proposals.hasValue() ? this.proposals.value() : []).map(p => [p.session, p.candidates])));
-  /** the instructor chosen for a session, before it is confirmed */
-  protected readonly choice = signal<{ session: string; instructor: string } | null>(null);
-  protected readonly busy = signal(false);
-  protected readonly error = signal('');
-  protected readonly done = signal('');
 
-  /** The week's sessions grouped by day. */
-  protected readonly days = computed(() => {
-    const sessions = this.sessions.hasValue() ? this.sessions.value().filter(s => !this.onlyToAssign() || !s.instructor) : [];
-    const byDay = new Map<string, Session[]>();
-    for (const s of sessions) byDay.set(s.day, [...(byDay.get(s.day) ?? []), s]);
-    const groups = [...byDay.entries()].map(([d, list]) => ({ day: d, sessions: list })).sort((a, b) => a.day.localeCompare(b.day));
-    if (this.sorting.column() === 'day' || !this.sorting.column()) {
-      return this.sorting.direction() === 'descending' ? groups.reverse() : groups;
+  /** One time axis for the whole week, so it stays put while moving between days. */
+  protected readonly axis = computed(() => axisFor(this.all()));
+
+  protected readonly title = computed(() => {
+    switch (this.unit()) {
+      case 'month': return monthLabel(this.selected());
+      case 'week': return periodLabel(this.period().from, this.period().to);
+      case 'day': return longDay(this.selected());
     }
-    return groups.map((g) => ({ ...g, sessions: this.sorting.sort(g.sessions) }));
   });
 
-  protected day = day;
-  protected readonly t = t;
-  protected time = time;
+  protected readonly strip = computed(() =>
+    this.days().map(day => {
+      const { weekday, day: date } = shortDay(day);
+      return {
+        day, weekday, date,
+        count: this.all().filter(s => s.day === day).length,
+        isToday: day === this.today, isPast: day < this.today, isSelected: day === this.selected(),
+      };
+    }));
 
-  protected week(offset: number) {
-    this.monday.set(offset === 0 ? mondayOf(today()) : plusDays(this.monday(), 7 * offset));
-  }
+  protected readonly previous = computed(() => this.step(-1));
+  protected readonly next = computed(() => this.step(1));
+  protected readonly isCurrent = computed(() => {
+    switch (this.unit()) {
+      case 'month': return this.selected().slice(0, 7) === this.today.slice(0, 7);
+      case 'week': return this.days().includes(this.today);
+      case 'day': return this.selected() === this.today;
+    }
+  });
+  protected readonly viewLabels = { month: 'agenda.month', week: 'agenda.week', day: 'agenda.day', list: 'agenda.list' } as const satisfies Record<View, Key>;
+  protected readonly currentLabels = { month: 'agenda.thisMonth', week: 'agenda.thisWeek', day: 'agenda.today' } as const satisfies Record<Unit, Key>;
+  protected readonly chooseLabels = { month: 'agenda.choose.month', week: 'agenda.choose.week', day: 'agenda.choose.day' } as const satisfies Record<Unit, Key>;
+  protected readonly previousLabels = { month: 'agenda.previous.month', week: 'agenda.previous.week', day: 'agenda.previous.day' } as const satisfies Record<Unit, Key>;
+  protected readonly nextLabels = { month: 'agenda.next.month', week: 'agenda.next.week', day: 'agenda.next.day' } as const satisfies Record<Unit, Key>;
 
-  /** Undefined while unknown: every instructor is then offered alike. */
-  protected free(session: Session): Candidate[] | undefined {
-    return this.candidates().get(session.id);
-  }
-
-  protected notFree(session: Session): Instructor[] {
-    const free = new Set(this.free(session)?.map(c => c.id));
-    return this.instructors.value().filter(i => !free.has(i.id));
-  }
-
-  /** What the order comes from, in words. */
-  protected why(c: Candidate): string {
-    return `${c.rating == null ? t('proposal.unrated') : `${c.rating}/5`}, ${tp('proposal.sessions', c.sessions)}`;
-  }
-
-  protected chosen(session: Session, instructor: string): boolean {
-    const choice = this.choice();
-    return choice?.session === session.id && choice.instructor === instructor;
-  }
-
-  protected choose(session: Session, instructor: string) {
-    this.choice.set(instructor ? { session: session.id, instructor } : null);
-  }
-
-  protected async assign(session: Session, following: boolean) {
-    const choice = this.choice();
-    if (choice?.session !== session.id) return;
-    this.busy.set(true);
-    this.error.set('');
-    this.done.set('');
-    try {
-      const changed = await this.service.assign(session.id, choice.instructor, following);
-      if (!changed) return;
-      const name = this.instructors.value().find(i => i.id === choice.instructor)?.name ?? '';
-      this.done.set(tp('assign.done', changed.length, { name, title: session.title, day: day(session.day) }));
-      this.choice.set(null);
-      this.sessions.reload();
-    } catch (e) {
-      this.error.set(problemDetail(e));
-    } finally {
-      this.busy.set(false);
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    // a session's page comes back here
+    effect(() => this.service.lastView.set({ view: this.view(), date: this.date() }));
+    // keep the "now" line and the started sessions up to date
+    const timer = setInterval(() => this.now.set(nowMinutes()), 60_000);
+    destroyRef.onDestroy(() => clearInterval(timer));
+    // follow the viewport across the narrow breakpoint
+    const query = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(NARROW) : null;
+    if (query) {
+      const listener = (e: MediaQueryListEvent) => this.narrow.set(e.matches);
+      query.addEventListener('change', listener);
+      destroyRef.onDestroy(() => query.removeEventListener('change', listener));
     }
   }
 
-  protected open(session: Session) {
-    this.router.navigate(['/sessions', session.id]);
+  private step(direction: 1 | -1): string {
+    switch (this.unit()) {
+      case 'month': return addMonths(this.selected(), direction);
+      case 'week': return addDays(this.selected(), 7 * direction);
+      case 'day': return addDays(this.selected(), direction);
+    }
   }
 
-  protected seats(s: Session): string {
-    return s.maxSeats == null ? t('common.booked', { n: s.bookedSeats }) : `${s.bookedSeats} / ${s.maxSeats}`;
+  protected params(view: View, date: string) {
+    return { view, date };
   }
+
+  protected open(session: string) {
+    void this.router.navigate(['/sessions', session]);
+  }
+
+  protected showToAssign() {
+    this.onlyToAssign.set(true);
+    void this.router.navigate(['/sessions'], { queryParams: this.params('list', this.selected()) });
+  }
+}
+
+function matches(query: string): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
 }

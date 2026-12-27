@@ -1,6 +1,6 @@
 <div class="page-head">
   <h1>{{ isNew() ? t('session.newTitle') : (form.controls.title.value || t('session.title')) }}</h1>
-  <a class="button" routerLink="/sessions">{{ t('session.back') }}</a>
+  <a class="button" routerLink="/sessions" [queryParams]="service.lastView()">{{ t('session.back') }}</a>
 </div>
 
 @if (error()) {

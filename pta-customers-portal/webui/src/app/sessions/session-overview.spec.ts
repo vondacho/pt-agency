@@ -74,13 +74,13 @@ describe('SessionOverviewDialog', () => {
     expect(dialog.open).toBe(true);
     expect(dialog.getAttribute('aria-labelledby')).toBe('overview-title');
     expect(dialog.querySelector('#overview-title')?.textContent).toBe('Bootcamp');
-    expect(dialog.querySelector('.when')?.textContent).toContain('10:00–11:00');
+    expect(dialog.querySelector('.facts')?.textContent).toContain('10:00–11:00');
   });
 
   it('sums up the key facts above the tabs', async () => {
     const { dialog } = await render(overview());
     const facts = dialog.querySelector('.facts')?.textContent ?? '';
-    expect(facts).toContain('Needs 1 more to take place');
+    expect(dialog.querySelector('.top .badge')?.textContent).toBe('Needs 1 more to take place');
     expect(facts).toContain('Parc de Milan');
     expect(facts).toContain('with Marco Rossi');
     expect([...dialog.querySelectorAll('[role="tab"]')].map(t => t.textContent?.trim())).toEqual(['About', 'Where & who', 'How to join']);

@@ -60,15 +60,15 @@ describe('ArticleFormPage', () => {
     theme.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     fixture.detectChanges();
     expect(page.querySelector('.matches')?.textContent).toContain('No subscription or pass opens it');
-    expect(page.textContent).toContain('Course details');
     set(page, 'level', 'All levels');
+    set(page, 'objectives', 'Core\n\nPosture');
     page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
 
     const create = http.expectOne('/api/articles');
     expect(create.request.method).toBe('POST');
     expect(create.request.body).toEqual(expect.objectContaining({
       name: 'Pilates', description: 'Core and posture', price: 25, profile: ['SESSION', 'COURSE', 'ZUMBA', 'SKI_KIDS'], grants: [],
-      course: expect.objectContaining({ level: 'All levels', objectives: [] }),
+      course: expect.objectContaining({ level: 'All levels', objectives: ['Core', 'Posture'] }),
     }));
     create.flush({ id: 'a9', name: 'Pilates', onSale: true });
   });
@@ -130,7 +130,12 @@ describe('ArticleFormPage', () => {
     await new Promise(r => setTimeout(r));
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
-    expect([...page.querySelectorAll('.translations details')].map(d => d.getAttribute('data-lang'))).toEqual(['en']);
+    const langs = [...page.querySelectorAll<HTMLButtonElement>('.brand-langs button')];
+    expect(langs.map(l => l.textContent?.trim())).toEqual(['Français', 'English']);
+    expect(page.querySelector<HTMLInputElement>('[formcontrolname=name]')!.value).toBe('Yoga doux');
+    langs[1].click();
+    fixture.detectChanges();
+    expect(page.querySelector('[formcontrolname=name]')).toBeNull();
     const field = (name: string) => page.querySelector<HTMLInputElement>(`[name=${name}-en]`)!;
     expect(field('name').value).toBe('Soft yoga');
     for (const [name, value] of [['name', 'Gentle yoga'], ['description', 'For all'], ['objectives', 'Breathe\nStretch'], ['level', 'All levels'], ['prerequisites', 'None'], ['whatToBring', 'A mat']]) {

@@ -36,9 +36,16 @@
   }
 }
 
-.when {
-  margin: 0.2rem 0 0;
-  color: var(--text-secondary);
+/* the title and its state on one line, as in the day view */
+.heading {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+  min-height: 2.25rem;
 }
 
 .close {
@@ -62,20 +69,20 @@
   outline-offset: 2px;
 }
 
+/* one line: what does not fit is in the tab "Where & who" */
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.6rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   margin: 0;
   padding: 0 1.25rem 0.75rem;
   color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
-.fact + .fact::before {
+.fact::before {
   content: '·';
-  margin-right: 0.6rem;
+  margin: 0 0.35em;
 }
 
 .badge {

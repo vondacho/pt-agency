@@ -4,7 +4,9 @@
       <div class="heading">
         @if (session(); as s) {
           <h2 id="overview-title">{{ titleOf(s) }}</h2>
-          <p class="when"><time [attr.datetime]="s.day + 'T' + s.start">{{ when() }}</time></p>
+          @if (availability(); as a) {
+            <span [class]="'badge is-' + a.kind">{{ a.label }}</span>
+          }
         } @else {
           <h2 id="overview-title">{{ t('overview.session') }}</h2>
         }
@@ -21,9 +23,7 @@
       </div>
     } @else if (value(); as o) {
       <p class="facts">
-        @if (availability(); as a) {
-          <span [class]="'badge is-' + a.kind">{{ a.label }}</span>
-        }
+        <time [attr.datetime]="o.session.day + 'T' + o.session.start">{{ when() }}</time>
         <span class="fact">{{ o.venue?.name ?? o.session.location }}</span>
         @if (o.instructor; as instructor) {
           <span class="fact">{{ t('overview.with', { name: instructor.name }) }}</span>

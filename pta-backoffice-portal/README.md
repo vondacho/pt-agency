@@ -23,7 +23,7 @@ the business it serves. It stores no data.
 - **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription
   starts on the chosen day) or turn down. The menu shows how many are waiting.
 - **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.
-- **Sessions**: a week's planning with seats; schedule, change or cancel a session, see who is booked or waiting.
+- **Sessions**: the agenda as customers see it (month, week, day) and the week as a list, with seats and instructors; schedule, change or cancel a session, see who is booked or waiting.
   A new session can **repeat** (weekdays, every so many weeks, a number of times or until a day; at most 104): the
   form shows the days (`webui/src/app/sessions/repeat.ts`), those without a session are unticked, and the rest are
   scheduled as a series. A session of a series is changed or cancelled alone, or with the following ones, which then
