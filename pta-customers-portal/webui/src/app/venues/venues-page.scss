@@ -48,8 +48,8 @@
   padding: 0;
   list-style: none;
 
-  // never more than two side by side: a venue's map needs the room
-  @media (min-width: 768px) {
+  // a venue's map needs the room: one per row on a phone or a tablet (on its side too), two on a desktop
+  @media (min-width: 1200px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
