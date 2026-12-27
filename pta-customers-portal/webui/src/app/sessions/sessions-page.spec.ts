@@ -1,11 +1,16 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { addDays, addMonths, monthWeeks, startOfMonth, startOfWeek, today } from './calendar';
 import { Session } from './session.model';
 import { SessionsPage } from './sessions-page';
+
+@Component({ selector: 'pta-shop-stub', template: 'the shop' })
+class ShopStub {}
 
 describe('SessionsPage', () => {
   let http: HttpTestingController;
@@ -280,6 +285,30 @@ describe('SessionsPage', () => {
 
       page.querySelector<HTMLButtonElement>('pta-session-overview .day-link')!.click();
       expect(navigate).toHaveBeenCalledWith([], { queryParams: { view: 'day', date: tuesday, focus: 'hiit' } });
+    });
+
+    it('leads to the shop, not back to the agenda', async () => {
+      TestBed.resetTestingModule().configureTestingModule({
+        providers: [provideRouter([{ path: 'sessions', component: SessionsPage }, { path: 'shop', component: ShopStub }], withComponentInputBinding()),
+          provideHttpClient(), provideHttpClientTesting()],
+      });
+      http = TestBed.inject(HttpTestingController);
+      const harness = await RouterTestingHarness.create();
+      const opened = harness.navigateByUrl(`/sessions?date=${monday}&session=hiit`);
+      await vi.waitFor(() => { harness.detectChanges(); http.expectOne('/api/me').flush({ authenticated: true, name: 'Alice', linked: true }); });
+      http.expectOne(r => r.url === '/api/sessions').flush(week);
+      http.expectOne('/api/sessions/hiit/overview').flush({ session: week[1], cancellationOpen: true, incomplete: false,
+        access: [{ id: 'm', name: 'Monthly pass', price: 79, onSale: true }] });
+      await opened;
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+
+      harness.routeNativeElement!.querySelector<HTMLButtonElement>('#ov-tab-join')!.click();
+      harness.detectChanges();
+      harness.routeNativeElement!.querySelector<HTMLAnchorElement>('pta-session-overview a[href="/shop"]')!.click();
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/shop');
+      expect(harness.routeNativeElement?.textContent).toBe('the shop');
     });
   });
 });
