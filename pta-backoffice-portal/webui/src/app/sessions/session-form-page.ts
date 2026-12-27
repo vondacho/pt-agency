@@ -173,7 +173,7 @@ export class SessionFormPage {
     if (!confirm(`${question}${warning}`)) return;
     await this.run(async () => {
       await this.service.remove(this.id()!, together);
-      await this.router.navigate(['/sessions']);
+      await this.router.navigate(['/sessions'], { queryParams: this.service.lastView() });
     });
   }
 

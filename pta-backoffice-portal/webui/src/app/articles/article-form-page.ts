@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { problemDetail, today } from '../api';
@@ -50,13 +50,10 @@ export class ArticleFormPage {
     prerequisites: [''],
     whatToBring: [''],
     cancellationHours: [null as number | null],
-    objectives: this.fb.array<string>([]),
+    /** one per line */
+    objectives: [''],
     program: [''],
   });
-
-  protected get objectives(): FormArray {
-    return this.form.controls.objectives;
-  }
 
   protected readonly types = TYPES;
   protected readonly durations = DURATIONS;
@@ -70,6 +67,12 @@ export class ArticleFormPage {
   /** The business's languages but its default one, which the article's own name is in; and any already translated. */
   protected readonly otherLanguages = computed(() =>
     languages().filter(l => l !== defaultLanguage() || this.translations()[l]));
+
+  /** the language whose words are edited; empty: the article's own */
+  protected readonly language = signal('');
+  /** The article's own words are in the default language, unless translated in it: then they are in another one. */
+  protected readonly mainName = computed(() =>
+    this.translations()[defaultLanguage()] ? t('article.mainWording') : LANG_NAMES[defaultLanguage()]);
 
   /** what the article is; null until chosen, for a new article */
   protected readonly type = signal<ArticleType | null>(null);
@@ -157,25 +160,15 @@ export class ArticleFormPage {
     return tag === 'COURSE' ? t('article.groupClasses') : tag === 'PERSONAL_TRAINING' ? t('article.personalSessions') : tagLabel(tag);
   }
 
-  protected addObjective(text = '') {
-    this.objectives.push(this.fb.control(text));
-  }
-
-  protected removeObjective(index: number) {
-    this.objectives.removeAt(index);
-  }
-
   private async load(id: string) {
     this.loading.set(true);
     this.error.set('');
     try {
       const a = await this.service.get(id);
-      this.objectives.clear();
-      (a.course?.objectives ?? []).forEach(o => this.addObjective(o));
       this.form.patchValue({
         name: a.name, description: a.description, validFrom: a.validFrom, validTo: a.validTo ?? '', price: a.price,
         quotaMin: a.quotaMin ?? null, quotaMax: a.quotaMax ?? null,
-        level: a.course?.level ?? '', prerequisites: a.course?.prerequisites ?? '', whatToBring: a.course?.whatToBring ?? '',
+        objectives: (a.course?.objectives ?? []).join('\n'), level: a.course?.level ?? '', prerequisites: a.course?.prerequisites ?? '', whatToBring: a.course?.whatToBring ?? '',
         cancellationHours: a.course?.cancellationHours ?? null, program: a.program ?? '',
       });
       this.translations.set(a.translations ?? {});
@@ -196,6 +189,8 @@ export class ArticleFormPage {
   protected async save() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      // the words missing are the article's own
+      if (this.form.controls.name.invalid || this.form.controls.description.invalid) this.language.set('');
       this.error.set(t('article.required'));
       return;
     }
@@ -204,7 +199,7 @@ export class ArticleFormPage {
       return;
     }
     const v = this.form.getRawValue();
-    const objectives = v.objectives.map(o => o.trim()).filter(o => o);
+    const objectives = v.objectives.split('\n').map(o => o.trim()).filter(o => o);
     if (this.isProgram() && !v.program) {
       this.error.set(t('article.chooseTemplate'));
       return;

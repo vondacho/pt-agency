@@ -94,8 +94,21 @@ h2 {
   font-size: 1.15rem;
 }
 
+/* no line under a link until it is pointed at (or reached with the keyboard) */
 a {
   color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+
+  &:where(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+}
+
+/* links standing among other facts */
+td a,
+dd a {
+  font-weight: 600;
 }
 
 .page-head {
@@ -105,9 +118,14 @@ a {
   gap: 0.75rem;
   margin-bottom: 1rem;
 
-  h1 {
+  h1,
+  h2 {
     margin: 0 auto 0 0;
   }
+}
+
+.panel + .page-head {
+  margin-top: 1.5rem;
 }
 
 .panel {
@@ -115,6 +133,47 @@ a {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
+}
+
+/* panels one under the other, whatever holds them */
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.panel + .panel,
+.panel + .panels {
+  margin-top: 1.25rem;
+}
+
+.panels > .panel {
+  margin: 0;
+
+  > legend {
+    float: left;
+    width: 100%;
+
+    + * {
+      clear: both;
+    }
+  }
+}
+
+.panel > h2:first-child,
+.panel > .choice:first-child {
+  margin-top: 0;
+}
+
+/* what saves the whole page, always at hand */
+.actions.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
 }
 
 table.list {
@@ -278,6 +337,13 @@ td .badge + .badge {
   }
 }
 
+/* on a long page saved from its foot: in sight wherever it is read */
+.message.is-kept {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 2;
+}
+
 .muted {
   color: var(--text-secondary);
 }
@@ -311,18 +377,6 @@ td .badge + .badge {
   .muted {
     display: block;
     font-size: 0.85rem;
-  }
-}
-
-.translations details {
-  padding: 0.5rem 0;
-
-  summary {
-    cursor: pointer;
-  }
-
-  .form {
-    margin-top: 0.75rem;
   }
 }
 
@@ -372,10 +426,13 @@ td .badge + .badge {
   font-size: 0.9rem;
 }
 
-.choice {
+.choice:where(:not(.panel)) {
   margin: 1.25rem 0 0;
   padding: 0;
   border: 0;
+}
+
+.choice {
   min-width: 0;
 
   legend {
@@ -458,21 +515,6 @@ td .badge + .badge {
   margin-top: 1rem;
 }
 
-.objectives {
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: 1rem;
-
-  .objective {
-    display: flex;
-    gap: 0.5rem;
-
-    input {
-      flex: 1;
-      min-width: 0;
-    }
-  }
-}
-
 .field.inline {
   display: flex;
   align-items: center;
@@ -518,7 +560,7 @@ td .badge + .badge {
   border-radius: 0.5rem;
 
   .actions {
-    margin-left: auto;
+    margin: 0 0 0 auto;
   }
 }
 

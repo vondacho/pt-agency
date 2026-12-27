@@ -3,8 +3,8 @@
   <span class="muted">{{ t('brand.lead') }}</span>
 </div>
 
-@if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
-@if (done(); as message) { <p class="message is-ok" role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="message is-kept" role="alert">{{ message }}</p> }
+@if (done(); as message) { <p class="message is-ok is-kept" role="status">{{ message }}</p> }
 
 @if (loadError(); as message) {
   <p class="message" role="alert">{{ message }}</p>
@@ -75,7 +75,8 @@
   </section>
 
   @if (draft(); as d) {
-    <form class="panel" (submit)="$event.preventDefault(); save()">
+    <form class="panels" (submit)="$event.preventDefault(); save()">
+    <section class="panel" data-panel="words">
       <div class="page-head">
         <h2>{{ t('brand.words') }}</h2>
         @if (b.languages.length > 1) {
@@ -106,6 +107,9 @@
         }
       </div>
 
+    </section>
+
+    <section class="panel" data-panel="contact">
       <h2>{{ t('brand.contact') }}</h2>
       <div class="form">
         <label class="field"><span>{{ t('brand.place') }}</span>
@@ -122,7 +126,10 @@
         </label>
       </div>
 
-      <h3>{{ t('brand.links') }}</h3>
+    </section>
+
+    <section class="panel" data-panel="links">
+      <h2>{{ t('brand.links') }}</h2>
       <p class="muted">{{ t('brand.linksHint') }}</p>
       @for (l of d.links; track $index; let i = $index) {
         <div class="form brand-link">
@@ -141,7 +148,10 @@
         <button type="button" class="button" (click)="addLink()">{{ t('brand.addLink') }}</button>
       }
 
-      <h3>{{ t('brand.slideshow') }}</h3>
+    </section>
+
+    <section class="panel" data-panel="slideshow">
+      <h2>{{ t('brand.slideshow') }}</h2>
       <div class="form">
         <label class="field"><span>{{ t('brand.seconds') }}</span>
           <input name="seconds" type="number" min="3" max="60" step="1" [placeholder]="t('brand.secondsDefault')"
@@ -149,7 +159,9 @@
         </label>
       </div>
 
-      <div class="actions">
+    </section>
+
+      <div class="actions save-bar">
         <button type="submit" class="button is-primary" [disabled]="busy()">{{ t('common.save') }}</button>
       </div>
     </form>

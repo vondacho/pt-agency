@@ -1,97 +1,75 @@
-<div class="page-head">
-  <h1>{{ t('sessions.title') }}</h1>
-  <div class="row-actions">
-    <button type="button" class="button" (click)="week(-1)">{{ t('sessions.previous') }}</button>
-    <button type="button" class="button" (click)="week(0)">{{ t('sessions.thisWeek') }}</button>
-    <button type="button" class="button" (click)="week(1)">{{ t('sessions.next') }}</button>
+<div class="page-header">
+  <div>
+    <h1>{{ t('sessions.title') }}</h1>
+    <p class="period" aria-live="polite">{{ title() }}</p>
   </div>
-  <a class="button is-primary" routerLink="/sessions/new">{{ t('sessions.create') }}</a>
-</div>
-<p class="muted">{{ t('sessions.week', { from: day(monday()), to: day(sunday()) }) }}</p>
 
-@if (toAssign() || onlyToAssign()) {
-  <p><label class="tag"><input type="checkbox" name="toAssign" [checked]="onlyToAssign()" (change)="onlyToAssign.set(!onlyToAssign())"> {{ t('assign.only', { n: toAssign() }) }}</label></p>
+  <div class="controls">
+    <nav class="toggle" [attr.aria-label]="t('agenda.view')">
+      @for (v of views(); track v) {
+        <a class="segment" routerLink="/sessions" [queryParams]="params(v, selected())"
+           [class.is-active]="effectiveView() === v" [attr.aria-current]="effectiveView() === v ? 'page' : null">{{ t(viewLabels[v]) }}</a>
+      }
+    </nav>
+
+    <nav class="step" [attr.aria-label]="t(chooseLabels[unit()])">
+      <a class="button" routerLink="/sessions" [queryParams]="params(effectiveView(), previous())"
+         [attr.aria-label]="t(previousLabels[unit()])">‹</a>
+      <a class="button" routerLink="/sessions" [queryParams]="params(effectiveView(), today)"
+         [class.is-current]="isCurrent()">{{ t(currentLabels[unit()]) }}</a>
+      <a class="button" routerLink="/sessions" [queryParams]="params(effectiveView(), next())"
+         [attr.aria-label]="t(nextLabels[unit()])">›</a>
+    </nav>
+
+    <a class="button is-primary" routerLink="/sessions/new">{{ t('sessions.create') }}</a>
+  </div>
+</div>
+
+@if (effectiveView() === 'day') {
+  <nav class="strip" [attr.aria-label]="t('agenda.daysOfWeek')">
+    @for (d of strip(); track d.day) {
+      <a class="strip-day" routerLink="/sessions" [queryParams]="params('day', d.day)"
+         [class.is-selected]="d.isSelected" [class.is-today]="d.isToday" [class.is-past]="d.isPast"
+         [attr.aria-current]="d.isSelected ? 'date' : null"
+         [attr.aria-label]="tp('agenda.dayLabel', d.count, { day: d.weekday + ' ' + d.date })">
+        <span class="weekday">{{ d.weekday }}</span>
+        <span class="date">{{ d.date }}</span>
+        <span class="count" aria-hidden="true">{{ d.count || '–' }}</span>
+      </a>
+    }
+  </nav>
 }
-@if (error()) {
-  <p class="message" role="alert">{{ error() }}</p>
-}
-@if (done()) {
-  <p class="message is-ok" role="status">{{ done() }}</p>
+
+<!-- the instructors are given in the list, a week at a time -->
+@if (toAssign() && (effectiveView() === 'week' || effectiveView() === 'day')) {
+  <p><button type="button" class="button to-assign" (click)="showToAssign()">{{ t('assign.toAssign') }} ({{ toAssign() }})</button></p>
 }
 
 @if (sessions.error()) {
   <p class="message" role="alert">{{ t('sessions.unavailable') }}</p>
-} @else if (sessions.isLoading() && !sessions.hasValue()) {
-  <p class="muted">{{ t('common.loading') }}</p>
-} @else if (days().length === 0) {
-  <p class="empty">{{ t(onlyToAssign() ? 'assign.none' : 'sessions.none') }}</p>
+} @else if (sessions.isLoading() && !all().length) {
+  <div class="skeleton" aria-busy="true" [attr.aria-label]="t('common.loading')"></div>
 } @else {
-  <div class="scroll">
-  <table class="list">
-    <thead>
-      <tr><th ptaSort="day" [sorting]="sorting">{{ t('common.day') }}</th><th ptaSort="time" [sorting]="sorting">{{ t('sessions.time') }}</th><th ptaSort="session" [sorting]="sorting">{{ t('sessions.session') }}</th><th ptaSort="instructor" [sorting]="sorting">{{ t('sessions.instructor') }}</th><th ptaSort="location" [sorting]="sorting">{{ t('sessions.location') }}</th><th class="num" ptaSort="seats" [sorting]="sorting">{{ t('sessions.seats') }}</th><th ptaSort="status" [sorting]="sorting">{{ t('common.status') }}</th></tr>
-    </thead>
-    <tbody>
-      @for (group of days(); track group.day) {
-        @for (s of group.sessions; track s.id; let first = $first) {
-          <tr class="link" (click)="open(s)">
-            <td>@if (first) { <strong>{{ day(group.day, true) }}</strong> }</td>
-            <td>{{ time(s.start) }}–{{ time(s.stop) }}</td>
-            <td><a [routerLink]="['/sessions', s.id]" (click)="$event.stopPropagation()">{{ s.title }}</a>@if (s.series) { <span class="muted" role="img" [attr.aria-label]="t('sessions.repeats')" [attr.title]="t('sessions.repeats')">↻</span> }</td>
-            @if (s.instructor) {
-              <td>{{ s.instructor }}</td>
-            } @else {
-              <td class="assign" (click)="$event.stopPropagation()">
-                <span class="badge is-caution">{{ t('assign.toAssign') }}</span>
-                @if (instructors.value().length) {
-                  @if (free(s)?.[0]; as best) {
-                    @if (choice()?.session !== s.id) {
-                      <button type="button" class="button proposal" [disabled]="busy()" (click)="choose(s, best.id)">
-                        {{ t('proposal.best', { name: best.name }) }} <span class="muted">{{ why(best) }}</span>
-                      </button>
-                    }
-                  } @else if (free(s)) {
-                    <div class="muted">{{ t('proposal.nobody') }}</div>
-                  }
-                  <select [disabled]="busy()" (change)="choose(s, $any($event.target).value)"
-                          [attr.aria-label]="t('assign.for', { title: s.title, day: day(s.day), time: time(s.start) })">
-                    <option value="" [selected]="choice()?.session !== s.id">{{ t('common.choose') }}</option>
-                    @if (free(s); as candidates) {
-                      @if (candidates.length) {
-                        <optgroup [label]="t('proposal.free')">
-                          @for (c of candidates; track c.id) { <option [value]="c.id" [selected]="chosen(s, c.id)">{{ c.name }} ({{ why(c) }})</option> }
-                        </optgroup>
-                      }
-                      @if (notFree(s); as others) {
-                        @if (others.length) {
-                          <optgroup [label]="t('proposal.notFree')">
-                            @for (i of others; track i.id) { <option [value]="i.id" [selected]="chosen(s, i.id)">{{ i.name }}</option> }
-                          </optgroup>
-                        }
-                      }
-                    } @else {
-                      @for (i of instructors.value(); track i.id) { <option [value]="i.id" [selected]="chosen(s, i.id)">{{ i.name }}</option> }
-                    }
-                  </select>
-                }
-                @if (choice()?.session === s.id) {
-                  <div class="row-actions">
-                    <button type="button" class="button is-primary" [disabled]="busy()" (click)="assign(s, false)">{{ t(s.series ? 'repeat.onlyThis' : 'assign.assign') }}</button>
-                    @if (s.series) { <button type="button" class="button" [disabled]="busy()" (click)="assign(s, true)">{{ t('repeat.andFollowing') }}</button> }
-                  </div>
-                }
-              </td>
-            }
-            <td>{{ s.location }}</td>
-            <td class="num">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> {{ t('common.waiting', { n: s.waitlisted }) }}</span> }</td>
-            <td>
-              @if (s.confirmed) { <span class="badge is-ok">{{ t('common.confirmed') }}</span> }
-              @else { <span class="badge is-caution">{{ t('common.minimumNotReached', { n: s.minSeats ?? 0 }) }}</span> }
-            </td>
-          </tr>
-        }
+  @switch (effectiveView()) {
+    @case ('month') {
+      <pta-month-view [class.is-refreshing]="sessions.isLoading()"
+                      [weeks]="weeks()" [month]="selected()" [sessions]="all()" [today]="today" [now]="now()" (open)="open($event)" />
+    }
+    @case ('week') {
+      @if (all().length) {
+        <pta-week-view [class.is-refreshing]="sessions.isLoading()"
+                       [days]="days()" [sessions]="all()" [axis]="axis()" [today]="today" [now]="now()" (open)="open($event)" />
+      } @else {
+        <p class="empty">{{ t('sessions.none') }}</p>
       }
-    </tbody>
-  </table>
-  </div>
+    }
+    @case ('day') {
+      <pta-day-view [class.is-refreshing]="sessions.isLoading()"
+                    [day]="selected()" [sessions]="all()" [axis]="axis()" [today]="today" [now]="now()" (open)="open($event)" />
+    }
+    @case ('list') {
+      <pta-sessions-list [sessions]="all()" [from]="period().from" [to]="period().to" [(onlyToAssign)]="onlyToAssign"
+                         (changed)="sessions.reload()" />
+    }
+  }
 }

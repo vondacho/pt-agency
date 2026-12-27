@@ -53,6 +53,7 @@ describe('BrandPage', () => {
     expect(page.querySelector<HTMLInputElement>('[name="tagline"]')!.value).toBe('Centre de Massages');
     expect(page.querySelector<HTMLInputElement>('[name="home.title"]')!.value).toBe('Prendre soin de soi');
 
+    expect([...page.querySelectorAll('form .panel h2')].map(h => h.textContent)).toEqual(['Words', 'Contact', 'Links', 'Slideshow']);
     type(page, 'home.intro', 'Massages à Prilly.');
     page.querySelector<HTMLButtonElement>('[data-lang="en"]')!.click();
     fixture.detectChanges();

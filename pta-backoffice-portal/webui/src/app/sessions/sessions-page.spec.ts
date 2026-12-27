@@ -1,148 +1,72 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
-import { mondayOf, plusDays, today } from '../api';
+import { addDays, monthWeeks, startOfWeek, today } from './calendar';
 import { SessionsPage } from './sessions-page';
+import { Session, SessionsService } from './sessions.service';
 
-/** A few turns of the event loop: the resource loads. */
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r)); };
 
 describe('SessionsPage', () => {
   let http: HttpTestingController;
-  const monday = mondayOf(today());
+  const monday = addDays(startOfWeek(today()), 7);
+  const session = (overrides: Partial<Session>): Session => ({
+    id: 'a', title: 'Zumba', day: monday, start: '18:00:00', stop: '19:00:00', location: 'Studio', minSeats: 3, maxSeats: 20,
+    bookedSeats: 5, availableSeats: 15, waitlisted: 0, confirmed: true, instructor: 'Marco Rossi', ...overrides,
+  });
+  const week = [session({}), session({ id: 'b', title: 'HIIT', start: '07:00:00', stop: '08:00:00', bookedSeats: 1, confirmed: false, instructor: undefined })];
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
   });
 
-  const session = (id: string, day: string, start: string, booked: number, max: number | null, confirmed: boolean) => ({
-    id, title: 'HIIT ' + id, day, start, stop: '19:00:00', location: 'Studio B', minSeats: 2, maxSeats: max,
-    bookedSeats: booked, waitlisted: id === 's1' ? 1 : 0, confirmed, instructor: 'Marco Rossi',
-  });
-
-  it("lists this week's sessions by day, with their seats and status", async () => {
+  async function shown(params: Record<string, string>, sessions: Session[] = week) {
     const fixture = TestBed.createComponent(SessionsPage);
+    for (const [name, value] of Object.entries(params)) fixture.componentRef.setInput(name, value);
     fixture.detectChanges();
     await settle();
     const request = http.expectOne(r => r.url === '/api/sessions');
-    expect(request.request.params.get('from')).toBe(monday);
-    expect(request.request.params.get('to')).toBe(plusDays(monday, 6));
-    request.flush([
-      session('s1', monday, '18:00:00', 5, 5, true),
-      session('s2', monday, '19:00:00', 1, null, false),
-      session('s3', plusDays(monday, 2), '07:00:00', 0, 1, false),
-    ]);
+    request.flush(sessions);
     await settle();
     fixture.detectChanges();
-    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')];
-    expect(rows.length).toBe(3);
-    expect(rows[0].textContent).toContain('5 / 5');
-    expect(rows[0].textContent).toContain('+1 waiting');
-    expect(rows[1].querySelector('td')?.textContent?.trim()).toBe(''); // same day: shown once
-    expect(rows[1].textContent).toContain('1 booked');
-    expect(rows[1].textContent).toContain('Minimum 2 not reached');
+    return { page: fixture.nativeElement as HTMLElement, from: request.request.params.get('from'), to: request.request.params.get('to') };
+  }
+
+  it('shows the week on a time grid, marking what needs an instructor', async () => {
+    const { page, from, to } = await shown({ date: addDays(monday, 2) });
+    expect([from, to]).toEqual([monday, addDays(monday, 6)]);
+    const [early, evening] = page.querySelectorAll<HTMLElement>('pta-week-view .column:nth-of-type(1) .block');
+    expect([early.style.top, evening.style.top]).toEqual(['0px', `${11 * 84}px`]);
+    expect(early.classList).toContain('is-needs-more');
+    expect(early.querySelector('.who')?.textContent).toBe('To assign');
+    expect(evening.querySelector('.who')?.textContent).toBe('Marco Rossi');
+    expect(page.querySelector('.segment.is-active')?.textContent).toBe('Week');
   });
 
-  it('moves to the next week', async () => {
-    const fixture = TestBed.createComponent(SessionsPage);
-    fixture.detectChanges();
-    await settle();
-    http.expectOne(r => r.url === '/api/sessions').flush([]);
-    await settle();
-    fixture.detectChanges();
-    const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.page-head button')];
-    buttons[2].click();
-    fixture.detectChanges();
-    await settle();
-    const next = http.expectOne(r => r.url === '/api/sessions');
-    expect(next.request.params.get('from')).toBe(plusDays(monday, 7));
-    next.flush([]);
+  it('opens a session, and comes back to the same view', async () => {
+    const { page } = await shown({ view: 'day', date: monday });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    expect(page.querySelector('[data-session=a]')?.textContent).toContain('15 seats left');
+    page.querySelector<HTMLButtonElement>('[data-session=a] .title-button')!.click();
+    expect(navigate).toHaveBeenCalledWith(['/sessions', 'a']);
+    expect(TestBed.inject(SessionsService).lastView()).toEqual({ view: 'day', date: monday });
   });
 
-  describe('without an instructor', () => {
-    const lonely = { ...session('s2', monday, '18:00:00', 0, 5, false), instructor: undefined, series: 'x' };
+  it('shows the weeks of a month, past ones too', async () => {
+    const { page, from } = await shown({ view: 'month', date: '2026-02-10' }, [1, 2, 3, 4, 5].map(n => session({ id: `${n}`, day: '2026-02-10' })));
+    expect(from).toBe(monthWeeks('2026-02-10')[0][0]);
+    expect(page.querySelectorAll('.session').length).toBe(3);
+    expect(page.querySelector('.more')?.textContent).toBe('+2 more');
+    expect(page.querySelector('.step a')?.getAttribute('href')).toContain('date=2026-01-10');
+  });
 
-    async function open() {
-      const fixture = TestBed.createComponent(SessionsPage);
-      const show = async () => { await settle(); fixture.detectChanges(); };
-      fixture.detectChanges();
-      await show();
-      http.expectOne(r => r.url === '/api/sessions').flush([session('s1', monday, '07:00:00', 5, 5, true), lonely]);
-      http.match('/api/instructors').forEach(r => r.flush([{ id: 'i1', name: 'Marco Rossi' }]));
-      await show();
-      const page = fixture.nativeElement as HTMLElement;
-      const choose = async () => {
-        const select = page.querySelector('td.assign select') as HTMLSelectElement;
-        select.value = 'i1';
-        select.dispatchEvent(new Event('change'));
-        await show();
-        return [...page.querySelectorAll<HTMLButtonElement>('td.assign button')];
-      };
-      return { page, show, choose };
-    }
-    afterEach(() => vi.restoreAllMocks());
-
-    it('are marked and can be shown alone', async () => {
-      const { page, show } = await open();
-      expect(page.querySelectorAll('td.assign').length).toBe(1);
-      (page.querySelector('[name=toAssign]') as HTMLInputElement).click();
-      await show();
-      expect([...page.querySelectorAll('tbody tr')].map(r => r.querySelector('a')?.textContent)).toEqual(['HIIT s2']);
-    });
-
-    it('are proposed those free then, the best one first, with why', async () => {
-      const { page, show } = await open();
-      http.expectOne(r => r.url === '/api/sessions/proposals').flush([{ session: 's2', candidates: [
-        { id: 'i2', name: 'Léa', rating: 5, sessions: 1 }, { id: 'i3', name: 'Tom', rating: null, sessions: 0 }] }]);
-      await show();
-      const groups = [...page.querySelectorAll('td.assign optgroup')].map(g => [...g.querySelectorAll('option')].map(o => o.textContent));
-      expect(groups).toEqual([['Léa (5/5, 1 session that week)', 'Tom (not rated, 0 sessions that week)'], ['Marco Rossi']]);
-
-      const proposal = page.querySelector<HTMLButtonElement>('td.assign .proposal')!;
-      expect(proposal.textContent).toContain('Proposed: Léa');
-      proposal.click();
-      await show();
-      expect((page.querySelector('td.assign select') as HTMLSelectElement).value).toBe('i2');
-      http.expectNone(r => r.method === 'PUT'); // not saved before staff confirm
-      page.querySelector<HTMLButtonElement>('td.assign .row-actions button')!.click();
-      expect(http.expectOne(r => r.method === 'PUT').request.body).toEqual({ instructorId: 'i2' });
-    });
-
-    it('are given one, the following ones too', async () => {
-      const { page, show, choose } = await open();
-      const [, following] = await choose();
-      http.expectNone(r => r.method === 'PUT'); // choosing alone saves nothing
-      following.click();
-      const put = http.expectOne('/api/sessions/s2/instructor?following=true&evenIfBusy=false');
-      expect(put.request.body).toEqual({ instructorId: 'i1' });
-      put.flush([lonely, lonely]);
-      await show();
-      expect(page.querySelector('[role=status]')?.textContent).toContain('2 sessions');
-      http.expectOne(r => r.url === '/api/sessions'); // the week again
-    });
-
-    it('are given a busy one only when staff insist', async () => {
-      const { page, show, choose } = await open();
-      const busy = { code: 'InstructorBusy', detail: 'Busy', clashes: [{ id: 'z', title: 'Yoga', day: monday, start: '18:00', stop: '19:00' }] };
-      const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
-      const url = (even: boolean) => `/api/sessions/s2/instructor?following=false&evenIfBusy=${even}`;
-      const [once] = await choose();
-      once.click();
-      http.expectOne(url(false)).flush(busy, { status: 409, statusText: 'Conflict' });
-      await show();
-      expect(ask.mock.calls[0][0]).toContain('Yoga');
-      http.expectNone(url(true));
-      expect(page.querySelector('[role=alert]')).toBeNull();
-
-      page.querySelector<HTMLButtonElement>('td.assign button')!.click();
-      http.expectOne(url(false)).flush(busy, { status: 409, statusText: 'Conflict' });
-      await show();
-      http.expectOne(url(true)).flush([lonely]);
-      await show();
-      expect(page.querySelector('[role=status]')?.textContent).toContain('Marco Rossi leads');
-    });
+  it('leads to the list of the sessions without an instructor', async () => {
+    const { page } = await shown({ date: monday });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    page.querySelector<HTMLButtonElement>('.to-assign')!.click();
+    expect(navigate).toHaveBeenCalledWith(['/sessions'], { queryParams: { view: 'list', date: monday } });
   });
 });

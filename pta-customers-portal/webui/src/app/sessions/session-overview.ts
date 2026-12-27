@@ -5,7 +5,7 @@ import { hasStarted } from './schedule';
 import { SessionActions } from './session-actions';
 import { availabilityLabel, availabilityOf, Me, shortTime } from './session.model';
 import { cancellationLabel, seatsRules, SessionOverviewService } from './session-overview.model';
-import { longDay } from './calendar';
+import { briefDay } from './calendar';
 import { Key, lang, t } from '../i18n/i18n';
 import { titleOf, translated } from '../i18n/translated';
 import { MapToggle } from '../map/map-toggle';
@@ -54,7 +54,7 @@ export class SessionOverviewDialog {
   protected readonly session = computed(() => this.value()?.session);
   protected readonly when = computed(() => {
     const s = this.session();
-    return s ? `${longDay(s.day)} · ${shortTime(s.start)}–${shortTime(s.stop)}` : '';
+    return s ? `${briefDay(s.day)} · ${shortTime(s.start)}–${shortTime(s.stop)}` : '';
   });
   protected readonly availability = computed(() => {
     const s = this.session();

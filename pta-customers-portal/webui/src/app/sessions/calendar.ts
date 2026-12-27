@@ -111,6 +111,11 @@ export function longDay(isoDate: string, locale: string = currentLocale()): stri
   return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(parse(isoDate));
 }
 
+/** e.g. `Thu 26 Nov` */
+export function briefDay(isoDate: string, locale: string = currentLocale()): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(parse(isoDate));
+}
+
 /** e.g. `23 – 29 November 2026`, or `30 November – 6 December 2026` */
 export function periodLabel(from: string, to: string, locale: string = currentLocale()): string {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })

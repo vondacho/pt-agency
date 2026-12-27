@@ -1,5 +1,5 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { askingIfBusy } from './busy';
@@ -92,6 +92,8 @@ export interface Instructor {
 export class SessionsService {
   private readonly http = inject(HttpClient);
 
+  /** The agenda as it was last shown: where a session's page comes back to. */
+  readonly lastView = signal<{ view?: string; date?: string }>({});
   readonly instructors = httpResource<Instructor[]>(() => '/api/instructors', { defaultValue: [] });
   readonly venues = httpResource<Venue[]>(() => '/api/venues', { defaultValue: [] });
   /** The session articles, to choose a new session's article. */
