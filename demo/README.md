@@ -1,7 +1,7 @@
 # Demo businesses
 
-Six made-up businesses to show the platform. Each has its brand, catalogue, a four-week planning, customers with
-their subscriptions and bookings, and accounts for its owner, desk, coaches and two customers. Their slugs start with
+Seven made-up businesses to show the platform. Each has its brand, catalogue, a four-week planning, customers with
+their subscriptions and bookings, and accounts for its owner, desk, coaches and two or three customers. Their slugs start with
 `demo-`. pta-tenant marks them `demo`: they take **no online payment** (Stripe stays off; the back office's payments
 page says so), and only a demo business can be removed.
 
@@ -13,6 +13,7 @@ page says so), and only a demo business can be removed.
 | `demo-gym` | Le Socle Fitness | group classes, personal training, memberships and cards |
 | `demo-conditioning` | Élan Préparation Physique | small-group conditioning, assessments (at the centre or remote) |
 | `demo-nutrition` | Assiette Claire | nutrition consultations by appointment (at the practice or remote) |
+| `demo-winter-scooter` | Glisse Boréale | guided snow scooter rides, cards of three and five rides; fr, en |
 
 ## Files
 
@@ -56,7 +57,8 @@ pta-customer, and reads the setup account's PAT from the Secret `pta-setup-sa-pa
 `<slug>.operhythm.online` (site), `<slug>.office.operhythm.online` and `<slug>.coach.operhythm.online`, unless its file
 names another label (`"hosts": {"coach": "instructor"}`: the ski school's workspace, and `practicer` the massage
 practice's). The DNS records
-and the portals' extra hosts come first: see [deploy/PLAYBOOK.md](../deploy/PLAYBOOK.md), section 13.
+and the portals' extra hosts come first, also for a business added to these files later: see
+[deploy/PLAYBOOK.md](../deploy/PLAYBOOK.md), section 13.
 
 Environment of `demo.ts`:
 - `PTA_TENANT_URL`, `PTA_BOOKING_URL`, `PTA_SHOPPING_URL`, `PTA_CUSTOMER_URL`.
