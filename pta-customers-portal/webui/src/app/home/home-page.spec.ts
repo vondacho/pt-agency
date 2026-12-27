@@ -38,6 +38,8 @@ describe('HomePage', () => {
   afterEach(() => {
     // online payments of a linked participant: none, unless a test answered otherwise
     http.match('/api/me/payments').forEach(request => request.flush([]));
+    // and their invitations: clients do not invite here
+    http.match('/api/me/invitations').filter(request => !request.cancelled).forEach(request => request.flush({ open: false, left: 0, sent: [] }));
     http.verify();
   });
 

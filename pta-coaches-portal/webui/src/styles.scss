@@ -408,6 +408,7 @@ table.list {
 
 /* A table wider than a phone's screen scrolls within the page. */
 .table-scroll {
+  position: relative;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 

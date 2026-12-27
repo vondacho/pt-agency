@@ -17,6 +17,9 @@ been a customer does not see it, and asking for it is refused.
 browsers send to no server after a `#`, is kept in the browser while the visitor creates their account, then sent with
 their profile and the session chosen (`POST /api/me/participant`, `invitation`). A participant the business knew already
 is registered without a free session; one whose pass could not be given asks again in their space.
+Where the owner lets clients invite, a participant invites friends from their space (`GET|POST /api/me/invitations`,
+`DELETE …/{id}`), in their own name, a few times a year. They see what became of an invitation, not who registered; an
+address that cannot be invited is refused in the same words whether it is a client's or was invited before.
 
 **My purchases** (`/me/library`): exercise packs, and digital products (files, and links to videos hosted elsewhere), are
 bought online only, once, and opened there for good: sounds and videos play on the page, the rest opens in a new tab. A

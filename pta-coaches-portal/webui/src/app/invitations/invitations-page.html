@@ -1,0 +1,79 @@
+<div class="page-head">
+  <h1>{{ t('invitations.title') }}</h1>
+</div>
+<p class="muted">{{ t('invitations.lead') }}</p>
+
+@if (done(); as message) { <p class="message is-ok" role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
+
+@if (invitations.error()) {
+  <p class="message" role="alert">{{ t('invitations.unavailable') }}</p>
+} @else if (mine(); as m) {
+  @switch (m.obstacle) {
+    @case ('DEMO') { <p class="message">{{ t('invitations.demo') }}</p> }
+    @case ('NO_SITE') { <p class="message">{{ t('invitations.noSite') }}</p> }
+    @case ('NO_SESSION') { <p class="message">{{ t('invitations.notOpen') }}</p> }
+    @default {
+      <section class="panel" data-invite>
+        <h2>{{ t('invitations.invite') }}</h2>
+        <form class="form" (submit)="$event.preventDefault(); send()">
+          <label class="field"><span>{{ t('invitations.address') }}</span>
+            <input type="email" name="address" required autocomplete="off" maxlength="254" [value]="address()" (input)="address.set($any($event.target).value)">
+          </label>
+          @if (languages().length > 1) {
+            <label class="field"><span>{{ t('invitations.language') }}</span>
+              <select name="language" (change)="language.set($any($event.target).value)">
+                @for (l of languages(); track l) { <option [value]="l" [selected]="l === language()">{{ langNames[l] }}</option> }
+              </select>
+            </label>
+          }
+          <p class="muted wide">{{ t('invitations.terms') }}</p>
+          <div class="actions wide">
+            <button type="submit" class="button is-primary" [disabled]="busy() || !address().trim()">{{ t('invitations.send') }}</button>
+          </div>
+        </form>
+      </section>
+    }
+  }
+
+  <h2>{{ t('invitations.sentOnes') }}</h2>
+  @if (rows().length === 0) {
+    <p class="empty">{{ t('invitations.none') }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table class="list">
+        <thead>
+          <tr><th ptaSort="address" [sorting]="sorting">{{ t('invitations.whom') }}</th><th ptaSort="sent" [sorting]="sorting">{{ t('invitations.sentOn') }}</th><th ptaSort="state" [sorting]="sorting">{{ t('invitations.state') }}</th><th><span class="visually-hidden">{{ t('invitations.actions') }}</span></th></tr>
+        </thead>
+        <tbody>
+          @for (i of rows(); track i.id) {
+            <tr [attr.data-invitation]="i.id">
+              <td>
+                @if (i.customer) { {{ i.customer }} }
+                @else if (i.address) { {{ i.address }} }
+                @else { <span class="muted">{{ t('invitations.forgotten') }}</span> }
+              </td>
+              <td>{{ moment(i.sentAt) }}</td>
+              <td>
+                @switch (i.state) {
+                  @case ('SENT') { <span class="badge">{{ t('invitations.waiting') }}</span> <div class="muted">{{ t('invitations.until', { date: moment(i.expiresAt) }) }}</div> }
+                  @case ('USED') { <span class="badge is-ok">{{ t('invitations.registered') }}</span> }
+                  @case ('EXPIRED') { <span class="badge">{{ t('invitations.expired') }}</span> }
+                  @case ('CANCELLED') { <span class="badge">{{ t('invitations.cancelled') }}</span> }
+                }
+              </td>
+              <td>
+                <div class="row-actions">
+                  @if (i.address && i.state !== 'USED' && !m.obstacle) { <button type="button" class="button" [disabled]="busy()" (click)="again(i)">{{ t('invitations.again') }}</button> }
+                  @if (i.state === 'SENT') { <button type="button" class="button" [disabled]="busy()" (click)="cancel(i)">{{ t('invitations.cancel') }}</button> }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <p class="muted">{{ t('common.loading') }}</p>
+}

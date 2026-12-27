@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { AgendaPage } from './agenda/agenda-page';
 import { AgendaSessionPage } from './agenda/agenda-session-page';
 import { AvailabilityPage } from './availability/availability-page';
+import { InvitationsPage } from './invitations/invitations-page';
 import { LibraryPage } from './library/library-page';
 import { ProfilePage } from './profiles/profile-page';
 import { MarketplacePage } from './library/marketplace-page';
@@ -21,5 +22,6 @@ export const routes: Routes = [
   { path: 'programs', component: ProgramsPage, title: 'Programmes · Coach workspace' },
   { path: 'programs/:id', component: ProgramPage, title: 'Programme · Coach workspace' },
   { path: 'marketplace', component: MarketplacePage, title: 'Marketplace · Coach workspace' },
+  { path: 'invitations', component: InvitationsPage, title: 'Invitations · Coach workspace' },
   { path: '**', redirectTo: 'agenda' },
 ];

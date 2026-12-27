@@ -49,6 +49,15 @@
             </label>
           } @empty { <p class="muted">{{ t('customer.noSession') }}</p> }
         </fieldset>
+        <label class="field inline wide">
+          <input type="checkbox" name="clientsMayInvite" [checked]="clientsMay()" (change)="clientsMay.set($any($event.target).checked)">
+          {{ t('invitations.clientsMay') }}
+        </label>
+        @if (clientsMay()) {
+          <label class="field"><span>{{ t('invitations.perClient') }}</span>
+            <input type="number" name="perClientPerYear" required min="1" max="100" step="1" [value]="perClient()" (input)="perClient.set($any($event.target).valueAsNumber)">
+          </label>
+        }
         <div class="actions wide">
           <button type="submit" class="button" [class.is-primary]="s.obstacle === 'NO_SESSION'" [disabled]="busy()">{{ t('common.save') }}</button>
         </div>

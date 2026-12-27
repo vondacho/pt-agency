@@ -41,6 +41,9 @@ export class InvitationsPage {
   /** the sessions on sale, and those offered already; the owner's to choose from */
   protected readonly sessions = signal<{ id: string; name: string }[]>([]);
   protected readonly chosen = signal<string[]>([]);
+  /** clients invite too, so many times a year each */
+  protected readonly clientsMay = signal(false);
+  protected readonly perClient = signal(5);
 
   protected readonly address = signal('');
   protected readonly language = signal<string>(lang());
@@ -85,7 +88,10 @@ export class InvitationsPage {
 
   protected saveSettings() {
     return this.run(async () => {
-      this.show(await this.service.save({ ...this.settings()!, sessions: this.chosen() }));
+      this.show(await this.service.save({
+        sessions: this.chosen(), clientsMayInvite: this.clientsMay(),
+        perClientPerYear: this.clientsMay() ? this.perClient() : this.settings()!.perClientPerYear,
+      }));
       this.done.set(t('invitations.saved'));
     });
   }
@@ -102,6 +108,8 @@ export class InvitationsPage {
   private show(settings: InvitationSettings) {
     this.settings.set(settings);
     this.chosen.set(settings.sessions);
+    this.clientsMay.set(settings.clientsMayInvite);
+    this.perClient.set(settings.perClientPerYear);
   }
 
   private async run(action: () => Promise<void>) {

@@ -39,7 +39,8 @@
     'bookings profile'
     'bookings training'
     'bookings programs'
-    'bookings library';
+    'bookings library'
+    'bookings friends';
   gap: 1rem;
   align-items: start;
 }
@@ -50,6 +51,7 @@
 .training { grid-area: training; }
 .programs { grid-area: programs; }
 .library { grid-area: library; }
+.friends { grid-area: friends; }
 
 .panel {
   padding: 1rem 1.1rem;
@@ -242,7 +244,8 @@ dl {
       'profile'
       'training'
       'programs'
-      'library';
+      'library'
+      'friends';
   }
 }
 

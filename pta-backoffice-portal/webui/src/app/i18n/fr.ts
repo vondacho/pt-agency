@@ -286,6 +286,8 @@ export const fr: Messages = {
     registered: "Inscrit",
     expired: "Expirée",
     again: "Renvoyer",
+    clientsMay: "Les clients peuvent aussi inviter",
+    perClient: "Invitations par client et par an",
   },
   customer: {
     cannotShow: 'Ce client ne peut pas être affiché.',

@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from 'express';
-import { bodyText, bodyUuid, isStatus, log, problem, relay, ServiceError } from '@pta/portal-kit';
+import { bodyText, bodyUuid, isStatus, log, problem, relay, ServiceError, uuid } from '@pta/portal-kit';
 import { type Participant, requireSpa } from './participant.ts';
 import type { Services } from './services.ts';
 import { namesOf } from './translations.ts';
@@ -7,6 +7,7 @@ import { namesOf } from './translations.ts';
 type Json = Record<string, any>;
 
 const UNAVAILABLE = 'The invitation cannot be read right now. Please try again later.';
+const SENDING_UNAVAILABLE = 'The invitations are temporarily unavailable.';
 
 /** The link and the session chosen, sent when registering. */
 export interface Invited {
@@ -45,7 +46,18 @@ export async function accept(services: Services, req: Request, customer: string,
   }
 }
 
-/** The link of an invitation: public, its token in the body only (addresses are logged). */
+/** Why an invitation is not sent, in words that never tell whether the address is a client's. */
+const REFUSALS: Record<string, string> = {
+  AddressNotInvitable: "This address can't be invited.",
+  InvitationLimitReached: 'No invitation left for now.',
+  ClientsMayNotInvite: 'Invitations are closed for now.',
+  InvitationsUnavailable: 'Invitations are closed for now.',
+};
+
+/**
+ * The link of an invitation: public, its token in the body only (addresses are logged). And the invitations a
+ * participant sends, if the owner lets clients invite.
+ */
 export function invitationRoutes(api: Router, services: Services, participantOf: (req: Request, res: Response) => Promise<Participant>): void {
   /** Whether it works still, who invites, and the sessions to choose from. */
   api.post('/invitations/lookup', async (req, res) => {
@@ -73,5 +85,49 @@ export function invitationRoutes(api: Router, services: Services, participantOf:
     const input = invited(req.body);
     if (!input) throw problem(400, 'The request is not valid.');
     res.json({ invitation: await accept(services, req, id, input, false) });
+  });
+
+  /** Whether clients may invite, how many the participant may still send this year, and theirs, the latest first. */
+  api.get('/me/invitations', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinked();
+    try {
+      const [settings, { left }, sent] = await Promise.all([
+        services.customer.get<Json>('/invitation-settings', services.of(req)),
+        services.customer.get<Json>(`/invitations/left/${id}`, services.of(req)),
+        services.customer.get<Json[]>('/invitations', services.of(req, { query: { inviter: id } })),
+      ]);
+      res.json({
+        open: settings.clientsMayInvite === true && !settings.obstacle, left,
+        // whether someone registered, not who: they may use another address than the one invited
+        sent: sent.map((i) => ({ id: i.id, address: i.address, state: i.state, sentAt: i.sentAt, expiresAt: i.expiresAt })),
+      });
+    } catch (failure) {
+      throw relay(failure, () => null, SENDING_UNAVAILABLE);
+    }
+  });
+
+  /** Sends one, in the participant's own name (pta-customer knows it by their id). */
+  api.post('/me/invitations', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinkedFromSpa();
+    const address = bodyText(req.body?.address)?.trim();
+    if (!address) throw problem(400, 'Please give an e-mail address.', 'InvalidAddress');
+    const body = { address, language: bodyText(req.body.language), inviter: { kind: 'CUSTOMER', id } };
+    try {
+      const sent = await services.customer.post<Json>('/invitations', services.of(req, { body }));
+      res.status(201).json({ id: sent.id, address: sent.address, expiresAt: sent.expiresAt });
+    } catch (failure) {
+      if (isStatus(failure, 400)) throw problem(400, 'This is not a valid e-mail address.', 'InvalidAddress');
+      const code = failure instanceof ServiceError ? failure.code() : undefined;
+      if (code && REFUSALS[code]) throw problem((failure as ServiceError).status, REFUSALS[code], code);
+      throw relay(failure, () => null, SENDING_UNAVAILABLE);
+    }
+  });
+
+  /** One of theirs: its link no longer works. */
+  api.delete('/me/invitations/:id', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinkedFromSpa();
+    await services.customer.delete(`/invitations/${uuid(req.params.id)}`, services.of(req, { query: { inviter: id } }))
+      .catch((f) => { throw relay(f, () => null, SENDING_UNAVAILABLE); });
+    res.status(204).end();
   });
 }
