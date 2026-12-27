@@ -6,6 +6,7 @@ import {
 import { agendaRoutes } from './agenda.ts';
 import { coachOf } from './coach.ts';
 import type { Config } from './config.ts';
+import { invitationRoutes } from './invitations.ts';
 import { trainingRoutes } from './training.ts';
 
 /**
@@ -58,6 +59,7 @@ export function createApp(config: Config) {
 
   agendaRoutes(api, coach, booking, customers);
   trainingRoutes(api, coach, training, customers);
+  invitationRoutes(api, signIn, customers);
 
   apiEnd(api);
   app.use('/api', api);

@@ -79,13 +79,30 @@ describe('InvitationsPage', () => {
     const { page } = await render(true, { ...settings, sessions: [], obstacle: 'NO_SESSION' });
     expect(page.querySelector('[data-invite]')).toBeNull();
     const boxes = [...page.querySelectorAll<HTMLInputElement>('[data-settings] input[type=checkbox]')];
-    expect(boxes.map(b => b.parentElement?.textContent?.trim())).toEqual(['Zumba', 'Yoga']);
+    expect(boxes.map(b => b.parentElement?.textContent?.trim())).toEqual(['Zumba', 'Yoga', 'Clients may invite too']);
     boxes[1].checked = true;
     boxes[1].dispatchEvent(new Event('change'));
     page.querySelector('[data-settings] form')!.dispatchEvent(new Event('submit'));
     const call = http.expectOne(r => r.method === 'PUT');
     expect(call.request.body).toEqual({ sessions: ['yoga'], clientsMayInvite: true, perClientPerYear: 3 });
     call.flush({ ...settings, sessions: ['yoga'] });
+  });
+
+  it('lets the owner open invitations to clients, so many a year', async () => {
+    const { fixture, page } = await render(true, { ...settings, clientsMayInvite: false, perClientPerYear: 5 });
+    const limit = () => page.querySelector<HTMLInputElement>('[name=perClientPerYear]');
+    expect(limit()).toBeNull();
+    const open = page.querySelector<HTMLInputElement>('[name=clientsMayInvite]')!;
+    open.checked = true;
+    open.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(limit()!.value).toBe('5');
+    limit()!.value = '2';
+    limit()!.dispatchEvent(new Event('input'));
+    page.querySelector('[data-settings] form')!.dispatchEvent(new Event('submit'));
+    const call = http.expectOne(r => r.method === 'PUT');
+    expect(call.request.body).toEqual({ sessions: ['zumba'], clientsMayInvite: true, perClientPerYear: 2 });
+    call.flush({ ...settings, perClientPerYear: 2 });
   });
 
   it('tells the staff why nobody can invite', async () => {

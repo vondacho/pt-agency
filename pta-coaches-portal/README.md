@@ -20,6 +20,9 @@ relays its API calls (`/api/**`) to pta-booking, pta-customer and pta-training. 
 
 Coming next: a participant's history.
 
+**Invitations** (`/invitations`): a coach invites someone by e-mail to become a client of the host's business, with a
+free session; they see, send again and cancel their own only. Once the owner chose the sessions offered (back office).
+
 **Header**: the business's, as on its sign-in pages: its picture under its shade and colours, its logo (else its
 initials), the portal's name; the menu under them. Drawn with the business's brand files in pta-tenant, served at
 `/brand/logo`, `/brand/banner` and `/brand/theme.css` (its colours, for the whole portal).

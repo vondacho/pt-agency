@@ -5,6 +5,7 @@ import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
 import { titleOf, translated } from '../i18n/translated';
 import { InvitationNotice } from '../invitation/invitation-notice';
+import { InvitePanel } from '../invitation/invite-panel';
 import { MySubscriptions, shortDate } from '../me/my-space.model';
 import { MyBookings, MyProfile, MySubscriptionsService } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
@@ -23,7 +24,7 @@ const NEXT_BOOKINGS = 5;
  */
 @Component({
   selector: 'pta-home-page',
-  imports: [InvitationNotice, RouterLink, SessionActions],
+  imports: [InvitationNotice, InvitePanel, RouterLink, SessionActions],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })

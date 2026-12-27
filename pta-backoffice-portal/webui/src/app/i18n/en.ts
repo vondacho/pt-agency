@@ -285,6 +285,8 @@ export const en = {
     registered: "Registered",
     expired: "Expired",
     again: "Send again",
+    clientsMay: "Clients may invite too",
+    perClient: "Invitations per client and year",
   },
   customer: {
     cannotShow: 'This customer cannot be shown.',

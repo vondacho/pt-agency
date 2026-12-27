@@ -286,6 +286,8 @@ export const de: Messages = {
     registered: "Registriert",
     expired: "Abgelaufen",
     again: "Erneut senden",
+    clientsMay: "Auch Kunden dürfen einladen",
+    perClient: "Einladungen pro Kunde und Jahr",
   },
   customer: {
     cannotShow: 'Dieser Kunde kann nicht angezeigt werden.',
