@@ -55,6 +55,15 @@ components:
           $ref: "#/components/schemas/Instant"
         attendance:
           $ref: "#/components/schemas/Attendance"
+    ByDto:
+      type: object
+      properties:
+        role:
+          $ref: "#/components/schemas/Role"
+        id:
+          type: string
+        name:
+          type: string
     CandidateDto:
       type: object
       properties:
@@ -103,12 +112,101 @@ components:
           $ref: "#/components/schemas/UUID"
         name:
           type: string
+    EntryDto:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        at:
+          $ref: "#/components/schemas/Instant"
+        day:
+          $ref: "#/components/schemas/LocalDate"
+        by:
+          $ref: "#/components/schemas/ByDto"
+        kind:
+          $ref: "#/components/schemas/Kind"
+        venue:
+          $ref: "#/components/schemas/UUID"
+        venueName:
+          type: string
+        health:
+          $ref: "#/components/schemas/Health"
+        quantity:
+          type: integer
+          format: int32
+        toVenue:
+          $ref: "#/components/schemas/UUID"
+        toVenueName:
+          type: string
+        toHealth:
+          $ref: "#/components/schemas/Health"
+        reason:
+          $ref: "#/components/schemas/Reason"
+        before:
+          type: integer
+          format: int32
+        note:
+          type: string
+    EntryInput:
+      type: object
+      properties:
+        kind:
+          $ref: "#/components/schemas/Kind"
+        venue:
+          $ref: "#/components/schemas/UUID"
+        health:
+          $ref: "#/components/schemas/Health"
+        quantity:
+          type: integer
+          format: int32
+        toVenue:
+          $ref: "#/components/schemas/UUID"
+        toHealth:
+          $ref: "#/components/schemas/Health"
+        reason:
+          $ref: "#/components/schemas/Reason"
+        day:
+          $ref: "#/components/schemas/LocalDate"
+        note:
+          type: string
+        by:
+          $ref: "#/components/schemas/ByDto"
+    EquipmentDto:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        name:
+          type: string
+        note:
+          type: string
+        archived:
+          type: boolean
+        stock:
+          type: array
+          items:
+            $ref: "#/components/schemas/StockDto"
+    EquipmentInput:
+      type: object
+      properties:
+        name:
+          type: string
+        note:
+          type: string
+        archived:
+          type: boolean
     Format:
       type: string
       enum:
       - HOME
       - REMOTE
       - GYM
+    Health:
+      type: string
+      enum:
+      - GOOD
+      - WORN
+      - TO_REPAIR
     HoursDto:
       type: object
       properties:
@@ -146,6 +244,15 @@ components:
           type: string
         account:
           type: string
+    Kind:
+      type: string
+      enum:
+      - ADDED
+      - REMOVED
+      - MOVED
+      - HEALTH
+      - COUNTED
+      - USED
     LocalDate:
       type: string
       format: date
@@ -225,6 +332,19 @@ components:
           additionalProperties:
             type: integer
             format: int32
+    Reason:
+      type: string
+      enum:
+      - BROKEN
+      - LOST
+      - SOLD
+      - GIVEN
+    Role:
+      type: string
+      enum:
+      - OWNER
+      - STAFF
+      - COACH
     SeriesInput:
       type: object
       properties:
@@ -351,6 +471,16 @@ components:
       - DONE
       - WAITING
       - PREBOOKED
+    StockDto:
+      type: object
+      properties:
+        venue:
+          $ref: "#/components/schemas/UUID"
+        health:
+          $ref: "#/components/schemas/Health"
+        quantity:
+          type: integer
+          format: int32
     UUID:
       type: string
       format: uuid
@@ -558,6 +688,185 @@ paths:
       summary: Release
       tags:
       - Appointment Resource
+  /equipment:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EquipmentDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EquipmentDto"
+      summary: All
+      tags:
+      - Equipment Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /equipment/{id}:
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "204":
+          description: No Content
+      summary: Remove
+      tags:
+      - Equipment Resource
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EquipmentDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/EquipmentDto"
+      summary: One
+      tags:
+      - Equipment Resource
+    put:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EquipmentInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+            application/problem+json: {}
+        "400":
+          description: Bad Request
+      summary: Describe
+      tags:
+      - Equipment Resource
+  /equipment/{id}/entries:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int32
+          default: 100
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EntryDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EntryDto"
+      summary: History
+      tags:
+      - Equipment Resource
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntryInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EquipmentDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/EquipmentDto"
+        "400":
+          description: Bad Request
+      summary: Change
+      tags:
+      - Equipment Resource
   /instructors:
     get:
       parameters:

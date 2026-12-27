@@ -15,6 +15,7 @@ import { orderRoutes } from './orders.ts';
 import { Services } from './services.ts';
 import { sessionRoutes } from './sessions.ts';
 import { shopRoutes } from './shop.ts';
+import { equipmentRoutes } from './equipment.ts';
 import { venueRoutes } from './venues.ts';
 
 /** The role every API call but {@code /api/me} requires. */
@@ -65,6 +66,7 @@ export function createApp(config: Config) {
   orderRoutes(api, services);
   sessionRoutes(api, services);
   venueRoutes(api, services);
+  equipmentRoutes(api, services, signIn);
   mapRoutes(api, config.map, new Geocoder(config.geocoderUrl));
   moneyRoutes(api, services, signIn, config.publicUrl);
   brandRoutes(api, new BrandEditor(services, () => portal.resolver.forget()));

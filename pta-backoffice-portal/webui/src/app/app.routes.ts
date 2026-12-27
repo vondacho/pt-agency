@@ -19,6 +19,8 @@ export const routes: Routes = [
   { path: 'sessions/:id', loadComponent: () => import('./sessions/session-form-page').then(m => m.SessionFormPage), title: 'titles.session' },
   { path: 'coaches', loadComponent: () => import('./coaches/coaches-page').then(m => m.CoachesPage), title: 'titles.coaches' },
   { path: 'venues', loadComponent: () => import('./venues/venues-page').then(m => m.VenuesPage), title: 'titles.venues' },
+  { path: 'equipment', loadComponent: () => import('./equipment/equipment-page').then(m => m.EquipmentPage), title: 'titles.equipment' },
+  { path: 'equipment/:id', loadComponent: () => import('./equipment/equipment-item-page').then(m => m.EquipmentItemPage), title: 'titles.equipment' },
   { path: 'payments', loadComponent: () => import('./payments/payments-page').then(m => m.PaymentsPage), title: 'titles.payments' },
   { path: 'marketplace', loadComponent: () => import('./marketplace/marketplace-page').then(m => m.MarketplacePage), title: 'titles.marketplace' },
   { path: 'brand', loadComponent: () => import('./brand/brand-page').then(m => m.BrandPage), title: 'titles.brand' },

@@ -19,3 +19,4 @@ record.
 | [0011](0011-invitations-and-emails.md) | Invitations: one-time links, and e-mails sent by a service | Accepted |
 | [0012](0012-gifts.md) | Gifts: a pass or a subscription, by a one-time link | Accepted |
 | [0013](0013-rewards.md) | Rewards for clients who bring new clients | Accepted |
+| [0014](0014-equipment.md) | The business's equipment, counted by kind | Accepted |

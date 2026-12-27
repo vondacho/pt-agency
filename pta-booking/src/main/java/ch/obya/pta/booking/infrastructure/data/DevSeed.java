@@ -65,6 +65,9 @@ public class DevSeed {
     AvailabilityRepository availabilities;
 
     @Inject
+    ch.obya.pta.booking.application.EquipmentService equipment;
+
+    @Inject
     Tenants tenants;
 
     /** Written through the seed writer and the repositories: the same with either storage. */
@@ -82,6 +85,18 @@ public class DevSeed {
         sessions.addAll(zumba(today));
         seeds.registry(instructors, venues).flatMap(x -> seeds.sessions(sessions)).await().indefinitely();
         tenants.run(TenantId.of(FRANCOIS), () -> availabilities.save(availability())).await().indefinitely();
+        tenants.run(TenantId.of(FRANCOIS), () -> equip("Yoga mats", "80000000-0000-0000-0000-000000000001", STUDIO, 14)
+                .flatMap(x -> equip("Kettlebells 12 kg", "80000000-0000-0000-0000-000000000002", STUDIO, 6))).await().indefinitely();
+        tenants.run(TenantId.of(LUISA), () -> equip("Speaker", "81000000-0000-0000-0000-000000000001", LUISA_STUDIO, 1)).await().indefinitely();
+    }
+
+    /** Added once: unlike the other seeds, its counts and history stay over the restarts. */
+    private io.smallrye.mutiny.Uni<Void> equip(String name, String id, String venue, int quantity) {
+        var key = java.util.UUID.fromString(id);
+        var add = new ch.obya.pta.booking.domain.vo.EquipmentChange(ch.obya.pta.booking.domain.vo.EquipmentChange.Kind.ADDED,
+                java.util.UUID.fromString(venue), ch.obya.pta.booking.domain.aggregate.Equipment.Health.GOOD, quantity, null, null, null);
+        return equipment.describe(key, name, null, false)
+                .flatMap(r -> r.added() ? equipment.change(key, add, null, null, null).replaceWithVoid() : io.smallrye.mutiny.Uni.createFrom().voidItem());
     }
 
     /**

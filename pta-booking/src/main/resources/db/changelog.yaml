@@ -89,3 +89,11 @@ databaseChangeLog:
             collectionName: instructor
             keys: '{ "tenantId": 1, "account": 1 }'
             options: '{ "name": "instructor_tenant_account" }'
+  - changeSet:
+      id: 2.2.0-equipment
+      author: pt-agency
+      changes:
+        - createIndex:
+            collectionName: equipmentEntry
+            keys: '{ "tenantId": 1, "data.equipment": 1, "data.day": -1 }'
+            options: '{ "name": "equipment_entry_history" }'
