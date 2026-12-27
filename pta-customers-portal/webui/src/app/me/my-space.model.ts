@@ -2,18 +2,19 @@ import { brand } from '../brand/brand';
 import { locale } from '../i18n/i18n';
 import { Texts } from '../i18n/translated';
 
-/** A subscription or pass of the shop's catalogue, as served by `GET /api/catalogue`. */
+/** A subscription, pass, programme or product of the shop's catalogue, as served by `GET /api/catalogue`. */
 export interface CatalogueItem {
   id: string;
-  /** SUBSCRIPTION: unlimited for a period · PASS: a number of sessions · PROGRAM: a programme, bought online */
-  kind: 'SUBSCRIPTION' | 'PASS' | 'PROGRAM';
+  /** SUBSCRIPTION: unlimited for a period · PASS: a number of sessions · PROGRAM: a programme, bought online
+   * · PRODUCT: a physical product, bought online and collected at the studio */
+  kind: 'SUBSCRIPTION' | 'PASS' | 'PROGRAM' | 'PRODUCT';
   name: string;
   /** in the languages it is translated in */
   names?: Texts;
   description?: string;
   descriptions?: Texts;
   price?: number;
-  /** e.g. "1 month"; absent for a programme */
+  /** e.g. "1 month"; absent for a programme or a product */
   duration?: string | null;
   /** Sessions included, absent when unlimited. */
   sessions?: number;
@@ -23,6 +24,8 @@ export interface CatalogueItem {
   openNames?: Record<string, Texts>;
   /** A pass to try the business: for newcomers only. */
   trial?: boolean;
+  /** A product none is left of for now. */
+  soldOut?: boolean;
 }
 
 export interface MySubscription {

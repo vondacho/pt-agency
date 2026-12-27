@@ -1,14 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { moment, problemDetail, today } from '../api';
+import { moment, money, problemDetail, today } from '../api';
 import { t } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
-import { DeskRequest, RequestsService } from './requests.service';
+import { DeskRequest, RequestsService, ToHandOver } from './requests.service';
 
 /**
  * The requests waiting at the desk, oldest first. Once paid, the staff confirms one (the subscription starts on the
- * chosen day) or turns it down.
+ * chosen day) or turns it down. Then the products paid online, until handed over.
  */
 @Component({
   selector: 'pta-requests-page',
@@ -30,6 +30,22 @@ export class RequestsPage {
   }, { column: 'requested' });
   protected readonly rows = computed(() => this.sorting.sort(this.requests.pending.hasValue() ? this.requests.pending.value() : []));
 
+  protected readonly productSorting = new Sorting<ToHandOver>('to-hand-over', {
+    paid: (o) => o.paidAt, customer: (o) => o.customerName, product: (o) => o.articleName,
+  }, { column: 'paid' });
+  protected readonly products = computed(() =>
+    this.productSorting.sort(this.requests.products.hasValue() ? this.requests.products.value() : []));
+
+  protected price(order: ToHandOver): string {
+    return money(order.amount / 100, order.currency);
+  }
+
+  protected async handOver(order: ToHandOver) {
+    const words = { article: order.articleName, name: order.customerName ?? t('requests.customer') };
+    if (!confirm(t('requests.confirmHandOver', words))) return;
+    await this.run(order, () => this.requests.handOver(order), t('requests.handedOver', words));
+  }
+
   protected startOf(request: DeskRequest): string {
     return this.starts()[request.id] ?? today();
   }
@@ -48,7 +64,7 @@ export class RequestsPage {
     await this.run(request, () => this.requests.turnDown(request), t('requests.turnedDown', { name: request.customerName }));
   }
 
-  private async run(request: DeskRequest, action: () => Promise<void>, success: string) {
+  private async run(request: { id: string }, action: () => Promise<void>, success: string) {
     this.busy.set(request.id);
     this.error.set('');
     this.done.set('');

@@ -30,7 +30,9 @@
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   grid-template-areas:
     'bookings subscriptions'
-    'bookings profile';
+    'bookings profile'
+    'bookings training'
+    'bookings programs';
   gap: 1rem;
   align-items: start;
 }
@@ -38,6 +40,8 @@
 .bookings { grid-area: bookings; }
 .subscriptions { grid-area: subscriptions; }
 .profile { grid-area: profile; }
+.training { grid-area: training; }
+.programs { grid-area: programs; }
 
 .panel {
   padding: 1rem 1.1rem;
@@ -227,7 +231,9 @@ dl {
     grid-template-areas:
       'bookings'
       'subscriptions'
-      'profile';
+      'profile'
+      'training'
+      'programs';
   }
 }
 

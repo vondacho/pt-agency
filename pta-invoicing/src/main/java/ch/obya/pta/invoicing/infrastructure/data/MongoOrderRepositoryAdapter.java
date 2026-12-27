@@ -71,6 +71,13 @@ public class MongoOrderRepositoryAdapter implements OrderRepository {
     }
 
     @Override
+    public Uni<List<Order>> findToCollect() {
+        return MongoOrderEntity.<MongoOrderEntity>find(tenant.filter(Filters.and(Filters.eq("status", Order.Status.ACTIVATED.name()),
+                        Filters.eq("product", true), Filters.eq("handedOverAt", null))), Sorts.ascending("createdAt"))
+                .list().map(MongoOrderRepositoryAdapter::toDomain);
+    }
+
+    @Override
     public Uni<String> tenantOfSession(String session) {
         return MongoOrderEntity.<MongoOrderEntity>find(Filters.eq("checkoutSession", session)).firstResult()
                 .onItem().ifNotNull().transform(e -> e.tenantId);

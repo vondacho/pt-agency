@@ -4,7 +4,7 @@ describe('badges', () => {
   it('loses no tag of an article read and written back', () => {
     for (const profile of [
       ['SESSION', 'COURSE'], ['SESSION', 'COURSE', 'SKI', 'KIDS'], ['SESSION', 'PERSONAL_TRAINING'], ['SESSION', 'MASSAGE'],
-      ['PASS', 'TRIAL', 'ONE_MONTH'], ['SUBSCRIPTION', 'ONE_YEAR'], ['PROGRAM'], ['DRINK'], [],
+      ['PASS', 'TRIAL', 'ONE_MONTH'], ['SUBSCRIPTION', 'ONE_YEAR'], ['PROGRAM'], ['PRODUCT', 'DRINK'],
       // unusual ones, kept as they are
       ['SESSION', 'COURSE', 'PERSONAL_TRAINING'], ['PASS', 'ONE_DAY', 'ONE_YEAR'], ['SESSION', 'COURSE', 'FREE', 'ONE_WEEK', 'TRIAL'],
     ]) {
@@ -16,7 +16,10 @@ describe('badges', () => {
     expect(read(['COURSE', 'SESSION', 'ZUMBA'])).toEqual({ type: 'GROUP', duration: '', trial: false, themes: ['ZUMBA'] });
     expect(read(['SESSION', 'MASSAGE']).type).toBe('OTHER_SESSION');
     expect(read(['ONE_MONTH', 'PASS', 'TRIAL'])).toEqual({ type: 'PASS', duration: 'ONE_MONTH', trial: true, themes: [] });
+    expect(read(['PRODUCT', 'DRINK'])).toEqual({ type: 'PRODUCT', duration: '', trial: false, themes: ['DRINK'] });
+    // products from before they were tagged so: tagged once saved
     expect(read(null).type).toBe('PRODUCT');
+    expect(write(read(['DRINK']))).toEqual(['PRODUCT', 'DRINK']);
   });
 
   it('drops the validity of a pass that becomes something else', () => {

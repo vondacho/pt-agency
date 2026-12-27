@@ -13,6 +13,9 @@ that a trial opens offers it to them ("New here? Try it with … for CHF 10"), a
 appointment service it opens (`/api/appointments/services` gives each service its `trial`). Someone who has already
 been a customer does not see it, and asking for it is refused.
 
+**Products**: physical ones come last in the shop, bought online only and collected at the studio; one sold out is
+shown as such. The customer's own space says which are still to collect, then when they were.
+
 **Signing in**: the platform's one sign-in, in the colours of the business: the sign-in pages know it by the host the
 site comes back to (pta-portal-kit's `SignIn`) and show its name, logo, colours, site and languages (see
 [pta-auth](../pta-auth/README.md)). An account's participant in the business is its metadata `customers.<slug>` (the

@@ -117,6 +117,10 @@
                 </div>
                 @if (p.status === 'PAID') {
                   <span class="badge">{{ t('home.activating') }}</span>
+                } @else if (toCollect(p)) {
+                  <span class="badge">{{ t('home.toCollect') }}</span>
+                } @else if (p.handedOverAt) {
+                  <span class="meta">{{ t('home.collectedOn', { date: shortDate(p.handedOverAt) }) }}</span>
                 }
               </li>
             }
@@ -152,7 +156,7 @@
       }
     </section>
 
-    <section class="panel profile training" aria-labelledby="training-title">
+    <section class="panel training" aria-labelledby="training-title">
       <header>
         <h2 id="training-title">{{ t('home.trainingProfile') }}</h2>
         <a routerLink="/me/training">{{ t('home.trainingOpen') }}</a>
@@ -160,7 +164,7 @@
       <p>{{ t('home.trainingLead') }}</p>
     </section>
 
-    <section class="panel profile training" aria-labelledby="programs-title">
+    <section class="panel programs" aria-labelledby="programs-title">
       <header>
         <h2 id="programs-title">{{ t('home.programs') }}</h2>
         <a routerLink="/me/programs">{{ t('home.programsOpen') }}</a>

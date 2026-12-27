@@ -12,9 +12,9 @@
 
 @if (requests.pending.error()) {
   <p class="message" role="alert">{{ t('requests.unavailable') }}</p>
-} @else if (requests.pending.isLoading() && requests.count() === 0) {
+} @else if (requests.pending.isLoading() && rows().length === 0) {
   <p class="muted">{{ t('common.loading') }}</p>
-} @else if (requests.count() === 0) {
+} @else if (rows().length === 0) {
   <p class="empty">{{ t('requests.none') }}</p>
 } @else {
   <table class="list">
@@ -45,3 +45,43 @@
     </tbody>
   </table>
 }
+
+<section aria-labelledby="to-hand-over">
+  <div class="page-head">
+    <h2 id="to-hand-over">{{ t('requests.handOverTitle') }}</h2>
+    <span class="muted">{{ t('requests.handOverLead') }}</span>
+  </div>
+  @if (requests.products.error()) {
+    <p class="message" role="alert">{{ t('requests.handOverUnavailable') }}</p>
+  } @else if (requests.products.isLoading() && products().length === 0) {
+    <p class="muted">{{ t('common.loading') }}</p>
+  } @else if (products().length === 0) {
+    <p class="empty">{{ t('requests.handOverNone') }}</p>
+  } @else {
+    <div class="scroll">
+    <table class="list">
+      <thead>
+        <tr><th ptaSort="paid" [sorting]="productSorting">{{ t('requests.paidOn') }}</th><th ptaSort="customer" [sorting]="productSorting">{{ t('requests.customer') }}</th><th ptaSort="product" [sorting]="productSorting">{{ t('requests.product') }}</th><th class="num">{{ t('articles.price') }}</th><th><span class="visually-hidden">{{ t('common.actions') }}</span></th></tr>
+      </thead>
+      <tbody>
+        @for (order of products(); track order.id) {
+          <tr>
+            <td>{{ moment(order.paidAt) }}</td>
+            <td>
+              <a [routerLink]="['/customers', order.customerId]">{{ order.customerName ?? t('requests.customer') }}</a>
+              @if (order.email) { <div class="muted">{{ order.email }}</div> }
+            </td>
+            <td>{{ order.articleName }}</td>
+            <td class="num">{{ price(order) }}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="button is-primary" [disabled]="busy() === order.id" (click)="handOver(order)">{{ t('requests.handOver') }}</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    </div>
+  }
+</section>

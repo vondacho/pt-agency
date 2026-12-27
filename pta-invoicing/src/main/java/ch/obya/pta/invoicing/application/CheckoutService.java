@@ -77,6 +77,11 @@ public class CheckoutService {
     @Inject
     ch.obya.pta.common.tenant.TenantContext tenant;
 
+    /** What a product's checkout says, in its language. */
+    private static final java.util.Map<String, String> COLLECT = java.util.Map.of(
+            "en", "To collect at the studio", "fr", "À retirer au studio", "de", "Im Studio abzuholen",
+            "es", "Para recoger en el estudio", "pt", "Para levantar no estúdio");
+
     /** What a pack's checkout says, in its language. */
     private static final java.util.Map<String, String> LICENCE = java.util.Map.of(
             "en", "Exercises for your library, for good", "fr", "Des exercices pour votre bibliothèque, pour de bon",
@@ -109,21 +114,23 @@ public class CheckoutService {
                 .invoke(a -> {
                     if (!a.offered()) throw InvoicingProblem.NotForSale.toException(a.name(), "not on sale").get();
                     if (a.price() == null || a.price() <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "no price").get();
+                    if (a.soldOut()) throw InvoicingProblem.SoldOut.toException(a.name()).get();
                 })
-                // a programme is not a subscription: the customer's own copy, whatever they hold
-                .call(a -> a.program() != null ? Uni.createFrom().voidItem() : customers.eligibility(customer, article, from).invoke(e -> {
+                // a programme or a product is not a subscription: bought whatever they hold
+                .call(a -> a.program() != null || a.product() ? Uni.createFrom().voidItem() : customers.eligibility(customer, article, from).invoke(e -> {
                     if (e.possible()) return;
                     if (e.trialTaken()) throw InvoicingProblem.TrialForNewcomers.toException(a.name()).get();
                     if (e.heldUntil() != null) throw InvoicingProblem.AlreadyHeld.toException(a.name(), DAY.format(e.heldUntil())).get();
                 }))
                 .map(a -> {
-                    var order = Order.open(customer, article, a.name(), Math.round(a.price() * 100), currency, from).program(a.program());
+                    var order = Order.open(customer, article, a.name(), Math.round(a.price() * 100), currency, from).program(a.program()).product(a.product(), null);
                     return order.payTo(payee.account(), payee.fee(order.amount()));
                 })
                 .call(orders::save)
                 .call(order -> customers.email(customer).onFailure().recoverWithItem(Optional.empty())
                         .flatMap(email -> gateway.createCheckout(order, email.orElse(null), checkoutLanguage,
-                                STARTS.get(checkoutLanguage == null ? "en" : checkoutLanguage).formatted(order.startDate()),
+                                order.isProduct() ? COLLECT.get(checkoutLanguage == null ? "en" : checkoutLanguage)
+                                        : STARTS.get(checkoutLanguage == null ? "en" : checkoutLanguage).formatted(order.startDate()),
                                 successUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
                                 cancelUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
                                 Instant.now().plus(expiry)))
@@ -266,6 +273,20 @@ public class CheckoutService {
         return orders.findByStatus(status);
     }
 
+    /** The products waiting to be collected at the studio, oldest first. */
+    public Uni<List<Order>> toCollect() {
+        return orders.findToCollect();
+    }
+
+    /** The order's product was handed over at the studio: idempotent. */
+    public Uni<Order> handOver(UUID id) {
+        return orders.findOne(id)
+                .onItem().ifNull().failWith(InvoicingProblem.NoOrder.toException(id))
+                .invoke(Order::handedOver)
+                .call(orders::save)
+                .onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES);
+    }
+
     /** Applies the checkout's outcome, then activates the subscription once paid; null for an unknown checkout. */
     Uni<Order> settle(String session, Outcome outcome) {
         return orders.findBySession(session)
@@ -288,7 +309,10 @@ public class CheckoutService {
 
     /** Creates the subscription in pta-customer; on failure, the error is kept for a later attempt. */
     Uni<Order> activate(Order order) {
-        var attempt = order.isLicence()
+        // a product: nothing to create, it waits at the studio
+        Uni<CustomerAccounts.Activation> attempt = order.isProduct()
+                ? Uni.createFrom().item(new CustomerAccounts.Activation.Done())
+                : order.isLicence()
                 ? licences.grant(order.buyer(), order.article(), order.id())
                 : order.isProgram()
                 ? programmes.assign(order.customer(), order.program(), order.id())

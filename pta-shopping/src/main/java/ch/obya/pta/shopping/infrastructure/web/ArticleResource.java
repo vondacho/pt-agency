@@ -99,6 +99,7 @@ public class ArticleResource {
                 input.course(),
                 input.appointment(),
                 input.program(),
+                input.soldOut(),
                 input.translations());
     }
 
@@ -115,7 +116,8 @@ public class ArticleResource {
                 .tag(input.profile(), input.grants())
                 .describe(input.course())
                 .offer(input.appointment())
-                .sells(input.program()));
+                .sells(input.program())
+                .soldOut(input.soldOut()));
     }
 
     @ResponseStatus(204)

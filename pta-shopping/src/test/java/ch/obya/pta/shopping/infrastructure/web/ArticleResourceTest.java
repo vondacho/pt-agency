@@ -220,6 +220,34 @@ class ArticleResourceTest {
     }
 
     @Test
+    void a_product_is_sold_out_until_said_otherwise() {
+        var name = "Bottle " + System.nanoTime();
+        var article = """
+                {"name":{"content":"%s"},"description":{"content":"750 ml"},"validity":{"from":"2026-01-01"},
+                 "price":{"value":24.0},"profile":[{"name":"%s"}],"grants":[]%s}""";
+        var id = as(FRANCOIS).contentType("application/json").body(article.formatted(name, "PRODUCT", ""))
+                .when().post().then().statusCode(201).extract().path("id");
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200).body("soldOut", equalTo(false));
+
+        as(FRANCOIS).contentType("application/json").body(article.formatted(name, "PRODUCT", ",\"soldOut\":true"))
+                .when().put("/{id}", id).then().statusCode(204);
+        // left out of a change: kept; still among the articles on sale, to be shown as sold out
+        as(FRANCOIS).contentType("application/json").body(article.formatted(name, "PRODUCT", ""))
+                .when().put("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).queryParam("tag", "PRODUCT").queryParam("onSale", true).when().get().then().statusCode(200)
+                .body("find { it.name.content == '%s' }.soldOut".formatted(name), equalTo(true));
+
+        as(FRANCOIS).contentType("application/json").body(article.formatted(name, "PRODUCT", ",\"soldOut\":false"))
+                .when().put("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200).body("soldOut", equalTo(false));
+
+        // only a product is
+        as(FRANCOIS).contentType("application/json").body(article.formatted(name, "DRINK", ",\"soldOut\":true"))
+                .when().put("/{id}", id).then().statusCode(204);
+        as(FRANCOIS).when().get("/{id}", id).then().statusCode(200).body("soldOut", equalTo(false));
+    }
+
+    @Test
     void changing_an_article_replaces_its_days_on_sale_and_its_quota() {
         var name = "Card " + System.nanoTime();
         var article = """

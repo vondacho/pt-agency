@@ -12,7 +12,7 @@ import { hasStarted } from '../sessions/schedule';
 import { SessionActions } from '../sessions/session-actions';
 import { Session, shortTime } from '../sessions/session.model';
 import { ThemeService } from '../theme/theme.service';
-import { amount, MyPayments } from '../shop/payment.service';
+import { amount, MyPayments, toCollect } from '../shop/payment.service';
 
 /** How many coming bookings the home space lists. */
 const NEXT_BOOKINGS = 5;
@@ -42,8 +42,13 @@ export class HomePage {
   protected readonly translated = translated;
   protected readonly tp = tp;
   private readonly payments = inject(MyPayments).payments;
-  /** Online payments, the latest five. */
-  protected readonly paid = computed(() => (this.payments.hasValue() ? this.payments.value() : []).slice(0, 5));
+  /** Online payments: every product still to collect, then the latest, five in all or more. */
+  protected readonly paid = computed(() => {
+    const all = this.payments.hasValue() ? this.payments.value() : [];
+    const waiting = all.filter(toCollect);
+    return [...waiting, ...all.filter(p => !toCollect(p))].slice(0, Math.max(5, waiting.length));
+  });
+  protected readonly toCollect = toCollect;
   protected readonly amount = amount;
 
   protected readonly me = this.auth.me;

@@ -161,6 +161,10 @@ components:
           type: string
         program:
           $ref: "#/components/schemas/UUID"
+        product:
+          type: boolean
+        handedOverAt:
+          $ref: "#/components/schemas/Instant"
     Status:
       type: string
       enum:
@@ -185,6 +189,8 @@ components:
           type: boolean
         currency:
           type: string
+        demo:
+          type: boolean
     UUID:
       type: string
       format: uuid
@@ -369,6 +375,33 @@ paths:
       summary: Orders
       tags:
       - Checkout Resource
+  /orders/to-collect:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderDto"
+      summary: To Collect
+      tags:
+      - Checkout Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
   /orders/{id}:
     get:
       parameters:
@@ -403,6 +436,34 @@ paths:
               schema:
                 $ref: "#/components/schemas/OrderDto"
       summary: Order
+      tags:
+      - Checkout Resource
+  /orders/{id}/hand-over:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderDto"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/OrderDto"
+      summary: Hand Over
       tags:
       - Checkout Resource
   /payments/account:
@@ -511,12 +572,7 @@ paths:
       summary: Receive
       tags:
       - Stripe Webhook Resource
-servers:
-- url: http://localhost:8084
-  description: Auto-added by management interface
-- url: http://0.0.0.0:8084
-  description: Auto-added by management interface
 info:
-  title: Invoicing API (development)
+  title: Invoicing API
   version: 1.0.0
   description: "Orders paid online, through Stripe Checkout"

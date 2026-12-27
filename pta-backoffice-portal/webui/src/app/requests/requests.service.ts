@@ -13,18 +13,40 @@ export interface DeskRequest {
   requestedAt: string;
 }
 
+/** A product a customer paid online, to be handed over at the studio. */
+export interface ToHandOver {
+  id: string;
+  customerId: string;
+  customerName: string | null;
+  email?: string | null;
+  articleName: string;
+  /** in the currency's minor unit */
+  amount: number;
+  currency: string;
+  paidAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class RequestsService {
   private readonly http = inject(HttpClient);
 
   readonly pending = httpResource<DeskRequest[]>(() => '/api/subscription-requests', { defaultValue: [] });
-  readonly count = computed(() => (this.pending.hasValue() ? this.pending.value().length : 0));
+  readonly products = httpResource<ToHandOver[]>(() => '/api/orders/to-collect', { defaultValue: [] });
+  /** What waits at the desk: requests to confirm, products to hand over. */
+  readonly count = computed(() => (this.pending.hasValue() ? this.pending.value().length : 0)
+    + (this.products.hasValue() ? this.products.value().length : 0));
 
   /** Confirms the request once paid: the subscription starts on {@code from}. */
   async confirm(request: DeskRequest, from: string): Promise<void> {
     await firstValueFrom(this.http.post(`/api/subscription-requests/${request.customerId}/${request.id}/confirmation`, null,
       { params: { from } }));
     this.pending.reload();
+  }
+
+  /** The customer came and took their product. */
+  async handOver(order: ToHandOver): Promise<void> {
+    await firstValueFrom(this.http.post(`/api/orders/${order.id}/hand-over`, null));
+    this.products.reload();
   }
 
   async turnDown(request: DeskRequest): Promise<void> {

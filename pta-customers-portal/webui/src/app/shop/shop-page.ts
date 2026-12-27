@@ -75,7 +75,7 @@ export class ShopPage {
     await this.run(item, () => this.payments.pay(item.id, this.startDate()));
   }
 
-  /** A programme: no start to choose, theirs from the day it is paid. */
+  /** A programme or a product: no start to choose, theirs from the day it is paid. */
   protected async payNow(item: CatalogueItem) {
     this.startDate.set(this.today);
     await this.pay(item);

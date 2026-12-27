@@ -8,7 +8,7 @@ import { opens, reservedBy } from './sessions.ts';
 import { descriptionsOf, namesOf, type Texts, translated } from './translations.ts';
 
 type Json = Record<string, any>;
-const KINDS = ['SUBSCRIPTION', 'PASS', 'PROGRAM'];
+const KINDS = ['SUBSCRIPTION', 'PASS', 'PROGRAM', 'PRODUCT'];
 const DURATIONS: Record<string, string> = {
   ONE_YEAR: '1 year', THREE_MONTHS: '3 months', TWO_MONTHS: '2 months', ONE_MONTH: '1 month', ONE_WEEK: '1 week',
   ONE_DAY: '1 day', ONE_SESSION: '1 session',
@@ -22,14 +22,19 @@ const REMEMBERED = 60_000;
 const has = (article: Json, tag: string) => (article.profile ?? []).some((t: Json) => t.name === tag);
 
 /**
- * A subscription, pass or programme on sale, shaped for participants: SUBSCRIPTION (unlimited for a period), PASS (a
- * number of sessions) or PROGRAM (a programme of exercises, the customer's own once bought online); what it opens.
+ * A subscription, pass, programme or product on sale, shaped for participants: SUBSCRIPTION (unlimited for a period), PASS (a
+ * number of sessions), PROGRAM (a programme of exercises, the customer's own once bought online) or PRODUCT (a physical
+ * product, bought online and collected at the studio); what it opens.
  */
 function toItem(offer: Json, sessions: Json[]): Json {
-  const kind = has(offer, 'SUBSCRIPTION') ? 'SUBSCRIPTION' : has(offer, 'PROGRAM') ? 'PROGRAM' : 'PASS';
+  const kind = has(offer, 'SUBSCRIPTION') ? 'SUBSCRIPTION' : has(offer, 'PROGRAM') ? 'PROGRAM'
+    : has(offer, 'PASS') ? 'PASS' : 'PRODUCT';
   const base = { id: offer.id.id, kind, name: offer.name?.content, names: namesOf(offer),
     description: offer.description?.content ?? null, descriptions: descriptionsOf(offer), price: offer.price?.value ?? null };
   if (kind === 'PROGRAM') return { ...base, duration: null, sessions: null, opens: [], trial: false };
+  if (kind === 'PRODUCT') {
+    return { ...base, duration: null, sessions: null, opens: [], trial: false, soldOut: offer.soldOut === true };
+  }
   const duration = (offer.profile ?? []).map((t: Json) => DURATIONS[t.name]).find((d: string | undefined) => d) ?? DEFAULT_DURATION;
   const included = kind === 'PASS' && offer.quota != null ? offer.quota.max ?? null : null;
   const open = sessions.filter((s) => opens(offer, s));
@@ -46,6 +51,7 @@ function payment(o: Json): Json {
   return {
     id: o.id, articleId: o.article, name: o.articleName, amount: o.amount, currency: o.currency, startDate: o.startDate,
     status: o.status, createdAt: o.createdAt, paidAt: o.paidAt, appointment: o.appointment != null, program: o.program != null,
+    product: o.product === true, handedOverAt: o.handedOverAt,
   };
 }
 
@@ -73,7 +79,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
   /** whether each business (its slug) can be paid online */
   const payable = new Map<string, { available: boolean; at: number }>();
 
-  /** The trial first, then subscriptions, then passes, then programmes; cheapest first within each kind. */
+  /** The trial first, then subscriptions, then passes, programmes and products; cheapest first within each kind. */
   async function catalogue(req: Request): Promise<Json[]> {
     const offers = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: KINDS, onSale: true } }));
     const sessions = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SESSION'], onSale: true } }));
@@ -187,6 +193,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     const item = (await catalogue(req).catch((f) => { throw outer(f); })).find((i) => i.id === articleId);
     if (!item) throw problem(422, 'This subscription cannot be requested.');
     if (item.kind === 'PROGRAM') throw problem(422, 'A programme is bought online.');
+    if (item.kind === 'PRODUCT') throw problem(422, 'A product is bought online.');
     let request: Json;
     try {
       request = await customer.post(`/customers/${id}/subscription-requests`, services.of(req, { body: { articleId } }));

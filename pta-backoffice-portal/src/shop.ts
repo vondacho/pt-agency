@@ -28,6 +28,7 @@ export function articleView(a: Json, day: string): Json {
     },
     onSale: from != null && from <= day && (to == null || to >= day),
     program: a.program ?? null,
+    soldOut: a.soldOut === true,
     translations: a.translations ?? {},
   };
 }
@@ -51,6 +52,8 @@ function toArticle(input: Json): Json {
       whatToBring: bodyText(course.whatToBring), cancellationHours: bodyNumber(course.cancellationHours),
     } : null,
     program: input.program,
+    // left out: the shop keeps what it knows
+    soldOut: input.soldOut,
     // left out (not {}): the shop keeps those it has
     translations: input.translations,
   };
@@ -94,7 +97,7 @@ function required(body: unknown): Json {
     name: bodyText(b.name), description: bodyText(b.description), validFrom: bodyDate(b.validFrom),
     validTo: bodyDate(b.validTo), price: bodyNumber(b.price), profile: bodyTexts(b.profile), grants: bodyTexts(b.grants),
     quotaMin: bodyNumber(b.quotaMin), quotaMax: bodyNumber(b.quotaMax), course: b.course, program: bodyUuid(b.program),
-    translations: translationsOf(b.translations),
+    soldOut: typeof b.soldOut === 'boolean' ? b.soldOut : undefined, translations: translationsOf(b.translations),
   };
   if (!input.name?.trim() || !input.description?.trim() || input.validFrom == null || input.price == null) {
     throw problem(400, 'Name, description, first day on sale and price are required.');

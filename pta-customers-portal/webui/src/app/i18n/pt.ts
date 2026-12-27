@@ -103,6 +103,8 @@ export const pt: Messages = {
     address: 'Morada',
     profileFailed: 'Não foi possível carregar o seu perfil.',
     paidOnline: 'Pago online',
+    toCollect: "A levantar no estúdio",
+    collectedOn: "Levantado em {date}",
     paidOn: '{amount} · pago em {date}',
     activating: 'A ser ativado',
     joinVideo: 'Entrar na sessão por vídeo',
@@ -227,6 +229,10 @@ export const pt: Messages = {
     and: ' e ',
   },
   shop: {
+    products: "Produtos",
+    productsIntro: "Pagos online, à sua espera no estúdio.",
+    productFact: "Levantado no estúdio",
+    soldOut: "Esgotado",
     programs: "Programas",
     programsIntro: "Exercícios para fazer em casa, sessão a sessão: seus depois de pagos, em «O meu programa».",
     programFact: "Para seguir em «O meu programa»",
@@ -328,6 +334,7 @@ export const pt: Messages = {
     missing: 'Indique a sua data de nascimento, o seu género e a sua morada (código postal, localidade, país).',
   },
   payment: {
+    productReady: "{name} está à sua espera no estúdio. Pagou {amount}; a Stripe envia o recibo por e-mail.",
     programReady: "{name} é seu: abra-o em «O meu programa». Pagou {amount}; a Stripe envia o recibo por e-mail.",
     myProgram: "O meu programa",
     title: 'Pagamento',

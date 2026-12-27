@@ -241,6 +241,23 @@ describe('ShopPage', () => {
       expect(leftFor).toBe('https://checkout.stripe.test/c/pay/cs_2');
     });
 
+    it('sells a product online, unless sold out', async () => {
+      const bottle: CatalogueItem = { id: 'bottle', kind: 'PRODUCT', name: 'Steel bottle', price: 24, opens: [], soldOut: false };
+      const shirt: CatalogueItem = { id: 'shirt', kind: 'PRODUCT', name: 'T-shirt', price: 35, opens: [], soldOut: true };
+      const fixture = await render(bob, none, true, [...catalogue, bottle, shirt]);
+      expect((fixture.nativeElement as HTMLElement).querySelector('#group-PRODUCT')?.textContent).toBe('Products');
+      expect(card(fixture, 'bottle').querySelector('.facts')?.textContent?.trim()).toBe('Collected at the studio');
+      expect(card(fixture, 'shirt').querySelectorAll('button').length).toBe(0);
+      expect(card(fixture, 'shirt').querySelector('.state')?.textContent).toBe('Sold out');
+
+      buyButton(fixture, 'bottle').click();
+      const request = http.expectOne('/api/me/payments');
+      expect(request.request.body).toEqual({ articleId: 'bottle', startDate: today(), language: 'en' });
+      request.flush({ id: 'o3', checkoutUrl: 'https://checkout.stripe.test/c/pay/cs_3' });
+      await settle(fixture);
+      expect(leftFor).toBe('https://checkout.stripe.test/c/pay/cs_3');
+    });
+
     it('does not let a programme be requested at the desk', async () => {
       const program: CatalogueItem = { id: 'dance', kind: 'PROGRAM', name: 'Programme Dance fit', price: 39, opens: [] };
       const fixture = await render(bob, none, false, [...catalogue, program]);

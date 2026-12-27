@@ -102,3 +102,26 @@ describe('the customers', () => {
     expect(bo.stub.received('POST', `/customers/${BOB}/subscription-requests/${REQUEST}/confirmation`)[0].query.get('from')).toBe(from);
   });
 });
+
+describe('the products paid online', () => {
+  const ORDER = '90000000-0000-0000-0000-000000000001';
+  const order = { id: ORDER, customer: BOB, article: PASS, articleName: 'Steel bottle', amount: 2400, currency: 'chf', status: 'ACTIVATED',
+    product: true, paidAt: '2026-12-27T09:00:00Z' };
+
+  it('are listed with who comes to collect them, then handed over', async () => {
+    bo.stub.on('GET', '/orders/to-collect', { json: [order] });
+    bo.stub.on('POST', `/orders/${ORDER}/hand-over`, { json: { ...order, handedOverAt: '2026-12-27T10:00:00Z' } });
+    expect((await get('/api/orders/to-collect')).body).toEqual([{ id: ORDER, customerId: BOB, customerName: 'Bob Keller',
+      email: 'bob@example.ch', articleName: 'Steel bottle', amount: 2400, currency: 'chf', paidAt: '2026-12-27T09:00:00Z' }]);
+    const handOver = () => request(bo.app).post(`/api/orders/${ORDER}/hand-over`).set('Cookie', dana);
+    expect((await handOver()).status).toBe(403); // not from the SPA
+    expect((await handOver().set('X-PTA-Request', '1')).status).toBe(204);
+    expect(bo.stub.received('POST', `/orders/${ORDER}/hand-over`)).toHaveLength(1);
+  });
+
+  it('are still listed without the customers', async () => {
+    bo.stub.on('GET', '/orders/to-collect', { json: [order] });
+    bo.stub.on('GET', '/customers', { status: 503 });
+    expect((await get('/api/orders/to-collect')).body).toMatchObject([{ articleName: 'Steel bottle' }]);
+  });
+});

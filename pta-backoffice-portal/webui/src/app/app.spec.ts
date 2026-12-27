@@ -16,6 +16,7 @@ describe('App', () => {
     fixture.detectChanges();
     http.expectOne('/api/me').flush(me);
     http.match('/api/subscription-requests').forEach(r => r.flush(Array.from({ length: pending }, (_, i) => ({ id: `r${i}` }))));
+    http.match('/api/orders/to-collect').forEach(r => r.flush([]));
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
@@ -90,6 +91,7 @@ describe('App', () => {
     fixture.detectChanges();
     http.expectOne('/api/me').flush({ name: 'Dana Weber', staff: true });
     http.match('/api/subscription-requests').forEach(r => r.flush([]));
+    http.match('/api/orders/to-collect').forEach(r => r.flush([]));
     await fixture.whenStable();
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;

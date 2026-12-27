@@ -87,6 +87,9 @@ export class ArticleFormPage {
   /** a programme (PROGRAM): sells one of the business's templates */
   protected readonly isProgram = computed(() => this.type() === 'PROGRAM');
   protected readonly templates = signal<Template[] | null>(null);
+  /** a physical product: paid online, collected at the studio */
+  protected readonly isProduct = computed(() => this.type() === 'PRODUCT');
+  protected readonly soldOut = signal(false);
 
   /** The business's articles: their themes to choose from, and what opens what; null when they cannot be read. */
   private readonly articles = signal<Article[] | null>(null);
@@ -178,6 +181,7 @@ export class ArticleFormPage {
       this.trial.set(badges.trial);
       this.themes.set(badges.themes);
       this.grants.set(a.grants ?? []);
+      this.soldOut.set(a.soldOut ?? false);
       this.onSale.set(a.onSale ?? null);
     } catch (e) {
       this.error.set(problemDetail(e));
@@ -206,12 +210,15 @@ export class ArticleFormPage {
     }
     const article: Article = {
       id: this.id(), name: v.name, description: v.description, validFrom: v.validFrom, validTo: v.validTo || null,
-      price: Number(v.price), profile: this.profile(), grants: this.isAccess() ? this.grants() : [], quotaMin: v.quotaMin, quotaMax: v.quotaMax,
+      price: Number(v.price), profile: this.profile(), grants: this.isAccess() ? this.grants() : [], 
+      // a product counts no sessions
+      quotaMin: this.isProduct() ? null : v.quotaMin, quotaMax: this.isProduct() ? null : v.quotaMax,
       course: this.isSession() ? {
         objectives, level: v.level || null, prerequisites: v.prerequisites || null, whatToBring: v.whatToBring || null,
         cancellationHours: v.cancellationHours,
       } : null,
       program: this.isProgram() ? v.program : null,
+      soldOut: this.isProduct() && this.soldOut(),
       // only a session has course details
       translations: this.isSession() ? this.translations() : Object.fromEntries(Object.entries(this.translations())
         .map(([language, words]) => [language, { name: words.name, description: words.description }])),

@@ -45,6 +45,8 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             AppointmentDetails appointment,
             /* the programme template sold (pta-training's), for a PROGRAM article; absent for other articles */
             java.util.UUID program,
+            /* a product (PRODUCT) none is left of for now: shown, not sold; false for other articles */
+            boolean soldOut,
             /* the words translated, by language; never null */
             Map<String, Translation> translations) {
 
@@ -53,12 +55,13 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             ifNullThrow(description, CommonProblem.AttributeNotNull.toException("Article.description"));
             ifNullThrow(validity, CommonProblem.AttributeNotNull.toException("Article.validity"));
             ifNullThrow(price, CommonProblem.AttributeNotNull.toException("Article.price"));
+            soldOut = soldOut && profile != null && profile.contains(Tag.Default.PRODUCT.toTag());
             translations = Translation.byLanguage(translations);
         }
     }
 
     public Article(ArticleId id, Name name, Text description, Validity validity, Set<Tag> profile, Set<Tag> grants, Quota quota, Price price) {
-        super(id, new State(name, description, validity, price, profile, grants, quota, null, null, null, null));
+        super(id, new State(name, description, validity, price, profile, grants, quota, null, null, null, false, null));
         andEvent(new ArticleCreated(id));
     }
 
@@ -156,6 +159,12 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         /** Makes the article a programme sold (a template of pta-training's), or a regular one again (null). */
         public Modifier sells(java.util.UUID program) {
             stateBuilder.program(program);
+            return this;
+        }
+
+        /** Says whether a product is sold out; null: keeps what is known. No other article is ever sold out. */
+        public Modifier soldOut(Boolean soldOut) {
+            if (soldOut != null) stateBuilder.soldOut(soldOut);
             return this;
         }
 

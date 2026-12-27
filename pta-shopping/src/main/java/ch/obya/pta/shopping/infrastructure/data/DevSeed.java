@@ -180,6 +180,13 @@ public class DevSeed {
                 Set.of("PROGRAM"), Set.of());
         danceFit.document().program = java.util.UUID.fromString("72000000-0000-0000-0000-000000000011");
         all.add(danceFit);
+        // physical products: paid online, collected at the studio
+        all.add(article("61000000-0000-0000-0000-000000000002", "Gourde Luisa Move",
+                "Gourde en inox, 750 ml", from, null, 24.0, null, null, Set.of("PRODUCT"), Set.of()));
+        var shirt = article("61000000-0000-0000-0000-000000000003", "T-shirt Zumba",
+                "En coton bio, coupe ample", from, null, 35.0, null, null, Set.of("PRODUCT"), Set.of());
+        shirt.document().soldOut = true;
+        all.add(shirt);
         return all;
     }
 

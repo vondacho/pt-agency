@@ -36,6 +36,8 @@
               <ul class="facts">
                 @if (item.kind === 'PROGRAM') {
                   <li>{{ t('shop.programFact') }}</li>
+                } @else if (item.kind === 'PRODUCT') {
+                  <li>{{ t('shop.productFact') }}</li>
                 } @else {
                   <li>{{ item.duration }}</li>
                   <li>{{ item.sessions ? tp('shop.sessions', item.sessions) : t('shop.unlimited') }}</li>
@@ -53,8 +55,10 @@
                 </ul>
               }
               <footer>
-                @if (item.kind === 'PROGRAM' && o.kind !== 'sign-in' && o.kind !== 'not-linked') {
-                  <!-- a programme: bought online, theirs at once; never requested at the desk -->
+                @if (item.soldOut) {
+                  <span class="state">{{ t('shop.soldOut') }}</span>
+                } @else if ((item.kind === 'PROGRAM' || item.kind === 'PRODUCT') && o.kind !== 'sign-in' && o.kind !== 'not-linked') {
+                  <!-- a programme or a product: bought online, theirs once paid; never requested at the desk -->
                   @if (catalogue.online()) {
                     <button type="button" class="action is-primary" [disabled]="pending() === item.id" (click)="payNow(item)">
                       {{ t(pending() === item.id ? 'shop.opening' : 'shop.buyOnline', { price: price(item.price) }) }}

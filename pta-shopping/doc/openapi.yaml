@@ -48,6 +48,8 @@ components:
           $ref: "#/components/schemas/AppointmentDetails"
         program:
           $ref: "#/components/schemas/UUID"
+        soldOut:
+          type: boolean
         translations:
           type: object
           additionalProperties:

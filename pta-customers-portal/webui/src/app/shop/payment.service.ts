@@ -21,8 +21,16 @@ export interface MyPayment {
   appointment?: boolean;
   /** A programme of exercises: theirs to follow in "My programme". */
   program?: boolean;
+  /** A physical product, to collect at the studio until `handedOverAt`. */
+  product?: boolean;
+  handedOverAt?: string;
   createdAt: string;
   paidAt?: string;
+}
+
+/** A product paid, still waiting for the participant at the studio. */
+export function toCollect(payment: MyPayment): boolean {
+  return payment.product === true && payment.status === 'ACTIVATED' && !payment.handedOverAt;
 }
 
 /** Leaves the SPA for the payment page; replaced in tests. */

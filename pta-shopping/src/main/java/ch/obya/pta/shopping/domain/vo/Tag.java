@@ -15,7 +15,9 @@ public record Tag(String name) {
         WELLNESS, SAUNA, HAMMAM, SWIMMING, MASSAGE,
         FREE, CHARGEABLE,
         /** a programme of exercises (one of the business's templates, pta-training's), the customer's own once bought */
-        PROGRAM;
+        PROGRAM,
+        /** a physical product (a drink, equipment…): paid online, collected at the studio */
+        PRODUCT;
 
         public Tag toTag() {
             return from(this);

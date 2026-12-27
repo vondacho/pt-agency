@@ -32,7 +32,7 @@ describe("the catalogue and the participant's space", () => {
     s.stub.reset();
     onSale = [card, monthly];
     s.stub.on('GET', '/articles', articles((t, sale) => {
-      if (t === 'SUBSCRIPTION,PASS,PROGRAM' && sale === 'true') return onSale;
+      if (t === 'SUBSCRIPTION,PASS,PROGRAM,PRODUCT' && sale === 'true') return onSale;
       if (t === 'SUBSCRIPTION,PASS,SESSION' && sale === 'false') return [card, monthly, summer];
       if (t === 'SESSION') return sessions;
       return undefined;
@@ -72,6 +72,18 @@ describe("the catalogue and the participant's space", () => {
       .send({ articleId: program.id.id });
     expect([asked.status, asked.body.detail]).toEqual([422, 'A programme is bought online.']);
     expect(s.stub.received('POST', `/customers/${ALICE}/subscription-requests`)).toHaveLength(0);
+  });
+
+  it('sells products last, online only, sold out or not', async () => {
+    const bottle = article(randomUUID(), 'Steel bottle', 24, ['PRODUCT', 'DRINK'], []);
+    const shirt = { ...article(randomUUID(), 'T-shirt', 35, ['PRODUCT'], []), soldOut: true };
+    onSale = [shirt, bottle, monthly];
+    const c = await request(s.app).get('/api/catalogue');
+    expect(c.body.map((i: any) => [i.name, i.kind, i.soldOut])).toEqual([
+      ['Monthly group pass', 'SUBSCRIPTION', undefined], ['Steel bottle', 'PRODUCT', false], ['T-shirt', 'PRODUCT', true]]);
+    const asked = await request(s.app).post('/api/me/subscription-requests').set('Cookie', s.alice).set(SPA)
+      .send({ articleId: bottle.id.id });
+    expect([asked.status, asked.body.detail]).toEqual([422, 'A product is bought online.']);
   });
 
   it('puts the trial first, marked as such', async () => {

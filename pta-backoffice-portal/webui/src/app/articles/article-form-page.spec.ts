@@ -177,4 +177,27 @@ describe('ArticleFormPage', () => {
     expect(change.request.body).toEqual(expect.objectContaining({
       profile: ['PASS', 'ONE_YEAR', 'TRIAL'], grants: ['SESSION', 'COURSE', 'PERSONAL_TRAINING'], quotaMax: 10 }));
   });
+
+  it('marks a product sold out', async () => {
+    const fixture = TestBed.createComponent(ArticleFormPage);
+    fixture.componentRef.setInput('id', 'a9');
+    fixture.detectChanges();
+    http.expectOne('/api/articles').flush([]);
+    http.expectOne('/api/articles/a9').flush({ id: 'a9', name: 'Bottle', description: '750 ml', validFrom: '2026-01-01', price: 24,
+      profile: ['PRODUCT'], grants: [], onSale: true, soldOut: false });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('[formcontrolname=quotaMax]')).toBeNull();
+    const soldOut = page.querySelector<HTMLInputElement>('input[name=soldOut]')!;
+    expect(soldOut.checked).toBe(false);
+    soldOut.click();
+    fixture.detectChanges();
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    const saved = http.expectOne('/api/articles/a9');
+    expect(saved.request.method).toBe('PUT');
+    expect(saved.request.body).toMatchObject({ profile: ['PRODUCT'], soldOut: true, quotaMax: null });
+    saved.flush({ ...saved.request.body, onSale: true });
+    await fixture.whenStable();
+  });
 });

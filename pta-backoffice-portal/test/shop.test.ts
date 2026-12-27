@@ -54,6 +54,19 @@ describe('the articles', () => {
     expect(sent.profile).toEqual(expect.arrayContaining([{ name: 'SUBSCRIPTION' }, { name: 'ONE_YEAR' }]));
   });
 
+  it('are sold out or not, kept when a change says nothing of it', async () => {
+    const id = '61000000-0000-0000-0000-000000000003';
+    bo.stub.on('GET', `/articles/${id}`, { json: { ...article(id, 'T-shirt', yearAgo, null, 'PRODUCT'), soldOut: true } });
+    bo.stub.on('PUT', `/articles/${id}`, { status: 204 });
+    const put = (more: object) => request(bo.app).put(`/api/articles/${id}`).set('Cookie', dana).set('X-PTA-Request', '1')
+      .send({ name: 'T-shirt', description: 'Cotton', validFrom: day, price: 35, profile: ['PRODUCT'], ...more });
+    expect((await put({ soldOut: false })).body.soldOut).toBe(true); // as the shop then answers
+    await put({});
+    const [first, second] = bo.stub.received('PUT', `/articles/${id}`).map((r) => r.body);
+    expect(first.soldOut).toBe(false);
+    expect(second).not.toHaveProperty('soldOut');
+  });
+
   it('are translated, keeping the translations when a change says nothing of them', async () => {
     const translations = { en: { name: 'Year pass', description: 'A year', objectives: ['Breathe'], level: 'All levels', prerequisites: 'None', whatToBring: 'A mat' } };
     bo.stub.on('GET', `/articles/${PASS}`, { json: { ...article(PASS, 'Abonnement', yearAgo, null, 'SUBSCRIPTION'), translations } });

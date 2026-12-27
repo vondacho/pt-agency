@@ -103,6 +103,8 @@ export const de: Messages = {
     address: 'Adresse',
     profileFailed: 'Ihr Profil konnte nicht geladen werden.',
     paidOnline: 'Online bezahlt',
+    toCollect: "Im Studio abzuholen",
+    collectedOn: "Abgeholt am {date}",
     paidOn: '{amount} · bezahlt am {date}',
     activating: 'Wird aktiviert',
     joinVideo: 'Zum Video-Training',
@@ -227,6 +229,10 @@ export const de: Messages = {
     and: ' und ',
   },
   shop: {
+    products: "Produkte",
+    productsIntro: "Online bezahlt, im Studio für Sie bereit.",
+    productFact: "Im Studio abzuholen",
+    soldOut: "Ausverkauft",
     programs: "Programme",
     programsIntro: "Übungen für zu Hause, Einheit für Einheit: einmal bezahlt Ihres, unter «Mein Programm».",
     programFact: "Zum Mitmachen unter «Mein Programm»",
@@ -328,6 +334,7 @@ export const de: Messages = {
     missing: 'Bitte geben Sie Geburtsdatum, Geschlecht und Adresse (PLZ, Ort, Land) an.',
   },
   payment: {
+    productReady: "{name} liegt im Studio für Sie bereit. Sie haben {amount} bezahlt; Stripe sendet die Quittung per E-Mail.",
     programReady: "{name} gehört Ihnen: Öffnen Sie es unter «Mein Programm». Sie haben {amount} bezahlt; Stripe sendet die Quittung per E-Mail.",
     myProgram: "Mein Programm",
     title: 'Zahlung',
