@@ -41,6 +41,10 @@ public enum BookingProblem implements Problem {
     RatingInvalid("A rating goes from %d to %d."),
     PositionInvalid("The position (latitude %s, longitude %s) is not on the map."),
     CountryInvalid("%s is not a country: two capital letters are needed, e.g. CH."),
+    EquipmentInvalid("Equipment: %s."),
+    NotEnoughEquipment("%s: there are only %d there."),
+    EquipmentHasHistory("Something happened to this equipment already: it can be archived, not removed."),
+    EquipmentBusy("This equipment is being changed by someone else, please retry."),
     AccountTaken("Instructor %s already is the platform account %s in this business.");
 
     private final String text;

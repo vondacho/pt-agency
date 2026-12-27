@@ -32,6 +32,24 @@ transaction: there, those saved before a failure stay. A session without a `loca
 (`{"latitude": 46.5147, "longitude": 6.6219}`, in degrees; both or none) and `country` (two letters, `CH`). It replaces the whole venue: a field left out is
 removed.
 
+## Equipment
+
+What the business owns, by kind (`equipment`): how many are at each venue, or without a fixed place, in each health
+(`GOOD`, `WORN`: still used, `TO_REPAIR`: not used).
+
+| | |
+|---|---|
+| `GET /equipment`, `GET /equipment/{id}` | the kinds by name, the archived ones too, with their `stock` |
+| `PUT /equipment/{id}` (`name`, `note`, `archived`) | registers or changes a kind; never its counts |
+| `POST /equipment/{id}/entries` | changes the counts: `ADDED`, `REMOVED` (with a `reason`), `MOVED`, `HEALTH`, `COUNTED` (the `quantity` replaces the one known), or notes that some were `USED` (on a `day`; no count changes) |
+| `GET /equipment/{id}/entries?limit=` | its history, the latest first (100, at most 500) |
+| `DELETE /equipment/{id}` | one nothing happened to (409 `EquipmentHasHistory`: archive it) |
+
+Each change is a line of the history, saved with it or not at all (the MongoDB adapter has no transaction: a failure in
+between leaves the change without its line), and never changed afterwards. A line says who (`by`, told by the portal) and
+keeps the venue's name of that day. More than there are is refused (409 `NotEnoughEquipment`). When a venue is removed, what
+was there has no fixed place any more. See [0014](../docs/architecture/0014-equipment.md).
+
 ## Assigning an instructor
 
 `PUT /sessions/{id}/instructor` with `{"instructorId": "…"}` (null: nobody), and `?following=true` for the later sessions

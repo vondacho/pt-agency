@@ -15,6 +15,7 @@ import org.jboss.resteasy.reactive.RestPath;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.booking.application.EquipmentService;
 import ch.obya.pta.booking.domain.repository.InstructorRepository;
 import ch.obya.pta.booking.domain.repository.RatingRepository;
 import ch.obya.pta.booking.domain.repository.VenueRepository;
@@ -41,6 +42,9 @@ public class RegistryResource {
 
     @Inject
     RatingRepository ratings;
+
+    @Inject
+    EquipmentService equipment;
 
     @GET
     @Path("instructors")
@@ -121,9 +125,13 @@ public class RegistryResource {
                 .replaceWith(Response.status(before == null ? 201 : 200).entity(SessionDetailsDto.VenueDto.from(venue)).build()));
     }
 
+    /** The equipment kept there has no fixed place any more. */
     @DELETE
     @Path("venues/{id}")
     public Uni<Response> removeVenue(@RestPath UUID id) {
-        return venues.remove(new VenueId(id)).map(removed -> Response.status(removed ? 204 : 404).build());
+        var venue = new VenueId(id);
+        // the equipment even if the venue is gone already: what a failure left is done when asked again
+        return venues.findOne(venue).flatMap(known -> venues.remove(venue)
+                .call(removed -> equipment.leave(venue, known == null ? null : known.name()))).map(removed -> Response.status(removed ? 204 : 404).build());
     }
 }

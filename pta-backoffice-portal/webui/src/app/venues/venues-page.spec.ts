@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import * as leaflet from 'leaflet';
 
 import { configure } from '../i18n/i18n';
@@ -17,7 +18,7 @@ describe('VenuesPage', () => {
   // no tiles: the page works without a map
   async function open(settings: MapSettings = { ...COVERED, tiles: undefined }, currency = 'CHF') {
     configure(null, 'en');
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
       { provide: LEAFLET, useValue: async () => leaflet }] });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(VenuesPage);

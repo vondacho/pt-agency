@@ -1,6 +1,9 @@
 <div class="page-head">
   <h1>{{ t('venues.title') }}</h1>
-  <button type="button" class="button is-primary" (click)="edit('new')">{{ t('venues.create') }}</button>
+  <div class="row-actions">
+    <a class="button" routerLink="/equipment">{{ t('equipment.title') }}</a>
+    <button type="button" class="button is-primary" (click)="edit('new')">{{ t('venues.create') }}</button>
+  </div>
 </div>
 <p class="muted">{{ t('venues.lead') }}</p>
 

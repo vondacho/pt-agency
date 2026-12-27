@@ -56,6 +56,9 @@ the business it serves. It stores no data.
 - **Venues**: where sessions take place, with the address, the directions and a map for the participants: "Find on the map" looks the
   address up (`src/geocoding.ts`), then the pin is dragged to the exact place, or its latitude and longitude typed. Only for a venue in a country the map covers. See
   [Maps](../README.md#maps).
+- **Equipment** (from the venues' page): what the business owns, by kind: how many, in what condition (good, worn, to
+  repair) and at which venue. Staff add, count again, move, take off (broken, lost, sold, given away) or note a use; the
+  history tells who did what and when. A kind with a history is archived, not removed.
 - **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here
   afterwards.
