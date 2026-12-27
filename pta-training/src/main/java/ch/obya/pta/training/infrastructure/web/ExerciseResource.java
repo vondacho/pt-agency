@@ -122,7 +122,7 @@ public class ExerciseResource {
 
     @GET
     @Path("/{id}/pictures/{name}")
-    @Produces({"image/jpeg", "image/png", "image/webp"})
+    @Produces(MediaType.WILDCARD)  // the portals ask for JSON; its own type is set on the answer
     public Uni<Response> picture(@RestPath UUID id, @RestPath String name) {
         return library.picture(id, name).map(c -> Response.ok(c.bytes(), c.picture().contentType())
                 .header("Cache-Control", "public, max-age=86400").header("X-Content-Type-Options", "nosniff").build());

@@ -4,7 +4,7 @@ describe('badges', () => {
   it('loses no tag of an article read and written back', () => {
     for (const profile of [
       ['SESSION', 'COURSE'], ['SESSION', 'COURSE', 'SKI', 'KIDS'], ['SESSION', 'PERSONAL_TRAINING'], ['SESSION', 'MASSAGE'],
-      ['PASS', 'TRIAL', 'ONE_MONTH'], ['SUBSCRIPTION', 'ONE_YEAR'], ['PROGRAM'], ['PRODUCT', 'DRINK'],
+      ['PASS', 'TRIAL', 'ONE_MONTH'], ['SUBSCRIPTION', 'ONE_YEAR'], ['PROGRAM'], ['PRODUCT', 'DRINK'], ['DIGITAL'], ['EXERCISES', 'WELLNESS'],
       // unusual ones, kept as they are
       ['SESSION', 'COURSE', 'PERSONAL_TRAINING'], ['PASS', 'ONE_DAY', 'ONE_YEAR'], ['SESSION', 'COURSE', 'FREE', 'ONE_WEEK', 'TRIAL'],
     ]) {

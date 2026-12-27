@@ -86,10 +86,11 @@
         <label class="field"><span>{{ t('article.priceIn', { currency: currency() }) }}</span><input type="number" min="0" step="0.05" formControlName="price" required></label>
         <label class="field"><span>{{ t('article.validFrom') }}</span><input type="date" formControlName="validFrom" required></label>
         <label class="field"><span>{{ t('article.validTo') }}</span><input type="date" formControlName="validTo"></label>
-        @if (!isProduct()) {
+        @if (countsSessions()) {
         <label class="field"><span>{{ t('article.quotaMin') }}</span><input type="number" min="0" formControlName="quotaMin"></label>
         <label class="field"><span>{{ t('article.quotaMax') }}</span><input type="number" min="0" formControlName="quotaMax"></label>
-        } @else {
+        }
+        @if (isProduct()) {
           <label class="tag">
             <input type="checkbox" name="soldOut" [checked]="soldOut()" (change)="soldOut.set(!soldOut())">
             <span>{{ t('article.soldOut') }} <span class="muted">{{ t('article.soldOutNote') }}</span></span>
@@ -173,7 +174,24 @@
       </label>
       @if (templates()?.length === 0) { <p class="muted">{{ t('article.noTemplate') }}</p> }
       }
+      @if (isPack()) {
+      <h2>{{ t('article.pack') }}</h2>
+      <p class="muted">{{ t('article.packNote') }}</p>
+      <label class="field wide"><span>{{ t('article.packSold') }}</span>
+        <select formControlName="pack">
+          <option value="">{{ t('article.choosePack') }}</option>
+          @for (p of packs() ?? []; track p.id) {
+            <option [value]="p.id" [disabled]="!p.exercises">{{ packTitle(p) }} · {{ t('article.packExercises', { n: p.exercises }) }}</option>
+          }
+        </select>
+      </label>
+      @if (packs()?.length === 0) { <p class="muted">{{ t('article.noPack') }}</p> }
+      }
       </section>
+    }
+
+    @if (isDigital()) {
+      <pta-article-contents class="panel" [article]="id()" [(contents)]="contents" />
     }
 
     <div class="actions save-bar">

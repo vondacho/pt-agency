@@ -1,5 +1,6 @@
 package ch.obya.pta.training.application;
 
+import ch.obya.pta.training.domain.Purchase;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -19,7 +20,8 @@ import ch.obya.pta.training.domain.Vocabulary;
 
 /**
  * Packs of exercises sold between businesses: the current business's packs and who bought them, the packs others
- * publish, and the licences paid packs grant (pta-invoicing tells, once paid).
+ * publish, and the licences paid packs grant (pta-invoicing tells, once paid). A pack is also sold to the business's
+ * customers, by an article of its shop: they open its exercises in their account.
  */
 @ApplicationScoped
 public class PackService {
@@ -36,6 +38,9 @@ public class PackService {
 
     @Inject
     LicenceRepository licences;
+
+    @Inject
+    PurchaseRepository purchases;
 
     @Inject
     ExerciseRepository exercises;
@@ -64,8 +69,8 @@ public class PackService {
 
     /** Removes a pack never sold; a pack sold is withdrawn instead (its buyers keep it). */
     public Uni<Void> remove(UUID id) {
-        return licences.sales().flatMap(sales -> {
-            if (sales.stream().anyMatch(s -> s.licence().pack().equals(id))) {
+        return Uni.combine().all().unis(licences.sales(), purchases.sold(id)).asTuple().flatMap(sold -> {
+            if (sold.getItem2() || sold.getItem1().stream().anyMatch(s -> s.licence().pack().equals(id))) {
                 return Uni.createFrom().failure(new IllegalArgumentException("This pack was sold: withdraw it instead."));
             }
             return packs.remove(id).map(removed -> {
@@ -110,6 +115,31 @@ public class PackService {
                 : anyPack(pack).flatMap(o -> {
                     if (o.seller().equals(here())) return Uni.createFrom().failure(new IllegalArgumentException("A business does not buy its own pack."));
                     return licences.add(new Licence(pack, o.seller(), o.pack().title(), java.util.Set.copyOf(o.pack().exercises()), order, Instant.now()));
+                }));
+    }
+
+    /** A pack a customer bought, with its exercises as the library has them now, in the pack's order. */
+    public record Held(Purchase purchase, List<Exercise> exercises) {
+    }
+
+    /**
+     * Opens one of the business's packs to the customer who paid for it with {@code order}: its exercises as they are
+     * now, whether or not other businesses can buy it. Once per customer and pack: what they hold is answered as it is.
+     */
+    public Uni<Purchase> sold(UUID pack, UUID customer, UUID order) {
+        return one(pack).flatMap(p -> {
+            if (p.exercises().isEmpty()) return Uni.createFrom().failure(new IllegalArgumentException("This pack holds no exercise."));
+            return purchases.add(new Purchase(customer, pack, p.title(), p.description(), p.exercises(), order, Instant.now()));
+        });
+    }
+
+    /** The packs the customer bought, the latest first. */
+    public Uni<List<Held>> boughtBy(UUID customer) {
+        return purchases.of(customer).flatMap(list -> list.isEmpty() ? Uni.createFrom().item(List.<Held>of())
+                : exercises.find(ExerciseRepository.Search.all()).map(own -> {
+                    var byId = own.stream().collect(Collectors.toMap(Exercise::id, e -> e));
+                    return list.stream().map(p -> new Held(p, p.exercises().stream().map(byId::get)
+                            .filter(java.util.Objects::nonNull).toList())).toList();
                 }));
     }
 

@@ -13,6 +13,11 @@ that a trial opens offers it to them ("New here? Try it with … for CHF 10"), a
 appointment service it opens (`/api/appointments/services` gives each service its `trial`). Someone who has already
 been a customer does not see it, and asking for it is refused.
 
+**My purchases** (`/me/library`): exercise packs, and digital products (files, and links to videos hosted elsewhere), are
+bought online only, once, and opened there for good: sounds and videos play on the page, the rest opens in a new tab. A
+file or an exercise's picture is served to the participants who bought it only; the shop tells what a digital product
+holds, never where. One with nothing to open yet is not in the shop.
+
 **Products**: physical ones come last in the shop, bought online only and collected at the studio; one sold out is
 shown as such. The customer's own space says which are still to collect, then when they were.
 
@@ -32,6 +37,9 @@ with their seat availability. Answers `502` with a problem document when pta-boo
 
 Articles are shown in the visitor's language where the business translated them (`names`, `descriptions`, a course's `translations`). A session has
 its article's translated name (`titles`) as long as its title is that article's name; a title of its own stays as written.
+
+`GET /api/me/library`: what the participant bought to open: `products` (their `contents`) and `packs` (their `exercises`);
+`…/products/{article}/files/{content}` (whole, or the part asked for by `Range`), `…/exercises/{exercise}/pictures/{name}`.
 
 ## Run locally
 

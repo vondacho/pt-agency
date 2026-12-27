@@ -71,3 +71,13 @@ databaseChangeLog:
             collectionName: licence
             keys: '{ "seller": 1, "at": -1 }'
             options: '{ "name": "licence_seller" }'
+  - changeSet:
+      id: 0.6.0-purchase
+      author: pt-agency
+      changes:
+        - createCollection:
+            collectionName: purchase
+        - createIndex:
+            collectionName: purchase
+            keys: '{ "tenantId": 1, "customer": 1 }'
+            options: '{ "name": "purchase_customer" }'

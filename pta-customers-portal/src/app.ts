@@ -9,6 +9,7 @@ import { Participant, requireSpa } from './participant.ts';
 import { Services } from './services.ts';
 import { sessionRoutes } from './sessions.ts';
 import { shopRoutes } from './shop.ts';
+import { libraryRoutes } from './library.ts';
 import { trainingRoutes } from './training.ts';
 
 type Json = Record<string, any>;
@@ -120,6 +121,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
   sessionRoutes(api, services, participantOf, config.publicUrl);
   shopRoutes(api, services, participantOf, config.publicUrl);
   trainingRoutes(api, services, participantOf);
+  libraryRoutes(api, services, participantOf);
 
   apiEnd(api);
   app.use('/api', api);

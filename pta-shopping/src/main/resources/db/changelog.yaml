@@ -37,3 +37,14 @@ databaseChangeLog:
             collectionName: article
             keys: '{ "tenantId": 1, "profile": 1 }'
             options: '{ "name": "article_tenant_profile" }'
+  - changeSet:
+      id: 3.0.0-article-file
+      author: pt-agency
+      comment: The files of digital products, a document each with its bytes.
+      changes:
+        - createCollection:
+            collectionName: article_file
+        - createIndex:
+            collectionName: article_file
+            keys: '{ "tenantId": 1, "article": 1 }'
+            options: '{ "name": "article_file_article" }'

@@ -4,7 +4,7 @@ import { Key, t } from '../i18n/i18n';
  * An article's badges (pta-shopping's profile tags) as the form asks for them: what the article is, how long it is
  * valid, whether it is a trial, and its themes. Reading an article's tags and writing them back loses none.
  */
-export const TYPES = ['GROUP', 'PERSONAL', 'OTHER_SESSION', 'SUBSCRIPTION', 'PASS', 'PROGRAM', 'PRODUCT'] as const;
+export const TYPES = ['GROUP', 'PERSONAL', 'OTHER_SESSION', 'SUBSCRIPTION', 'PASS', 'PROGRAM', 'EXERCISES', 'DIGITAL', 'PRODUCT'] as const;
 export type ArticleType = (typeof TYPES)[number];
 
 /** The tags that say an article is of that type. */
@@ -15,11 +15,13 @@ const TYPE_TAGS: Record<ArticleType, readonly string[]> = {
   SUBSCRIPTION: ['SUBSCRIPTION'],
   PASS: ['PASS'],
   PROGRAM: ['PROGRAM'],
+  EXERCISES: ['EXERCISES'],
+  DIGITAL: ['DIGITAL'],
   PRODUCT: ['PRODUCT'],
 };
-/** The first type whose tags the article has is its own (the shop's order: a subscription, a programme, then a pass); otherwise it is a product,
+/** The first type whose tags the article has is its own (the shop's order: a subscription, a programme, a pass, a pack of exercises, then a digital product); otherwise it is a product,
  * tagged so since products are sold online: saving an older one tags it. */
-const RECOGNISED: readonly ArticleType[] = ['SUBSCRIPTION', 'PROGRAM', 'PASS', 'GROUP', 'PERSONAL', 'OTHER_SESSION'];
+const RECOGNISED: readonly ArticleType[] = ['SUBSCRIPTION', 'PROGRAM', 'PASS', 'EXERCISES', 'DIGITAL', 'GROUP', 'PERSONAL', 'OTHER_SESSION'];
 
 export const DURATIONS = ['ONE_SESSION', 'ONE_DAY', 'ONE_WEEK', 'ONE_MONTH', 'TWO_MONTHS', 'THREE_MONTHS', 'ONE_YEAR'] as const;
 const TRIAL = 'TRIAL';
@@ -54,6 +56,11 @@ export function isAccess(type: ArticleType | null): boolean {
 /** Whether the article takes place at a time: it is planned, or booked as an appointment. */
 export function isSession(type: ArticleType | null): boolean {
   return type === 'GROUP' || type === 'PERSONAL' || type === 'OTHER_SESSION';
+}
+
+/** Whether customers use it by sessions, which a quota may count: not what they collect or open online. */
+export function countsSessions(type: ArticleType | null): boolean {
+  return type !== 'PRODUCT' && type !== 'DIGITAL' && type !== 'EXERCISES';
 }
 
 export function read(profile: readonly string[] | null | undefined): Badges {

@@ -5,6 +5,7 @@ import { AuthService } from '../auth/auth.service';
 import { lang, locale, t } from '../i18n/i18n';
 import { problemDetail } from '../sessions/booking-actions.service';
 import { ThemeService } from '../theme/theme.service';
+import { ExerciseDetails } from './exercise-details';
 import { Block, inLang, pictureUrl, Program, ProgramsService } from './programs.service';
 
 /**
@@ -13,7 +14,7 @@ import { Block, inLang, pictureUrl, Program, ProgramsService } from './programs.
  */
 @Component({
   selector: 'pta-program-page',
-  imports: [RouterLink],
+  imports: [ExerciseDetails, RouterLink],
   templateUrl: './program-page.html',
   styleUrl: './program-page.scss',
 })
@@ -51,11 +52,6 @@ export class ProgramPage {
   /** "3 × 10", "3 × 30 s" */
   protected dose(b: Block): string {
     return b.reps != null ? t('myPrograms.reps', { sets: b.sets, reps: b.reps }) : t('myPrograms.seconds', { sets: b.sets, seconds: b.seconds ?? 0 });
-  }
-
-  /** Each step on its line. */
-  protected steps(text: string): string[] {
-    return text.split('\n').map(s => s.trim()).filter(s => !!s);
   }
 
   protected print() {

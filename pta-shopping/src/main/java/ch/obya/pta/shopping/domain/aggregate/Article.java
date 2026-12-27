@@ -10,6 +10,7 @@ import ch.obya.pta.shopping.domain.event.ArticleCreated;
 import ch.obya.pta.shopping.domain.event.ArticleModified;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.AppointmentDetails;
+import ch.obya.pta.shopping.domain.vo.Content;
 import ch.obya.pta.shopping.domain.vo.CourseDetails;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
@@ -20,6 +21,7 @@ import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -47,6 +49,10 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             java.util.UUID program,
             /* a product (PRODUCT) none is left of for now: shown, not sold; false for other articles */
             boolean soldOut,
+            /* the pack of exercises sold (pta-training's), for an EXERCISES article; absent for other articles */
+            java.util.UUID pack,
+            /* what a digital product (DIGITAL) gives access to, in order; never null */
+            List<Content> contents,
             /* the words translated, by language; never null */
             Map<String, Translation> translations) {
 
@@ -56,12 +62,13 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             ifNullThrow(validity, CommonProblem.AttributeNotNull.toException("Article.validity"));
             ifNullThrow(price, CommonProblem.AttributeNotNull.toException("Article.price"));
             soldOut = soldOut && profile != null && profile.contains(Tag.Default.PRODUCT.toTag());
+            contents = contents == null ? List.of() : List.copyOf(contents);
             translations = Translation.byLanguage(translations);
         }
     }
 
     public Article(ArticleId id, Name name, Text description, Validity validity, Set<Tag> profile, Set<Tag> grants, Quota quota, Price price) {
-        super(id, new State(name, description, validity, price, profile, grants, quota, null, null, null, false, null));
+        super(id, new State(name, description, validity, price, profile, grants, quota, null, null, null, false, null, null, null));
         andEvent(new ArticleCreated(id));
     }
 
@@ -74,6 +81,13 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         var isProgram = profile != null && profile.contains(Tag.Default.PROGRAM.toTag());
         if (isProgram && program == null) throw ch.obya.pta.shopping.domain.util.ArticleProblem.ProgramInvalid.toException("names the template it sells").get();
         if (!isProgram && program != null) throw ch.obya.pta.shopping.domain.util.ArticleProblem.ProgramInvalid.toException("article is tagged PROGRAM").get();
+    }
+
+    /** An EXERCISES article names the pack it sells; no other article does. */
+    public static void checkPack(Set<Tag> profile, java.util.UUID pack) {
+        var isPack = profile != null && profile.contains(Tag.Default.EXERCISES.toTag());
+        if (isPack && pack == null) throw ch.obya.pta.shopping.domain.util.ArticleProblem.PackInvalid.toException("article names the pack it sells").get();
+        if (!isPack && pack != null) throw ch.obya.pta.shopping.domain.util.ArticleProblem.PackInvalid.toException("article is tagged EXERCISES").get();
     }
 
     @Override
@@ -162,6 +176,35 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
             return this;
         }
 
+        /** Makes the article a pack of exercises sold (one of pta-training's), or a regular one again (null). */
+        public Modifier sellsPack(java.util.UUID pack) {
+            stateBuilder.pack(pack);
+            return this;
+        }
+
+        /** Replaces what a digital product gives access to; null: keeps it. */
+        public Modifier contents(List<Content> contents) {
+            if (contents != null) stateBuilder.contents(contents);
+            return this;
+        }
+
+        /** Gives access to one thing more, after the others: only a digital product does. */
+        public Modifier add(Content content) {
+            if (state.profile() == null || !state.profile().contains(Tag.Default.DIGITAL.toTag())) {
+                throw ch.obya.pta.shopping.domain.util.ArticleProblem.ContentInvalid.toException("Only a digital product holds files and links").get();
+            }
+            if (state.contents().size() >= Content.MAX_COUNT) {
+                throw ch.obya.pta.shopping.domain.util.ArticleProblem.ContentInvalid.toException("At most %d files and links per product".formatted(Content.MAX_COUNT)).get();
+            }
+            stateBuilder.contents(java.util.stream.Stream.concat(state.contents().stream(), java.util.stream.Stream.of(content)).toList());
+            return this;
+        }
+
+        public Modifier withdraw(java.util.UUID content) {
+            stateBuilder.contents(state.contents().stream().filter(c -> !c.id().equals(content)).toList());
+            return this;
+        }
+
         /** Says whether a product is sold out; null: keeps what is known. No other article is ever sold out. */
         public Modifier soldOut(Boolean soldOut) {
             if (soldOut != null) stateBuilder.soldOut(soldOut);
@@ -176,6 +219,7 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         public void done() {
             var next = stateBuilder.validity(new Validity(from, to)).build();
             checkProgram(next.profile(), next.program());
+            checkPack(next.profile(), next.pack());
             state = next;
             andEvent(new ArticleModified(id));
         }

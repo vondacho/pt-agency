@@ -17,3 +17,18 @@ databaseChangeLog:
               );
               create index article_tenant_name on article (tenant_id, (data->>'name'));
               create index article_profile on article using gin ((data->'profile'));
+  - changeSet:
+      id: 1.1.0-article-file
+      author: pt-agency
+      comment: The files of digital products, a row each with its bytes.
+      changes:
+        - sql:
+            sql: >
+              create table article_file (
+                tenant_id text not null,
+                article text not null,
+                content text not null,
+                data bytea not null,
+                updated_at timestamptz not null,
+                primary key (tenant_id, article, content)
+              );

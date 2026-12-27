@@ -32,7 +32,8 @@
     'bookings subscriptions'
     'bookings profile'
     'bookings training'
-    'bookings programs';
+    'bookings programs'
+    'bookings library';
   gap: 1rem;
   align-items: start;
 }
@@ -42,6 +43,7 @@
 .profile { grid-area: profile; }
 .training { grid-area: training; }
 .programs { grid-area: programs; }
+.library { grid-area: library; }
 
 .panel {
   padding: 1rem 1.1rem;
@@ -233,7 +235,8 @@ dl {
       'subscriptions'
       'profile'
       'training'
-      'programs';
+      'programs'
+      'library';
   }
 }
 
@@ -253,4 +256,8 @@ dl {
   color: var(--accent);
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.paid a {
+  color: var(--accent);
 }

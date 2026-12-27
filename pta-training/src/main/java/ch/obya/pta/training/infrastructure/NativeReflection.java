@@ -17,7 +17,8 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         "ch.obya.pta.training.infrastructure.data.postgresql.PackDocument",
         "ch.obya.pta.training.infrastructure.data.postgresql.ProgramDocument",
         "ch.obya.pta.training.infrastructure.data.postgresql.ProgramDocument$BlockDocument",
-        "ch.obya.pta.training.infrastructure.data.postgresql.ProgramDocument$SessionDocument"
+        "ch.obya.pta.training.infrastructure.data.postgresql.ProgramDocument$SessionDocument",
+        "ch.obya.pta.training.infrastructure.data.postgresql.PurchaseDocument"
 })
 public final class NativeReflection {
 

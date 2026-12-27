@@ -22,6 +22,9 @@ public interface OrderRepository {
 
     Uni<List<Order>> findByStatus(Order.Status status);
 
+    /** Whether customers paid for the article, and were not refunded. */
+    Uni<Boolean> sold(UUID article);
+
     /** The products paid and not handed over yet, oldest first. */
     Uni<List<Order>> findToCollect();
 

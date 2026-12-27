@@ -1,0 +1,42 @@
+<h2>{{ t('article.contents') }}</h2>
+<p class="muted">{{ t('article.contentsNote') }}</p>
+@if (!article()) {
+  <p class="message" data-save-first>{{ t('article.contentsSaveFirst') }}</p>
+} @else {
+  @if (error()) { <p class="message is-kept" role="alert">{{ error() }}</p> }
+  @if (contents().length) {
+    <ul class="contents">
+      @for (c of contents(); track c.id) {
+        <li [attr.data-content]="c.id">
+          <span class="contents-what">
+            <a [href]="href(c)" target="_blank" rel="noopener noreferrer">{{ c.title }}</a>
+            <span class="muted">{{ c.url ? t('article.link') : c.fileName + ' · ' + size(c) }}</span>
+          </span>
+          <button type="button" class="button" [class.is-danger]="removing() === c.id" [disabled]="busy()" (click)="remove(c)">
+            {{ t(removing() === c.id ? 'article.contentConfirmRemove' : 'common.remove') }}</button>
+        </li>
+      }
+    </ul>
+    @if (removing()) { <p class="muted" role="status">{{ t('article.contentRemoveNote') }}</p> }
+  } @else {
+    <p><span class="badge is-caution">{{ t('article.contentsNone') }}</span></p>
+  }
+  @if (full()) {
+    <p class="muted">{{ t('article.contentsFull', { max: contents().length }) }}</p>
+  } @else {
+    <label class="drop-zone" [class.is-dragging]="dragging()" [class.is-busy]="busy()" (dragenter)="dragOver($event)"
+           (dragover)="dragOver($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+      <strong>{{ sending() ? t('article.fileSending', { name: sending() }) : t('article.dropFiles') }}</strong>
+      <span class="muted">{{ t('article.filesHint') }}</span>
+      <input type="file" multiple class="visually-hidden" name="files" [disabled]="busy()" (change)="pick($any($event.target))"
+             accept=".pdf,.mp3,.m4a,.mp4,.jpg,.jpeg,.png,.webp">
+    </label>
+    <div class="contents-link" role="group" [attr.aria-label]="t('article.addLink')">
+      <label class="field"><span>{{ t('article.linkTitle') }}</span>
+        <input #title name="linkTitle" maxlength="120" (keydown.enter)="$event.preventDefault(); addLink(title, url)"></label>
+      <label class="field"><span>{{ t('article.linkUrl') }}</span>
+        <input #url type="url" name="linkUrl" maxlength="500" placeholder="https://vimeo.com/…" (keydown.enter)="$event.preventDefault(); addLink(title, url)"></label>
+      <button type="button" class="button" data-add-link [disabled]="busy()" (click)="addLink(title, url)">{{ t('article.addLink') }}</button>
+    </div>
+  }
+}

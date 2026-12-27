@@ -20,6 +20,22 @@ and collected at the studio (pta-invoicing). No stock is counted: `soldOut` (`tr
 switched by hand; a change (`PUT`) without it keeps it, and no other article is ever sold out. Luisa's dev catalogue
 sells a bottle, and a T-shirt that is sold out.
 
+**A digital product**: an article whose profile has the tag `DIGITAL`, paid online and opened in the customer's account
+(pta-invoicing, pta-customers-portal). It gives access to its `contents`, at most 20, in order: files kept with it (PDF,
+MP3, M4A, MP4, JPEG, PNG or WebP, at most 25 MB each, their type told by their first bytes) and links to videos hosted
+elsewhere (https). A change (`PUT`) of the article never touches them; what is added or removed later is so for those
+who bought it too. Until it has contents, it is not sold.
+
+| | |
+|---|---|
+| `POST /articles/{id}/contents/files?name=&title=` (body: the file) | adds a file; titled by its name by default |
+| `POST /articles/{id}/contents/links` (`title`, `url`) | adds a link |
+| `GET`/`DELETE /articles/{id}/contents/{content}` | a file's bytes; takes a file or a link off |
+
+**A pack of exercises**: an article whose profile has the tag `EXERCISES` names the pack it sells (`pack`, one of the
+business's packs in pta-training); no other article names one (problem `PackInvalid`). Paid online, the customer then
+opens its exercises in their account. Luisa's dev catalogue sells one of each: a warm-up in video, "Latin cardio".
+
 **Translations**: an article has words of its own, and may have others by language, as typed (`translations: {"en": {"name": …,
 "description": …, "objectives": […], "level": …, "prerequisites": …, "whatToBring": …}}`; the objectives replace all of its own); what is not translated is shown in its own words. A
 change (`PUT`) without `translations` keeps them, `{}` removes them. The own name alone is unique, searched by, and
@@ -28,5 +44,5 @@ copied to sessions, orders and payments.
 ## Storage
 
 PostgreSQL, schema `shopping` (see [pta-storage](../pta-storage/README.md)): `article`, an article as a JSONB
-document. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_SHOPPING_DB_USER`,
+document, and `article_file`, a digital product's file as `bytea`. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_SHOPPING_DB_USER`,
 `PTA_SHOPPING_DB_PASSWORD`. `mvn verify -Pmongodb` builds and tests the MongoDB adapter instead.

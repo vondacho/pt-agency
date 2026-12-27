@@ -634,6 +634,43 @@ td .badge + .badge {
   margin-top: 0;
 }
 
+/* a digital product's files and links */
+pta-article-contents { display: block; }
+
+.contents {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.contents-what {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contents-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+
+  .field { flex: 1 1 14rem; }
+}
+
 /* where files are dropped; a click chooses them (as in the console) */
 .drop-zone {
   display: grid;

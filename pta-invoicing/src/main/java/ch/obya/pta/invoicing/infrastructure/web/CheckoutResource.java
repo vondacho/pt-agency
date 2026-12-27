@@ -123,6 +123,16 @@ public class CheckoutResource {
         return service.ordersIn(status).map(list -> list.stream().map(OrderDto::from).toList());
     }
 
+    public record Sold(boolean sold) {
+    }
+
+    /** Whether customers paid for the article (and were not refunded). */
+    @GET
+    @Path("articles/{id}/sold")
+    public Uni<Sold> sold(@RestPath UUID id) {
+        return service.sold(id).map(Sold::new);
+    }
+
     /** The products paid online and waiting to be collected at the studio, oldest first. */
     @GET
     @Path("orders/to-collect")

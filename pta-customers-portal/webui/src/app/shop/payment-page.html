@@ -18,6 +18,12 @@
             <a class="action is-primary" routerLink="/me/programs">{{ t('payment.myProgram') }}</a>
             <a class="action" routerLink="/">{{ t('payment.mySpace') }}</a>
           </p>
+        } @else if (p.digital || p.pack) {
+          <p>{{ t('payment.onlineReady', { name: p.name, amount: amount(p.amount, p.currency) }) }}</p>
+          <p class="links">
+            <a class="action is-primary" routerLink="/me/library">{{ t('payment.openIt') }}</a>
+            <a class="action" routerLink="/shop">{{ t('payment.backToShop') }}</a>
+          </p>
         } @else if (p.product) {
           <p>{{ t('payment.productReady', { name: p.name, amount: amount(p.amount, p.currency) }) }}</p>
           <p class="links">

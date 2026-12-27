@@ -119,6 +119,8 @@
                   <span class="badge">{{ t('home.activating') }}</span>
                 } @else if (toCollect(p)) {
                   <span class="badge">{{ t('home.toCollect') }}</span>
+                } @else if (opensOnline(p)) {
+                  <a routerLink="/me/library">{{ t('home.open') }}</a>
                 } @else if (p.handedOverAt) {
                   <span class="meta">{{ t('home.collectedOn', { date: shortDate(p.handedOverAt) }) }}</span>
                 }
@@ -170,6 +172,14 @@
         <a routerLink="/me/programs">{{ t('home.programsOpen') }}</a>
       </header>
       <p>{{ t('home.programsLead') }}</p>
+    </section>
+
+    <section class="panel library" aria-labelledby="library-title">
+      <header>
+        <h2 id="library-title">{{ t('home.library') }}</h2>
+        <a routerLink="/me/library">{{ t('home.programsOpen') }}</a>
+      </header>
+      <p>{{ t('home.libraryLead') }}</p>
     </section>
   </div>
 }

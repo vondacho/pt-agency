@@ -45,20 +45,7 @@
                   </p>
                   @if (b.notes) { <p class="coach-note">{{ b.notes }}</p> }
                   @if (e) {
-                    @if (e.pictures?.length) {
-                      <div class="pictures">
-                        @for (pic of e.pictures; track pic.name) {
-                          <img [src]="pictureUrl(e.id, pic)" [alt]="inLang(e.name, lang())" loading="lazy">
-                        }
-                      </div>
-                    }
-                    @if (inLang(e.description, lang()); as d) { <p>{{ d }}</p> }
-                    @if (inLang(e.instructions, lang()); as i) {
-                      <ol class="steps">@for (step of steps(i); track $index) { <li>{{ step }}</li> }</ol>
-                    }
-                    @if (e.videoUrl) {
-                      <p class="no-print"><a [href]="e.videoUrl" target="_blank" rel="noopener noreferrer">{{ t('myPrograms.video') }}</a></p>
-                    }
+                    <pta-exercise-details [exercise]="e" [picture]="pictureUrl" />
                   }
                 </li>
               }

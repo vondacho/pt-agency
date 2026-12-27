@@ -20,7 +20,7 @@ describe('ShopPage', () => {
     { id: 'pt', kind: 'PASS', name: 'Personal training 10x', price: 800, duration: '1 year', sessions: 10, opens: ['Personal training'] },
   ];
 
-  async function render(me: object, mine?: MySubscriptions, online = false, items = catalogue): Promise<ComponentFixture<ShopPage>> {
+  async function render(me: object, mine?: MySubscriptions, online = false, items = catalogue, payments: object[] = []): Promise<ComponentFixture<ShopPage>> {
     const fixture = TestBed.createComponent(ShopPage);
     fixture.detectChanges();
     http.expectOne('/api/catalogue').flush(items);
@@ -29,6 +29,7 @@ describe('ShopPage', () => {
     await settle(fixture);
     if (mine) {
       http.expectOne('/api/me/subscriptions').flush(mine);
+      http.expectOne('/api/me/payments').flush(payments);
       await settle(fixture);
     }
     fixture.detectChanges();
@@ -239,6 +240,25 @@ describe('ShopPage', () => {
       request.flush({ id: 'o2', checkoutUrl: 'https://checkout.stripe.test/c/pay/cs_2' });
       await settle(fixture);
       expect(leftFor).toBe('https://checkout.stripe.test/c/pay/cs_2');
+    });
+
+    it('sells what is opened online once, then opens it', async () => {
+      const items: CatalogueItem[] = [
+        { id: 'warm-up', kind: 'DIGITAL', name: 'Warm-up', price: 12, opens: [], holds: ['The video', 'The plan'] },
+        { id: 'plan', kind: 'DIGITAL', name: 'Plan', price: 9, opens: [], holds: ['The plan'] },
+        { id: 'home', kind: 'EXERCISES', name: 'At home', price: 15, opens: [] }];
+      const fixture = await render({ authenticated: true, linked: true }, { subscriptions: [], requests: [] }, true, items, [
+        { articleId: 'warm-up', digital: true, status: 'ACTIVATED' }, { articleId: 'plan', digital: true, status: 'REFUNDED' }]);
+      expect([...card(fixture, 'warm-up').querySelectorAll('.opens li')].map(li => li.textContent)).toEqual(['The video', 'The plan']);
+      expect(card(fixture, 'warm-up').querySelector('footer button')).toBeNull();
+      expect(card(fixture, 'warm-up').querySelector('footer a')?.getAttribute('href')).toBe('/me/library');
+      for (const id of ['plan', 'home']) expect(card(fixture, id).querySelectorAll('footer button')).toHaveLength(1);
+      card(fixture, 'home').querySelector<HTMLButtonElement>('footer button')!.click();
+      const request = http.expectOne('/api/me/payments');
+      expect(request.request.body).toMatchObject({ articleId: 'home' });
+      request.flush({ id: 'o4', checkoutUrl: 'https://checkout.stripe.test/c/pay/cs_4' });
+      await settle(fixture);
+      expect(leftFor).toContain('cs_4');
     });
 
     it('sells a product online, unless sold out', async () => {

@@ -82,6 +82,12 @@ public class CheckoutService {
             "en", "To collect at the studio", "fr", "À retirer au studio", "de", "Im Studio abzuholen",
             "es", "Para recoger en el estudio", "pt", "Para levantar no estúdio");
 
+    /** What the checkout of a digital product or a pack of exercises says, in its language. */
+    private static final java.util.Map<String, String> OPEN_ONLINE = java.util.Map.of(
+            "en", "To open in your account, for good", "fr", "À ouvrir dans votre compte, pour de bon",
+            "de", "In Ihrem Konto zu öffnen, auf Dauer", "es", "Para abrir en tu cuenta, para siempre",
+            "pt", "Para abrir na sua conta, para sempre");
+
     /** What a pack's checkout says, in its language. */
     private static final java.util.Map<String, String> LICENCE = java.util.Map.of(
             "en", "Exercises for your library, for good", "fr", "Des exercices pour votre bibliothèque, pour de bon",
@@ -114,22 +120,31 @@ public class CheckoutService {
                 .invoke(a -> {
                     if (!a.offered()) throw InvoicingProblem.NotForSale.toException(a.name(), "not on sale").get();
                     if (a.price() == null || a.price() <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "no price").get();
+                    if (a.digital() && a.empty()) throw InvoicingProblem.NotForSale.toException(a.name(), "nothing to open yet").get();
                     if (a.soldOut()) throw InvoicingProblem.SoldOut.toException(a.name()).get();
                 })
+                // theirs for good: never paid twice
+                .call(a -> !a.forGood() ? Uni.createFrom().voidItem() : orders.findByCustomer(customer).invoke(l -> {
+                    if (l.stream().anyMatch(o -> o.article().equals(article) && (o.status() == Order.Status.PAID || o.status() == Order.Status.ACTIVATED))) {
+                        throw InvoicingProblem.AlreadyBought.toException(a.name()).get();
+                    }
+                }))
                 // a programme or a product is not a subscription: bought whatever they hold
-                .call(a -> a.program() != null || a.product() ? Uni.createFrom().voidItem() : customers.eligibility(customer, article, from).invoke(e -> {
+                .call(a -> a.program() != null || a.product() || a.forGood() ? Uni.createFrom().voidItem() : customers.eligibility(customer, article, from).invoke(e -> {
                     if (e.possible()) return;
                     if (e.trialTaken()) throw InvoicingProblem.TrialForNewcomers.toException(a.name()).get();
                     if (e.heldUntil() != null) throw InvoicingProblem.AlreadyHeld.toException(a.name(), DAY.format(e.heldUntil())).get();
                 }))
                 .map(a -> {
-                    var order = Order.open(customer, article, a.name(), Math.round(a.price() * 100), currency, from).program(a.program()).product(a.product(), null);
+                    var order = Order.open(customer, article, a.name(), Math.round(a.price() * 100), currency, from).program(a.program())
+                            .product(a.product(), null).pack(a.pack()).digital(a.digital());
                     return order.payTo(payee.account(), payee.fee(order.amount()));
                 })
                 .call(orders::save)
                 .call(order -> customers.email(customer).onFailure().recoverWithItem(Optional.empty())
                         .flatMap(email -> gateway.createCheckout(order, email.orElse(null), checkoutLanguage,
                                 order.isProduct() ? COLLECT.get(checkoutLanguage == null ? "en" : checkoutLanguage)
+                                        : order.isPack() || order.isDigital() ? OPEN_ONLINE.get(checkoutLanguage == null ? "en" : checkoutLanguage)
                                         : STARTS.get(checkoutLanguage == null ? "en" : checkoutLanguage).formatted(order.startDate()),
                                 successUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
                                 cancelUrl.replace(ORDER_PLACEHOLDER, order.id().toString()),
@@ -273,6 +288,11 @@ public class CheckoutService {
         return orders.findByStatus(status);
     }
 
+    /** Whether customers paid for the article: what they bought for good must not be removed. */
+    public Uni<Boolean> sold(UUID article) {
+        return orders.sold(article);
+    }
+
     /** The products waiting to be collected at the studio, oldest first. */
     public Uni<List<Order>> toCollect() {
         return orders.findToCollect();
@@ -309,13 +329,15 @@ public class CheckoutService {
 
     /** Creates the subscription in pta-customer; on failure, the error is kept for a later attempt. */
     Uni<Order> activate(Order order) {
-        // a product: nothing to create, it waits at the studio
-        Uni<CustomerAccounts.Activation> attempt = order.isProduct()
+        // a product: nothing to create, it waits at the studio, or in the shop's files once the order says it is theirs
+        Uni<CustomerAccounts.Activation> attempt = order.isProduct() || order.isDigital()
                 ? Uni.createFrom().item(new CustomerAccounts.Activation.Done())
                 : order.isLicence()
                 ? licences.grant(order.buyer(), order.article(), order.id())
                 : order.isProgram()
                 ? programmes.assign(order.customer(), order.program(), order.id())
+                : order.isPack()
+                ? programmes.open(order.customer(), order.pack(), order.id())
                 : order.isAppointment()
                 ? appointments.confirm(order.appointment(), order.customer(), order.id())
                 : customers.purchase(order.customer(), order.article(), order.startDate(), order.id());

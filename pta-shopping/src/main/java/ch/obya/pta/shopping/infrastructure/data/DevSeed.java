@@ -187,6 +187,16 @@ public class DevSeed {
                 "En coton bio, coupe ample", from, null, 35.0, null, null, Set.of("PRODUCT"), Set.of());
         shirt.document().soldOut = true;
         all.add(shirt);
+        // a digital product (a link here: files are uploaded), and a pack of exercises (pta-training's "Latin cardio")
+        var warmUp = article("61000000-0000-0000-0000-000000000004", "Échauffement Zumba en vidéo",
+                "Dix minutes pour se mettre en route, à la maison", from, null, 12.0, null, null, Set.of("DIGITAL"), Set.of());
+        warmUp.document().contents = new ArrayList<>(List.of(new ArticleDocument.ContentDocument(new ch.obya.pta.shopping.domain.vo.Content(
+                java.util.UUID.fromString("61000000-0000-0000-0001-000000000001"), "L'échauffement", "https://vimeo.com/76979871", null, null, null))));
+        all.add(warmUp);
+        var latin = article("61000000-0000-0000-0000-000000000005", "Exercices cardio latino",
+                "Des pas de danse qui font monter le cardio", from, null, 15.0, null, null, Set.of("EXERCISES"), Set.of());
+        latin.document().pack = java.util.UUID.fromString("73000000-0000-0000-0000-000000000011");
+        all.add(latin);
         return all;
     }
 

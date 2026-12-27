@@ -24,6 +24,9 @@ export interface MyPayment {
   /** A physical product, to collect at the studio until `handedOverAt`. */
   product?: boolean;
   handedOverAt?: string;
+  /** A digital product, or a pack of exercises: theirs to open in "My purchases". */
+  digital?: boolean;
+  pack?: boolean;
   createdAt: string;
   paidAt?: string;
 }
@@ -31,6 +34,11 @@ export interface MyPayment {
 /** A product paid, still waiting for the participant at the studio. */
 export function toCollect(payment: MyPayment): boolean {
   return payment.product === true && payment.status === 'ACTIVATED' && !payment.handedOverAt;
+}
+
+/** Paid, and theirs to open for good: never bought twice. */
+export function opensOnline(payment: MyPayment): boolean {
+  return (payment.digital === true || payment.pack === true) && payment.status === 'ACTIVATED';
 }
 
 /** Leaves the SPA for the payment page; replaced in tests. */

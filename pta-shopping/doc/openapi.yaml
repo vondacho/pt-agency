@@ -50,6 +50,12 @@ components:
           $ref: "#/components/schemas/UUID"
         soldOut:
           type: boolean
+        pack:
+          $ref: "#/components/schemas/UUID"
+        contents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Content"
         translations:
           type: object
           additionalProperties:
@@ -59,6 +65,24 @@ components:
       properties:
         id:
           $ref: "#/components/schemas/UUID"
+    Content:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        title:
+          type: string
+        url:
+          type: string
+        fileName:
+          type: string
+        contentType:
+          type: string
+        size:
+          type: integer
+          format: int64
+        file:
+          type: boolean
     CourseDetails:
       type: object
       properties:
@@ -98,6 +122,13 @@ components:
       type: object
       properties:
         content:
+          type: string
+    NewLink:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
           type: string
     Price:
       type: object
@@ -356,6 +387,138 @@ paths:
               schema:
                 $ref: "#/components/schemas/ArticleDto"
       summary: Get
+      tags:
+      - Article Resource
+  /articles/{id}/contents/files:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/ArticleId"
+      - name: name
+        in: query
+        schema:
+          type: string
+      - name: title
+        in: query
+        schema:
+          type: string
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              type: string
+              format: binary
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Content"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Content"
+      summary: Add File
+      tags:
+      - Article Resource
+  /articles/{id}/contents/links:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/ArticleId"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewLink"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Content"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Content"
+        "400":
+          description: Bad Request
+      summary: Add Link
+      tags:
+      - Article Resource
+  /articles/{id}/contents/{content}:
+    delete:
+      parameters:
+      - name: content
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/ArticleId"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "204":
+          description: No Content
+      summary: Remove Content
+      tags:
+      - Article Resource
+    get:
+      parameters:
+      - name: content
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/ArticleId"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*': {}
+      summary: File
       tags:
       - Article Resource
   /articles/{id}/naming:

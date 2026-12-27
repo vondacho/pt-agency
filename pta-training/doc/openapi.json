@@ -170,6 +170,38 @@
           }
         }
       },
+      "BoughtView" : {
+        "type" : "object",
+        "properties" : {
+          "pack" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "title" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "description" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "order" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "at" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Exercise"
+            }
+          }
+        }
+      },
       "Consent" : {
         "type" : "object",
         "properties" : {
@@ -942,6 +974,43 @@
           }
         }
       },
+      "Purchase" : {
+        "type" : "object",
+        "properties" : {
+          "customer" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "pack" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "title" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "description" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid",
+              "pattern" : "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+            }
+          },
+          "order" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "at" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }
+      },
       "Review" : {
         "type" : "object",
         "properties" : {
@@ -1001,6 +1070,17 @@
         }
       },
       "SoldInput" : {
+        "type" : "object",
+        "properties" : {
+          "customer" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "order" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }
+      },
+      "SoldInput1" : {
         "type" : "object",
         "properties" : {
           "customer" : {
@@ -1291,6 +1371,44 @@
         },
         "summary" : "Fittings",
         "tags" : [ "Anamnesis Resource" ]
+      }
+    },
+    "/customers/{customer}/packs" : {
+      "get" : {
+        "parameters" : [ {
+          "name" : "customer",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BoughtView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Bought By",
+        "tags" : [ "Pack Resource" ]
       }
     },
     "/customers/{customer}/programs/followed" : {
@@ -1664,9 +1782,7 @@
           "200" : {
             "description" : "OK",
             "content" : {
-              "image/jpeg" : { },
-              "image/png" : { },
-              "image/webp" : { }
+              "*/*" : { }
             }
           }
         },
@@ -1917,9 +2033,7 @@
           "200" : {
             "description" : "OK",
             "content" : {
-              "image/jpeg" : { },
-              "image/png" : { },
-              "image/webp" : { }
+              "*/*" : { }
             }
           }
         },
@@ -2167,6 +2281,54 @@
           }
         },
         "summary" : "Change",
+        "tags" : [ "Pack Resource" ]
+      }
+    },
+    "/packs/{id}/sold" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SoldInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Purchase"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Sold",
         "tags" : [ "Pack Resource" ]
       }
     },
@@ -2505,7 +2667,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/SoldInput"
+                "$ref" : "#/components/schemas/SoldInput1"
               }
             }
           },
@@ -2531,15 +2693,8 @@
       }
     }
   },
-  "servers" : [ {
-    "url" : "http://localhost:8089",
-    "description" : "Auto-added by management interface"
-  }, {
-    "url" : "http://0.0.0.0:8089",
-    "description" : "Auto-added by management interface"
-  } ],
   "info" : {
-    "title" : "Training API (development)",
+    "title" : "Training API",
     "version" : "1.0.0",
     "description" : "Each business's exercise library"
   }

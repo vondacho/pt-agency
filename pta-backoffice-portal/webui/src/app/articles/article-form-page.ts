@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 
 import { problemDetail, today } from '../api';
 import { AuthService } from '../auth/auth.service';
-import { defaultLanguage, LANG_NAMES, languages, t } from '../i18n/i18n';
-import { Article, ArticlesService, Template, Translation } from './articles.service';
+import { defaultLanguage, lang, LANG_NAMES, languages, t } from '../i18n/i18n';
+import { ArticleContents } from './article-contents';
+import { Article, ArticlesService, Content, PackChoice, Template, Translation } from './articles.service';
 import {
-  ArticleType, DURATIONS, isAccess, isSession, opens, read, tagLabel, themesFor, themeTag, toggleGrant, typeHint, typeLabel, TYPES, write,
+  ArticleType, countsSessions, DURATIONS, isAccess, isSession, opens, read, tagLabel, themesFor, themeTag, toggleGrant, typeHint, typeLabel, TYPES, write,
 } from './badges';
 
 /**
@@ -17,7 +18,7 @@ import {
  */
 @Component({
   selector: 'pta-article-form-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ArticleContents, ReactiveFormsModule, RouterLink],
   templateUrl: './article-form-page.html',
 })
 export class ArticleFormPage {
@@ -53,6 +54,7 @@ export class ArticleFormPage {
     /** one per line */
     objectives: [''],
     program: [''],
+    pack: [''],
   });
 
   protected readonly types = TYPES;
@@ -87,6 +89,13 @@ export class ArticleFormPage {
   /** a programme (PROGRAM): sells one of the business's templates */
   protected readonly isProgram = computed(() => this.type() === 'PROGRAM');
   protected readonly templates = signal<Template[] | null>(null);
+  /** a pack of exercises (EXERCISES): sells one of the business's packs */
+  protected readonly isPack = computed(() => this.type() === 'EXERCISES');
+  protected readonly packs = signal<PackChoice[] | null>(null);
+  /** a digital product (DIGITAL): files and links, added once it is saved */
+  protected readonly isDigital = computed(() => this.type() === 'DIGITAL');
+  protected readonly contents = signal<Content[]>([]);
+  protected readonly countsSessions = computed(() => countsSessions(this.type()));
   /** a physical product: paid online, collected at the studio */
   protected readonly isProduct = computed(() => this.type() === 'PRODUCT');
   protected readonly soldOut = signal(false);
@@ -121,9 +130,19 @@ export class ArticleFormPage {
       }
     });
     effect(() => {
+      if (this.isPack() && untracked(this.packs) === null) {
+        this.packs.set([]);
+        this.service.packs().then(list => this.packs.set(list)).catch(e => this.error.set(problemDetail(e)));
+      }
+    });
+    effect(() => {
       const id = this.id();
       if (id) void this.load(id);
     });
+  }
+
+  protected packTitle(pack: PackChoice): string {
+    return pack.title[lang()] ?? pack.title[defaultLanguage()] ?? Object.values(pack.title)[0] ?? '';
   }
 
   protected choose(type: ArticleType) {
@@ -172,7 +191,7 @@ export class ArticleFormPage {
         name: a.name, description: a.description, validFrom: a.validFrom, validTo: a.validTo ?? '', price: a.price,
         quotaMin: a.quotaMin ?? null, quotaMax: a.quotaMax ?? null,
         objectives: (a.course?.objectives ?? []).join('\n'), level: a.course?.level ?? '', prerequisites: a.course?.prerequisites ?? '', whatToBring: a.course?.whatToBring ?? '',
-        cancellationHours: a.course?.cancellationHours ?? null, program: a.program ?? '',
+        cancellationHours: a.course?.cancellationHours ?? null, program: a.program ?? '', pack: a.pack ?? '',
       });
       this.translations.set(a.translations ?? {});
       const badges = read(a.profile);
@@ -182,6 +201,7 @@ export class ArticleFormPage {
       this.themes.set(badges.themes);
       this.grants.set(a.grants ?? []);
       this.soldOut.set(a.soldOut ?? false);
+      this.contents.set(a.contents ?? []);
       this.onSale.set(a.onSale ?? null);
     } catch (e) {
       this.error.set(problemDetail(e));
@@ -208,16 +228,20 @@ export class ArticleFormPage {
       this.error.set(t('article.chooseTemplate'));
       return;
     }
+    if (this.isPack() && !v.pack) {
+      this.error.set(t('article.choosePack'));
+      return;
+    }
     const article: Article = {
       id: this.id(), name: v.name, description: v.description, validFrom: v.validFrom, validTo: v.validTo || null,
       price: Number(v.price), profile: this.profile(), grants: this.isAccess() ? this.grants() : [], 
-      // a product counts no sessions
-      quotaMin: this.isProduct() ? null : v.quotaMin, quotaMax: this.isProduct() ? null : v.quotaMax,
+      quotaMin: this.countsSessions() ? v.quotaMin : null, quotaMax: this.countsSessions() ? v.quotaMax : null,
       course: this.isSession() ? {
         objectives, level: v.level || null, prerequisites: v.prerequisites || null, whatToBring: v.whatToBring || null,
         cancellationHours: v.cancellationHours,
       } : null,
       program: this.isProgram() ? v.program : null,
+      pack: this.isPack() ? v.pack : null,
       soldOut: this.isProduct() && this.soldOut(),
       // only a session has course details
       translations: this.isSession() ? this.translations() : Object.fromEntries(Object.entries(this.translations())
