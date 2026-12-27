@@ -41,6 +41,19 @@ pta-customer). An abandoned checkout becomes `EXPIRED`, a refused asynchronous p
   digital product with nothing to open yet (`NotForSale`, 422). `GET /articles/{id}/sold` says whether customers paid
   for an article, so that what they hold is not removed.
 
+## A gift
+
+`POST /checkouts/gifts` (`gift`, `giver`, `email`, `successUrl`, `cancelUrl`, `language`) takes the payment of a pass or a
+subscription offered to someone else (pta-customer's gifts) at the shop's price, by who offers it: a customer, or a member
+of the staff or a coach (an id derived from their account's; `GET /orders/{id}?account=<id>` is then their order). What
+the giver holds does not matter. Only their own gift, not paid yet (`UnknownGift` 404, `GiftNotPayable` 409); asked again,
+the checkout still open is answered.
+
+- Once paid, the order is `ACTIVATED` when pta-customer sent the gift. That is never given up: after 10 tries, it is asked
+  again after 2, 4… at most 60 minutes. A gift cancelled or removed meanwhile gives the payment back at once.
+- `GET /orders/gifts` lists the gifts' orders paid or refunded. `POST /orders/{id}/gift-refund` cancels the gift, then
+  refunds it; refused once used or expired (`GiftNotRefundable`, 409), and to be asked again if Stripe failed.
+
 ## A product bought by a business
 
 `POST /checkouts/businesses` (`buyer`, `article`, `email`, `successUrl`, `cancelUrl`, `language`; the seller is the

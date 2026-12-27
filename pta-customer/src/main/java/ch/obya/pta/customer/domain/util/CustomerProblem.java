@@ -41,6 +41,7 @@ public enum CustomerProblem implements Problem {
     GiftsUnavailable("Gifts are not possible: %s."),
     GiftUnknown("There is no such gift."),
     GiftNotOpen("This gift is no longer open: %s."),
+    GiftPaid("This gift is paid: the owner can cancel and refund it while it is not used."),
     NotGiftable("%s can't be offered: only a subscription or a pass on sale can."),
     GiftMessageInvalid("The message is not valid: %s."),
     GiftLimitReached("No more gifts for now: %s."),

@@ -7,11 +7,11 @@
 @if (done(); as message) { <p class="message is-ok" role="status">{{ message }}</p> }
 @if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
 
-@if (auth.me() && !auth.owner()) {
-  <p class="message is-kept">{{ t('gifts.ownerOnly') }}</p>
-} @else {
+@if (payment(); as said) { <p class="message" [class.is-ok]="said === 'gifts.paid'" [class.is-kept]="said !== 'gifts.paid'" role="status" data-payment>{{ t(said) }}</p> }
+
+@if (auth.me()?.staff) {
   @if (obstacle(); as why) {
-    <p class="message is-kept">{{ t(why === 'DEMO' ? 'invitations.demo' : 'invitations.noSite') }}</p>
+    <p class="message is-kept">{{ t(why === 'DEMO' ? 'invitations.demo' : why === 'NO_SITE' ? 'invitations.noSite' : 'gifts.noPayment') }}</p>
   } @else if (articles(); as all) {
     <section class="panel" data-offer>
       <h2>{{ t('gifts.offer') }}</h2>
@@ -22,7 +22,7 @@
           <label class="field"><span>{{ t('gifts.what') }}</span>
             <select name="article" required (change)="article.set($any($event.target).value)">
               <option value="" [selected]="!article()">{{ t('common.choose') }}</option>
-              @for (a of all; track a.id) { <option [value]="a.id" [selected]="a.id === article()">{{ a.name }}</option> }
+              @for (a of all; track a.id) { <option [value]="a.id" [selected]="a.id === article()">{{ a.name }}@if (!auth.owner()) { · {{ amount(a.price) }} }</option> }
             </select>
           </label>
           <label class="field"><span>{{ t('invitations.address') }}</span>
@@ -38,9 +38,9 @@
           <label class="field wide"><span>{{ t('gifts.message', { n: longest }) }}</span>
             <textarea name="message" rows="3" [maxLength]="longest" [value]="message()" (input)="message.set($any($event.target).value)"></textarea>
           </label>
-          <p class="muted wide">{{ t('gifts.terms') }}</p>
+          <p class="muted wide">{{ t(auth.owner() ? 'gifts.terms' : 'gifts.payTerms') }}</p>
           <div class="actions wide">
-            <button type="submit" class="button is-primary" [disabled]="busy() || !address().trim() || !article()">{{ t('gifts.send') }}</button>
+            <button type="submit" class="button is-primary" [disabled]="busy() || !address().trim() || !article()">{{ auth.owner() ? t('gifts.send') : price() ? t('gifts.payIt', { price: amount(price()!) }) : t('gifts.pay') }}</button>
           </div>
         </form>
       }
@@ -70,6 +70,16 @@
         </form>
       </section>
     }
+    @if (refunding(); as g) {
+      <section class="panel" data-refund>
+        <h3>{{ t('gifts.refund') }} · {{ g.article }}</h3>
+        <p>{{ t('gifts.refundConfirm', { amount: paid(g), name: g.giver ?? '' }) }}</p>
+        <div class="actions">
+          <button type="button" class="button is-danger" [disabled]="busy()" (click)="refund(g)">{{ t('gifts.refund') }}</button>
+          <button type="button" class="button" (click)="startRefund(null)">{{ t('common.close') }}</button>
+        </div>
+      </section>
+    }
     <div class="scroll">
       <table class="list">
         <thead>
@@ -83,12 +93,14 @@
                 @else if (g.address) { {{ g.address }} }
                 @else { <span class="muted">{{ t('invitations.forgotten') }}</span> }
               </td>
-              <td>{{ g.article }}</td>
+              <td>{{ g.article }} @if (g.amount) { <div class="muted">{{ paid(g) }}</div> }</td>
               <td>{{ g.giver }} <span class="muted">{{ t(kinds[g.giverKind]) }}</span></td>
               <td>{{ moment(g.createdAt) }}</td>
               <td>
                 @switch (g.state) {
                   @case ('UNPAID') { <span class="badge">{{ t('gifts.unpaid') }}</span> }
+                  @case ('SENDING') { <span class="badge">{{ t('gifts.sending') }}</span> }
+                  @case ('REFUNDED') { <span class="badge">{{ t('gifts.refunded') }}</span> }
                   @case ('SENT') { <span class="badge">{{ t('invitations.waiting') }}</span> @if (g.expiresAt) { <div class="muted">{{ t('invitations.until', { date: moment(g.expiresAt) }) }}</div> } }
                   @case ('USED') { <span class="badge is-ok">{{ t('gifts.received') }}</span> }
                   @case ('EXPIRED') { <span class="badge">{{ t('gifts.expired') }}</span> }
@@ -97,8 +109,13 @@
               </td>
               <td>
                 <div class="row-actions">
-                  @if (g.state === 'SENT' && g.giverKind === 'OWNER') {
+                  @if (g.state === 'UNPAID' && !auth.owner()) { <button type="button" class="button is-primary" [disabled]="busy()" (click)="pay(g)">{{ t('gifts.pay') }}</button> }
+                  @if (g.state === 'SENT' && (g.giverKind === 'OWNER' || !auth.owner())) {
                     @if (g.resends > 0) { <button type="button" class="button" [disabled]="busy()" (click)="startAgain(g)">{{ t('invitations.again') }}</button> }
+                  }
+                  @if (g.refundable) {
+                    <button type="button" class="button" [disabled]="busy()" (click)="startRefund(g)">{{ t('gifts.refund') }}</button>
+                  } @else if (g.state === 'UNPAID' || (g.state === 'SENT' && g.giverKind === 'OWNER')) {
                     <button type="button" class="button" [disabled]="busy()" (click)="cancel(g)">{{ t('customer.cancelOffer') }}</button>
                   }
                 </div>

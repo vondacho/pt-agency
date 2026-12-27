@@ -41,6 +41,9 @@ public class OrderDocument {
     /** For a physical product: collected at the studio, when it was handed over. */
     public boolean product;
     public Instant handedOverAt;
+    /** The gift it pays for. */
+    public String gift;
+    public Instant attemptedAt;
 
     /** An order read from the database: it remembers the version it was read at. */
     static final class Loaded extends Order {
@@ -57,6 +60,7 @@ public class OrderDocument {
             product(e.product, e.handedOverAt);
             pack(e.pack == null ? null : UUID.fromString(e.pack));
             digital(e.digital);
+            gift(e.gift == null ? null : UUID.fromString(e.gift), e.attemptedAt);
             this.version = version;
         }
     }
@@ -88,6 +92,8 @@ public class OrderDocument {
         d.pack = order.pack() == null ? null : order.pack().toString();
         d.digital = order.isDigital();
         d.handedOverAt = order.handedOverAt();
+        d.gift = order.gift() == null ? null : order.gift().toString();
+        d.attemptedAt = order.attemptedAt();
         return d;
     }
 }

@@ -11,6 +11,7 @@ export async function workspace(tenant = 'luisa-castaneda') {
   const stub = await Stub.start();
   const created = createApp({
     ...testConfig(stub.url, { tenant }), bookingUrl: stub.url, customerUrl: stub.url, trainingUrl: stub.url,
+    shoppingUrl: stub.url, invoicingUrl: stub.url, publicUrl: 'http://localhost:8087',
   });
   /** A session of someone with these roles at these businesses (the roles claim). */
   const as = (sub: string, memberships: Record<string, string[]> = {}, claims: Record<string, unknown> = {}) =>

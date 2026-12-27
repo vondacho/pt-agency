@@ -129,7 +129,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
   });
 
   invitationRoutes(api, services, participantOf);
-  giftRoutes(api, services, participantOf);
+  giftRoutes(api, services, participantOf, config.publicUrl);
   sessionRoutes(api, services, participantOf, config.publicUrl);
   shopRoutes(api, services, participantOf, config.publicUrl);
   trainingRoutes(api, services, participantOf);

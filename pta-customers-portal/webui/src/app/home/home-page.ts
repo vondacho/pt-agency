@@ -1,10 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
 import { titleOf, translated } from '../i18n/translated';
 import { GiftNotice } from '../gift/gift-notice';
+import { MyGifts } from '../gift/my-gifts';
 import { InvitationNotice } from '../invitation/invitation-notice';
 import { InvitePanel } from '../invitation/invite-panel';
 import { MySubscriptions, shortDate } from '../me/my-space.model';
@@ -25,11 +26,14 @@ const NEXT_BOOKINGS = 5;
  */
 @Component({
   selector: 'pta-home-page',
-  imports: [GiftNotice, InvitationNotice, InvitePanel, RouterLink, SessionActions],
+  imports: [GiftNotice, InvitationNotice, InvitePanel, MyGifts, RouterLink, SessionActions],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })
 export class HomePage {
+  /** `unpaid` when back from the payment page of a gift left without paying. */
+  readonly gift = input<string>();
+
   /** For the sign-in links: they tell the sign-in pages the daylight/night mode. */
   protected readonly themes = inject(ThemeService);
   private readonly auth = inject(AuthService);

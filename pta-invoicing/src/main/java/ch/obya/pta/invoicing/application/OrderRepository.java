@@ -25,6 +25,9 @@ public interface OrderRepository {
     /** Whether customers paid for the article, and were not refunded. */
     Uni<Boolean> sold(UUID article);
 
+    /** The orders of gifts that were paid, refunded since or not, latest first. */
+    Uni<List<Order>> findGifts();
+
     /** The products paid and not handed over yet, oldest first. */
     Uni<List<Order>> findToCollect();
 

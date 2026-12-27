@@ -286,6 +286,21 @@ class GiftFlowTest {
     }
 
     @Test
+    void once_paid_is_not_the_givers_to_cancel() {
+        var unpaid = offer(address(), pass, COACH, "").statusCode(201).extract().<String>path("id");
+        var giver = as(business).when().get("/gifts/{id}", unpaid).then().extract().<String>path("giver.id");
+        as(business).when().delete("/gifts/{id}?giver={g}", unpaid, giver).then().statusCode(204);
+        pay(unpaid, "order-7").statusCode(409).body("code", equalTo("GiftNotOpen")); // pta-invoicing gives it back
+
+        var paid = offer(address(), pass, COACH, "").statusCode(201).extract().<String>path("id");
+        pay(paid, "order-8").statusCode(200);
+        as(business).when().delete("/gifts/{id}?giver={g}", paid, giver).then().statusCode(409).body("code", equalTo("GiftPaid"));
+        as(business).when().delete("/gifts/{id}", paid).then().statusCode(204);
+        as(business).when().delete("/gifts/{id}", paid).then().statusCode(204);
+        as(business).when().get("/gifts/{id}", paid).then().body("state", equalTo("CANCELLED"), "payment", equalTo("order-8"));
+    }
+
+    @Test
     void only_subscriptions_and_passes_on_sale() {
         var yesterday = LocalDate.now().minusDays(1);
         offer(address(), article("Zumba", "", "SESSION"), OWNER, "").statusCode(422).body("code", equalTo("NotGiftable"));

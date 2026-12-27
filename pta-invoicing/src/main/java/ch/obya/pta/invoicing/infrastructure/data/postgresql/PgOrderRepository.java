@@ -93,6 +93,11 @@ public class PgOrderRepository implements OrderRepository {
     }
 
     @Override
+    public Uni<List<Order>> findGifts() {
+        return list(Where.of("data->>'gift' is not null and data->>'status' in ('PAID', 'ACTIVATED', 'REFUNDED')"), "data->>'createdAt' desc");
+    }
+
+    @Override
     public Uni<List<Order>> findToCollect() {
         return list(Where.of("data->>'status' = ? and data->>'product' = 'true' and data->>'handedOverAt' is null",
                 Order.Status.ACTIVATED.name()), "data->>'createdAt'");

@@ -58,6 +58,13 @@ public class CheckoutResource {
     public record NewBusinessCheckout(String buyer, UUID article, String email, String successUrl, String cancelUrl, String language) {
     }
 
+    /**
+     * @param giver who offers the gift: a customer's id, or a coach's or a staff member's account
+     * @param email the address of a coach or a staff member, to pre-fill the checkout
+     */
+    public record NewGiftCheckout(UUID gift, String giver, String email, String successUrl, String cancelUrl, String language) {
+    }
+
     /** What a business bought from another ({@code seller}). */
     public record PurchaseDto(String seller, OrderDto order) {
     }
@@ -121,6 +128,32 @@ public class CheckoutResource {
                 input.language()).map(OrderDto::from);
     }
 
+    /** Opens a checkout for the giver of a gift (pta-customer's) to pay it, or returns the one still open: its link leaves once paid. */
+    @POST
+    @Path("checkouts/gifts")
+    @ResponseStatus(201)
+    public Uni<OrderDto> checkoutGift(NewGiftCheckout input) {
+        if (input == null || input.gift() == null || isBlank(input.giver()) || isBlank(input.successUrl()) || isBlank(input.cancelUrl())) {
+            throw new BadRequestException("gift, giver, successUrl and cancelUrl are required");
+        }
+        return service.checkoutGift(input.gift(), input.giver(), input.email(), input.successUrl(), input.cancelUrl(),
+                input.language()).map(OrderDto::from);
+    }
+
+    /** The orders of gifts that were paid, refunded since or not, the latest first. */
+    @GET
+    @Path("orders/gifts")
+    public Uni<List<OrderDto>> gifts() {
+        return service.giftOrders().map(list -> list.stream().map(OrderDto::from).toList());
+    }
+
+    /** Cancels the gift the order paid for and gives the payment back; refused (409) once it was used or has expired. Idempotent. */
+    @POST
+    @Path("orders/{id}/gift-refund")
+    public Uni<OrderDto> refundGift(@RestPath UUID id) {
+        return service.refundGift(id).map(OrderDto::from);
+    }
+
     /** The products and digital products the request's business bought from others, paid, the latest first. */
     @GET
     @Path("purchases")
@@ -143,11 +176,12 @@ public class CheckoutResource {
                 .map(OrderDto::from);
     }
 
-    /** An order; with {@code customer}, only if it is that customer's; with {@code buyer}, only if that business's. */
+    /** An order; with {@code customer}, only if it is that customer's; with {@code buyer}, only if that business's; with {@code account}, only if that coach's or staff member's. */
     @GET
     @Path("orders/{id}")
-    public Uni<OrderDto> order(@RestPath UUID id, @RestQuery UUID customer, @RestQuery String buyer) {
-        return service.order(id, buyer != null && !buyer.isBlank() ? Order.businessAsCustomer(buyer) : customer).map(OrderDto::from);
+    public Uni<OrderDto> order(@RestPath UUID id, @RestQuery UUID customer, @RestQuery String buyer, @RestQuery String account) {
+        return service.order(id, buyer != null && !buyer.isBlank() ? Order.businessAsCustomer(buyer)
+                : account != null && !account.isBlank() ? Order.accountAsCustomer(account) : customer).map(OrderDto::from);
     }
 
     /** Orders in a status, e.g. PAID orders still waiting for their subscription. */

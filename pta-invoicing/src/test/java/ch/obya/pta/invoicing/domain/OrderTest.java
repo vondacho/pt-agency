@@ -91,4 +91,26 @@ class OrderTest {
         assertThat(pass.toCollect()).isFalse();
         assertThatThrownBy(pass::handedOver).satisfies(e -> assertThat(code(e)).isEqualTo("NothingToCollect"));
     }
+
+    @Test
+    void a_gifts_sending_is_never_given_up_but_tried_less_often() {
+        var now = java.time.Instant.now();
+        var order = order().gift(UUID.randomUUID(), null);
+        order.paid();
+        for (int i = 0; i < Order.MAX_ATTEMPTS - 1; i++) order.activationFailed("no mail server", true);
+        assertThat(order.activationDue(now)).isTrue();
+        order.activationFailed("no mail server", true);
+        assertThat(order.awaitsActivation()).isTrue();
+        assertThat(order.activationDue(now.plusSeconds(60))).isFalse();
+        assertThat(order.activationDue(now.plusSeconds(130))).isTrue();
+        for (int i = 0; i < 100; i++) order.activationFailed("no mail server", true);
+        assertThat(order.activationDue(now.plusSeconds(59 * 60))).isFalse();
+        assertThat(order.activationDue(now.plusSeconds(61 * 60))).isTrue();
+    }
+
+    @Test
+    void who_pays_for_a_gift_stands_as_their_account() {
+        assertThat(Order.accountAsCustomer("42")).isEqualTo(Order.accountAsCustomer("42"))
+                .isNotEqualTo(Order.accountAsCustomer("43")).isNotEqualTo(Order.businessAsCustomer("42"));
+    }
 }

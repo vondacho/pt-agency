@@ -136,6 +136,11 @@
                     </div>
                   </form>
                 }
+                @if (offering() === item.id) {
+                  @defer (on immediate) { <pta-offer-form [item]="item" (closed)="offering.set(null)" /> }
+                } @else if (canOffer(item) && buying() !== item.id) {
+                  <button type="button" class="action is-quiet" [attr.aria-label]="t('offer.title', { name: translated(item.name, item.names) })" (click)="startOffer(item)">{{ t('offer.offerIt') }}</button>
+                }
                 @if (errors()[item.id]; as message) {
                   <p class="error" role="alert">{{ message }}</p>
                 }

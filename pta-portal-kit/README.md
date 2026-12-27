@@ -31,6 +31,8 @@ source: each portal's build bundles it.
   JAX-RS did) and body readers (`bodyDate`, `bodyTime`, `bodyUuid`, `bodyNumber`, `bodyText`, `bodyTexts`: a 400);
   `requireRequestHeader`: state-changing calls need `X-PTA-Request: 1`, which the SPA sends (CSRF protection with the
   Lax cookie). JSON answers leave nulls out.
+- **Gifts** (`Gifts`): the passes and subscriptions offered by e-mail (pta-customer) with their payments (pta-invoicing), the
+  same for every portal: whoever offers is the person signed in, and only the owner's are free.
 - **The SPA** (`spa`): the Angular build with its client-side routes (the content-named files cached for good), or, in
   development, the Angular dev server behind the portal (`PTA_DEV_SERVER`, websockets included, for live reload).
 - **Brand files** (`brandFiles`): `/brand/logo`, `/brand/banner`, `/brand/theme.css`… of the business, from pta-tenant.

@@ -27,6 +27,8 @@ export interface MyPayment {
   /** A digital product, or a pack of exercises: theirs to open in "My purchases". */
   digital?: boolean;
   pack?: boolean;
+  /** A pass or a subscription offered to someone: its link leaves once paid. */
+  gift?: boolean;
   createdAt: string;
   paidAt?: string;
 }

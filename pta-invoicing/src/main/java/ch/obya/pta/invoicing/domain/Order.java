@@ -18,10 +18,12 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
  * <p>
  * A physical product ({@code product}) is ACTIVATED once paid: it then waits at the studio until handed over.
  * A digital product ({@code digital}) or a pack of exercises ({@code pack}) is then the customer's to open, for good.
+ * A {@code gift} (pta-customer's: a subscription or a pass offered to an e-mail address) is ACTIVATED once its link left;
+ * its {@code customer} is who pays, not who gets it.
  * <p>
  * PENDING (checkout open) → PAID → ACTIVATED (the subscription exists in pta-customer, or the appointment is booked);
  * PENDING → EXPIRED (checkout abandoned) or FAILED (payment refused); PAID or ACTIVATED → REFUNDED (the slot was lost
- * meanwhile, or the session was cancelled in time).
+ * meanwhile, or the session was cancelled in time, or the gift was not used).
  * A PAID order whose activation failed keeps the error and is activated again later.
  */
 @Getter
@@ -74,6 +76,10 @@ public class Order {
     /** A physical product, collected at the studio: when it was handed over, null until then. */
     private boolean product;
     private Instant handedOverAt;
+    /** The gift (pta-customer's) it pays for: its link leaves once paid. */
+    private UUID gift;
+    /** The last activation that failed, null if none did. */
+    private Instant attemptedAt;
 
     public Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
                  Instant createdAt, Status status, String checkoutSession, String checkoutUrl, Instant paidAt,
@@ -127,6 +133,22 @@ public class Order {
 
     public boolean isAppointment() {
         return appointment != null;
+    }
+
+    /** The customer a coach or a staff member paying for a gift stands as: a name-based UUID of their account. */
+    public static UUID accountAsCustomer(String account) {
+        return UUID.nameUUIDFromBytes(("account:" + account).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    /** The gift an order pays for (as stored, or once known) and its last failed activation. */
+    public Order gift(UUID gift, Instant attemptedAt) {
+        this.gift = gift;
+        this.attemptedAt = attemptedAt;
+        return this;
+    }
+
+    public boolean isGift() {
+        return gift != null;
     }
 
     /** The business that bought it, as stored; null: a customer. */
@@ -258,12 +280,21 @@ public class Order {
     public void activationFailed(String error, boolean transientFailure) {
         ifThrow(() -> status != Status.PAID, InvoicingProblem.IllegalTransition.toException(id, status, "activation failed"));
         attempts = transientFailure ? attempts + 1 : MAX_ATTEMPTS;
+        attemptedAt = Instant.now();
         lastError = error;
     }
 
-    /** Whether the activation should be attempted (again). */
+    /** Whether the activation should be attempted (again). A gift's is never given up: whoever paid gets it sent, or refunded. */
     public boolean awaitsActivation() {
-        return status == Status.PAID && attempts < MAX_ATTEMPTS;
+        return status == Status.PAID && (isGift() || attempts < MAX_ATTEMPTS);
+    }
+
+    /** Whether the next attempt is due: at once at first; past {@link #MAX_ATTEMPTS}, less and less often, each hour at the least. */
+    public boolean activationDue(Instant now) {
+        if (!awaitsActivation()) return false;
+        if (attempts < MAX_ATTEMPTS || attemptedAt == null) return true;
+        var wait = Math.min(60, 1L << Math.min(6, attempts - MAX_ATTEMPTS + 1));
+        return !now.isBefore(attemptedAt.plus(java.time.Duration.ofMinutes(wait)));
     }
 
     /** The checkout was abandoned. Ignored once paid. */

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { OfferForm } from '../gift/offer-form';
 import { AuthService } from '../auth/auth.service';
 import { CatalogueItem, offerFor, price, shortDate } from '../me/my-space.model';
 import { MySubscriptionsService } from '../me/my-space.service';
@@ -18,7 +19,7 @@ import { translated } from '../i18n/translated';
  */
 @Component({
   selector: 'pta-shop-page',
-  imports: [RouterLink],
+  imports: [OfferForm, RouterLink],
   templateUrl: './shop-page.html',
   styleUrl: './shop-page.scss',
 })
@@ -69,10 +70,24 @@ export class ShopPage {
     return offerFor(item, this.me(), this.mine());
   }
 
+  /** The subscription or pass being offered to someone. */
+  protected readonly offering = signal<string | null>(null);
+
+  /** What a participant can offer to someone, whatever they hold: paid online. */
+  protected canOffer(item: CatalogueItem): boolean {
+    return this.catalogue.online() && this.me().linked && !this.onlineOnly(item) && !item.trial && !!item.price;
+  }
+
+  protected startOffer(item: CatalogueItem) {
+    this.buying.set(null);
+    this.offering.set(item.id);
+  }
+
   protected price = price;
   protected shortDate = shortDate;
 
   protected buy(item: CatalogueItem) {
+    this.offering.set(null);
     this.startDate.set(this.today);
     this.errors.update(errors => ({ ...errors, [item.id]: '' }));
     this.buying.set(item.id);

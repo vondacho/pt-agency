@@ -1,29 +1,41 @@
-import { Component, computed, effect, ElementRef, inject, linkedSignal, resource, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { moment, problemDetail } from '../api';
+import { moment, money, problemDetail } from '../api';
 import { ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
 import { type Key, lang, LANG_NAMES, languages, t } from '../i18n/i18n';
 import { SortHeader, Sorting } from '../sort';
-import { Gift, GiftsService } from './gifts.service';
+import { Gift, GiftsService, NAVIGATE_AWAY, Obstacle } from './gifts.service';
 
 /** The longest message to go with a gift. */
 export const LONGEST_MESSAGE = 300;
 
-/** Passes and subscriptions the owner offers to an e-mail address, for free: a link that gives them, once. */
+/** How often, and how many times, a payment not settled yet is asked again. */
+export const POLL_EVERY_MS = 2000;
+export const POLL_TIMES = 30;
+
+/**
+ * Passes and subscriptions offered to an e-mail address: a link that gives them, once. The owner's are free; the staff
+ * pay theirs, and see theirs only.
+ */
 @Component({
   selector: 'pta-gifts-page',
   imports: [RouterLink, SortHeader],
   templateUrl: './gifts-page.html',
-  styles: '[data-again] { margin-bottom: 1rem; }',
+  styles: '[data-again], [data-refund] { margin-bottom: 1rem; }',
 })
 export class GiftsPage {
   private readonly service = inject(GiftsService);
   private readonly catalogue = inject(ArticlesService);
   protected readonly auth = inject(AuthService);
 
+  private readonly navigateAway = inject(NAVIGATE_AWAY);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** back from the payment page: the order, or `cancelled` */
+  readonly order = input<string>();
+  readonly cancelled = input<string>();
 
   protected readonly t = t;
   protected readonly moment = moment;
@@ -36,7 +48,7 @@ export class GiftsPage {
   };
 
   protected readonly gifts = resource({
-    params: () => (this.auth.owner() ? {} : undefined),
+    params: () => (this.auth.me()?.staff ? {} : undefined),
     loader: () => this.service.list(),
   });
   protected readonly sorting = new Sorting<Gift>('gifts', {
@@ -45,9 +57,10 @@ export class GiftsPage {
   protected readonly rows = computed(() => this.sorting.sort(this.gifts.hasValue() ? this.gifts.value() : []));
 
   /** null: gifts are possible; undefined: not known yet */
-  protected readonly obstacle = signal<'DEMO' | 'NO_SITE' | null | undefined>(undefined);
+  protected readonly obstacle = signal<Obstacle | null | undefined>(undefined);
   /** the subscriptions and passes on sale to clients, but trials */
-  protected readonly articles = signal<{ id: string; name: string }[] | null>(null);
+  protected readonly articles = signal<{ id: string; name: string; price: number }[] | null>(null);
+  protected readonly price = computed(() => this.articles()?.find((a) => a.id === this.article())?.price);
 
   protected readonly article = signal('');
   protected readonly address = signal('');
@@ -57,21 +70,37 @@ export class GiftsPage {
   /** the gift being sent again, and to which address */
   protected readonly again = signal<{ id: string; address: string } | null>(null);
   protected readonly resending = computed(() => this.rows().find((g) => g.id === this.again()?.id && g.state === 'SENT'));
+  /** the paid gift about to be cancelled and refunded, once confirmed */
+  private readonly refundingId = signal<string | null>(null);
+  protected readonly refunding = computed(() => this.rows().find((g) => g.id === this.refundingId() && g.refundable));
+  /** how the payment they come back from goes */
+  protected readonly payment = signal<Key | null>(null);
+  private gone = false;
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly done = signal('');
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => (this.gone = true));
+    let back = false;
+    effect(() => {
+      const [order, cancelled] = [this.order(), this.cancelled()];
+      if (back || !(order || cancelled)) return;
+      back = true;
+      this.payment.set(order ? 'gifts.confirming' : 'gifts.notCharged');
+      if (order) void this.follow(order);
+    });
     let asked = false;
     effect(() => {
-      if (!this.auth.owner() || asked) return;
+      if (!this.auth.me()?.staff || asked) return;
+      const owner = this.auth.owner();
       asked = true;
       void this.run(async () => {
         const [obstacle, all] = await Promise.all([this.service.obstacle(), this.catalogue.list(null)]);
         this.articles.set(all
           .filter((a) => a.onSale && a.clients !== false && a.profile.some((p) => p === 'SUBSCRIPTION' || p === 'PASS')
-            && !a.profile.includes('TRIAL') && !a.profile.includes('PROGRAM'))
-          .map((a) => ({ id: a.id!, name: a.name })));
+            && !a.profile.includes('TRIAL') && !a.profile.includes('PROGRAM') && (owner || a.price > 0))
+          .map((a) => ({ id: a.id!, name: a.name, price: a.price })));
         this.obstacle.set(obstacle);
       });
     });
@@ -82,15 +111,49 @@ export class GiftsPage {
     if (!address || !this.article()) return;
     return this.run(async () => {
       const gift = await this.service.offer({ address, language: this.language(), message: this.message().trim(), article: this.article() });
+      if (gift.checkoutUrl) return this.navigateAway(gift.checkoutUrl);
       this.address.set('');
       this.message.set('');
-      this.done.set(t('gifts.sent', { address: gift.address ?? address }));
+      if (!this.auth.owner()) this.error.set(t('gifts.notOpened'));
+      else this.done.set(t('gifts.sent', { address: gift.address ?? address }));
       this.gifts.reload();
     });
   }
 
+  protected pay(g: Gift) {
+    return this.run(async () => this.navigateAway(await this.service.pay(g.id, lang())));
+  }
+
+  /** Asked to confirm above the list: money goes back. */
+  protected startRefund(g: Gift | null) {
+    this.again.set(null);
+    this.refundingId.set(g?.id ?? null);
+    if (g) setTimeout(() => this.host.querySelector<HTMLElement>('[data-refund] button')?.focus());
+  }
+
+  protected refund(g: Gift) {
+    return this.run(async () => {
+      try {
+        const { amount, currency } = await this.service.refund(g.id);
+        this.done.set(t('gifts.refundedNow', { amount: money(amount / 100, currency) }));
+      } finally {
+        this.refundingId.set(null);
+        this.gifts.reload();
+      }
+    });
+  }
+
+  protected paid(g: Gift): string {
+    return g.amount ? money(g.amount / 100, g.currency ?? this.auth.currency()) : '';
+  }
+
+  protected amount(price: number): string {
+    return money(price, this.auth.currency());
+  }
+
   /** Its form opens above the list, and takes the focus. */
   protected startAgain(g: Gift) {
+    this.refundingId.set(null);
     this.again.set({ id: g.id, address: g.address ?? '' });
     setTimeout(() => this.host.querySelector<HTMLInputElement>('[name=newAddress]')?.focus());
   }
@@ -112,6 +175,21 @@ export class GiftsPage {
       this.done.set(t('gifts.cancelled', { address: g.address ?? '' }));
       this.gifts.reload();
     });
+  }
+
+  /** Back from the payment page: how the payment goes, asked again a few times while it is on its way. */
+  private async follow(order: string) {
+    for (let attempt = 0; attempt < POLL_TIMES && !this.gone; attempt++) {
+      const status = await this.service.payment(order).catch(() => undefined);
+      if (status && status !== 'PENDING' && status !== 'PAID') {
+        this.payment.set(status === 'ACTIVATED' ? 'gifts.paid' : status === 'REFUNDED' ? 'gifts.returned' : 'gifts.notCharged');
+        this.gifts.reload();
+        return;
+      }
+      if (!status) break;
+      await new Promise((r) => setTimeout(r, POLL_EVERY_MS));
+    }
+    this.payment.set('gifts.paymentLate');
   }
 
   private async run(action: () => Promise<void>) {
