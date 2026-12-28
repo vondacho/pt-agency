@@ -33,6 +33,35 @@ export class ServicesPlayed {
     return `${this.base}/rest/${encodeURIComponent(api)}/1.0.0`;
   }
 
+  /** From now on this operation answers 503, until {@link inOrder}. No contract says so: any service may be out of order. */
+  async outOfOrder(module: string, api: string, operation: string): Promise<void> {
+    const about = (kind: string) => `apiVersion: mocks.microcks.io/v1alpha1
+kind: ${kind}
+metadata:
+  name: ${api}
+  version: 1.0.0
+operations:
+  '${operation}':
+`;
+    await this.upload(`${module}-failure.yaml`, `${about('APIExamples')}    Out of order:
+      request:
+        parameters: { id: 00000000-0000-0000-0000-000000000503 }
+      response:
+        status: '503'
+        mediaType: application/json
+        body: {}
+`, false);
+    await this.upload(`${module}-out-of-order.yaml`, `${about('APIMetadata')}    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Out of order"
+`, false);
+  }
+
+  /** The module answers as its own metadata says again. */
+  async inOrder(module: string): Promise<void> {
+    await this.load(module, 'metadata.yaml', false);
+  }
+
   async stop(): Promise<void> {
     await this.container.stop();
   }
@@ -42,9 +71,13 @@ export class ServicesPlayed {
   }
 
   private async load(module: string, file: string, main: boolean): Promise<void> {
+    await this.upload(file, await readFile(fileURLToPath(new URL(`${module}/doc/${file}`, REPOSITORY)), 'utf8'), main);
+  }
+
+  private async upload(file: string, content: string, main: boolean): Promise<void> {
     const form = new FormData();
-    form.set('file', new Blob([await readFile(fileURLToPath(new URL(`${module}/doc/${file}`, REPOSITORY)))]), file);
+    form.set('file', new Blob([content]), file);
     const answer = await fetch(`${this.base}/api/artifact/upload?mainArtifact=${main}`, { method: 'POST', body: form });
-    if (!answer.ok) throw new Error(`Microcks refused ${module}/doc/${file}: ${answer.status} ${await answer.text()}`);
+    if (!answer.ok) throw new Error(`Microcks refused ${file}: ${answer.status} ${await answer.text()}`);
   }
 }

@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable, Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -81,19 +81,15 @@ export class AppointmentService {
     return firstValueFrom(this.http.post<Session>('/api/me/appointments', appointment));
   }
 
+  /** Back from the payment page without paying: the slot held is free again. */
+  release(held: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/me/appointments/holds/${encodeURIComponent(held)}`));
+  }
+
   /** Holds the slot and sends the participant to Stripe's page (in their language); booked once paid. */
   async payAndBook(appointment: NewAppointment): Promise<void> {
     const started = await firstValueFrom(this.http.post<{ id: string; checkoutUrl: string }>('/api/me/appointments/checkout',
       appointment, { params: { language: lang() } }));
     this.navigateAway(started.checkoutUrl);
   }
-}
-
-/** The code of pta-booking's refusal, to say it in the participant's language. */
-export function refusalCode(error: unknown): string | undefined {
-  if (error instanceof HttpErrorResponse) {
-    const code = (error.error as { code?: unknown } | null)?.code;
-    if (typeof code === 'string') return code;
-  }
-  return undefined;
 }

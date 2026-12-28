@@ -1121,8 +1121,28 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "409" : {
+            "description" : "SlotNotFree: taken meanwhile",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "NoActiveSubscription, or FreePassReserved: nothing they hold pays for it",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Booked",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -1167,8 +1187,18 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "409" : {
+            "description" : "SlotNotFree: taken meanwhile",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Held",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -3141,7 +3171,17 @@
         } ],
         "responses" : {
           "204" : {
-            "description" : "No Content"
+            "description" : "Given up"
+          },
+          "422" : {
+            "description" : "CancellationClosed: too late",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
           }
         },
         "summary" : "Cancel",
@@ -3173,8 +3213,18 @@
           }
         } ],
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "422" : {
+            "description" : "NoActiveSubscription, or FreePassReserved: nothing they hold pays for it",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Booked, or on the waiting list",
             "content" : {
               "application/json" : {
                 "schema" : {

@@ -145,10 +145,10 @@ describe('ShopPage', () => {
     const fixture = await render({ authenticated: true, name: 'Bob', linked: true }, { subscriptions: [], requests: [] });
     (card(fixture, 'pt').querySelector('button') as HTMLButtonElement).click();
     http.expectOne('/api/me/subscription-requests').flush(
-      { status: 409, detail: 'You have already requested this subscription.' }, { status: 409, statusText: 'Conflict' });
+      { status: 409, code: 'AlreadyRequested', detail: 'x' }, { status: 409, statusText: 'Conflict' });
     await settle(fixture);
     fixture.detectChanges();
-    expect(card(fixture, 'pt').querySelector('[role="alert"]')?.textContent).toBe('You have already requested this subscription.');
+    expect(card(fixture, 'pt').querySelector('[role="alert"]')?.textContent).toBe('You have already requested it.');
   });
 
   describe('online payment', () => {
@@ -214,11 +214,11 @@ describe('ShopPage', () => {
       fixture.detectChanges();
       (card(fixture, 'monthly').querySelector('button[type="submit"]') as HTMLButtonElement).click();
       http.expectOne('/api/me/payments').flush(
-        { status: 409, detail: 'You already hold Monthly group pass until 23 Dec 2026: choose a start after that day.' },
+        { status: 409, code: 'AlreadyHeld', detail: 'x' },
         { status: 409, statusText: 'Conflict' });
       await settle(fixture);
 
-      expect(card(fixture, 'monthly').querySelector('[role="alert"]')?.textContent).toContain('You already hold Monthly group pass');
+      expect(card(fixture, 'monthly').querySelector('[role="alert"]')?.textContent).toContain('You already have it for these dates');
       expect(leftFor).toBeUndefined();
       [...card(fixture, 'monthly').querySelectorAll('button')].find(b => b.textContent?.trim() === 'Back')!.click();
       fixture.detectChanges();

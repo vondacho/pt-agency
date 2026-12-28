@@ -19,8 +19,11 @@ BeforeAll(async () => {
     bookingUrl: services.url('Booking API'), customerUrl: services.url('Customer API'), shoppingUrl: services.url('Shopping API'),
     invoicingUrl: absent, trainingUrl: absent, geocoderUrl: absent, map: { tiles: '', attribution: '', countries: [] },
   });
-  portal = await Portal.open(app, (person) => signIn.sessionCookie({
-    sub: person.toLowerCase(), preferred_username: person.toLowerCase(), name: person, ...rolesClaim({ 'fabien-gerard': ['staff'] }),
+  portal = await Portal.open(() => ({
+    app,
+    signedIn: (person) => signIn.sessionCookie({
+      sub: person.toLowerCase(), preferred_username: person.toLowerCase(), name: person, ...rolesClaim({ 'fabien-gerard': ['staff'] }),
+    }),
   }));
 });
 

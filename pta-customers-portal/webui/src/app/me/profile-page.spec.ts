@@ -90,7 +90,7 @@ describe('ProfilePage', () => {
     const page = await render();
     (page.querySelector('form[aria-labelledby="contact-title"] button[type="submit"]') as HTMLButtonElement).click();
     http.expectOne('/api/me/profile/contact').flush(
-      { status: 400, detail: 'Please check the e-mail address and the phone number.' }, { status: 400, statusText: 'Bad Request' });
+      { status: 400, code: 'CheckContact', detail: 'x' }, { status: 400, statusText: 'Bad Request' });
     await settle(fixture);
     fixture.detectChanges();
     expect(page.querySelector('.status.is-error')?.textContent).toBe('Please check the e-mail address and the phone number.');

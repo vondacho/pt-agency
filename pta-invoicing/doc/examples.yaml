@@ -1,0 +1,111 @@
+# pta-invoicing's answers by example, for those who call it: Microcks serves them in their tests, and ContractTest checks
+# here that pta-invoicing really answers so. Dates are relative to the day of the test.
+#
+# Bob, at Fabien Gérard's: he pays for the 10-session card and gets it, for the monthly pass which can no longer be given (he is
+# refunded), and for a training in the slot held for him. He pays on the page at checkoutUrl, Stripe's in reality; here an
+# address that exists nowhere, which tells where he goes next: paid, or back.
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
+metadata:
+  name: Invoicing API
+  version: 1.0.0
+operations:
+  'GET /checkouts/availability':
+    Clients can pay online:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { available: true }
+  'POST /checkouts':
+    Bob goes to pay for the group card:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000004, startDate: '{{now(yyyy-MM-dd)}}', successUrl: 'http://shop.test/shop/payment?order={order}', cancelUrl: 'http://shop.test/shop?payment=cancelled' }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: PENDING, checkoutUrl: '{{page}}' }
+    Bob goes to pay for the monthly pass:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000003, startDate: '{{now(yyyy-MM-dd)}}', successUrl: 'http://shop.test/shop/payment?order={order}', cancelUrl: 'http://shop.test/shop?payment=cancelled' }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-000000000002, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000003, articleName: Monthly group pass, amount: 13900, currency: chf, status: PENDING, checkoutUrl: '{{page}}' }
+  'POST /checkouts/appointments':
+    Bob goes to pay for a training:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { customer: 20000000-0000-0000-0000-00000000000b, article: 10000000-0000-0000-0000-000000000001, format: REMOTE, session: ec000000-0000-0000-0000-000000000006, day: '{{now(yyyy-MM-dd,7d)}}', successUrl: 'http://shop.test/shop/payment?order={order}', cancelUrl: 'http://shop.test/shop?payment=cancelled' }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-000000000003, customer: 20000000-0000-0000-0000-00000000000b, article: 10000000-0000-0000-0000-000000000001, articleName: Personal training, amount: 7000, currency: chf, status: PENDING, format: REMOTE, checkoutUrl: '{{page}}' }
+  'GET /orders/{id}':
+    Bob's group card is paid and his:
+      request:
+        parameters:
+          id: 0d000000-0000-0000-0000-000000000001
+          customer: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, startDate: '{{start}}', status: ACTIVATED, refunding: false }
+    The monthly pass could not be given to Bob:
+      request:
+        parameters:
+          id: 0d000000-0000-0000-0000-000000000002
+          customer: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-000000000002, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000003, articleName: Monthly group pass, amount: 13900, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: REFUNDED, refunding: false }
+    Bob's training is paid and booked:
+      request:
+        parameters:
+          id: 0d000000-0000-0000-0000-000000000003
+          customer: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-000000000003, customer: 20000000-0000-0000-0000-00000000000b, article: 10000000-0000-0000-0000-000000000001, articleName: Personal training, amount: 7000, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: ACTIVATED, appointment: ec000000-0000-0000-0000-000000000006, format: REMOTE }
+  'GET /customers/{id}/orders':
+    Bob paid for a card, a pass and a training:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0d000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, startDate: '{{start}}', status: ACTIVATED, refunding: false }
+          - { id: 0d000000-0000-0000-0000-000000000002, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000003, articleName: Monthly group pass, amount: 13900, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: REFUNDED, refunding: false }
+          - { id: 0d000000-0000-0000-0000-000000000003, customer: 20000000-0000-0000-0000-00000000000b, article: 10000000-0000-0000-0000-000000000001, articleName: Personal training, amount: 7000, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: ACTIVATED, appointment: ec000000-0000-0000-0000-000000000006, format: REMOTE }
+    Carla never paid online:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000d
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []

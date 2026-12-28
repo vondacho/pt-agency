@@ -92,7 +92,8 @@ export function offerFor(item: CatalogueItem, me: { authenticated: boolean; link
   if (!me.linked) return { kind: 'not-linked' };
   const request = mine.requests.find(r => r.articleId === item.id && r.status === 'PENDING');
   if (request) return { kind: 'requested', request };
-  const owned = mine.subscriptions.find(s => s.articleId === item.id && !s.expiresSoon);
+  // a pass used up, though still valid, can be bought again
+  const owned = mine.subscriptions.find(s => s.articleId === item.id && !s.expiresSoon && s.sessions !== 0);
   if (owned) return { kind: 'owned', until: owned.to };
   return { kind: 'request' };
 }

@@ -113,7 +113,7 @@
                     <p class="ok">{{ t('overview.youHaveOne', { names: heldNames() }) }}</p>
                   } @else {
                     @if (reserved()) {
-                      <p class="caution">{{ t('common.freePassReserved') }}</p>
+                      <p class="caution">{{ t('refusals.FreePassReserved') }}</p>
                     }
                     @if (accessNames()) {
                       <p>{{ t('overview.includedIn', { names: accessNames() }) }}</p>

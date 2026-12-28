@@ -4,9 +4,9 @@
     <p class="lead">{{ t('appointment.lead') }}</p>
   </header>
 
-  @if (payment() === 'cancelled' && !cancelledDismissed()) {
+  @if (freed() !== undefined && !cancelledDismissed()) {
     <div class="notice" role="status">
-      <p>{{ t('appointment.cancelled') }}</p>
+      <p>{{ t(freed() ? 'appointment.cancelled' : 'appointment.cancelledHeld') }}</p>
       <button type="button" class="action" (click)="cancelledDismissed.set(true)">{{ t('shop.ok') }}</button>
     </div>
   }

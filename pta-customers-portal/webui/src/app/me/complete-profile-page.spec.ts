@@ -80,7 +80,7 @@ describe('CompleteProfilePage', () => {
     set(page, 'city', 'Lausanne');
     page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
     http.expectOne('/api/me/participant').flush(
-      { detail: 'Please confirm your e-mail address first: follow the link we sent you.' }, { status: 403, statusText: 'Forbidden' });
+      { code: 'EmailNotConfirmed', detail: 'x' }, { status: 403, statusText: 'Forbidden' });
     await settle();
     fixture.detectChanges();
     expect(page.querySelector('[role=alert]')?.textContent).toContain('confirm your e-mail');

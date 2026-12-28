@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { claim, metadataText, problem, REQUEST_HEADER, type SignIn, tenantOf, type User } from '@pta/portal-kit';
+import { refused } from './refusals.ts';
 
 /** The claim of the account's metadata: its values base64url. */
 export const METADATA_CLAIM = 'urn:zitadel:iam:user:metadata';
@@ -45,7 +46,7 @@ export class Participant {
   requireLinked(): string {
     if (!this.user) throw problem(401, 'Please sign in.');
     const id = this.id();
-    if (!id) throw problem(403, 'Your account is not linked to a participant yet. Please contact the agency.');
+    if (!id) throw refused(403, 'NotLinked');
     return id;
   }
 

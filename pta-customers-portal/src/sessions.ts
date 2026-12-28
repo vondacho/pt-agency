@@ -1,8 +1,9 @@
 import type { Request, Response, Router } from 'express';
 import {
-  bodyNumber, bodyText, bodyUuid, optionalDate, optionalUuid, Problem, problem, publicUrl, relay, ServiceError, text, uuid,
+  bodyNumber, bodyText, bodyUuid, optionalDate, optionalUuid, isStatus, Problem, problem, publicUrl, relay, ServiceError, text, uuid,
 } from '@pta/portal-kit';
 import type { Participant } from './participant.ts';
+import { paymentUnavailable, REFUSALS, refused, relayed } from './refusals.ts';
 import type { Services } from './services.ts';
 import { courseTextsOf, descriptionsOf, namesOf, translated, withTitles } from './translations.ts';
 
@@ -10,10 +11,10 @@ type Json = Record<string, any>;
 const FORMATS = new Set(['HOME', 'REMOTE', 'GYM']);
 const APPOINTMENTS_UNAVAILABLE = 'Appointments are temporarily unavailable.';
 /** What pta-booking may refuse, said to the participant (the SPA says it in their language from the code). */
-const REFUSALS: Record<string, string> = {
+const APPOINTMENT_REFUSALS: Record<string, string> = {
   SlotNotFree: 'This slot was just taken: please choose another one.',
   NoActiveSubscription: 'You need a pass giving access to this service: buy one in the shop.',
-  FreePassReserved: 'Your free session is reserved by another booking: cancel that one to use it here.',
+  FreePassReserved: REFUSALS.FreePassReserved,
   OutsideHomeArea: 'Home sessions are not offered at this postcode.',
   AddressNeeded: 'Please give the address of the session, with its postcode.',
   VenueNeeded: 'Please choose the gym.',
@@ -25,18 +26,16 @@ const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\
 /** Problems of pta-booking, relayed with a message for the participant. */
 function toClientError(failure: unknown): Problem {
   if (failure instanceof ServiceError && failure.code() === 'FreePassReserved') return refusal(failure);
-  return relay(failure, (status) => ({
-    422: 'You have no active subscription valid for this session.',
-    409: 'This session has just changed. Please try again.',
-    404: 'This session or booking no longer exists.',
-  } as Record<number, string>)[status], 'Sessions are temporarily unavailable.');
+  return relayed(failure, (status) => ({
+    422: 'NoActiveSubscription', 409: 'SessionChanged', 404: 'SessionGone',
+  } as const)[status], 'Sessions are temporarily unavailable.');
 }
 
 /** pta-booking's refusal of an appointment, with its code; anything else: the service is unavailable. */
 function refusal(failure: unknown): Problem {
   if (failure instanceof ServiceError && failure.status < 500) {
     const code = failure.code();
-    return problem(failure.status, (code && REFUSALS[code]) || 'This appointment cannot be booked.', code);
+    return problem(failure.status, (code && APPOINTMENT_REFUSALS[code]) || 'This appointment cannot be booked.', code);
   }
   return relay(failure, () => null, APPOINTMENTS_UNAVAILABLE);
 }
@@ -179,7 +178,7 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
       // booking refuses a cancellation (422) only once the course's deadline has passed: tell which one
       const hours = await booking.get<Json>(`/sessions/${id}/details`, services.of(req, { query: { participant } }))
         .then((d) => d.cancellationHours ?? null, () => null);
-      throw problem(422, hours == null ? 'Cancellations are closed for this session.' : `Cancellations close ${hours} hours before the session.`);
+      throw hours == null ? refused(422, 'CancellationsClosed') : refused(422, 'CancellationClosed', { hours });
     }
     res.status(204).end();
   });
@@ -242,12 +241,20 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
     try {
       order = await invoicing.post('/checkouts/appointments', services.of(req, { body: {
         customer: participant, article: appointment.article, format: appointment.format, session: held.id, day: held.day,
-        successUrl: `${base}/shop/payment?order={order}`, cancelUrl: `${base}/book?payment=cancelled`, language: text(req.query.language),
+        successUrl: `${base}/shop/payment?order={order}`, cancelUrl: `${base}/book?payment=cancelled&held=${held.id}`, language: text(req.query.language),
       } }));
     } catch (failure) {
       await booking.delete(`/appointments/${held.id}/hold`, services.of(req, { query: { participant } })).catch(() => undefined);
-      throw relay(failure, () => null, 'Online payment is temporarily unavailable. You can still book with a pass.');
+      throw paymentUnavailable(failure, 'Online payment is temporarily unavailable. You can still book with a pass.');
     }
     res.status(201).json({ id: order.id, checkoutUrl: order.checkoutUrl });
+  });
+  /** Back from the payment page without paying: the slot held for the participant is free again; nothing to do if it is already. */
+  api.delete('/me/appointments/holds/:session', async (req, res) => {
+    const session = uuid(req.params.session);
+    const participant = (await participantOf(req, res)).requireLinkedFromSpa();
+    await booking.delete(`/appointments/${session}/hold`, services.of(req, { query: { participant } }))
+      .catch((f) => { if (!isStatus(f, 404)) throw relay(f, () => null, APPOINTMENTS_UNAVAILABLE); });
+    res.status(204).end();
   });
 }

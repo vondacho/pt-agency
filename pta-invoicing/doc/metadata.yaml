@@ -1,0 +1,47 @@
+# How Microcks serves pta-invoicing's examples: what chooses the example, and how long it waits before answering (delay, in
+# milliseconds). What was gone to pay for is remembered (store): it is in the client's orders then, from the
+# day chosen ({{start}}, today otherwise).
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIMetadata
+metadata:
+  name: Invoicing API
+  version: 1.0.0
+operations:
+  'POST /checkouts':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      def pass = asked.article == "50000000-0000-0000-0000-000000000003"
+      def order = pass ? "0d000000-0000-0000-0000-000000000002" : "0d000000-0000-0000-0000-000000000001"
+      def url = { java.net.URLEncoder.encode(it.replace("{order}", order), "UTF-8") }
+      requestContext.page = "http://payment.test/pay?success=" + url(asked.successUrl) + "&cancel=" + url(asked.cancelUrl)
+      store.put("paid:" + asked.customer, "yes", 3600)
+      if (asked.startDate != null) store.put("start", asked.startDate, 3600)
+      return pass ? "Bob goes to pay for the monthly pass" : "Bob goes to pay for the group card"
+  'POST /checkouts/appointments':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      def url = { java.net.URLEncoder.encode(it.replace("{order}", "0d000000-0000-0000-0000-000000000003"), "UTF-8") }
+      requestContext.page = "http://payment.test/pay?success=" + url(asked.successUrl) + "&cancel=" + url(asked.cancelUrl)
+      store.put("paid:" + asked.customer, "yes", 3600)
+      return "Bob goes to pay for a training"
+  'GET /orders/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      requestContext.start = store.get("start") ?: java.time.LocalDate.now().toString()
+      switch ((mockRequest.getRequest().getRequestURI() =~ "orders/([^/?]+)")[0][1][-1]) {
+        case "1": return "Bob's group card is paid and his"
+        case "2": return "The monthly pass could not be given to Bob"
+        default: return "Bob's training is paid and booked"
+      }
+  'GET /customers/{id}/orders':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      requestContext.start = store.get("start") ?: java.time.LocalDate.now().toString()
+      return store.get("paid:" + customer) == null ? "Carla never paid online" : "Bob paid for a card, a pass and a training"

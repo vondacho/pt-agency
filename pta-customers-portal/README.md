@@ -79,6 +79,25 @@ npm run build -w pta-customers-portal   # webui/dist and dist/server.mjs, one bu
 The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
 [pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
 
+## Scenarios
+
+`features/` tells what clients can do (booking, the shop, payments, My space), and runs in a browser against this portal,
+with the services played by Microcks ([why](../docs/architecture/0015-acceptance-tests.md)). With Docker started, from the
+repository's root:
+
+```
+npx playwright-core install chromium-headless-shell          # once
+npm run build:webui -w pta-customers-portal                  # after each change of the pages
+npm run test:acceptance -w pta-customers-portal              # reports in target/cucumber
+npm run test:acceptance -w pta-customers-portal -- --name 'Without a pass'
+```
+
+## Refusals
+
+What the server refuses has a `code` (`src/refusals.ts`), said by the pages in the visitor's language (`refusals` in
+`webui/src/app/i18n`). An unknown code gives a general message, never the server's English. `test/refusals.test.ts`
+checks that every language has them all.
+
 ## Image
 
 `Dockerfile`, from the build (CI: `ci-customers-portal.yml`, pushed for a tag `vX.Y.Z-pta-customers-portal`): Node 24 on Alpine, the site on

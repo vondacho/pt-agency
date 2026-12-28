@@ -21,7 +21,7 @@ operations:
           id: { id: 10000000-0000-0000-0000-000000000003 }
           name: { content: Bootcamp }
           profile: [{ name: SESSION }]
-          course: { level: All levels, cancellationHours: 12 }
+          course: { level: All levels, cancellationHours: 12, objectives: [Outdoor circuits combining cardio and strength, Team spirit and motivation in a group] }
     Personal training is booked in the coach's free slots:
       request:
         parameters:
@@ -35,7 +35,7 @@ operations:
           id: { id: 10000000-0000-0000-0000-000000000001 }
           name: { content: Personal training }
           validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
-          course: { level: All levels, cancellationHours: 24 }
+          course: { level: All levels, cancellationHours: 24, objectives: [A programme built on your goals and your level, Technique and posture corrected one to one, Progress measured from session to session] }
           appointment:
             durationMinutes: 60
             maxPeople: 1
@@ -85,6 +85,8 @@ operations:
         body:
           id: { id: 50000000-0000-0000-0000-000000000003 }
           name: { content: Monthly group pass }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 139.0 }
           profile: [{ name: SUBSCRIPTION }, { name: ONE_MONTH }]
     The unlimited pass is a yearly subscription:
       request:
@@ -196,7 +198,7 @@ operations:
           validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
           price: { value: 20.0 }
           profile: [{ name: SESSION }, { name: COURSE }]
-          course: { level: Tous niveaux, cancellationHours: 12 }
+          course: { level: Tous niveaux, cancellationHours: 12, objectives: [Se dépenser en dansant sur des rythmes latins, Gagner en coordination et en endurance, Partager la joie du mouvement en groupe] }
     Lucia's Zumba Gold is a session too:
       request:
         parameters:
@@ -212,7 +214,7 @@ operations:
           validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
           price: { value: 18.0 }
           profile: [{ name: SESSION }, { name: COURSE }]
-          course: { level: Débutant, cancellationHours: 12 }
+          course: { level: Débutant, cancellationHours: 12, objectives: [Bouger en douceur et garder la forme, 'Équilibre, mobilité et mémoire des pas'] }
     Lucia's trial class is for newcomers:
       request:
         parameters:
@@ -270,6 +272,26 @@ operations:
         status: '404'
         mediaType: application/problem+json
         body: { status: 404, code: EntityNotFound }
+    HIIT can be cancelled until 12 hours before:
+      request:
+        parameters:
+          id: 10000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: { id: 10000000-0000-0000-0000-000000000002 }, name: { content: Small group hiit }, profile: [{ name: SESSION }], course: { level: Intermediate, cancellationHours: 12, objectives: [Raise your cardio capacity with short intense intervals] } }
+    Mobility can be cancelled until 6 hours before:
+      request:
+        parameters:
+          id: 10000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: { id: 10000000-0000-0000-0000-000000000004 }, name: { content: Mobility & stretching }, profile: [{ name: SESSION }], course: { level: All levels, cancellationHours: 6, objectives: ['Gain range of motion in hips, shoulders and spine', Recover better between intense sessions, Breathing and relaxation techniques] } }
   'GET /articles/{id}/subscriptions':
     The unlimited pass opens Bootcamp:
       request:
@@ -315,6 +337,28 @@ operations:
         status: '404'
         mediaType: application/problem+json
         body: { status: 404, code: EntityNotFound }
+    The unlimited pass opens HIIT:
+      request:
+        parameters:
+          id: 10000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 50000000-0000-0000-0000-000000000001 }
+    The unlimited pass opens Mobility:
+      request:
+        parameters:
+          id: 10000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 50000000-0000-0000-0000-000000000001 }
   'GET /articles':
     What sessions are held of:
       request:
@@ -329,3 +373,85 @@ operations:
           - { id: { id: 10000000-0000-0000-0000-000000000002 }, name: { content: Small group hiit }, profile: [{ name: SESSION }] }
           - { id: { id: 10000000-0000-0000-0000-000000000003 }, name: { content: Bootcamp }, profile: [{ name: SESSION }] }
           - { id: { id: 10000000-0000-0000-0000-000000000004 }, name: { content: Mobility & stretching }, profile: [{ name: SESSION }] }
+    What is sold:
+      request:
+        parameters:
+          tag: 'SUBSCRIPTION,PASS,PROGRAM,EXERCISES,DIGITAL,PRODUCT'
+          onSale: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 50000000-0000-0000-0000-000000000001 }, name: { content: Unlimited pass }, description: { content: "Unlimited access to group courses and personal training for one year" }, price: { value: 1200.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_YEAR }], grants: [{ name: SESSION }, { name: COURSE }, { name: PERSONAL_TRAINING }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000003 }, name: { content: Monthly group pass }, description: { content: "Unlimited group courses for one month" }, price: { value: 139.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_MONTH }], grants: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000004 }, name: { content: 10-session group card }, description: { content: "Ten group courses, to use within a year" }, price: { value: 220.0 }, profile: [{ name: PASS }, { name: ONE_YEAR }], grants: [{ name: SESSION }, { name: COURSE }], quota: { min: 0, max: 10 } }
+          - { id: { id: 50000000-0000-0000-0000-000000000005 }, name: { content: Trial week }, description: { content: "Discover our group courses for one week" }, price: { value: 29.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_WEEK }, { name: TRIAL }], grants: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 60000000-0000-0000-0000-000000000004 }, name: { content: 'Mobility at home, on video' }, price: { value: 49.0 }, profile: [{ name: DIGITAL }], contents: [{ title: Hips and back }] }
+    The passes on sale:
+      request:
+        parameters:
+          tag: 'SUBSCRIPTION,PASS'
+          onSale: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 50000000-0000-0000-0000-000000000001 }, name: { content: Unlimited pass }, description: { content: "Unlimited access to group courses and personal training for one year" }, price: { value: 1200.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_YEAR }], grants: [{ name: SESSION }, { name: COURSE }, { name: PERSONAL_TRAINING }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000003 }, name: { content: Monthly group pass }, description: { content: "Unlimited group courses for one month" }, price: { value: 139.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_MONTH }], grants: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000004 }, name: { content: 10-session group card }, description: { content: "Ten group courses, to use within a year" }, price: { value: 220.0 }, profile: [{ name: PASS }, { name: ONE_YEAR }], grants: [{ name: SESSION }, { name: COURSE }], quota: { min: 0, max: 10 } }
+          - { id: { id: 50000000-0000-0000-0000-000000000005 }, name: { content: Trial week }, description: { content: "Discover our group courses for one week" }, price: { value: 29.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_WEEK }, { name: TRIAL }], grants: [{ name: SESSION }, { name: COURSE }] }
+    Every pass:
+      request:
+        parameters:
+          tag: 'SUBSCRIPTION,PASS'
+          onSale: 'false'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 50000000-0000-0000-0000-000000000001 }, name: { content: Unlimited pass }, description: { content: "Unlimited access to group courses and personal training for one year" }, price: { value: 1200.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_YEAR }], grants: [{ name: SESSION }, { name: COURSE }, { name: PERSONAL_TRAINING }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000003 }, name: { content: Monthly group pass }, description: { content: "Unlimited group courses for one month" }, price: { value: 139.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_MONTH }], grants: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000004 }, name: { content: 10-session group card }, description: { content: "Ten group courses, to use within a year" }, price: { value: 220.0 }, profile: [{ name: PASS }, { name: ONE_YEAR }], grants: [{ name: SESSION }, { name: COURSE }], quota: { min: 0, max: 10 } }
+          - { id: { id: 50000000-0000-0000-0000-000000000005 }, name: { content: Trial week }, description: { content: "Discover our group courses for one week" }, price: { value: 29.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_WEEK }, { name: TRIAL }], grants: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000006 }, name: { content: Summer pass }, description: { content: "Group courses all summer long" }, price: { value: 249.0 }, profile: [{ name: SUBSCRIPTION }, { name: THREE_MONTHS }], grants: [{ name: SESSION }, { name: COURSE }] }
+    Every pass and session:
+      request:
+        parameters:
+          tag: 'SUBSCRIPTION,PASS,SESSION'
+          onSale: 'false'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 50000000-0000-0000-0000-000000000001 }, name: { content: Unlimited pass }, description: { content: "Unlimited access to group courses and personal training for one year" }, price: { value: 1200.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_YEAR }], grants: [{ name: SESSION }, { name: COURSE }, { name: PERSONAL_TRAINING }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000003 }, name: { content: Monthly group pass }, description: { content: "Unlimited group courses for one month" }, price: { value: 139.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_MONTH }], grants: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000004 }, name: { content: 10-session group card }, description: { content: "Ten group courses, to use within a year" }, price: { value: 220.0 }, profile: [{ name: PASS }, { name: ONE_YEAR }], grants: [{ name: SESSION }, { name: COURSE }], quota: { min: 0, max: 10 } }
+          - { id: { id: 50000000-0000-0000-0000-000000000005 }, name: { content: Trial week }, description: { content: "Discover our group courses for one week" }, price: { value: 29.0 }, profile: [{ name: SUBSCRIPTION }, { name: ONE_WEEK }, { name: TRIAL }], grants: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 50000000-0000-0000-0000-000000000006 }, name: { content: Summer pass }, description: { content: "Group courses all summer long" }, price: { value: 249.0 }, profile: [{ name: SUBSCRIPTION }, { name: THREE_MONTHS }], grants: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 10000000-0000-0000-0000-000000000001 }, name: { content: Personal training }, profile: [{ name: SESSION }, { name: PERSONAL_TRAINING }], appointment: { durationMinutes: 60, maxPeople: 1, formats: [{ format: HOME, price: 110.0 }, { format: REMOTE, price: 70.0 }, { format: GYM, price: 90.0 }] } }
+          - { id: { id: 10000000-0000-0000-0000-000000000002 }, name: { content: Small group hiit }, profile: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 10000000-0000-0000-0000-000000000003 }, name: { content: Bootcamp }, profile: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 10000000-0000-0000-0000-000000000004 }, name: { content: Mobility & stretching }, profile: [{ name: SESSION }, { name: COURSE }] }
+    The sessions on sale:
+      request:
+        parameters:
+          tag: SESSION
+          onSale: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 10000000-0000-0000-0000-000000000001 }, name: { content: Personal training }, profile: [{ name: SESSION }, { name: PERSONAL_TRAINING }], appointment: { durationMinutes: 60, maxPeople: 1, formats: [{ format: HOME, price: 110.0 }, { format: REMOTE, price: 70.0 }, { format: GYM, price: 90.0 }] } }
+          - { id: { id: 10000000-0000-0000-0000-000000000002 }, name: { content: Small group hiit }, profile: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 10000000-0000-0000-0000-000000000003 }, name: { content: Bootcamp }, profile: [{ name: SESSION }, { name: COURSE }] }
+          - { id: { id: 10000000-0000-0000-0000-000000000004 }, name: { content: Mobility & stretching }, profile: [{ name: SESSION }, { name: COURSE }] }

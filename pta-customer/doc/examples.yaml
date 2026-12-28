@@ -85,6 +85,28 @@ operations:
         status: '404'
         mediaType: application/problem+json
         body: { status: 404 }
+    Carla's group card is used up:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000d
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 40000000-0000-0000-0000-00000000000d }, articleId: { id: 50000000-0000-0000-0000-000000000004 }, validity: { from: '{{now(yyyy-MM-dd,-60d)}}', to: '{{now(yyyy-MM-dd,304d)}}' }, quota: { min: 0, max: 10 }, credits: 0, offered: false }
+    Julien has an unlimited pass:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 30000000-0000-0000-0000-000000000002 }, articleId: { id: 50000000-0000-0000-0000-000000000001 }, validity: { from: '{{now(yyyy-MM-dd,-60d)}}', to: '{{now(yyyy-MM-dd,305d)}}' }, credits: 0, offered: false }
   'GET /customers':
     Alice and Nora are clients:
       request:
@@ -267,3 +289,71 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: '{{gift}}', state: USED, customer: '{{customer}}' }
+  'GET /customers/{id}/purchases/newcomer':
+    Alice is a client already:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { newcomer: false }
+    Bob never bought anything:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { newcomer: true }
+  'GET /customers/{id}/subscription-requests':
+    Bob asked for nothing:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+    Bob waits for the monthly pass he asked for:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0b000000-0000-0000-0000-000000000001, articleId: 50000000-0000-0000-0000-000000000003, requestedAt: '{{now(yyyy-MM-dd)}}T08:00:00Z', status: PENDING }
+  'POST /customers/{id}/subscription-requests':
+    Bob asks for the monthly pass:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { articleId: 50000000-0000-0000-0000-000000000003 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 0b000000-0000-0000-0000-000000000001, articleId: 50000000-0000-0000-0000-000000000003, status: PENDING }
+  'DELETE /customers/{id}/subscription-requests/{request}':
+    Bob asks for it no more:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+          request: 0b000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 0b000000-0000-0000-0000-000000000001, articleId: 50000000-0000-0000-0000-000000000003, status: CANCELLED }

@@ -42,12 +42,12 @@ describe('paying online', () => {
 
   it('explains refusals', async () => {
     const detail = 'You already hold Monthly group pass until 23 Dec 2026: choose a start after that day.';
-    s.stub.on('POST', '/checkouts', { status: 409, type: 'application/problem+json', json: { detail } });
+    s.stub.on('POST', '/checkouts', { status: 409, type: 'application/problem+json', json: { code: 'AlreadyHeld', detail } });
     const held = await request(s.app).post('/api/me/payments').set('Cookie', s.alice).set(SPA).send({ articleId: MONTHLY });
-    expect([held.status, held.body.detail]).toEqual([409, detail]);
+    expect([held.status, held.body.code, held.body.detail]).toEqual([409, 'AlreadyHeld', detail]);
     s.stub.on('POST', '/checkouts', { status: 503 });
     const down = await request(s.app).post('/api/me/payments').set('Cookie', s.alice).set(SPA).send({ articleId: MONTHLY });
-    expect([down.status, down.body.detail]).toEqual([502, 'Online payment is temporarily unavailable. You can still request it.']);
+    expect([down.status, down.body.code, down.body.detail]).toEqual([502, 'PaymentUnavailable', 'Online payment is temporarily unavailable. You can still request it.']);
   });
 
   it('follows a payment and lists the settled ones', async () => {

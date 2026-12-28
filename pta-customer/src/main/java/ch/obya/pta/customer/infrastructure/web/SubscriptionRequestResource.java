@@ -13,6 +13,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
@@ -64,6 +65,7 @@ public class SubscriptionRequestResource {
 
     @POST
     @ResponseStatus(201)
+    @APIResponseSchema(value = SubscriptionRequestDto.class, responseCode = "201", responseDescription = "Asked for")
     public Uni<SubscriptionRequestDto> request(@RestPath UUID id, NewRequest input) {
         if (input == null || input.articleId() == null) {
             throw new jakarta.ws.rs.BadRequestException("articleId is required");

@@ -1,8 +1,9 @@
 import type { Request, Response, Router } from 'express';
 import {
-  bodyDate, bodyText, bodyUuid, plusDays, problem, publicUrl, relay, ServiceError, tenantOf, today, uuid,
+  bodyDate, bodyText, bodyUuid, plusDays, Problem, problem, publicUrl, relay, ServiceError, tenantOf, today, uuid,
 } from '@pta/portal-kit';
 import type { Participant } from './participant.ts';
+import { paymentUnavailable, REFUSALS, type Refusal, refused, relayed } from './refusals.ts';
 import type { Services } from './services.ts';
 import { opens, reservedBy } from './sessions.ts';
 import { descriptionsOf, namesOf, type Texts, translated } from './translations.ts';
@@ -18,6 +19,8 @@ const DEFAULT_DURATION = '1 year';
 /** Subscriptions ending within this many days are flagged. */
 const EXPIRY_WARNING_DAYS = 30;
 const REMEMBERED = 60_000;
+/** Why pta-invoicing does not sell it to them (409). */
+const NOT_SOLD = new Set<string>(['AlreadyHeld', 'AlreadyBought', 'SoldOut', 'TrialForNewcomers'] satisfies Refusal[]);
 
 const has = (article: Json, tag: string) => (article.profile ?? []).some((t: Json) => t.name === tag);
 
@@ -123,10 +126,11 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
       cancelUrl: `${base}/shop?payment=cancelled`, language: bodyText(req.body.language),
     };
     const order = await invoicing.post<Json>('/checkouts', services.of(req, { body: checkout })).catch((f) => {
-      throw relay(f, (status) => (status === 409
-        ? (f instanceof ServiceError && f.detail()) || 'You already hold this subscription for these dates: choose a later start.'
-        : status === 422 ? 'This subscription cannot be bought online for that date.' : null),
-      'Online payment is temporarily unavailable. You can still request it.');
+      // pta-invoicing's reason, which may name the pass and its dates
+      const code = f instanceof ServiceError && f.status === 409 ? f.code() : undefined;
+      if (code && NOT_SOLD.has(code)) throw new Problem(409, f.detail() ?? REFUSALS[code as Refusal], code);
+      if (f instanceof ServiceError && f.status < 500) throw relayed(f, (status) => (status === 409 ? 'SessionChanged' : status === 422 ? 'NotForThatDay' : null), '');
+      throw paymentUnavailable(f, REFUSALS.PaymentUnavailable);
     });
     res.status(201).json({ id: order.id, checkoutUrl: order.checkoutUrl });
   });
@@ -135,7 +139,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     const id = (await participantOf(req, res)).requireLinked();
     const order = uuid(req.params.payment);
     res.json(payment(await invoicing.get(`/orders/${order}`, services.of(req, { query: { customer: id } })).catch((f) => {
-      throw relay(f, (status) => (status === 404 ? 'This payment does not exist.' : null), 'Payments are temporarily unavailable.');
+      throw relayed(f, (status) => (status === 404 ? 'PaymentGone' : null), 'Payments are temporarily unavailable.');
     })));
   });
   /** The participant's payments, latest first. Those never paid are left out. */
@@ -198,19 +202,17 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     const id = (await participantOf(req, res)).requireLinkedFromSpa();
     const articleId = bodyUuid(req.body?.articleId);
     if (articleId == null) throw problem(400, 'Please choose a subscription.');
-    const outer = (f: unknown) => relay(f, (status) => (status === 409 ? 'You have already requested this subscription.'
-      : status === 422 ? 'This subscription cannot be requested.' : null), 'Requests are temporarily unavailable.');
+    const outer = (f: unknown) => relayed(f, (status) => (status === 409 ? 'AlreadyRequested' : status === 422 ? 'NotRequestable' : null), 'Requests are temporarily unavailable.');
     const item = (await catalogue(req).catch((f) => { throw outer(f); })).find((i) => i.id === articleId);
-    if (!item) throw problem(422, 'This subscription cannot be requested.');
-    if (item.kind === 'PROGRAM') throw problem(422, 'A programme is bought online.');
-    if (['PRODUCT', 'DIGITAL', 'EXERCISES'].includes(item.kind)) throw problem(422, 'A product is bought online.');
+    if (!item) throw refused(422, 'NotRequestable');
+    if (item.kind === 'PROGRAM') throw refused(422, 'ProgrammeOnline');
+    if (['PRODUCT', 'DIGITAL', 'EXERCISES'].includes(item.kind)) throw refused(422, 'ProductOnline');
     let request: Json;
     try {
       request = await customer.post(`/customers/${id}/subscription-requests`, services.of(req, { body: { articleId } }));
     } catch (failure) {
       // a trial refused: the participant has already been a customer (or has asked for it already)
-      throw outer(item.trial ? relay(failure, (status) => (status === 409
-        ? 'The trial is for newcomers: you have already been a customer, or asked for it.' : null), 'Requests are temporarily unavailable.')
+      throw outer(item.trial ? relayed(failure, (status) => (status === 409 ? 'TrialForNewcomers' : null), 'Requests are temporarily unavailable.')
         : failure);
     }
     res.status(201).json(toRequest(request, new Map([[item.id, { name: item.name, names: item.names }]])));
@@ -220,18 +222,17 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     const id = (await participantOf(req, res)).requireLinkedFromSpa();
     const request = uuid(req.params.request);
     await customer.delete(`/customers/${id}/subscription-requests/${request}`, services.of(req)).catch((f) => {
-      throw relay(f, (status) => (status === 404 ? 'This request no longer exists.'
-        : status === 422 ? 'This request has already been handled by the agency.' : null), 'Requests are temporarily unavailable.');
+      throw relayed(f, (status) => (status === 404 ? 'RequestGone' : status === 422 ? 'RequestHandled' : null), 'Requests are temporarily unavailable.');
     });
     res.status(204).end();
   });
 
   // the profile, held by pta-customer
-  const notFound = (status: number) => (status === 404 ? 'Your participant profile was not found. Please contact the agency.' : null);
+  const notFound = (status: number) => (status === 404 ? 'ProfileMissing' as const : null);
   const profileUnavailable = 'Your profile is temporarily unavailable.';
   api.get('/me/profile', async (req, res) => {
     const id = (await participantOf(req, res)).requireLinked();
-    const c = await customer.get<Json>(`/customers/${id}`, services.of(req)).catch((f) => { throw relay(f, notFound, profileUnavailable); });
+    const c = await customer.get<Json>(`/customers/${id}`, services.of(req)).catch((f) => { throw relayed(f, notFound, profileUnavailable); });
     res.json({
       firstName: c.firstName?.content ?? null, lastName: c.lastName?.content ?? null, email: c.email?.address ?? null,
       phone: c.phone?.number ?? null, delivery: c.delivery ?? null, billing: c.billing ?? null,
@@ -241,10 +242,10 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     const id = (await participantOf(req, res)).requireLinkedFromSpa();
     const email = bodyText(req.body?.email);
     const phone = bodyText(req.body?.phone);
-    if (blank(email) || blank(phone)) throw problem(400, 'Please give an e-mail address and a phone number.');
+    if (blank(email) || blank(phone)) throw refused(400, 'ContactMissing');
     await customer.patch(`/customers/${id}/connection`, services.of(req, { query: { email: email!.trim(), phone: phone!.trim() } }))
       .catch((f) => {
-        throw relay(f, (status) => (status === 400 ? 'Please check the e-mail address and the phone number.' : notFound(status)), profileUnavailable);
+        throw relayed(f, (status) => (status === 400 ? 'CheckContact' : notFound(status)), profileUnavailable);
       });
     res.status(204).end();
   });
@@ -252,13 +253,13 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     const id = (await participantOf(req, res)).requireLinkedFromSpa();
     const delivery = address(req.body?.delivery);
     const billing = address(req.body?.billing);
-    if (!complete(delivery)) throw problem(400, 'Please give a postcode, a town and a country.');
-    if (billing != null && !complete(billing)) throw problem(400, 'Please complete the billing address, or leave it empty.');
+    if (!complete(delivery)) throw refused(400, 'AddressMissing');
+    if (billing != null && !complete(billing)) throw refused(400, 'BillingIncomplete');
     // pta-customer reads an address as one comma-separated parameter
-    if (hasComma(delivery) || hasComma(billing)) throw problem(400, 'Addresses cannot contain commas.');
+    if (hasComma(delivery) || hasComma(billing)) throw refused(400, 'NoComma');
     const query = { delivery: asParameter(delivery!), billing: billing == null ? undefined : asParameter(billing) };
     await customer.patch(`/customers/${id}/location`, services.of(req, { query })).catch((f) => {
-      throw relay(f, (status) => (status === 400 ? 'Please check the address.' : notFound(status)), profileUnavailable);
+      throw relayed(f, (status) => (status === 400 ? 'CheckAddress' : notFound(status)), profileUnavailable);
     });
     res.status(204).end();
   });

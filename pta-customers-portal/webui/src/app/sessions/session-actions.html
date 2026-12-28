@@ -25,6 +25,8 @@
     }
   }
 }
-@if (error(); as message) {
-  <p class="error" role="alert">{{ message }}</p>
+@if (error(); as e) {
+  <p class="error" role="alert">{{ e.text }}
+    @if (e.noPass) { <a routerLink="/shop">{{ t('appointment.toShop') }}</a> }
+  </p>
 }

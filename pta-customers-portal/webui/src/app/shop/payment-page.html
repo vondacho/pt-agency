@@ -63,12 +63,24 @@
       @case ('EXPIRED') {
         <h1 id="payment-title">{{ t('payment.notCompleted') }}</h1>
         <p>{{ t('payment.closed') }}</p>
-        <p class="links"><a class="action is-primary" routerLink="/shop">{{ t('payment.backToShop') }}</a></p>
+        <p class="links">
+          @if (p.appointment) {
+            <a class="action is-primary" routerLink="/book">{{ t('payment.bookAnother') }}</a>
+          } @else {
+            <a class="action is-primary" routerLink="/shop">{{ t('payment.backToShop') }}</a>
+          }
+        </p>
       }
       @case ('FAILED') {
         <h1 id="payment-title">{{ t('payment.notCompleted') }}</h1>
         <p>{{ t('payment.refused') }}</p>
-        <p class="links"><a class="action is-primary" routerLink="/shop">{{ t('payment.backToShop') }}</a></p>
+        <p class="links">
+          @if (p.appointment) {
+            <a class="action is-primary" routerLink="/book">{{ t('payment.bookAnother') }}</a>
+          } @else {
+            <a class="action is-primary" routerLink="/shop">{{ t('payment.backToShop') }}</a>
+          }
+        </p>
       }
       @default {
         @if (gaveUp()) {

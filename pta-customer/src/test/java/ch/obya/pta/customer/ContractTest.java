@@ -8,6 +8,7 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -38,12 +39,14 @@ import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import ch.obya.pta.acceptance.MicrocksResource;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.domain.aggregate.Gift;
 import ch.obya.pta.customer.domain.aggregate.Invitation;
+import ch.obya.pta.customer.domain.entity.SubscriptionRequest;
 import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import ch.obya.pta.customer.domain.repository.GiftRepository;
 import ch.obya.pta.customer.domain.vo.CustomerId;
@@ -80,7 +83,9 @@ class ContractTest {
     static final String GIFT = "0e000000-0000-0000-0000-00000000000";
     static final String PAYMENT = "0d000000-0000-0000-0000-00000000000";
 
+    static final String BOB = "20000000-0000-0000-0000-00000000000b";
     static final String HUGO = "20000000-0000-0000-0000-00000000000c";
+    static final String CARLA = "20000000-0000-0000-0000-00000000000d";
 
     @Inject
     GiftRepository gifts;
@@ -108,23 +113,9 @@ class ContractTest {
         }
     }
 
-    /** Hugo, and the session he was offered. */
+    /** Hugo, and the session he was offered; Carla, whose card is used up. */
     @BeforeEach
-    void hugo() {
-        var hugo = new CustomerDocument();
-        hugo.id = HUGO;
-        hugo.salutation = "Mr";
-        hugo.firstName = "Hugo";
-        hugo.lastName = "Weber";
-        hugo.birth = LocalDate.of(1991, 5, 2);
-        hugo.gender = Person.Gender.MALE;
-        hugo.streetNo = "Rue du Lac 3";
-        hugo.zip = "1003";
-        hugo.city = "Lausanne";
-        hugo.region = "VD";
-        hugo.country = "CH";
-        hugo.email = "hugo@example.ch";
-        hugo.phone = "+41791000012";
+    void hugo_and_carla() {
         var pass = new CustomerDocument.SubscriptionDocument();
         pass.id = "40000000-0000-0000-0000-00000000000c";
         pass.articleId = "10000000-0000-0000-0000-000000000003";
@@ -134,14 +125,71 @@ class ContractTest {
         pass.quotaMax = 1;
         pass.credits = 1;
         pass.offered = true;
-        hugo.subscriptions.add(pass);
-        tenants.run(TenantId.of(Tenancy.FABIEN), () -> customers.save(hugo.toDomain())).await().atMost(Duration.ofSeconds(10));
+        save(client(HUGO, "Mr", "Hugo", "Weber", Person.Gender.MALE, "+41791000012"), pass);
+        var card = new CustomerDocument.SubscriptionDocument();
+        card.id = "40000000-0000-0000-0000-00000000000d";
+        card.articleId = "50000000-0000-0000-0000-000000000004";
+        card.validFrom = LocalDate.now().minusDays(60);
+        card.validTo = LocalDate.now().plusDays(304);
+        card.quotaMin = 0;
+        card.quotaMax = 10;
+        card.credits = 0;
+        save(client(CARLA, "Ms", "Carla", "Bianchi", Person.Gender.FEMALE, "+41791000013"), card);
+    }
+
+    /** Bob, who never bought anything; he may have asked for the monthly pass. */
+    private void bob(boolean asked) {
+        var bob = client(BOB, "Mr", "Bob", "Keller", Person.Gender.MALE, "+41797654321");
+        if (asked) {
+            var request = new CustomerDocument.RequestDocument();
+            request.id = "0b000000-0000-0000-0000-000000000001";
+            request.articleId = "50000000-0000-0000-0000-000000000003";
+            request.requestedAt = LocalDate.now().atTime(8, 0).toInstant(ZoneOffset.UTC);
+            request.status = SubscriptionRequest.Status.PENDING;
+            bob.requests.add(request);
+        }
+        save(bob);
+    }
+
+    /** What each example says Bob asked for already, in pta-customer and in Microcks. */
+    private void asTold(String example) {
+        var asked = example.equals("Bob waits for the monthly pass he asked for") || example.equals("Bob asks for it no more");
+        bob(asked);
+        var microcks = RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).contentType("application/json");
+        var requests = MICROCKS.getRestMockEndpoint(API, VERSION) + "/customers/" + BOB + "/subscription-requests";
+        if (asked) microcks.body("{\"articleId\":\"50000000-0000-0000-0000-000000000003\"}").post(requests).then().statusCode(201);
+        else microcks.delete(requests + "/0b000000-0000-0000-0000-000000000001").then().statusCode(200);
+    }
+
+    private static CustomerDocument client(String id, String salutation, String first, String last, Person.Gender gender, String phone) {
+        var client = new CustomerDocument();
+        client.id = id;
+        client.salutation = salutation;
+        client.firstName = first;
+        client.lastName = last;
+        client.birth = LocalDate.of(1991, 5, 2);
+        client.gender = gender;
+        client.streetNo = "Rue du Lac 3";
+        client.zip = "1003";
+        client.city = "Lausanne";
+        client.region = "VD";
+        client.country = "CH";
+        client.email = first.toLowerCase() + "@example.ch";
+        client.phone = phone;
+        return client;
+    }
+
+    private void save(CustomerDocument client, CustomerDocument.SubscriptionDocument... held) {
+        client.subscriptions.addAll(List.of(held));
+        tenants.run(TenantId.of(Tenancy.FABIEN), () -> customers.save(client.toDomain())).await().atMost(Duration.ofSeconds(10));
     }
 
     /** The other tests count the seeded clients only. */
     @AfterEach
-    void without_hugo() {
-        tenants.run(TenantId.of(Tenancy.FABIEN), () -> customers.remove(new CustomerId(UUID.fromString(HUGO)))).await().atMost(Duration.ofSeconds(10));
+    void without_them() {
+        for (var client : List.of(HUGO, CARLA)) {
+            tenants.run(TenantId.of(Tenancy.FABIEN), () -> customers.remove(new CustomerId(UUID.fromString(client)))).await().atMost(Duration.ofSeconds(10));
+        }
     }
 
     @BeforeAll
@@ -157,6 +205,7 @@ class ContractTest {
     @TestFactory
     Stream<DynamicTest> answers_follow_the_contract() {
         return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
+            bob(operation.startsWith("DELETE"));
             Testcontainers.exposeHostPorts(service.getPort());
             var result = MICROCKS.testEndpoint(new TestRequest.Builder()
                     .serviceId(API + ":" + VERSION)
@@ -173,11 +222,17 @@ class ContractTest {
     Stream<DynamicTest> examples_are_what_the_service_answers() {
         return operations().entrySet().stream().flatMap(operation -> operation.getValue().entrySet().stream()
                 .map(example -> DynamicTest.dynamicTest(example.getKey(), () -> {
+                    asTold(example.getKey());
                     var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
                     var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
                     assertThat(real.statusCode()).isEqualTo(mock.statusCode());
                     var said = JSON.readTree(mock.asString());
                     var answered = JSON.readTree(real.asString());
+                    if (example.getKey().equals("Bob asks for the monthly pass")) {
+                        // each request has its own
+                        assertThat(answered.get("id")).isNotNull();
+                        ((ObjectNode) said).remove("id");
+                    }
                     assertThat(holds(answered, said)).as("answered %s, the example says %s", answered, said).isTrue();
                 })));
     }

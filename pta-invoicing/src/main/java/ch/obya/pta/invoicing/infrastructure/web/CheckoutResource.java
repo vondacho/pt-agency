@@ -11,6 +11,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
@@ -89,6 +90,7 @@ public class CheckoutResource {
     @POST
     @Path("checkouts/appointments")
     @ResponseStatus(201)
+    @APIResponseSchema(value = OrderDto.class, responseCode = "201", responseDescription = "To be paid at checkoutUrl")
     public Uni<OrderDto> checkoutAppointment(NewAppointmentCheckout input) {
         if (input == null || input.customer() == null || input.article() == null || isBlank(input.format())
                 || input.session() == null || input.day() == null || isBlank(input.successUrl()) || isBlank(input.cancelUrl())) {
@@ -166,6 +168,7 @@ public class CheckoutResource {
     @POST
     @Path("checkouts")
     @ResponseStatus(201)
+    @APIResponseSchema(value = OrderDto.class, responseCode = "201", responseDescription = "To be paid at checkoutUrl")
     public Uni<OrderDto> checkout(NewCheckout input) {
         if (input == null || input.customer() == null || input.article() == null
                 || isBlank(input.successUrl()) || isBlank(input.cancelUrl())) {

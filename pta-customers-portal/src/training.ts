@@ -2,6 +2,7 @@ import type { Request, Response, Router } from 'express';
 import { isStatus, problem, relay, ServiceError, uuid } from '@pta/portal-kit';
 import type { Participant } from './participant.ts';
 import type { Services } from './services.ts';
+import { REFUSALS } from './refusals.ts';
 
 type Json = Record<string, any>;
 const PROGRAMMES_UNAVAILABLE = 'Your programmes are temporarily unavailable.';
@@ -81,7 +82,7 @@ export function trainingRoutes(api: Router, services: Services, participantOf: (
     const theirs = pick(req.body, ANSWERS);
     const saved = await training.put<Json>(`/customers/${id}/anamnesis`, services.of(req, { body: theirs })).catch((f) => {
       // pta-training's reason for refusing the answers (consent missing, figures out of range…), else unavailable
-      if (f instanceof ServiceError && f.status === 400) throw problem(400, f.detail() ?? 'Please check your answers.');
+      if (f instanceof ServiceError && f.status === 400) throw problem(400, f.detail() ?? REFUSALS.CheckAnswers, 'CheckAnswers');
       throw relay(f, () => null, PROFILE_UNAVAILABLE);
     });
     res.json(profileForTheClient(saved));
