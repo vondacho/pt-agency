@@ -53,10 +53,10 @@ public class ProgramService {
                 : Uni.join().all(list.stream().map(this::detailed).toList()).andFailFast());
     }
 
-    /** A new programme (a draft), by the coach {@code author}. */
+    /** A new programme, by the coach {@code author}: a draft, or assigned to its client at once. */
     public Uni<Program> create(Program draft, String author) {
         var program = new Program(UUID.randomUUID(), draft.customer(), draft.title(), draft.notes(), draft.weeks(),
-                draft.start(), Program.Status.DRAFT, draft.sessions(), author, Instant.now());
+                draft.start(), draft.status(), draft.sessions(), author, Instant.now());
         return known(program, List.of()).flatMap(programs::save);
     }
 

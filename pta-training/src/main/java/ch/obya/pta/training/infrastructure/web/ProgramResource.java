@@ -79,6 +79,10 @@ public class ProgramResource {
     @Path("/programs")
     @Consumes(MediaType.APPLICATION_JSON)
     @ResponseStatus(201)
+    @APIResponse(responseCode = "201", description = "Created",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Program.class)))
+    @APIResponse(responseCode = "400", description = "Not possible, e.g. assigned without an exercise",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Program> create(ProgramInput input) {
         if (input == null) throw new BadRequestException("The programme is required.");
         return service.create(input.toDraft(), input.author());
@@ -110,6 +114,8 @@ public class ProgramResource {
     @Path("/programs/{id}/copy")
     @Consumes(MediaType.APPLICATION_JSON)
     @ResponseStatus(201)
+    @APIResponse(responseCode = "201", description = "Copied",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Program.class)))
     public Uni<Program> copy(@RestPath UUID id, CopyInput input) {
         return service.copy(id, input == null ? null : input.customer(), input == null ? null : input.author());
     }

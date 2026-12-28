@@ -47,6 +47,13 @@ describe('AvailabilityPage', () => {
     expect([...page.querySelectorAll<HTMLInputElement>('input[type="number"]')].map(i => i.value)).toEqual(['30', '12']);
   });
 
+  it('shows how often appointments start when it is none of the usual choices', async () => {
+    const page = (await render({ ...lea, stepMinutes: 20 })).nativeElement as HTMLElement;
+    const step = page.querySelector<HTMLSelectElement>('.form select')!;
+    expect(step.value).toBe('20');
+    expect([...step.options].map(o => o.value)).toEqual(['15', '20', '30', '45', '60']);
+  });
+
   it('saves the changes as a whole', async () => {
     const fixture = await render(lea);
     const page = fixture.nativeElement as HTMLElement;

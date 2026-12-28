@@ -51,6 +51,7 @@ public class DevSeed {
     static List<CustomerDocument> customers(LocalDate today) {
         var alice = customer("20000000-0000-0000-0000-00000000000a", "Ms", "Alice", "Martin", LocalDate.of(1990, 4, 12),
                 Person.Gender.FEMALE, "Rue du Lac 12", "1003", "Lausanne", "VD", "alice@example.ch", "+41791234567");
+        alice.notes = "Weak lower back: core work before any lifting.";
         var pass = new CustomerDocument.SubscriptionDocument();
         pass.id = "40000000-0000-0000-0000-000000000001";
         pass.articleId = "50000000-0000-0000-0000-000000000001";

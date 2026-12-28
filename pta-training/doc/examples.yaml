@@ -106,6 +106,36 @@ operations:
         status: '404'
         mediaType: application/problem+json
         body: { status: 404 }
+    Hugo should see a doctor first:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { customer: 20000000-0000-0000-0000-00000000000c, version: 1, goals: [STRENGTH], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 45, equipment: [NONE, DUMBBELLS], conditions: [KNEE], injuries: My left knee hurts on the stairs., screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: true, SUPERVISED_ONLY: false }, consent: { at: '2026-11-30T18:00:00Z', text: health-data-2026-12 }, submittedAt: '2026-11-30T18:00:00Z', doctorFirst: true, reviewed: false }
+    Julien's profile was reviewed:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { customer: 20000000-0000-0000-0000-000000000002, version: 2, goals: [CARDIO], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 60, equipment: [NONE], conditions: [KNEE], screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: false, SUPERVISED_ONLY: false }, consent: { at: '2026-12-01T18:00:00Z', text: health-data-2026-12 }, submittedAt: '2026-12-01T18:00:00Z', review: { coach: c0000000-0000-0000-0000-000000000002, at: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", notes: Start with the box squat. }, doctorFirst: false, reviewed: true }
+    Julien's new answers wait for his coach:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { customer: 20000000-0000-0000-0000-000000000002, version: 2, goals: [WEIGHT_LOSS], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 30, equipment: [NONE], conditions: [], screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: false, SUPERVISED_ONLY: false }, consent: { text: health-data-2026-12 }, submittedAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", doctorFirst: false, reviewed: false }
   'PUT /customers/{customer}/anamnesis':
     Bob sends his answers:
       request:
@@ -131,6 +161,18 @@ operations:
         status: '400'
         mediaType: application/problem+json
         body: { status: 400, detail: Between 1 and 14 sessions a week. }
+    Julien sends new answers:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { goals: [WEIGHT_LOSS], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 30, equipment: [], conditions: [], screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: false, SUPERVISED_ONLY: false }, consent: true }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { customer: 20000000-0000-0000-0000-000000000002, version: 2, goals: [WEIGHT_LOSS], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 30, equipment: [NONE], conditions: [], screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: false, SUPERVISED_ONLY: false }, consent: { text: health-data-2026-12 }, submittedAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", doctorFirst: false, reviewed: false }
   'DELETE /customers/{customer}/anamnesis':
     Julien erases his profile:
       request:
@@ -184,3 +226,268 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+  'POST /customers/{customer}/anamnesis/review':
+    Marco reviews Julien's profile:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { goals: [CARDIO], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 60, equipment: [], conditions: [KNEE], injuries: '', medications: '', notes: '', reviewNotes: Start with the box squat., coach: c0000000-0000-0000-0000-000000000002, read: { version: 1, submittedAt: '2026-12-01T18:00:00Z' } }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { customer: 20000000-0000-0000-0000-000000000002, version: 2, goals: [CARDIO], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 60, equipment: [NONE], conditions: [KNEE], screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: false, SUPERVISED_ONLY: false }, consent: { at: '2026-12-01T18:00:00Z', text: health-data-2026-12 }, submittedAt: '2026-12-01T18:00:00Z', review: { coach: c0000000-0000-0000-0000-000000000002, at: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", notes: Start with the box squat. }, doctorFirst: false, reviewed: true }
+    The profile changed since Marco read it:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { goals: [CARDIO], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 60, equipment: [], conditions: [KNEE], injuries: '', medications: '', notes: '', reviewNotes: Start with the box squat., coach: c0000000-0000-0000-0000-000000000002, read: { version: 1, submittedAt: '2026-11-15T18:00:00Z' } }
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: ProfileChanged, detail: 'This profile changed since you opened it: read the new one, then review it.' }
+  'GET /customers/{customer}/anamnesis/history':
+    Alice's was sent, then reviewed:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { version: 2, submittedAt: '2026-12-01T18:00:00Z', review: { coach: fabien, at: '2026-12-03T09:00:00Z', notes: 'Weak lower back: start slowly.' }, doctorFirst: false, reviewed: true }
+          - { version: 1, submittedAt: '2026-12-01T18:00:00Z', doctorFirst: false, reviewed: false }
+    Julien's was sent:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { version: 1, submittedAt: '2026-12-01T18:00:00Z', doctorFirst: false, reviewed: false }
+    Hugo's was sent:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { version: 1, submittedAt: '2026-11-30T18:00:00Z', doctorFirst: true, reviewed: false }
+    Bob sent none:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+  'GET /anamneses/to-review':
+    Hugo's, then Julien's:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { customer: 20000000-0000-0000-0000-00000000000c, version: 1, goals: [STRENGTH], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 45, equipment: [NONE, DUMBBELLS], conditions: [KNEE], injuries: My left knee hurts on the stairs., screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: true, SUPERVISED_ONLY: false }, consent: { at: '2026-11-30T18:00:00Z', text: health-data-2026-12 }, submittedAt: '2026-11-30T18:00:00Z', doctorFirst: true, reviewed: false }
+          - { customer: 20000000-0000-0000-0000-000000000002, version: 1, goals: [CARDIO], level: BEGINNER, sessionsPerWeek: 2, minutesPerSession: 60, equipment: [NONE], conditions: [], screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: false, SUPERVISED_ONLY: false }, consent: { at: '2026-12-01T18:00:00Z', text: health-data-2026-12 }, submittedAt: '2026-12-01T18:00:00Z', doctorFirst: false, reviewed: false }
+  'GET /customers/{customer}/exercises':
+    How the library fits Hugo:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { exercise: { id: 70000000-0000-0000-0000-000000000003, name: { en: "Push-up", fr: "Pompe" }, description: { en: "The classic: body in a line, chest to the floor." }, level: BEGINNER, patterns: [PUSH], equipment: [NONE], contraindications: [WRIST, SHOULDER], pictures: [] }, suitable: true, levelOk: true, equipmentOk: true, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000001, name: { en: "Goblet squat", fr: "Squat goblet" }, description: { en: "Squat holding a dumbbell against the chest." }, level: BEGINNER, patterns: [SQUAT], equipment: [DUMBBELLS], contraindications: [KNEE], pictures: [] }, suitable: false, levelOk: true, equipmentOk: true, flags: [KNEE] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000002, name: { en: "Romanian deadlift", fr: "Soulevé de terre roumain" }, description: { en: "Hip hinge with a barbell, knees softly bent." }, level: INTERMEDIATE, patterns: [HINGE], equipment: [BARBELL], contraindications: [LOWER_BACK], pictures: [] }, suitable: false, levelOk: false, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000004, name: { en: "Pull-up", fr: "Traction" }, description: { en: "Pull the body up to the bar, chin over it." }, level: ADVANCED, patterns: [PULL], equipment: [PULL_UP_BAR], contraindications: [SHOULDER], pictures: [] }, suitable: false, levelOk: false, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000005, name: { en: "Plank", fr: "Gainage" }, description: { en: "Hold the body in a line on the forearms." }, level: BEGINNER, patterns: [ISOMETRIC], equipment: [MAT], contraindications: [PREGNANCY], pictures: [] }, suitable: false, levelOk: true, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000006, name: { en: "Farmer's carry", fr: "Marche du fermier" }, description: { en: "Walk tall with a heavy weight in each hand." }, level: INTERMEDIATE, patterns: [CARRY], equipment: [DUMBBELLS], contraindications: [LOWER_BACK, HYPERTENSION], pictures: [] }, suitable: false, levelOk: false, equipmentOk: true, flags: [] }
+    How the library fits Alice:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { exercise: { id: 70000000-0000-0000-0000-000000000003, name: { en: "Push-up", fr: "Pompe" }, description: { en: "The classic: body in a line, chest to the floor." }, level: BEGINNER, patterns: [PUSH], equipment: [NONE], contraindications: [WRIST, SHOULDER], pictures: [] }, suitable: true, levelOk: true, equipmentOk: true, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000005, name: { en: "Plank", fr: "Gainage" }, description: { en: "Hold the body in a line on the forearms." }, level: BEGINNER, patterns: [ISOMETRIC], equipment: [MAT], contraindications: [PREGNANCY], pictures: [] }, suitable: true, levelOk: true, equipmentOk: true, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000001, name: { en: "Goblet squat", fr: "Squat goblet" }, description: { en: "Squat holding a dumbbell against the chest." }, level: BEGINNER, patterns: [SQUAT], equipment: [DUMBBELLS], contraindications: [KNEE], pictures: [] }, suitable: false, levelOk: true, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000002, name: { en: "Romanian deadlift", fr: "Soulevé de terre roumain" }, description: { en: "Hip hinge with a barbell, knees softly bent." }, level: INTERMEDIATE, patterns: [HINGE], equipment: [BARBELL], contraindications: [LOWER_BACK], pictures: [] }, suitable: false, levelOk: true, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000004, name: { en: "Pull-up", fr: "Traction" }, description: { en: "Pull the body up to the bar, chin over it." }, level: ADVANCED, patterns: [PULL], equipment: [PULL_UP_BAR], contraindications: [SHOULDER], pictures: [] }, suitable: false, levelOk: false, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000006, name: { en: "Farmer's carry", fr: "Marche du fermier" }, description: { en: "Walk tall with a heavy weight in each hand." }, level: INTERMEDIATE, patterns: [CARRY], equipment: [DUMBBELLS], contraindications: [LOWER_BACK, HYPERTENSION], pictures: [] }, suitable: false, levelOk: true, equipmentOk: false, flags: [] }
+    How the library fits Julien:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { exercise: { id: 70000000-0000-0000-0000-000000000003, name: { en: "Push-up", fr: "Pompe" }, description: { en: "The classic: body in a line, chest to the floor." }, level: BEGINNER, patterns: [PUSH], equipment: [NONE], contraindications: [WRIST, SHOULDER], pictures: [] }, suitable: true, levelOk: true, equipmentOk: true, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000001, name: { en: "Goblet squat", fr: "Squat goblet" }, description: { en: "Squat holding a dumbbell against the chest." }, level: BEGINNER, patterns: [SQUAT], equipment: [DUMBBELLS], contraindications: [KNEE], pictures: [] }, suitable: false, levelOk: true, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000002, name: { en: "Romanian deadlift", fr: "Soulevé de terre roumain" }, description: { en: "Hip hinge with a barbell, knees softly bent." }, level: INTERMEDIATE, patterns: [HINGE], equipment: [BARBELL], contraindications: [LOWER_BACK], pictures: [] }, suitable: false, levelOk: false, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000004, name: { en: "Pull-up", fr: "Traction" }, description: { en: "Pull the body up to the bar, chin over it." }, level: ADVANCED, patterns: [PULL], equipment: [PULL_UP_BAR], contraindications: [SHOULDER], pictures: [] }, suitable: false, levelOk: false, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000005, name: { en: "Plank", fr: "Gainage" }, description: { en: "Hold the body in a line on the forearms." }, level: BEGINNER, patterns: [ISOMETRIC], equipment: [MAT], contraindications: [PREGNANCY], pictures: [] }, suitable: false, levelOk: true, equipmentOk: false, flags: [] }
+          - { exercise: { id: 70000000-0000-0000-0000-000000000006, name: { en: "Farmer's carry", fr: "Marche du fermier" }, description: { en: "Walk tall with a heavy weight in each hand." }, level: INTERMEDIATE, patterns: [CARRY], equipment: [DUMBBELLS], contraindications: [LOWER_BACK, HYPERTENSION], pictures: [] }, suitable: false, levelOk: false, equipmentOk: false, flags: [] }
+    Nothing to compare the library with:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '404'
+        mediaType: application/problem+json
+        body: { status: 404 }
+  'GET /exercises':
+    Fabien's library:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 70000000-0000-0000-0000-000000000003, name: { en: "Push-up", fr: "Pompe" }, description: { en: "The classic: body in a line, chest to the floor." }, level: BEGINNER, patterns: [PUSH], equipment: [NONE], contraindications: [WRIST, SHOULDER], pictures: [] }
+          - { id: 70000000-0000-0000-0000-000000000001, name: { en: "Goblet squat", fr: "Squat goblet" }, description: { en: "Squat holding a dumbbell against the chest." }, level: BEGINNER, patterns: [SQUAT], equipment: [DUMBBELLS], contraindications: [KNEE], pictures: [] }
+          - { id: 70000000-0000-0000-0000-000000000002, name: { en: "Romanian deadlift", fr: "Soulevé de terre roumain" }, description: { en: "Hip hinge with a barbell, knees softly bent." }, level: INTERMEDIATE, patterns: [HINGE], equipment: [BARBELL], contraindications: [LOWER_BACK], pictures: [] }
+          - { id: 70000000-0000-0000-0000-000000000004, name: { en: "Pull-up", fr: "Traction" }, description: { en: "Pull the body up to the bar, chin over it." }, level: ADVANCED, patterns: [PULL], equipment: [PULL_UP_BAR], contraindications: [SHOULDER], pictures: [] }
+          - { id: 70000000-0000-0000-0000-000000000005, name: { en: "Plank", fr: "Gainage" }, description: { en: "Hold the body in a line on the forearms." }, level: BEGINNER, patterns: [ISOMETRIC], equipment: [MAT], contraindications: [PREGNANCY], pictures: [] }
+          - { id: 70000000-0000-0000-0000-000000000006, name: { en: "Farmer's carry", fr: "Marche du fermier" }, description: { en: "Walk tall with a heavy weight in each hand." }, level: INTERMEDIATE, patterns: [CARRY], equipment: [DUMBBELLS], contraindications: [LOWER_BACK, HYPERTENSION], pictures: [] }
+  'GET /programs':
+    Alice's programmes:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 72000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000a, title: 'Strong back, 6 weeks', notes: Two sessions a week. Add 1 kg to the squat when all sets feel easy., weeks: 6, start: '2026-12-01', status: ASSIGNED, sessions: [{ name: A — legs and core, notes: Warm up 10 minutes first., blocks: [{ exercise: 70000000-0000-0000-0000-000000000001, sets: 3, reps: 10, load: 12 kg, tempo: 3-1-1, restSeconds: 90, notes: 'Heels down, chest up.' }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 3, seconds: 30, restSeconds: 60 }] }, { name: B — upper body, blocks: [{ exercise: 70000000-0000-0000-0000-000000000003, sets: 3, reps: 8, load: body weight, restSeconds: 90, notes: On the knees if needed. }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 2, seconds: 40, restSeconds: 60 }] }], author: fabien, updatedAt: '2026-12-01T10:00:00Z' }
+    Hugo has none yet:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+    Fabien's templates:
+      request:
+        parameters:
+          templates: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 72000000-0000-0000-0000-000000000021, title: 'First steps, 4 weeks', weeks: 4, status: DRAFT, sessions: [{ name: A, blocks: [{ exercise: 70000000-0000-0000-0000-000000000003, sets: 3, reps: 8, restSeconds: 60 }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 3, seconds: 20, restSeconds: 60 }] }], author: fabien, updatedAt: '2026-12-01T10:00:00Z' }
+  'GET /programs/{id}':
+    Alice's programme:
+      request:
+        parameters:
+          id: 72000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { program: { id: 72000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000a, title: 'Strong back, 6 weeks', notes: Two sessions a week. Add 1 kg to the squat when all sets feel easy., weeks: 6, start: '2026-12-01', status: ASSIGNED, sessions: [{ name: A — legs and core, notes: Warm up 10 minutes first., blocks: [{ exercise: 70000000-0000-0000-0000-000000000001, sets: 3, reps: 10, load: 12 kg, tempo: 3-1-1, restSeconds: 90, notes: 'Heels down, chest up.' }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 3, seconds: 30, restSeconds: 60 }] }, { name: B — upper body, blocks: [{ exercise: 70000000-0000-0000-0000-000000000003, sets: 3, reps: 8, load: body weight, restSeconds: 90, notes: On the knees if needed. }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 2, seconds: 40, restSeconds: 60 }] }], author: fabien, updatedAt: '2026-12-01T10:00:00Z' }, exercises: { 70000000-0000-0000-0000-000000000001: { id: 70000000-0000-0000-0000-000000000001, name: { en: "Goblet squat", fr: "Squat goblet" }, description: { en: "Squat holding a dumbbell against the chest." }, level: BEGINNER, patterns: [SQUAT], equipment: [DUMBBELLS], contraindications: [KNEE], pictures: [] }, 70000000-0000-0000-0000-000000000003: { id: 70000000-0000-0000-0000-000000000003, name: { en: "Push-up", fr: "Pompe" }, description: { en: "The classic: body in a line, chest to the floor." }, level: BEGINNER, patterns: [PUSH], equipment: [NONE], contraindications: [WRIST, SHOULDER], pictures: [] }, 70000000-0000-0000-0000-000000000005: { id: 70000000-0000-0000-0000-000000000005, name: { en: "Plank", fr: "Gainage" }, description: { en: "Hold the body in a line on the forearms." }, level: BEGINNER, patterns: [ISOMETRIC], equipment: [MAT], contraindications: [PREGNANCY], pictures: [] } } }
+    Bob's draft:
+      request:
+        parameters:
+          id: 72000000-0000-0000-0000-000000000022
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { program: { id: 72000000-0000-0000-0000-000000000022, customer: 20000000-0000-0000-0000-00000000000b, title: 'First steps, 4 weeks', weeks: 4, start: '{{now(yyyy-MM-dd)}}', status: DRAFT, sessions: [{ name: A, blocks: [{ exercise: 70000000-0000-0000-0000-000000000003, sets: 3, reps: 8, restSeconds: 60 }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 3, seconds: 20, restSeconds: 60 }] }], author: c0000000-0000-0000-0000-000000000002, updatedAt: '2026-12-01T10:00:00Z' }, exercises: { 70000000-0000-0000-0000-000000000003: { id: 70000000-0000-0000-0000-000000000003, name: { en: "Push-up", fr: "Pompe" }, description: { en: "The classic: body in a line, chest to the floor." }, level: BEGINNER, patterns: [PUSH], equipment: [NONE], contraindications: [WRIST, SHOULDER], pictures: [] }, 70000000-0000-0000-0000-000000000005: { id: 70000000-0000-0000-0000-000000000005, name: { en: "Plank", fr: "Gainage" }, description: { en: "Hold the body in a line on the forearms." }, level: BEGINNER, patterns: [ISOMETRIC], equipment: [MAT], contraindications: [PREGNANCY], pictures: [] } } }
+  'POST /programs':
+    Marco writes a programme for Hugo and assigns it:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { customer: 20000000-0000-0000-0000-00000000000c, title: Back in shape, weeks: 4, status: ASSIGNED, sessions: [{ name: A, blocks: [{ exercise: 70000000-0000-0000-0000-000000000003, sets: 4, reps: 12, restSeconds: 90 }] }], author: c0000000-0000-0000-0000-000000000002 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 72000000-0000-0000-0000-000000000023, customer: 20000000-0000-0000-0000-00000000000c, title: 'Back in shape', weeks: 4, status: ASSIGNED, sessions: [{ name: A, blocks: [{ exercise: 70000000-0000-0000-0000-000000000003, sets: 4, reps: 12, restSeconds: 90 }] }], author: c0000000-0000-0000-0000-000000000002, updatedAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}" }
+    A programme to follow has exercises:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { customer: 20000000-0000-0000-0000-00000000000c, title: Back in shape, weeks: 4, status: ASSIGNED, sessions: [{ name: A, blocks: [] }], author: c0000000-0000-0000-0000-000000000002 }
+      response:
+        status: '400'
+        mediaType: application/problem+json
+        body: { status: 400, detail: A programme to follow has exercises. }
+  'PUT /programs/{id}':
+    Marco takes Alice's programme back:
+      request:
+        parameters:
+          id: 72000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { title: 'Strong back, 6 weeks', notes: Two sessions a week. Add 1 kg to the squat when all sets feel easy., weeks: 6, start: '2026-12-01', status: DRAFT, sessions: [{ name: A — legs and core, notes: Warm up 10 minutes first., blocks: [{ exercise: 70000000-0000-0000-0000-000000000001, sets: 3, reps: 10, load: 12 kg, tempo: 3-1-1, restSeconds: 90, notes: 'Heels down, chest up.' }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 3, seconds: 30, restSeconds: 60 }] }, { name: B — upper body, blocks: [{ exercise: 70000000-0000-0000-0000-000000000003, sets: 3, reps: 8, load: body weight, restSeconds: 90, notes: On the knees if needed. }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 2, seconds: 40, restSeconds: 60 }] }] }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 72000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000a, title: 'Strong back, 6 weeks', notes: Two sessions a week. Add 1 kg to the squat when all sets feel easy., weeks: 6, start: '2026-12-01', status: DRAFT, sessions: [{ name: A — legs and core, notes: Warm up 10 minutes first., blocks: [{ exercise: 70000000-0000-0000-0000-000000000001, sets: 3, reps: 10, load: 12 kg, tempo: 3-1-1, restSeconds: 90, notes: 'Heels down, chest up.' }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 3, seconds: 30, restSeconds: 60 }] }, { name: B — upper body, blocks: [{ exercise: 70000000-0000-0000-0000-000000000003, sets: 3, reps: 8, load: body weight, restSeconds: 90, notes: On the knees if needed. }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 2, seconds: 40, restSeconds: 60 }] }], author: fabien, updatedAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}" }
+  'DELETE /programs/{id}':
+    Marco removes Alice's programme:
+      request:
+        parameters:
+          id: 72000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
+  'POST /programs/{id}/copy':
+    Marco starts Bob's from a template:
+      request:
+        parameters:
+          id: 72000000-0000-0000-0000-000000000021
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { customer: 20000000-0000-0000-0000-00000000000b, author: c0000000-0000-0000-0000-000000000002 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 72000000-0000-0000-0000-000000000022, customer: 20000000-0000-0000-0000-00000000000b, title: 'First steps, 4 weeks', weeks: 4, start: '{{now(yyyy-MM-dd)}}', status: DRAFT, sessions: [{ name: A, blocks: [{ exercise: 70000000-0000-0000-0000-000000000003, sets: 3, reps: 8, restSeconds: 60 }, { exercise: 70000000-0000-0000-0000-000000000005, sets: 3, seconds: 20, restSeconds: 60 }] }], author: c0000000-0000-0000-0000-000000000002, updatedAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}" }

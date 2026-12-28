@@ -27,6 +27,15 @@ describe('access', () => {
     expect((await request(ws.app).get('/api/agenda').set('Cookie', alice)).status).toBe(403);
   });
 
+  it('tells a coach of other businesses only that they are one', async () => {
+    ws.stub.on('GET', '/platform/instructors', { json: [{ business: 'fabien-gerard', id: 'i2', name: 'Marco Rossi' }] });
+    const marco = ws.as('marco', { 'fabien-gerard': ['coach'] });
+    expect((await request(ws.app).get('/api/me').set('Cookie', marco)).body).toMatchObject({ coach: false, coachElsewhere: true, businesses: [] });
+    expect((await request(ws.app).get('/api/agenda').set('Cookie', marco)).status).toBe(403);
+    ws.stub.reset();
+    expect((await request(ws.app).get('/api/me').set('Cookie', marco)).body).toMatchObject({ coach: false, coachElsewhere: false });
+  });
+
   it('takes staff for no coach', async () => {
     expect((await request(ws.app).get('/api/agenda').set('Cookie', ws.as('dana', { 'lucia-nunez': ['staff'] }))).status).toBe(403);
   });

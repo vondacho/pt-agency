@@ -17,6 +17,7 @@ export const en = {
     remove: 'Remove',
     from: 'From',
     to: 'To',
+    tryAgain: "Try again",
   },
   app: {
     sub: 'Coach workspace',
@@ -26,6 +27,8 @@ export const en = {
     notCoachOf: "Your account is a coach's, but not one of {business}. Open the workspace of a business you coach for, or ask {business} to add you to its coaches.",
     noAccessTitle: 'No access to the coach workspace',
     noAccess: "Your account is not a coach's. If you should have access, please ask the business you coach for.",
+    unavailableTitle: "The coach workspace is temporarily unavailable",
+    unavailable: "Your access could not be checked. Please try again in a moment.",
   },
   nav: {
     agenda: 'Agenda',
@@ -438,6 +441,9 @@ export const en = {
     removeConfirm: "Remove this programme for good?",
     remove: "Remove the programme",
     noneForClient: "No programme for this client yet.",
+    unreadable: "The programmes cannot be read for now.",
+    profileUnreadable: "This client’s training profile cannot be read for now: the exercises are not checked against their health, their level or their equipment.",
+    noProfile: "This client has no training profile: the exercises are not checked against their health, their level or their equipment.",
     newForClient: "New programme",
     fromTemplate: "From a template",
     status: {

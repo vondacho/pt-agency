@@ -192,6 +192,126 @@ operations:
         mediaType: application/json
         body:
           - { id: ec000000-0000-0000-0000-000000000010, title: Small group HIIT, day: '{{now(yyyy-MM-dd,6H)}}', start: '{{now(HH,6H)}}:00:00', stop: '{{now(HH,6H)}}:45:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, participantBooking: DONE }
+    Marco's sessions yesterday:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,-1d)}}'
+          to: '{{now(yyyy-MM-dd,-1d)}}'
+          instructor: 60000000-0000-0000-0000-000000000002
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000011, title: Small group HIIT, day: '{{yesterday}}', start: '18:00:00', stop: '19:00:00', location: Studio B, minSeats: 1, maxSeats: 2, bookedSeats: 2, availableSeats: 0, waitlisted: 1, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+    Marco's sessions today:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd)}}'
+          to: '{{now(yyyy-MM-dd)}}'
+          instructor: 60000000-0000-0000-0000-000000000002
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000002, title: Mobility & stretching, day: '{{now(yyyy-MM-dd)}}', start: '19:00:00', stop: '20:00:00', location: Studio A, minSeats: 1, maxSeats: 12, bookedSeats: 1, availableSeats: 11, waitlisted: 0, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000003, title: Small group HIIT, day: '{{now(yyyy-MM-dd)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000001, title: Bootcamp, day: '{{now(yyyy-MM-dd)}}', start: '21:00:00', stop: '22:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000002 }
+    Marco's sessions tomorrow:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,1d)}}'
+          to: '{{now(yyyy-MM-dd,1d)}}'
+          instructor: 60000000-0000-0000-0000-000000000002
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000013, title: Personal training, day: '{{now(yyyy-MM-dd,1d)}}', start: '08:00:00', stop: '09:00:00', location: Online, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, instructor: Marco Rossi, format: REMOTE, people: 1 }
+          - { id: ec000000-0000-0000-0000-000000000012, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,1d)}}', start: '18:00:00', stop: '19:00:00', location: Studio A, minSeats: 1, maxSeats: 2, bookedSeats: 2, availableSeats: 0, waitlisted: 1, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+    Marco's session the day after tomorrow:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,2d)}}'
+          to: '{{now(yyyy-MM-dd,2d)}}'
+          instructor: 60000000-0000-0000-0000-000000000002
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000014, title: Bootcamp, day: '{{now(yyyy-MM-dd,2d)}}', start: '12:15:00', stop: '13:00:00', location: City park, minSeats: 3, maxSeats: 20, bookedSeats: 1, availableSeats: 19, waitlisted: 0, confirmed: false, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000002 }
+    Marco leads nothing that day:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,9d)}}'
+          to: '{{now(yyyy-MM-dd,9d)}}'
+          instructor: 60000000-0000-0000-0000-000000000002
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+    Marco's sessions around today:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,-1d)}}'
+          to: '{{now(yyyy-MM-dd,2d)}}'
+          instructor: 60000000-0000-0000-0000-000000000002
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000011, title: Small group HIIT, day: '{{yesterday}}', start: '18:00:00', stop: '19:00:00', location: Studio B, minSeats: 1, maxSeats: 2, bookedSeats: 2, availableSeats: 0, waitlisted: 1, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000002, title: Mobility & stretching, day: '{{now(yyyy-MM-dd)}}', start: '19:00:00', stop: '20:00:00', location: Studio A, minSeats: 1, maxSeats: 12, bookedSeats: 1, availableSeats: 11, waitlisted: 0, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000003, title: Small group HIIT, day: '{{now(yyyy-MM-dd)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000001, title: Bootcamp, day: '{{now(yyyy-MM-dd)}}', start: '21:00:00', stop: '22:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000002 }
+          - { id: ec000000-0000-0000-0000-000000000013, title: Personal training, day: '{{now(yyyy-MM-dd,1d)}}', start: '08:00:00', stop: '09:00:00', location: Online, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, instructor: Marco Rossi, format: REMOTE, people: 1 }
+          - { id: ec000000-0000-0000-0000-000000000012, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,1d)}}', start: '18:00:00', stop: '19:00:00', location: Studio A, minSeats: 1, maxSeats: 2, bookedSeats: 2, availableSeats: 0, waitlisted: 1, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000014, title: Bootcamp, day: '{{now(yyyy-MM-dd,2d)}}', start: '12:15:00', stop: '13:00:00', location: City park, minSeats: 3, maxSeats: 20, bookedSeats: 1, availableSeats: 19, waitlisted: 0, confirmed: false, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000002 }
+    Léa's session today:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd)}}'
+          to: '{{now(yyyy-MM-dd)}}'
+          instructor: 60000000-0000-0000-0000-000000000001
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000015, title: Mobility & stretching, day: '{{now(yyyy-MM-dd)}}', start: '09:00:00', stop: '10:00:00', location: Studio A, minSeats: 1, maxSeats: 12, bookedSeats: 0, availableSeats: 12, waitlisted: 0, confirmed: false, instructor: Léa Dubois, venue: 70000000-0000-0000-0000-000000000001 }
+    Léa's session today at Lucia's:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd)}}'
+          to: '{{now(yyyy-MM-dd)}}'
+          instructor: 61000000-0000-0000-0000-000000000002
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000016, title: Zumba Gold, day: '{{now(yyyy-MM-dd)}}', start: '10:00:00', stop: '11:00:00', location: Salle de danse, minSeats: 1, maxSeats: 15, bookedSeats: 0, availableSeats: 15, waitlisted: 0, confirmed: false, instructor: Léa Dubois }
   'GET /sessions/{id}/details':
     Tonight's Bootcamp:
       request:
@@ -360,6 +480,45 @@ operations:
           instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
           cancellationHours: 12
           cancellableUntil: '{{now(yyyy-MM-dd,-6H)}}T{{now(HH,-6H)}}:00:00'
+    Yesterday's HIIT:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000011
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000011, title: Small group HIIT, day: '{{yesterday}}', start: '18:00:00', stop: '19:00:00', location: Studio B, minSeats: 1, maxSeats: 2, bookedSeats: 2, availableSeats: 0, waitlisted: 1, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+          articleId: 10000000-0000-0000-0000-000000000002
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+    Tomorrow's Mobility:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000012
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000012, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,1d)}}', start: '18:00:00', stop: '19:00:00', location: Studio A, minSeats: 1, maxSeats: 2, bookedSeats: 2, availableSeats: 0, waitlisted: 1, confirmed: true, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000001 }
+          articleId: 10000000-0000-0000-0000-000000000004
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+    The Bootcamp of the day after tomorrow:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000014
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000014, title: Bootcamp, day: '{{now(yyyy-MM-dd,2d)}}', start: '12:15:00', stop: '13:00:00', location: City park, minSeats: 3, maxSeats: 20, bookedSeats: 1, availableSeats: 19, waitlisted: 0, confirmed: false, instructor: Marco Rossi, venue: 70000000-0000-0000-0000-000000000002 }
+          articleId: 10000000-0000-0000-0000-000000000003
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
   'GET /sessions/{id}/bookings':
     Tonight's Bootcamp:
       request:
@@ -395,6 +554,85 @@ operations:
         mediaType: application/json
         body:
           - { session: { id: ec000000-0000-0000-0000-000000000004 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
+    Yesterday's HIIT:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000011
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000011 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
+          - { session: { id: ec000000-0000-0000-0000-000000000011 }, participant: { id: 20000000-0000-0000-0000-00000000000b }, status: DONE }
+          - { session: { id: ec000000-0000-0000-0000-000000000011 }, participant: { id: 20000000-0000-0000-0000-00000000000d }, status: WAITING }
+    Tomorrow's Mobility:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000012
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000012 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
+          - { session: { id: ec000000-0000-0000-0000-000000000012 }, participant: { id: 20000000-0000-0000-0000-00000000000b }, status: DONE }
+          - { session: { id: ec000000-0000-0000-0000-000000000012 }, participant: { id: 20000000-0000-0000-0000-00000000000d }, status: WAITING }
+    Tomorrow's online training:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000013
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000013 }, participant: { id: 20000000-0000-0000-0000-00000000000d }, status: DONE }
+    The Bootcamp of the day after tomorrow:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000014
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000014 }, participant: { id: 20000000-0000-0000-0000-00000000000c }, status: PREBOOKED }
+    Nobody booked Léa's:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000015
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+    Nobody booked Léa's at Lucia's:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000016
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+    Tonight's HIIT:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000003
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000003 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
   'GET /sessions/{id}/following':
     Next week's HIIT:
       request:
@@ -427,7 +665,7 @@ operations:
         status: '200'
         mediaType: application/json
         body:
-          - { id: 70000000-0000-0000-0000-000000000001, name: PT Agency studio }
+          - { id: 70000000-0000-0000-0000-000000000001, name: PT Agency studio, address: 'Rue du Lac 12, 1003 Lausanne', accessNotes: 'Ground floor, entrance on the courtyard. Studio A on the left, Studio B at the end of the corridor. Changing rooms and showers on site.', mapUrl: 'https://www.openstreetmap.org/search?query=Rue%20du%20Lac%2012%2C%201003%20Lausanne' }
   'DELETE /sessions/{id}':
     Tonight's Bootcamp:
       request:
@@ -804,3 +1042,195 @@ operations:
         status: '201'
         mediaType: application/json
         body: { id: '{{uuid()}}', title: Personal training, day: '{{day}}', start: '16:00:00', stop: '17:00:00', location: Online, format: REMOTE, people: 1, meetingUrl: 'https://meet.test/pta-training' }
+  'PUT /sessions/{id}/bookings/{participant}/attendance':
+    Alice came:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000011
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { attendance: ATTENDED }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { session: { id: ec000000-0000-0000-0000-000000000011 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE, attendance: ATTENDED }
+    Alice did not come:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000011
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { attendance: NO_SHOW }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { session: { id: ec000000-0000-0000-0000-000000000011 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE, attendance: NO_SHOW }
+    Bob did not come:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000011
+          participant: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { attendance: NO_SHOW }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { session: { id: ec000000-0000-0000-0000-000000000011 }, participant: { id: 20000000-0000-0000-0000-00000000000b }, status: DONE, attendance: NO_SHOW }
+    Alice came or not is not told any more:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000011
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { attendance: null }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { session: { id: ec000000-0000-0000-0000-000000000011 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
+  'GET /platform/instructors':
+    Marco coaches for Fabien:
+      request:
+        parameters:
+          account: c0000000-0000-0000-0000-000000000002
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { business: fabien-gerard, id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+    Léa coaches for Fabien and for Lucia:
+      request:
+        parameters:
+          account: c0000000-0000-0000-0000-000000000001
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { business: fabien-gerard, id: 60000000-0000-0000-0000-000000000001, name: Léa Dubois }
+          - { business: lucia-nunez, id: 61000000-0000-0000-0000-000000000002, name: Léa Dubois }
+    Lucia coaches in her own business:
+      request:
+        parameters:
+          account: c0000000-0000-0000-0000-000000000003
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { business: lucia-nunez, id: 61000000-0000-0000-0000-000000000001, name: Lucia Núñez }
+    Alice coaches nowhere:
+      request:
+        parameters:
+          account: 20000000-0000-0000-0000-00000000000a
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+  'GET /equipment-needs/sessions/{session}':
+    Yesterday's HIIT needs two mats:
+      request:
+        parameters:
+          session: ec000000-0000-0000-0000-000000000011
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { equipment: 80000000-0000-0000-0000-000000000001, name: Yoga mats, quantity: 2 }
+    Mobility needs nothing:
+      request:
+        parameters:
+          session: ec000000-0000-0000-0000-000000000012
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+  'GET /equipment':
+    Fabien has mats and kettlebells:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 80000000-0000-0000-0000-000000000001, name: Yoga mats, archived: false }
+          - { id: 80000000-0000-0000-0000-000000000002, name: Kettlebells 12 kg, archived: false }
+  'POST /equipment-reports':
+    Marco reports two damaged mats:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { equipment: 80000000-0000-0000-0000-000000000001, session: ec000000-0000-0000-0000-000000000011, problem: DAMAGED, quantity: 2, by: { role: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco } }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: '{{uuid()}}', equipment: 80000000-0000-0000-0000-000000000001, session: ec000000-0000-0000-0000-000000000011, problem: DAMAGED, quantity: 2, by: { role: COACH, name: Marco } }
+  'GET /instructors/{id}/availability':
+    Léa's hours:
+      request:
+        parameters:
+          id: 60000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { week: [{ day: MONDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: MONDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: TUESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: TUESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: WEDNESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: WEDNESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: THURSDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: THURSDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: FRIDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: FRIDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: SATURDAY, from: '09:00:00', to: '13:00:00', formats: [HOME, GYM] }], daysOff: [], bufferMinutes: 30, noticeMinutes: 720, stepMinutes: 30, homeAreas: ['10'] }
+    Marco takes appointments every 20 minutes:
+      request:
+        parameters:
+          id: 60000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { week: [{ day: TUESDAY, from: '09:00:00', to: '12:00:00', formats: [] }], daysOff: [], bufferMinutes: 0, noticeMinutes: 0, stepMinutes: 20, homeAreas: [] }
+  'PUT /instructors/{id}/availability':
+    Léa adds an hour online on Mondays:
+      request:
+        parameters:
+          id: 60000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { week: [{ day: MONDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: MONDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: TUESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: TUESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: WEDNESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: WEDNESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: THURSDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: THURSDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: FRIDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: FRIDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: SATURDAY, from: '09:00:00', to: '13:00:00', formats: [HOME, GYM] }, { day: MONDAY, from: '20:00:00', to: '21:00:00', formats: [REMOTE] }], daysOff: [], bufferMinutes: 30, noticeMinutes: 720, stepMinutes: 30, homeAreas: ['10'] }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { week: [{ day: MONDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: MONDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: TUESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: TUESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: WEDNESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: WEDNESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: THURSDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: THURSDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: FRIDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: FRIDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: SATURDAY, from: '09:00:00', to: '13:00:00', formats: [HOME, GYM] }, { day: MONDAY, from: '20:00:00', to: '21:00:00', formats: [REMOTE] }], daysOff: [], bufferMinutes: 30, noticeMinutes: 720, stepMinutes: 30, homeAreas: ['10'] }
+    Hours do not end before they start:
+      request:
+        parameters:
+          id: 60000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { week: [{ day: MONDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: MONDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: TUESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: TUESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: WEDNESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: WEDNESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: THURSDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: THURSDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: FRIDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: FRIDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: SATURDAY, from: '09:00:00', to: '13:00:00', formats: [HOME, GYM] }, { day: MONDAY, from: '21:00:00', to: '20:00:00', formats: [REMOTE] }], daysOff: [], bufferMinutes: 30, noticeMinutes: 720, stepMinutes: 30, homeAreas: ['10'] }
+      response:
+        status: '400'
+        mediaType: application/problem+json
+        body: { status: 400, code: AvailabilityInvalid, detail: The availability needs opening hours ending after they start. }
+    Léa takes a week off, then a day:
+      request:
+        parameters:
+          id: 60000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { week: [{ day: MONDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: MONDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: TUESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: TUESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: WEDNESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: WEDNESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: THURSDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: THURSDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: FRIDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: FRIDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: SATURDAY, from: '09:00:00', to: '13:00:00', formats: [HOME, GYM] }], daysOff: [{ from: '2027-07-05', to: '2027-07-11', note: Holidays }, { from: '2027-08-02', to: '2027-08-02' }], bufferMinutes: 30, noticeMinutes: 720, stepMinutes: 30, homeAreas: ['10'] }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { week: [{ day: MONDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: MONDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: TUESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: TUESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: WEDNESDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: WEDNESDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: THURSDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: THURSDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: FRIDAY, from: '07:00:00', to: '12:00:00', formats: [] }, { day: FRIDAY, from: '14:00:00', to: '20:00:00', formats: [] }, { day: SATURDAY, from: '09:00:00', to: '13:00:00', formats: [HOME, GYM] }], daysOff: [{ from: '2027-07-05', to: '2027-07-11', note: Holidays }, { from: '2027-08-02', to: '2027-08-02' }], bufferMinutes: 30, noticeMinutes: 720, stepMinutes: 30, homeAreas: ['10'] }

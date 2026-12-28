@@ -147,6 +147,10 @@ public class AnamnesisResource {
     /** The library as it fits the client: suitable exercises first, the others with why. */
     @GET
     @Path("/customers/{customer}/exercises")
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(type = SchemaType.ARRAY, implementation = FittingView.class)))
+    @APIResponse(responseCode = "404", description = "The client has no profile to compare it with",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<List<FittingView>> fittings(@RestPath UUID customer) {
         return service.fittings(customer).map(l -> l.stream().map(f -> new FittingView(f.exercise(), f.fit().suitable(),
                 f.fit().levelOk(), f.fit().equipmentOk(), f.fit().flags())).toList());

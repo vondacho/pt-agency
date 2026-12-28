@@ -96,7 +96,7 @@ Every call names its business (`X-PTA-Tenant`); `/platform/` calls do not.
 | `GET /platform/packs/{id}` | any business's pack, with its `seller` |
 | `GET /programs?customer=&templates=&status=` | a client's programmes, or the templates, or all; the latest changed first |
 | `GET /programs/{id}` | one, with the exercises it names as the library has them now |
-| `POST /programs`, `PUT /programs/{id}`, `DELETE /programs/{id}` | a new one (a draft, `author` the coach), a change (its client and author stay; `status: ASSIGNED` assigns it), its removal |
+| `POST /programs`, `PUT /programs/{id}`, `DELETE /programs/{id}` | a new one (a draft, or assigned at once with `status: ASSIGNED`; `author` the coach), a change (its client and author stay; `status: ASSIGNED` assigns it), its removal |
 | `POST /programs/{id}/copy` | a draft copy for a client (`customer`, `author`), or another template |
 | `POST /programs/{id}/sold` (`customer`, `order`) | the customer's own copy of a template they bought (pta-invoicing, once paid), assigned from today; the same order again: the same copy |
 | `GET /customers/{id}/programs/followed` | the programmes assigned to the client, with their exercises: what the client sees |

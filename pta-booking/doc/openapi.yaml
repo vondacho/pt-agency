@@ -1150,13 +1150,10 @@ paths:
               $ref: "#/components/schemas/ReportInput"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Reported
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/ReportDto"
-            application/problem+json:
               schema:
                 $ref: "#/components/schemas/ReportDto"
         "400":
@@ -1721,11 +1718,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AvailabilityDto"
+        "400":
+          description: "AvailabilityInvalid, e.g. hours ending before they start"
+          content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/AvailabilityDto"
-        "400":
-          description: Bad Request
+                type: object
       summary: Define
       tags:
       - Appointment Resource
@@ -1871,13 +1869,6 @@ paths:
         in: query
         schema:
           type: string
-      - name: X-PTA-Tenant
-        in: header
-        required: true
-        description: "The business the call acts for: its slug, e.g. fabien-gerard"
-        schema:
-          type: string
-          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       responses:
         "200":
           description: OK

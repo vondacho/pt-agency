@@ -34,7 +34,8 @@ export class AvailabilityPage {
     return t(`formats.${format}` as Key);
   }
   protected readonly formats = FORMATS;
-  protected readonly steps = [15, 30, 45, 60];
+  /** how often appointments may start: the usual choices, and the one kept when it is another */
+  protected readonly steps = signal([15, 30, 45, 60]);
 
   constructor() {
     this.service.get()
@@ -43,6 +44,7 @@ export class AvailabilityPage {
   }
 
   private normalized(a: Availability): Availability {
+    if (a.stepMinutes > 0 && !this.steps().includes(a.stepMinutes)) this.steps.update(s => [...s, a.stepMinutes].sort((x, y) => x - y));
     return {
       ...a,
       week: a.week.map(h => ({ ...h, from: time(h.from), to: time(h.to), formats: h.formats ?? [] })),

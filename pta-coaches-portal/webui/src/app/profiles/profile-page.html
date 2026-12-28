@@ -121,10 +121,15 @@
     </section>
   }
 
-  @if (here) {
+  @if (here()) {
     <section class="panel client-programs">
       <h2>{{ t('programs.titlePage') }}</h2>
-      @if (programs(); as list) {
+      @if (programsUnreadable()) {
+        <div class="message" role="alert">
+          <p>{{ t('programs.unreadable') }}</p>
+          <button type="button" class="button" (click)="readPrograms()">{{ t('common.tryAgain') }}</button>
+        </div>
+      } @else if (programs(); as list) {
         @if (list.length === 0) { <p class="empty">{{ t('programs.noneForClient') }}</p> }
         <ul>
           @for (pr of list; track pr.id) {
@@ -132,11 +137,12 @@
               <span class="badge" [class.is-ok]="pr.status === 'ASSIGNED'">{{ programStatus(pr) }}</span></li>
           }
         </ul>
+        @if (copyError(); as message) { <p class="message" role="alert">{{ message }}</p> }
         <div class="actions">
           <a class="button is-primary" routerLink="/programs/new" [queryParams]="{ customer: p.customer }">{{ t('programs.newForClient') }}</a>
           @if (templates().length) {
             <label class="field inline"><span>{{ t('programs.fromTemplate') }}</span>
-              <select name="template" (change)="fromTemplate($any($event.target).value)">
+              <select name="template" (change)="fromTemplate($any($event.target))">
                 <option value="">—</option>
                 @for (tp of templates(); track tp.id) { <option [value]="tp.id">{{ tp.title }}</option> }
               </select>

@@ -13,6 +13,12 @@
   </div>
   @if (p.customer) {
     <p class="muted">{{ t('programs.forClient', { name: clientName() || t('agenda.unknown') }) }}</p>
+    @if (unchecked(); as why) {
+      <div class="message" role="alert" data-unchecked>
+        <p>{{ t(why === 'none' ? 'programs.noProfile' : 'programs.profileUnreadable') }}</p>
+        @if (why === 'unreadable') { <button type="button" class="button" (click)="match(p.customer)">{{ t('common.tryAgain') }}</button> }
+      </div>
+    }
   }
 
   <form class="program-builder" (submit)="$event.preventDefault(); save()">

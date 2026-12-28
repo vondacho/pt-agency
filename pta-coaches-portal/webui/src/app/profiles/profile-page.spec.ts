@@ -73,6 +73,55 @@ describe('Profiles', () => {
     expect(page.querySelector('.flagged')!.textContent).toContain('Reggaeton squat jump');
   });
 
+  const programmes = (query: string) => http.expectOne(r => r.url === '/api/programs' && r.params.has(query));
+  const template = { id: 't1', title: 'First steps', weeks: 4, status: 'DRAFT', author: 'lea', updatedAt: '', sessions: [] };
+
+  /** From the agenda, the client's business is named. */
+  async function fromTheAgenda(of: string) {
+    setUp(of);
+    const fixture = TestBed.createComponent(ProfilePage);
+    fixture.detectChanges();
+    http.expectOne('/api/me').flush({ name: 'Léa', coach: true, business: { id: 'lucia-nunez', name: 'Lucia Núñez' } });
+    http.expectOne('/api/library/vocabulary').flush(vocabulary);
+    http.expectOne(r => r.url === `/api/profiles/${CAMILLE}`).flush({ ...camille, anamnesis: null, fittings: [] });
+    await settle(fixture);
+    return fixture;
+  }
+
+  it("shows the programmes of a client of the workspace's own business, not of another's", async () => {
+    const fixture = await fromTheAgenda('lucia-nunez');
+    programmes('customer').flush([{ ...template, id: 'p1', title: 'Dance without pain', status: 'ASSIGNED', customer: CAMILLE }]);
+    programmes('templates').flush([]);
+    await settle(fixture);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.client-programs')!.textContent).toContain('Dance without pain');
+    TestBed.resetTestingModule();
+    const other = await fromTheAgenda('fabien-gerard');
+    http.expectNone(r => r.url === '/api/programs');
+    expect((other.nativeElement as HTMLElement).querySelector('.client-programs')).toBeNull();
+  });
+
+  it('says when the programmes cannot be read, or a template not copied', async () => {
+    const fixture = await fromTheAgenda('lucia-nunez');
+    const page = fixture.nativeElement as HTMLElement;
+    programmes('customer').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    programmes('templates');
+    await settle(fixture);
+    expect(page.querySelector('.client-programs [role=alert]')!.textContent).toContain('The programmes cannot be read for now.');
+    expect(page.textContent).not.toContain('No programme for this client yet');
+    page.querySelector<HTMLButtonElement>('.client-programs button')!.click();
+    programmes('customer').flush([]);
+    programmes('templates').flush([template]);
+    await settle(fixture);
+    expect(page.querySelector('.client-programs [role=alert]')).toBeNull();
+    const choice = page.querySelector<HTMLSelectElement>('select[name=template]')!;
+    choice.value = 't1';
+    choice.dispatchEvent(new Event('change'));
+    http.expectOne('/api/programs/t1/copy').flush({ detail: 'Programmes are temporarily unavailable.' }, { status: 502, statusText: 'Bad Gateway' });
+    await settle(fixture);
+    expect(page.querySelector('.client-programs [role=alert]')!.textContent).toBe('Programmes are temporarily unavailable.');
+    expect(choice.value).toBe('');
+  });
+
   it('reviews it, in the business named', async () => {
     setUp('fabien-gerard');
     const fixture = TestBed.createComponent(ProfilePage);

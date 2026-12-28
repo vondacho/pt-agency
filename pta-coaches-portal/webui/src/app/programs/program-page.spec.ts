@@ -67,6 +67,26 @@ describe('ProgramPage', () => {
     expect(page.querySelector('[role="status"]')?.textContent).toContain('the client sees it');
   });
 
+  it("warns that exercises are not checked against a client's profile, and asks again keeping what was written", async () => {
+    const fixture = render('new', CAMILLE);
+    const page = fixture.nativeElement as HTMLElement;
+    http.expectOne(`/api/profiles/${CAMILLE}`).flush(null, { status: 502, statusText: 'Bad Gateway' });
+    await settle(fixture);
+    http.expectOne(r => r.url === '/api/library/exercises').flush([salsa, jump]);
+    await settle(fixture);
+    expect(page.querySelector('[data-unchecked]')?.textContent).toContain('cannot be read for now: the exercises are not checked against their health');
+    const title = page.querySelector<HTMLInputElement>('input[name="title"]')!;
+    title.value = 'Dance without pain';
+    title.dispatchEvent(new Event('input'));
+    page.querySelector<HTMLButtonElement>('[data-unchecked] button')!.click();
+    // none: said too
+    http.expectOne(`/api/profiles/${CAMILLE}`).flush({ customer: CAMILLE, business: 'lucia-nunez', name: 'Camille Roux', history: [], fittings: [] });
+    await settle(fixture);
+    expect(page.querySelector('[data-unchecked]')?.textContent).toContain('This client has no training profile');
+    expect(page.querySelector('[data-unchecked] button')).toBeNull();
+    expect(page.querySelector<HTMLInputElement>('input[name="title"]')!.value).toBe('Dance without pain');
+  });
+
   it('opens a template, refusing to save it without a title', async () => {
     const fixture = render('t1', null);
     http.expectOne('/api/programs/t1').flush({ program: { id: 't1', title: '', weeks: 4, status: 'DRAFT', author: 'lea', updatedAt: '',

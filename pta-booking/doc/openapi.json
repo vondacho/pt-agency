@@ -1633,15 +1633,10 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "201" : {
+            "description" : "Reported",
             "content" : {
               "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ReportDto"
-                }
-              },
-              "application/problem+json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ReportDto"
                 }
@@ -2449,16 +2444,18 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/AvailabilityDto"
                 }
-              },
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/AvailabilityDto"
-                }
               }
             }
           },
           "400" : {
-            "description" : "Bad Request"
+            "description" : "AvailabilityInvalid, e.g. hours ending before they start",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
           }
         },
         "summary" : "Define",
@@ -2665,15 +2662,6 @@
           "in" : "query",
           "schema" : {
             "type" : "string"
-          }
-        }, {
-          "name" : "X-PTA-Tenant",
-          "in" : "header",
-          "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
-          "schema" : {
-            "type" : "string",
-            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
         } ],
         "responses" : {

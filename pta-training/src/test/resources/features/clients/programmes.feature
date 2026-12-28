@@ -6,6 +6,10 @@ Feature: Training programmes
     When Lea assigns it
     Then Camille follows it, with its exercises
 
+  Scenario: Assigned as soon as it is written
+    When Lea writes a programme for Camille and assigns it at once
+    Then Camille follows it, with its exercises
+
   Scenario: From a template
     When Lea copies a template for Camille
     Then Camille has a draft of her own, and the template is unchanged

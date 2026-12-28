@@ -18,6 +18,7 @@ export const fr: Messages = {
     remove: 'Retirer',
     from: 'De',
     to: 'À',
+    tryAgain: "Réessayer",
   },
   app: {
     sub: 'Espace coach',
@@ -27,6 +28,8 @@ export const fr: Messages = {
     notCoachOf: "Votre compte est celui d'un coach, mais pas de {business}. Ouvrez l'espace d'une entreprise pour laquelle vous coachez, ou demandez à {business} de vous ajouter à ses coachs.",
     noAccessTitle: "Pas d'accès à l'espace coach",
     noAccess: "Votre compte n'est pas celui d'un coach. Si vous devriez y avoir accès, demandez-le à l'entreprise pour laquelle vous coachez.",
+    unavailableTitle: "L’espace coach est momentanément indisponible",
+    unavailable: "Votre accès n’a pas pu être vérifié. Veuillez réessayer dans un instant.",
   },
   nav: {
     agenda: 'Agenda',
@@ -439,6 +442,9 @@ export const fr: Messages = {
     removeConfirm: "Supprimer définitivement ce programme ?",
     remove: "Supprimer le programme",
     noneForClient: "Aucun programme pour ce client pour l’instant.",
+    unreadable: "Les programmes ne peuvent pas être lus pour l’instant.",
+    profileUnreadable: "Le profil d’entraînement de ce client ne peut pas être lu pour l’instant : les exercices ne sont pas comparés à sa santé, à son niveau ni à son matériel.",
+    noProfile: "Ce client n’a pas de profil d’entraînement : les exercices ne sont pas comparés à sa santé, à son niveau ni à son matériel.",
     newForClient: "Nouveau programme",
     fromTemplate: "À partir d’un modèle",
     status: {

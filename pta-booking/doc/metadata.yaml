@@ -16,6 +16,21 @@ operations:
       def from = asked("from") ?: java.time.LocalDate.now()
       def to = asked("to") ?: from.plusDays(6)
       def weeks = [0, 1, 2].findAll { !java.time.LocalDate.now().plusWeeks(it).isBefore(from) && !java.time.LocalDate.now().plusWeeks(it).isAfter(to) }
+      // a coach's own, a day or several
+      def coach = (query =~ "(?:^|&)instructor=([0-9a-f-]+)")
+      if (coach) {
+        requestContext.yesterday = java.time.LocalDate.now().minusDays(1).toString()
+        if (coach[0][1].startsWith("61")) return "Léa's session today at Lucia's"
+        if (coach[0][1].endsWith("1")) return "Léa's session today"
+        if (from != to) return "Marco's sessions around today"
+        switch (java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), from)) {
+          case -1: return "Marco's sessions yesterday"
+          case 0: return "Marco's sessions today"
+          case 1: return "Marco's sessions tomorrow"
+          case 2: return "Marco's session the day after tomorrow"
+          default: return "Marco leads nothing that day"
+        }
+      }
       def client = (query =~ "(?:^|&)participant=([0-9a-f-]+)")
       if (client && client[0][1].endsWith("-000000000002")) return "Julien trains in a few hours"
       if (client && weeks == [1]) switch (store.get("last:" + client[0][1])) {
@@ -44,6 +59,11 @@ operations:
         case "08": return last != "booked the Bootcamp" ? "Next week's Bootcamp" : alice ? "Next week's Bootcamp, booked by Alice" : "Next week's Bootcamp, booked by Hugo"
         case "09": return last == "waits" ? "Next week's Mobility is full, Alice waiting" : "Next week's Mobility is full"
         case "10": return "Julien's HIIT in a few hours"
+        case "11":
+          requestContext.yesterday = java.time.LocalDate.now().minusDays(1).toString()
+          return "Yesterday's HIIT"
+        case "12": return "Tomorrow's Mobility"
+        case "14": return "The Bootcamp of the day after tomorrow"
         default: return "no example for this session"
       }
   # what each client did last is remembered; doing the contrary forgets it
@@ -151,3 +171,40 @@ operations:
       store.put("free:" + slot, "true", 3600)
       store.delete("taken")
       return "Bob gives up the slot held for him"
+  'GET /platform/instructors':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def account = ((mockRequest.getRequest().getQueryString() ?: "") =~ "account=([0-9a-f-]+)")
+      switch (account ? account[0][1][-2..-1] : "") {
+        case "01": return "Léa coaches for Fabien and for Lucia"
+        case "02": return "Marco coaches for Fabien"
+        case "03": return "Lucia coaches in her own business"
+        default: return "Alice coaches nowhere"
+      }
+  'PUT /sessions/{id}/bookings/{participant}/attendance':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def alice = (mockRequest.getRequest().getRequestURI() =~ "bookings/([^/]+)/")[0][1].endsWith("a")
+      switch (new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).attendance) {
+        case "ATTENDED": return "Alice came"
+        case "NO_SHOW": return alice ? "Alice did not come" : "Bob did not come"
+        default: return "Alice came or not is not told any more"
+      }
+  'GET /equipment-needs/sessions/{session}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return mockRequest.getRequest().getRequestURI().endsWith("11") ? "Yesterday's HIIT needs two mats" : "Mobility needs nothing"
+  'GET /instructors/{id}/availability':
+    delay: 0
+    dispatcher: URI_PARTS
+    dispatcherRules: id
+  'PUT /instructors/{id}/availability':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def written = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      if (written.week.any { it.from >= it.to }) return "Hours do not end before they start"
+      return written.daysOff ? "Léa takes a week off, then a day" : "Léa adds an hour online on Mondays"

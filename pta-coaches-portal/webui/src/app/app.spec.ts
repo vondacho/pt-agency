@@ -66,6 +66,29 @@ describe('App', () => {
     expect(page.querySelector('.no-access h1')?.textContent).toBe('No access to the coach workspace');
     expect(page.querySelector('.main-nav')).toBeNull();
   });
+
+  it('tells a coach of another business only so', async () => {
+    const page = await render({ name: 'Marco Rossi', coach: false, coachElsewhere: true, business: lucia });
+    expect(page.querySelector('.no-access h1')?.textContent).toBe('Not a coach of Lucia Núñez');
+  });
+
+  it('does not take a workspace that does not answer for a refusal, and asks again', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http.expectOne('/api/me').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.no-access h1')?.textContent).toBe('The coach workspace is temporarily unavailable');
+    page.querySelector<HTMLButtonElement>('.no-access button')!.click();
+    TestBed.tick();
+    http.expectOne('/api/me').flush({ name: 'Léa Dubois', coach: true, business: lucia, instructor: { id: 'i1', name: 'Léa Dubois' } });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(page.querySelector('.no-access')).toBeNull();
+    expect(page.querySelector('.main-nav')).not.toBeNull();
+  });
+
   it('offers the availability where the business takes appointments', async () => {
     const page = await render({ name: 'Léa Dubois', coach: true, instructor: { id: 'i1', name: 'Léa Dubois' },
       business: { id: 'fabien-gerard', name: 'Fabien Gérard', offerings: ['APPOINTMENTS', 'PASSES'] } });
