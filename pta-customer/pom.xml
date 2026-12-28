@@ -80,6 +80,13 @@
             <artifactId>quarkus-cucumber</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- the contract and its examples (doc/), checked against the running service -->
+        <dependency>
+            <groupId>io.github.microcks</groupId>
+            <artifactId>microcks-testcontainers</artifactId>
+            <version>0.5.1</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

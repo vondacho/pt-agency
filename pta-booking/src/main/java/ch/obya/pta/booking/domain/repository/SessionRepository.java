@@ -24,8 +24,8 @@ public interface SessionRepository extends EntityRepository<Session, SessionId, 
     /** Saves the sessions together: all of them, or none when one was changed meanwhile ({@code ConcurrentModification}). */
     Uni<Void> saveAll(List<Session> sessions);
 
-    /** Removes the sessions together. */
-    Uni<Void> removeAll(List<SessionId> ids);
+    /** Removes the sessions together: all of them, or none when one was changed since it was read ({@code ConcurrentModification}). */
+    Uni<Void> removeAll(List<Session> sessions);
 
     /** Holds whose time is over and that nobody booked. */
     Uni<List<Session>> findExpiredHolds(java.time.Instant now);

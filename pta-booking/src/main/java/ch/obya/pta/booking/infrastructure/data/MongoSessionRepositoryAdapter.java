@@ -88,9 +88,18 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
                 .onItem().transformToUniAndConcatenate(this::save).collect().last().replaceWithVoid();
     }
 
+    /** One after the other, as {@link #saveAll}: those removed before one that fails stay so (no transaction here). */
     @Override
-    public Uni<Void> removeAll(List<SessionId> ids) {
-        return MongoSessionEntity.delete(tenant.filter(Filters.in("_id", ids.stream().map(id -> id.id().toString()).toList()))).replaceWithVoid();
+    public Uni<Void> removeAll(List<Session> sessions) {
+        return io.smallrye.mutiny.Multi.createFrom().iterable(sessions)
+                .onItem().transformToUniAndConcatenate(session -> {
+                    var id = session.id().id().toString();
+                    return MongoSessionEntity.delete(Filters.and(tenant.byId(id), Filters.eq("version", ((MongoSessionEntity.Loaded) session).version)))
+                            .invoke(n -> {
+                                if (n != 1) throw (RuntimeException) BookingProblem.ConcurrentModification.toException(id).get();
+                            });
+                })
+                .collect().last().replaceWithVoid();
     }
 
     /**

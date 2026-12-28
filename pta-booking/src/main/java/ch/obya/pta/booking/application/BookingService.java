@@ -226,12 +226,9 @@ public class BookingService {
                 .replaceWithVoid();
     }
 
-    /** Removes a session and the later ones of its series, with their bookings. */
+    /** Cancels a session and the later ones of its series: see {@link #remove}. */
     public Uni<Void> removeFollowing(SessionId id) {
-        return following(id)
-                .map(sessions -> sessions.stream().map(Session::id).toList())
-                .call(sessionRepository::removeAll)
-                .flatMap(ids -> notify(ids.stream().<Event>map(SessionRemoved::new).toList()));
+        return removeAll(() -> following(id));
     }
 
     /** Tells whether the participant came to the session (null: not told), once it has started. */
@@ -247,10 +244,28 @@ public class BookingService {
         return EntityFinder.find(Session.class, id, sessionRepository::findOne, CommonProblem.EntityNotFound);
     }
 
+    /**
+     * Cancels a session the business had planned: it is removed with its bookings, and what paid for each is given back,
+     * but to those who came (see {@link Session#cancelAll}).
+     */
     public Uni<Void> remove(SessionId session) {
-        return findOne(session)
-                .flatMap(c -> sessionRepository.remove(session))
-                .call(() -> eventPublisher.publish(Set.of(new SessionRemoved(session))));
+        return removeAll(() -> findOne(session).map(List::of));
+    }
+
+    /** How many times sessions booked or changed while they are being cancelled are read again. */
+    private static final int REMOVAL_RETRIES = 3;
+
+    private Uni<Void> removeAll(java.util.function.Supplier<Uni<List<Session>>> found) {
+        return Uni.createFrom().deferred(found::get)
+                .invoke(sessions -> sessions.forEach(Session::cancelAll))
+                .call(sessionRepository::removeAll)
+                .onFailure(BookingService::changedMeanwhile).retry().atMost(REMOVAL_RETRIES)
+                .flatMap(sessions -> notify(sessions.stream().flatMap(s -> java.util.stream.Stream.concat(
+                        s.domainEvents().stream(), java.util.stream.Stream.<Event>of(new SessionRemoved(s.id())))).toList()));
+    }
+
+    private static boolean changedMeanwhile(Throwable f) {
+        return f instanceof ch.obya.pta.common.domain.util.Problem.Exception p && BookingProblem.ConcurrentModification.name().equals(p.code());
     }
 
     private Uni<SubscriptionId> findOneSubscription(Session session, ParticipantId participant) {

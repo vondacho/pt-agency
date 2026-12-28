@@ -26,6 +26,21 @@ session changes in the later ones (a change of day moves each by as many days), 
 and if one of them refuses, e.g. more seats booked than the new maximum, none changes. The MongoDB adapter has no
 transaction: there, those saved before a failure stay. A session without a `location` takes its venue's name; sessions tell their `venue`'s id.
 
+## Cancelling a session
+
+`DELETE /sessions/{id}` cancels what the business had planned, whatever the clients' own deadline. Each booking is
+cancelled and what paid for it given back (`SubscriptionCredited`, or `PaidBookingCancelled` for pta-invoicing to
+refund), except for who was marked `ATTENDED`; nobody moves up from the waiting list. Mark who came before removing a
+session that took place: the others are given theirs back. See
+[the scenarios](src/test/resources/features/planning/cancel-a-session.feature).
+
+## Tests
+
+`AcceptanceTest` runs the scenarios of `src/test/resources/features` through the API and writes
+`target/cucumber/pta-booking.html`. pta-customer and pta-shopping are played by Microcks, from their `doc`
+([why](../docs/architecture/0015-acceptance-tests.md)). One scenario only:
+`mvn test -Dtest=AcceptanceTest -Dcucumber.filter.name='.*waiting list'`.
+
 ## Venues
 
 `PUT /venues/{id}` registers or changes a venue: `name`, `address`, `accessNotes`, `mapUrl`, `position`
