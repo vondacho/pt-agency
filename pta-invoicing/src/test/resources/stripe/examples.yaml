@@ -1,0 +1,88 @@
+# Stripe's answers by example: what chooses them is in metadata.yaml.
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
+metadata:
+  name: Stripe API
+  version: 1.0.0
+operations:
+  'POST /v1/checkout/sessions':
+    The checkout is opened:
+      request:
+        body: mode=payment
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{session}}', url: 'https://checkout.stripe.test/c/pay/{{session}}', status: open, payment_status: unpaid }
+  'GET /v1/checkout/sessions/{id}':
+    The checkout is open:
+      request:
+        parameters:
+          id: cs_open
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{session}}', url: null, status: open, payment_status: unpaid, payment_intent: 'pi_{{session}}' }
+    The checkout is paid:
+      request:
+        parameters:
+          id: cs_paid
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{session}}', url: null, status: complete, payment_status: paid, payment_intent: 'pi_{{session}}' }
+    The payment is on its way:
+      request:
+        parameters:
+          id: cs_way
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{session}}', url: null, status: complete, payment_status: unpaid, payment_intent: 'pi_{{session}}' }
+    The checkout was left:
+      request:
+        parameters:
+          id: cs_left
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{session}}', url: null, status: expired, payment_status: unpaid, payment_intent: 'pi_{{session}}' }
+  'GET /v1/refunds':
+    The money went back:
+      request:
+        parameters:
+          payment_intent: pi_back
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { data: [{ id: re_1, status: succeeded }] }
+    The money did not go back:
+      request:
+        parameters:
+          payment_intent: pi_kept
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { data: [] }
+  'POST /v1/refunds':
+    The payment is refunded:
+      request:
+        body: payment_intent=pi_kept
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: re_1, status: succeeded }
+    The payment was refunded already:
+      request:
+        body: payment_intent=pi_back
+      response:
+        status: '400'
+        mediaType: application/json
+        body: { error: { type: invalid_request_error, code: charge_already_refunded, message: Charge has already been refunded. } }
+  'POST /c/pay/{id}':
+    Done:
+      request:
+        parameters:
+          id: cs_open
+          by: card
+      response:
+        status: '204'

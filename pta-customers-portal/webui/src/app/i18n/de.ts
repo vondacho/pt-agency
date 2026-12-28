@@ -110,6 +110,8 @@ export const de: Messages = {
     collectedOn: "Abgeholt am {date}",
     paidOn: '{amount} · bezahlt am {date}',
     activating: 'Wird aktiviert',
+    refunded: 'Zurückerstattet',
+    refunding: 'Wird zurückerstattet',
     joinVideo: 'Zum Video-Training',
     trainingProfile: "Mein Trainingsprofil",
     trainingLead: "Ihre Ziele und Ihre Gesundheit, für Ihren Coach.",
@@ -493,6 +495,8 @@ export const de: Messages = {
     sessionBooked: 'Ihr {name} am {date} ist gebucht. Sie haben {amount} bezahlt; Stripe sendet die Quittung per E-Mail.',
     refundedTitle: 'Zahlung zurückerstattet',
     refundedText: 'Der Termin wurde vergeben, bevor Ihre Zahlung eintraf: sie wird Ihnen vollständig zurückerstattet.',
+    refundingTitle: 'Ihre Zahlung wird zurückerstattet',
+    notGiven: 'Sie haben {name} bereits, oder es kann Ihnen nicht mehr bereitgestellt werden: diese Zahlung wird Ihnen vollständig zurückerstattet.',
     bookAnother: 'Anderen Termin wählen',
   },
   appointment: {

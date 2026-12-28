@@ -34,6 +34,7 @@ operations:
         body:
           id: { id: 10000000-0000-0000-0000-000000000001 }
           name: { content: Personal training }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
           course: { level: All levels, cancellationHours: 24 }
           appointment:
             durationMinutes: 60
@@ -53,6 +54,8 @@ operations:
         mediaType: application/json
         body:
           id: { id: 50000000-0000-0000-0000-000000000004 }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 220.0 }
           name: { content: 10-session group card }
           profile: [{ name: PASS }, { name: ONE_YEAR }]
           quota: { min: 0, max: 10 }
@@ -109,6 +112,22 @@ operations:
           id: { id: 50000000-0000-0000-0000-000000000005 }
           name: { content: Trial week }
           profile: [{ name: SUBSCRIPTION }, { name: ONE_WEEK }, { name: TRIAL }]
+    The video course is bought for good:
+      request:
+        parameters:
+          id: 60000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 60000000-0000-0000-0000-000000000004 }
+          name: { content: 'Mobility at home, on video' }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 49.0 }
+          profile: [{ name: DIGITAL }]
+          contents: [{ id: 60000000-0000-0000-0001-000000000001, title: Hips and back, url: 'https://vimeo.com/76979871' }]
   'GET /articles/{id}/subscriptions':
     The unlimited pass opens Bootcamp:
       request:

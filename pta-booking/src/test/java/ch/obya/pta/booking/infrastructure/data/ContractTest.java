@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import ch.obya.pta.booking.domain.entity.Booking;
+import ch.obya.pta.booking.domain.vo.Format;
 import ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -96,6 +98,7 @@ class ContractTest {
                 .map(example -> DynamicTest.dynamicTest(example.getKey(), () -> {
                     plan();
                     var cancelled = cancelledIn(example.getKey());
+                    if (example.getKey().equals("The slot is not held for Bob any more")) givenUpInMicrocks(id(7));
                     var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
                     var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
                     assertThat(real.statusCode()).isEqualTo(mock.statusCode());
@@ -111,12 +114,18 @@ class ContractTest {
     /** The planning the examples are about, whatever was cancelled in it before. */
     private void plan() {
         var today = LocalDate.now();
-        var sessions = List.of(
+        var sessions = new ArrayList<>(List.of(
                 booked(session(1, DevSeed.BOOTCAMP, "Bootcamp", today, "21:00", "22:00", "City park", 20), DevSeed.PARC, ALICE, NORA),
                 booked(session(2, DevSeed.MOBILITY, "Mobility & stretching", today, "19:00", "20:00", "Studio A", 12), DevSeed.STUDIO, NORA),
                 booked(session(3, DevSeed.HIIT, "Small group HIIT", today, "20:00", "21:00", "Studio B", 5), DevSeed.STUDIO, ALICE),
                 booked(session(4, DevSeed.HIIT, "Small group HIIT", today.plusWeeks(1), "20:00", "21:00", "Studio B", 5), DevSeed.STUDIO, ALICE),
-                booked(session(5, DevSeed.HIIT, "Small group HIIT", today.plusWeeks(2), "20:00", "21:00", "Studio B", 5), DevSeed.STUDIO, ALICE));
+                booked(session(5, DevSeed.HIIT, "Small group HIIT", today.plusWeeks(2), "20:00", "21:00", "Studio B", 5), DevSeed.STUDIO, ALICE)));
+        var held = booked(session(6, DevSeed.PERSONAL, "Personal training", today.plusWeeks(1), "08:00", "09:00", "Online", 1), null);
+        held.format = Format.REMOTE;
+        held.people = 1;
+        held.heldFor = BOB;
+        held.heldUntil = Instant.now().plus(Duration.ofMinutes(30));
+        sessions.add(held);
         sessions.subList(2, 5).forEach(s -> s.seriesId = "e5000000-0000-0000-0000-000000000001");
         seeds.sessions(sessions).await().indefinitely();
     }
@@ -133,7 +142,14 @@ class ContractTest {
         return cancelled.toArray(String[]::new);
     }
 
+    /** pta-booking never planned the slot; for Microcks, any slot is held until given up. */
+    private static void givenUpInMicrocks(String slot) {
+        RestAssured.given().header("X-PTA-Tenant", DevSeed.FRANCOIS).queryParam("participant", BOB)
+                .delete(MICROCKS.getRestMockEndpoint(API, VERSION) + "/appointments/" + slot + "/hold").then().statusCode(204);
+    }
+
     private static final String ALICE = "20000000-0000-0000-0000-00000000000a";
+    private static final String BOB = "20000000-0000-0000-0000-00000000000b";
     private static final String NORA = "20000000-0000-0000-0000-000000000001";
 
     private static String id(int number) {
@@ -165,7 +181,9 @@ class ContractTest {
             if (path.contains("{" + p.getKey() + "}")) path = path.replace("{" + p.getKey() + "}", p.getValue());
             else query.put(p.getKey(), p.getValue());
         }
-        return RestAssured.given().headers(example.headers()).queryParams(query).request(method, base + path);
+        var request = RestAssured.given().headers(example.headers()).queryParams(query);
+        if (example.body() != null) request.contentType("application/json").body(JSON.writeValueAsString(example.body()));
+        return request.request(method, base + path);
     }
 
     /** The examples, the days they ask for written out: Microcks fills in {@code {{now(…)}}} in answers only. */
@@ -182,7 +200,7 @@ class ContractTest {
         return example.isNumber() ? answer.isNumber() && answer.doubleValue() == example.doubleValue() : answer.equals(example);
     }
 
-    private record Example(Map<String, String> parameters, Map<String, String> headers) {
+    private record Example(Map<String, String> parameters, Map<String, String> headers, Object body) {
     }
 
     @SuppressWarnings("unchecked")
@@ -194,7 +212,8 @@ class ContractTest {
                 var read = new java.util.LinkedHashMap<String, Example>();
                 examples.forEach((name, example) -> {
                     var request = (Map<String, Map<String, String>>) example.get("request");
-                    read.put(name, new Example(request.getOrDefault("parameters", Map.of()), request.getOrDefault("headers", Map.of())));
+                    read.put(name, new Example(request.getOrDefault("parameters", Map.of()), request.getOrDefault("headers", Map.of()),
+                            request.get("body")));
                 });
                 all.put(operation, read);
             });

@@ -290,6 +290,9 @@
           },
           "gift" : {
             "$ref" : "#/components/schemas/UUID"
+          },
+          "refunding" : {
+            "type" : "boolean"
           }
         }
       },

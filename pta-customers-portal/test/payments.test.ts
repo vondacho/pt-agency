@@ -56,9 +56,11 @@ describe('paying online', () => {
     const one = await request(s.app).get(`/api/me/payments/${paid}`).set('Cookie', s.alice);
     expect(one.body).toMatchObject({ status: 'ACTIVATED', name: 'Monthly group pass', amount: 13900 });
     expect((await request(s.app).get(`/api/me/payments/${randomUUID()}`).set('Cookie', s.alice)).status).toBe(404);
-    s.stub.on('GET', `/customers/${ALICE}/orders`, { json: [order(paid, 'ACTIVATED'), order(randomUUID(), 'EXPIRED'), order(randomUUID(), 'PENDING')] });
+    s.stub.on('GET', `/customers/${ALICE}/orders`, { json: [order(paid, 'ACTIVATED'), order(randomUUID(), 'EXPIRED'), order(randomUUID(), 'PENDING'),
+      { ...order(randomUUID(), 'PAID'), refunding: true }] });
+    expect(one.body.refunding).toBe(false);
     const all = await request(s.app).get('/api/me/payments').set('Cookie', s.alice);
-    expect(all.body.map((p: any) => p.status)).toEqual(['ACTIVATED']);
+    expect(all.body.map((p: any) => [p.status, p.refunding])).toEqual([['ACTIVATED', false], ['PAID', true]]);
   });
 
   it('tells the shop whether it can take payments online', async () => {

@@ -26,3 +26,13 @@ databaseChangeLog:
                 updated_at timestamptz not null
               );
               create index merchant_account on merchant ((data->>'account'));
+  - changeSet:
+      id: 1.1.0-given-up-set-aside
+      author: pt-agency
+      comment: Paid orders are now tried for as long as it takes, or refunded. Those given up before stay as they are,
+        neither tried nor refunded, for the agency to look at.
+      changes:
+        - sql:
+            sql: >
+              update orders set data = data || '{"setAside": true}', version = version + 1
+              where data->>'status' = 'PAID' and (data->>'attempts')::int >= 10 and data->>'gift' is null

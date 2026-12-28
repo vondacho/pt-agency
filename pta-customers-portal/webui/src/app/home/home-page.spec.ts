@@ -61,6 +61,20 @@ describe('HomePage', () => {
     expect(page.querySelector('.paid .badge')?.textContent).toBe('Being activated');
   });
 
+  it('says what is refunded, whatever was bought', async () => {
+    const fixture = await render({ authenticated: true, name: 'Alice', linked: true });
+    http.expectOne('/api/me/bookings').flush([]);
+    http.expectOne('/api/me/subscriptions').flush({ subscriptions: [], requests: [] });
+    http.expectOne('/api/me/profile').flush({ firstName: 'Alice' });
+    const paid = (id: string, more: object) => ({ id, articleId: 'm', name: id, amount: 2400, currency: 'eur', startDate: '2026-11-26',
+      createdAt: '2026-11-24T10:00:00Z', paidAt: '2026-11-24T10:01:00Z', ...more });
+    http.expectOne('/api/me/payments').flush([paid('Pass', { status: 'REFUNDED' }), paid('Video', { status: 'REFUNDED', digital: true }),
+      paid('Pack', { status: 'PAID', pack: true, refunding: true }), paid('Gift', { status: 'REFUNDED', gift: true })]);
+    await settle(fixture);
+    expect([...(fixture.nativeElement as HTMLElement).querySelectorAll('.paid .badge')].map(b => b.textContent))
+      .toEqual(['Refunded', 'Refunded', 'Being refunded', 'Refunded']);
+  });
+
   it('keeps the products to collect in sight', async () => {
     const fixture = await render({ authenticated: true, name: 'Alice', linked: true });
     http.expectOne('/api/me/bookings').flush([]);

@@ -5,20 +5,25 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.testcontainers.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import org.yaml.snakeyaml.Yaml;
 
+import com.github.tomakehurst.wiremock.client.WireMock;
+
 import io.github.microcks.testcontainers.MicrocksContainer;
 import io.github.microcks.testcontainers.model.TestRequest;
 import io.github.microcks.testcontainers.model.TestRunnerType;
+import io.quarkiverse.wiremock.devservice.ConnectWireMock;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
@@ -26,6 +31,9 @@ import io.restassured.response.Response;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -33,6 +41,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * playing it in the other modules' tests, tells them the truth.
  */
 @QuarkusTest
+@ConnectWireMock
 class ContractTest {
 
     static final String API = "Customer API";
@@ -45,6 +54,21 @@ class ContractTest {
 
     @TestHTTPResource
     URI service;
+
+    WireMock wiremock;
+
+    /** What the examples buy, as pta-shopping's own examples describe it. */
+    @BeforeEach
+    void catalogue() {
+        sells("50000000-0000-0000-0000-000000000001", "SUBSCRIPTION", "ONE_YEAR", "");
+        sells("50000000-0000-0000-0000-000000000003", "SUBSCRIPTION", "ONE_MONTH", "");
+        sells("50000000-0000-0000-0000-000000000004", "PASS", "ONE_YEAR", ",\"quota\":{\"min\":0,\"max\":10}");
+    }
+
+    private void sells(String article, String kind, String duration, String more) {
+        wiremock.register(get(urlPathEqualTo("/articles/" + article)).willReturn(okJson("""
+                {"id":{"id":"%s"},"name":{"content":"Pass"},"profile":[{"name":"%s"},{"name":"%s"}]%s}""".formatted(article, kind, duration, more))));
+    }
 
     @BeforeAll
     static void start() throws Exception {
@@ -80,6 +104,7 @@ class ContractTest {
     Stream<DynamicTest> examples_are_what_the_service_answers() {
         return operations().entrySet().stream().flatMap(operation -> operation.getValue().entrySet().stream()
                 .map(example -> DynamicTest.dynamicTest(example.getKey(), () -> {
+                    if (example.getKey().equals("Alice holds the unlimited pass already")) heldInMicrocks();
                     var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
                     var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
                     assertThat(real.statusCode()).isEqualTo(mock.statusCode());
@@ -89,11 +114,25 @@ class ContractTest {
                 })));
     }
 
+    /** Alice holds the unlimited pass by the seed; Microcks remembers what was bought from it only. */
+    private static void heldInMicrocks() {
+        RestAssured.given().header("X-PTA-Tenant", Tenancy.FRANCOIS).contentType("application/json")
+                .body("{\"articleId\":\"50000000-0000-0000-0000-000000000001\"}")
+                .put(MICROCKS.getRestMockEndpoint(API, VERSION) + "/customers/20000000-0000-0000-0000-00000000000a/purchases/former")
+                .then().statusCode(200);
+    }
+
     private static Response call(String base, String operation, Example example) {
         var method = operation.substring(0, operation.indexOf(' '));
         var path = operation.substring(operation.indexOf(' ') + 1);
-        for (var p : example.parameters().entrySet()) path = path.replace("{" + p.getKey() + "}", p.getValue());
-        return RestAssured.given().headers(example.headers()).request(method, base + path);
+        var query = new HashMap<String, String>();
+        for (var p : example.parameters().entrySet()) {
+            if (path.contains("{" + p.getKey() + "}")) path = path.replace("{" + p.getKey() + "}", p.getValue());
+            else query.put(p.getKey(), p.getValue());
+        }
+        var request = RestAssured.given().headers(example.headers()).queryParams(query);
+        if (example.body() != null) request.contentType("application/json").body(JSON.writeValueAsString(example.body()));
+        return request.request(method, base + path);
     }
 
     /** Whether {@code answer} has every value of {@code example}: an example may leave some out; in a list, in any order. */
@@ -105,7 +144,7 @@ class ContractTest {
         return example.isNumber() ? answer.isNumber() && answer.doubleValue() == example.doubleValue() : answer.equals(example);
     }
 
-    private record Example(Map<String, String> parameters, Map<String, String> headers) {
+    private record Example(Map<String, String> parameters, Map<String, String> headers, Object body) {
     }
 
     @SuppressWarnings("unchecked")
@@ -117,7 +156,8 @@ class ContractTest {
                 var read = new java.util.LinkedHashMap<String, Example>();
                 examples.forEach((name, example) -> {
                     var request = (Map<String, Map<String, String>>) example.get("request");
-                    read.put(name, new Example(request.getOrDefault("parameters", Map.of()), request.getOrDefault("headers", Map.of())));
+                    read.put(name, new Example(request.getOrDefault("parameters", Map.of()), request.getOrDefault("headers", Map.of()),
+                            request.get("body")));
                 });
                 all.put(operation, read);
             });

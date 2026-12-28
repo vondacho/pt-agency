@@ -108,6 +108,8 @@ export const en = {
     collectedOn: "Collected on {date}",
     paidOn: '{amount} · paid on {date}',
     activating: 'Being activated',
+    refunded: 'Refunded',
+    refunding: 'Being refunded',
     joinVideo: 'Join the video session',
     trainingProfile: "My training profile",
     trainingLead: "Your goals and health, for your coach.",
@@ -491,6 +493,8 @@ export const en = {
     sessionBooked: 'Your {name} on {date} is booked. You paid {amount}; Stripe sends the receipt by e-mail.',
     refundedTitle: 'Payment refunded',
     refundedText: 'The slot was taken before your payment arrived: your payment is refunded in full.',
+    refundingTitle: 'Your payment is being refunded',
+    notGiven: 'You already have {name}, or it can no longer be given to you: this payment is refunded in full.',
     bookAnother: 'Choose another slot',
   },
   appointment: {

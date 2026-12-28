@@ -25,8 +25,15 @@ pta-customer). An abandoned checkout becomes `EXPIRED`, a refused asynchronous p
   (pta-customer) before any payment.
 - Stripe notifies `POST /webhooks/stripe`; every notification's signature is verified.
 - A participant coming back before the notification gets the order settled by asking Stripe.
-- A paid order whose activation failed keeps the error and is retried every minute;
-  `GET /orders?status=PAID` lists the ones still waiting.
+- **A paid order is never given up**: what it pays for is asked again each minute, after 10 tries less and less often
+  (2, 4… at most 60 minutes apart), as long as it takes. `GET /orders?status=PAID` lists the ones still waiting, with the
+  last error.
+- **What cannot be given is refunded**: refused by the service asked (404, 409 or 422, but `ConcurrentModification`), a
+  session whose day is over, or something bought for good and paid twice (the payment received last). The order is then
+  `refunding: true` until Stripe gave the payment back, tried as often as above; then `REFUNDED`. Any other error is ours
+  or passing: tried again, never refunded.
+- Orders given up before version 0.19.0 were set aside (`setAside` in their document): neither tried nor refunded, for the
+  agency to look at.
 - A **programme** (an article tagged `PROGRAM`, its `program` the template it sells) is not a subscription:
   pta-customer is not asked; the order keeps the template (`program`) and, once paid, is `ACTIVATED` when pta-training
   has made the customer's own copy, assigned to them (`POST /programs/{template}/sold`; the same order: the same copy).
@@ -49,8 +56,8 @@ of the staff or a coach (an id derived from their account's; `GET /orders/{id}?a
 the giver holds does not matter. Only their own gift, not paid yet (`UnknownGift` 404, `GiftNotPayable` 409); asked again,
 the checkout still open is answered.
 
-- Once paid, the order is `ACTIVATED` when pta-customer sent the gift. That is never given up: after 10 tries, it is asked
-  again after 2, 4… at most 60 minutes. A gift cancelled or removed meanwhile gives the payment back at once.
+- Once paid, the order is `ACTIVATED` when pta-customer sent the gift. A gift cancelled or removed meanwhile gives the
+  payment back.
 - `GET /orders/gifts` lists the gifts' orders paid or refunded. `POST /orders/{id}/gift-refund` cancels the gift, then
   refunds it; refused once used or expired (`GiftNotRefundable`, 409), and to be asked again if Stripe failed.
 
@@ -121,6 +128,13 @@ second endpoint, at the same address, **listening to events on connected account
 `account.updated`), `PTA_PAYMENT_FEE_PERCENT`, `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_INVOICING_DB_USER`, `PTA_INVOICING_DB_PASSWORD`, `PTA_TENANT_URL`, `PTA_SHOPPING_URL`,
 `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL`; `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` for a deployment from before the platform whose key is the
 coach's own.
+
+## Tests
+
+`AcceptanceTest` runs [the scenarios](src/test/resources/features/payments) through the API, Stripe's signed notifications
+and pta-booking's events, and writes `target/cucumber/pta-invoicing.html`. pta-shopping, pta-tenant, pta-customer and
+pta-booking are played by Microcks from their `doc`, Stripe from the part of its contract used here
+(`src/test/resources/stripe`; [why](../docs/architecture/0015-acceptance-tests.md)): no key, no call to Stripe.
 
 ## Several businesses
 

@@ -63,11 +63,8 @@ public class CustomerGiftsAdapter implements Gifts {
     public Uni<Activation> paid(UUID id, UUID order) {
         return client.paid(id, order.toString())
                 .<Activation>replaceWith(new Activation.Done())
-                .onFailure().recoverWithItem(f -> {
-                    // 404 (never paid for so long that it was removed) or 409 (cancelled, or paid with another order)
-                    var status = status(f);
-                    return new Activation.Failed("pta-customer " + (status == 0 ? f.getMessage() : status), status != 404 && status != 409);
-                });
+                // 404: never paid for so long that it was removed; 409: cancelled, or paid with another order
+                .onFailure().recoverWithItem(f -> Refusals.failed("pta-customer", f));
     }
 
     @Override

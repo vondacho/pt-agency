@@ -69,3 +69,11 @@ databaseChangeLog:
             collectionName: order
             keys: '{ "paidAt": 1 }'
             options: '{ "name": "order_paid_at", "sparse": true }'
+  - changeSet:
+      id: 3.2.0-given-up-set-aside
+      author: pt-agency
+      comment: Paid orders are now tried for as long as it takes, or refunded. Those given up before stay as they are,
+        neither tried nor refunded, for the agency to look at.
+      changes:
+        - runCommand:
+            command: '{ "update": "order", "updates": [ { "q": { "status": "PAID", "attempts": { "$gte": 10 }, "gift": null }, "u": { "$set": { "setAside": true }, "$inc": { "version": 1 } }, "multi": true } ] }'

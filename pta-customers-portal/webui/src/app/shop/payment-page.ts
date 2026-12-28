@@ -34,8 +34,8 @@ export class PaymentPage {
   protected readonly value = computed(() => (this.payment.hasValue() ? this.payment.value() : undefined));
   /** Paid, but the subscription is not there yet; or not settled at all. */
   protected readonly waiting = computed(() => {
-    const status = this.value()?.status;
-    return status === 'PENDING' || status === 'PAID';
+    const payment = this.value();
+    return payment != null && !payment.refunding && (payment.status === 'PENDING' || payment.status === 'PAID');
   });
   protected readonly gaveUp = computed(() => this.waiting() && this.polls() >= POLL_TIMES);
 

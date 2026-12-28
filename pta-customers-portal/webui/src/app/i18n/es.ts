@@ -110,6 +110,8 @@ export const es: Messages = {
     collectedOn: "Recogido el {date}",
     paidOn: '{amount} · pagado el {date}',
     activating: 'Activándose',
+    refunded: 'Reembolsado',
+    refunding: 'Reembolsándose',
     joinVideo: 'Unirse a la sesión por vídeo',
     trainingProfile: "Mi perfil de entrenamiento",
     trainingLead: "Tus objetivos y tu salud, para tu coach.",
@@ -493,6 +495,8 @@ export const es: Messages = {
     sessionBooked: 'Tu {name} del {date} está reservada. Has pagado {amount}; Stripe envía el recibo por correo.',
     refundedTitle: 'Pago reembolsado',
     refundedText: 'El hueco se ocupó antes de que llegara tu pago: se te reembolsa íntegramente.',
+    refundingTitle: 'Tu pago se está reembolsando',
+    notGiven: 'Ya tienes {name}, o ya no podemos dártelo: este pago se te reembolsa íntegramente.',
     bookAnother: 'Elegir otro hueco',
   },
   appointment: {

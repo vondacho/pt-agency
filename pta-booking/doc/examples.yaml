@@ -3,7 +3,8 @@
 # test. An error's status goes in `status`.
 #
 # The planning: tonight, Mobility (Nora), a small group HIIT (Alice) and a Bootcamp (Alice and Nora); the HIIT comes back the two
-# weeks after (Alice). Cancelling changes what is planned (metadata.yaml), as in pta-booking.
+# weeks after (Alice). Cancelling changes what is planned (metadata.yaml), as in pta-booking. Bob is paying for a personal
+# training, its slot held for him.
 apiVersion: mocks.microcks.io/v1alpha1
 kind: APIExamples
 metadata:
@@ -206,6 +207,41 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000004
           following: 'true'
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '204'
+  'POST /appointments/{id}/confirm':
+    The slot held for Bob is booked:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000006
+        headers:
+          X-PTA-Tenant: francois-marques
+          Content-Type: application/json
+        body: { participant: 20000000-0000-0000-0000-00000000000b, payment: 0d000000-0000-0000-0000-000000000003 }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: ec000000-0000-0000-0000-000000000006, title: Personal training, confirmed: true, format: REMOTE }
+    The slot is not held for Bob any more:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000007
+        headers:
+          X-PTA-Tenant: francois-marques
+          Content-Type: application/json
+        body: { participant: 20000000-0000-0000-0000-00000000000b, payment: 0d000000-0000-0000-0000-000000000004 }
+      response:
+        status: '404'
+        mediaType: application/problem+json
+        body: { status: 404, code: EntityNotFound }
+  'DELETE /appointments/{id}/hold':
+    Bob gives up the slot held for him:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000006
+          participant: 20000000-0000-0000-0000-00000000000b
         headers:
           X-PTA-Tenant: francois-marques
       response:

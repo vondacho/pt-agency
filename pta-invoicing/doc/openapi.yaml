@@ -201,6 +201,8 @@ components:
           type: boolean
         gift:
           $ref: "#/components/schemas/UUID"
+        refunding:
+          type: boolean
     PurchaseDto:
       type: object
       properties:
