@@ -18,7 +18,7 @@ if changed 'pta-portal-kit/|(package(-lock)?\.json|\.nvmrc)$'; then all_node=tru
 # scenarios play the services they need from their contracts and examples
 if changed 'pta-(customer|shopping)/doc/'; then files+=$'\npta-booking/'; fi
 if changed 'pta-(shopping|tenant)/doc/'; then files+=$'\npta-customer/'; fi
-if changed 'pta-(booking|customer|shopping|tenant)/doc/'; then files+=$'\npta-invoicing/'; fi
+if changed 'pta-(booking|customer|shopping|tenant|training)/doc/'; then files+=$'\npta-invoicing/'; fi
 if changed 'pta-((booking|customer|shopping)/doc|acceptance)/'; then files+=$'\npta-backoffice-portal/'; fi
 
 matrix() {

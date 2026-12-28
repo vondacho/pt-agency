@@ -259,6 +259,8 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: No such business
         "200":
           description: OK
           content:

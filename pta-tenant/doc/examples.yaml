@@ -18,6 +18,7 @@ operations:
         body:
           id: francois-marques
           name: François Marques
+          currency: CHF
           demo: false
           hosts:
             - { host: francois-marques.localhost, portal: WWW }
@@ -25,3 +26,25 @@ operations:
             defaultLanguage: fr
             languages: [fr, en, de]
             contact: { email: hello@francois-marques.example }
+    Luisa is paid in francs:
+      request:
+        parameters:
+          id: luisa-castaneda
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: luisa-castaneda, name: Luisa Castañeda, currency: CHF, demo: false }
+    The demo studio is for visitors:
+      request:
+        parameters:
+          id: demo-studio
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: demo-studio, name: Demo Studio, currency: CHF, demo: true }
+    There is no such business:
+      request:
+        parameters:
+          id: nobody
+      response:
+        status: '404'

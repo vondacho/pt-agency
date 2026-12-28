@@ -84,6 +84,28 @@ operations:
         status: '200'
         mediaType: application/json
         body: { possible: true }
+    Alice holds the unlimited pass until next year:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          article: 50000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { possible: false, heldUntil: '{{now(yyyy-MM-dd,335d)}}', reason: OVERLAP }
+    The trial is not for Alice, a client already:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          article: 50000000-0000-0000-0000-000000000005
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { possible: false, reason: TRIAL_TAKEN }
   'PUT /customers/{id}/purchases/{payment}':
     Alice's group card is paid:
       request:
@@ -114,3 +136,97 @@ operations:
         status: '409'
         mediaType: application/problem+json
         body: { status: 409, code: SubscriptionOverlapsExisting }
+  'GET /gifts/{id}':
+    Alice's gift is to be paid:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{gift}}', giver: { kind: CUSTOMER, id: 20000000-0000-0000-0000-00000000000a }, item: { article: 50000000-0000-0000-0000-000000000004 }, state: UNPAID }
+    Alice's gift was sent:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{gift}}', giver: { kind: CUSTOMER, id: 20000000-0000-0000-0000-00000000000a }, item: { article: 50000000-0000-0000-0000-000000000004 }, state: SENT, payment: '{{payment}}' }
+    Alice's gift was cancelled:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-000000000003
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{gift}}', giver: { kind: CUSTOMER, id: 20000000-0000-0000-0000-00000000000a }, item: { article: 50000000-0000-0000-0000-000000000004 }, state: CANCELLED }
+    Alice's gift was used:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{gift}}', giver: { kind: CUSTOMER, id: 20000000-0000-0000-0000-00000000000a }, item: { article: 50000000-0000-0000-0000-000000000004 }, state: USED, payment: '{{payment}}' }
+  'PUT /gifts/{id}/payment/{payment}':
+    Alice's gift is paid and leaves:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-000000000005
+          payment: 0d000000-0000-0000-0000-000000000005
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{gift}}', giver: { kind: CUSTOMER, id: 20000000-0000-0000-0000-00000000000a }, item: { article: 50000000-0000-0000-0000-000000000004 }, state: SENT, payment: '{{payment}}' }
+    A cancelled gift is not sent:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-000000000003
+          payment: 0d000000-0000-0000-0000-000000000003
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: GiftNotOpen }
+  'DELETE /gifts/{id}':
+    Alice's gift is cancelled:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-000000000006
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '204'
+    A used gift is not cancelled:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: GiftNotOpen }
+  'POST /gifts/acceptance':
+    Elena uses the link:
+      request:
+        headers:
+          X-PTA-Tenant: francois-marques
+          Content-Type: application/json
+        body: { token: 0e000000-0000-0000-0000-000000000007, customer: 20000000-0000-0000-0000-000000000005 }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{gift}}', state: USED, customer: '{{customer}}' }

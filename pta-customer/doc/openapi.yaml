@@ -1404,7 +1404,13 @@ paths:
           pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       responses:
         "204":
-          description: No Content
+          description: Cancelled
+        "409":
+          description: "Used or expired, or paid and asked by its giver"
+          content:
+            application/problem+json:
+              schema:
+                type: object
       summary: Cancel
       tags:
       - Gift Resource
@@ -1429,6 +1435,12 @@ paths:
           type: string
           pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       responses:
+        "409":
+          description: "Cancelled, or paid with another order"
+          content:
+            application/problem+json:
+              schema:
+                type: object
         "200":
           description: OK
           content:

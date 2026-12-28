@@ -27,6 +27,7 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
     static final int PATIENCE = 1500;
 
     static final Path STRIPE = Path.of("src", "test", "resources", "stripe");
+    static final Path SHOPPING = Path.of("..", "pta-shopping", "doc");
     static final Path CUSTOMER = Path.of("..", "pta-customer", "doc");
 
     static final MicrocksContainer MICROCKS = new MicrocksContainer(DockerImageName.parse("microcks/microcks-uber:1.13.2")
@@ -36,14 +37,16 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
     public Map<String, String> start() {
         MICROCKS.start();
         var settings = new HashMap<String, String>();
-        plays("shopping", Path.of("..", "pta-shopping", "doc"), "openapi.json", "Shopping API", settings);
+        plays("shopping", SHOPPING, "openapi.json", "Shopping API", settings);
         plays("tenant", Path.of("..", "pta-tenant", "doc"), "openapi.json", "Tenant API", settings);
         plays("customer", CUSTOMER, "openapi.json", "Customer API", settings);
         plays("booking", Path.of("..", "pta-booking", "doc"), "openapi.json", "Booking API", settings);
+        plays("training", Path.of("..", "pta-training", "doc"), "openapi.json", "Training API", settings);
         plays("stripe", STRIPE, "openapi.yaml", "Stripe API", settings);
         warmUp();
         settings.put("quarkus.rest-client.customer.read-timeout", String.valueOf(PATIENCE));
         settings.put("quarkus.rest-client.stripe.read-timeout", String.valueOf(PATIENCE));
+        settings.put("pta.payment.application-fee-percent", "5");
         return settings;
     }
 
@@ -58,7 +61,7 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
         var form = given().urlEncodingEnabled(false).contentType("application/x-www-form-urlencoded");
         form.body("client_reference_id=" + nobody).post(address("Stripe API") + "/v1/checkout/sessions").then().statusCode(200);
         given().urlEncodingEnabled(false).get(address("Stripe API") + "/v1/checkout/sessions/cs_" + nobody).then().statusCode(200);
-        form.body("payment_intent=pi_" + nobody).header("Idempotency-Key", nobody).post(address("Stripe API") + "/v1/refunds").then().statusCode(200);
+        form.body("payment_intent=pi_cs_" + nobody).header("Idempotency-Key", nobody).post(address("Stripe API") + "/v1/refunds").then().statusCode(200);
         var json = given().urlEncodingEnabled(false).contentType("application/json").header("X-PTA-Tenant", "francois-marques");
         json.get(address("Customer API") + "/customers/" + nobody + "/purchases/eligibility?article=" + nobody).then().statusCode(200);
         json.body("{\"articleId\":\"" + nobody + "\"}").put(address("Customer API") + "/customers/" + nobody + "/purchases/" + nobody).then().statusCode(200);
@@ -84,6 +87,20 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
             var slow = Files.createDirectories(Path.of("target", "microcks")).resolve("metadata.yaml");
             Files.writeString(slow, metadata.replace(now, now.replace("0\n", 2 * PATIENCE + "\n")));
             load(slow.toFile(), false);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** From now on the bottle is sold out, or not. */
+    static void bottles(boolean soldOut) {
+        try {
+            var examples = Files.readString(SHOPPING.resolve("examples.yaml"));
+            assertThat(examples).containsOnlyOnce("soldOut: false");
+            var now = Files.createDirectories(Path.of("target", "microcks")).resolve("examples.yaml");
+            Files.writeString(now, examples.replace("soldOut: false", "soldOut: " + soldOut));
+            load(now.toFile(), false);
+            answersAgain(SHOPPING);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

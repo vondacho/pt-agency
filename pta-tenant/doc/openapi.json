@@ -354,6 +354,9 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "No such business"
+          },
           "200" : {
             "description" : "OK",
             "content" : {

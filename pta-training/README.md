@@ -109,6 +109,11 @@ libraries again at each start, Luisa's client Camille's profile (a knee to take 
 to review, Luisa's template "Dance fit, 4 weeks", Alice's programme at François' "Strong back, 6 weeks", and a
 published pack each: François' "Strength basics" (EUR 29) and Luisa's "Latin cardio" (CHF 19).
 
+## Tests
+
+`ContractTest` checks that the service answers what its contract and [its examples](doc/examples.yaml) say: Microcks plays
+them in pta-invoicing's scenarios ([why](../docs/architecture/0015-acceptance-tests.md)).
+
 ## Run
 
 `mvn quarkus:dev` (port 8089; or `scripts/dev-all.sh`). In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_TRAINING_DB_USER`, `PTA_TRAINING_DB_PASSWORD`.

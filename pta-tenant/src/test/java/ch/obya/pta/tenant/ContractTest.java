@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.testcontainers.Testcontainers;
@@ -58,6 +59,13 @@ class ContractTest {
     @AfterAll
     static void stop() {
         MICROCKS.stop();
+    }
+
+    /** A demo business is registered by the platform's operator, not read at start. */
+    @BeforeEach
+    void demo() {
+        RestAssured.given().contentType("application/json").body("{\"name\":\"Demo Studio\",\"currency\":\"CHF\",\"demo\":true}")
+                .put(service.toString().replaceAll("/$", "") + "/tenants/demo-studio").then().statusCode(org.hamcrest.Matchers.oneOf(200, 201));
     }
 
     /** Microcks sends each example's request to the service and checks its answer against the contract. */

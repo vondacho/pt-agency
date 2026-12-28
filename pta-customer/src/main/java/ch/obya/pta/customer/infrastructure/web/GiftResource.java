@@ -13,6 +13,11 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
@@ -108,6 +113,9 @@ public class GiftResource {
     /** It was paid with the order {@code payment}: its link leaves. Idempotent. */
     @PUT
     @Path("{id}/payment/{payment}")
+    @APIResponseSchema(value = GiftDto.class, responseCode = "200", responseDescription = "OK")
+    @APIResponse(responseCode = "409", description = "Cancelled, or paid with another order",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<GiftDto> paid(@RestPath UUID id, @RestPath String payment) {
         return service.paid(id, payment).map(GiftDto::from);
     }
@@ -122,6 +130,9 @@ public class GiftResource {
     /** Cancels it while it is not used: its link no longer works. {@code giver}: only if theirs. */
     @DELETE
     @Path("{id}")
+    @APIResponse(responseCode = "204", description = "Cancelled")
+    @APIResponse(responseCode = "409", description = "Used or expired, or paid and asked by its giver",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Void> cancel(@RestPath UUID id, @RestQuery String giver) {
         return service.cancel(id, blankToNull(giver)).replaceWithVoid();
     }

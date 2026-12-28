@@ -11,7 +11,7 @@ operations:
     delay: 0
     dispatcher: URI_PARTS
     dispatcherRules: id
-  # whoever buys: their purchases follow Alice's
+  # whoever buys: their purchases follow Alice's; once they bought something, they are a client
   'GET /customers/{id}':
     delay: 0
     dispatcher: GROOVY
@@ -19,7 +19,12 @@ operations:
   'GET /customers/{id}/purchases/eligibility':
     delay: 0
     dispatcher: GROOVY
-    dispatcherRules: return "Alice may buy the monthly pass"
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      def article = (mockRequest.getRequest().getQueryString() =~ "article=([0-9a-f-]+)")[0][1]
+      if (store.get("held:" + customer + ":" + article) != null) return "Alice holds the unlimited pass until next year"
+      def trial = article == "50000000-0000-0000-0000-000000000005"
+      return trial && store.get("client:" + customer) != null ? "The trial is not for Alice, a client already" : "Alice may buy the monthly pass"
   # the first payment for an article gives it (again when told again), another payment is refused: held already
   'PUT /customers/{id}/purchases/{payment}':
     delay: 0
@@ -30,4 +35,51 @@ operations:
       def held = "held:" + path[0][1] + ":" + article
       def payment = store.get(held)
       if (payment == null) store.put(held, path[0][2], 3600)
+      store.put("client:" + path[0][1], "yes", 3600)
       return payment == null || payment == path[0][2] ? "Alice's group card is paid" : "Alice holds the unlimited pass already"
+  # any gift is Alice's, to be paid until something happens to it here; its link's token is its id
+  'GET /gifts/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def gift = (mockRequest.getRequest().getRequestURI() =~ "gifts/([^/?]+)")[0][1]
+      requestContext.gift = gift
+      def payment = store.get("giftPayment:" + gift)
+      if (payment != null) requestContext.payment = payment
+      switch (store.get("gift:" + gift)) {
+        case "SENT": return "Alice's gift was sent"
+        case "CANCELLED": return "Alice's gift was cancelled"
+        case "USED": return "Alice's gift was used"
+        default: return "Alice's gift is to be paid"
+      }
+  'PUT /gifts/{id}/payment/{payment}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def path = mockRequest.getRequest().getRequestURI() =~ "gifts/([^/]+)/payment/([^/?]+)"
+      def gift = path[0][1]
+      def payment = path[0][2]
+      requestContext.gift = gift
+      requestContext.payment = payment
+      if (store.get("gift:" + gift) == null) {
+        store.put("gift:" + gift, "SENT", 3600)
+        store.put("giftPayment:" + gift, payment, 3600)
+      }
+      return store.get("giftPayment:" + gift) == payment ? "Alice's gift is paid and leaves" : "A cancelled gift is not sent"
+  'DELETE /gifts/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def gift = (mockRequest.getRequest().getRequestURI() =~ "gifts/([^/?]+)")[0][1]
+      if (store.get("gift:" + gift) == "USED") return "A used gift is not cancelled"
+      store.put("gift:" + gift, "CANCELLED", 3600)
+      return "Alice's gift is cancelled"
+  'POST /gifts/acceptance':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def used = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      store.put("gift:" + used.token, "USED", 3600)
+      requestContext.gift = used.token
+      requestContext.customer = used.customer
+      return "Elena uses the link"
