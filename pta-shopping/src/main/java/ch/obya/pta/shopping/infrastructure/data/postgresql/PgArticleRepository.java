@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,6 +16,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import io.quarkus.arc.profile.UnlessBuildProfile;
 import io.smallrye.mutiny.Uni;
+import io.vertx.pgclient.PgException;
 import io.vertx.mutiny.sqlclient.Pool;
 
 import ch.obya.pta.common.domain.vo.Name;
@@ -22,6 +25,7 @@ import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.common.util.search.AttributeFilter;
 import ch.obya.pta.shopping.domain.aggregate.Article;
 import ch.obya.pta.shopping.domain.repository.ArticleRepository;
+import ch.obya.pta.shopping.domain.util.ArticleProblem;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.Price;
 import ch.obya.pta.shopping.domain.vo.Tag;
@@ -36,6 +40,8 @@ import ch.obya.pta.storage.Where;
 @ApplicationScoped
 @UnlessBuildProfile("mongodb")
 public class PgArticleRepository implements ArticleRepository {
+
+    private static final String UNIQUE_VIOLATION = "23505";
 
     @Inject
     Pool pool;
@@ -86,7 +92,31 @@ public class PgArticleRepository implements ArticleRepository {
     /** Writes the current business's article; an id another business holds is refused, never overwritten. */
     @Override
     public Uni<ArticleId> save(ArticleId id, Article.State state) {
-        return articles.put(business(), id.id().toString(), ArticleDocument.of(state)).replaceWith(id);
+        return articles.put(business(), id.id().toString(), ArticleDocument.of(state)).replaceWith(id)
+                .onFailure(PgArticleRepository::nameTaken).transform(f -> alreadyExisting(state));
+    }
+
+    @Override
+    public Uni<Article> change(ArticleId id, Consumer<Article> change) {
+        var key = id.id().toString();
+        var changed = new AtomicReference<Article>();
+        return articles.update(business(), key, d -> {
+                    var article = d.toDomain(key);
+                    change.accept(article);
+                    changed.set(article);
+                    return ArticleDocument.of(article.state());
+                })
+                .onItem().ifNotNull().transform(d -> changed.get())
+                .onFailure(PgArticleRepository::nameTaken).transform(f -> alreadyExisting(changed.get().state()));
+    }
+
+    /** The unique index on the name: another article took it at the same moment. */
+    private static boolean nameTaken(Throwable f) {
+        return f instanceof PgException e && UNIQUE_VIOLATION.equals(e.getSqlState());
+    }
+
+    private static Throwable alreadyExisting(Article.State state) {
+        return ArticleProblem.AlreadyExisting.toException(state.name().content(), state.validity().from(), state.validity().to()).get();
     }
 
     @Override

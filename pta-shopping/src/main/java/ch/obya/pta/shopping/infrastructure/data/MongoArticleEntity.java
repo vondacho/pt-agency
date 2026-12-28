@@ -40,6 +40,8 @@ public class MongoArticleEntity extends ReactivePanacheMongoEntityBase {
     public String id;
     /** The business the article belongs to (see pta-common's TenantId). */
     public String tenantId;
+    /** Raised by each write; none before there were versions. */
+    public long version;
     public String name;
     public String description;
     public LocalDate validFrom;

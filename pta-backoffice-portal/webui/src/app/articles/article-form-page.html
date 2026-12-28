@@ -200,7 +200,7 @@
     <div class="actions save-bar">
       <button type="submit" class="button is-primary" [disabled]="busy()">{{ isNew() ? t('article.create') : t('common.save') }}</button>
       @if (!isNew()) {
-        <button type="button" class="button" [disabled]="busy() || onSale() === false" (click)="close()">{{ t('article.close') }}</button>
+        <button type="button" class="button" [disabled]="busy() || !closable()" (click)="close()">{{ t('article.close') }}</button>
         <button type="button" class="button is-danger" [disabled]="busy()" (click)="remove()">{{ t('common.remove') }}</button>
       }
     </div>

@@ -73,6 +73,24 @@ describe('ArticleFormPage', () => {
     create.flush({ id: 'a9', name: 'Pilates', onSale: true });
   });
 
+  it.each([
+    ['on sale', '2020-01-01', true, false],
+    ['on sale later', '2999-01-01', false, false],
+    ['whose sale has ended', '2020-01-01', false, true],
+  ])('closes an article %s, when there is something to close', async (_, validFrom, onSale, disabled) => {
+    const fixture = TestBed.createComponent(ArticleFormPage);
+    fixture.componentRef.setInput('id', 'a1');
+    fixture.detectChanges();
+    for (const asked of http.match(() => true)) {
+      asked.flush(asked.request.url === '/api/articles/a1'
+        ? { id: 'a1', name: 'Card', description: '-', validFrom, price: 10, profile: ['PASS'], grants: ['SESSION'], onSale } : []);
+    }
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const close = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(b => b.textContent?.includes('Close (stop selling)'))!;
+    expect(close.disabled).toBe(disabled);
+  });
+
   it('refuses to save without a name', async () => {
     const fixture = TestBed.createComponent(ArticleFormPage);
     fixture.detectChanges();
