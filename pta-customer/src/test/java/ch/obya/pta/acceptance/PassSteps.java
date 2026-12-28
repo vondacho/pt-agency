@@ -5,14 +5,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.regex.Pattern;
 
 import jakarta.inject.Inject;
 
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import io.quarkus.mailer.MockMailbox;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
@@ -22,9 +20,6 @@ public class PassSteps {
 
     @Inject
     World world;
-
-    @Inject
-    MockMailbox mailbox;
 
     private static LocalDate today() {
         return LocalDate.now();
@@ -64,6 +59,32 @@ public class PassSteps {
     @Given("Alice's only pass ended last year")
     public void her_only_pass_ended() {
         world.meet("Alice", today().minusDays(800), today().minusDays(436), 2);
+    }
+
+    @Given("^(Alice|Bob) is a client$")
+    public void is_a_client(String name) {
+        has_a_pass(name);
+    }
+
+    @Given("Carol has been a client since last year")
+    public void has_been_a_client() {
+        world.meet("Carol", today().minusDays(200), today().plusDays(165), 3);
+    }
+
+    @Given("Bob has a subscription until 30 June")
+    public void has_a_subscription_until_june() {
+        world.meet("Bob", World.MONTHLY, june().isAfter(today().plusDays(30)) ? today() : june().minusDays(30), june());
+    }
+
+    @Given("Alice has a yearly subscription")
+    public void has_a_yearly_subscription() {
+        world.meet("Alice", World.YEARLY, today().minusDays(100), today().plusDays(265));
+    }
+
+    /** The next 30 June, today included. */
+    private static LocalDate june() {
+        var june = LocalDate.of(today().getYear(), 6, 30);
+        return june.isBefore(today()) ? june.plusYears(1) : june;
     }
 
     // --- bookings, as pta-booking announces them
@@ -164,17 +185,33 @@ public class PassSteps {
                 .then().statusCode(201);
     }
 
-    @When("he uses a gift of the same pass")
-    public void uses_a_gift() {
-        var address = "gift.%d@example.test".formatted(System.nanoTime());
-        world.business().body(Map.of("address", address, "language", "en", "article", World.CARD,
+    @When("^he uses a gift of the same (pass|subscription)$")
+    public void uses_a_gift(String kind) {
+        world.business().body(Map.of("address", world.address("a gift"), "language", "en",
+                "article", kind.equals("pass") ? World.CARD : World.MONTHLY,
                 "giver", Map.of("kind", "OWNER", "id", "account-1", "name", "François"))).post("/gifts").then().statusCode(201);
-        var link = Pattern.compile("/gift#([A-Za-z0-9_-]{43})\\b").matcher(mailbox.getMailsSentTo(address).getLast().getText());
-        assertThat(link.find()).isTrue();
-        world.business().body(Map.of("token", link.group(1), "customer", world.client())).post("/gifts/acceptance").then().statusCode(200);
+        world.business().body(Map.of("token", world.link("a gift", "gift"), "customer", world.client()))
+                .post("/gifts/acceptance").then().statusCode(200);
+    }
+
+    @When("^the owner gives (Bob) a free pass for the Bootcamp class$")
+    public void gives_a_free_pass(String name) {
+        world.answered(world.business().body(Map.of("articleId", World.BOOTCAMP)).post("/customers/{id}/free-passes", world.speakOf(name)),
+                "FreePassAlreadyHeld");
     }
 
     // --- what they have then
+
+    @Then("^(Bob|Carol) has one free Bootcamp class, valid one month$")
+    public void has_one_free_class(String name) {
+        world.speakOf(name);
+        assertThat(world.subscriptions()).filteredOn(s -> Boolean.TRUE.equals(s.get("offered"))).singleElement().satisfies(free -> {
+            assertThat(((Map<?, ?>) free.get("articleId")).get("id")).isEqualTo(World.BOOTCAMP);
+            assertThat(free).containsEntry("credits", 1);
+            assertThat(World.day(free, "from")).isEqualTo(today());
+            assertThat(World.day(free, "to")).isEqualTo(today().plusMonths(1).minusDays(1));
+        });
+    }
 
     @Then("^she has (\\d+) sessions left$")
     public void has_left(int sessions) {
@@ -207,6 +244,11 @@ public class PassSteps {
             assertThat(next).containsEntry("credits", 10);
             assertThat(World.day(next, "from")).isEqualTo(today().plusDays(3));
         });
+    }
+
+    @Then("the gift starts on 1 July")
+    public void starts_in_july() {
+        assertThat(others()).singleElement().satisfies(gift -> assertThat(World.day(gift, "from")).isEqualTo(june().plusDays(1)));
     }
 
     @Then("the gift starts the day after his pass ends")

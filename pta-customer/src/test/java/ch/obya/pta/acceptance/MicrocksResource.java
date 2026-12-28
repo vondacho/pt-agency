@@ -15,6 +15,9 @@ import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
  */
 public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
 
+    /** How long pta-customer waits for the catalogue here, in milliseconds. */
+    static final int PATIENCE = 1500;
+
     static final MicrocksContainer MICROCKS = new MicrocksContainer(DockerImageName.parse("microcks/microcks-uber:1.13.2")
             .asCompatibleSubstituteFor("quay.io/microcks/microcks-uber"));
 
@@ -25,6 +28,7 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
         play("pta-tenant");
         return Map.of(
                 "quarkus.rest-client.shopping.url", address("Shopping API"),
+                "quarkus.rest-client.shopping.read-timeout", String.valueOf(PATIENCE),
                 "quarkus.rest-client.tenant.url", address("Tenant API"));
     }
 
@@ -41,9 +45,11 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
         var doc = Path.of("..", module, "doc");
         load(doc.resolve("openapi.json").toFile(), true);
         load(doc.resolve("examples.yaml").toFile(), false);
+        var metadata = doc.resolve("metadata.yaml").toFile();
+        if (metadata.exists()) load(metadata, false);
     }
 
-    private static void load(File artifact, boolean main) {
+    static void load(File artifact, boolean main) {
         try {
             if (main) MICROCKS.importAsMainArtifact(artifact);
             else MICROCKS.importAsSecondaryArtifact(artifact);

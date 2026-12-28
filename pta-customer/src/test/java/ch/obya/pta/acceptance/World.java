@@ -3,11 +3,14 @@ package ch.obya.pta.acceptance;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 import jakarta.inject.Inject;
 
@@ -15,8 +18,10 @@ import org.eclipse.microprofile.reactive.messaging.Message;
 import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 
 import io.quarkiverse.cucumber.ScenarioScope;
+import io.quarkus.mailer.MockMailbox;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
+import io.smallrye.mutiny.Uni;
 import io.smallrye.reactive.messaging.memory.TestingConnector;
 import io.vertx.core.json.JsonObject;
 
@@ -32,7 +37,9 @@ import ch.obya.pta.customer.domain.util.Samples;
 import ch.obya.pta.customer.domain.vo.ArticleId;
 import ch.obya.pta.customer.domain.vo.EmailAddress;
 
-/** What one scenario has done so far: who it speaks of, a client of its own, their pass, and the last answer. */
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** What one scenario has done so far: its people, the client it speaks of now, their pass, and the last answer. */
 @ScenarioScope
 public class World {
 
@@ -40,6 +47,7 @@ public class World {
     static final String CARD = "50000000-0000-0000-0000-000000000004";
     static final String PERSONAL_TRAINING_CARD = "50000000-0000-0000-0000-000000000002";
     static final String MONTHLY = "50000000-0000-0000-0000-000000000003";
+    static final String YEARLY = "50000000-0000-0000-0000-000000000001";
     static final String TRIAL = "50000000-0000-0000-0000-000000000005";
     static final String BOOTCAMP = "10000000-0000-0000-0000-000000000003";
 
@@ -50,12 +58,18 @@ public class World {
     CustomerRepository customers;
     @Inject
     Tenants tenants;
+    @Inject
+    MockMailbox mailbox;
 
     // private: the steps hold a proxy of this bean, whose own fields are nobody's
+    private final Map<String, String> clients = new HashMap<>();
+    private final Map<String, String> addresses = new HashMap<>();
     private String client;
     /** the pass spoken of first */
     private String pass;
     private Response answer;
+    /** why it would be refused */
+    private String reason;
     private Instant clock = Instant.now();
     /** the booking spoken of */
     private String session = UUID.randomUUID().toString();
@@ -81,26 +95,72 @@ public class World {
         answer = response;
     }
 
+    /** The answer to what may be refused, for this reason only. */
+    void answered(Response response, String reason) {
+        answer = response;
+        this.reason = reason;
+    }
+
+    String reason() {
+        return reason;
+    }
+
+    /** Their e-mail address, before they are clients too. */
+    String address(String name) {
+        return addresses.computeIfAbsent(name, n -> "%s.%d@example.test".formatted(n.toLowerCase().replace(' ', '.'), System.nanoTime()));
+    }
+
+    /** The client of this name, a new one when the scenario has not met them yet; it speaks of them from now on. */
+    String speakOf(String name) {
+        if (!clients.containsKey(name)) meet(name);
+        client = clients.get(name);
+        return client;
+    }
+
+    /** The token of the link in the last e-mail sent to them. */
+    String link(String name, String page) {
+        var link = Pattern.compile("/" + page + "#([A-Za-z0-9_-]{43})\\b").matcher(mailbox.getMailsSentTo(address(name)).getLast().getText());
+        assertThat(link.find()).isTrue();
+        return link.group(1);
+    }
+
+    int mailsTo(String name) {
+        var mails = mailbox.getMailsSentTo(address(name));
+        return mails == null ? 0 : mails.size();
+    }
+
+    <T> T stored(Supplier<Uni<T>> work) {
+        return tenants.run(TenantId.of(Tenancy.FRANCOIS), work).await().atMost(Duration.ofSeconds(10));
+    }
+
     RequestSpecification business() {
         return Tenancy.as(Tenancy.FRANCOIS).contentType("application/json");
     }
 
     /** A new client; {@code left} sessions of a 10-session card valid between these days, when they hold one. */
     void meet(String name, LocalDate from, LocalDate to, Integer left) {
+        meet(name, left == null ? null : new Subscription(new Validity(from, to), new Quota(0, 10), left, new ArticleId(UUID.fromString(CARD))));
+    }
+
+    /** A new client who holds an unlimited subscription between these days. */
+    void meet(String name, String article, LocalDate from, LocalDate to) {
+        meet(name, new Subscription(new Validity(from, to), null, 0, new ArticleId(UUID.fromString(article))));
+    }
+
+    private void meet(String name, Subscription held) {
         var customer = Samples.oneCustomer.get();
-        customer.modify().rename(new Name(name), null)
-                .reconnect(new EmailAddress("%s.%d@example.test".formatted(name.toLowerCase(), System.nanoTime())), null).done();
-        if (left != null) {
-            var held = new Subscription(new Validity(from, to), new Quota(0, 10), left, new ArticleId(UUID.fromString(CARD)));
+        customer.modify().rename(new Name(name), null).reconnect(new EmailAddress(address(name)), null).done();
+        if (held != null) {
             customer.add(held);
             pass = held.id().id().toString();
         }
-        tenants.run(TenantId.of(Tenancy.FRANCOIS), () -> customers.save(customer)).await().atMost(Duration.ofSeconds(10));
+        stored(() -> customers.save(customer));
         client = customer.id().id().toString();
+        clients.put(name, client);
     }
 
     void meet(String name) {
-        meet(name, null, null, null);
+        meet(name, (Subscription) null);
     }
 
     List<Map<String, Object>> subscriptions() {

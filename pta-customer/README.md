@@ -93,7 +93,8 @@ development they go to GreenMail: http://localhost:8090. See
 
 `AcceptanceTest` runs the scenarios of `src/test/resources/features` through the API and pta-booking's events, and writes
 `target/cucumber/pta-customer.html`. pta-shopping and pta-tenant are played by Microcks, from their `doc`
-([why](../docs/architecture/0015-acceptance-tests.md)). One scenario only:
+([why](../docs/architecture/0015-acceptance-tests.md)). Passes and trials, free passes, gifts, invitations and what they
+bring are told there. One scenario only:
 `mvn test -Dtest=AcceptanceTest -Dcucumber.filter.name='.*used them all'`.
 
 ## Storage
