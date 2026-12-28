@@ -1,0 +1,66 @@
+# pta-shopping's answers by example, for those who call it: Microcks serves them in their tests, and
+# ContractTest checks here that pta-shopping really answers so (its seeded articles, see DevSeed). An example may leave
+# out what its readers do not need. An error's status goes in `status`.
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
+metadata:
+  name: Shopping API
+  version: 1.0.0
+operations:
+  'GET /articles/{id}':
+    Bootcamp can be cancelled until 12 hours before:
+      request:
+        parameters:
+          id: 10000000-0000-0000-0000-000000000003
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 10000000-0000-0000-0000-000000000003 }
+          name: { content: Bootcamp }
+          course: { level: All levels, cancellationHours: 12 }
+    Personal training is booked in the coach's free slots:
+      request:
+        parameters:
+          id: 10000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 10000000-0000-0000-0000-000000000001 }
+          name: { content: Personal training }
+          course: { level: All levels, cancellationHours: 24 }
+          appointment:
+            durationMinutes: 60
+            maxPeople: 1
+            formats:
+              - { format: HOME, price: 110.0 }
+              - { format: REMOTE, price: 70.0 }
+              - { format: GYM, price: 90.0 }
+  'GET /articles/{id}/subscriptions':
+    The unlimited pass opens Bootcamp:
+      request:
+        parameters:
+          id: 10000000-0000-0000-0000-000000000003
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 50000000-0000-0000-0000-000000000001 }
+    The unlimited pass opens personal training:
+      request:
+        parameters:
+          id: 10000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 50000000-0000-0000-0000-000000000001 }

@@ -55,6 +55,9 @@ A pull request runs the tests of the modules it changes, and of all those built 
 publishes nothing. The images and packages are built and published from `main` and the version tags, by each module's
 own workflow.
 
+A change of behaviour starts with its scenarios ([0015](docs/architecture/0015-acceptance-tests.md)). The run of a pull
+request keeps their report, `scenarios-<module>`, to read what a service does, as just checked.
+
 ## Run locally
 
 Requirements: Java 21+, Maven 3.9, Node 24 (`.nvmrc`), Docker with Compose v2. In dev mode the services share

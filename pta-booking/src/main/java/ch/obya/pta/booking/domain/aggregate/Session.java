@@ -250,18 +250,31 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
                         && cancellableUntil(cancellationHours).map(deadline -> !now.isBefore(deadline)).orElse(false),
                 BookingProblem.CancellationClosed.toException(this.id, cancellationHours));
 
-        state.bookings.removeIf(b -> b.id().equals(booking.get().id()));
-        andEvent(new BookingCancelled(this.id, participant));
-        // what paid for it is given back: the subscription's session, or the online payment (refunded)
-        if (booking.get().subscription() != null) {
-            andEvent(new SubscriptionCredited(this.id, booking.get().subscription(), participant));
-        } else if (booking.get().payment() != null) {
-            andEvent(new ch.obya.pta.booking.domain.event.PaidBookingCancelled(this.id, participant, booking.get().payment()));
-        }
+        giveBack(booking.get());
 
         // only a cancelled seat can go to the waiting list; leaving the waiting list frees none
         if (booking.get().status() != WAITING) {
             seatWaitingParticipants();
+        }
+    }
+
+    /**
+     * Cancels every booking, the business cancelling the session: whatever the course's deadline, and without seating
+     * anyone from the waiting list. Whoever came keeps their booking: they had their session.
+     */
+    public void cancelAll() {
+        state.bookings.stream().filter(b -> b.attendance() != Booking.Attendance.ATTENDED).toList().forEach(this::giveBack);
+    }
+
+    /** Takes the booking away and gives back what paid for it: the subscription's session, or the online payment (refunded). */
+    private void giveBack(Booking booking) {
+        var participant = booking.id().participant();
+        state.bookings.removeIf(b -> b.id().equals(booking.id()));
+        andEvent(new BookingCancelled(this.id, participant));
+        if (booking.subscription() != null) {
+            andEvent(new SubscriptionCredited(this.id, booking.subscription(), participant));
+        } else if (booking.payment() != null) {
+            andEvent(new ch.obya.pta.booking.domain.event.PaidBookingCancelled(this.id, participant, booking.payment()));
         }
     }
 

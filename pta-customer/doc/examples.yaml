@@ -1,0 +1,50 @@
+# pta-customer's answers by example, for those who call it: Microcks serves them in their tests, and
+# ContractTest checks here that pta-customer really answers so (its seeded customers, see DevSeed).
+# Dates are relative to the day of the test. An error's status goes in `status`.
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
+metadata:
+  name: Customer API
+  version: 1.0.0
+operations:
+  'GET /customers/{id}/subscriptions':
+    Alice has an unlimited pass:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - id: { id: 40000000-0000-0000-0000-000000000001 }
+            articleId: { id: 50000000-0000-0000-0000-000000000001 }
+            validity: { from: '{{now(yyyy-MM-dd,-30d)}}', to: '{{now(yyyy-MM-dd,335d)}}' }
+            credits: 0
+            offered: false
+    Nora has an unlimited pass:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - id: { id: 30000000-0000-0000-0000-000000000001 }
+            articleId: { id: 50000000-0000-0000-0000-000000000001 }
+            validity: { from: '{{now(yyyy-MM-dd,-60d)}}', to: '{{now(yyyy-MM-dd,305d)}}' }
+            credits: 0
+            offered: false
+    Bob has none:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []

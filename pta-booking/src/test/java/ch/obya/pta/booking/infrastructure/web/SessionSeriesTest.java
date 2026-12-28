@@ -136,6 +136,17 @@ class SessionSeriesTest {
     }
 
     @Test
+    void sessions_are_removed_together_or_not_at_all() {
+        var ids = weekly(LocalDate.now().plusDays(500), 2);
+        var read = run(() -> sessions.findOne(SessionId.parse(ids.get(0)))
+                .flatMap(one -> sessions.findOne(SessionId.parse(ids.get(1))).map(other -> List.of(one, other))));
+        // the second one is booked meanwhile: that booking must not vanish unseen
+        seat(ids.get(1), 1);
+        assertThatThrownBy(() -> run(() -> sessions.removeAll(read))).hasMessageContaining("changed by another booking");
+        following(ids.get(0)).body("bookedSeats", contains(0, 1));
+    }
+
+    @Test
     void the_following_ones_are_cancelled_the_earlier_ones_stay() {
         var ids = weekly(LocalDate.now().plusDays(330), 4);
         as(FRANCOIS).when().delete("/sessions/{id}", ids.get(3)).then().statusCode(204);

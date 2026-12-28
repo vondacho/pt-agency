@@ -66,6 +66,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # what the module does, as its scenarios say and just checked
+      - name: Keep the scenarios' report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scenarios-${{ matrix.module }}
+          path: ${{ matrix.module }}/target/cucumber/*.html
+          if-no-files-found: ignore
+
   node:
     needs: changes
     if: needs.changes.outputs.node != '[]'

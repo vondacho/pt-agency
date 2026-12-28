@@ -137,11 +137,21 @@ public class PgSessionRepository implements SessionRepository {
         });
     }
 
+    /** In one transaction: a session changed meanwhile (booked, say) keeps them all. */
     @Override
-    public Uni<Void> removeAll(List<SessionId> ids) {
-        return pool.preparedQuery("delete from booking.session where tenant_id = $1 and id = any($2)")
-                .execute(Tuple.of(business(), ids.stream().map(id -> id.id().toString()).toArray(String[]::new)))
-                .replaceWithVoid();
+    public Uni<Void> removeAll(List<Session> all) {
+        if (all.isEmpty()) return Uni.createFrom().voidItem();
+        var business = business();
+        return pool.withTransaction(tx -> Multi.createFrom().iterable(all)
+                .onItem().transformToUniAndConcatenate(session -> {
+                    var id = session.id().id().toString();
+                    return tx.preparedQuery("delete from booking.session where tenant_id = $1 and id = $2 and version = $3")
+                            .execute(Tuple.of(business, id, ((SessionDocument.Loaded) session).version))
+                            .invoke(rows -> {
+                                if (rows.rowCount() != 1) throw (RuntimeException) BookingProblem.ConcurrentModification.toException(id).get();
+                            });
+                })
+                .collect().last().replaceWithVoid());
     }
 
     @Override

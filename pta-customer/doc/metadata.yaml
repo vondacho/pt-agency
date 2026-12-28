@@ -1,0 +1,13 @@
+# How Microcks serves pta-customer's examples: which part of a request chooses the example, and how long it waits
+# before answering (delay, in milliseconds; a request's header x-microcks-delay overrides it).
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIMetadata
+metadata:
+  name: Customer API
+  version: 1.0.0
+operations:
+  # by the customer alone: the day asked (at) changes nothing in the examples
+  'GET /customers/{id}/subscriptions':
+    delay: 0
+    dispatcher: URI_PARTS
+    dispatcherRules: id

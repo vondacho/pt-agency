@@ -1,0 +1,32 @@
+# 0015 Behaviour specified by scenarios, run as acceptance tests
+
+**Status:** Accepted, 2026-12-28.
+
+## Context
+
+What the platform does was told in the READMEs and, in detail, by the tests' code only. The tests replaced the other
+services by answers written by hand, which nothing compared with what those services really say.
+
+## Decision
+
+- **Scenarios first**: a change of behaviour starts with its scenarios in Gherkin, in English, agreed before the code. They
+  run, fail, then pass. A step not written yet fails the build.
+- **In the business's words**: no address, JSON, identifier or button name. Rules are `Rule:`; the same people come back
+  (Alice has a pass, Bob none, Nora is new).
+- **On the services, Cucumber through the HTTP API**, with a real PostgreSQL: `src/test/resources/features/<capability>`,
+  run by `AcceptanceTest`. What a service tells the others is checked where it leaves it, its events.
+- **[Microcks](https://microcks.io) plays the other services**, from their own files: the contract each writes when built
+  (`doc/openapi.yaml`), its examples (`doc/examples.yaml`) and how long it takes (`doc/metadata.yaml`). A scenario may slow
+  one down, to see a time-out.
+- **Each service proves its own examples**, seeds as data: its `ContractTest` has Microcks call it and check its answers
+  against the contract, then compares each example with the real answer. An example that is no longer true fails there.
+  A contract has one title in every profile: it is the name the examples are found by.
+- **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
+- **One module after the other**, pta-booking first, the portals next.
+
+## Consequences
+
+- `target/cucumber/<module>.html` is documentation that is true: it says what was just checked. A pull request keeps it
+  among its artifacts.
+- Tests need Docker for one more image, `microcks/microcks-uber`, and some 20 seconds more per module.
+- A change to a service's `doc` runs the tests of those who call it too.
