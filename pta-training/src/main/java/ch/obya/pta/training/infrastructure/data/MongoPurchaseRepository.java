@@ -39,6 +39,11 @@ public class MongoPurchaseRepository implements PurchaseRepository {
     }
 
     @Override
+    public Uni<Boolean> soldExercise(UUID exercise) {
+        return MongoPurchaseEntity.count(tenant.filter(Filters.eq("exercises", exercise.toString()))).map(n -> n > 0);
+    }
+
+    @Override
     public Uni<Boolean> sold(UUID pack) {
         return MongoPurchaseEntity.count(tenant.filter(Filters.eq("pack", pack.toString()))).map(n -> n > 0);
     }

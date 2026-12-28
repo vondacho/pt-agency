@@ -60,6 +60,9 @@
           },
           "reviewNotes" : {
             "type" : "string"
+          },
+          "read" : {
+            "$ref" : "#/components/schemas/Read"
           }
         }
       },
@@ -1011,6 +1014,18 @@
           }
         }
       },
+      "Read" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "submittedAt" : {
+            "$ref" : "#/components/schemas/Instant"
+          }
+        }
+      },
       "Review" : {
         "type" : "object",
         "properties" : {
@@ -1327,6 +1342,16 @@
               }
             }
           },
+          "409" : {
+            "description" : "The profile changed since the coach read it",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request"
           }
@@ -1580,6 +1605,16 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          },
+          "409" : {
+            "description" : "Sold, or in a pack on offer",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
           }
         },
         "summary" : "Remove",
@@ -1653,6 +1688,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Exercise"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "A pack on offer holds it: it stays for sale",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
                 }
               }
             }
@@ -1838,6 +1883,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Licence"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "None of its exercises is left: refused for good, the payment is to be given back",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
                 }
               }
             }
@@ -2324,6 +2379,16 @@
               }
             }
           },
+          "422" : {
+            "description" : "None of its exercises is left: refused for good, the payment is to be given back",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request"
           }
@@ -2680,6 +2745,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Program"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "None of its exercises is left: refused for good, the payment is to be given back",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
                 }
               }
             }

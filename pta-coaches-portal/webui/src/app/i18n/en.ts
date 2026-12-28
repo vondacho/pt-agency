@@ -372,6 +372,8 @@ export const en = {
     markReviewed: "Mark as reviewed",
     reviewAgain: "Save the review",
     reviewSaved: "Review saved.",
+    changedMeanwhile: "This profile changed while you were reading it, so your review was not saved. Show the new profile to review it: your coach’s notes are kept, your other changes are not.",
+    showNew: "Show the new profile",
     libraryTitle: "The library for this client",
     librarySummary: "{suitable} suitable, {flagged} flagged for their conditions, {other} above their level or needing other equipment.",
     history: "History",

@@ -36,6 +36,11 @@ public class PgPurchaseRepository implements PurchaseRepository {
     }
 
     @Override
+    public Uni<Boolean> soldExercise(UUID exercise) {
+        return tables.purchases().count(tables.business(), Where.of("jsonb_exists(data->'exercises', ?)", exercise.toString())).map(n -> n > 0);
+    }
+
+    @Override
     public Uni<Boolean> sold(UUID pack) {
         return tables.purchases().list(tables.business(), Where.of("data->>'pack' = ?", pack.toString()), null).map(l -> !l.isEmpty());
     }

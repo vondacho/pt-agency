@@ -103,7 +103,7 @@ class PackResourceTest {
                 .body("[0].title.en", equalTo("At home")).body("[0].exercises.id", contains(DEADLIFT))
                 .body("[0].exercises[0].instructions.en", containsString("hips back"));
         as(DevSeed.FABIEN).delete("/packs/" + id).then().statusCode(400).body("detail", containsString("withdraw"));
-        as(DevSeed.FABIEN).body(Map.of("customer", UUID.randomUUID().toString(), "order", order)).post("/packs/" + id + "/sold").then().statusCode(400);
+        as(DevSeed.FABIEN).body(Map.of("customer", UUID.randomUUID().toString(), "order", order)).post("/packs/" + id + "/sold").then().statusCode(422);
     }
 
     @Test

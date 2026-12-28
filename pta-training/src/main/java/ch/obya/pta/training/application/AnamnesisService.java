@@ -1,6 +1,7 @@
 package ch.obya.pta.training.application;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -36,6 +37,17 @@ public class AnamnesisService {
                              String notes) {
     }
 
+    /** The profile a coach read: its version, and when the client sent it (versions start again once erased). */
+    public record Read(int version, Instant submittedAt) {
+        boolean is(Anamnesis a) {
+            return version == a.version() && submittedAt != null
+                    && submittedAt.truncatedTo(ChronoUnit.MILLIS).equals(a.submittedAt().truncatedTo(ChronoUnit.MILLIS));
+        }
+    }
+
+    /** How many times a profile sent at the same moment as another is tried again. */
+    private static final int ATTEMPTS = 5;
+
     @Inject
     AnamnesisRepository anamneses;
 
@@ -56,9 +68,14 @@ public class AnamnesisService {
 
     /**
      * The client's answers, a new version to review. Consent is required: given now (when {@code consented}) or kept from
-     * the previous version when given to the same wording.
+     * the previous version when given to the same wording. Sent twice at the same moment: one version after the other.
      */
     public Uni<Anamnesis> submit(UUID customer, Anamnesis answers, boolean consented) {
+        return Uni.createFrom().deferred(() -> submitted(customer, answers, consented))
+                .onFailure(AnamnesisRepository.VersionTaken.class).retry().atMost(ATTEMPTS);
+    }
+
+    private Uni<Anamnesis> submitted(UUID customer, Anamnesis answers, boolean consented) {
         return anamneses.current(customer).flatMap(previous -> {
             Anamnesis.Consent consent;
             if (consented) consent = new Anamnesis.Consent(Instant.now(), Anamnesis.CONSENT_TEXT);
@@ -74,14 +91,23 @@ public class AnamnesisService {
     /**
      * A coach's review of the current version: the profile as they complete it, and their notes; a new version, reviewed.
      * The client's consent and screening stay theirs.
+     *
+     * @param read the profile the coach read: refused when it is no longer the current one; {@code null}: not checked
      */
-    public Uni<Anamnesis> review(UUID customer, Completion c, String coach, String notes) {
-        return current(customer).flatMap(p -> anamneses.add(new Anamnesis(customer, next(p),
+    public Uni<Anamnesis> review(UUID customer, Completion c, String coach, String notes, Read read) {
+        return current(customer).invoke(p -> {
+            if (read != null && !read.is(p)) throw changed();
+        }).flatMap(p -> anamneses.add(new Anamnesis(customer, next(p),
                 or(c.goals(), p.goals()), or(c.level(), p.level()), or(c.sessionsPerWeek(), p.sessionsPerWeek()),
                 or(c.minutesPerSession(), p.minutesPerSession()), or(c.equipment(), p.equipment()),
                 or(c.conditions(), p.conditions()), or(c.injuries(), p.injuries()), p.screening(),
                 or(c.medications(), p.medications()), or(c.notes(), p.notes()), p.consent(), p.submittedAt(),
-                new Anamnesis.Review(coach, Instant.now(), notes == null || notes.isBlank() ? null : notes.strip()))));
+                new Anamnesis.Review(coach, Instant.now(), notes == null || notes.isBlank() ? null : notes.strip()))))
+                .onFailure(AnamnesisRepository.VersionTaken.class).transform(f -> changed());
+    }
+
+    private static Refused changed() {
+        return new Refused(Refused.Reason.PROFILE_CHANGED, "This profile changed since you opened it: read the new one, then review it.");
     }
 
     private static <T> T or(T value, T current) {

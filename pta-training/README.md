@@ -25,7 +25,8 @@ goals, level, sessions a week and their length, the equipment they have (body we
 care of (the contraindications' words), injuries, medication and notes in their own words, and a health screening of
 seven yes/no questions — one yes, a doctor first (`doctorFirst`). The client's **consent** to the processing of these
 data is required the first time (its date and wording kept). Each submission is a new version, to review; a coach's
-review is another version, completing it (the screening and consent stay the client's) with their notes.
+review is another version, completing it (the screening and consent stay the client's) with their notes. A review of a
+profile the client changed meanwhile is refused: the coach reads the new one first.
 
 ## Sharing
 
@@ -46,6 +47,10 @@ pta-invoicing (Stripe Checkout, paid to the seller), which then grants it a **li
 were then, in its library from that day — read only, by reference (the seller's changes reach them), pictures
 included, kept even if the pack is withdrawn, and not removable. A business never buys its own pack, nor one twice.
 
+**What is sold stays**: an exercise bought in a pack, by a business or a customer, is never removed, only made private; one
+in a pack on offer stays for sale until it leaves the pack or the pack is withdrawn (409, with a `code`). A payment for a
+pack or a programme none of whose exercises is left is refused for good (422, `NothingLeft`): pta-invoicing refunds it.
+
 **To customers**: a business also sells a pack in its own shop, by an article naming it (pta-shopping, `EXERCISES`), at
 the article's price. Once paid (pta-invoicing), the customer opens its exercises in their account, for good: those of
 the pack that day, as the library has them now. The pack need not be published: that is for other businesses.
@@ -56,7 +61,8 @@ A client's (they see it once it is **assigned**; a draft is the coach's, an arch
 (no client) a coach copies for a client. A title, notes for the client, its weeks and start; its sessions (e.g. "A —
 lower body", at most 14) repeat over the weeks, each a list of exercises of the business's library (at most 30) with
 what to do: sets of reps or of seconds, load ("12 kg", "RPE 7"), tempo, rest and notes. Exercises are referenced, not
-copied: a change in the library reaches the programmes; one removed shows as no longer available. Progressing from
+copied: a change in the library reaches the programmes; one removed shows as no longer available, and the programme can
+still be changed or archived. Progressing from
 week to week is said in the notes for now.
 
 **Matching**: an exercise *suits* a client when it is of their level or below and needs nothing but their equipment; it
@@ -74,7 +80,7 @@ Every call names its business (`X-PTA-Tenant`); `/platform/` calls do not.
 | `GET /platform/vocabulary` | the words exercises and profiles are described with (with the health `questions`) |
 | `GET /customers/{id}/anamnesis`, `…/history` | the client's current version (404: none), every version the latest first |
 | `PUT /customers/{id}/anamnesis` | the client's answers, `consent: true` the first time: a new version, to review |
-| `POST /customers/{id}/anamnesis/review` | a coach's review (`coach`, `reviewNotes`, the profile completed): a new version, reviewed |
+| `POST /customers/{id}/anamnesis/review` | a coach's review (`coach`, `reviewNotes`, the profile completed; `read`: the `version` and `submittedAt` of the one read, 409 when it is no longer the current one): a new version, reviewed |
 | `DELETE /customers/{id}/anamnesis` | erases every version |
 | `GET /anamneses/to-review` | the latest versions not reviewed, the oldest first |
 | `GET /customers/{id}/exercises` | the library as it fits the client: `suitable`, `levelOk`, `equipmentOk`, `flags` |
@@ -95,7 +101,7 @@ Every call names its business (`X-PTA-Tenant`); `/platform/` calls do not.
 | `POST /programs/{id}/sold` (`customer`, `order`) | the customer's own copy of a template they bought (pta-invoicing, once paid), assigned from today; the same order again: the same copy |
 | `GET /customers/{id}/programs/followed` | the programmes assigned to the client, with their exercises: what the client sees |
 
-Refusals are problem documents (400, with the reason; 404 unknown in the business).
+Refusals are problem documents (400, with the reason; 404 unknown in the business; 409 and 422 as things are now).
 
 ## Data
 
@@ -111,6 +117,8 @@ published pack each: Fabien's "Strength basics" (EUR 29) and Lucia's "Latin card
 
 ## Tests
 
+`src/test/resources/features` tells what the service does for its users, in scenarios run through its API
+(`target/cucumber/pta-training.html`).
 `ContractTest` checks that the service answers what its contract and [its examples](doc/examples.yaml) say: Microcks plays
 them in pta-invoicing's scenarios ([why](../docs/architecture/0015-acceptance-tests.md)).
 

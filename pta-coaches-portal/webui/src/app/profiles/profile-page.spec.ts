@@ -101,4 +101,38 @@ describe('Profiles', () => {
     expect(page.querySelector('[role=status]')!.textContent).toContain('Review saved');
     expect(page.querySelector('.page-head .badge')!.textContent).toContain('Reviewed on');
   });
+
+  it('keeps what the coach wrote when the client changed their profile, and shows the new one', async () => {
+    setUp(null);
+    const fixture = TestBed.createComponent(ProfilePage);
+    fixture.detectChanges();
+    http.expectOne('/api/library/vocabulary').flush(vocabulary);
+    http.expectOne(`/api/profiles/${CAMILLE}`).flush(camille);
+    await settle(fixture);
+    const page = fixture.nativeElement as HTMLElement;
+    const notes = () => page.querySelector('textarea[name=reviewNotes]') as HTMLTextAreaElement;
+    const save = () => page.querySelector('form button[type=submit]') as HTMLButtonElement;
+    notes().value = 'No jumps for now.';
+    notes().dispatchEvent(new Event('input'));
+    (page.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    const post = http.expectOne(`/api/profiles/${CAMILLE}/review`);
+    expect(post.request.body.read).toEqual({ version: 1, submittedAt: '2026-12-01T18:00:00Z' });
+    post.flush({ detail: 'This profile changed.' }, { status: 409, statusText: 'Conflict' });
+    await settle(fixture);
+    const alert = page.querySelector('form [role=alert]')!;
+    expect(alert.textContent).toContain('your review was not saved');
+    expect(notes().value).toBe('No jumps for now.');
+    expect(save().disabled).toBe(true);
+    alert.querySelector('button')!.click();
+    const changed = { ...camille, anamnesis: { ...camille.anamnesis!, version: 2, injuries: 'Meniscus, and the other knee', submittedAt: '2026-12-02T18:00:00Z' } };
+    http.expectOne(`/api/profiles/${CAMILLE}`).flush(changed);
+    await settle(fixture);
+    expect(page.querySelector('.profile-answers')!.textContent).toContain('the other knee');
+    expect(notes().value).toBe('No jumps for now.');
+    expect(page.querySelector('form [role=alert]')).toBeNull();
+    (page.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    const again = http.expectOne(`/api/profiles/${CAMILLE}/review`);
+    expect(again.request.body.read.version).toBe(2);
+    expect(again.request.body.injuries).toBe('Meniscus, and the other knee');
+  });
 });

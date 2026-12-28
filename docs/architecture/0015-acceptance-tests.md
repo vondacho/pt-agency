@@ -34,7 +34,8 @@ services by answers written by hand, which nothing compared with what those serv
   out of order (503) is told by the tests too: no contract promises it.
 - **pta-invoicing's technical tests keep WireMock**: they check what was sent to the other services and to Stripe (the
   amount, the key, how many times), and Microcks does not keep what the calls it received contained.
-- **One module after the other**: pta-booking, the back office, pta-customer, pta-invoicing, pta-shopping, pta-tenant, then the others.
+- **One module after the other**: pta-booking, the back office, pta-customer, pta-invoicing, pta-shopping, pta-tenant,
+  pta-training, then the other portals.
 
 ## Consequences
 

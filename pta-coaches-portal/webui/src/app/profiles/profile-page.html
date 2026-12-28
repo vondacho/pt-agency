@@ -85,9 +85,15 @@
             </label>
           </div>
           @if (failure(); as message) { <p class="message" role="alert">{{ message }}</p> }
+          @if (status() === 'changed') {
+            <div class="message" role="alert">
+              <p>{{ t('profiles.changedMeanwhile') }}</p>
+              <button type="button" class="button" (click)="showNew()">{{ t('profiles.showNew') }}</button>
+            </div>
+          }
           @if (status() === 'saved') { <p class="message is-ok" role="status">{{ t('profiles.reviewSaved') }}</p> }
           <div class="actions">
-            <button type="submit" class="button is-primary" [disabled]="status() === 'saving'">{{ t(a.reviewed ? 'profiles.reviewAgain' : 'profiles.markReviewed') }}</button>
+            <button type="submit" class="button is-primary" [disabled]="status() === 'saving' || status() === 'changed'">{{ t(a.reviewed ? 'profiles.reviewAgain' : 'profiles.markReviewed') }}</button>
           </div>
         </form>
       }

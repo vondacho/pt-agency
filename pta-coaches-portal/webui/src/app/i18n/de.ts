@@ -373,6 +373,8 @@ export const de: Messages = {
     markReviewed: "Als geprüft markieren",
     reviewAgain: "Prüfung speichern",
     reviewSaved: "Prüfung gespeichert.",
+    changedMeanwhile: "Dieses Profil wurde geändert, während Sie es gelesen haben; Ihre Prüfung wurde nicht gespeichert. Zeigen Sie das neue Profil an, um es zu prüfen: Ihre Coach-Notizen bleiben erhalten, Ihre anderen Änderungen nicht.",
+    showNew: "Neues Profil anzeigen",
     libraryTitle: "Die Bibliothek für diese Person",
     librarySummary: "{suitable} geeignet, {flagged} wegen ihrer Beschwerden markiert, {other} über ihrem Niveau oder mit anderer Ausrüstung.",
     history: "Verlauf",

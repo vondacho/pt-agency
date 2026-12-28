@@ -17,6 +17,10 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 
@@ -54,12 +58,14 @@ public class AnamnesisResource {
      *
      * @param consent the client consents now to the processing of their health data (required the first time)
      * @param coach   reviewing: the coach's account; {@code reviewNotes} theirs
+     * @param read    reviewing: the profile the coach read; when another is current, the review is refused (409)
      */
     public record AnamnesisInput(Set<Vocabulary.Goal> goals, Vocabulary.Level level, Integer sessionsPerWeek,
                                  Integer minutesPerSession, Set<Vocabulary.Equipment> equipment,
                                  Set<Vocabulary.Contraindication> conditions, String injuries,
                                  Map<Anamnesis.Question, Boolean> screening, String medications, String notes,
-                                 boolean consent, String coach, String reviewNotes) {
+                                 boolean consent, String coach, String reviewNotes,
+                                 AnamnesisService.Read read) {
 
         Anamnesis answers(UUID customer) {
             return new Anamnesis(customer, 1, goals, level, sessionsPerWeek, minutesPerSession, equipment, conditions,
@@ -104,11 +110,15 @@ public class AnamnesisResource {
     @POST
     @Path("/customers/{customer}/anamnesis/review")
     @Consumes(MediaType.APPLICATION_JSON)
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnamnesisView.class)))
+    @APIResponse(responseCode = "409", description = "The profile changed since the coach read it",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<AnamnesisView> review(@RestPath UUID customer, AnamnesisInput input) {
         if (input == null || input.coach() == null || input.coach().isBlank()) throw new IllegalArgumentException("A review names its coach.");
         return service.review(customer, new AnamnesisService.Completion(input.goals(), input.level(), input.sessionsPerWeek(),
                 input.minutesPerSession(), input.equipment(), input.conditions(), input.injuries(), input.medications(),
-                input.notes()), input.coach(), input.reviewNotes()).map(AnamnesisView::of);
+                input.notes()), input.coach(), input.reviewNotes(), input.read()).map(AnamnesisView::of);
     }
 
     /** Erases every version (consent withdrawn, or the client leaves the business). */

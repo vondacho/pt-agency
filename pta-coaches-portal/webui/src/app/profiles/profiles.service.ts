@@ -65,6 +65,8 @@ export interface Review {
   medications: string | null;
   notes: string | null;
   reviewNotes: string | null;
+  /** the profile the coach read: the review is refused (409) once the client sent another */
+  read: Pick<Anamnesis, 'version' | 'submittedAt'>;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -57,13 +57,16 @@ public class ProgramService {
     public Uni<Program> create(Program draft, String author) {
         var program = new Program(UUID.randomUUID(), draft.customer(), draft.title(), draft.notes(), draft.weeks(),
                 draft.start(), Program.Status.DRAFT, draft.sessions(), author, Instant.now());
-        return known(program).flatMap(programs::save);
+        return known(program, List.of()).flatMap(programs::save);
     }
 
-    /** Changes it; its client and author stay. Assigning it is changing its status. */
+    /**
+     * Changes it; its client and author stay. Assigning it is changing its status. An exercise it named already may be
+     * gone from the library since; one added is of the library.
+     */
     public Uni<Program> change(UUID id, Program changes) {
         return one(id).flatMap(current -> known(new Program(id, current.customer(), changes.title(), changes.notes(),
-                changes.weeks(), changes.start(), changes.status(), changes.sessions(), current.author(), Instant.now())))
+                changes.weeks(), changes.start(), changes.status(), changes.sessions(), current.author(), Instant.now()), current.exercises()))
                 .flatMap(programs::save);
     }
 
@@ -76,7 +79,8 @@ public class ProgramService {
 
     /**
      * The customer's own copy of a template they bought (pta-invoicing, once paid), assigned to them from today: they
-     * follow it on the site, their coach may adapt it. The same order again: the same copy.
+     * follow it on the site, their coach may adapt it. The same order again: the same copy. Refused for good when none of
+     * its exercises is left: the payment is given back.
      */
     public Uni<Program> sold(UUID template, UUID customer, UUID order) {
         if (customer == null || order == null) return Uni.createFrom().failure(new IllegalArgumentException("A programme sold names its customer and order."));
@@ -84,8 +88,11 @@ public class ProgramService {
         return programs.findOne(id).flatMap(existing -> existing != null ? Uni.createFrom().item(existing)
                 : one(template).flatMap(source -> {
                     if (!source.template()) return Uni.createFrom().failure(new NotFoundException("No template " + template));
-                    return programs.save(new Program(id, customer, source.title(), source.notes(), source.weeks(),
-                            LocalDate.now(), Program.Status.ASSIGNED, source.sessions(), source.author(), Instant.now()));
+                    return detailed(source).flatMap(d -> {
+                        if (d.exercises().isEmpty()) return Uni.createFrom().failure(new Refused(Refused.Reason.NOTHING_LEFT, "None of this programme's exercises is left."));
+                        return programs.save(new Program(id, customer, source.title(), source.notes(), source.weeks(),
+                                LocalDate.now(), Program.Status.ASSIGNED, source.sessions(), source.author(), Instant.now()));
+                    });
                 }));
     }
 
@@ -94,12 +101,12 @@ public class ProgramService {
                 : Uni.createFrom().failure(new NotFoundException("No programme " + id)));
     }
 
-    /** Refuses exercises the business's library does not have (its own, or one it uses). */
-    private Uni<Program> known(Program program) {
+    /** Refuses exercises the business's library does not have (its own, or one it uses), but those {@code before}. */
+    private Uni<Program> known(Program program, List<UUID> before) {
         if (program.exercises().isEmpty()) return Uni.createFrom().item(program);
         return library.exercises(ExerciseRepository.Search.all()).map(all -> {
             var ids = all.stream().map(Exercise::id).collect(Collectors.toSet());
-            var unknown = program.exercises().stream().filter(e -> !ids.contains(e)).toList();
+            var unknown = program.exercises().stream().filter(e -> !ids.contains(e) && !before.contains(e)).toList();
             if (!unknown.isEmpty()) throw new IllegalArgumentException("Not exercises of the library: " + unknown);
             return program;
         });

@@ -1,22 +1,30 @@
 package ch.obya.pta.training;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+import jakarta.inject.Inject;
+
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.testcontainers.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import org.yaml.snakeyaml.Yaml;
-
 
 import io.github.microcks.testcontainers.MicrocksContainer;
 import io.github.microcks.testcontainers.model.TestRequest;
@@ -25,8 +33,14 @@ import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import io.smallrye.mutiny.Uni;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
+import ch.obya.pta.training.application.PackRepository;
+import ch.obya.pta.training.domain.Pack;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -60,6 +74,30 @@ class ContractTest {
     @AfterAll
     static void stop() {
         MICROCKS.stop();
+    }
+
+    @Inject
+    PackRepository packs;
+
+    @Inject
+    Tenants tenants;
+
+    private static final UUID EMPTIED = UUID.fromString("73000000-0000-0000-0000-000000000012");
+
+    /** Emptied before it was refused to: a pack on offer keeps its exercises now, so it is written as it was then. */
+    @BeforeEach
+    void a_pack_with_nothing_left() {
+        in_lucias(() -> packs.save(new Pack(EMPTIED, Map.of("en", "Emptied"), Map.of(), List.of(UUID.randomUUID()),
+                new BigDecimal("19.00"), "CHF", Pack.Status.PUBLISHED, Instant.now())));
+    }
+
+    @AfterEach
+    void is_gone() {
+        in_lucias(() -> packs.remove(EMPTIED));
+    }
+
+    private <T> void in_lucias(Supplier<Uni<T>> work) {
+        tenants.run(TenantId.of("lucia-nunez"), work).await().atMost(Duration.ofSeconds(10));
     }
 
     /** Microcks sends each example's request to the service and checks its answer against the contract. */
