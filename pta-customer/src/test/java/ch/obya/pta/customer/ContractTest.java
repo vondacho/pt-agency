@@ -17,21 +17,17 @@ import java.util.stream.Stream;
 
 import jakarta.inject.Inject;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.testcontainers.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 import org.yaml.snakeyaml.Yaml;
-
-import com.github.tomakehurst.wiremock.client.WireMock;
 
 import io.github.microcks.testcontainers.MicrocksContainer;
 import io.github.microcks.testcontainers.model.TestRequest;
 import io.github.microcks.testcontainers.model.TestRunnerType;
-import io.quarkiverse.wiremock.devservice.ConnectWireMock;
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
@@ -39,23 +35,22 @@ import io.restassured.response.Response;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import ch.obya.pta.acceptance.MicrocksResource;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.domain.aggregate.Gift;
 import ch.obya.pta.customer.domain.aggregate.Invitation;
 import ch.obya.pta.customer.domain.repository.GiftRepository;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * pta-customer answers what its contract (doc/openapi.yaml) and its examples (doc/examples.yaml) say, so that Microcks,
- * playing it in the other modules' tests, tells them the truth.
+ * playing it in the other modules' tests, tells them the truth. What the examples buy and from whom, Microcks plays too,
+ * from pta-shopping's and pta-tenant's own examples.
  */
 @QuarkusTest
-@ConnectWireMock
+@QuarkusTestResource(value = MicrocksResource.class, restrictToAnnotatedClass = true)
 class ContractTest {
 
     static final String API = "Customer API";
@@ -63,13 +58,10 @@ class ContractTest {
     static final Path EXAMPLES = Path.of("doc/examples.yaml");
     static final JsonMapper JSON = JsonMapper.builder().build();
 
-    static final MicrocksContainer MICROCKS = new MicrocksContainer(DockerImageName.parse("microcks/microcks-uber:1.13.2")
-            .asCompatibleSubstituteFor("quay.io/microcks/microcks-uber"));
+    static final MicrocksContainer MICROCKS = MicrocksResource.MICROCKS;
 
     @TestHTTPResource
     URI service;
-
-    WireMock wiremock;
 
     /** The examples' gifts and their payments, up to their last digit. */
     static final String GIFT = "0e000000-0000-0000-0000-00000000000";
@@ -79,25 +71,6 @@ class ContractTest {
     GiftRepository gifts;
     @Inject
     Tenants tenants;
-
-    /** What the examples buy, as pta-shopping's own examples describe it. */
-    @BeforeEach
-    void catalogue() {
-        sells("50000000-0000-0000-0000-000000000001", "SUBSCRIPTION", "ONE_YEAR", "");
-        sells("50000000-0000-0000-0000-000000000003", "SUBSCRIPTION", "ONE_MONTH", "");
-        wiremock.register(get(urlPathEqualTo("/articles/50000000-0000-0000-0000-000000000005")).willReturn(okJson("""
-                {"id":{"id":"50000000-0000-0000-0000-000000000005"},"name":{"content":"Trial week"},"profile":[{"name":"SUBSCRIPTION"},{"name":"ONE_WEEK"},{"name":"TRIAL"}]}""")));
-        wiremock.register(get(urlPathEqualTo("/tenants/" + Tenancy.FABIEN)).willReturn(okJson("""
-                {"id":"fabien-gerard","name":"Fabien Gérard","demo":false,"currency":"CHF",
-                 "hosts":[{"host":"fabien.example.test","portal":"WWW"}],
-                 "brand":{"defaultLanguage":"fr","languages":["fr","en"],"contact":{"email":"hello@fabien.test"}}}""")));
-        sells("50000000-0000-0000-0000-000000000004", "PASS", "ONE_YEAR", ",\"quota\":{\"min\":0,\"max\":10}");
-    }
-
-    private void sells(String article, String kind, String duration, String more) {
-        wiremock.register(get(urlPathEqualTo("/articles/" + article)).willReturn(okJson("""
-                {"id":{"id":"%s"},"name":{"content":"Pass"},"profile":[{"name":"%s"},{"name":"%s"}]%s}""".formatted(article, kind, duration, more))));
-    }
 
     /** Alice's gifts, as the examples tell them; a link's token is the gift's id. */
     @BeforeEach
@@ -120,17 +93,11 @@ class ContractTest {
 
     @BeforeAll
     static void start() throws Exception {
-        MICROCKS.withAccessToHost(true).start();
         MICROCKS.importAsMainArtifact(Path.of("doc/openapi.json").toFile());
         MICROCKS.importAsSecondaryArtifact(EXAMPLES.toFile());
         var metadata = Path.of("doc/metadata.yaml");
         if (Files.exists(metadata)) MICROCKS.importAsSecondaryArtifact(metadata.toFile());
         asTheExamplesTell();
-    }
-
-    @AfterAll
-    static void stop() {
-        MICROCKS.stop();
     }
 
     /** Microcks sends each example's request to the service and checks its answer against the contract. */

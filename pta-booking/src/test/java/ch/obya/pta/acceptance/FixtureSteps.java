@@ -1,11 +1,11 @@
-package ch.obya.pta.booking;
+package ch.obya.pta.acceptance;
 
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 
 import ch.obya.pta.booking.domain.util.Samples;
 
-import static ch.obya.pta.booking.TestContext.set;
+import static ch.obya.pta.acceptance.TestContext.set;
 
 public class FixtureSteps {
 

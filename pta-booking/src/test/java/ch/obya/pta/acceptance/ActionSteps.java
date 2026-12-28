@@ -1,4 +1,4 @@
-package ch.obya.pta.booking;
+package ch.obya.pta.acceptance;
 
 import io.cucumber.java.en.When;
 
@@ -6,7 +6,7 @@ import ch.obya.pta.booking.domain.aggregate.Session;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
 import ch.obya.pta.booking.domain.vo.Subscription;
 
-import static ch.obya.pta.booking.TestContext.at;
+import static ch.obya.pta.acceptance.TestContext.at;
 
 public class ActionSteps {
 
