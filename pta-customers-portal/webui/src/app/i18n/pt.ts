@@ -416,6 +416,7 @@ export const pt: Messages = {
     sendingNow: "Estamos a enviar o seu presente, {name}.",
   },
   reward: {
+    unavailable: "As suas recompensas não podem ser lidas de momento.",
     mine: "As minhas recompensas",
     oneSession: "Uma sessão grátis",
     months: { one: "{name}: {n} mês", other: "{name}: {n} meses" },
@@ -437,6 +438,9 @@ export const pt: Messages = {
     forPass: { one: "Se um novo cliente o usar, recebe {n} sessão grátis.", other: "Se um novo cliente o usar, recebe {n} sessões grátis." },
   },
   gift: {
+    waiting: "Um presente espera por si.",
+    see: "Ver",
+    notNow: "Agora não",
     title: "O seu presente",
     offers: "{name} tem um presente para si",
     at: "Em {brand}, a partir do dia em que o aceitar:",
@@ -456,6 +460,7 @@ export const pt: Messages = {
     failed: "O seu presente ainda não pôde ser adicionado.",
   },
   invitation: {
+    nothingLeft: "As sessões que este convite oferecia já não estão disponíveis: registe-se e peça-nos depois a sua sessão gratuita.",
     title: "O seu convite",
     invites: "{name} convida-o(a) para {brand}",
     free: "A sua primeira sessão é gratuita. Crie a sua conta e escolha a sua entre:",
@@ -639,6 +644,7 @@ export const pt: Messages = {
     mapsRule: 'Os mapas só são mostrados quando os pede. Provêm da swisstopo, o serviço federal suíço de topografia, que recebe então o seu endereço IP.',
   },
   training: {
+    weeklyLimits: "Entre {min} e {max} sessões por semana, por favor.",
     title: "O meu perfil de treino",
     lead: "Para que o seu coach prepare um treino adequado a si: os seus objetivos, os seus hábitos, o que há a poupar. Só o próprio e os coaches deste negócio o veem.",
     pleaseAfter: " para preencher o seu perfil de treino.",
@@ -744,6 +750,8 @@ export const pt: Messages = {
     unavailable: "Exercício já não disponível",
   },
   library: {
+    packsMissing: "Os seus packs de exercícios não podem ser lidos de momento.",
+    productsMissing: "Os seus vídeos e ficheiros não podem ser lidos de momento.",
     title: "As minhas compras",
     pleaseAfter: " para abrir o que comprou.",
     none: "Ainda nada para abrir. Os packs de exercícios, ficheiros e vídeos comprados online ficam aqui.",

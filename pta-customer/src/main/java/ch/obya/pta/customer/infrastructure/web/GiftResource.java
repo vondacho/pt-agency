@@ -101,6 +101,9 @@ public class GiftResource {
     /** Offers a pass or a subscription (201): sent at once for the owner, once paid for anyone else. */
     @POST
     @ResponseStatus(201)
+    @APIResponseSchema(value = GiftDto.class, responseCode = "201", responseDescription = "Offered")
+    @APIResponse(responseCode = "400", description = "Not an e-mail address, or a message too long or with a link",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<GiftDto> offer(NewGift input) {
         if (input == null || input.article() == null || input.giver() == null || input.giver().kind() == null || input.giver().id() == null) {
             throw new BadRequestException("address, article and giver (kind, id) are required");

@@ -40,12 +40,19 @@ describe('what the participant bought to open online', () => {
     expect(mine.body.packs[0].exercises).toEqual([{ id: SQUAT, name: { en: 'Squat' }, pictures: [{ name: '1.jpg' }] }]);
   });
 
-  it('still lists a product removed from the shop, but not when the shop does not answer', async () => {
+  it('still lists a product removed from the shop, and says what cannot be read', async () => {
     s.stub.on('GET', `/articles/${WARM_UP}`, { status: 404 });
     const mine = await request(s.app).get('/api/me/library').set('Cookie', s.alice);
     expect(mine.body.products).toMatchObject([{ name: 'Bought', contents: [] }]);
+    expect(mine.body.missing).toEqual([]);
     s.stub.on('GET', `/articles/${WARM_UP}`, { status: 500 });
+    const packsOnly = await request(s.app).get('/api/me/library').set('Cookie', s.alice);
+    expect(packsOnly.body).toMatchObject({ products: [], packs: [{ id: PACK }], missing: ['products'] });
+    s.stub.on('GET', `/customers/${ALICE}/packs`, { status: 500 });
     expect((await request(s.app).get('/api/me/library').set('Cookie', s.alice)).status).toBe(502);
+    s.stub.on('GET', `/articles/${WARM_UP}`, { status: 404 });
+    const productsOnly = await request(s.app).get('/api/me/library').set('Cookie', s.alice);
+    expect(productsOnly.body).toMatchObject({ products: [{ id: WARM_UP }], packs: [], missing: ['packs'] });
   });
 
   it('opens a file they bought, whole or by parts', async () => {

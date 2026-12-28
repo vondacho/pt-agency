@@ -42,4 +42,11 @@ describe('LibraryPage', () => {
     const page = await open({ products: [], packs: [] });
     expect(page.querySelector('.notice a')?.getAttribute('href')).toBe('/shop');
   });
+
+  it('says what cannot be read, not that nothing was bought', async () => {
+    const page = await open({ products: [], packs: [], missing: ['packs'] });
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('Your exercise packs cannot be read for now.');
+    expect(page.querySelector('[role=alert]')?.textContent).not.toContain('videos and files');
+    expect(page.querySelector('a[href="/shop"]')).toBeNull();
+  });
 });

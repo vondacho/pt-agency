@@ -105,4 +105,33 @@ describe('TrainingProfilePage', () => {
     expect(page.querySelector('.erase')).toBeNull();
     expect(page.querySelector('.consent')).not.toBeNull();
   });
+
+  it('tells how often one can train before sending, and keeps the answers', async () => {
+    const fixture = await render(kept);
+    const page = fixture.nativeElement as HTMLElement;
+    const weekly = page.querySelector<HTMLInputElement>('input[name=sessionsPerWeek]')!;
+    for (const [asked, sent] of [['20', false], ['0', false], ['2.5', false], ['14', true]] as const) {
+      weekly.value = asked;
+      weekly.dispatchEvent(new Event('input'));
+      page.querySelector('form')!.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+      if (sent) http.expectOne(r => r.method === 'PUT').flush(kept);
+      else {
+        expect(page.querySelector('footer [role=alert]')!.textContent).toBe('Between 1 and 14 sessions a week, please.');
+        http.expectNone(r => r.method === 'PUT');
+      }
+      expect(weekly.value).toBe(asked);
+    }
+  });
+
+  it('shows the length kept, whatever it is, and none when there is none', async () => {
+    const length = async (minutesPerSession: number | null) => {
+      const page = (await render({ ...kept, minutesPerSession })).nativeElement as HTMLElement;
+      const select = page.querySelector<HTMLSelectElement>('select[name=minutesPerSession]')!;
+      return [select.selectedOptions[0].textContent, select.options.length];
+    };
+    expect(await length(40)).toEqual(['40 minutes', 7]);
+    expect(await length(60)).toEqual(['60 minutes', 6]);
+    expect(await length(null)).toEqual(['—', 7]);
+  });
 });

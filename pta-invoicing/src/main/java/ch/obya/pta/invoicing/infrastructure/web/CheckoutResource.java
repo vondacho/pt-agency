@@ -133,6 +133,7 @@ public class CheckoutResource {
     /** Opens a checkout for the giver of a gift (pta-customer's) to pay it, or returns the one still open: its link leaves once paid. */
     @POST
     @Path("checkouts/gifts")
+    @APIResponseSchema(value = OrderDto.class, responseCode = "201", responseDescription = "To be paid at checkoutUrl")
     @ResponseStatus(201)
     public Uni<OrderDto> checkoutGift(NewGiftCheckout input) {
         if (input == null || input.gift() == null || isBlank(input.giver()) || isBlank(input.successUrl()) || isBlank(input.cancelUrl())) {

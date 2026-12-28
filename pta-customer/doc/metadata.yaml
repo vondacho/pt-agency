@@ -20,6 +20,7 @@ operations:
         case "20000000-0000-0000-0000-00000000000c": return "Hugo was offered one session"
         case "20000000-0000-0000-0000-00000000000d": return "Carla's group card is used up"
         case "20000000-0000-0000-0000-000000000002": return "Julien has an unlimited pass"
+        case "20000000-0000-0000-0000-00000000000e": return store.get("free:" + customer) == null ? "Mila has nothing yet" : "Mila has the free session she chose"
         default: return "Nobody knows this client"
       }
   # whoever buys: their purchases follow Alice's; once they bought something, they are a client
@@ -41,7 +42,7 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
-      return customer == "20000000-0000-0000-0000-00000000000b" && store.get("client:" + customer) == null ? "Bob never bought anything" : "Alice is a client already"
+      return customer in ["20000000-0000-0000-0000-00000000000b", "20000000-0000-0000-0000-00000000000e"] && store.get("client:" + customer) == null ? "Bob never bought anything" : "Alice is a client already"
   # what a client asked for waits until they cancel it
   'GET /customers/{id}/subscription-requests':
     delay: 0
@@ -119,3 +120,134 @@ operations:
       requestContext.gift = used.token
       requestContext.customer = used.customer
       return "Elena uses the link"
+  # Mila signs up: nobody has her e-mail
+  'GET /customers':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
+      if (query.contains("email=eq:nora@")) return "Nora is known by her e-mail"
+      return query.contains("email=") ? "Nobody has Mila's e-mail" : "Alice and Nora are clients"
+  'POST /customers':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return "Mila registers"
+  'GET /invitation-settings':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return "Clients may invite, for a free HIIT or Bootcamp"
+  # one invitation is remembered, Alice's; Bob sent all his
+  'GET /invitations/left/{customer}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      if (mockRequest.getRequest().getRequestURI().endsWith("20000000-0000-0000-0000-00000000000b")) return "Bob has no invitation left"
+      return store.get("invited") == null ? "Alice may invite five people" : "Alice may invite four more"
+  'GET /invitations':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
+      if (query.contains("20000000-0000-0000-0000-00000000000b")) return "Bob invited five people"
+      requestContext.address = store.get("invitedAddress") ?: "pia@example.ch"
+      if (!query.contains("20000000-0000-0000-0000-00000000000a") || store.get("invited") == null) return "Alice invited nobody yet"
+      return store.get("invited") == "SENT" ? "Alice's friend has not answered yet" : "Alice's invitation is cancelled"
+  'POST /invitations':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      if (asked.address == "nora@example.ch") return "Nora cannot be invited"
+      requestContext.address = asked.address
+      store.put("invited", "SENT", 3600)
+      store.put("invitedAddress", asked.address, 3600)
+      return "Alice invites Pia"
+  'DELETE /invitations/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      store.put("invited", "CANCELLED", 3600)
+      return "Alice cancels her invitation"
+  'POST /invitations/lookup':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      switch (asked.token) {
+        case "invitation-used": return "The link was used"
+        case "invitation-expired": return "The link is too old"
+        case "invitation-nothing-left": return "The sessions offered are no longer in the catalogue"
+        default: return "Alice's link offers a free session"
+      }
+  'POST /invitations/acceptance':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      requestContext.customer = asked.customer
+      requestContext.session = asked.session
+      store.put("free:" + asked.customer, asked.session, 3600)
+      return "Mila registers with Alice's link"
+  # one gift of Alice's is remembered, once she offered it; Julien's is on its way
+  'GET /gifts':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
+      if (query.contains("20000000-0000-0000-0000-000000000002")) {
+        requestContext.address = store.get("giftAddress:0e000000-0000-0000-0000-000000000008") ?: "elena@example.ch"
+        return "Julien's card is on its way"
+      }
+      if (!query.contains("20000000-0000-0000-0000-00000000000a") || store.get("giftAddress:0e000000-0000-0000-0000-000000000001") == null) return "Bob offered nothing"
+      requestContext.address = store.get("giftAddress:0e000000-0000-0000-0000-000000000001")
+      return store.get("gift:0e000000-0000-0000-0000-000000000001") == "CANCELLED" ? "Alice's card is offered no more" : "Alice's card waits to be paid"
+  'POST /gifts':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      if (asked.message =~ "www") return "A message has no link"
+      requestContext.address = asked.address
+      store.put("giftAddress:0e000000-0000-0000-0000-000000000001", asked.address, 3600)
+      store.delete("gift:0e000000-0000-0000-0000-000000000001")
+      return "Alice offers a card"
+  'POST /gifts/{id}/resend':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      requestContext.address = asked.address
+      store.put("giftAddress:0e000000-0000-0000-0000-000000000008", asked.address, 3600)
+      return "Julien sends another link"
+  'POST /gifts/lookup':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      return asked.token.endsWith("4") || store.get("gift:" + asked.token) == "USED" ? "The gift was taken already" : "Alice offers a card, with a message"
+  'GET /reward-settings':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return "Who brings a new client is thanked"
+  'GET /rewards':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
+      if (query.contains("20000000-0000-0000-0000-00000000000c")) return "Hugo has a session to choose"
+      if (!query.contains("20000000-0000-0000-0000-00000000000a")) return "Bob has no reward"
+      if (store.get("chosen") == null) return "Alice has a session to choose"
+      requestContext.session = store.get("chosen")
+      requestContext.to = java.time.LocalDate.now().plusMonths(1).minusDays(1).toString()
+      return "Alice chose her session"
+  'POST /rewards/{id}/choice':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      if (asked.client == "20000000-0000-0000-0000-00000000000c" && asked.session == "10000000-0000-0000-0000-000000000003") return "Hugo still has a free Bootcamp"
+      if (asked.client == "20000000-0000-0000-0000-00000000000a") store.put("chosen", asked.session, 3600)
+      return "Alice takes a HIIT"

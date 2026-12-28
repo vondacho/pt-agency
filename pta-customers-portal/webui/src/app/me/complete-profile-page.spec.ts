@@ -149,4 +149,24 @@ describe('CompleteProfilePage', () => {
     expect(page.textContent).toContain('no longer open. You can register all the same.');
     expect(localStorage.getItem('pta-invitation')).toBeNull();
   });
+
+  it('registers without a free session when none is left to choose', async () => {
+    localStorage.setItem('pta-invitation', '{"token":"the-token"}');
+    const fixture = await render({ authenticated: true, name: 'Erin', linked: false });
+    const page = fixture.nativeElement as HTMLElement;
+    vi.spyOn(fixture.componentInstance as unknown as { navigate: (url: string) => void }, 'navigate').mockImplementation(() => {});
+    http.expectOne('/api/invitations/lookup').flush({ state: 'SENT', inviter: 'Lia', sessions: [] });
+    await settle();
+    fixture.detectChanges();
+    expect(page.textContent).toContain('ask us for your free session');
+    expect(page.querySelector('[role=radiogroup]')).toBeNull();
+    for (const [name, value] of [['birth', '1992-03-04'], ['gender', 'FEMALE'], ['zip', '1003'], ['city', 'Lausanne']]) set(page, name, value);
+    page.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    const signUp = http.expectOne('/api/me/participant');
+    expect(signUp.request.body.invitation).toBeUndefined();
+    signUp.flush({ participant: 'p1', known: false });
+    await settle();
+    expect(localStorage.getItem('pta-invitation')).toBeNull();
+    http.expectOne('/api/me/session/refresh').flush(null);
+  });
 });

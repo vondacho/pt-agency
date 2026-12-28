@@ -47,11 +47,12 @@
         </div>
         <div class="row">
           <label><span>{{ t('training.sessionsPerWeek') }}</span>
-            <input type="number" name="sessionsPerWeek" min="1" max="14" [value]="a.sessionsPerWeek ?? ''" (input)="set({ sessionsPerWeek: number($any($event.target).value) })">
+            <input type="number" name="sessionsPerWeek" [min]="weekly.min" [max]="weekly.max" [value]="a.sessionsPerWeek ?? ''" (input)="set({ sessionsPerWeek: number($any($event.target).value) })">
           </label>
           <label><span>{{ t('training.minutesPerSession') }}</span>
             <select name="minutesPerSession" (change)="set({ minutesPerSession: number($any($event.target).value) })">
-              @for (m of minutes; track m) { <option [value]="m" [selected]="a.minutesPerSession === m">{{ t('training.minutes', { n: m }) }}</option> }
+              @if (a.minutesPerSession === null) { <option value="" selected>—</option> }
+              @for (m of minutes(); track m) { <option [value]="m" [selected]="a.minutesPerSession === m">{{ t('training.minutes', { n: m }) }}</option> }
             </select>
           </label>
         </div>

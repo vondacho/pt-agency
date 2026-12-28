@@ -18,7 +18,9 @@
         <p class="field-error" role="alert">{{ t('invitation.unavailable') }}
           <button type="button" class="link" (click)="readOffer()">{{ t('common.tryAgain') }}</button></p>
       } @else if (offer(); as o) {
-        @if (o.state === 'SENT') {
+        @if (o.state === 'SENT' && !o.sessions.length) {
+          <p class="note">{{ t('invitation.nothingLeft') }}</p>
+        } @else if (o.state === 'SENT') {
           <div class="gift" role="radiogroup" aria-labelledby="gift-title">
             <h2 id="gift-title">{{ t('invitation.yours') }}</h2>
             <p class="note">{{ t('invitation.within') }}</p>

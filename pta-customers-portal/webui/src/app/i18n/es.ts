@@ -416,6 +416,7 @@ export const es: Messages = {
     sendingNow: "Estamos enviando tu regalo, {name}.",
   },
   reward: {
+    unavailable: "Tus recompensas no se pueden leer por ahora.",
     mine: "Mis recompensas",
     oneSession: "Una sesión gratis",
     months: { one: "{name}: {n} mes", other: "{name}: {n} meses" },
@@ -437,6 +438,9 @@ export const es: Messages = {
     forPass: { one: "Si lo usa un cliente nuevo, recibes {n} sesión gratis.", other: "Si lo usa un cliente nuevo, recibes {n} sesiones gratis." },
   },
   gift: {
+    waiting: "Un regalo te espera.",
+    see: "Verlo",
+    notNow: "Ahora no",
     title: "Tu regalo",
     offers: "{name} te hace un regalo",
     at: "En {brand}, desde el día en que lo aceptes:",
@@ -456,6 +460,7 @@ export const es: Messages = {
     failed: "Tu regalo aún no se pudo añadir.",
   },
   invitation: {
+    nothingLeft: "Las sesiones que ofrecía esta invitación ya no están disponibles: regístrate y pídenos después tu sesión gratis.",
     title: "Tu invitación",
     invites: "{name} te invita a {brand}",
     free: "Tu primera sesión es gratis. Crea tu cuenta y elige la tuya entre:",
@@ -639,6 +644,7 @@ export const es: Messages = {
     mapsRule: 'Los mapas solo se muestran cuando tú lo pides. Proceden de swisstopo, la oficina federal suiza de topografía, que recibe entonces tu dirección IP.',
   },
   training: {
+    weeklyLimits: "Entre {min} y {max} sesiones por semana, por favor.",
     title: "Mi perfil de entrenamiento",
     lead: "Para que tu coach prepare un entrenamiento que te convenga: tus objetivos, tus hábitos, lo que hay que cuidar. Solo tú y los coaches de este negocio lo ven.",
     pleaseAfter: " para rellenar tu perfil de entrenamiento.",
@@ -744,6 +750,8 @@ export const es: Messages = {
     unavailable: "Ejercicio ya no disponible",
   },
   library: {
+    packsMissing: "Tus packs de ejercicios no se pueden leer por ahora.",
+    productsMissing: "Tus vídeos y archivos no se pueden leer por ahora.",
     title: "Mis compras",
     pleaseAfter: " para abrir lo que has comprado.",
     none: "Nada que abrir todavía. Los packs de ejercicios, archivos y vídeos comprados en línea se guardan aquí.",
