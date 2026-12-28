@@ -181,6 +181,95 @@ operations:
           price: { value: 35.0 }
           profile: [{ name: PRODUCT }]
           soldOut: true
+    Lucia's Zumba is a session:
+      request:
+        parameters:
+          id: 11000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 11000000-0000-0000-0000-000000000001 }
+          name: { content: Zumba }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 20.0 }
+          profile: [{ name: SESSION }, { name: COURSE }]
+          course: { level: Tous niveaux, cancellationHours: 12 }
+    Lucia's Zumba Gold is a session too:
+      request:
+        parameters:
+          id: 11000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 11000000-0000-0000-0000-000000000002 }
+          name: { content: Zumba Gold }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 18.0 }
+          profile: [{ name: SESSION }, { name: COURSE }]
+          course: { level: Débutant, cancellationHours: 12 }
+    Lucia's trial class is for newcomers:
+      request:
+        parameters:
+          id: 51000000-0000-0000-0000-000000000003
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 51000000-0000-0000-0000-000000000003 }
+          name: { content: Cours d'essai }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 10.0 }
+          profile: [{ name: PASS }, { name: TRIAL }, { name: ONE_MONTH }]
+          quota: { min: 0, max: 1 }
+    Lucia's programme is the client's own once bought:
+      request:
+        parameters:
+          id: 61000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 61000000-0000-0000-0000-000000000001 }
+          name: { content: Programme Dance fit }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 39.0 }
+          profile: [{ name: PROGRAM }]
+          program: 72000000-0000-0000-0000-000000000011
+    The summer pass is no longer on sale:
+      request:
+        parameters:
+          id: 50000000-0000-0000-0000-000000000006
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 50000000-0000-0000-0000-000000000006 }
+          name: { content: Summer pass }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}', to: '{{now(yyyy-MM-dd,-30d)}}' }
+          price: { value: 249.0 }
+          profile: [{ name: SUBSCRIPTION }, { name: THREE_MONTHS }]
+    There is no such article:
+      request:
+        parameters:
+          id: 00000000-0000-0000-0000-000000000404
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '404'
+        mediaType: application/problem+json
+        body: { status: 404, code: EntityNotFound }
   'GET /articles/{id}/subscriptions':
     The unlimited pass opens Bootcamp:
       request:
@@ -204,6 +293,28 @@ operations:
         mediaType: application/json
         body:
           - { id: 50000000-0000-0000-0000-000000000001 }
+    Lucia's passes open Zumba:
+      request:
+        parameters:
+          id: 11000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 51000000-0000-0000-0000-000000000001 }
+          - { id: 51000000-0000-0000-0000-000000000002 }
+    Fabien has no Zumba:
+      request:
+        parameters:
+          id: 11000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '404'
+        mediaType: application/problem+json
+        body: { status: 404, code: EntityNotFound }
   'GET /articles':
     What sessions are held of:
       request:

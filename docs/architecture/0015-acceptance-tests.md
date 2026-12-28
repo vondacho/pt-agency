@@ -29,6 +29,11 @@ services by answers written by hand, which nothing compared with what those serv
 - **Stripe is played too**, from the part of its public contract we call (`pta-invoicing/src/test/resources/stripe`),
   written by hand: nothing checks it against Stripe, unlike our own services'. Its test mode remains the last check.
 - **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
+- **Technical tests read the same examples**: in pta-booking and pta-customer, Microcks answers all the tests. What no
+  seeded data holds is made up in the tests' own `src/test/resources/microcks`, never in a service's examples. A service
+  out of order (503) is told by the tests too: no contract promises it.
+- **pta-invoicing's technical tests keep WireMock**: they check what was sent to the other services and to Stripe (the
+  amount, the key, how many times), and Microcks does not keep what the calls it received contained.
 - **One module after the other**: pta-booking, the back office, pta-customer, pta-invoicing, pta-shopping, pta-tenant, then the others.
 
 ## Consequences

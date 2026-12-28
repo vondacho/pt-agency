@@ -10,3 +10,14 @@ operations:
     delay: 0
     dispatcher: URI_PARTS
     dispatcherRules: id
+  # by the article, and for Zumba by the business that asks: it is Lucia's
+  'GET /articles/{id}/subscriptions':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def article = (mockRequest.getRequest().getRequestURI() =~ "articles/([^/]+)/")[0][1]
+      switch (article) {
+        case "10000000-0000-0000-0000-000000000003": return "The unlimited pass opens Bootcamp"
+        case "10000000-0000-0000-0000-000000000001": return "The unlimited pass opens personal training"
+        default: return mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez" ? "Lucia's passes open Zumba" : "Fabien has no Zumba"
+      }

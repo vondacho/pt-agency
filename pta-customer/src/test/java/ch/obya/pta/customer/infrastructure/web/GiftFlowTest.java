@@ -14,14 +14,13 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.github.tomakehurst.wiremock.client.WireMock;
-
-import io.quarkiverse.wiremock.devservice.ConnectWireMock;
 import io.quarkus.mailer.MockMailbox;
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.ValidatableResponse;
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.acceptance.MicrocksResource;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.application.GiftService;
@@ -31,25 +30,29 @@ import ch.obya.pta.customer.domain.repository.GiftRepository;
 import ch.obya.pta.customer.domain.util.Samples;
 import ch.obya.pta.customer.domain.vo.EmailAddress;
 
+import static ch.obya.pta.customer.Articles.CARD;
+import static ch.obya.pta.customer.Articles.FOR_BUSINESSES;
+import static ch.obya.pta.customer.Articles.MONTHLY;
+import static ch.obya.pta.customer.Articles.NO_LONGER_SOLD;
+import static ch.obya.pta.customer.Articles.PROGRAMME;
+import static ch.obya.pta.customer.Articles.TRIAL_CLASS;
+import static ch.obya.pta.customer.Articles.UNKNOWN;
+import static ch.obya.pta.customer.Articles.YEARLY;
+import static ch.obya.pta.customer.Articles.ZUMBA;
 import static ch.obya.pta.customer.Tenancy.as;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 
-/** Passes and subscriptions offered by e-mail. A business of its own per test; pta-shopping, pta-tenant stubbed. */
+/** Passes and subscriptions offered by e-mail. A business of its own per test; pta-shopping and pta-tenant played by Microcks. */
 @QuarkusTest
-@ConnectWireMock
+@QuarkusTestResource(MicrocksResource.class)
 class GiftFlowTest {
 
     static final Duration AWAIT = Duration.ofSeconds(10);
     static final String OWNER = "{\"kind\":\"OWNER\",\"id\":\"account-1\",\"name\":\"Lia\"}";
     static final String COACH = "{\"kind\":\"COACH\",\"id\":\"account-2\",\"name\":\"Marco\"}";
-
-    WireMock wiremock;
 
     @Inject
     MockMailbox mailbox;
@@ -63,29 +66,12 @@ class GiftFlowTest {
     Tenants tenants;
 
     String business;
-    String pass;
+    static final String pass = CARD;
 
     @BeforeEach
     void business() {
         mailbox.clear();
         business = "studio-" + System.nanoTime();
-        register(business, false);
-        pass = article("Carte 10", "\"quota\":{\"min\":0,\"max\":10},", "PASS", "THREE_MONTHS");
-    }
-
-    private void register(String slug, boolean demo) {
-        wiremock.register(get(urlPathEqualTo("/tenants/" + slug)).willReturn(okJson("""
-                {"id":"%1$s","name":"Studio Été","demo":%2$s,"currency":"CHF",
-                 "hosts":[{"host":"%1$s.example.test","portal":"WWW"}],
-                 "brand":{"defaultLanguage":"fr","languages":["fr","de","en"],"contact":{"email":"hello@studio.test"}}}""".formatted(slug, demo))));
-    }
-
-    private String article(String name, String more, String... tags) {
-        var id = UUID.randomUUID().toString();
-        wiremock.register(get(urlPathEqualTo("/articles/" + id)).willReturn(okJson("""
-                {"id":{"id":"%s"},"name":{"content":"%s"},%s"profile":[%s]}""".formatted(id, name, more,
-                String.join(",", List.of(tags).stream().map("{\"name\":\"%s\"}"::formatted).toList())))));
-        return id;
     }
 
     private String customer() {
@@ -149,11 +135,11 @@ class GiftFlowTest {
     void the_owners_leaves_at_once_and_gives_one_pass_from_the_day_it_is_used() {
         var address = address();
         offer(address.toUpperCase(), pass, OWNER, "Bon <b>anniversaire</b>,\\nLia").statusCode(201)
-                .body("state", equalTo("SENT"), "address", equalTo(address), "item.name", equalTo("Carte 10"), "mailed", equalTo(true), "resends", equalTo(3));
+                .body("state", equalTo("SENT"), "address", equalTo(address), "item.name", equalTo("10-session group card"), "mailed", equalTo(true), "resends", equalTo(3));
         var mail = mailbox.getMailsSentTo(address).getFirst();
         assertThat(mail.getSubject()).isEqualTo("Lia has a gift for you at Studio Été");
         assertThat(mail.getReplyTo()).isEqualTo("hello@studio.test");
-        assertThat(mail.getText()).contains("Carte 10 (3 months, 10 sessions)", "Bon <b>anniversaire</b>,\nLia");
+        assertThat(mail.getText()).contains("10-session group card (1 year, 10 sessions)", "Bon <b>anniversaire</b>,\nLia");
         assertThat(mail.getHtml()).contains("Bon &lt;b&gt;anniversaire", "/gift#" + token(address)).doesNotContain("{");
 
         var token = token(address);
@@ -161,12 +147,16 @@ class GiftFlowTest {
                 "message", equalTo("Bon <b>anniversaire</b>,\nLia"), "item.sessions", equalTo(10));
 
         // later changes of the article do not matter
-        wiremock.register(get(urlPathEqualTo("/articles/" + pass)).willReturn(WireMock.notFound()));
         var guest = customer();
-        accept(token, guest).statusCode(200).body("state", equalTo("USED"));
-        accept(token, guest).statusCode(200);
+        MicrocksResource.articlesAnswer(404);
+        try {
+            accept(token, guest).statusCode(200).body("state", equalTo("USED"));
+            accept(token, guest).statusCode(200);
+        } finally {
+            MicrocksResource.inOrder();
+        }
         subscriptions(guest).body("$", hasSize(1), "[0].articleId.id", equalTo(pass), "[0].credits", equalTo(10), "[0].offered", equalTo(false),
-                "[0].validity.from", equalTo(LocalDate.now().toString()), "[0].validity.to", equalTo(LocalDate.now().plusMonths(3).minusDays(1).toString()));
+                "[0].validity.from", equalTo(LocalDate.now().toString()), "[0].validity.to", equalTo(LocalDate.now().plusYears(1).minusDays(1).toString()));
 
         accept(token, customer()).statusCode(409).body("code", equalTo("GiftNotOpen"));
         lookUp(token).body("state", equalTo("USED"), "message", nullValue());
@@ -219,9 +209,9 @@ class GiftFlowTest {
             accept(token(address), guest).statusCode(200);
         }
         var today = LocalDate.now();
-        var second = today.plusMonths(3);
+        var second = today.plusYears(1);
         assertThat(subscriptions(guest).extract().jsonPath().<String>getList("validity.from").stream().sorted().toList())
-                .containsExactly(today.toString(), second.toString(), second.plusMonths(3).toString());
+                .containsExactly(today.toString(), second.toString(), second.plusYears(1).toString());
     }
 
     @Test
@@ -302,18 +292,20 @@ class GiftFlowTest {
 
     @Test
     void only_subscriptions_and_passes_on_sale() {
-        var yesterday = LocalDate.now().minusDays(1);
-        offer(address(), article("Zumba", "", "SESSION"), OWNER, "").statusCode(422).body("code", equalTo("NotGiftable"));
-        offer(address(), article("Essai", "", "PASS", "TRIAL"), OWNER, "").statusCode(422);
-        offer(address(), article("Programme", "", "PROGRAM"), OWNER, "").statusCode(422);
-        offer(address(), article("Ancien", "\"validity\":{\"from\":\"2020-01-01\",\"to\":\"%s\"},".formatted(yesterday), "PASS"), OWNER, "").statusCode(422);
-        offer(address(), article("Pro", "\"market\":{\"clients\":false},", "PASS"), OWNER, "").statusCode(422);
-        offer(address(), UUID.randomUUID().toString(), OWNER, "").statusCode(422).body("code", equalTo("UnknownArticle"));
+        offer(address(), ZUMBA, OWNER, "").statusCode(422).body("code", equalTo("NotGiftable"));
+        offer(address(), TRIAL_CLASS, OWNER, "").statusCode(422);
+        offer(address(), PROGRAMME, OWNER, "").statusCode(422);
+        offer(address(), NO_LONGER_SOLD, OWNER, "").statusCode(422);
+        offer(address(), FOR_BUSINESSES, OWNER, "").statusCode(422);
+        offer(address(), UNKNOWN, OWNER, "").statusCode(422).body("code", equalTo("UnknownArticle"));
         assertThat(mailbox.getTotalMessagesSent()).isZero();
         // unlimited, for a year
         var address = address();
-        offer(address, article("Annuel", "\"validity\":{\"from\":\"2020-01-01\"},", "SUBSCRIPTION", "ONE_YEAR"), OWNER, "").statusCode(201);
-        assertThat(mailbox.getMailsSentTo(address).getFirst().getText()).contains("Annuel (1 year, unlimited sessions)");
+        offer(address, YEARLY, OWNER, "").statusCode(201);
+        assertThat(mailbox.getMailsSentTo(address).getFirst().getText()).contains("Unlimited pass (1 year, unlimited sessions)");
+        var other = address();
+        offer(other, MONTHLY, OWNER, "").statusCode(201);
+        assertThat(mailbox.getMailsSentTo(other).getFirst().getText()).contains("Monthly group pass (1 month, unlimited sessions)");
         var guest = customer();
         accept(token(address), guest).statusCode(200);
         subscriptions(guest).body("$", hasSize(1), "[0].articleId.id", org.hamcrest.Matchers.notNullValue());
@@ -351,7 +343,6 @@ class GiftFlowTest {
     void not_for_a_demonstration() {
         as(business).when().get("/gifts/availability").then().statusCode(200).body("obstacle", nullValue());
         business = "demo-" + System.nanoTime();
-        register(business, true);
         as(business).when().get("/gifts/availability").then().body("obstacle", equalTo("DEMO"));
         offer(address(), pass, OWNER, "").statusCode(409).body("code", equalTo("GiftsUnavailable"));
     }
@@ -362,7 +353,6 @@ class GiftFlowTest {
         var id = offered(address, OWNER);
         var token = token(address);
         business = "other-" + System.nanoTime();
-        register(business, false);
         lookUp(token).statusCode(404);
         accept(token, customer()).statusCode(404);
         as(business).when().get("/gifts").then().body("$", hasSize(0));

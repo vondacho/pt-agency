@@ -642,10 +642,15 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/ArticleDto"
                 }
-              },
+              }
+            }
+          },
+          "404" : {
+            "description" : "No such article in this business",
+            "content" : {
               "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ArticleDto"
+                  "type" : "object"
                 }
               }
             }
@@ -912,13 +917,15 @@
                     "$ref" : "#/components/schemas/ArticleId"
                   }
                 }
-              },
+              }
+            }
+          },
+          "404" : {
+            "description" : "No such article in this business",
+            "content" : {
               "application/problem+json" : {
                 "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/ArticleId"
-                  }
+                  "type" : "object"
                 }
               }
             }

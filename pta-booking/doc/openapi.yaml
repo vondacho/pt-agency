@@ -1,5 +1,4 @@
 ---
-openapi: 3.1.0
 components:
   schemas:
     AssignmentInput:
@@ -314,9 +313,10 @@ components:
       - 2022-03-10
     LocalDateTime:
       type: string
-      format: date-time
+      format: local-date-time
+      description: "The business's local time, without an offset"
       examples:
-      - 2022-03-10T12:15:50
+      - 2026-03-10T12:15:00
     LocalTime:
       type: string
       format: local-time
@@ -789,6 +789,7 @@ components:
         unpriced:
           type: integer
           format: int32
+openapi: 3.1.0
 paths:
   /appointments:
     post:

@@ -6,11 +6,20 @@ metadata:
   name: Customer API
   version: 1.0.0
 operations:
-  # by the customer alone: the day asked (at) changes nothing in the examples
+  # by the customer; on a far day (at), no pass is valid any more
   'GET /customers/{id}/subscriptions':
     delay: 0
-    dispatcher: URI_PARTS
-    dispatcherRules: id
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      if ((mockRequest.getRequest().getQueryString() ?: "") =~ "at=2[1-9]") return "Alice's pass is over in 2100"
+      switch (customer) {
+        case "20000000-0000-0000-0000-00000000000a": return "Alice has an unlimited pass"
+        case "20000000-0000-0000-0000-000000000001": return "Nora has an unlimited pass"
+        case "20000000-0000-0000-0000-00000000000b": return "Bob has none"
+        case "20000000-0000-0000-0000-00000000000c": return "Hugo was offered one session"
+        default: return "Nobody knows this client"
+      }
   # whoever buys: their purchases follow Alice's; once they bought something, they are a client
   'GET /customers/{id}':
     delay: 0

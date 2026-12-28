@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -17,6 +18,7 @@ import java.util.stream.Stream;
 
 import jakarta.inject.Inject;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
@@ -30,6 +32,8 @@ import io.github.microcks.testcontainers.model.TestRunnerType;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.QuarkusTestProfile;
+import io.quarkus.test.junit.TestProfile;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import tools.jackson.databind.JsonNode;
@@ -40,7 +44,11 @@ import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.domain.aggregate.Gift;
 import ch.obya.pta.customer.domain.aggregate.Invitation;
+import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import ch.obya.pta.customer.domain.repository.GiftRepository;
+import ch.obya.pta.customer.domain.vo.CustomerId;
+import ch.obya.pta.customer.domain.vo.Person;
+import ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -50,8 +58,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * from pta-shopping's and pta-tenant's own examples.
  */
 @QuarkusTest
-@QuarkusTestResource(value = MicrocksResource.class, restrictToAnnotatedClass = true)
+@QuarkusTestResource(MicrocksResource.class)
+@TestProfile(ContractTest.AfterTheOthers.class)
 class ContractTest {
+
+    /** Its examples buy for the seeded clients, whose passes other tests read: a profile of its own makes it run after them. */
+    public static class AfterTheOthers implements QuarkusTestProfile {
+    }
 
     static final String API = "Customer API";
     static final String VERSION = "1.0.0";
@@ -67,8 +80,12 @@ class ContractTest {
     static final String GIFT = "0e000000-0000-0000-0000-00000000000";
     static final String PAYMENT = "0d000000-0000-0000-0000-00000000000";
 
+    static final String HUGO = "20000000-0000-0000-0000-00000000000c";
+
     @Inject
     GiftRepository gifts;
+    @Inject
+    CustomerRepository customers;
     @Inject
     Tenants tenants;
 
@@ -89,6 +106,42 @@ class ContractTest {
                     paid ? PAYMENT + n : null, used ? UUID.fromString("20000000-0000-0000-0000-000000000005") : null, used ? at : null, used, null, null);
             tenants.run(TenantId.of(Tenancy.FABIEN), () -> gifts.remove(id).flatMap(x -> gifts.add(gift))).await().atMost(Duration.ofSeconds(10));
         }
+    }
+
+    /** Hugo, and the session he was offered. */
+    @BeforeEach
+    void hugo() {
+        var hugo = new CustomerDocument();
+        hugo.id = HUGO;
+        hugo.salutation = "Mr";
+        hugo.firstName = "Hugo";
+        hugo.lastName = "Weber";
+        hugo.birth = LocalDate.of(1991, 5, 2);
+        hugo.gender = Person.Gender.MALE;
+        hugo.streetNo = "Rue du Lac 3";
+        hugo.zip = "1003";
+        hugo.city = "Lausanne";
+        hugo.region = "VD";
+        hugo.country = "CH";
+        hugo.email = "hugo@example.ch";
+        hugo.phone = "+41791000012";
+        var pass = new CustomerDocument.SubscriptionDocument();
+        pass.id = "40000000-0000-0000-0000-00000000000c";
+        pass.articleId = "10000000-0000-0000-0000-000000000003";
+        pass.validFrom = LocalDate.now();
+        pass.validTo = LocalDate.now().plusDays(30);
+        pass.quotaMin = 0;
+        pass.quotaMax = 1;
+        pass.credits = 1;
+        pass.offered = true;
+        hugo.subscriptions.add(pass);
+        tenants.run(TenantId.of(Tenancy.FABIEN), () -> customers.save(hugo.toDomain())).await().atMost(Duration.ofSeconds(10));
+    }
+
+    /** The other tests count the seeded clients only. */
+    @AfterEach
+    void without_hugo() {
+        tenants.run(TenantId.of(Tenancy.FABIEN), () -> customers.remove(new CustomerId(UUID.fromString(HUGO)))).await().atMost(Duration.ofSeconds(10));
     }
 
     @BeforeAll

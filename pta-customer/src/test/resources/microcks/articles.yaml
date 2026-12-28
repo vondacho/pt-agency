@@ -1,0 +1,34 @@
+# Made up for pta-customer's tests: articles pta-shopping accepts, which its seeded catalogues do not hold (what they do
+# hold is told by its own examples, pta-shopping/doc/examples.yaml, checked against the service).
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
+metadata:
+  name: Shopping API
+  version: 1.0.0
+operations:
+  'GET /articles/{id}':
+    A card of two sessions:
+      request:
+        parameters:
+          id: 0a000000-0000-0000-0000-000000000001
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 0a000000-0000-0000-0000-000000000001 }
+          name: { content: Two sessions }
+          profile: [{ name: PASS }, { name: ONE_YEAR }]
+          grants: [{ name: SESSION }, { name: COURSE }]
+          quota: { min: 0, max: 2 }
+    A pass for businesses only:
+      request:
+        parameters:
+          id: 0a000000-0000-0000-0000-000000000002
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 0a000000-0000-0000-0000-000000000002 }
+          name: { content: Pro }
+          profile: [{ name: PASS }]
+          market: { clients: false }

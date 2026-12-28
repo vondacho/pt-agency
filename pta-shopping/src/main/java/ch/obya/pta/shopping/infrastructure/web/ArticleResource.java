@@ -1,5 +1,9 @@
 package ch.obya.pta.shopping.infrastructure.web;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+
 import org.jboss.resteasy.reactive.RestPath;
 import ch.obya.pta.shopping.domain.vo.Content;
 import java.util.UUID;
@@ -77,6 +81,10 @@ public class ArticleResource {
     @RestLink(rel = "self")
     @GET
     @Path("{id}")
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @org.eclipse.microprofile.openapi.annotations.media.Content(mediaType = "application/json", schema = @Schema(implementation = ArticleDto.class)))
+    @APIResponse(responseCode = "404", description = "No such article in this business",
+            content = @org.eclipse.microprofile.openapi.annotations.media.Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<ArticleDto> get(ArticleId id) {
         return service.findOne(id).map(ArticleDto::from);
     }
@@ -104,6 +112,10 @@ public class ArticleResource {
      */
     @GET
     @Path("/{id}/subscriptions")
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @org.eclipse.microprofile.openapi.annotations.media.Content(mediaType = "application/json", schema = @Schema(type = SchemaType.ARRAY, implementation = ArticleId.class)))
+    @APIResponse(responseCode = "404", description = "No such article in this business",
+            content = @org.eclipse.microprofile.openapi.annotations.media.Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<List<ArticleId>> eligibleSubscriptionsFor(ArticleId id) {
         return service.eligibleSubscriptionsFor(id);
     }

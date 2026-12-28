@@ -1,5 +1,6 @@
 package ch.obya.pta.customer.infrastructure.messaging;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -8,23 +9,27 @@ import java.util.UUID;
 
 import jakarta.inject.Inject;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import com.github.tomakehurst.wiremock.client.WireMock;
 
 import io.quarkiverse.reactive.messaging.nats.jetstream.client.Client;
 import io.quarkiverse.reactive.messaging.nats.jetstream.client.message.Message;
 import io.quarkiverse.reactive.messaging.nats.jetstream.client.message.Metadata;
 import io.quarkiverse.reactive.messaging.nats.jetstream.client.message.PublishHeaders;
-import io.quarkiverse.wiremock.devservice.ConnectWireMock;
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
 import io.smallrye.common.annotation.Identifier;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import ch.obya.pta.acceptance.MicrocksResource;
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
+import ch.obya.pta.customer.domain.repository.CustomerRepository;
+import ch.obya.pta.customer.domain.util.Samples;
+import ch.obya.pta.customer.domain.vo.EmailAddress;
+
+import static ch.obya.pta.customer.Articles.TWO_SESSIONS;
 import static ch.obya.pta.customer.Tenancy.FABIEN;
 import static ch.obya.pta.customer.Tenancy.as;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,7 +39,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * session charged to a pass once, though pta-booking's outbox sent its message twice (the same Nats-Msg-Id).
  */
 @QuarkusTest
-@ConnectWireMock
+@QuarkusTestResource(MicrocksResource.class)
 @TestProfile(JetStreamBookingEventsTest.OnJetStream.class)
 class JetStreamBookingEventsTest {
 
@@ -46,9 +51,21 @@ class JetStreamBookingEventsTest {
         }
     }
 
-    static final String BOB = "20000000-0000-0000-0000-00000000000b";
+    @Inject
+    CustomerRepository customers;
+    @Inject
+    Tenants tenants;
 
-    WireMock wiremock;
+    /** A client of the test's own: the articles are shared. */
+    String bob;
+
+    @BeforeEach
+    void bob() {
+        var customer = Samples.oneCustomer.get();
+        customer.modify().reconnect(new EmailAddress("bob.%d@example.test".formatted(System.nanoTime())), null).done();
+        tenants.run(TenantId.of(FABIEN), () -> customers.save(customer)).await().atMost(Duration.ofSeconds(10));
+        bob = customer.id().id().toString();
+    }
 
     @Inject
     @Identifier("default")
@@ -62,7 +79,7 @@ class JetStreamBookingEventsTest {
         event.put("type", "SubscriptionCharged");
         event.put("occurredAt", Instant.now().toString());
         event.put("session", UUID.randomUUID().toString());
-        event.put("participant", BOB);
+        event.put("participant", bob);
         event.put("subscription", pass);
         event.put("tenant", FABIEN);
 
@@ -80,17 +97,13 @@ class JetStreamBookingEventsTest {
     }
 
     private String passOfTwoSessions() {
-        var article = UUID.randomUUID().toString();
-        wiremock.register(get(urlPathEqualTo("/articles/" + article)).willReturn(okJson("""
-                {"id":{"id":"%s"},"name":{"content":"Pass"},"profile":[{"name":"SUBSCRIPTION"},{"name":"ONE_YEAR"}],
-                 "grants":[{"name":"SESSION"},{"name":"COURSE"}],"quota":{"min":0,"max":2}}""".formatted(article))));
-        return as(FABIEN).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(article))
-                .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
+        return as(FABIEN).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(TWO_SESSIONS))
+                .when().put("/customers/{id}/purchases/{payment}", bob, UUID.randomUUID().toString())
                 .then().statusCode(200).extract().path("subscription");
     }
 
     private int creditsOf(String subscription) {
-        return as(FABIEN).queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
+        return as(FABIEN).queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", bob)
                 .then().statusCode(200).extract().path("find { it.id.id == '%s' }.credits".formatted(subscription));
     }
 
