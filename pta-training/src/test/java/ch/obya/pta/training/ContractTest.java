@@ -93,7 +93,7 @@ class ContractTest {
                 })));
     }
 
-    /** The studio of the examples holds Luisa's pack: granted once, here as in Microcks. */
+    /** The studio of the examples holds Lucia's pack: granted once, here as in Microcks. */
     private static void granted(String base) {
         RestAssured.given().header("X-PTA-Tenant", "beta-studio").contentType("application/json")
                 .body("{\"pack\":\"73000000-0000-0000-0000-000000000011\",\"order\":\"0d000000-0000-0000-0000-000000000001\"}")

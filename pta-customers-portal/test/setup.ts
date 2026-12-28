@@ -13,13 +13,13 @@ export const BUILT_IN_BRAND: BrandSettings = {
 };
 
 /**
- * The site against a stub of every service it calls (Zitadel too): francois-marques fixed, unless {@code overrides} say
+ * The site against a stub of every service it calls (Zitadel too): fabien-gerard fixed, unless {@code overrides} say
  * otherwise.
  */
 export async function site(overrides: Partial<Config> = {}) {
   const stub = await Stub.start();
   const config: Config = {
-    ...testConfig(stub.url, { tenant: 'francois-marques' }),
+    ...testConfig(stub.url, { tenant: 'fabien-gerard' }),
     bookingUrl: stub.url, customerUrl: stub.url, shoppingUrl: stub.url, invoicingUrl: stub.url, trainingUrl: stub.url,
     publicUrl: 'http://localhost:8081',
     map: { tiles: 'https://tiles.test/{z}/{x}/{y}.png', attribution: 'Test maps', countries: ['CH'] },
@@ -31,8 +31,8 @@ export async function site(overrides: Partial<Config> = {}) {
   /** A session with these claims. */
   const as = (sub: string, claims: Record<string, unknown> = {}) =>
     created.signIn.sessionCookie({ sub, preferred_username: sub, ...claims });
-  /** Alice, linked to her participant of francois-marques. */
-  const alice = as('alice', linkedTo({ 'francois-marques': ALICE }));
+  /** Alice, linked to her participant of fabien-gerard. */
+  const alice = as('alice', linkedTo({ 'fabien-gerard': ALICE }));
   return { stub, app: created.app, resolver: created.resolver, as, alice };
 }
 

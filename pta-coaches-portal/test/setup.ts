@@ -6,8 +6,8 @@ export const LEA = 'c0000000-0000-0000-0000-000000000001';
 export const MARCO = 'c0000000-0000-0000-0000-000000000002';
 export const LEA_HERE = '61000000-0000-0000-0000-000000000002';
 
-/** The workspace against a stub of every service it calls; luisa-castaneda fixed unless {@code tenant} says otherwise. */
-export async function workspace(tenant = 'luisa-castaneda') {
+/** The workspace against a stub of every service it calls; lucia-nunez fixed unless {@code tenant} says otherwise. */
+export async function workspace(tenant = 'lucia-nunez') {
   const stub = await Stub.start();
   const created = createApp({
     ...testConfig(stub.url, { tenant }), bookingUrl: stub.url, customerUrl: stub.url, trainingUrl: stub.url,

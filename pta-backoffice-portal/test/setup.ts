@@ -3,8 +3,8 @@ import type { Config } from '../src/config.ts';
 import { rolesClaim, Stub } from '@pta/portal-kit/testing';
 import { createApp } from '../src/app.ts';
 
-/** The back office against a stub of every service it calls; francois-marques fixed unless {@code tenant} says otherwise. */
-export async function backOffice(tenant: string | undefined = 'francois-marques', overrides: Partial<Config> = {}) {
+/** The back office against a stub of every service it calls; fabien-gerard fixed unless {@code tenant} says otherwise. */
+export async function backOffice(tenant: string | undefined = 'fabien-gerard', overrides: Partial<Config> = {}) {
   const stub = await Stub.start();
   const created = createApp({
     ...testConfig(stub.url, { tenant }),

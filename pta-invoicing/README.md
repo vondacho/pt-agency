@@ -8,8 +8,8 @@ only if unchanged since read, so a notification and a reconciliation settling it
 
 ## Currency and payment methods, per business
 
-- The currency is the business's, as pta-tenant registers it (`PTA_TENANT_URL`), e.g. EUR for François in Portugal,
-  CHF for Luisa; `PTA_PAYMENT_CURRENCY` (`chf` by default) for a business pta-tenant does not know.
+- The currency is the business's, as pta-tenant registers it (`PTA_TENANT_URL`), e.g. EUR for Fabien in Portugal,
+  CHF for Lucia; `PTA_PAYMENT_CURRENCY` (`chf` by default) for a business pta-tenant does not know.
 - The methods offered are the ones **enabled in the business's Stripe Dashboard** (Settings → Payment methods): no
   method is imposed by the code. In Portugal: cards, **MB WAY** (immediate, confirmed in the app within 4 minutes)
   and **Multibanco** (a reference paid within 7 days: the order stays `PENDING` until Stripe's
@@ -118,8 +118,8 @@ Pay with Stripe's [test cards](https://docs.stripe.com/testing), e.g. `4242 4242
 
 Without `STRIPE_SECRET_KEY`, online payment is reported unavailable and the shop only offers the desk.
 
-In development, the test key of `.env` is François' own (`%dev.pta.payment.own-account-business`): his shop is paid
-on it as before. Setting up Luisa's in her back office (Payments) creates a **test-mode connected account** on that
+In development, the test key of `.env` is Fabien's own (`%dev.pta.payment.own-account-business`): his shop is paid
+on it as before. Setting up Lucia's in her back office (Payments) creates a **test-mode connected account** on that
 Stripe account (Connect must be enabled in its dashboard), and Stripe's onboarding in test mode takes test data.
 
 In production: `STRIPE_SECRET_KEY` (the platform's), `STRIPE_WEBHOOK_SECRET` (of a webhook endpoint created in the

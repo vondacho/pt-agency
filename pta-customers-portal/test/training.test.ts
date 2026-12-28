@@ -13,9 +13,9 @@ describe("the participant's programmes and training profile", () => {
   beforeEach(() => {
     s.stub.reset();
     s.stub.on('GET', `/customers/${ALICE}/programs/followed`, { json: [{
-      program: { id: 'p1', customer: ALICE, title: 'Strong back', weeks: 6, status: 'ASSIGNED', author: 'francois',
+      program: { id: 'p1', customer: ALICE, title: 'Strong back', weeks: 6, status: 'ASSIGNED', author: 'fabien',
         sessions: [{ name: 'A', blocks: [{ exercise: SQUAT, sets: 3, reps: 10 }] }] },
-      exercises: { [SQUAT]: { id: SQUAT, name: { en: 'Goblet squat' }, author: 'francois', visibility: 'PRIVATE',
+      exercises: { [SQUAT]: { id: SQUAT, name: { en: 'Goblet squat' }, author: 'fabien', visibility: 'PRIVATE',
         contraindications: ['KNEE'], pictures: [{ name: '1.jpg' }] } },
     }] });
   });

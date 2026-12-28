@@ -24,7 +24,7 @@ export const BRAND_FILES: Record<string, string[]> = {
 export interface Brand {
   /** the business's name, else the platform's */
   name: string;
-  /** "François Marques" → FM; a leading acronym stays: "PT Agency" → PT */
+  /** "Fabien Gérard" → FG; a leading acronym stays: "PT Agency" → PT */
   initials: string;
   /** the business (its slug); none: the platform's own pages */
   business?: string;

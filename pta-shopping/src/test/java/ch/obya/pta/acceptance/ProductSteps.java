@@ -30,18 +30,18 @@ public class ProductSteps {
         still_sold_out();
     }
 
-    @When("Luisa marks it as sold out")
+    @When("Lucia marks it as sold out")
     public void marks_as_sold_out() {
         world.change(world.article("T-shirt", "PRODUCT", Map.of("soldOut", true)));
     }
 
-    @When("Luisa changes its price")
+    @When("Lucia changes its price")
     public void changes_its_price() {
         world.change(world.article("T-shirt", "PRODUCT", Map.of("price", Map.of("value", 30.0))));
         assertThat(world.read(world.article()).getDouble("price.value")).isEqualTo(30.0);
     }
 
-    @When("Luisa marks a pass as sold out")
+    @When("Lucia marks a pass as sold out")
     public void marks_a_pass() {
         world.sells("Pass", "PASS", Map.of());
         world.change(world.article("Pass", "PASS", Map.of("soldOut", true)));

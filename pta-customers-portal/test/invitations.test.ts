@@ -20,7 +20,7 @@ describe('inviting a friend', () => {
   };
 
   it('is in their own name', async () => {
-    const sent = await send({ address: ' friend@example.test ', language: 'fr', inviter: { kind: 'OWNER', id: 'x', name: 'François' } });
+    const sent = await send({ address: ' friend@example.test ', language: 'fr', inviter: { kind: 'OWNER', id: 'x', name: 'Fabien' } });
     expect(sent.status).toBe(201);
     expect(s.stub.received('POST', '/invitations')[0].body).toEqual({ address: 'friend@example.test', language: 'fr', inviter: { kind: 'CUSTOMER', id: ALICE } });
   });

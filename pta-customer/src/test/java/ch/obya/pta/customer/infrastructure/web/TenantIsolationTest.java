@@ -1,7 +1,7 @@
 package ch.obya.pta.customer.infrastructure.web;
 
-import static ch.obya.pta.customer.Tenancy.FRANCOIS;
-import static ch.obya.pta.customer.Tenancy.LUISA;
+import static ch.obya.pta.customer.Tenancy.FABIEN;
+import static ch.obya.pta.customer.Tenancy.LUCIA;
 import static ch.obya.pta.customer.Tenancy.as;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.hasItem;
@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 
-/** François and Luisa share pta-customer: neither sees nor changes the other's participants and their passes. */
+/** Fabien and Lucia share pta-customer: neither sees nor changes the other's participants and their passes. */
 @TestHTTPEndpoint(CustomerResource.class)
 @QuarkusTest
 class TenantIsolationTest {
@@ -27,22 +27,22 @@ class TenantIsolationTest {
 
     @Test
     void each_business_lists_its_own_participants() {
-        as(LUISA).when().get().then().statusCode(200)
+        as(LUCIA).when().get().then().statusCode(200)
                 .body("id.id", hasItems(CAMILLE, "21000000-0000-0000-0000-000000000002"), "id.id", not(hasItem(ALICE)));
-        as(FRANCOIS).when().get().then().statusCode(200)
+        as(FABIEN).when().get().then().statusCode(200)
                 .body("id.id", hasItem(ALICE), "id.id", not(hasItem(CAMILLE)));
     }
 
     @Test
     void another_business_participant_is_unknown_even_by_its_id() {
-        as(LUISA).when().get("/{id}", ALICE).then().statusCode(404);
-        as(LUISA).queryParam("at", LocalDate.now().toString()).when().get("/{id}/subscriptions", ALICE).then().statusCode(404);
-        as(FRANCOIS).when().get("/{id}", CAMILLE).then().statusCode(404);
+        as(LUCIA).when().get("/{id}", ALICE).then().statusCode(404);
+        as(LUCIA).queryParam("at", LocalDate.now().toString()).when().get("/{id}/subscriptions", ALICE).then().statusCode(404);
+        as(FABIEN).when().get("/{id}", CAMILLE).then().statusCode(404);
     }
 
     @Test
     void another_business_participant_buys_nothing() {
-        as(LUISA).contentType("application/json").body("{\"articleId\":\"51000000-0000-0000-0000-000000000001\"}")
+        as(LUCIA).contentType("application/json").body("{\"articleId\":\"51000000-0000-0000-0000-000000000001\"}")
                 .when().put("/{id}/purchases/{payment}", ALICE, UUID.randomUUID().toString())
                 .then().statusCode(404);
     }
@@ -50,9 +50,9 @@ class TenantIsolationTest {
     @Test
     void a_pass_is_used_in_its_business_only() {
         var session = UUID.randomUUID().toString();
-        as(FRANCOIS).when().put("/{id}/subscriptions/{subscription}/charges/{session}", CAMILLE, CAMILLE_CARD, session)
+        as(FABIEN).when().put("/{id}/subscriptions/{subscription}/charges/{session}", CAMILLE, CAMILLE_CARD, session)
                 .then().statusCode(404);
-        as(LUISA).queryParam("at", LocalDate.now().toString()).when().get("/{id}/subscriptions", CAMILLE)
+        as(LUCIA).queryParam("at", LocalDate.now().toString()).when().get("/{id}/subscriptions", CAMILLE)
                 .then().statusCode(200).body("find { it.id.id == '%s' }.credits".formatted(CAMILLE_CARD), org.hamcrest.Matchers.equalTo(10));
     }
 

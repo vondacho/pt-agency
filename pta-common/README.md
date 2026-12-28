@@ -7,7 +7,7 @@ makes a service serve several businesses at once.
 ## Tenants
 
 Several businesses (coaches, studios) share one deployment of each service. A business is a **tenant**, named by an
-immutable slug (`TenantId`, e.g. `francois-marques`). Every document, call and message belongs to one tenant.
+immutable slug (`TenantId`, e.g. `fabien-gerard`). Every document, call and message belongs to one tenant.
 
 | Piece | What it does |
 |---|---|
@@ -23,6 +23,6 @@ A service becomes tenant-aware this way (pta-shopping is the reference):
    including the lookups by id, and saves with a `replaceOne` filtered on `_id` and `tenantId` (upsert): an id taken
    by another tenant then fails on the key instead of being overwritten;
 2. a changeset `2.0.0-tenant` backfills the documents stored before with the change-log parameter
-   `pta.tenant.legacy` (`PTA_TENANT_LEGACY`, by default `francois-marques`) and starts every index with `tenantId`;
+   `pta.tenant.legacy` (`PTA_TENANT_LEGACY`, by default `unnamed-business`) and starts every index with `tenantId`;
 3. `DevSeed` seeds both businesses, and a `TenantIsolationTest` shows that neither sees nor changes the other's data.
 

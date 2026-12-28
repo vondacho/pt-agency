@@ -17,10 +17,10 @@ describe('SessionEquipmentPanel', () => {
   async function render(answer: object) {
     const fixture = TestBed.createComponent(SessionEquipmentPanel);
     fixture.componentRef.setInput('session', 's1');
-    fixture.componentRef.setInput('business', 'luisa');
+    fixture.componentRef.setInput('business', 'lucia');
     const step = async () => { await settle(); fixture.detectChanges(); };
     fixture.detectChanges();
-    http.expectOne('/api/agenda/sessions/s1/equipment?business=luisa').flush(answer);
+    http.expectOne('/api/agenda/sessions/s1/equipment?business=lucia').flush(answer);
     await step();
     return { step, page: fixture.nativeElement as HTMLElement };
   }
@@ -43,7 +43,7 @@ describe('SessionEquipmentPanel', () => {
     type('problem', 'MISSING');
     type('note', ' Gone ');
     await submit();
-    const call = http.expectOne('/api/agenda/sessions/s1/equipment-reports?business=luisa');
+    const call = http.expectOne('/api/agenda/sessions/s1/equipment-reports?business=lucia');
     expect(call.request.body).toEqual({ equipment: 'e2', problem: 'MISSING', quantity: 2, note: 'Gone' });
     call.flush({ id: 'r' });
     await step();

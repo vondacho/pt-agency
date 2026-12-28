@@ -9,7 +9,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.quarkiverse.cucumber.ScenarioScope;
 
-import static ch.obya.pta.acceptance.World.LUISA;
+import static ch.obya.pta.acceptance.World.LUCIA;
 import static ch.obya.pta.acceptance.World.tags;
 import static ch.obya.pta.shopping.Tenancy.as;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,7 +52,7 @@ public class PassSteps {
         assertThat(opening()).doesNotContain(card);
     }
 
-    @Then("Luisa's card, which includes Zumba, opens it")
+    @Then("Lucia's card, which includes Zumba, opens it")
     public void a_card_with_the_theme_opens() {
         var zumba = card("Zumba card", "SESSION", "COURSE", "ZUMBA");
         assertThat(opening()).contains(zumba);
@@ -73,11 +73,11 @@ public class PassSteps {
     }
 
     private String card(String name, String... opens) {
-        return World.create(LUISA, world.article(name, "PASS", Map.of("grants", tags(opens)))).then().statusCode(201).extract().path("id");
+        return World.create(LUCIA, world.article(name, "PASS", Map.of("grants", tags(opens)))).then().statusCode(201).extract().path("id");
     }
 
     /** The passes that open the article the scenario speaks of. */
     private List<String> opening() {
-        return as(LUISA).get("/articles/{id}/subscriptions", world.article()).then().statusCode(200).extract().jsonPath().getList("id");
+        return as(LUCIA).get("/articles/{id}/subscriptions", world.article()).then().statusCode(200).extract().jsonPath().getList("id");
     }
 }

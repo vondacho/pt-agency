@@ -36,7 +36,7 @@ describe('ProgramPage', () => {
 
   it('builds a programme for a client from the library matched to their profile, and assigns it', async () => {
     const fixture = render('new', CAMILLE);
-    http.expectOne(`/api/profiles/${CAMILLE}`).flush({ customer: CAMILLE, business: 'luisa-castaneda', name: 'Camille Roux', history: [],
+    http.expectOne(`/api/profiles/${CAMILLE}`).flush({ customer: CAMILLE, business: 'lucia-nunez', name: 'Camille Roux', history: [],
       fittings: [{ exercise: salsa, suitable: true, levelOk: true, equipmentOk: true, flags: [] },
         { exercise: jump, suitable: false, levelOk: true, equipmentOk: true, flags: ['KNEE'] }] });
     await settle(fixture);

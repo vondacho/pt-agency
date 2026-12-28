@@ -8,7 +8,7 @@ const NEW = randomUUID();
 const KNOWN = randomUUID();
 const PROFILE = { salutation: 'Ms', birth: '1992-03-04', gender: 'FEMALE', phone: '+41791112233',
   delivery: { streetNo: 'Rue du Lac 3', zip: '1003', city: 'Lausanne', country: 'CH' } };
-const METADATA = `/management/v1/users/${ACCOUNT}/metadata/customers.francois-marques`;
+const METADATA = `/management/v1/users/${ACCOUNT}/metadata/customers.fabien-gerard`;
 
 /** Signing up: the participant's profile, then the account linked to the participant (new or already known). */
 describe('signing up', () => {
@@ -43,7 +43,7 @@ describe('signing up', () => {
     expect(s.stub.received('POST', '/customers')[0].body).toMatchObject({ firstName: { content: 'Erin' }, lastName: { content: 'Novak' },
       email: { address: 'erin@example.test' }, birth: { date: '1992-03-04' }, gender: 'FEMALE', delivery: { city: 'Lausanne' },
       phone: { number: '+41791112233' } });
-    // this business's link only: the account's metadata customers.francois-marques
+    // this business's link only: the account's metadata customers.fabien-gerard
     expect(linked()).toEqual([NEW]);
     expect(s.stub.received('POST', METADATA)[0].headers.authorization).toBe('Bearer admin-token');
     expect(s.stub.received('POST', '/oauth/v2/token')[0].headers.authorization)
@@ -56,7 +56,7 @@ describe('signing up', () => {
     expect(done.body).toEqual({ participant: KNOWN, known: true });
     expect(s.stub.received('POST', '/customers')).toHaveLength(0);
     expect(s.stub.received('POST', '/v2/users')[0].body.queries[0].andQuery.queries).toEqual([
-      { metadataKeyFilter: { key: 'customers.francois-marques', method: 'TEXT_FILTER_METHOD_EQUALS' } },
+      { metadataKeyFilter: { key: 'customers.fabien-gerard', method: 'TEXT_FILTER_METHOD_EQUALS' } },
       { metadataValueFilter: { value: Buffer.from(KNOWN).toString('base64'), method: 'BYTE_FILTER_METHOD_EQUALS' } },
     ]);
     expect(linked()).toEqual([KNOWN]);
@@ -78,7 +78,7 @@ describe('signing up', () => {
   });
 
   it('refuses a linked account', async () => {
-    expect((await signUp(s.as('z-alice', { email: 'alice@example.ch', email_verified: true, ...linkedTo({ 'francois-marques': ALICE }) }))).status).toBe(409);
+    expect((await signUp(s.as('z-alice', { email: 'alice@example.ch', email_verified: true, ...linkedTo({ 'fabien-gerard': ALICE }) }))).status).toBe(409);
     expect(linked()).toHaveLength(0);
   });
 

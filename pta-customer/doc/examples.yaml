@@ -13,7 +13,7 @@ operations:
         parameters:
           id: 20000000-0000-0000-0000-00000000000a
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -28,7 +28,7 @@ operations:
         parameters:
           id: 20000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -43,7 +43,7 @@ operations:
         parameters:
           id: 20000000-0000-0000-0000-00000000000b
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -52,7 +52,7 @@ operations:
     Alice and Nora are clients:
       request:
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -65,7 +65,7 @@ operations:
         parameters:
           id: 20000000-0000-0000-0000-00000000000a
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -79,7 +79,7 @@ operations:
           id: 20000000-0000-0000-0000-00000000000a
           article: 50000000-0000-0000-0000-000000000003
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -90,7 +90,7 @@ operations:
           id: 20000000-0000-0000-0000-00000000000a
           article: 50000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -101,7 +101,7 @@ operations:
           id: 20000000-0000-0000-0000-00000000000a
           article: 50000000-0000-0000-0000-000000000005
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -113,7 +113,7 @@ operations:
           id: 20000000-0000-0000-0000-00000000000a
           payment: 0d000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
           Content-Type: application/json
         body: { articleId: 50000000-0000-0000-0000-000000000004 }
       response:
@@ -129,7 +129,7 @@ operations:
           id: 20000000-0000-0000-0000-00000000000a
           payment: 0d000000-0000-0000-0000-000000000002
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
           Content-Type: application/json
         body: { articleId: 50000000-0000-0000-0000-000000000001 }
       response:
@@ -142,7 +142,7 @@ operations:
         parameters:
           id: 0e000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -152,7 +152,7 @@ operations:
         parameters:
           id: 0e000000-0000-0000-0000-000000000002
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -162,7 +162,7 @@ operations:
         parameters:
           id: 0e000000-0000-0000-0000-000000000003
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -172,7 +172,7 @@ operations:
         parameters:
           id: 0e000000-0000-0000-0000-000000000004
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -184,7 +184,7 @@ operations:
           id: 0e000000-0000-0000-0000-000000000005
           payment: 0d000000-0000-0000-0000-000000000005
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -195,7 +195,7 @@ operations:
           id: 0e000000-0000-0000-0000-000000000003
           payment: 0d000000-0000-0000-0000-000000000003
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '409'
         mediaType: application/problem+json
@@ -206,7 +206,7 @@ operations:
         parameters:
           id: 0e000000-0000-0000-0000-000000000006
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '204'
     A used gift is not cancelled:
@@ -214,7 +214,7 @@ operations:
         parameters:
           id: 0e000000-0000-0000-0000-000000000004
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '409'
         mediaType: application/problem+json
@@ -223,7 +223,7 @@ operations:
     Elena uses the link:
       request:
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
           Content-Type: application/json
         body: { token: 0e000000-0000-0000-0000-000000000007, customer: 20000000-0000-0000-0000-000000000005 }
       response:

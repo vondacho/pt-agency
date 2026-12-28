@@ -21,8 +21,8 @@ import ch.obya.pta.invoicing.application.OrderRepository;
 import ch.obya.pta.invoicing.domain.Order;
 import ch.obya.pta.invoicing.infrastructure.external.StripeGatewayAccess;
 
-import static ch.obya.pta.invoicing.Tenancy.FRANCOIS;
-import static ch.obya.pta.invoicing.Tenancy.LUISA;
+import static ch.obya.pta.invoicing.Tenancy.FABIEN;
+import static ch.obya.pta.invoicing.Tenancy.LUCIA;
 import static ch.obya.pta.invoicing.Tenancy.as;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.containing;
@@ -114,7 +114,7 @@ class GiftPaymentTest {
     }
 
     private ValidatableResponse checkout(String giver) {
-        return as(FRANCOIS).contentType("application/json").body("""
+        return as(FABIEN).contentType("application/json").body("""
                         {"gift":"%s","giver":"%s","email":"ana@example.test","successUrl":"http://www.test/gifts?order={order}","cancelUrl":"http://www.test/gifts","language":"fr"}"""
                         .formatted(gift, giver))
                 .when().post("/checkouts/gifts").then();
@@ -136,11 +136,11 @@ class GiftPaymentTest {
     }
 
     private String status(String order) {
-        return as(FRANCOIS).when().get("/orders/{id}?account={a}", order, coach).then().statusCode(200).extract().path("status");
+        return as(FABIEN).when().get("/orders/{id}?account={a}", order, coach).then().statusCode(200).extract().path("status");
     }
 
     private ValidatableResponse refund(String order) {
-        return as(FRANCOIS).when().post("/orders/{id}/gift-refund", order).then();
+        return as(FABIEN).when().post("/orders/{id}/gift-refund", order).then();
     }
 
     @Test
@@ -151,15 +151,15 @@ class GiftPaymentTest {
         paid(); // Stripe may tell it again
         org.assertj.core.api.Assertions.assertThat(status(order)).isEqualTo("ACTIVATED");
 
-        wiremock.verifyThat(1, putRequestedFor(urlPathEqualTo("/gifts/%s/payment/%s".formatted(gift, order))).withHeader("X-PTA-Tenant", equalTo(FRANCOIS)));
+        wiremock.verifyThat(1, putRequestedFor(urlPathEqualTo("/gifts/%s/payment/%s".formatted(gift, order))).withHeader("X-PTA-Tenant", equalTo(FABIEN)));
         wiremock.verifyThat(0, putRequestedFor(urlPathMatching("/customers/.*")));
         wiremock.verifyThat(0, getRequestedFor(urlPathMatching("/customers/.*/eligibility")));
         // whom it is for is nothing Stripe has to know
         wiremock.verifyThat(1, postRequestedFor(urlPathEqualTo("/v1/checkout/sessions")).withRequestBody(containing("unit_amount%5D=12000"))
                 .withRequestBody(containing("customer_email=ana%40example.test")).withRequestBody(containing("Un+cadeau")).withRequestBody(notContaining("bea")));
-        as(FRANCOIS).when().get("/orders/gifts").then().statusCode(200).body("id", hasItem(order));
-        as(LUISA).when().get("/orders/gifts").then().statusCode(200).body("id", not(hasItem(order)));
-        as(FRANCOIS).when().get("/orders/{id}?account=someone-else", order).then().statusCode(404);
+        as(FABIEN).when().get("/orders/gifts").then().statusCode(200).body("id", hasItem(order));
+        as(LUCIA).when().get("/orders/gifts").then().statusCode(200).body("id", not(hasItem(order)));
+        as(FABIEN).when().get("/orders/{id}?account=someone-else", order).then().statusCode(404);
     }
 
     @Test
@@ -168,7 +168,7 @@ class GiftPaymentTest {
         kept("CUSTOMER", client.toString(), "UNPAID", null);
         wiremock.register(get(urlPathEqualTo("/customers/" + client)).willReturn(okJson("{\"email\":{\"address\":\"alice@example.test\"}}")));
         var order = checkout(client.toString()).statusCode(201).body("customer", is(client.toString())).extract().<String>path("id");
-        as(FRANCOIS).when().get("/customers/{id}/orders", client).then().statusCode(200).body("[0].id", is(order), "[0].gift", is(gift.toString()));
+        as(FABIEN).when().get("/customers/{id}/orders", client).then().statusCode(200).body("[0].id", is(order), "[0].gift", is(gift.toString()));
         wiremock.verifyThat(1, postRequestedFor(urlPathEqualTo("/v1/checkout/sessions")).withRequestBody(containing("customer_email=alice%40example.test")));
     }
 
@@ -224,7 +224,7 @@ class GiftPaymentTest {
         wiremock.verifyThat(Order.MAX_ATTEMPTS, putRequestedFor(urlPathMatching("/gifts/.*"))); // then less often
 
         told(200);
-        VertxContextSupport.subscribeAndAwait(() -> tenants.run(ch.obya.pta.common.tenant.TenantId.of(FRANCOIS), () ->
+        VertxContextSupport.subscribeAndAwait(() -> tenants.run(ch.obya.pta.common.tenant.TenantId.of(FABIEN), () ->
                 orders.findOne(UUID.fromString(order)).flatMap(o -> orders.save(o.gift(gift, Instant.now().minusSeconds(3700))))));
         VertxContextSupport.subscribeAndAwait(() -> service.retryActivations());
         org.assertj.core.api.Assertions.assertThat(status(order)).isEqualTo("ACTIVATED");
@@ -248,7 +248,7 @@ class GiftPaymentTest {
         paid();
         org.assertj.core.api.Assertions.assertThat(status(order)).isEqualTo("PAID");
         wiremock.register(post(urlPathEqualTo("/v1/refunds")).willReturn(okJson("{\"id\":\"re_1\"}")));
-        VertxContextSupport.subscribeAndAwait(() -> tenants.run(ch.obya.pta.common.tenant.TenantId.of(FRANCOIS), () ->
+        VertxContextSupport.subscribeAndAwait(() -> tenants.run(ch.obya.pta.common.tenant.TenantId.of(FABIEN), () ->
                 orders.findOne(UUID.fromString(order)).flatMap(o -> orders.save(o.gift(gift, Instant.now().minusSeconds(3700))))));
         VertxContextSupport.subscribeAndAwait(() -> service.retryActivations());
         org.assertj.core.api.Assertions.assertThat(status(order)).isEqualTo("REFUNDED");
@@ -265,7 +265,7 @@ class GiftPaymentTest {
         org.assertj.core.api.Assertions.assertThat(status(order)).isEqualTo("ACTIVATED");
 
         wiremock.register(post(urlPathEqualTo("/v1/refunds")).willReturn(okJson("{\"id\":\"re_1\"}")));
-        as(LUISA).when().post("/orders/{id}/gift-refund", order).then().statusCode(404);
+        as(LUCIA).when().post("/orders/{id}/gift-refund", order).then().statusCode(404);
         refund(order).statusCode(200).body("status", is("REFUNDED"));
         refund(order).statusCode(200);
         wiremock.verifyThat(2, deleteRequestedFor(urlPathEqualTo("/gifts/" + gift)));
@@ -290,6 +290,6 @@ class GiftPaymentTest {
         kept("COACH", coach, "SENT", UUID.randomUUID().toString());
         refund(order).statusCode(200).body("status", is("REFUNDED"));
         wiremock.verifyThat(0, deleteRequestedFor(urlPathMatching("/gifts/.*")));
-        as(FRANCOIS).when().get("/customers/{id}/orders", UUID.randomUUID()).then().body("", empty());
+        as(FABIEN).when().get("/customers/{id}/orders", UUID.randomUUID()).then().body("", empty());
     }
 }

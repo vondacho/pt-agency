@@ -67,11 +67,11 @@ describe('i18n', () => {
 
   it('names the instance\'s brand in the texts', () => {
     expect(t('home.title')).toBe('Train with PT Agency');
-    setBrand({ ...DEFAULT_BRAND, name: 'François Marques' });
+    setBrand({ ...DEFAULT_BRAND, name: 'Fabien Gérard' });
     setLang('pt');
-    expect(t('home.title')).toBe('Treine com François Marques');
+    expect(t('home.title')).toBe('Treine com Fabien Gérard');
     setLang('de');
-    expect(t('home.title')).toBe('Trainieren mit François Marques');
+    expect(t('home.title')).toBe('Trainieren mit Fabien Gérard');
   });
 
   it('offers only the instance\'s languages, its default one when the browser speaks none of them', () => {
@@ -92,11 +92,11 @@ describe('i18n', () => {
   });
 
   it('says what the instance words otherwise, the site\'s words elsewhere', () => {
-    setBrand({ ...DEFAULT_BRAND, name: 'Luisa Castañeda' });
-    override({ fr: { home: { title: 'Danser avec Luisa' }, booking: { seatsLeft: { other: 'Encore {n} places' } } }, xx: { home: { title: 'ignored' } } });
-    expect(t('home.title')).toBe('Train with Luisa Castañeda');
+    setBrand({ ...DEFAULT_BRAND, name: 'Lucia Núñez' });
+    override({ fr: { home: { title: 'Danser avec Lucia' }, booking: { seatsLeft: { other: 'Encore {n} places' } } }, xx: { home: { title: 'ignored' } } });
+    expect(t('home.title')).toBe('Train with Lucia Núñez');
     setLang('fr');
-    expect(t('home.title')).toBe('Danser avec Luisa');
+    expect(t('home.title')).toBe('Danser avec Lucia');
     expect(tp('booking.seatsLeft', 3)).toBe('Encore 3 places');
     expect(tp('booking.seatsLeft', 1)).toBe('1 place restante');
     expect(t('home.mySpace')).toBe('Mon espace');

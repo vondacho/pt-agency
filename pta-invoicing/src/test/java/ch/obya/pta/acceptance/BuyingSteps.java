@@ -53,7 +53,7 @@ public class BuyingSteps {
 
     @Given("the T-shirt is sold out")
     public void the_t_shirt_is_sold_out() {
-        world.atLuisas();
+        world.atLucias();
         article = World.T_SHIRT; // sold out in pta-shopping's example
     }
 

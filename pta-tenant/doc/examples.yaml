@@ -8,32 +8,32 @@ metadata:
   version: 1.0.0
 operations:
   'GET /tenants/{id}':
-    François writes to his clients in French first:
+    Fabien writes to his clients in French first:
       request:
         parameters:
-          id: francois-marques
+          id: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
         body:
-          id: francois-marques
-          name: François Marques
+          id: fabien-gerard
+          name: Fabien Gérard
           currency: CHF
           demo: false
           hosts:
-            - { host: francois-marques.localhost, portal: WWW }
+            - { host: fabien-gerard.localhost, portal: WWW }
           brand:
             defaultLanguage: fr
             languages: [fr, en, de]
-            contact: { email: hello@francois-marques.example }
-    Luisa is paid in francs:
+            contact: { email: hello@fabien-gerard.example }
+    Lucia is paid in francs:
       request:
         parameters:
-          id: luisa-castaneda
+          id: lucia-nunez
       response:
         status: '200'
         mediaType: application/json
-        body: { id: luisa-castaneda, name: Luisa Castañeda, currency: CHF, demo: false }
+        body: { id: lucia-nunez, name: Lucia Núñez, currency: CHF, demo: false }
     The demo studio is for visitors:
       request:
         parameters:

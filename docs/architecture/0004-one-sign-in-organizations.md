@@ -11,7 +11,7 @@ another; a customer is a participant of each business on its own.
 
 One Keycloak realm for the platform. Each business is an **organization** (alias = its slug) whose groups are the
 roles it gives: `owner` (its money and settings; staff too), `staff`, `coach`. The portals ask for the scope
-`organization:*` and read the claim `organization` (`{"luisa-castaneda": {"groups": ["/owner", "/coach"]}}`);
+`organization:*` and read the claim `organization` (`{"lucia-nunez": {"groups": ["/owner", "/coach"]}}`);
 pta-common's `BusinessRoles` grants the roles of the request's business only, before the HTTP permissions are checked,
 and drops these roles granted any other way. A customer account links to its participant per business with the
 attribute and claim `customers` (`<slug>/<customer id>`). The realm binds its own browser flow, a single form, as

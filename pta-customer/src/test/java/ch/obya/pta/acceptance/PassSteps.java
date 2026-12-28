@@ -168,7 +168,7 @@ public class PassSteps {
     }
 
     private static CompletableFuture<Integer> paying(String client, String article) {
-        return CompletableFuture.supplyAsync(() -> ch.obya.pta.customer.Tenancy.as(ch.obya.pta.customer.Tenancy.FRANCOIS)
+        return CompletableFuture.supplyAsync(() -> ch.obya.pta.customer.Tenancy.as(ch.obya.pta.customer.Tenancy.FABIEN)
                 .contentType("application/json").body(Map.of("articleId", article))
                 .put("/customers/{id}/purchases/{order}", client, order()).statusCode());
     }
@@ -189,7 +189,7 @@ public class PassSteps {
     public void uses_a_gift(String kind) {
         world.business().body(Map.of("address", world.address("a gift"), "language", "en",
                 "article", kind.equals("pass") ? World.CARD : World.MONTHLY,
-                "giver", Map.of("kind", "OWNER", "id", "account-1", "name", "François"))).post("/gifts").then().statusCode(201);
+                "giver", Map.of("kind", "OWNER", "id", "account-1", "name", "Fabien"))).post("/gifts").then().statusCode(201);
         world.business().body(Map.of("token", world.link("a gift", "gift"), "customer", world.client()))
                 .post("/gifts/acceptance").then().statusCode(200);
     }

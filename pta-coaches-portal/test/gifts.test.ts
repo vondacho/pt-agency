@@ -12,7 +12,7 @@ let ws: Workspace;
 let lea: string;
 beforeAll(async () => {
   ws = await workspace();
-  lea = ws.as(LEA, { 'luisa-castaneda': ['coach'] }, { given_name: 'Léa', email: 'lea@example.test' });
+  lea = ws.as(LEA, { 'lucia-nunez': ['coach'] }, { given_name: 'Léa', email: 'lea@example.test' });
 });
 afterAll(() => ws.stub.close());
 beforeEach(() => ws.stub.reset());
@@ -27,7 +27,7 @@ describe('gifts', () => {
     expect([done.status, done.body]).toEqual([201, { id: ID, checkoutUrl: PAGE }]);
     const [sent] = ws.stub.received('POST', '/gifts');
     expect(sent.body).toEqual({ address: 'guest@example.test', language: 'fr', message: 'Bravo', article: CARD, giver: { kind: 'COACH', id: LEA, name: 'Léa' } });
-    expect(sent.headers['x-pta-tenant']).toBe('luisa-castaneda');
+    expect(sent.headers['x-pta-tenant']).toBe('lucia-nunez');
     expect(ws.stub.received('POST', '/checkouts/gifts')[0].body).toEqual({ gift: ID, giver: LEA, email: 'lea@example.test', language: 'fr',
       successUrl: 'http://localhost:8087/gifts?order={order}', cancelUrl: 'http://localhost:8087/gifts?cancelled=1' });
     expect((await call('post', `/api/gifts/${ID}/payment`, { language: 'de' })).body).toEqual({ checkoutUrl: PAGE });
@@ -60,7 +60,7 @@ describe('gifts', () => {
   });
 
   it('are the business’s coaches’ only', async () => {
-    const other = ws.as(LEA, { 'francois-marques': ['coach'] });
+    const other = ws.as(LEA, { 'fabien-gerard': ['coach'] });
     expect((await call('post', '/api/gifts', { address: 'a@example.test', article: CARD }, other)).status).toBe(403);
     expect((await request(ws.app).post('/api/gifts').set('Cookie', lea).send({ address: 'a@example.test', article: CARD })).status).toBe(403);
     expect(ws.stub.received('POST', '/gifts')).toHaveLength(0);

@@ -41,28 +41,28 @@ class OrderRepositoryTest {
         var order = Order.open(UUID.randomUUID(), UUID.randomUUID(), "Monthly group pass", 13900, "chf", LocalDate.now());
         var first = new Order[1];
         var second = new Order[1];
-        asserter.execute(() -> as("francois-marques", () -> orders.save(order)));
-        asserter.execute(() -> as("francois-marques", () -> orders.findOne(order.id())).invoke(o -> first[0] = o));
-        asserter.execute(() -> as("francois-marques", () -> orders.findOne(order.id())).invoke(o -> second[0] = o));
+        asserter.execute(() -> as("fabien-gerard", () -> orders.save(order)));
+        asserter.execute(() -> as("fabien-gerard", () -> orders.findOne(order.id())).invoke(o -> first[0] = o));
+        asserter.execute(() -> as("fabien-gerard", () -> orders.findOne(order.id())).invoke(o -> second[0] = o));
         asserter.execute(() -> {
             first[0].checkout("cs_test_" + order.id(), "https://checkout.example/1");
-            return as("francois-marques", () -> orders.save(first[0]));
+            return as("fabien-gerard", () -> orders.save(first[0]));
         });
         asserter.assertFailedWith(() -> {
             second[0].expired();
-            return as("francois-marques", () -> orders.save(second[0]));
+            return as("fabien-gerard", () -> orders.save(second[0]));
         }, f -> assertThat(((Problem.Exception) f).code()).isEqualTo("ConcurrentModification"));
         // the first change stays, and the order read again can be changed
-        asserter.assertThat(() -> as("francois-marques", () -> orders.findBySession("cs_test_" + order.id())),
+        asserter.assertThat(() -> as("fabien-gerard", () -> orders.findBySession("cs_test_" + order.id())),
                 found -> assertThat(found.id()).isEqualTo(order.id()));
-        asserter.execute(() -> as("francois-marques", () -> orders.findOne(order.id())
+        asserter.execute(() -> as("fabien-gerard", () -> orders.findOne(order.id())
                 .flatMap(o -> {
                     o.expired();
                     return orders.save(o);
                 })));
-        asserter.assertThat(() -> as("francois-marques", () -> orders.findOne(order.id())),
+        asserter.assertThat(() -> as("fabien-gerard", () -> orders.findOne(order.id())),
                 found -> assertThat(found.status()).isEqualTo(Order.Status.EXPIRED));
-        asserter.assertThat(() -> orders.tenantOfSession("cs_test_" + order.id()), t -> assertThat(t).isEqualTo("francois-marques"));
-        asserter.assertThat(() -> as("luisa-castaneda", () -> orders.findOne(order.id())), o -> assertThat(o).isNull());
+        asserter.assertThat(() -> orders.tenantOfSession("cs_test_" + order.id()), t -> assertThat(t).isEqualTo("fabien-gerard"));
+        asserter.assertThat(() -> as("lucia-nunez", () -> orders.findOne(order.id())), o -> assertThat(o).isNull());
     }
 }

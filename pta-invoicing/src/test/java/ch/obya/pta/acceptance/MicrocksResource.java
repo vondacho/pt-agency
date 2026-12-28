@@ -62,7 +62,7 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
         form.body("client_reference_id=" + nobody).post(address("Stripe API") + "/v1/checkout/sessions").then().statusCode(200);
         given().urlEncodingEnabled(false).get(address("Stripe API") + "/v1/checkout/sessions/cs_" + nobody).then().statusCode(200);
         form.body("payment_intent=pi_cs_" + nobody).header("Idempotency-Key", nobody).post(address("Stripe API") + "/v1/refunds").then().statusCode(200);
-        var json = given().urlEncodingEnabled(false).contentType("application/json").header("X-PTA-Tenant", "francois-marques");
+        var json = given().urlEncodingEnabled(false).contentType("application/json").header("X-PTA-Tenant", "fabien-gerard");
         json.get(address("Customer API") + "/customers/" + nobody + "/purchases/eligibility?article=" + nobody).then().statusCode(200);
         json.body("{\"articleId\":\"" + nobody + "\"}").put(address("Customer API") + "/customers/" + nobody + "/purchases/" + nobody).then().statusCode(200);
     }

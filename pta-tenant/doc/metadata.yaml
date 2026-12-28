@@ -11,8 +11,8 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       switch ((mockRequest.getRequest().getRequestURI() =~ "tenants/([^/?]+)")[0][1]) {
-        case "francois-marques": return "François writes to his clients in French first"
-        case "luisa-castaneda": return "Luisa is paid in francs"
+        case "fabien-gerard": return "Fabien writes to his clients in French first"
+        case "lucia-nunez": return "Lucia is paid in francs"
         case "demo-studio": return "The demo studio is for visitors"
         default: return "There is no such business"
       }

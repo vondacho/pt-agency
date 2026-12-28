@@ -37,23 +37,23 @@ import static io.restassured.RestAssured.given;
 @ScenarioScope
 public class World {
 
-    /** What François Marques sells, as pta-shopping's seed and examples know it. */
+    /** What Fabien Gérard sells, as pta-shopping's seed and examples know it. */
     static final String CARD = "50000000-0000-0000-0000-000000000004";
     static final String VIDEO_COURSE = "60000000-0000-0000-0000-000000000004";
     static final String UNLIMITED_PASS = "50000000-0000-0000-0000-000000000001";
     static final String TRIAL_WEEK = "50000000-0000-0000-0000-000000000005";
     static final String PERSONAL_TRAINING = "10000000-0000-0000-0000-000000000001";
 
-    /** What Luisa Castañeda sells, to clients and to other businesses. */
-    static final String LUISAS_CARD = "51000000-0000-0000-0000-000000000001";
+    /** What Lucia Núñez sells, to clients and to other businesses. */
+    static final String LUCIAS_CARD = "51000000-0000-0000-0000-000000000001";
     static final String BOTTLE = "61000000-0000-0000-0000-000000000002";
     static final String T_SHIRT = "61000000-0000-0000-0000-000000000003";
-    static final String LUISAS_PACK = "73000000-0000-0000-0000-000000000011";
+    static final String LUCIAS_PACK = "73000000-0000-0000-0000-000000000011";
 
     /** pta-customer's Alice: whose the gifts of its examples are. */
     static final String ALICE = "20000000-0000-0000-0000-00000000000a";
 
-    static final String LUISAS_ACCOUNT = "acct_" + Tenancy.LUISA;
+    static final String LUCIAS_ACCOUNT = "acct_" + Tenancy.LUCIA;
 
     @Inject
     CheckoutService service;
@@ -67,7 +67,7 @@ public class World {
 
     // private: the steps hold a proxy of this bean, whose own fields are nobody's
     private String client = UUID.randomUUID().toString();
-    private String shop = Tenancy.FRANCOIS;
+    private String shop = Tenancy.FABIEN;
     // a business pta-tenant does not know: another in each scenario
     private final String buyer = "studio-" + UUID.randomUUID().toString().substring(0, 8);
     private final String slot = UUID.randomUUID().toString();
@@ -90,25 +90,25 @@ public class World {
         return buyer;
     }
 
-    /** The next purchases are made at Luisa's, whose account takes payments. */
-    void atLuisas() {
-        shop = Tenancy.LUISA;
+    /** The next purchases are made at Lucia's, whose account takes payments. */
+    void atLucias() {
+        shop = Tenancy.LUCIA;
         setsItsAccountUp();
         accountIs(true);
     }
 
     /** The shop's business asks for a Stripe account, or goes on setting it up. */
     void setsItsAccountUp() {
-        shop = Tenancy.LUISA;
-        shop().body(Map.of("email", "luisa@example.ch", "country", "CH", "returnUrl", "http://office.test/payments", "refreshUrl", "http://office.test/payments"))
+        shop = Tenancy.LUCIA;
+        shop().body(Map.of("email", "lucia@example.ch", "country", "CH", "returnUrl", "http://office.test/payments", "refreshUrl", "http://office.test/payments"))
                 .post("/payments/account/onboarding").then().statusCode(200);
     }
 
-    /** Stripe tells whether Luisa's account is ready. */
+    /** Stripe tells whether Lucia's account is ready. */
     void accountIs(boolean ready) {
         notified("""
                 {"id":"evt_%s","type":"account.updated","account":"%2$s","data":{"object":{"id":"%2$s","charges_enabled":%3$s,"details_submitted":%3$s,"payouts_enabled":%3$s}}}"""
-                .formatted(UUID.randomUUID(), LUISAS_ACCOUNT, ready));
+                .formatted(UUID.randomUUID(), LUCIAS_ACCOUNT, ready));
     }
 
     /** As the shop's business. */
@@ -210,7 +210,7 @@ public class World {
         return given().urlEncodingEnabled(false).get(stripe("/v1/checkout/sessions")).then().statusCode(200).extract().path("data[0].id");
     }
 
-    /** The order's payment as Stripe knows it on an account: Luisa's, or the platform's own (null). */
+    /** The order's payment as Stripe knows it on an account: Lucia's, or the platform's own (null). */
     Response payment(String order, String account) {
         var request = given().urlEncodingEnabled(false);
         if (account != null) request.header("Stripe-Account", account);
@@ -257,13 +257,13 @@ public class World {
     }
 
     private static RequestSpecification booking() {
-        return given().urlEncodingEnabled(false).header("X-PTA-Tenant", Tenancy.FRANCOIS);
+        return given().urlEncodingEnabled(false).header("X-PTA-Tenant", Tenancy.FABIEN);
     }
 
     /** pta-booking tells that the session paid with the order was cancelled in time; done once pta-invoicing dealt with it. */
     void cancelled(String order) {
         var event = new JsonObject().put("id", UUID.randomUUID().toString()).put("type", "PaidBookingCancelled")
-                .put("session", slot).put("participant", client).put("payment", order).put("tenant", Tenancy.FRANCOIS);
+                .put("session", slot).put("participant", client).put("payment", order).put("tenant", Tenancy.FABIEN);
         var dealtWith = new CompletableFuture<Void>();
         connector.<Message<JsonObject>>incoming("booking-events").deliver(Message.of(event, () -> {
             dealtWith.complete(null);
@@ -286,7 +286,7 @@ public class World {
 
     /** The same, hours after what was tried last. */
     void hoursLater() {
-        placed.forEach(id -> tenants.run(TenantId.of(Tenancy.FRANCOIS), () -> orders.findOne(UUID.fromString(id))
+        placed.forEach(id -> tenants.run(TenantId.of(Tenancy.FABIEN), () -> orders.findOne(UUID.fromString(id))
                 .flatMap(o -> orders.save(o.gift(o.gift(), Instant.now().minus(Duration.ofHours(3)))))).await().atMost(Duration.ofSeconds(10)));
         aMinuteLater();
     }

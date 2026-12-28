@@ -24,16 +24,16 @@ import ch.obya.pta.booking.domain.entity.Booking;
 
 /**
  * Development and test data only, written again at each start: sessions over the coming two weeks, relative to
- * today, for two businesses: François Marques' personal training ({@link #FRANCOIS}, the default of
- * {@link #session}) and Luisa Castañeda's Zumba classes ({@link #LUISA}). Article ids match pta-shopping's seeded
+ * today, for two businesses: Fabien Gérard's personal training ({@link #FABIEN}, the default of
+ * {@link #session}) and Lucia Núñez's Zumba classes ({@link #LUCIA}). Article ids match pta-shopping's seeded
  * articles, participant and subscription ids pta-customer's.
  */
 @Singleton
 @IfBuildProfile(anyOf = {"dev", "test"})
 public class DevSeed {
 
-    public static final String FRANCOIS = "francois-marques";
-    public static final String LUISA = "luisa-castaneda";
+    public static final String FABIEN = "fabien-gerard";
+    public static final String LUCIA = "lucia-nunez";
 
     static final String LEA = "60000000-0000-0000-0000-000000000001";
     static final String MARCO = "60000000-0000-0000-0000-000000000002";
@@ -45,16 +45,16 @@ public class DevSeed {
     static final String BOOTCAMP = "10000000-0000-0000-0000-000000000003";
     static final String MOBILITY = "10000000-0000-0000-0000-000000000004";
 
-    // Luisa Castañeda: herself, her studio, her classes (pta-shopping's Zumba and Zumba Gold)
-    static final String LUISA_COACH = "61000000-0000-0000-0000-000000000001";
-    static final String LUISA_STUDIO = "71000000-0000-0000-0000-000000000001";
-    // Léa teaches Zumba Gold at Luisa's too: an instructor there, with the same account
-    static final String LUISA_LEA = "61000000-0000-0000-0000-000000000002";
+    // Lucia Núñez: herself, her studio, her classes (pta-shopping's Zumba and Zumba Gold)
+    static final String LUCIA_COACH = "61000000-0000-0000-0000-000000000001";
+    static final String LUCIA_STUDIO = "71000000-0000-0000-0000-000000000001";
+    // Léa teaches Zumba Gold at Lucia's too: an instructor there, with the same account
+    static final String LUCIA_LEA = "61000000-0000-0000-0000-000000000002";
 
-    // the coaches' accounts on the platform (pta-auth/zitadel/setup/dev.json: lea, marco, luisa), the same in every business
+    // the coaches' accounts on the platform (pta-auth/zitadel/setup/dev.json: lea, marco, lucia), the same in every business
     public static final String LEA_ACCOUNT = "c0000000-0000-0000-0000-000000000001";
     public static final String MARCO_ACCOUNT = "c0000000-0000-0000-0000-000000000002";
-    public static final String LUISA_ACCOUNT = "c0000000-0000-0000-0000-000000000003";
+    public static final String LUCIA_ACCOUNT = "c0000000-0000-0000-0000-000000000003";
     static final String ZUMBA = "11000000-0000-0000-0000-000000000001";
     static final String ZUMBA_GOLD = "11000000-0000-0000-0000-000000000002";
 
@@ -77,22 +77,22 @@ public class DevSeed {
     void onStart(@Observes StartupEvent event) {
         var today = LocalDate.now();
         var instructors = new ArrayList<>(instructors());
-        instructors.add(of(LUISA, account(LUISA_ACCOUNT, instructor(LUISA_COACH, "Luisa Castañeda",
-                "Coach sportif et instructrice Zumba, Luisa transmet la joie du mouvement : chacun danse à son rythme."))));
-        instructors.add(of(LUISA, account(LEA_ACCOUNT, instructor(LUISA_LEA, "Léa Dubois",
+        instructors.add(of(LUCIA, account(LUCIA_ACCOUNT, instructor(LUCIA_COACH, "Lucia Núñez",
+                "Coach sportif et instructrice Zumba, Lucia transmet la joie du mouvement : chacun danse à son rythme."))));
+        instructors.add(of(LUCIA, account(LEA_ACCOUNT, instructor(LUCIA_LEA, "Léa Dubois",
                 "Coach sportive, Léa anime la Zumba Gold du mercredi : en douceur, pour tous les âges."))));
         var venues = new ArrayList<>(venues());
-        venues.add(of(LUISA, venue(LUISA_STUDIO, "Salle de danse", "Lausanne",
+        venues.add(of(LUCIA, venue(LUCIA_STUDIO, "Salle de danse", "Lausanne",
                 "Salle au rez-de-chaussée, vestiaires sur place.", null, 46.5236, 6.6296)));
         var sessions = new ArrayList<>(sessions(today));
         sessions.addAll(zumba(today));
         seeds.registry(instructors, venues).flatMap(x -> seeds.sessions(sessions)).await().indefinitely();
-        tenants.run(TenantId.of(FRANCOIS), () -> availabilities.save(availability())).await().indefinitely();
-        tenants.run(TenantId.of(FRANCOIS), () -> equip("Yoga mats", "80000000-0000-0000-0000-000000000001", STUDIO, 14)
+        tenants.run(TenantId.of(FABIEN), () -> availabilities.save(availability())).await().indefinitely();
+        tenants.run(TenantId.of(FABIEN), () -> equip("Yoga mats", "80000000-0000-0000-0000-000000000001", STUDIO, 14)
                 .flatMap(x -> equip("Kettlebells 12 kg", "80000000-0000-0000-0000-000000000002", STUDIO, 6))
                 .flatMap(x -> need(HIIT, "80000000-0000-0000-0000-000000000001"))).await().indefinitely();
-        tenants.run(TenantId.of(LUISA), () -> equip("Speaker", "81000000-0000-0000-0000-000000000001", LUISA_STUDIO, 1)
-                .flatMap(x -> equip("Reformer", "81000000-0000-0000-0000-000000000002", LUISA_STUDIO, 3, true, 12, new java.math.BigDecimal("2400")))).await().indefinitely();
+        tenants.run(TenantId.of(LUCIA), () -> equip("Speaker", "81000000-0000-0000-0000-000000000001", LUCIA_STUDIO, 1)
+                .flatMap(x -> equip("Reformer", "81000000-0000-0000-0000-000000000002", LUCIA_STUDIO, 3, true, 12, new java.math.BigDecimal("2400")))).await().indefinitely();
     }
 
     /** One for each participant. */
@@ -120,7 +120,7 @@ public class DevSeed {
     }
 
     /**
-     * Luisa's classes: Zumba on Tuesday and Thursday evenings, Zumba Gold on Wednesday mornings, over the coming two
+     * Lucia's classes: Zumba on Tuesday and Thursday evenings, Zumba Gold on Wednesday mornings, over the coming two
      * weeks; her participants {@code 2100…000n} book with their card {@code 3100…000n}.
      */
     static List<SessionDocument> zumba(LocalDate today) {
@@ -148,9 +148,9 @@ public class DevSeed {
             }
         }
         all.forEach(s -> {
-            s.tenantId = LUISA;
-            s.instructorId = ZUMBA_GOLD.equals(s.articleId) ? LUISA_LEA : LUISA_COACH;
-            s.venueId = LUISA_STUDIO;
+            s.tenantId = LUCIA;
+            s.instructorId = ZUMBA_GOLD.equals(s.articleId) ? LUCIA_LEA : LUCIA_COACH;
+            s.venueId = LUCIA_STUDIO;
         });
         return all;
     }
@@ -178,7 +178,7 @@ public class DevSeed {
                         "Certified personal trainer for ten years, Léa builds programmes around your goals, from strength to return after an injury.")),
                 account(MARCO_ACCOUNT, instructor(MARCO, "Marco Rossi",
                         "Group coach and former athlete, Marco brings energy and precision to HIIT and bootcamp sessions.")))
-                .map(i -> of(FRANCOIS, i)).toList();
+                .map(i -> of(FABIEN, i)).toList();
     }
 
     static List<VenueDocument> venues() {
@@ -189,7 +189,7 @@ public class DevSeed {
                 venue(PARC, "Parc de Milan", "Avenue de Milan, 1007 Lausanne",
                         "Meeting point at the fountain near the main entrance. In case of storm, the session moves to the studio.",
                         "https://www.openstreetmap.org/search?query=Parc%20de%20Milan%2C%20Lausanne", 46.5147, 6.6219))
-                .map(v -> of(FRANCOIS, v)).toList();
+                .map(v -> of(FABIEN, v)).toList();
     }
 
     static List<SessionDocument> sessions(LocalDate today) {
@@ -242,7 +242,7 @@ public class DevSeed {
                                              int minutes, String location, int quotaMin, int quotaMax) {
         var s = new SessionDocument();
         s.id = id;
-        s.tenantId = FRANCOIS;
+        s.tenantId = FABIEN;
         s.articleId = article;
         s.title = title;
         s.day = day;

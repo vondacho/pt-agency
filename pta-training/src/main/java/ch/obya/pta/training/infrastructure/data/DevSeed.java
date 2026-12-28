@@ -37,27 +37,27 @@ import ch.obya.pta.training.domain.Vocabulary.Pattern;
 import ch.obya.pta.training.domain.Vocabulary.Visibility;
 
 /**
- * Development and test data only, written again at each start: the libraries of François Marques (strength and
- * personal training) and Luisa Castañeda (Zumba and conditioning), and the anamnesis of Luisa's client Camille, to
- * review, Luisa's template "Dance fit", Alice's programme at François', and a published pack each. Pictures are added through the API.
+ * Development and test data only, written again at each start: the libraries of Fabien Gérard (strength and
+ * personal training) and Lucia Núñez (Zumba and conditioning), and the anamnesis of Lucia's client Camille, to
+ * review, Lucia's template "Dance fit", Alice's programme at Fabien's, and a published pack each. Pictures are added through the API.
  */
 @Singleton
 @IfBuildProfile(anyOf = {"dev", "test"})
 public class DevSeed {
 
-    public static final String FRANCOIS = "francois-marques";
-    public static final String LUISA = "luisa-castaneda";
-    /** Luisa's client Camille Roux (pta-customer's), whose anamnesis is seeded, to review. */
+    public static final String FABIEN = "fabien-gerard";
+    public static final String LUCIA = "lucia-nunez";
+    /** Lucia's client Camille Roux (pta-customer's), whose anamnesis is seeded, to review. */
     public static final UUID CAMILLE = UUID.fromString("21000000-0000-0000-0000-000000000001");
-    /** François' client Alice Martin (pta-customer's), who follows {@link #ALICE_PROGRAM}. */
+    /** Fabien's client Alice Martin (pta-customer's), who follows {@link #ALICE_PROGRAM}. */
     public static final UUID ALICE = UUID.fromString("20000000-0000-0000-0000-00000000000a");
     public static final UUID ALICE_PROGRAM = UUID.fromString("72000000-0000-0000-0000-000000000001");
-    /** Luisa's template "Dance fit, 4 weeks". */
+    /** Lucia's template "Dance fit, 4 weeks". */
     public static final UUID DANCE_FIT = UUID.fromString("72000000-0000-0000-0000-000000000011");
-    /** François' pack "Strength basics" (EUR 29), Luisa's "Latin cardio" (CHF 19): published. */
+    /** Fabien's pack "Strength basics" (EUR 29), Lucia's "Latin cardio" (CHF 19): published. */
     public static final UUID STRENGTH_PACK = UUID.fromString("73000000-0000-0000-0000-000000000001");
     public static final UUID LATIN_PACK = UUID.fromString("73000000-0000-0000-0000-000000000011");
-    /** François' goblet squat, for the tests. */
+    /** Fabien's goblet squat, for the tests. */
     public static final UUID GOBLET_SQUAT = UUID.fromString("70000000-0000-0000-0000-000000000001");
 
     @Inject
@@ -77,8 +77,8 @@ public class DevSeed {
 
     /** Written through the repositories: the same with either storage. */
     void onStart(@Observes StartupEvent event) {
-        in(FRANCOIS, () -> each(francois(), exercises::save)).await().indefinitely();
-        in(LUISA, () -> each(luisa(), exercises::save)).await().indefinitely();
+        in(FABIEN, () -> each(fabien(), exercises::save)).await().indefinitely();
+        in(LUCIA, () -> each(lucia(), exercises::save)).await().indefinitely();
         // Camille's anamnesis: submitted, a knee to take care of, to review
         var camille = new Anamnesis(CAMILLE, 1,
                 Set.of(CARDIO, WEIGHT_LOSS), Level.BEGINNER, 2, 60, Set.of(MAT, BANDS), Set.of(KNEE),
@@ -86,15 +86,15 @@ public class DevSeed {
                 Map.of(Anamnesis.Question.BONE_OR_JOINT, true, Anamnesis.Question.HEART_OR_BLOOD_PRESSURE, false),
                 null, "I'd like to dance without pain.", new Anamnesis.Consent(Instant.parse("2026-12-01T18:00:00Z"),
                 Anamnesis.CONSENT_TEXT), Instant.parse("2026-12-01T18:00:00Z"), null);
-        in(LUISA, () -> anamneses.erase(CAMILLE).flatMap(n -> anamneses.add(camille))).await().indefinitely();
-        in(FRANCOIS, () -> packs.save(new Pack(STRENGTH_PACK, Map.of("en", "Strength basics", "fr", "Bases de la force", "pt", "Bases da força"),
+        in(LUCIA, () -> anamneses.erase(CAMILLE).flatMap(n -> anamneses.add(camille))).await().indefinitely();
+        in(FABIEN, () -> packs.save(new Pack(STRENGTH_PACK, Map.of("en", "Strength basics", "fr", "Bases de la force", "pt", "Bases da força"),
                         Map.of("en", "Hip hinge and full-body strength, for clients who start lifting."), List.of(id(2), id(6)),
                         new java.math.BigDecimal("29.00"), "EUR", Pack.Status.PUBLISHED, Instant.parse("2026-12-01T10:00:00Z")))).await().indefinitely();
-        in(LUISA, () -> packs.save(new Pack(LATIN_PACK, Map.of("fr", "Cardio latino", "en", "Latin cardio", "es", "Cardio latino"),
+        in(LUCIA, () -> packs.save(new Pack(LATIN_PACK, Map.of("fr", "Cardio latino", "en", "Latin cardio", "es", "Cardio latino"),
                         Map.of("fr", "Des pas de danse qui font monter le cardio.", "en", "Dance steps that raise the heart rate."), List.of(id(13)),
                         new java.math.BigDecimal("19.00"), "CHF", Pack.Status.PUBLISHED, Instant.parse("2026-12-01T10:00:00Z")))).await().indefinitely();
-        in(FRANCOIS, () -> programs.save(aliceProgram())).await().indefinitely();
-        in(LUISA, () -> programs.save(danceFit())).await().indefinitely();
+        in(FABIEN, () -> programs.save(aliceProgram())).await().indefinitely();
+        in(LUCIA, () -> programs.save(danceFit())).await().indefinitely();
     }
 
     private <T> Uni<T> in(String business, java.util.function.Supplier<Uni<T>> work) {
@@ -105,8 +105,8 @@ public class DevSeed {
         return Multi.createFrom().iterable(items).onItem().transformToUniAndConcatenate(save::apply).collect().last().replaceWithVoid();
     }
 
-    static List<Exercise> francois() {
-        var coach = "francois";
+    static List<Exercise> fabien() {
+        var coach = "fabien";
         return List.of(
                 exercise(1, "Goblet squat", "Squat goblet", "Squat holding a dumbbell against the chest.",
                         "Feet shoulder-width apart\nHold the weight against the chest, elbows down\nSit back and down, chest up\nPush through the heels to stand",
@@ -135,8 +135,8 @@ public class DevSeed {
                         Set.of(STRENGTH, ENDURANCE), Set.of(LOWER_BACK, HYPERTENSION), Visibility.FOR_SALE, coach));
     }
 
-    static List<Exercise> luisa() {
-        var coach = "luisa";
+    static List<Exercise> lucia() {
+        var coach = "lucia";
         return List.of(
                 exercise(11, "Salsa basic step", "Pas de base salsa", "The salsa basic, forward and back, to the beat.",
                         "Step forward with the left foot on 1\nShift weight on 2 and 3\nStep back with the right on 5, shift on 6 and 7",
@@ -169,7 +169,7 @@ public class DevSeed {
                 new Program.Session("B — upper body", null, List.of(
                         new Program.Block(id(3), 3, 8, null, "body weight", null, 90, "On the knees if needed."),
                         new Program.Block(id(5), 2, null, 40, null, null, 60, null)))),
-                "francois", Instant.parse("2026-12-01T10:00:00Z"));
+                "fabien", Instant.parse("2026-12-01T10:00:00Z"));
     }
 
     static Program danceFit() {
@@ -178,7 +178,7 @@ public class DevSeed {
                         new Program.Block(id(14), 2, null, 60, null, null, 30, null),
                         new Program.Block(id(11), 4, null, 120, null, null, 30, null),
                         new Program.Block(id(12), 4, null, 120, null, null, 30, null)))),
-                "luisa", Instant.parse("2026-12-01T10:00:00Z"));
+                "lucia", Instant.parse("2026-12-01T10:00:00Z"));
     }
 
     private static UUID id(int n) {

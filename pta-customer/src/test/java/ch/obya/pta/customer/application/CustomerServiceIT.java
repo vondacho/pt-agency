@@ -36,8 +36,8 @@ public class CustomerServiceIT {
     @Inject
     ch.obya.pta.common.tenant.Tenants tenants;
 
-    private <T> Uni<T> asFrancois(java.util.function.Supplier<Uni<T>> work) {
-        return tenants.run(ch.obya.pta.common.tenant.TenantId.of("francois-marques"), work);
+    private <T> Uni<T> asFabien(java.util.function.Supplier<Uni<T>> work) {
+        return tenants.run(ch.obya.pta.common.tenant.TenantId.of("fabien-gerard"), work);
     }
 
     @Test
@@ -45,7 +45,7 @@ public class CustomerServiceIT {
         var example = Samples.oneCustomer.get().state();
         when(eventPublisher.publish(anyCollection())).thenReturn(Uni.createFrom().voidItem());
 
-        var id = asFrancois(() -> customerService.create(
+        var id = asFabien(() -> customerService.create(
                 example.person(),
                 example.deliveryAddress(),
                 example.billingAddress(),
@@ -54,7 +54,7 @@ public class CustomerServiceIT {
                 example.notes())).await().atMost(TIMEOUT);
 
         assertThat(id).isNotNull();
-        var saved = asFrancois(() -> repository.findOne(id)).await().atMost(TIMEOUT);
+        var saved = asFabien(() -> repository.findOne(id)).await().atMost(TIMEOUT);
         assertThat(saved).isNotNull();
         assertThat(saved.state().person().lastName()).isEqualTo(example.person().lastName());
         assertThat(saved.state().emailAddress()).isEqualTo(example.emailAddress());

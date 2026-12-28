@@ -14,7 +14,7 @@ let bo: Awaited<ReturnType<typeof backOffice>>;
 let dana: string;
 beforeAll(async () => {
   bo = await backOffice();
-  dana = bo.as('dana', { 'francois-marques': ['staff'] });
+  dana = bo.as('dana', { 'fabien-gerard': ['staff'] });
 });
 afterAll(() => bo.stub.close());
 beforeEach(() => bo.stub.reset());

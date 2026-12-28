@@ -18,7 +18,7 @@ operations:
           from: '{{now(yyyy-MM-dd)}}'
           to: '{{now(yyyy-MM-dd)}}'
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -32,7 +32,7 @@ operations:
           from: '{{now(yyyy-MM-dd,7d)}}'
           to: '{{now(yyyy-MM-dd,7d)}}'
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -44,7 +44,7 @@ operations:
           from: '{{now(yyyy-MM-dd,14d)}}'
           to: '{{now(yyyy-MM-dd,14d)}}'
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -56,7 +56,7 @@ operations:
           from: '{{now(yyyy-MM-dd)}}'
           to: '{{now(yyyy-MM-dd)}}'
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -69,7 +69,7 @@ operations:
           from: '{{now(yyyy-MM-dd,7d)}}'
           to: '{{now(yyyy-MM-dd,7d)}}'
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -80,7 +80,7 @@ operations:
           from: '{{now(yyyy-MM-dd,14d)}}'
           to: '{{now(yyyy-MM-dd,14d)}}'
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -91,7 +91,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -104,7 +104,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000002
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -117,7 +117,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000004
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -131,7 +131,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -143,7 +143,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000002
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -154,7 +154,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000004
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -166,7 +166,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000004
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -177,7 +177,7 @@ operations:
     Marco leads them:
       request:
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -187,7 +187,7 @@ operations:
     The studio:
       request:
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -199,7 +199,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '204'
     Next week's HIIT and the later ones:
@@ -208,7 +208,7 @@ operations:
           id: ec000000-0000-0000-0000-000000000004
           following: 'true'
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '204'
   'POST /appointments/{id}/confirm':
@@ -217,7 +217,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000006
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
           Content-Type: application/json
         body: { participant: 20000000-0000-0000-0000-00000000000b, payment: 0d000000-0000-0000-0000-000000000003 }
       response:
@@ -229,7 +229,7 @@ operations:
         parameters:
           id: ec000000-0000-0000-0000-000000000007
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
           Content-Type: application/json
         body: { participant: 20000000-0000-0000-0000-00000000000b, payment: 0d000000-0000-0000-0000-000000000004 }
       response:
@@ -243,6 +243,6 @@ operations:
           id: ec000000-0000-0000-0000-000000000006
           participant: 20000000-0000-0000-0000-00000000000b
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '204'

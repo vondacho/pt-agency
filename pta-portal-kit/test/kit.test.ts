@@ -98,15 +98,15 @@ describe('JSON answered', () => {
 
 describe('memberships', () => {
   const claim = {
-    'francois-marques:coach': { 1: 'platform' }, 'luisa-castaneda:staff': {}, 'luisa-castaneda:coach': {},
-    'luisa-castaneda:other': {}, operator: {},
+    'fabien-gerard:coach': { 1: 'platform' }, 'lucia-nunez:staff': {}, 'lucia-nunez:coach': {},
+    'lucia-nunez:other': {}, operator: {},
   };
 
   it('reads the roles per business', () => {
     const m = Memberships.of(claim);
-    expect(m.businesses()).toEqual(['francois-marques', 'luisa-castaneda']);
-    expect([...m.roles('luisa-castaneda')].sort()).toEqual(['coach', 'staff']);
-    expect(m.withRole('coach')).toEqual(['francois-marques', 'luisa-castaneda']);
+    expect(m.businesses()).toEqual(['fabien-gerard', 'lucia-nunez']);
+    expect([...m.roles('lucia-nunez')].sort()).toEqual(['coach', 'staff']);
+    expect(m.withRole('coach')).toEqual(['fabien-gerard', 'lucia-nunez']);
     expect(Memberships.of(['a:staff', 'b:coach']).member('b')).toBe(true);
     expect(Memberships.of(undefined).businesses()).toEqual([]);
     expect(Memberships.of({ 'odd:name:owner': {} }).roles('odd:name')).toEqual(new Set(['owner']));
@@ -118,7 +118,7 @@ describe('memberships', () => {
   });
 
   it('gives the roles of the business only; an owner is staff too', () => {
-    expect([...businessRoles(['staff', 'offline_access'], claim, 'francois-marques')].sort()).toEqual(['coach', 'offline_access']);
+    expect([...businessRoles(['staff', 'offline_access'], claim, 'fabien-gerard')].sort()).toEqual(['coach', 'offline_access']);
     expect([...businessRoles([], { 'x:owner': {} }, 'x')].sort()).toEqual(['owner', 'staff']);
     expect([...businessRoles(['operator'], claim, undefined)]).toEqual(['operator']);
   });
@@ -166,16 +166,16 @@ describe('the business by host', () => {
   }
 
   it('serves the business of the host, asked once', async () => {
-    tenant.on('GET', '/tenants/by-host/luisa.example.ch', { json: tenantJson('luisa-castaneda', 'Luisa') }, { portal: 'WWW' });
-    tenant.on('GET', '/tenants/luisa-castaneda/assets', { json: [] });
+    tenant.on('GET', '/tenants/by-host/lucia.example.ch', { json: tenantJson('lucia-nunez', 'Lucia') }, { portal: 'WWW' });
+    tenant.on('GET', '/tenants/lucia-nunez/assets', { json: [] });
     const resolver = new TenantResolver(new TenantRegistry(new Service('tenant', tenant.url)), 'WWW', undefined);
     const a = app(resolver);
-    const res = await request(a).get('/api/x').set('Host', 'Luisa.example.ch:8081');
+    const res = await request(a).get('/api/x').set('Host', 'Lucia.example.ch:8081');
     expect(res.status).toBe(200);
-    expect(res.body.tenant).toBe('luisa-castaneda');
-    expect(res.body.origin).toBe('http://Luisa.example.ch:8081');
-    await request(a).get('/api/x').set('Host', 'luisa.example.ch');
-    expect(tenant.received('GET', '/tenants/by-host/luisa.example.ch')).toHaveLength(1);
+    expect(res.body.tenant).toBe('lucia-nunez');
+    expect(res.body.origin).toBe('http://Lucia.example.ch:8081');
+    await request(a).get('/api/x').set('Host', 'lucia.example.ch');
+    expect(tenant.received('GET', '/tenants/by-host/lucia.example.ch')).toHaveLength(1);
   });
 
   it('answers 404 at a host of no business, 503 for a suspended one', async () => {
@@ -218,7 +218,7 @@ describe('sign-in', () => {
 
   beforeEach(() => {
     idp.expiresIn = 300;
-    idp.roles = ['operator', 'luisa-castaneda:coach'];
+    idp.roles = ['operator', 'lucia-nunez:coach'];
     signIn = new SignIn({
       issuer: idp.issuer, clientId: 'pta-test', clientSecret: 'secret', secureCookies: false,
     });

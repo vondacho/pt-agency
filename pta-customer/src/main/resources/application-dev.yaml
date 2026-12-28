@@ -19,5 +19,7 @@ quarkus:
     info-title: Customer API (development)
 
 pta:
+  tenant:
+    legacy: fabien-gerard
   invitation:
     site: http://{host}:8081

@@ -19,17 +19,17 @@ import ch.obya.pta.customer.domain.vo.Person;
 import ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument;
 
 /**
- * Development and test data only, written again at each start, for two businesses. François Marques'
- * ({@link #FRANCOIS}): Alice holds an "Unlimited pass" (article of pta-shopping's seed), Bob has no subscription; their
- * ids are the metadata customers.francois-marques of their accounts (pta-auth/zitadel/setup/dev.json). Luisa Castañeda's
- * ({@link #LUISA}): Camille and Sofia, each with a 10-class card ({@code 3100…000n}), booked for her next class.
+ * Development and test data only, written again at each start, for two businesses. Fabien Gérard's
+ * ({@link #FABIEN}): Alice holds an "Unlimited pass" (article of pta-shopping's seed), Bob has no subscription; their
+ * ids are the metadata customers.fabien-gerard of their accounts (pta-auth/zitadel/setup/dev.json). Lucia Núñez's
+ * ({@link #LUCIA}): Camille and Sofia, each with a 10-class card ({@code 3100…000n}), booked for her next class.
  */
 @Singleton
 @IfBuildProfile(anyOf = {"dev", "test"})
 public class DevSeed {
 
-    public static final String FRANCOIS = "francois-marques";
-    public static final String LUISA = "luisa-castaneda";
+    public static final String FABIEN = "fabien-gerard";
+    public static final String LUCIA = "lucia-nunez";
 
     @Inject
     CustomerRepository repository;
@@ -39,7 +39,7 @@ public class DevSeed {
 
     /** Written through the repository: the same with either storage. */
     void onStart(@Observes StartupEvent event) {
-        save(FRANCOIS, customers(LocalDate.now())).flatMap(x -> save(LUISA, zumba(LocalDate.now()))).await().indefinitely();
+        save(FABIEN, customers(LocalDate.now())).flatMap(x -> save(LUCIA, zumba(LocalDate.now()))).await().indefinitely();
     }
 
     private Uni<Void> save(String business, List<CustomerDocument> customers) {
@@ -65,7 +65,7 @@ public class DevSeed {
     }
 
     /**
-     * François' regulars, the participants pta-booking's seeded sessions are booked by ({@code 2000…000n}), each with
+     * Fabien's regulars, the participants pta-booking's seeded sessions are booked by ({@code 2000…000n}), each with
      * the unlimited pass {@code 3000…000n} they book with.
      */
     static List<CustomerDocument> regulars(LocalDate today) {
@@ -97,7 +97,7 @@ public class DevSeed {
         return regulars;
     }
 
-    /** Luisa's participants, each with a 10-class card (pta-shopping's 51000000-…-1). */
+    /** Lucia's participants, each with a 10-class card (pta-shopping's 51000000-…-1). */
     static List<CustomerDocument> zumba(LocalDate today) {
         var camille = customer("21000000-0000-0000-0000-000000000001", "Ms", "Camille", "Roux", LocalDate.of(1994, 2, 8),
                 Person.Gender.FEMALE, "Avenue de Cour 30", "1007", "Lausanne", "VD", "camille@example.ch", "+41791112233");

@@ -32,7 +32,7 @@ import static org.hamcrest.Matchers.equalTo;
 @ConnectWireMock
 class TrialFlowTest {
 
-    static final String LUISA = "luisa-castaneda";
+    static final String LUCIA = "lucia-nunez";
 
     WireMock wiremock;
 
@@ -55,7 +55,7 @@ class TrialFlowTest {
     private String newcomer() {
         var customer = Samples.oneCustomer.get();
         customer.modify().reconnect(new EmailAddress("new.%d@example.test".formatted(System.nanoTime())), null).done();
-        tenants.run(TenantId.of(LUISA), () -> repository.save(customer)).await().atMost(Duration.ofSeconds(10));
+        tenants.run(TenantId.of(LUCIA), () -> repository.save(customer)).await().atMost(Duration.ofSeconds(10));
         return customer.id().id().toString();
     }
 
@@ -63,19 +63,19 @@ class TrialFlowTest {
     void a_newcomer_tries_once_at_the_desk() {
         var trial = article("Cours d'essai", "PASS", "TRIAL", "ONE_MONTH");
         var customer = newcomer();
-        as(LUISA).when().get("/customers/{id}/purchases/newcomer", customer).then().statusCode(200).body("newcomer", equalTo(true));
-        as(LUISA).queryParam("article", trial).when().get("/customers/{id}/purchases/eligibility", customer)
+        as(LUCIA).when().get("/customers/{id}/purchases/newcomer", customer).then().statusCode(200).body("newcomer", equalTo(true));
+        as(LUCIA).queryParam("article", trial).when().get("/customers/{id}/purchases/eligibility", customer)
                 .then().statusCode(200).body("possible", equalTo(true));
 
-        var request = as(LUISA).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(trial))
+        var request = as(LUCIA).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(trial))
                 .when().post("/customers/{id}/subscription-requests", customer).then().statusCode(201).extract().<String>path("id");
-        as(LUISA).when().post("/customers/{id}/subscription-requests/{r}/confirmation", customer, request).then().statusCode(200);
+        as(LUCIA).when().post("/customers/{id}/subscription-requests/{r}/confirmation", customer, request).then().statusCode(200);
 
         // now a customer: the trial is no longer theirs
-        as(LUISA).when().get("/customers/{id}/purchases/newcomer", customer).then().statusCode(200).body("newcomer", equalTo(false));
-        as(LUISA).queryParam("article", trial).when().get("/customers/{id}/purchases/eligibility", customer)
+        as(LUCIA).when().get("/customers/{id}/purchases/newcomer", customer).then().statusCode(200).body("newcomer", equalTo(false));
+        as(LUCIA).queryParam("article", trial).when().get("/customers/{id}/purchases/eligibility", customer)
                 .then().statusCode(200).body("possible", equalTo(false), "reason", equalTo("TRIAL_TAKEN"));
-        as(LUISA).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(trial))
+        as(LUCIA).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(trial))
                 .when().post("/customers/{id}/subscription-requests", customer)
                 .then().statusCode(409).body("detail", equalTo("Cours d'essai is for newcomers, to try: you have already been a customer."));
     }
@@ -85,12 +85,12 @@ class TrialFlowTest {
         var trial = article("Cours d'essai", "PASS", "TRIAL", "ONE_MONTH");
         var card = article("Carte 10 cours", "PASS", "ONE_YEAR");
         var customer = newcomer();
-        as(LUISA).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(card))
+        as(LUCIA).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(card))
                 .when().put("/customers/{id}/purchases/{payment}", customer, UUID.randomUUID().toString()).then().statusCode(200);
-        as(LUISA).queryParam("article", trial).when().get("/customers/{id}/purchases/eligibility", customer)
+        as(LUCIA).queryParam("article", trial).when().get("/customers/{id}/purchases/eligibility", customer)
                 .then().statusCode(200).body("possible", equalTo(false), "reason", equalTo("TRIAL_TAKEN"));
         // any other article: as before
-        as(LUISA).queryParam("article", card).when().get("/customers/{id}/purchases/eligibility", customer)
+        as(LUCIA).queryParam("article", card).when().get("/customers/{id}/purchases/eligibility", customer)
                 .then().statusCode(200).body("possible", equalTo(false), "reason", equalTo("OVERLAP"));
     }
 }

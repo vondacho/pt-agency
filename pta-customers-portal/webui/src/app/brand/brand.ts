@@ -47,7 +47,7 @@ export function setBrand(value: Brand): void {
   current.set(value);
 }
 
-/** "François Marques" → "FM"; a leading acronym stays as it is: "PT Agency" → "PT" */
+/** "Fabien Gérard" → "FG"; a leading acronym stays as it is: "PT Agency" → "PT" */
 export function initials(name: string): string {
   const words = name.split(/\s+/).filter(Boolean);
   if (words.length && /^[A-Z]{2,3}$/.test(words[0])) return words[0];

@@ -31,7 +31,7 @@ describe('paying online', () => {
     const sent = s.stub.received('POST', '/checkouts')[0];
     expect(sent.body).toEqual({ customer: ALICE, article: MONTHLY, startDate: start, language: 'pt',
       successUrl: 'http://localhost:8081/shop/payment?order={order}', cancelUrl: 'http://localhost:8081/shop?payment=cancelled' });
-    expect(sent.headers['x-pta-tenant']).toBe('francois-marques');
+    expect(sent.headers['x-pta-tenant']).toBe('fabien-gerard');
   });
 
   it('needs the request header, and a participant', async () => {

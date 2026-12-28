@@ -20,7 +20,7 @@ public class TenantOpenApiFilter implements OASFilter {
                     .name(TenantContext.HEADER)
                     .in(Parameter.In.HEADER)
                     .required(true)
-                    .description("The business the call acts for: its slug, e.g. francois-marques")
+                    .description("The business the call acts for: its slug, e.g. fabien-gerard")
                     .schema(OASFactory.createSchema()
                             .addType(org.eclipse.microprofile.openapi.models.media.Schema.SchemaType.STRING)
                             .pattern("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"))));

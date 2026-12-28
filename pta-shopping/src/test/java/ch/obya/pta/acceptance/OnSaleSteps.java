@@ -9,8 +9,8 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.quarkiverse.cucumber.ScenarioScope;
 
-import static ch.obya.pta.acceptance.World.FRANCOIS;
-import static ch.obya.pta.acceptance.World.LUISA;
+import static ch.obya.pta.acceptance.World.FABIEN;
+import static ch.obya.pta.acceptance.World.LUCIA;
 import static ch.obya.pta.acceptance.World.TODAY;
 import static ch.obya.pta.acceptance.World.days;
 import static ch.obya.pta.shopping.Tenancy.as;
@@ -58,44 +58,44 @@ public class OnSaleSteps {
         world.sells("New pass", "PASS", Map.of("validity", days(TODAY.plusMonths(1), null)));
     }
 
-    @Given("Luisa sells {string}")
+    @Given("Lucia sells {string}")
     public void sells(String name) {
         world.sells(name, "PASS", Map.of());
     }
 
-    @Given("Luisa closed {string}")
+    @Given("Lucia closed {string}")
     public void closed(String name) {
         sells(name);
         closes();
     }
 
-    @When("Luisa closes it")
+    @When("Lucia closes it")
     public void closes() {
-        as(LUISA).delete("/articles/{id}", world.article()).then().statusCode(204);
+        as(LUCIA).delete("/articles/{id}", world.article()).then().statusCode(204);
     }
 
     @When("she creates another article named {string}")
     public void creates_another(String name) {
-        world.answered(World.create(LUISA, world.article(name, "PASS", Map.of())));
+        world.answered(World.create(LUCIA, world.article(name, "PASS", Map.of())));
     }
 
-    @When("François creates an article named {string}")
+    @When("Fabien creates an article named {string}")
     public void another_business_creates(String name) {
-        world.answered(World.create(FRANCOIS, world.article(name, "PASS", Map.of())));
+        world.answered(World.create(FABIEN, world.article(name, "PASS", Map.of())));
     }
 
-    @When("Luisa creates {string} in two tabs at the same time")
+    @When("Lucia creates {string} in two tabs at the same time")
     public void creates_twice(String name) {
         for (int i = 0; i < TIMES; i++) {
             var article = world.article(name + " " + i, "PASS", Map.of());
-            World.atTheSameTime(() -> World.create(LUISA, article), () -> World.create(LUISA, article))
+            World.atTheSameTime(() -> World.create(LUCIA, article), () -> World.create(LUCIA, article))
                     .forEach(r -> assertThat(r.statusCode()).isIn(201, 409));
         }
     }
 
-    @When("Luisa creates a pass at {int} francs")
+    @When("Lucia creates a pass at {int} francs")
     public void creates_at(int price) {
-        world.answered(World.create(LUISA, world.article("Cheap pass", "PASS", Map.of("price", Map.of("value", price)))));
+        world.answered(World.create(LUCIA, world.article("Cheap pass", "PASS", Map.of("price", Map.of("value", price)))));
     }
 
     @Then("it is on sale")
@@ -116,7 +116,7 @@ public class OnSaleSteps {
 
     @Then("the owner still finds both among the articles")
     public void both_are_listed() {
-        assertThat(as(LUISA).get("/articles").then().statusCode(200).extract().jsonPath().getList("id.id")).contains(world.article(), other);
+        assertThat(as(LUCIA).get("/articles").then().statusCode(200).extract().jsonPath().getList("id.id")).contains(world.article(), other);
     }
 
     @Then("those who hold it can still see what it is")
@@ -149,7 +149,7 @@ public class OnSaleSteps {
     @Then("there is one {string}")
     public void there_is_one(String name) {
         for (int i = 0; i < TIMES; i++) {
-            var listed = as(LUISA).queryParam("name", "eq:" + world.named(name + " " + i).toLowerCase().replaceFirst("z", "Z"))
+            var listed = as(LUCIA).queryParam("name", "eq:" + world.named(name + " " + i).toLowerCase().replaceFirst("z", "Z"))
                     .get("/articles").then().statusCode(200).extract().jsonPath().getList("id.id");
             assertThat(listed).hasSize(1);
         }

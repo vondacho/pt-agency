@@ -119,7 +119,7 @@ the `X-PTA-Request: 1` header, which the SPA sends (protection from CSRF, with t
 ## Run locally
 
 `scripts/dev-all.sh` at the repository's root starts it on http://<slug>.localhost:8085 with the rest of the stack (Zitadel on :8180, set up from
-`pta-auth/zitadel/setup/dev.json`); sign in as `dana@example.ch` (staff), `francois@…` or `luisa@…` (owners) (test credentials in that file). Alone, with Node 24
+`pta-auth/zitadel/setup/dev.json`); sign in as `dana@example.ch` (staff), `fabien@…` or `lucia@…` (owners) (test credentials in that file). Alone, with Node 24
 (`.nvmrc`), once `npm install` has run at the root:
 
 ```sh

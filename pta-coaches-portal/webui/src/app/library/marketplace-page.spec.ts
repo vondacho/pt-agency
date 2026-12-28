@@ -16,8 +16,8 @@ describe('MarketplacePage', () => {
   const pushUp: Offer = {
     id: 'p1', name: { en: 'Push-up' }, description: { en: 'The classic.' }, instructions: {}, videoUrl: null, level: 'BEGINNER',
     muscles: ['CHEST'], patterns: [], equipment: ['NONE'], goals: ['STRENGTH'], contraindications: ['WRIST'], visibility: 'SHARED',
-    author: 'francois', pictures: [{ name: 'a.jpg', contentType: 'image/jpeg', size: 10 }], updatedAt: '',
-    owner: 'francois-marques', ownerName: 'François Marques', used: false, copied: false,
+    author: 'fabien', pictures: [{ name: 'a.jpg', contentType: 'image/jpeg', size: 10 }], updatedAt: '',
+    owner: 'fabien-gerard', ownerName: 'Fabien Gérard', used: false, copied: false,
   };
 
   async function settle(fixture: { detectChanges(): void }) {
@@ -42,7 +42,7 @@ describe('MarketplacePage', () => {
     const page = fixture.nativeElement as HTMLElement;
     const card = page.querySelector('.offer')!;
     expect(card.querySelector('.exercise-name')?.textContent).toBe('Push-up');
-    expect(card.textContent).toContain('From François Marques');
+    expect(card.textContent).toContain('From Fabien Gérard');
     expect(card.querySelector('img')?.getAttribute('src')).toBe('/api/marketplace/p1/pictures/a.jpg');
 
     [...card.querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent?.includes('Use it as it is'))!.click();

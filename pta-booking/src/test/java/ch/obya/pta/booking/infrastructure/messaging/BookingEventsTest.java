@@ -31,7 +31,7 @@ import ch.obya.pta.booking.domain.vo.Subscription;
 import ch.obya.pta.booking.domain.vo.SubscriptionId;
 import ch.obya.pta.common.domain.vo.Validity;
 
-import static ch.obya.pta.booking.Tenancy.FRANCOIS;
+import static ch.obya.pta.booking.Tenancy.FABIEN;
 import static ch.obya.pta.booking.Tenancy.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -81,7 +81,7 @@ class BookingEventsTest {
         when(customerProfile.validSubscriptionsOf(eq(new ParticipantId(participant)), any())).thenReturn(Multi.createFrom().item(
                 new Subscription(pass, PT_10X, new Validity(day.minusMonths(1), day.plusMonths(1)), 3)));
 
-        var session = as(FRANCOIS).contentType("application/json")
+        var session = as(FABIEN).contentType("application/json")
                 .body("""
                         {"article":"%s","format":"REMOTE","start":"%sT18:00:00","participant":"%s"}"""
                         .formatted(PERSONAL_TRAINING.id(), day, participant))
@@ -91,15 +91,15 @@ class BookingEventsTest {
         assertThat(charged.getPayload().session()).isEqualTo(UUID.fromString(session));
         assertThat(charged.getPayload().participant()).isEqualTo(participant);
         assertThat(charged.getPayload().subscription()).isEqualTo(pass.id());
-        assertThat(charged.getPayload().tenant()).isEqualTo(FRANCOIS);
-        assertThat(sink.sent()).extracting(m -> m.getPayload().tenant()).containsOnly(FRANCOIS);
+        assertThat(charged.getPayload().tenant()).isEqualTo(FABIEN);
+        assertThat(sink.sent()).extracting(m -> m.getPayload().tenant()).containsOnly(FABIEN);
         var headers = charged.getMetadata(PublishHeaders.class).orElseThrow();
         assertThat(headers.subject()).contains("pta.booking.SubscriptionCharged");
         assertThat(headers.messageId()).contains(charged.getPayload().id().toString());
         assertThat(sink.sent()).extracting(m -> m.getPayload().type()).contains("SessionCreated", "SessionBooked");
 
         sink.clear();
-        as(FRANCOIS).when().delete("/sessions/{id}/bookings/{participant}", session, participant).then().statusCode(204);
+        as(FABIEN).when().delete("/sessions/{id}/bookings/{participant}", session, participant).then().statusCode(204);
         assertThat(sink.sent()).extracting(m -> m.getPayload().type())
                 .contains("BookingCancelled", "SubscriptionCredited", "SessionRemoved");
     }
@@ -111,7 +111,7 @@ class BookingEventsTest {
         when(customerProfile.validSubscriptionsOf(eq(new ParticipantId(participant)), any())).thenReturn(Multi.createFrom().item(
                 new Subscription(SubscriptionId.create(), PT_10X, new Validity(day.minusMonths(1), day.plusMonths(1)), 0)));
 
-        as(FRANCOIS).contentType("application/json")
+        as(FABIEN).contentType("application/json")
                 .body("""
                         {"article":"%s","format":"REMOTE","start":"%sT18:00:00","participant":"%s"}"""
                         .formatted(PERSONAL_TRAINING.id(), day, participant))
@@ -122,13 +122,13 @@ class BookingEventsTest {
     @Test
     void a_message_kept_in_the_outbox_is_sent_then_removed() {
         var kept = new BookingEventMessage(UUID.randomUUID(), "SubscriptionCredited", Instant.now(), UUID.randomUUID(),
-                UUID.randomUUID(), UUID.randomUUID()).in("luisa-castaneda");
+                UUID.randomUUID(), UUID.randomUUID()).in("lucia-nunez");
         outbox.keep(kept).await().indefinitely();
 
         relay.flush().await().indefinitely();
 
         assertThat(sink.sent()).filteredOn(m -> m.getPayload().id().equals(kept.id()))
-                .extracting(m -> m.getPayload().tenant()).containsExactly("luisa-castaneda");
+                .extracting(m -> m.getPayload().tenant()).containsExactly("lucia-nunez");
         assertThat(outbox.kept().await().indefinitely()).extracting(BookingEventMessage::id).doesNotContain(kept.id());
     }
 
@@ -136,17 +136,17 @@ class BookingEventsTest {
     void a_paid_booking_cancelled_in_time_asks_for_its_refund() {
         var day = LocalDate.now().plusWeeks(32).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
         var client = UUID.randomUUID();
-        var session = as(FRANCOIS).contentType("application/json")
+        var session = as(FABIEN).contentType("application/json")
                 .body("""
                         {"article":"%s","format":"REMOTE","start":"%sT18:00:00","participant":"%s"}"""
                         .formatted(PERSONAL_TRAINING.id(), day, client))
                 .when().post("/appointments/holds").then().statusCode(201).extract().<String>path("id");
-        as(FRANCOIS).contentType("application/json").body("{\"participant\":\"%s\",\"payment\":\"order-9\"}".formatted(client))
+        as(FABIEN).contentType("application/json").body("{\"participant\":\"%s\",\"payment\":\"order-9\"}".formatted(client))
                 .when().post("/appointments/{id}/confirm", session).then().statusCode(200);
         assertThat(sink.sent()).extracting(m -> m.getPayload().type()).doesNotContain("SubscriptionCharged");
 
         sink.clear();
-        as(FRANCOIS).when().delete("/sessions/{id}/bookings/{participant}", session, client).then().statusCode(204);
+        as(FABIEN).when().delete("/sessions/{id}/bookings/{participant}", session, client).then().statusCode(204);
         var refund = sink.sent().stream().filter(m -> m.getPayload().type().equals("PaidBookingCancelled")).findFirst().orElseThrow();
         assertThat(refund.getPayload().payment()).isEqualTo("order-9");
         assertThat(sink.sent()).extracting(m -> m.getPayload().type()).doesNotContain("SubscriptionCredited");

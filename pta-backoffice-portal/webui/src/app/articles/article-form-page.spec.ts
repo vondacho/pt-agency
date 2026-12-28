@@ -15,7 +15,7 @@ describe('ArticleFormPage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(withInterceptors([ptaRequestHeader])), provideHttpClientTesting(),
-        // François' business: prices in euros
+        // Fabien's business: prices in euros
         { provide: AuthService, useValue: { currency: signal('EUR'), owner: signal(true) } }],
     });
     http = TestBed.inject(HttpTestingController);

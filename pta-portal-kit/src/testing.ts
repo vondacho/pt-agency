@@ -124,7 +124,7 @@ export function tenantJson(id: string, name: string, extra: Record<string, unkno
 }
 
 /**
- * The roles claim of someone with these roles at these businesses (e.g. {@code {'luisa-castaneda': ['coach']}}) and
+ * The roles claim of someone with these roles at these businesses (e.g. {@code {'lucia-nunez': ['coach']}}) and
  * these platform roles, as Zitadel writes it in the ID token.
  */
 export function rolesClaim(memberships: Record<string, string[]>, platform: string[] = []): Record<string, unknown> {

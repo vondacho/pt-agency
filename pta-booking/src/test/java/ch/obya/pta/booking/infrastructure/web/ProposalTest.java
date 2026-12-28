@@ -23,8 +23,8 @@ import ch.obya.pta.booking.domain.vo.InstructorId;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 
-import static ch.obya.pta.booking.Tenancy.FRANCOIS;
-import static ch.obya.pta.booking.Tenancy.LUISA;
+import static ch.obya.pta.booking.Tenancy.FABIEN;
+import static ch.obya.pta.booking.Tenancy.LUCIA;
 import static ch.obya.pta.booking.Tenancy.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
@@ -54,15 +54,15 @@ class ProposalTest {
 
     @AfterEach
     void leave() {
-        List.of(ada, bob).forEach(id -> as(FRANCOIS).when().delete("/instructors/{id}", id));
+        List.of(ada, bob).forEach(id -> as(FABIEN).when().delete("/instructors/{id}", id));
     }
 
     private static void register(String id, String name) {
-        as(FRANCOIS).contentType(ContentType.JSON).body(Map.of("name", name)).when().put("/instructors/{id}", id).then().statusCode(201);
+        as(FABIEN).contentType(ContentType.JSON).body(Map.of("name", name)).when().put("/instructors/{id}", id).then().statusCode(201);
     }
 
     private static ValidatableResponse rate(String instructor, Map<String, Integer> scores) {
-        return as(FRANCOIS).contentType(ContentType.JSON).body(Map.of("scores", scores)).when().put("/instructors/{id}/ratings", instructor).then();
+        return as(FABIEN).contentType(ContentType.JSON).body(Map.of("scores", scores)).when().put("/instructors/{id}/ratings", instructor).then();
     }
 
     private static LocalDate monday(int weeks) {
@@ -73,12 +73,12 @@ class ProposalTest {
         var values = new HashMap<String, Object>(Map.of("articleId", CLASS, "title", "Class", "day", day.toString(),
                 "start", "%02d:00:00".formatted(hour), "stop", "%02d:00:00".formatted(hour + 1), "location", "Studio"));
         values.put("instructorId", instructor);
-        return as(FRANCOIS).contentType(ContentType.JSON).body(values).when().post("/sessions").then().statusCode(201).extract().path("id");
+        return as(FABIEN).contentType(ContentType.JSON).body(values).when().post("/sessions").then().statusCode(201).extract().path("id");
     }
 
     /** The test's two instructors among those proposed for the session, in order. */
     private List<Map<String, Object>> proposed(LocalDate monday, String session) {
-        List<Map<String, Object>> all = as(FRANCOIS).queryParam("from", monday.toString()).queryParam("to", monday.plusDays(6).toString())
+        List<Map<String, Object>> all = as(FABIEN).queryParam("from", monday.toString()).queryParam("to", monday.plusDays(6).toString())
                 .when().get("/sessions/proposals").then().statusCode(200)
                 .extract().jsonPath().getList("find { it.session == '%s' }.candidates".formatted(session));
         return all.stream().filter(c -> List.of(ada, bob).contains(c.get("id"))).toList();
@@ -112,12 +112,12 @@ class ProposalTest {
         create(monday, 9, ada);
         assertThat(names(monday, session)).containsExactly("Bob");
 
-        tenants.run(TenantId.of(FRANCOIS), () -> availabilities.save(new Availability(new InstructorId(UUID.fromString(bob)), List.of(),
+        tenants.run(TenantId.of(FABIEN), () -> availabilities.save(new Availability(new InstructorId(UUID.fromString(bob)), List.of(),
                 List.of(new DaysOff(monday, monday, "away")), null, null, null, null))).await().indefinitely();
         assertThat(names(monday, session)).isEmpty();
         // led by somebody: nothing to propose
         var led = create(monday, 15, ada);
-        as(FRANCOIS).queryParam("from", monday.toString()).queryParam("to", monday.toString()).when().get("/sessions/proposals")
+        as(FABIEN).queryParam("from", monday.toString()).queryParam("to", monday.toString()).when().get("/sessions/proposals")
                 .then().body("findAll { it.session == '%s' }".formatted(led), hasSize(0));
     }
 
@@ -126,19 +126,19 @@ class ProposalTest {
         rate(ada, Map.of(CLASS, 2)).statusCode(200).body("scores.'%s'".formatted(CLASS), equalTo(2));
         rate(ada, Map.of(CLASS, 3)).statusCode(200);
         var ofAda = "findAll { it.instructor == '%s' }".formatted(ada);
-        as(FRANCOIS).when().get("/ratings").then().statusCode(200).body(ofAda + ".scores.'%s'".formatted(CLASS), containsInAnyOrder(3));
-        as(LUISA).when().get("/ratings").then().statusCode(200).body(ofAda, hasSize(0));
-        as(LUISA).contentType(ContentType.JSON).body(Map.of("scores", Map.of())).when().put("/instructors/{id}/ratings", ada).then().statusCode(404);
+        as(FABIEN).when().get("/ratings").then().statusCode(200).body(ofAda + ".scores.'%s'".formatted(CLASS), containsInAnyOrder(3));
+        as(LUCIA).when().get("/ratings").then().statusCode(200).body(ofAda, hasSize(0));
+        as(LUCIA).contentType(ContentType.JSON).body(Map.of("scores", Map.of())).when().put("/instructors/{id}/ratings", ada).then().statusCode(404);
 
-        as(FRANCOIS).when().delete("/instructors/{id}", ada).then().statusCode(204);
-        as(FRANCOIS).when().get("/ratings").then().body(ofAda, hasSize(0));
+        as(FABIEN).when().delete("/instructors/{id}", ada).then().statusCode(204);
+        as(FABIEN).when().get("/ratings").then().body(ofAda, hasSize(0));
     }
 
     @Test
     void a_rating_goes_from_1_to_5_and_a_period_has_31_days_at_most() {
         rate(ada, Map.of(CLASS, 0)).statusCode(400).body("code", equalTo("RatingInvalid"));
         rate(ada, Map.of(CLASS, 6)).statusCode(400);
-        as(FRANCOIS).contentType(ContentType.JSON).body(Map.of()).when().put("/instructors/{id}/ratings", ada).then().statusCode(400);
-        as(FRANCOIS).queryParam("from", "2027-01-01").queryParam("to", "2027-03-01").when().get("/sessions/proposals").then().statusCode(400);
+        as(FABIEN).contentType(ContentType.JSON).body(Map.of()).when().put("/instructors/{id}/ratings", ada).then().statusCode(400);
+        as(FABIEN).queryParam("from", "2027-01-01").queryParam("to", "2027-03-01").when().get("/sessions/proposals").then().statusCode(400);
     }
 }

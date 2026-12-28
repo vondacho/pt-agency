@@ -59,8 +59,8 @@ the host is told so. The availability is the host's business's.
 
 Like the other portals, the workspace serves the business whose workspace answers at the host it is reached at, as
 pta-tenant registers it (portal `WORKSPACE`), or the one of `PTA_TENANT` (see
-[pta-portal-kit](../pta-portal-kit/README.md)). In development: http://francois-marques.localhost:8087 and
-http://luisa-castaneda.localhost:8087; Léa (`lea@example.ch`) coaches for both, Marco (`marco@…`) for François, Luisa (`luisa@…`) for
+[pta-portal-kit](../pta-portal-kit/README.md)). In development: http://fabien-gerard.localhost:8087 and
+http://lucia-nunez.localhost:8087; Léa (`lea@example.ch`) coaches for both, Marco (`marco@…`) for Fabien, Lucia (`lucia@…`) for
 herself (test credentials in `pta-auth/zitadel/setup/dev.json`).
 
 | Variable | Purpose |
@@ -105,7 +105,7 @@ one, new or from a template. The coach who creates one is its author.
 ## Run locally
 
 `scripts/dev-all.sh` at the repository's root starts it on http://<slug>.localhost:8087 with the rest of the stack (Zitadel on :8180, set up from
-`pta-auth/zitadel/setup/dev.json`); sign in as `lea@example.ch` (coaches for both businesses), `marco@…` or `luisa@…` (test credentials in that file). Alone, with Node 24
+`pta-auth/zitadel/setup/dev.json`); sign in as `lea@example.ch` (coaches for both businesses), `marco@…` or `lucia@…` (test credentials in that file). Alone, with Node 24
 (`.nvmrc`), once `npm install` has run at the root:
 
 ```sh

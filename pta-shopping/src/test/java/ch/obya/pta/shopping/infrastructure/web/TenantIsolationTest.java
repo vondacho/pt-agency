@@ -1,7 +1,7 @@
 package ch.obya.pta.shopping.infrastructure.web;
 
-import static ch.obya.pta.shopping.Tenancy.FRANCOIS;
-import static ch.obya.pta.shopping.Tenancy.LUISA;
+import static ch.obya.pta.shopping.Tenancy.FABIEN;
+import static ch.obya.pta.shopping.Tenancy.LUCIA;
 import static ch.obya.pta.shopping.Tenancy.as;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsInAnyOrder;
@@ -25,28 +25,28 @@ class TenantIsolationTest {
 
     @Test
     void each_business_lists_its_own_catalogue_only() {
-        as(LUISA).when().get()
+        as(LUCIA).when().get()
                 .then().statusCode(200)
                 .body("id.id", hasItem(ZUMBA), "id.id", not(hasItem(UNLIMITED_PASS)));
-        as(FRANCOIS).when().get()
+        as(FABIEN).when().get()
                 .then().statusCode(200)
                 .body("id.id", hasItem(UNLIMITED_PASS), "id.id", not(hasItem(ZUMBA)));
     }
 
     @Test
     void another_business_article_is_unknown_even_by_its_id() {
-        as(FRANCOIS).when().get("/{id}", ZUMBA).then().statusCode(404);
-        as(FRANCOIS).when().get("/{id}/subscriptions", ZUMBA).then().statusCode(404);
-        as(FRANCOIS).queryParam("price", 1.0).when().patch("/{id}", ZUMBA).then().statusCode(404);
-        as(FRANCOIS).queryParam("force", true).when().delete("/{id}", ZUMBA).then().statusCode(404);
+        as(FABIEN).when().get("/{id}", ZUMBA).then().statusCode(404);
+        as(FABIEN).when().get("/{id}/subscriptions", ZUMBA).then().statusCode(404);
+        as(FABIEN).queryParam("price", 1.0).when().patch("/{id}", ZUMBA).then().statusCode(404);
+        as(FABIEN).queryParam("force", true).when().delete("/{id}", ZUMBA).then().statusCode(404);
 
-        as(LUISA).when().get("/{id}", ZUMBA)
+        as(LUCIA).when().get("/{id}", ZUMBA)
                 .then().statusCode(200).body("name.content", equalTo("Zumba"), "price.value", equalTo(20.0f));
     }
 
     @Test
     void passes_give_access_within_their_business() {
-        as(LUISA).when().get("/{id}/subscriptions", ZUMBA)
+        as(LUCIA).when().get("/{id}/subscriptions", ZUMBA)
                 .then().statusCode(200)
                 .body("id", containsInAnyOrder("51000000-0000-0000-0000-000000000001", "51000000-0000-0000-0000-000000000002",
                         "51000000-0000-0000-0000-000000000003"));
@@ -59,9 +59,9 @@ class TenantIsolationTest {
                 {"name":{"content":"%s"},"description":{"content":"-"},
                  "validity":{"from":"2026-01-01"},"price":{"value":15.0},"profile":[{"name":"SESSION"}],"grants":[]}"""
                 .formatted(name);
-        as(FRANCOIS).contentType("application/json").body(body).when().post().then().statusCode(201);
-        as(LUISA).contentType("application/json").body(body).when().post().then().statusCode(201);
-        as(LUISA).contentType("application/json").body(body).when().post().then().statusCode(409);
+        as(FABIEN).contentType("application/json").body(body).when().post().then().statusCode(201);
+        as(LUCIA).contentType("application/json").body(body).when().post().then().statusCode(201);
+        as(LUCIA).contentType("application/json").body(body).when().post().then().statusCode(409);
     }
 
     @Test

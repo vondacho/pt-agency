@@ -43,7 +43,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ScenarioScope
 public class World {
 
-    /** What François Marques sells, as pta-shopping's seed and examples know it. */
+    /** What Fabien Gérard sells, as pta-shopping's seed and examples know it. */
     static final String CARD = "50000000-0000-0000-0000-000000000004";
     static final String PERSONAL_TRAINING_CARD = "50000000-0000-0000-0000-000000000002";
     static final String MONTHLY = "50000000-0000-0000-0000-000000000003";
@@ -130,11 +130,11 @@ public class World {
     }
 
     <T> T stored(Supplier<Uni<T>> work) {
-        return tenants.run(TenantId.of(Tenancy.FRANCOIS), work).await().atMost(Duration.ofSeconds(10));
+        return tenants.run(TenantId.of(Tenancy.FABIEN), work).await().atMost(Duration.ofSeconds(10));
     }
 
     RequestSpecification business() {
-        return Tenancy.as(Tenancy.FRANCOIS).contentType("application/json");
+        return Tenancy.as(Tenancy.FABIEN).contentType("application/json");
     }
 
     /** A new client; {@code left} sessions of a 10-session card valid between these days, when they hold one. */
@@ -202,7 +202,7 @@ public class World {
     private JsonObject event(String type) {
         clock = clock.plusMillis(1);
         return new JsonObject().put("id", UUID.randomUUID().toString()).put("type", type).put("occurredAt", clock.toString())
-                .put("session", session).put("participant", client).put("subscription", pass).put("tenant", Tenancy.FRANCOIS);
+                .put("session", session).put("participant", client).put("subscription", pass).put("tenant", Tenancy.FABIEN);
     }
 
     /** Another class than the one spoken of until now. */

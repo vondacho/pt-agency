@@ -12,7 +12,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.quarkiverse.cucumber.ScenarioScope;
 
-import static ch.obya.pta.acceptance.World.LUISA;
+import static ch.obya.pta.acceptance.World.LUCIA;
 import static ch.obya.pta.shopping.Tenancy.as;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,20 +37,20 @@ public class DigitalSteps {
     }
 
     @Given("a digital product holding a PDF and a video")
-    @When("Luisa adds a PDF, then a link to a video")
+    @When("Lucia adds a PDF, then a link to a video")
     public void holding_a_pdf_and_a_video() {
         if (world.article() == null) a_digital_product();
         pdf = world.addFile("Plan.pdf", PDF).then().statusCode(201).extract().path("id");
         World.addLink(world.article(), "Warm-up", "https://vimeo.com/76979871").then().statusCode(201);
     }
 
-    @When("Luisa adds a web page named {string}")
+    @When("Lucia adds a web page named {string}")
     public void adds_a_web_page(String name) {
         a_digital_product();
         world.answered(world.addFile(name, "<html>not a plan</html>".getBytes(StandardCharsets.UTF_8)));
     }
 
-    @When("Luisa adds a video of more than 25 MB")
+    @When("Lucia adds a video of more than 25 MB")
     public void adds_a_large_video() {
         a_digital_product();
         var video = new byte[25 * 1024 * 1024 + 1];
@@ -58,13 +58,13 @@ public class DigitalSteps {
         world.answered(world.addFile("class.mp4", video));
     }
 
-    @When("Luisa takes the PDF off")
+    @When("Lucia takes the PDF off")
     public void takes_the_pdf_off() {
         opened(200);
-        as(LUISA).delete("/articles/{id}/contents/{c}", world.article(), pdf).then().statusCode(204);
+        as(LUCIA).delete("/articles/{id}/contents/{c}", world.article(), pdf).then().statusCode(204);
     }
 
-    @When("Luisa and her assistant each add a video at the same time")
+    @When("Lucia and her assistant each add a video at the same time")
     public void add_at_the_same_time() {
         for (int i = 0; i < TIMES; i++) {
             var hers = "Hers " + i;
@@ -102,6 +102,6 @@ public class DigitalSteps {
     }
 
     private void opened(int status) {
-        as(LUISA).get("/articles/{id}/contents/{c}", world.article(), pdf).then().statusCode(status);
+        as(LUCIA).get("/articles/{id}/contents/{c}", world.article(), pdf).then().statusCode(status);
     }
 }

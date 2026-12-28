@@ -247,7 +247,7 @@ scripts/push-brand.py <instance folder> http://localhost:18086 --keep-languages 
 kill %1
 ```
 
-**A business's own address** for one of its portals (e.g. `luisa-castaneda.move.operhythm.online`, or a domain of
+**A business's own address** for one of its portals (e.g. `lucia-nunez.move.operhythm.online`, or a domain of
 its own such as `zumba.lc-impact.ch`) ✏️:
 
 1. DNS: an A record to the ingress node's public IP (`dig +short $PTA_WWW_HOST`), or a CNAME to the portal's main

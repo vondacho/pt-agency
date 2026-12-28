@@ -37,7 +37,7 @@ describe('App', () => {
   it("shows the instance's brand: logo, name, own tagline, links; no switch for a single language", async () => {
     setBrand({
       ...DEFAULT_BRAND,
-      name: 'François Marques',
+      name: 'Fabien Gérard',
       logo: '/brand/logo.svg',
       tagline: { pt: 'Invista na sua saúde' },
       links: [{ label: 'Instagram', url: 'https://www.instagram.com/example' }],
@@ -45,12 +45,12 @@ describe('App', () => {
     configure(['pt'], 'pt');
     const page = await render({ authenticated: false, linked: false });
     expect(page.querySelector('.brand img.logo')?.getAttribute('src')).toBe('/brand/logo.svg');
-    expect(page.querySelector('.brand-name')?.textContent).toBe('François Marques');
+    expect(page.querySelector('.brand-name')?.textContent).toBe('Fabien Gérard');
     expect(page.querySelector('.tagline')?.textContent).toBe('Invista na sua saúde');
     expect(page.querySelector('.langs')).toBeNull();
     expect(page.querySelector('.account .sign')?.textContent?.trim()).toBe('Iniciar sessão');
     expect(page.querySelector('footer a[href="https://www.instagram.com/example"]')?.textContent).toBe('Instagram');
-    expect(page.querySelector('footer .copyright')?.textContent).toContain('François Marques');
+    expect(page.querySelector('footer .copyright')?.textContent).toContain('Fabien Gérard');
   });
 
   it('switches the language from the header: the page follows', async () => {

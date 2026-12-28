@@ -24,7 +24,7 @@ import ch.obya.pta.booking.domain.vo.Subscription;
 import ch.obya.pta.booking.domain.vo.SubscriptionId;
 import ch.obya.pta.common.domain.vo.Validity;
 
-import static ch.obya.pta.booking.Tenancy.FRANCOIS;
+import static ch.obya.pta.booking.Tenancy.FABIEN;
 import static ch.obya.pta.booking.Tenancy.as;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
@@ -85,7 +85,7 @@ class AppointmentFlowTest {
 
     private io.restassured.response.ValidatableResponse book(UUID participant, ArticleId article, String format, String start,
                                                               int people, String extra) {
-        return as(FRANCOIS).contentType("application/json")
+        return as(FABIEN).contentType("application/json")
                 .body("""
                         {"article":"%s","format":"%s","start":"%s","participant":"%s","people":%d%s}"""
                         .formatted(article.id(), format, start, participant, people, extra))
@@ -93,7 +93,7 @@ class AppointmentFlowTest {
     }
 
     private io.restassured.response.ValidatableResponse slots(ArticleId article, String format, LocalDate day) {
-        return as(FRANCOIS).queryParam("article", article.id()).queryParam("format", format)
+        return as(FABIEN).queryParam("article", article.id()).queryParam("format", format)
                 .queryParam("from", day.toString()).queryParam("to", day.toString())
                 .when().get("/appointments/slots").then().statusCode(200);
     }
@@ -141,14 +141,14 @@ class AppointmentFlowTest {
                 .extract().<String>path("id");
 
         // not in the public planning, but in the client's, and in the back office's
-        as(FRANCOIS).queryParam("from", day.toString()).queryParam("to", day.toString()).when().get("/sessions")
+        as(FABIEN).queryParam("from", day.toString()).queryParam("to", day.toString()).when().get("/sessions")
                 .then().statusCode(200).body("id", not(hasItem(id)));
-        as(FRANCOIS).queryParam("from", day.toString()).queryParam("to", day.toString()).queryParam("participant", client)
+        as(FABIEN).queryParam("from", day.toString()).queryParam("to", day.toString()).queryParam("participant", client)
                 .when().get("/sessions").then().statusCode(200).body("id", hasItem(id));
-        as(FRANCOIS).queryParam("from", day.toString()).queryParam("to", day.toString()).queryParam("appointments", true)
+        as(FABIEN).queryParam("from", day.toString()).queryParam("to", day.toString()).queryParam("appointments", true)
                 .when().get("/sessions").then().statusCode(200).body("id", hasItem(id));
-        as(FRANCOIS).queryParam("participant", UUID.randomUUID()).when().get("/sessions/{id}/details", id).then().statusCode(404);
-        as(FRANCOIS).queryParam("participant", client).when().get("/sessions/{id}/details", id).then().statusCode(200);
+        as(FABIEN).queryParam("participant", UUID.randomUUID()).when().get("/sessions/{id}/details", id).then().statusCode(404);
+        as(FABIEN).queryParam("participant", client).when().get("/sessions/{id}/details", id).then().statusCode(200);
     }
 
     @Test
@@ -190,27 +190,27 @@ class AppointmentFlowTest {
                 .statusCode(201).extract().<String>path("id");
         slots(PERSONAL_TRAINING, "GYM", day).body("start", not(hasItem(day + "T11:00:00")));
 
-        as(FRANCOIS).when().delete("/sessions/{id}/bookings/{participant}", id, client).then().statusCode(204);
-        as(FRANCOIS).queryParam("appointments", true).when().get("/sessions/{id}/details", id).then().statusCode(404);
+        as(FABIEN).when().delete("/sessions/{id}/bookings/{participant}", id, client).then().statusCode(204);
+        as(FABIEN).queryParam("appointments", true).when().get("/sessions/{id}/details", id).then().statusCode(404);
         slots(PERSONAL_TRAINING, "GYM", day).body("start", hasItem(day + "T11:00:00"));
     }
 
     @Test
     void an_availability_is_defined_and_read() {
         var instructor = UUID.randomUUID();
-        as(FRANCOIS).when().get("/instructors/{id}/availability", instructor).then().statusCode(404);
-        as(FRANCOIS).contentType("application/json").body("""
+        as(FABIEN).when().get("/instructors/{id}/availability", instructor).then().statusCode(404);
+        as(FABIEN).contentType("application/json").body("""
                         {"week":[{"day":"TUESDAY","from":"06:00","to":"07:00","formats":["REMOTE"]}],
                          "daysOff":[{"from":"2027-08-01","to":"2027-08-15","note":"Holidays"}],
                          "bufferMinutes":15,"noticeMinutes":60,"stepMinutes":15,"homeAreas":["1000"]}""")
                 .when().put("/instructors/{id}/availability", instructor)
                 .then().statusCode(200).body("week[0].day", equalTo("TUESDAY"), "stepMinutes", equalTo(15));
-        as(FRANCOIS).when().get("/instructors/{id}/availability", instructor)
+        as(FABIEN).when().get("/instructors/{id}/availability", instructor)
                 .then().statusCode(200).body("daysOff[0].note", equalTo("Holidays"), "homeAreas", hasItem("1000"));
     }
 
     private io.restassured.response.ValidatableResponse hold(UUID participant, String start) {
-        return as(FRANCOIS).contentType("application/json")
+        return as(FABIEN).contentType("application/json")
                 .body("""
                         {"article":"%s","format":"REMOTE","start":"%s","participant":"%s"}"""
                         .formatted(PERSONAL_TRAINING.id(), start, participant))
@@ -218,7 +218,7 @@ class AppointmentFlowTest {
     }
 
     private io.restassured.response.ValidatableResponse confirm(String session, UUID participant, String payment) {
-        return as(FRANCOIS).contentType("application/json")
+        return as(FABIEN).contentType("application/json")
                 .body("{\"participant\":\"%s\",\"payment\":\"%s\"}".formatted(participant, payment))
                 .when().post("/appointments/{id}/confirm", session).then();
     }
@@ -238,7 +238,7 @@ class AppointmentFlowTest {
         confirm(session, client, "order-1").statusCode(200).body("participantBooking", equalTo("DONE")); // paid again: once
 
         var released = hold(client, day + "T19:00:00").statusCode(201).extract().<String>path("id");
-        as(FRANCOIS).queryParam("participant", client).when().delete("/appointments/{id}/hold", released).then().statusCode(204);
+        as(FABIEN).queryParam("participant", client).when().delete("/appointments/{id}/hold", released).then().statusCode(204);
         slots(PERSONAL_TRAINING, "REMOTE", day).body("start", hasItem(day + "T19:00:00"));
     }
 
@@ -247,7 +247,7 @@ class AppointmentFlowTest {
         var day = monday(26);
         var late = UUID.randomUUID();
         var session = hold(late, day + "T18:00:00").statusCode(201).extract().<String>path("id");
-        seeds.holdUntil(FRANCOIS, session, java.time.Instant.now().minusSeconds(60)).await().indefinitely();
+        seeds.holdUntil(FABIEN, session, java.time.Instant.now().minusSeconds(60)).await().indefinitely();
 
         // the slot is free again: still free when paid, the hold is booked
         slots(PERSONAL_TRAINING, "REMOTE", day).body("start", hasItem(day + "T18:00:00"));
@@ -256,7 +256,7 @@ class AppointmentFlowTest {
         // taken meanwhile by someone else: refused (the payment is refunded)
         var slow = UUID.randomUUID();
         var other = hold(slow, day + "T07:00:00").statusCode(201).extract().<String>path("id");
-        seeds.holdUntil(FRANCOIS, other, java.time.Instant.now().minusSeconds(60)).await().indefinitely();
+        seeds.holdUntil(FABIEN, other, java.time.Instant.now().minusSeconds(60)).await().indefinitely();
         book(holdsPack(day), PERSONAL_TRAINING, "REMOTE", day + "T07:00:00", 1, "").statusCode(201);
         confirm(other, slow, "order-3").statusCode(409).body("code", equalTo("SlotNotFree"));
     }

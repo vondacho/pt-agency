@@ -10,7 +10,7 @@ import java.util.Map;
 
 import static ch.obya.pta.customer.domain.util.Samples.johnDoe;
 import static ch.obya.pta.customer.domain.util.Samples.sherlockHolmes;
-import static ch.obya.pta.customer.Tenancy.FRANCOIS;
+import static ch.obya.pta.customer.Tenancy.FABIEN;
 import static ch.obya.pta.customer.Tenancy.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -33,7 +33,7 @@ class CustomerResourceIT {
     @Order(1)
     @Test
     void should_create_customer() {
-        assertThat(id = as(FRANCOIS)
+        assertThat(id = as(FABIEN)
                 .contentType(ContentType.JSON)
                 .body(johnDoe)
                 .when()
@@ -50,7 +50,7 @@ class CustomerResourceIT {
     void should_get_customer() {
         assertThat(id).isNotNull();
         assertThat(
-                as(FRANCOIS)
+                as(FABIEN)
                         .when()
                         .get("/{id}", Map.of("id", id.id()))
                         .then()
@@ -65,7 +65,7 @@ class CustomerResourceIT {
     @Test
     void should_list_customers() {
         assertThat(
-                as(FRANCOIS)
+                as(FABIEN)
                         .when()
                         .get()
                         .then()
@@ -80,7 +80,7 @@ class CustomerResourceIT {
     @Test
     void should_search_customers() {
         assertThat(
-                as(FRANCOIS)
+                as(FABIEN)
                     .when()
                     .queryParams("firstName", "ne:jude")
                     .queryParams("lastName", "eq:Doe")
@@ -98,7 +98,7 @@ class CustomerResourceIT {
     @Order(5)
     @Test
     void should_replace_customer() {
-        as(FRANCOIS)
+        as(FABIEN)
                 .contentType(ContentType.JSON)
                 .body(sherlockHolmes)
                 .when()
@@ -109,7 +109,7 @@ class CustomerResourceIT {
 
         //get
         assertThat(
-                as(FRANCOIS)
+                as(FABIEN)
                     .when()
                     .get("/{id}", Map.of("id", id.id()))
                     .then()
@@ -131,7 +131,7 @@ class CustomerResourceIT {
     @Order(6)
     @Test
     void should_update_customer() {
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("email", johnDoe.email().address())
                 .queryParams("phone", johnDoe.phone().number())
@@ -141,7 +141,7 @@ class CustomerResourceIT {
                 .statusCode(204);
 
         //update
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("firstName", johnDoe.firstName().content(), "lastName", johnDoe.lastName().content())
                 .patch("/{id}/naming", Map.of("id", id.id()))
@@ -150,7 +150,7 @@ class CustomerResourceIT {
                 .statusCode(204);
 
         //update
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("birth", johnDoe.birth().toISO())
                 .queryParams("gender", johnDoe.gender())
@@ -160,7 +160,7 @@ class CustomerResourceIT {
                 .statusCode(204);
 
         //update
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("email", johnDoe.email().address())
                 .queryParams("phone", johnDoe.phone().number())
@@ -171,7 +171,7 @@ class CustomerResourceIT {
 
         //update
         var delivery = "%s,%s,%s,%s,%s".formatted(johnDoe.delivery().streetNo(), johnDoe.delivery().zip(), johnDoe.delivery().city(), johnDoe.delivery().region(), johnDoe.delivery().country());
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("delivery", delivery)
                 .patch("/{id}/location", Map.of("id", id.id()))
@@ -181,7 +181,7 @@ class CustomerResourceIT {
 
         //get
         assertThat(
-                as(FRANCOIS)
+                as(FABIEN)
                         .when()
                         .get("/{id}", Map.of("id", id.id()))
                         .then()
@@ -208,7 +208,7 @@ class CustomerResourceIT {
     @Test
     void should_remove_customer() {
         //remove
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("force", "true")
                 .delete("/{id}", Map.of("id", id.id()))
@@ -216,7 +216,7 @@ class CustomerResourceIT {
                 .log().all()
                 .statusCode(204);
 
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .get("/{id}", Map.of("id", id.id()))
                 .then()

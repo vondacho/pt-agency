@@ -19,7 +19,7 @@ const mats = { id: 'e1', name: 'Mats', note: 'Blue', archived: false, stock: [
 describe('Equipment', () => {
   let http: HttpTestingController;
   let owner = false;
-  const me = () => http.expectOne('/api/me').flush({ name: 'x', staff: true, owner, business: { id: 'l', name: 'Luisa', currency: 'CHF' } });
+  const me = () => http.expectOne('/api/me').flush({ name: 'x', staff: true, owner, business: { id: 'l', name: 'Lucia', currency: 'CHF' } });
   beforeEach(() => {
     sessionStorage.clear();
     owner = false;

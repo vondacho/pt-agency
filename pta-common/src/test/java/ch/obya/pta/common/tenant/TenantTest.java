@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Test;
 class TenantTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"francois-marques", "luisa-castaneda", "a", "studio9"})
+    @ValueSource(strings = {"fabien-gerard", "lucia-nunez", "a", "studio9"})
     void a_slug_names_a_tenant(String slug) {
         assertThat(TenantId.of(slug).value()).isEqualTo(slug);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"François", "-studio", "studio-", "a b", "Studio", "x/../y"})
+    @ValueSource(strings = {"Fabien", "-studio", "studio-", "a b", "Studio", "x/../y"})
     void anything_else_does_not(String value) {
         assertThatThrownBy(() -> TenantId.of(value)).isInstanceOf(IllegalArgumentException.class);
     }
@@ -33,9 +33,9 @@ class TenantTest {
     @Test
     void a_context_keeps_its_tenant() {
         var context = new TenantContext();
-        context.set(TenantId.of("francois-marques"));
-        context.set(TenantId.of("francois-marques"));
-        assertThat(context.current()).isEqualTo(TenantId.of("francois-marques"));
-        assertThatThrownBy(() -> context.set(TenantId.of("luisa-castaneda"))).isInstanceOf(IllegalStateException.class);
+        context.set(TenantId.of("fabien-gerard"));
+        context.set(TenantId.of("fabien-gerard"));
+        assertThat(context.current()).isEqualTo(TenantId.of("fabien-gerard"));
+        assertThatThrownBy(() -> context.set(TenantId.of("lucia-nunez"))).isInstanceOf(IllegalStateException.class);
     }
 }

@@ -13,7 +13,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 
-/** Products paid online and collected at the studio, Luisa's. */
+/** Products paid online and collected at the studio, Lucia's. */
 @ScenarioScope
 public class ProductSteps {
 
@@ -26,7 +26,7 @@ public class ProductSteps {
 
     @Given("Alice went to pay for a bottle")
     public void went_to_pay_for_a_bottle() {
-        world.atLuisas();
+        world.atLucias();
         world.goToPay(World.BOTTLE);
     }
 

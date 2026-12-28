@@ -7,7 +7,7 @@ import { LEA, LEA_HERE, MARCO, workspace, type Workspace } from './setup.ts';
 const DAY = plusDays(today(), -1);
 const SESSION = '01000000-0000-0000-0000-000000000003';
 const CAMILLE = '21000000-0000-0000-0000-000000000001';
-const LUISA_COACH = { 'luisa-castaneda': ['coach'] };
+const LUCIA_COACH = { 'lucia-nunez': ['coach'] };
 let ws: Workspace;
 beforeAll(async () => { ws = await workspace(); });
 afterAll(() => ws.stub.close());
@@ -20,7 +20,7 @@ const put = (path: string, cookie: string) => request(ws.app).put(path).set('Coo
 describe('the agenda', () => {
   beforeEach(() => {
     ws.stub.reset();
-    ws.stub.on('GET', '/platform/instructors', { json: [{ business: 'luisa-castaneda', id: LEA_HERE, name: 'Léa Dubois' }] }, { account: LEA });
+    ws.stub.on('GET', '/platform/instructors', { json: [{ business: 'lucia-nunez', id: LEA_HERE, name: 'Léa Dubois' }] }, { account: LEA });
     ws.stub.on('GET', '/platform/instructors', { json: [] }, { account: MARCO });
     ws.stub.on('GET', '/sessions', { json: [
       { id: SESSION, title: 'Zumba Gold', day: DAY, start: '10:00:00', stop: '11:00:00', location: 'Salle de danse', minSeats: 3,
@@ -39,7 +39,7 @@ describe('the agenda', () => {
   });
 
   it('shows the coach their sessions of the day with who comes', async () => {
-    const res = await request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', ws.as(LEA, LUISA_COACH, { name: 'Léa Dubois' }));
+    const res = await request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', ws.as(LEA, LUCIA_COACH, { name: 'Léa Dubois' }));
     expect(res.status).toBe(200);
     expect(res.body.day).toBe(DAY);
     expect(res.body.instructor.id).toBe(LEA_HERE);
@@ -56,8 +56,8 @@ describe('the agenda', () => {
     // the business's sessions of this coach only, appointments included
     const asked = ws.stub.received('GET', '/sessions')[0];
     expect(Object.fromEntries(asked.query)).toEqual({ instructor: LEA_HERE, from: DAY, to: DAY, appointments: 'true' });
-    expect(asked.headers['x-pta-tenant']).toBe('luisa-castaneda');
-    expect(ws.stub.received('GET', `/customers/${CAMILLE}`)[0].headers['x-pta-tenant']).toBe('luisa-castaneda');
+    expect(asked.headers['x-pta-tenant']).toBe('lucia-nunez');
+    expect(ws.stub.received('GET', `/customers/${CAMILLE}`)[0].headers['x-pta-tenant']).toBe('lucia-nunez');
   });
 
   it('tells where a session is, and still answers when the venues cannot be read', async () => {
@@ -65,8 +65,8 @@ describe('the agenda', () => {
       location: 'Salle de danse', venue });
     const venue = { name: 'Salle de danse', address: 'Rue 1, Lausanne', accessNotes: 'First floor', position: { latitude: 46.5, longitude: 6.6 } };
     ws.stub.on('GET', '/sessions', { json: [at('v1'), at('gone'), at()] }, { instructor: LEA_HERE });
-    ws.stub.on('GET', '/venues', of('luisa-castaneda', { json: [{ id: 'v1', ...venue }] }));
-    const day = () => request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', ws.as(LEA, LUISA_COACH));
+    ws.stub.on('GET', '/venues', of('lucia-nunez', { json: [{ id: 'v1', ...venue }] }));
+    const day = () => request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', ws.as(LEA, LUCIA_COACH));
     expect((await day()).body.sessions.map((s: any) => s.venue)).toEqual([venue, undefined, undefined]);
     expect(ws.stub.received('GET', '/venues')).toHaveLength(1);
     ws.stub.on('GET', '/venues', { status: 503 });
@@ -77,12 +77,12 @@ describe('the agenda', () => {
   });
 
   it('names the coach as an instructor of the business', async () => {
-    const me = await request(ws.app).get('/api/me').set('Cookie', ws.as(LEA, LUISA_COACH));
+    const me = await request(ws.app).get('/api/me').set('Cookie', ws.as(LEA, LUCIA_COACH));
     expect(me.body).toMatchObject({ coach: true, instructor: { id: LEA_HERE } });
   });
 
   it('is empty for a coach of another business', async () => {
-    const marco = ws.as(MARCO, LUISA_COACH);
+    const marco = ws.as(MARCO, LUCIA_COACH);
     const me = await request(ws.app).get('/api/me').set('Cookie', marco);
     expect(me.body.coach).toBe(true);
     expect(me.body.instructor).toBeUndefined();
@@ -94,7 +94,7 @@ describe('the agenda', () => {
   });
 
   it('is of today by default', async () => {
-    expect((await request(ws.app).get('/api/agenda').set('Cookie', ws.as(LEA, LUISA_COACH))).body.day).toBe(today());
+    expect((await request(ws.app).get('/api/agenda').set('Cookie', ws.as(LEA, LUCIA_COACH))).body.day).toBe(today());
   });
 
   const leads = (instructor: string) => ws.stub.on('GET', `/sessions/${SESSION}/details`,
@@ -102,13 +102,13 @@ describe('the agenda', () => {
   it('tells what a session needs, and passes on what the coach found, for their own sessions only', async () => {
     const mats = '80000000-0000-0000-0000-000000000001';
     const path = `/api/agenda/sessions/${SESSION}`;
-    const details = (instructor: string) => ws.stub.on('GET', `/sessions/${SESSION}/details`, of('luisa-castaneda', { json: { instructor: { id: instructor } } }));
+    const details = (instructor: string) => ws.stub.on('GET', `/sessions/${SESSION}/details`, of('lucia-nunez', { json: { instructor: { id: instructor } } }));
     details(LEA_HERE);
-    ws.stub.on('GET', `/equipment-needs/sessions/${SESSION}`, of('luisa-castaneda', { json: [{ equipment: mats, name: 'Mats', quantity: 12 }] }));
-    ws.stub.on('GET', '/equipment', of('luisa-castaneda', { json: [
+    ws.stub.on('GET', `/equipment-needs/sessions/${SESSION}`, of('lucia-nunez', { json: [{ equipment: mats, name: 'Mats', quantity: 12 }] }));
+    ws.stub.on('GET', '/equipment', of('lucia-nunez', { json: [
       { id: mats, name: 'Mats', archived: false, stock: [{ health: 'GOOD', quantity: 14 }] }, { id: 'old', name: 'Old', archived: true, stock: [] }] }));
-    ws.stub.on('POST', '/equipment-reports', of('luisa-castaneda', { status: 201, json: { id: 'r1' } }));
-    const lea = ws.as(LEA, LUISA_COACH, { name: 'Léa Dubois', given_name: 'Léa' });
+    ws.stub.on('POST', '/equipment-reports', of('lucia-nunez', { status: 201, json: { id: 'r1' } }));
+    const lea = ws.as(LEA, LUCIA_COACH, { name: 'Léa Dubois', given_name: 'Léa' });
     const read = (cookie: string) => request(ws.app).get(`${path}/equipment`).set('Cookie', cookie);
     const report = (cookie: string, body: object) => request(ws.app).post(`${path}/equipment-reports`).set('Cookie', cookie).set('X-PTA-Request', '1').send(body);
     const torn = { equipment: mats, problem: 'DAMAGED', quantity: 2, note: ' Torn ' };
@@ -132,16 +132,16 @@ describe('the agenda', () => {
     leads(LEA_HERE);
     ws.stub.on('PUT', `/sessions/${SESSION}/bookings/${CAMILLE}/attendance`, { json: {
       participant: { id: CAMILLE }, status: 'DONE', attendance: 'ATTENDED' } });
-    const res = await put(attendance, ws.as(LEA, LUISA_COACH)).send({ attendance: 'ATTENDED' });
+    const res = await put(attendance, ws.as(LEA, LUCIA_COACH)).send({ attendance: 'ATTENDED' });
     expect(res.status).toBe(200);
     expect(res.body.attendance).toBe('ATTENDED');
     const told = ws.stub.received('PUT', `/sessions/${SESSION}/bookings/${CAMILLE}/attendance`)[0];
     expect(told.body).toEqual({ attendance: 'ATTENDED' });
-    expect(told.headers['x-pta-tenant']).toBe('luisa-castaneda');
+    expect(told.headers['x-pta-tenant']).toBe('lucia-nunez');
   });
 
   it("is not told for another coach's session, nor before it starts", async () => {
-    const lea = ws.as(LEA, LUISA_COACH);
+    const lea = ws.as(LEA, LUCIA_COACH);
     leads('61000000-0000-0000-0000-000000000001');
     expect((await put(attendance, lea).send({ attendance: 'ATTENDED' })).status).toBe(404);
     expect(ws.stub.received('PUT', `/sessions/${SESSION}/bookings/${CAMILLE}/attendance`)).toHaveLength(0);
@@ -157,29 +157,29 @@ describe('the agenda', () => {
 });
 
 /**
- * One coach, several businesses: Léa coaches at Luisa's (the workspace's business in the tests) and at François's. Her
+ * One coach, several businesses: Léa coaches at Lucia's (the workspace's business in the tests) and at Fabien's. Her
  * agenda holds both businesses' sessions, each asked of its own business, in their order.
  */
 describe('the agenda across businesses', () => {
-  const AT_FRANCOIS = '60000000-0000-0000-0000-000000000001';
+  const AT_FABIEN = '60000000-0000-0000-0000-000000000001';
   const ZUMBA = SESSION;
   const HIIT = '00000000-0000-0000-0000-000000000011';
   const NORA = '20000000-0000-0000-0000-000000000001';
-  const BOTH = { 'luisa-castaneda': ['coach'], 'francois-marques': ['coach'] };
+  const BOTH = { 'lucia-nunez': ['coach'], 'fabien-gerard': ['coach'] };
   const session = (id: string, title: string, start: string, stop: string) =>
     ({ id, title, day: DAY, start, stop, bookedSeats: 1, waitlisted: 0, confirmed: true });
   beforeEach(() => {
     ws.stub.reset();
     // where Léa coaches: pta-booking's query across businesses
     ws.stub.on('GET', '/platform/instructors', { json: [
-      { business: 'francois-marques', id: AT_FRANCOIS, name: 'Léa Dubois' }, { business: 'luisa-castaneda', id: LEA_HERE, name: 'Léa Dubois' }] },
+      { business: 'fabien-gerard', id: AT_FABIEN, name: 'Léa Dubois' }, { business: 'lucia-nunez', id: LEA_HERE, name: 'Léa Dubois' }] },
     { account: LEA });
-    ws.stub.on('GET', '/sessions', of('luisa-castaneda', { json: [session(ZUMBA, 'Zumba Gold', '10:00:00', '11:00:00')] }), { instructor: LEA_HERE });
-    ws.stub.on('GET', '/sessions', of('francois-marques', { json: [session(HIIT, 'Small group HIIT', '07:00:00', '08:00:00')] }), { instructor: AT_FRANCOIS });
-    ws.stub.on('GET', `/sessions/${ZUMBA}/bookings`, of('luisa-castaneda', { json: [] }));
-    ws.stub.on('GET', `/sessions/${HIIT}/bookings`, of('francois-marques', { json: [{ participant: { id: NORA }, status: 'DONE' }] }));
-    ws.stub.on('GET', `/customers/${NORA}`, of('francois-marques', { json: { firstName: { content: 'Nora' }, lastName: { content: 'Fischer' } } }));
-    ws.stub.on('GET', '/tenants/francois-marques', { json: { id: 'francois-marques', name: 'François Marques' } });
+    ws.stub.on('GET', '/sessions', of('lucia-nunez', { json: [session(ZUMBA, 'Zumba Gold', '10:00:00', '11:00:00')] }), { instructor: LEA_HERE });
+    ws.stub.on('GET', '/sessions', of('fabien-gerard', { json: [session(HIIT, 'Small group HIIT', '07:00:00', '08:00:00')] }), { instructor: AT_FABIEN });
+    ws.stub.on('GET', `/sessions/${ZUMBA}/bookings`, of('lucia-nunez', { json: [] }));
+    ws.stub.on('GET', `/sessions/${HIIT}/bookings`, of('fabien-gerard', { json: [{ participant: { id: NORA }, status: 'DONE' }] }));
+    ws.stub.on('GET', `/customers/${NORA}`, of('fabien-gerard', { json: { firstName: { content: 'Nora' }, lastName: { content: 'Fischer' } } }));
+    ws.stub.on('GET', '/tenants/fabien-gerard', { json: { id: 'fabien-gerard', name: 'Fabien Gérard' } });
   });
 
   it('spans every business the coach coaches for', async () => {
@@ -187,13 +187,13 @@ describe('the agenda across businesses', () => {
     const res = await request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', lea);
     expect(res.status).toBe(200);
     expect(res.body.instructor.id).toBe(LEA_HERE);
-    expect(res.body.businesses.map((b: any) => b.id)).toEqual(['luisa-castaneda', 'francois-marques']);
-    expect(res.body.businesses.map((b: any) => b.name)).toEqual(['luisa-castaneda', 'François Marques']);
+    expect(res.body.businesses.map((b: any) => b.id)).toEqual(['lucia-nunez', 'fabien-gerard']);
+    expect(res.body.businesses.map((b: any) => b.name)).toEqual(['lucia-nunez', 'Fabien Gérard']);
     expect(res.body.sessions.map((s: any) => s.title)).toEqual(['Small group HIIT', 'Zumba Gold']);
-    expect(res.body.sessions.map((s: any) => s.business.id)).toEqual(['francois-marques', 'luisa-castaneda']);
+    expect(res.body.sessions.map((s: any) => s.business.id)).toEqual(['fabien-gerard', 'lucia-nunez']);
     expect(res.body.sessions[0].participants.map((p: any) => p.name)).toEqual(['Nora Fischer']);
     const me = await request(ws.app).get('/api/me').set('Cookie', lea);
-    expect(me.body.businesses.map((b: any) => b.id)).toEqual(['luisa-castaneda', 'francois-marques']);
+    expect(me.body.businesses.map((b: any) => b.id)).toEqual(['lucia-nunez', 'fabien-gerard']);
   });
 
   it('gives the week and month views every business\'s sessions over the days, without who comes', async () => {
@@ -202,17 +202,17 @@ describe('the agenda across businesses', () => {
     const res = await request(ws.app).get(`/api/agenda/calendar?from=${DAY}&to=${to}`).set('Cookie', lea);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ from: DAY, to });
-    expect(res.body.businesses.map((b: any) => b.id)).toEqual(['luisa-castaneda', 'francois-marques']);
+    expect(res.body.businesses.map((b: any) => b.id)).toEqual(['lucia-nunez', 'fabien-gerard']);
     // by day and start, each with its business, nobody's name
     expect(res.body.sessions.map((s: any) => [s.day, s.start, s.title, s.business.id])).toEqual([
-      [DAY, '07:00:00', 'Small group HIIT', 'francois-marques'], [DAY, '10:00:00', 'Zumba Gold', 'luisa-castaneda']]);
+      [DAY, '07:00:00', 'Small group HIIT', 'fabien-gerard'], [DAY, '10:00:00', 'Zumba Gold', 'lucia-nunez']]);
     expect(res.body.sessions[0].participants).toBeUndefined();
     expect(ws.stub.requests.filter((r) => r.path.endsWith('/bookings'))).toHaveLength(0);
     // each business asked for the range, its own instructor's sessions, appointments included
     const asked = ws.stub.received('GET', '/sessions').map((r) => [r.headers['x-pta-tenant'], Object.fromEntries(r.query)]);
     expect(asked).toEqual([
-      ['luisa-castaneda', { from: DAY, to, instructor: LEA_HERE, appointments: 'true' }],
-      ['francois-marques', { from: DAY, to, instructor: AT_FRANCOIS, appointments: 'true' }]]);
+      ['lucia-nunez', { from: DAY, to, instructor: LEA_HERE, appointments: 'true' }],
+      ['fabien-gerard', { from: DAY, to, instructor: AT_FABIEN, appointments: 'true' }]]);
   });
 
   it('is a week by default and at most six weeks', async () => {
@@ -228,11 +228,11 @@ describe('the agenda across businesses', () => {
 
   it("tells who came to the session's business", async () => {
     const lea = ws.as(LEA, BOTH);
-    ws.stub.on('GET', `/sessions/${HIIT}/details`, of('francois-marques', { json: { session: { id: HIIT }, instructor: { id: AT_FRANCOIS, name: 'Léa' } } }));
-    ws.stub.on('PUT', `/sessions/${HIIT}/bookings/${NORA}/attendance`, of('francois-marques', { json: {
+    ws.stub.on('GET', `/sessions/${HIIT}/details`, of('fabien-gerard', { json: { session: { id: HIIT }, instructor: { id: AT_FABIEN, name: 'Léa' } } }));
+    ws.stub.on('PUT', `/sessions/${HIIT}/bookings/${NORA}/attendance`, of('fabien-gerard', { json: {
       participant: { id: NORA }, status: 'DONE', attendance: 'ATTENDED' } }));
     const path = `/api/agenda/sessions/${HIIT}/participants/${NORA}/attendance`;
-    const res = await put(`${path}?business=francois-marques`, lea).send({ attendance: 'ATTENDED' });
+    const res = await put(`${path}?business=fabien-gerard`, lea).send({ attendance: 'ATTENDED' });
     expect(res.status).toBe(200);
     expect(res.body.attendance).toBe('ATTENDED');
     // a business she does not coach for
@@ -241,7 +241,7 @@ describe('the agenda across businesses', () => {
   });
 
   it('does not let in here a coach of another business', async () => {
-    const lea = ws.as(LEA, { 'francois-marques': ['coach'] });
+    const lea = ws.as(LEA, { 'fabien-gerard': ['coach'] });
     // her agenda is at her businesses' workspaces
     expect((await request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', lea)).status).toBe(403);
     expect((await request(ws.app).get('/api/me').set('Cookie', lea)).body.coach).toBe(false);
@@ -258,12 +258,12 @@ describe('the availability', () => {
   const PATH = `/instructors/${LEA_HERE}/availability`;
   beforeEach(() => {
     ws.stub.reset();
-    ws.stub.on('GET', '/platform/instructors', { json: [{ business: 'luisa-castaneda', id: LEA_HERE, name: 'Léa Dubois' }] }, { account: LEA });
+    ws.stub.on('GET', '/platform/instructors', { json: [{ business: 'lucia-nunez', id: LEA_HERE, name: 'Léa Dubois' }] }, { account: LEA });
     ws.stub.on('GET', '/platform/instructors', { json: [] }, { account: MARCO });
   });
 
   it('is read and changed by the coach', async () => {
-    const lea = ws.as(LEA, LUISA_COACH);
+    const lea = ws.as(LEA, LUCIA_COACH);
     ws.stub.on('GET', PATH, { json: AVAILABILITY });
     const res = await request(ws.app).get('/api/availability').set('Cookie', lea);
     expect(res.status).toBe(200);
@@ -273,11 +273,11 @@ describe('the availability', () => {
     expect((await put('/api/availability', lea).send(AVAILABILITY)).status).toBe(200);
     const sent = ws.stub.received('PUT', PATH)[0];
     expect(sent.body).toEqual(AVAILABILITY);
-    expect(sent.headers['x-pta-tenant']).toBe('luisa-castaneda');
+    expect(sent.headers['x-pta-tenant']).toBe('lucia-nunez');
   });
 
   it('is none when not defined yet, and refused with why when invalid', async () => {
-    const lea = ws.as(LEA, LUISA_COACH);
+    const lea = ws.as(LEA, LUCIA_COACH);
     ws.stub.on('GET', PATH, { status: 404 });
     const none = await request(ws.app).get('/api/availability').set('Cookie', lea);
     expect(none.body).toMatchObject({ week: [], stepMinutes: 30 });
@@ -289,7 +289,7 @@ describe('the availability', () => {
   });
 
   it('is none here for a coach of another business', async () => {
-    const marco = ws.as(MARCO, LUISA_COACH);
+    const marco = ws.as(MARCO, LUCIA_COACH);
     expect((await request(ws.app).get('/api/availability').set('Cookie', marco)).status).toBe(404);
     expect((await put('/api/availability', marco).send(AVAILABILITY)).status).toBe(404);
     expect(ws.stub.requests.filter((r) => r.method === 'PUT')).toHaveLength(0);
