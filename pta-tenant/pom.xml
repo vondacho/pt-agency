@@ -8,7 +8,7 @@
         <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
     </parent>
     <artifactId>pta-tenant</artifactId>
-    <version>0.4.1</version>
+    <version>0.5.0</version>
     <packaging>jar</packaging>
     <properties>
         <!-- MongoDB adapters (Mongo*.java), kept for later: compiled with the Maven profile mongodb only -->
@@ -31,6 +31,11 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-test-vertx</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkiverse.cucumber</groupId>
+            <artifactId>quarkus-cucumber</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- the contract and its examples (doc/), checked against the running service -->

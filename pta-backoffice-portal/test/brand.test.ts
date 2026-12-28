@@ -60,6 +60,41 @@ describe("the owner's brand", () => {
   const picture = (method: 'put' | 'post', path: string, data: Buffer) =>
     send(method, path).set('Content-Type', 'application/octet-stream').send(data);
 
+  /** As pta-tenant: a change of a business read at an older version is refused; {@code meanwhile} comes before the first. */
+  function versioned(meanwhile: () => void, times = 1) {
+    tenant.version = 1;
+    bo.stub.on('PUT', '/tenants/fabien-gerard', (r) => {
+      if (times-- > 0) {
+        meanwhile();
+        tenant = { ...tenant, version: tenant.version + 1 };
+      }
+      if (r.body.version !== tenant.version) return { status: 412, json: { detail: 'fabien-gerard was changed meanwhile' } };
+      tenant = { ...r.body, version: tenant.version + 1 };
+      return { json: tenant };
+    });
+  }
+
+  it('keeps what the operator changes while the owner saves', async () => {
+    versioned(() => { tenant = { ...tenant, status: 'SUSPENDED' }; });
+    expect((await send('put', '/api/brand').send({ tagline: { fr: 'Bougez' } })).status).toBe(200);
+    expect(tenant.status).toBe('SUSPENDED');
+    expect(tenant.brand.tagline).toEqual({ fr: 'Bougez' });
+
+    // a header picture removed: its position goes, the operator's change stays
+    versioned(() => { tenant = { ...tenant, status: 'ACTIVE' }; });
+    expect((await send('delete', '/api/brand/banners/banner.jpg')).status).toBe(200);
+    expect(tenant.status).toBe('ACTIVE');
+    expect(tenant.brand.bannerPositions).toEqual([]);
+  });
+
+  it('gives up, and says so, when the business keeps changing', async () => {
+    versioned(() => {}, 99);
+    const res = await send('put', '/api/brand').send({ tagline: { fr: 'Bougez' } });
+    expect(res.status).toBe(412);
+    expect(res.body.detail).toContain('changed meanwhile');
+    expect(bo.stub.received('PUT', '/tenants/fabien-gerard')).toHaveLength(3);
+  });
+
   it('is for the owner only', async () => {
     expect((await request(bo.app).get('/api/brand').set('Cookie', staff)).status).toBe(403);
     expect((await send('put', '/api/brand', staff).send({ tagline: { pt: 'x' } })).status).toBe(403);

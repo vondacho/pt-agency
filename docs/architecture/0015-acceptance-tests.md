@@ -29,7 +29,7 @@ services by answers written by hand, which nothing compared with what those serv
 - **Stripe is played too**, from the part of its public contract we call (`pta-invoicing/src/test/resources/stripe`),
   written by hand: nothing checks it against Stripe, unlike our own services'. Its test mode remains the last check.
 - **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
-- **One module after the other**: pta-booking, the back office, pta-customer, pta-invoicing, pta-shopping, then the others.
+- **One module after the other**: pta-booking, the back office, pta-customer, pta-invoicing, pta-shopping, pta-tenant, then the others.
 
 ## Consequences
 

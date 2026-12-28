@@ -119,6 +119,16 @@ export class Businesses {
         throw problem(400, "The default language must be one of the business's.");
       }
     }
+    const saved = await this.write(id, input).catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+    await this.signIn(id, saved);
+    return this.one(id);
+  }
+
+  /**
+   * Writes what the operator sets on the business as it is registered now; made anew on it, twice at most, when it
+   * changed since it was read (pta-tenant's 412): what its owner words meanwhile is kept.
+   */
+  private async write(id: string, input: Input, left = 2): Promise<Json> {
     let existing: Json;
     try {
       existing = await this.tenants.get<Json>(`/tenants/${seg(id)}`);
@@ -127,7 +137,7 @@ export class Businesses {
       existing = { id };
     }
     const tenant: Json = structuredClone(existing);
-    tenant.name = input.name.trim();
+    tenant.name = input.name!.trim();
     if (input.status != null) tenant.status = input.status;
     if (input.currency != null) tenant.currency = input.currency.trim().toUpperCase();
     if (input.offerings != null) tenant.offerings = input.offerings;
@@ -137,10 +147,12 @@ export class Businesses {
       brand.languages = input.languages;
       brand.defaultLanguage = input.defaultLanguage ?? input.languages[0];
     }
-    const saved = await this.tenants.put<Json>(`/tenants/${seg(id)}`, { body: tenant })
-      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
-    await this.signIn(id, saved);
-    return this.one(id);
+    try {
+      return await this.tenants.put<Json>(`/tenants/${seg(id)}`, { body: tenant });
+    } catch (failure) {
+      if (left === 0 || !isStatus(failure, 412)) throw failure;
+      return this.write(id, input, left - 1);
+    }
   }
 
   /** The files of the business's brand, by name. */

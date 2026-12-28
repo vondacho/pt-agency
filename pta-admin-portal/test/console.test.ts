@@ -127,6 +127,23 @@ describe('the console', () => {
     expect(stub.received('PUT', /oidc_config/)).toHaveLength(0);
   });
 
+  it("keeps what the owner words while the operator saves", async () => {
+    let tenant: any = { ...FABIEN, version: 1 };
+    stub.on('GET', '/tenants/fabien-gerard', () => ({ json: tenant }));
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FABIEN_ROLES.map((key) => ({ key })) } });
+    stub.on('PUT', '/tenants/fabien-gerard', (r) => {
+      // its owner saves the brand between the operator's read and write
+      if (tenant.version === 1) tenant = { ...tenant, version: 2, brand: { ...tenant.brand, tagline: { pt: 'Mexa-se' } } };
+      if (r.body.version !== tenant.version) return { status: 412, json: { detail: 'changed meanwhile' } };
+      tenant = { ...r.body, version: 3 };
+      return { json: tenant };
+    });
+    expect((await put('/api/businesses/fabien-gerard', { name: 'Fabien Gérard', status: 'SUSPENDED' })).status).toBe(200);
+    expect(tenant.status).toBe('SUSPENDED');
+    expect(tenant.brand.tagline).toEqual({ pt: 'Mexa-se' });
+    expect(stub.received('PUT', '/tenants/fabien-gerard')).toHaveLength(2);
+  });
+
   it("puts the languages of a business's portals in its brand", async () => {
     stub.on('GET', '/tenants/fabien-gerard', { json: FABIEN });
     stub.on('PUT', '/tenants/fabien-gerard', { json: FABIEN });

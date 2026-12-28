@@ -14,13 +14,19 @@ import java.util.regex.Pattern;
  * @param id        the slug, immutable, e.g. {@code fabien-gerard}
  * @param hosts     the host names (without port) of its portals; a host may serve several portals
  * @param offerings what the portals show: appointments in the coaches' free slots, group classes, passes
- * @param demo      a demonstration business (made-up content): no online payment, and it may be removed
+ * @param demo      a demonstration business (made-up content): no online payment, and it may be removed; for good, one way
+ *                  or the other
+ * @param version   counts its changes, from 1: a change sent with the version it was read at is refused when another
+ *                  came in between; none: not told
  */
 public record Tenant(String id, String name, Status status, String currency, List<Host> hosts, Set<Offering> offerings,
-                     Brand brand, boolean demo) {
+                     Brand brand, boolean demo, Long version) {
 
     public static final Pattern SLUG = Pattern.compile("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$");
     private static final Pattern HOST = Pattern.compile("^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$");
+    /** A host name's parts, none empty (a stored one may be older than this rule: checked when saving). */
+    private static final Pattern PARTS = Pattern.compile("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$");
+    private static final Pattern LINK = Pattern.compile("^(?:https?://|mailto:|tel:)\\S+$", Pattern.CASE_INSENSITIVE);
     private static final Pattern PORT = Pattern.compile("^[0-9]{1,5}$");
     private static final Pattern CURRENCY = Pattern.compile("^[A-Z]{3}$");
     public static final List<String> LANGUAGES = List.of("fr", "en", "es", "pt", "de");
@@ -51,18 +57,18 @@ public record Tenant(String id, String name, Status status, String currency, Lis
                         List<String> languages, Contact contact, Map<String, String> links, Integer bannerSeconds,
                         List<String> bannerPositions) {
         public Brand {
-            tagline = tagline == null ? Map.of() : Map.copyOf(tagline);
-            subline = subline == null ? Map.of() : Map.copyOf(subline);
-            languages = languages == null || languages.isEmpty() ? LANGUAGES : List.copyOf(languages);
+            tagline = tagline == null ? Map.of() : Map.copyOf(full(tagline, "the tagline"));
+            subline = subline == null ? Map.of() : Map.copyOf(full(subline, "the line below it"));
+            languages = languages == null || languages.isEmpty() ? LANGUAGES : List.copyOf(full(languages, "languages"));
             for (var language : languages) {
                 if (!LANGUAGES.contains(language)) throw invalid("language %s is not offered (%s)", language, LANGUAGES);
             }
             defaultLanguage = defaultLanguage == null ? languages.getFirst() : defaultLanguage;
             if (!languages.contains(defaultLanguage)) throw invalid("default language %s is not among %s", defaultLanguage, languages);
             contact = contact == null ? new Contact(null, null, null, null) : contact;
-            links = links == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(links));
+            links = links == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(full(links, "links")));
             bannerSeconds = bannerSeconds == null ? 6 : Math.max(3, bannerSeconds);
-            bannerPositions = bannerPositions == null ? List.of() : List.copyOf(bannerPositions);
+            bannerPositions = bannerPositions == null ? List.of() : List.copyOf(full(bannerPositions, "bannerPositions"));
         }
     }
 
@@ -75,13 +81,31 @@ public record Tenant(String id, String name, Status status, String currency, Lis
         status = status == null ? Status.ACTIVE : status;
         currency = currency == null ? "CHF" : currency.toUpperCase(Locale.ROOT);
         if (!CURRENCY.matcher(currency).matches()) throw invalid("currency %s is not an ISO code", currency);
-        hosts = hosts == null ? List.of() : List.copyOf(new java.util.LinkedHashSet<>(hosts));
-        offerings = offerings == null ? Set.of() : Set.copyOf(offerings);
+        hosts = hosts == null ? List.of() : List.copyOf(new java.util.LinkedHashSet<>(full(hosts, "hosts")));
+        offerings = offerings == null ? Set.of() : Set.copyOf(full(offerings, "offerings"));
         brand = brand == null ? new Brand(null, null, null, null, null, null, null, null) : brand;
     }
 
-    public Tenant withId(String id) {
-        return new Tenant(id, name, status, currency, hosts, offerings, brand, demo);
+    public Tenant(String id, String name, Status status, String currency, List<Host> hosts, Set<Offering> offerings,
+                  Brand brand, boolean demo) {
+        this(id, name, status, currency, hosts, offerings, brand, demo, null);
+    }
+
+    public Tenant withVersion(Long version) {
+        return new Tenant(id, name, status, currency, hosts, offerings, brand, demo, version);
+    }
+
+    public Tenant withDemo(boolean demo) {
+        return new Tenant(id, name, status, currency, hosts, offerings, brand, demo, version);
+    }
+
+    /** What is checked of a business to save, on top of what any has: one stored before these rules stays readable. */
+    public Tenant checked() {
+        for (var h : hosts) if (!PARTS.matcher(h.host()).matches()) throw invalid("host %s is not a host name", h.host());
+        brand.links().forEach((label, url) -> {
+            if (!LINK.matcher(url).matches()) throw invalid("the link %s is not a web address (https://…): %s", label, url);
+        });
+        return this;
     }
 
     /**
@@ -94,6 +118,18 @@ public record Tenant(String id, String name, Status status, String currency, Lis
         var colon = bare.lastIndexOf(':');
         return colon > 0 && bare.indexOf(']') < colon && PORT.matcher(bare.substring(colon + 1)).matches()
                 ? bare.substring(0, colon) : bare;
+    }
+
+    private static <C extends java.util.Collection<?>> C full(C values, String what) {
+        for (var v : values) if (v == null) throw invalid("%s has an empty value", what);
+        return values;
+    }
+
+    private static <T> Map<String, T> full(Map<String, T> values, String what) {
+        values.forEach((key, v) -> {
+            if (v == null) throw invalid("%s has an empty value: %s", what, key);
+        });
+        return values;
     }
 
     private static IllegalArgumentException invalid(String format, Object... args) {

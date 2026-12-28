@@ -11,8 +11,24 @@ stored with it. An internal API, as the other services'; dev port 8086.
 |---|---|
 | `GET /tenants/by-host/{host}?portal=WWW` | the business a portal serves at a host (a port is ignored): how the portals find theirs |
 | `GET /tenants`, `GET /tenants/{id}` | the businesses |
-| `PUT /tenants/{id}` | registers (201) or changes (200) one; 409 when another's portal already answers at one of its hosts |
+| `PUT /tenants/{id}` | registers (201) or changes (200) one; 409 when another's portal already answers at one of its hosts (said which), or when a demo business would become a real one or the reverse; 412 when the business changed since the `version` sent |
+| `DELETE /tenants/{id}` | removes a demo business, its hosts and its files; 409 for a real one |
 | `GET /tenants/{id}/assets`, `GET`/`PUT`/`DELETE /tenants/{id}/assets/{file}` | its brand files |
+
+**Two changes at the same time.** Each business read carries its `version`, which counts its changes. A `PUT` that sends it
+back is refused (412) when another change came in between: the back office and the console then read the business again and
+make their change on it, so that a business the operator suspends stays so while its owner words its brand. Without a
+version, a `PUT` replaces what is there.
+
+**What is refused when saving**: a host name that cannot exist, a link that is not `https:`, `http:`, `mailto:` or `tel:`,
+a picture (PNG, JPEG, WebP) that is not one, a `messages.json` that is not a JSON object. What was stored before, and the
+instance folders, are not checked again.
+
+## Tests
+
+`src/test/resources/features` says in Gherkin what the registry does, run through its API by `AcceptanceTest` (report:
+`target/cucumber/pta-tenant.html`). `ContractTest` checks the contract and the examples of `doc/`, which Microcks plays in
+the other services' tests.
 
 ## From the instance folders
 

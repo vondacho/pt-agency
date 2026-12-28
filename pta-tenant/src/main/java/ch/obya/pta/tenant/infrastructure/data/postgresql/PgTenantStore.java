@@ -42,7 +42,7 @@ public class PgTenantStore implements TenantStore {
 
     @Override
     public Uni<List<Tenant>> findAll() {
-        return pool.query("select data::text from tenant.tenant order by id").execute()
+        return pool.query("select data::text, version from tenant.tenant order by id").execute()
                 .map(rows -> {
                     var out = new ArrayList<Tenant>();
                     rows.forEach(r -> out.add(toTenant(r)));
@@ -52,31 +52,51 @@ public class PgTenantStore implements TenantStore {
 
     @Override
     public Uni<Tenant> findOne(String id) {
-        return one("select data::text from tenant.tenant where id = $1", Tuple.of(id));
+        return one("select data::text, version from tenant.tenant where id = $1", Tuple.of(id));
     }
 
     @Override
     public Uni<Tenant> findByHost(String host, Tenant.Portal portal) {
-        return one("select t.data::text from tenant.tenant t join tenant.tenant_host h on h.tenant_id = t.id where h.host_key = $1",
+        return one("select t.data::text, t.version from tenant.tenant t join tenant.tenant_host h on h.tenant_id = t.id where h.host_key = $1",
                 Tuple.of(key(portal, Tenant.host(host))));
     }
 
     /** The business and its hosts in one transaction: a host another business's portal answers at fails on its key. */
     @Override
     public Uni<Boolean> save(Tenant tenant) {
-        return pool.withTransaction(tx -> tx.preparedQuery("""
-                                insert into tenant.tenant (id, version, data, updated_at) values ($1, 1, $2::text::jsonb, now())
-                                on conflict (id) do update set version = tenant.tenant.version + 1, data = excluded.data, updated_at = now()
-                                returning (xmax = 0) as created""")
-                        .execute(Tuple.of(tenant.id(), write(tenant)))
-                        .map(rows -> rows.iterator().next().getBoolean("created"))
-                        .call(() -> hosts(tx, tenant)))
+        return pool.withTransaction(tx -> row(tx, tenant).call(() -> hosts(tx, tenant)))
                 .onFailure(PgTenantStore::duplicate)
-                .transform(f -> new HostTaken("A host of %s already serves another tenant's portal.".formatted(tenant.id())));
+                .transform(f -> new HostTaken("A host of %s already serves another business's portal.".formatted(tenant.id())));
+    }
+
+    /** Whether the row is new. With a version, the row is written only at it: none written, the tenant is outdated. */
+    private Uni<Boolean> row(SqlClient tx, Tenant tenant) {
+        var data = write(tenant.withVersion(null));
+        var version = tenant.version();
+        if (version != null && version > 0) {
+            return tx.preparedQuery("update tenant.tenant set version = version + 1, data = $2::text::jsonb, updated_at = now() where id = $1 and version = $3")
+                    .execute(Tuple.of(tenant.id(), data, version))
+                    .map(rows -> {
+                        if (rows.rowCount() == 0) throw new Outdated(tenant.id());
+                        return false;
+                    });
+        }
+        return tx.preparedQuery("""
+                        insert into tenant.tenant (id, version, data, updated_at) values ($1, 1, $2::text::jsonb, now())
+                        on conflict (id) do %s
+                        returning (xmax = 0) as created""".formatted(version != null ? "nothing"
+                        : "update set version = tenant.tenant.version + 1, data = excluded.data, updated_at = now()"))
+                .execute(Tuple.of(tenant.id(), data))
+                .map(rows -> {
+                    if (!rows.iterator().hasNext()) throw new Outdated(tenant.id());
+                    return rows.iterator().next().getBoolean("created");
+                });
     }
 
     private Uni<Void> hosts(SqlClient tx, Tenant tenant) {
-        var keys = tenant.hosts().stream().map(h -> Tuple.of(key(h.portal(), h.host()), tenant.id())).toList();
+        var keys = tenant.hosts().stream().map(h -> key(h.portal(), h.host()))
+                // always in the same order: two tenants asking for the same hosts then wait for each other, never both ways
+                .sorted().map(key -> Tuple.of(key, tenant.id())).toList();
         var cleared = tx.preparedQuery("delete from tenant.tenant_host where tenant_id = $1").execute(Tuple.of(tenant.id()));
         if (keys.isEmpty()) return cleared.replaceWithVoid();
         return cleared.flatMap(x -> tx.preparedQuery("insert into tenant.tenant_host (host_key, tenant_id) values ($1, $2)")
@@ -110,14 +130,16 @@ public class PgTenantStore implements TenantStore {
         var size = Pictures.dimensions(name, bytes);
         var asset = new Asset(name, Asset.typeOf(name).orElseThrow(), bytes.length,
                 size.map(s -> s[0]).orElse(null), size.map(s -> s[1]).orElse(null));
-        return pool.preparedQuery("""
+        // the tenant's row is kept from being removed until the file is there, for the removal to take it along
+        return pool.withTransaction(tx -> tx.preparedQuery("select 1 from tenant.tenant where id = $1 for key share").execute(Tuple.of(tenant))
+                .flatMap(rows -> rows.rowCount() == 0 ? Uni.createFrom().nullItem() : tx.preparedQuery("""
                         insert into tenant.asset (tenant_id, name, content_type, size, width, height, content, updated_at)
                         values ($1, $2, $3, $4, $5, $6, $7, now())
                         on conflict (tenant_id, name) do update set content_type = excluded.content_type, size = excluded.size,
                           width = excluded.width, height = excluded.height, content = excluded.content, updated_at = now()""")
                 .execute(Tuple.from(List.of(tenant, name, asset.contentType(), asset.size())).addValue(asset.width())
                         .addValue(asset.height()).addValue(io.vertx.core.buffer.Buffer.buffer(bytes)))
-                .replaceWith(asset);
+                .replaceWith(asset)));
     }
 
     @Override
@@ -129,9 +151,9 @@ public class PgTenantStore implements TenantStore {
     @Override
     public Uni<Boolean> remove(String tenant) {
         var id = Tuple.of(tenant);
-        return pool.withTransaction(tx -> tx.preparedQuery("delete from tenant.asset where tenant_id = $1").execute(id)
-                .flatMap(x -> tx.preparedQuery("delete from tenant.tenant_host where tenant_id = $1").execute(id))
-                .flatMap(x -> tx.preparedQuery("delete from tenant.tenant where id = $1").execute(id))
+        // its row first (its hosts go with it): it waits for the files being added, removed next, and lets no other in
+        return pool.withTransaction(tx -> tx.preparedQuery("delete from tenant.tenant where id = $1").execute(id)
+                .call(() -> tx.preparedQuery("delete from tenant.asset where tenant_id = $1").execute(id))
                 .map(rows -> rows.rowCount() > 0));
     }
 
@@ -151,7 +173,7 @@ public class PgTenantStore implements TenantStore {
     private Tenant toTenant(Row row) {
         var data = row.getString(0);
         try {
-            return json.readValue(data, Tenant.class);
+            return json.readValue(data, Tenant.class).withVersion(row.getLong("version"));
         } catch (JacksonException e) {
             throw new IllegalStateException("A tenant cannot be read: " + e.getMessage(), e);
         }

@@ -24,6 +24,22 @@ public record Asset(String name, String contentType, long size, Integer width, I
                 : Optional.empty();
     }
 
+    /** Whether a picture's bytes are those of what its name says (PNG, JPEG, WebP); true for other files. */
+    public static boolean isWhatItSays(String name, byte[] bytes) {
+        return switch (name.substring(name.lastIndexOf('.') + 1)) {
+            case "png" -> has(bytes, 0, 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A);
+            case "jpg" -> has(bytes, 0, 0xFF, 0xD8, 0xFF);
+            case "webp" -> has(bytes, 0, 'R', 'I', 'F', 'F') && has(bytes, 8, 'W', 'E', 'B', 'P');
+            default -> true;
+        };
+    }
+
+    private static boolean has(byte[] bytes, int at, int... expected) {
+        if (bytes.length < at + expected.length) return false;
+        for (int i = 0; i < expected.length; i++) if ((bytes[at + i] & 0xFF) != expected[i]) return false;
+        return true;
+    }
+
     /** A file and its content. */
     public record Content(Asset asset, byte[] bytes) {
     }

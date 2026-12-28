@@ -11,7 +11,8 @@ import tools.jackson.databind.exc.ValueInstantiationException;
 
 import ch.obya.pta.tenant.application.TenantStore;
 
-/** A tenant or a file refused (400), a host already another's or a real business to remove (409): as problem details. */
+/** A tenant or a file refused (400), a host already another's, a real business to remove or to turn
+ * into a demo one (409), a tenant changed meanwhile (412): as problem details. */
 public class ProblemMappers {
 
     @ServerExceptionMapper
@@ -38,6 +39,16 @@ public class ProblemMappers {
     @ServerExceptionMapper
     public Response notDemo(ch.obya.pta.tenant.application.TenantRegistry.NotDemo e) {
         return problem(409, "Conflict", e.getMessage());
+    }
+
+    @ServerExceptionMapper
+    public Response demoFixed(ch.obya.pta.tenant.application.TenantRegistry.DemoFixed e) {
+        return problem(409, "Conflict", e.getMessage());
+    }
+
+    @ServerExceptionMapper
+    public Response outdated(TenantStore.Outdated e) {
+        return problem(412, "Precondition Failed", e.getMessage());
     }
 
     private static Response problem(int status, String title, String detail) {
