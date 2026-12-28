@@ -40,6 +40,13 @@ components:
       properties:
         date:
           $ref: "#/components/schemas/LocalDate"
+    Choice:
+      type: object
+      properties:
+        client:
+          $ref: "#/components/schemas/UUID"
+        session:
+          $ref: "#/components/schemas/UUID"
     CustomerDto:
       type: object
       properties:
@@ -200,6 +207,12 @@ components:
       - STAFF
       - COACH
       - CUSTOMER
+    Kind1:
+      type: string
+      enum:
+      - SESSION
+      - MONTHS
+      - SESSIONS
     Left:
       type: object
       properties:
@@ -317,6 +330,56 @@ components:
         max:
           type: integer
           format: int32
+    RewardDto:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        source:
+          $ref: "#/components/schemas/Source"
+        kind:
+          $ref: "#/components/schemas/Kind1"
+        article:
+          $ref: "#/components/schemas/UUID"
+        articleName:
+          type: string
+        amount:
+          type: integer
+          format: int32
+        earnedAt:
+          $ref: "#/components/schemas/Instant"
+        state:
+          $ref: "#/components/schemas/State2"
+        chooseBefore:
+          $ref: "#/components/schemas/Instant"
+        sessions:
+          type: array
+          items:
+            type: string
+            format: uuid
+            pattern: "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+        from:
+          $ref: "#/components/schemas/LocalDate"
+        to:
+          $ref: "#/components/schemas/LocalDate"
+        client:
+          $ref: "#/components/schemas/UUID"
+        clientName:
+          type: string
+        friend:
+          $ref: "#/components/schemas/UUID"
+        friendName:
+          type: string
+    RewardSettings:
+      type: object
+      properties:
+        forInvitations:
+          type: boolean
+        forGifts:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
     SettingsDto:
       type: object
       properties:
@@ -339,6 +402,11 @@ components:
           format: int32
         obstacle:
           type: string
+    Source:
+      type: string
+      enum:
+      - INVITATION
+      - GIFT
     State:
       type: string
       enum:
@@ -353,6 +421,12 @@ components:
       - SENT
       - USED
       - CANCELLED
+      - EXPIRED
+    State2:
+      type: string
+      enum:
+      - TO_CHOOSE
+      - GIVEN
       - EXPIRED
     SubscriptionDto:
       type: object
@@ -369,6 +443,8 @@ components:
           type: integer
           format: int32
         offered:
+          type: boolean
+        reward:
           type: boolean
     SubscriptionId:
       type: object
@@ -1647,6 +1723,119 @@ paths:
       summary: Cancel
       tags:
       - Invitation Resource
+  /reward-settings:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardSettings"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/RewardSettings"
+      summary: Settings
+      tags:
+      - Reward Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+    put:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RewardSettings"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardSettings"
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/RewardSettings"
+        "400":
+          description: Bad Request
+      summary: Decide
+      tags:
+      - Reward Resource
+      parameters:
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+  /rewards:
+    get:
+      parameters:
+      - name: client
+        in: query
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RewardDto"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RewardDto"
+      summary: Earned
+      tags:
+      - Reward Resource
+  /rewards/{id}/choice:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. francois-marques"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Choice"
+        required: true
+      responses:
+        "201":
+          description: Created
+        "400":
+          description: Bad Request
+      summary: Choose
+      tags:
+      - Reward Resource
   /subscription-requests:
     get:
       parameters:

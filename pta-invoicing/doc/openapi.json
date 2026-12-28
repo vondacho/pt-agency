@@ -155,6 +155,29 @@
           }
         }
       },
+      "NewGiftCheckout" : {
+        "type" : "object",
+        "properties" : {
+          "gift" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "giver" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "successUrl" : {
+            "type" : "string"
+          },
+          "cancelUrl" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          }
+        }
+      },
       "NewLicenceCheckout" : {
         "type" : "object",
         "properties" : {
@@ -264,6 +287,9 @@
           },
           "digital" : {
             "type" : "boolean"
+          },
+          "gift" : {
+            "$ref" : "#/components/schemas/UUID"
           }
         }
       },
@@ -535,6 +561,52 @@
         } ]
       }
     },
+    "/checkouts/gifts" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewGiftCheckout"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Checkout Gift",
+        "tags" : [ "Checkout Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
     "/checkouts/licences" : {
       "post" : {
         "requestBody" : {
@@ -672,6 +744,45 @@
         "tags" : [ "Checkout Resource" ]
       }
     },
+    "/orders/gifts" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrderDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrderDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Gifts",
+        "tags" : [ "Checkout Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
     "/orders/to-collect" : {
       "get" : {
         "responses" : {
@@ -721,6 +832,12 @@
             "$ref" : "#/components/schemas/UUID"
           }
         }, {
+          "name" : "account",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "name" : "buyer",
           "in" : "query",
           "schema" : {
@@ -760,6 +877,46 @@
           }
         },
         "summary" : "Order",
+        "tags" : [ "Checkout Resource" ]
+      }
+    },
+    "/orders/{id}/gift-refund" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Refund Gift",
         "tags" : [ "Checkout Resource" ]
       }
     },

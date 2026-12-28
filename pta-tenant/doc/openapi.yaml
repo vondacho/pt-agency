@@ -173,6 +173,8 @@ components:
             $ref: "#/components/schemas/Offering"
         brand:
           $ref: "#/components/schemas/Brand"
+        demo:
+          type: boolean
 paths:
   /tenants:
     get:
@@ -232,6 +234,21 @@ paths:
         "400":
           description: Bad Request
       summary: Save
+      tags:
+      - Tenant Resource
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {}
+      summary: Remove
       tags:
       - Tenant Resource
     get:
@@ -341,13 +358,8 @@ paths:
       summary: Asset
       tags:
       - Tenant Resource
-servers:
-- url: http://localhost:8086
-  description: Auto-added by management interface
-- url: http://0.0.0.0:8086
-  description: Auto-added by management interface
 info:
-  title: Tenant API (development)
+  title: Tenant API
   version: 1.0.0
   description: "The businesses on the platform: their portals' hosts, offer, currency\
     \ and brand"
