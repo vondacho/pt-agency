@@ -1351,6 +1351,36 @@
           "required" : true
         },
         "responses" : {
+          "404" : {
+            "description" : "No such client",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "They hold it already, or the trial is not for them",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "No such article",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "OK",
             "content" : {

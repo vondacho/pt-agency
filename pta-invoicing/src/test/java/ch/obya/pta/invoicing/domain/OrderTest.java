@@ -52,7 +52,7 @@ class OrderTest {
     }
 
     @Test
-    void a_transient_activation_failure_is_retried_a_refusal_is_not() {
+    void a_transient_activation_failure_is_retried_a_refusal_is_refunded() {
         var order = order();
         order.paid();
         order.activationFailed("pta-customer unavailable", true);
@@ -63,6 +63,28 @@ class OrderTest {
         order.activationFailed("overlapping subscription", false);
         assertThat(order.awaitsActivation()).isFalse();
         assertThat(order.status()).isEqualTo(Order.Status.PAID);
+        assertThat(order.awaitsRefund()).isTrue();
+        assertThat(order.lastError()).isEqualTo("overlapping subscription");
+        assertThat(order.activationDue(java.time.Instant.now())).isTrue();
+
+        for (int i = 0; i < Order.MAX_ATTEMPTS; i++) order.refundFailed();
+        assertThat(order.activationDue(java.time.Instant.now().plusSeconds(60))).isFalse();
+        assertThat(order.activationDue(java.time.Instant.now().plusSeconds(61 * 60))).isTrue();
+        assertThat(order.lastError()).isEqualTo("overlapping subscription"); // why, not what failed since
+        order.refunded();
+        assertThat(order.awaitsRefund()).isFalse();
+        assertThat(order.paid()).isFalse(); // told late that it was paid
+        assertThat(order.status()).isEqualTo(Order.Status.REFUNDED);
+    }
+
+    @Test
+    void an_order_set_aside_is_neither_tried_nor_refunded() {
+        var given = order();
+        given.paid();
+        given.waiting(false, true);
+        assertThat(given.awaitsActivation()).isFalse();
+        assertThat(given.awaitsRefund()).isFalse();
+        assertThat(given.activationDue(java.time.Instant.now().plusSeconds(1_000_000))).isFalse();
     }
 
     @Test
@@ -93,9 +115,9 @@ class OrderTest {
     }
 
     @Test
-    void a_gifts_sending_is_never_given_up_but_tried_less_often() {
+    void a_paid_order_is_never_given_up_but_tried_less_often() {
         var now = java.time.Instant.now();
-        var order = order().gift(UUID.randomUUID(), null);
+        var order = order();
         order.paid();
         for (int i = 0; i < Order.MAX_ATTEMPTS - 1; i++) order.activationFailed("no mail server", true);
         assertThat(order.activationDue(now)).isTrue();

@@ -8,7 +8,7 @@
     <p><button type="button" class="action" (click)="payment.reload()">{{ t('common.tryAgain') }}</button>
       <a routerLink="/shop">{{ t('payment.backToShop') }}</a></p>
   } @else if (value(); as p) {
-    @switch (p.status) {
+    @switch (p.refunding ? 'REFUNDED' : p.status) {
       @case ('ACTIVATED') {
         <p class="icon is-ok" aria-hidden="true">✓</p>
         <h1 id="payment-title">{{ t('payment.thanks') }}</h1>
@@ -45,10 +45,16 @@
         }
       }
       @case ('REFUNDED') {
-        <h1 id="payment-title">{{ t('payment.refundedTitle') }}</h1>
+        <h1 id="payment-title">{{ t(p.refunding ? 'payment.refundingTitle' : 'payment.refundedTitle') }}</h1>
         @if (p.gift) {
           <p>{{ t('offer.returned') }}</p>
           <p class="links"><a class="action is-primary" routerLink="/">{{ t('payment.mySpace') }}</a></p>
+        } @else if (!p.appointment) {
+          <p>{{ t('payment.notGiven', { name: p.name }) }}</p>
+          <p class="links">
+            <a class="action is-primary" routerLink="/">{{ t('payment.mySpace') }}</a>
+            <a class="action" routerLink="/shop">{{ t('payment.backToShop') }}</a>
+          </p>
         } @else {
           <p>{{ t('payment.refundedText') }}</p>
           <p class="links"><a class="action is-primary" routerLink="/book">{{ t('payment.bookAnother') }}</a></p>

@@ -10,6 +10,11 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
 
@@ -71,6 +76,13 @@ public class PurchaseResource {
      */
     @PUT
     @Path("/{payment}")
+    @APIResponseSchema(value = SubscriptionRequestDto.class, responseCode = "200", responseDescription = "OK")
+    @APIResponse(responseCode = "404", description = "No such client",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "409", description = "They hold it already, or the trial is not for them",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "422", description = "No such article",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<SubscriptionRequestDto> purchase(@RestPath UUID id, @RestPath String payment, Purchase input) {
         if (input == null || input.articleId() == null) {
             throw new BadRequestException("articleId is required");

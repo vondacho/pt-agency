@@ -39,3 +39,17 @@ operations:
       def bootcamp = mockRequest.getRequest().getRequestURI().endsWith("1")
       store.put("cancelled", bootcamp ? "bootcamp" : "series", 3600)
       return bootcamp ? "Tonight's Bootcamp" : "Next week's HIIT and the later ones"
+  # any slot is held for whom pays for it, until it is given up
+  'POST /appointments/{id}/confirm':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def slot = (mockRequest.getRequest().getRequestURI() =~ "appointments/([^/]+)/confirm")[0][1]
+      return store.get("free:" + slot) == null ? "The slot held for Bob is booked" : "The slot is not held for Bob any more"
+  'DELETE /appointments/{id}/hold':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def slot = (mockRequest.getRequest().getRequestURI() =~ "appointments/([^/]+)/hold")[0][1]
+      store.put("free:" + slot, "true", 3600)
+      return "Bob gives up the slot held for him"

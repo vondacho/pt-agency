@@ -1298,6 +1298,26 @@
           "required" : true
         },
         "responses" : {
+          "404" : {
+            "description" : "The slot is not held any more",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "The slot was taken, or is held for another client; ConcurrentModification: to try again",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "OK",
             "content" : {

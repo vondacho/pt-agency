@@ -46,6 +46,7 @@ public class CheckoutService {
             "en", "Starts on %s", "fr", "Début le %s", "de", "Beginn am %s", "es", "Empieza el %s", "pt", "Início a %s");
     /** A change that lost against a concurrent one (webhook and reconciliation at once) is read again and redone. */
     private static final int CONFLICT_RETRIES = 3;
+    private static final String PAID_TWICE = "already theirs, for good: paid twice";
 
     @Inject
     Tenants tenants;
@@ -372,11 +373,11 @@ public class CheckoutService {
     /** The products and digital products the business {@code buyer} paid for, whoever sold them, the latest first. */
     public Uni<List<OrderRepository.Paid>> boughtByBusiness(String buyer) {
         return orders.paidBy(Order.businessAsCustomer(buyer))
-                .map(l -> l.stream().filter(p -> p.order().isProduct() || p.order().isDigital()).toList());
+                .map(l -> l.stream().filter(p -> (p.order().isProduct() || p.order().isDigital()) && !p.order().refunding()).toList());
     }
 
     /**
-     * Gives back the payment of a paid order (an appointment cancelled in time, or whose slot was lost): idempotent.
+     * Gives back the payment of a paid order (what it paid for was cancelled in time, or cannot be given): idempotent.
      */
     public Uni<Order> refund(UUID orderId) {
         return orders.findOne(orderId)
@@ -474,8 +475,15 @@ public class CheckoutService {
                 .onItem().ifNotNull().transformToUni(order -> order.awaitsActivation() ? activate(order) : Uni.createFrom().item(order));
     }
 
-    /** Creates the subscription in pta-customer; on failure, the error is kept for a later attempt. */
+    /** Gives what was paid; when it never will be, or was paid already, gives the payment back. What fails is tried again later. */
     Uni<Order> activate(Order order) {
+        if (order.awaitsRefund()) return giveBack(order);
+        // pta-booking was away too long: a session whose day is over is not booked any more
+        if (order.isAppointment() && order.startDate().isBefore(LocalDate.now())) return notGiven(order, "the session's day is over");
+        return paidTwice(order).flatMap(twice -> twice ? notGiven(order, PAID_TWICE) : give(order));
+    }
+
+    private Uni<Order> give(Order order) {
         // a product: nothing to create, it waits at the studio, or in the shop's files once the order says it is theirs
         Uni<CustomerAccounts.Activation> attempt = order.isProduct() || order.isDigital()
                 ? Uni.createFrom().item(new CustomerAccounts.Activation.Done())
@@ -491,28 +499,65 @@ public class CheckoutService {
                 ? appointments.confirm(order.appointment(), order.customer(), order.id())
                 : customers.purchase(order.customer(), order.article(), order.startDate(), order.id());
         return attempt
-                .call(result -> {
-                    // a session whose slot is lost will never be booked, a gift cancelled never sent: the payment is given back at once
-                    if ((order.isAppointment() || order.isGift()) && result instanceof CustomerAccounts.Activation.Failed failed && !failed.transientFailure()) {
-                        LOG.warnf("order %s: the slot or the gift is lost (%s), refunding", order.id(), failed.error());
-                        return refund(order.id()).onFailure().invoke(f -> LOG.errorf("order %s: refund failed: %s", order.id(), f.getMessage()))
-                                .onFailure().recoverWithNull();
-                    }
-                    return Uni.createFrom().voidItem();
-                })
                 .flatMap(activation -> orders.findOne(order.id()).call(fresh -> {
+                    // given by a concurrent attempt, or to be refunded: paid twice
                     if (!fresh.awaitsActivation()) return Uni.createFrom().item(fresh);
                     if (activation instanceof CustomerAccounts.Activation.Failed failed) {
-                        LOG.warnf("order %s: activation failed (%s)", fresh.id(), failed.error());
+                        LOG.warnf("order %s: activation failed (%s)%s", fresh.id(), failed.error(), failed.transientFailure() ? "" : ", refunding");
                         fresh.activationFailed(failed.error(), failed.transientFailure());
                     } else {
                         fresh.activated();
                     }
                     return orders.save(fresh);
-                }).onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES));
+                }).onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES))
+                .flatMap(o -> o.awaitsRefund() ? giveBack(o) : Uni.createFrom().item(o));
     }
 
-    /** Activates again the paid orders whose activation failed for a transient reason, in each business having some. */
+    /**
+     * Whether another payment already gives, for good, what the order sells. Of two received at once, the last one is to
+     * be refunded: whichever order sees both says so, before either is given (a save based on what was read before is
+     * refused), so that exactly one is.
+     */
+    private Uni<Boolean> paidTwice(Order order) {
+        if (!order.isForGood()) return Uni.createFrom().item(false);
+        return Uni.createFrom().deferred(() -> orders.findByCustomer(order.customer()).flatMap(all -> {
+            // compared as stored, like the others: a storage may round the times
+            var stored = all.stream().filter(o -> o.id().equals(order.id())).findFirst().orElse(order);
+            var others = all.stream().filter(o -> o.givesAlready(stored)).toList();
+            if (others.stream().anyMatch(o -> o.status() == Order.Status.ACTIVATED || o.paidBefore(stored))) return Uni.createFrom().item(true);
+            return Multi.createFrom().iterable(others)
+                    .onItem().transformToUniAndConcatenate(o -> {
+                        o.toRefund(PAID_TWICE);
+                        return orders.save(o);
+                    })
+                    .collect().asList().replaceWith(false);
+        })).onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES);
+    }
+
+    /** The order will not be given: its payment is given back, whatever it takes. */
+    private Uni<Order> notGiven(Order order, String reason) {
+        return Uni.createFrom().deferred(() -> orders.findOne(order.id()).call(o -> {
+            if (!o.awaitsActivation()) return Uni.createFrom().voidItem();
+            LOG.warnf("order %s: %s, refunding", o.id(), reason);
+            o.toRefund(reason);
+            return orders.save(o);
+        })).onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES)
+                .flatMap(o -> o.awaitsRefund() ? giveBack(o) : Uni.createFrom().item(o));
+    }
+
+    /** Gives back the payment of an order that waits for it; when the provider fails, it is tried again later. */
+    private Uni<Order> giveBack(Order order) {
+        return refund(order.id()).onFailure().recoverWithUni(f -> {
+            LOG.errorf("order %s: refund failed: %s", order.id(), f.getMessage());
+            return Uni.createFrom().deferred(() -> orders.findOne(order.id()).call(o -> {
+                if (!o.awaitsRefund()) return Uni.createFrom().voidItem();
+                o.refundFailed();
+                return orders.save(o);
+            })).onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES);
+        });
+    }
+
+    /** Tries again the paid orders still to be given, or refunded, in each business having some. */
     @Scheduled(every = "${pta.activation.retry-every}", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     public Uni<Void> retryActivations() {
         return orders.tenantsAwaitingActivation()

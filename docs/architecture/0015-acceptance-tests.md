@@ -24,9 +24,12 @@ services by answers written by hand, which nothing compared with what those serv
 - **On the portals, Cucumber with Serenity/JS (Screenplay) and Playwright** (`pta-<portal>/features`): the portal's own
   server and pages, someone signed in already, the services played by the same Microcks files, on a computer's and a
   phone's screen. What portals share is in `pta-acceptance`.
-- **What a person does shows afterwards**: Microcks remembers a cancellation, as told in the service's `metadata.yaml`.
+- **What a person does shows afterwards**: Microcks remembers a cancellation, a purchase or a payment, as told in the
+  service's `metadata.yaml`.
+- **Stripe is played too**, from the part of its public contract we call (`pta-invoicing/src/test/resources/stripe`),
+  written by hand: nothing checks it against Stripe, unlike our own services'. Its test mode remains the last check.
 - **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
-- **One module after the other**: pta-booking, the back office, pta-customer, then the others.
+- **One module after the other**: pta-booking, the back office, pta-customer, pta-invoicing, then the others.
 
 ## Consequences
 

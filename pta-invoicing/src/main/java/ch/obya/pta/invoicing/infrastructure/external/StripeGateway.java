@@ -23,6 +23,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -189,12 +190,28 @@ public class StripeGateway implements PaymentGateway {
         return api.get(authorization(), account, order.checkoutSession())
                 .flatMap(s -> s.paymentIntent() == null
                         ? Uni.createFrom().failure(InvoicingProblem.ServiceUnavailable.toException("Stripe", "no payment to refund").get())
-                        : refunds.create(authorization(), "refund-" + order.id(), account, encode(account != null && order.applicationFee() > 0
+                        : refunds.create(authorization(), refundKey(order), account, encode(account != null && order.applicationFee() > 0
                                 ? Map.of("payment_intent", s.paymentIntent(), "refund_application_fee", "true")
-                                : Map.of("payment_intent", s.paymentIntent()))))
+                                : Map.of("payment_intent", s.paymentIntent())))
+                        .replaceWithVoid()
+                        .onFailure(StripeGateway::refundedAlready).recoverWithNull())
                 .onFailure().transform(f -> f instanceof ch.obya.pta.common.domain.util.Problem.Exception ? f
-                        : InvoicingProblem.ServiceUnavailable.toException("Stripe", f.getMessage()).get())
-                .replaceWithVoid();
+                        : InvoicingProblem.ServiceUnavailable.toException("Stripe", f.getMessage()).get());
+    }
+
+    /**
+     * Another key for each new try: Stripe answers a key it knows as it did the first time, even with an error, for a
+     * day. Nothing is given back twice: it refuses to refund more than what was paid ({@link #refundedAlready}).
+     */
+    private static String refundKey(Order order) {
+        return "refund-" + order.id() + (order.awaitsRefund() && order.attempts() > 0 ? "-" + order.attempts() : "");
+    }
+
+    /** A former try went through although its answer was lost, or the business refunded it from its Stripe account. */
+    private static boolean refundedAlready(Throwable f) {
+        if (!(f instanceof WebApplicationException e) || e.getResponse().getStatus() != 400) return false;
+        var body = e.getResponse().readEntity(String.class);
+        return body != null && body.contains("\"charge_already_refunded\"");
     }
 
     @Override

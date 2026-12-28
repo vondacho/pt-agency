@@ -22,9 +22,10 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
  * its {@code customer} is who pays, not who gets it.
  * <p>
  * PENDING (checkout open) → PAID → ACTIVATED (the subscription exists in pta-customer, or the appointment is booked);
- * PENDING → EXPIRED (checkout abandoned) or FAILED (payment refused); PAID or ACTIVATED → REFUNDED (the slot was lost
- * meanwhile, or the session was cancelled in time, or the gift was not used).
- * A PAID order whose activation failed keeps the error and is activated again later.
+ * PENDING → EXPIRED (checkout abandoned) or FAILED (payment refused); PAID or ACTIVATED → REFUNDED (what was paid cannot be
+ * given, or was paid twice, or the session was cancelled in time, or the gift was not used).
+ * A PAID order is never given up: it is activated again later, less and less often, or refunded once it is known that it
+ * never will be ({@code refunding}), as long as it takes. Those given up before that rule are set aside, for the agency.
  */
 @Getter
 @Accessors(fluent = true)
@@ -34,7 +35,7 @@ public class Order {
         PENDING, PAID, ACTIVATED, EXPIRED, FAILED, REFUNDED
     }
 
-    /** Activation attempts after which an order waits for the agency. */
+    /** Failed attempts, one after the other, after which an order is tried less and less often. */
     public static final int MAX_ATTEMPTS = 10;
 
     private final UUID id;
@@ -78,8 +79,12 @@ public class Order {
     private Instant handedOverAt;
     /** The gift (pta-customer's) it pays for: its link leaves once paid. */
     private UUID gift;
-    /** The last activation that failed, null if none did. */
+    /** The last activation, or refund, that failed; null if none did. */
     private Instant attemptedAt;
+    /** What was paid will not be given: the payment is to be given back, {@code lastError} says why. */
+    private boolean refunding;
+    /** Given up before paid orders were tried for as long as it takes: left to the agency, neither tried nor refunded. */
+    private boolean setAside;
 
     public Order(UUID id, UUID customer, UUID article, String articleName, long amount, String currency, LocalDate startDate,
                  Instant createdAt, Status status, String checkoutSession, String checkoutUrl, Instant paidAt,
@@ -255,13 +260,37 @@ public class Order {
         this.checkoutUrl = url;
     }
 
-    /** Payment received. Idempotent: a payment notified again changes nothing. */
+    /** Payment received. Idempotent: a payment notified again changes nothing, refunded since or not. */
     public boolean paid() {
-        if (status == Status.PAID || status == Status.ACTIVATED) return false;
+        if (status == Status.PAID || status == Status.ACTIVATED || status == Status.REFUNDED) return false;
         ifThrow(() -> status != Status.PENDING, InvoicingProblem.IllegalTransition.toException(id, status, Status.PAID));
         status = Status.PAID;
         paidAt = Instant.now();
         return true;
+    }
+
+    /** Whether its payment is to be given back, and whether it was set aside; as stored. */
+    public Order waiting(boolean refunding, boolean setAside) {
+        this.refunding = refunding;
+        this.setAside = setAside;
+        return this;
+    }
+
+    /** What is theirs for good, never paid twice: a digital product, or a pack of exercises (a customer's or a business's). */
+    public boolean isForGood() {
+        return digital || isPack() || isLicence();
+    }
+
+    /** Whether the order sells for good what {@code other} does, to the same buyer, and stands (paid, not to be refunded). */
+    public boolean givesAlready(Order other) {
+        return isForGood() && other.isForGood() && !id.equals(other.id) && customer.equals(other.customer) && article.equals(other.article)
+                && (status == Status.ACTIVATED || awaitsActivation());
+    }
+
+    /** Whether its payment was received before the other's. */
+    public boolean paidBefore(Order other) {
+        var order = paidAt.compareTo(other.paidAt);
+        return order < 0 || order == 0 && id.compareTo(other.id) < 0;
     }
 
     /** The subscription exists. */
@@ -274,24 +303,53 @@ public class Order {
     }
 
     /**
-     * The subscription could not be created. A transient failure is retried; a refusal (e.g. an overlapping
-     * subscription) waits for the agency at once.
+     * What was paid could not be given. A transient failure is tried again; after a refusal (e.g. an overlapping
+     * subscription) the payment is to be given back.
      */
     public void activationFailed(String error, boolean transientFailure) {
         ifThrow(() -> status != Status.PAID, InvoicingProblem.IllegalTransition.toException(id, status, "activation failed"));
-        attempts = transientFailure ? attempts + 1 : MAX_ATTEMPTS;
+        if (!transientFailure) {
+            toRefund(error);
+            return;
+        }
+        attempts++;
         attemptedAt = Instant.now();
         lastError = error;
     }
 
-    /** Whether the activation should be attempted (again). A gift's is never given up: whoever paid gets it sent, or refunded. */
-    public boolean awaitsActivation() {
-        return status == Status.PAID && (isGift() || attempts < MAX_ATTEMPTS);
+    /** What was paid will not be given, for {@code reason}: its payment is to be given back, as soon as possible. */
+    public void toRefund(String reason) {
+        ifThrow(() -> status != Status.PAID, InvoicingProblem.IllegalTransition.toException(id, status, "to refund"));
+        if (refunding) return;
+        refunding = true;
+        attempts = 0;
+        attemptedAt = null;
+        lastError = reason;
     }
 
-    /** Whether the next attempt is due: at once at first; past {@link #MAX_ATTEMPTS}, less and less often, each hour at the least. */
+    /** The payment could not be given back yet. */
+    public void refundFailed() {
+        ifThrow(() -> !awaitsRefund(), InvoicingProblem.IllegalTransition.toException(id, status, "refund failed"));
+        attempts++;
+        attemptedAt = Instant.now();
+    }
+
+    /** Whether what was paid is still to be given. */
+    public boolean awaitsActivation() {
+        return status == Status.PAID && !refunding && !setAside;
+    }
+
+    /** Whether the payment is still to be given back. */
+    public boolean awaitsRefund() {
+        return status == Status.PAID && refunding && !setAside;
+    }
+
+    /**
+     * Whether the next attempt, to give or to refund, is due: at once at first; past {@link #MAX_ATTEMPTS}, less and less
+     * often, each hour at the least.
+     */
     public boolean activationDue(Instant now) {
-        if (!awaitsActivation()) return false;
+        if (!awaitsActivation() && !awaitsRefund()) return false;
         if (attempts < MAX_ATTEMPTS || attemptedAt == null) return true;
         var wait = Math.min(60, 1L << Math.min(6, attempts - MAX_ATTEMPTS + 1));
         return !now.isBefore(attemptedAt.plus(java.time.Duration.ofMinutes(wait)));

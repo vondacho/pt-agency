@@ -6,7 +6,6 @@ import java.util.UUID;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.WebApplicationException;
 
 import org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
@@ -58,9 +57,6 @@ public class TrainingProgrammesAdapter implements Programmes {
     private static Uni<CustomerAccounts.Activation> activation(Uni<Map<String, Object>> call) {
         return call
                 .<CustomerAccounts.Activation>replaceWith(new CustomerAccounts.Activation.Done())
-                .onFailure().recoverWithItem(f -> {
-                    var refused = f instanceof WebApplicationException wae && wae.getResponse().getStatus() < 500;
-                    return new CustomerAccounts.Activation.Failed(f.getMessage(), !refused);
-                });
+                .onFailure().recoverWithItem(f -> Refusals.failed("pta-training", f));
     }
 }

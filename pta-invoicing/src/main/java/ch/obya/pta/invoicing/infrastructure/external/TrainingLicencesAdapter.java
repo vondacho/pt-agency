@@ -67,9 +67,6 @@ public class TrainingLicencesAdapter implements Licences {
     public Uni<CustomerAccounts.Activation> grant(String buyer, UUID pack, UUID order) {
         return client.grant(buyer, new Grant(pack, order))
                 .<CustomerAccounts.Activation>replaceWith(new CustomerAccounts.Activation.Done())
-                .onFailure().recoverWithItem(f -> {
-                    var refused = f instanceof WebApplicationException wae && wae.getResponse().getStatus() < 500;
-                    return new CustomerAccounts.Activation.Failed(f.getMessage(), !refused);
-                });
+                .onFailure().recoverWithItem(f -> Refusals.failed("pta-training", f));
     }
 }

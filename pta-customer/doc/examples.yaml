@@ -59,3 +59,58 @@ operations:
         body:
           - { id: { id: 20000000-0000-0000-0000-00000000000a }, firstName: { content: Alice }, lastName: { content: Martin } }
           - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer } }
+  'GET /customers/{id}':
+    Alice's address:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 20000000-0000-0000-0000-00000000000a }
+          email: { address: alice@example.ch }
+  'GET /customers/{id}/purchases/eligibility':
+    Alice may buy the monthly pass:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          article: 50000000-0000-0000-0000-000000000003
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { possible: true }
+  'PUT /customers/{id}/purchases/{payment}':
+    Alice's group card is paid:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          payment: 0d000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+          Content-Type: application/json
+        body: { articleId: 50000000-0000-0000-0000-000000000004 }
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          articleId: 50000000-0000-0000-0000-000000000004
+          status: CONFIRMED
+          payment: 0d000000-0000-0000-0000-000000000001
+    Alice holds the unlimited pass already:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          payment: 0d000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: francois-marques
+          Content-Type: application/json
+        body: { articleId: 50000000-0000-0000-0000-000000000001 }
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: SubscriptionOverlapsExisting }

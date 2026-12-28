@@ -8,7 +8,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.WebApplicationException;
 
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
@@ -73,10 +72,6 @@ public class CustomerAccountsAdapter implements CustomerAccounts {
     public Uni<Activation> purchase(UUID customer, UUID article, LocalDate from, UUID order) {
         return client.purchase(customer, order.toString(), new Purchase(article, from))
                 .<Activation>replaceWith(new Activation.Done())
-                .onFailure().recoverWithItem(f -> {
-                    // pta-customer refused (e.g. an overlapping subscription): retrying will not help
-                    var refused = f instanceof WebApplicationException wae && wae.getResponse().getStatus() < 500;
-                    return new Activation.Failed(f.getMessage(), !refused);
-                });
+                .onFailure().recoverWithItem(f -> Refusals.failed("pta-customer", f));
     }
 }

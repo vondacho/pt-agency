@@ -67,6 +67,24 @@ describe('PaymentPage', () => {
     expect(returned.page.querySelector('a[href="/book"]')).toBeNull();
   });
 
+  it('says that what could not be given, or was paid twice, is refunded', async () => {
+    const pass = await render(payment('REFUNDED'));
+    expect(pass.page.querySelector('h1')?.textContent).toBe('Payment refunded');
+    expect(pass.page.textContent).toContain('You already have Monthly group pass');
+    expect(pass.page.querySelector('a[href="/book"]')).toBeNull();
+
+    const session = await render({ ...payment('REFUNDED'), appointment: true });
+    expect(session.page.textContent).toContain('The slot was taken');
+    expect(session.page.querySelector('a[href="/book"]')).not.toBeNull();
+
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const soon = await render({ ...payment('PAID'), digital: true, refunding: true });
+    expect(soon.page.querySelector('h1')?.textContent).toBe('Your payment is being refunded');
+    vi.advanceTimersByTime(POLL_EVERY_MS); // settled, for the client: not asked again
+    TestBed.tick();
+    http.expectNone('/api/me/payments/o1');
+  });
+
   it('leads to the programme bought', async () => {
     const { page } = await render({ ...payment('ACTIVATED'), name: 'Programme Dance fit', program: true });
     expect(page.textContent).toContain('Programme Dance fit is yours');

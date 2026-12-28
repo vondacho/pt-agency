@@ -110,6 +110,8 @@ export const fr: Messages = {
     collectedOn: "Retiré le {date}",
     paidOn: '{amount} · payé le {date}',
     activating: 'En cours d’activation',
+    refunded: 'Remboursé',
+    refunding: 'Remboursement en cours',
     joinVideo: 'Rejoindre la séance vidéo',
     trainingProfile: "Mon profil d’entraînement",
     trainingLead: "Vos objectifs et votre santé, pour votre coach.",
@@ -493,6 +495,8 @@ export const fr: Messages = {
     sessionBooked: 'Votre {name} du {date} est réservée. Vous avez payé {amount} ; Stripe envoie le reçu par e-mail.',
     refundedTitle: 'Paiement remboursé',
     refundedText: 'Le créneau a été pris avant l’arrivée de votre paiement : il vous est remboursé intégralement.',
+    refundingTitle: 'Votre paiement est en cours de remboursement',
+    notGiven: 'Vous avez déjà {name}, ou nous ne pouvons plus vous le fournir : ce paiement vous est remboursé intégralement.',
     bookAnother: 'Choisir un autre créneau',
   },
   appointment: {

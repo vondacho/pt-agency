@@ -119,7 +119,11 @@
                   <span class="title">{{ p.gift ? t('offer.paidGift', { name: p.name }) : p.name }}</span>
                   <span class="meta">{{ t('home.paidOn', { amount: amount(p.amount, p.currency), date: shortDate(p.paidAt ?? p.createdAt) }) }}</span>
                 </div>
-                @if (p.gift && (p.status === 'PAID' || p.status === 'REFUNDED')) {
+                @if (p.refunding) {
+                  <span class="badge">{{ t('home.refunding') }}</span>
+                } @else if (p.status === 'REFUNDED' && !p.gift) {
+                  <span class="badge">{{ t('home.refunded') }}</span>
+                } @else if (p.gift && (p.status === 'PAID' || p.status === 'REFUNDED')) {
                   <span class="badge">{{ t(p.status === 'PAID' ? 'offer.SENDING' : 'offer.REFUNDED') }}</span>
                 } @else if (p.status === 'PAID') {
                   <span class="badge">{{ t('home.activating') }}</span>

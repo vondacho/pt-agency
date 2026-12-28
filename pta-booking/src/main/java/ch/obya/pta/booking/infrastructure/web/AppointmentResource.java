@@ -19,6 +19,11 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
@@ -134,6 +139,11 @@ public class AppointmentResource {
     /** Books the held slot, paid: pta-invoicing calls it once the payment is received. Idempotent. */
     @POST
     @Path("appointments/{id}/confirm")
+    @APIResponseSchema(value = SessionDto.class, responseCode = "200", responseDescription = "OK")
+    @APIResponse(responseCode = "404", description = "The slot is not held any more",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "409", description = "The slot was taken, or is held for another client; ConcurrentModification: to try again",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<SessionDto> confirm(@RestPath UUID id, Confirmation input) {
         if (input == null || input.participant() == null || input.payment() == null || input.payment().isBlank()) {
             throw new BadRequestException("participant and payment are required");

@@ -29,6 +29,8 @@ export interface MyPayment {
   pack?: boolean;
   /** A pass or a subscription offered to someone: its link leaves once paid. */
   gift?: boolean;
+  /** Paid twice, or cannot be given: about to be refunded. */
+  refunding?: boolean;
   createdAt: string;
   paidAt?: string;
 }

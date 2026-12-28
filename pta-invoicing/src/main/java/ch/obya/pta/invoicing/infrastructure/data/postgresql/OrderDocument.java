@@ -44,6 +44,10 @@ public class OrderDocument {
     /** The gift it pays for. */
     public String gift;
     public Instant attemptedAt;
+    /** What was paid will not be given: the payment is to be given back. */
+    public boolean refunding;
+    /** Given up before 0.19.0: neither tried nor refunded, left to the agency. */
+    public boolean setAside;
 
     /** An order read from the database: it remembers the version it was read at. */
     static final class Loaded extends Order {
@@ -61,6 +65,7 @@ public class OrderDocument {
             pack(e.pack == null ? null : UUID.fromString(e.pack));
             digital(e.digital);
             gift(e.gift == null ? null : UUID.fromString(e.gift), e.attemptedAt);
+            waiting(e.refunding, e.setAside);
             this.version = version;
         }
     }
@@ -94,6 +99,8 @@ public class OrderDocument {
         d.handedOverAt = order.handedOverAt();
         d.gift = order.gift() == null ? null : order.gift().toString();
         d.attemptedAt = order.attemptedAt();
+        d.refunding = order.refunding();
+        d.setAside = order.setAside();
         return d;
     }
 }

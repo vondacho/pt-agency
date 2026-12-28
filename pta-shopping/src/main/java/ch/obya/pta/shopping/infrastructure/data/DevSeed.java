@@ -123,6 +123,12 @@ public class DevSeed {
         all.add(article("50000000-0000-0000-0000-000000000007", "Personal training trial",
                 "One personal training session to try, within a month", from, null, 20.0, 0, 1,
                 Set.of("PASS", "ONE_MONTH", "TRIAL"), Set.of("SESSION", "PERSONAL_TRAINING")));
+        // a digital product: a link here (files are uploaded)
+        var video = article("60000000-0000-0000-0000-000000000004", "Mobility at home, on video",
+                "Six short sessions to follow at home, yours for good", from, null, 49.0, null, null, Set.of("DIGITAL"), Set.of());
+        video.document().contents = new ArrayList<>(List.of(new ArticleDocument.ContentDocument(new ch.obya.pta.shopping.domain.vo.Content(
+                java.util.UUID.fromString("60000000-0000-0000-0001-000000000001"), "Hips and back", "https://vimeo.com/76979871", null, null, null))));
+        all.add(video);
         // no longer on sale: must not appear in the shop
         all.add(article("50000000-0000-0000-0000-000000000006", "Summer pass",
                 "Group courses all summer long", from, today.minusDays(30), 249.0, null, null,

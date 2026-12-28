@@ -11,3 +11,23 @@ operations:
     delay: 0
     dispatcher: URI_PARTS
     dispatcherRules: id
+  # whoever buys: their purchases follow Alice's
+  'GET /customers/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Alice's address"
+  'GET /customers/{id}/purchases/eligibility':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Alice may buy the monthly pass"
+  # the first payment for an article gives it (again when told again), another payment is refused: held already
+  'PUT /customers/{id}/purchases/{payment}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def path = mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/purchases/([^/?]+)"
+      def article = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).articleId
+      def held = "held:" + path[0][1] + ":" + article
+      def payment = store.get(held)
+      if (payment == null) store.put(held, path[0][2], 3600)
+      return payment == null || payment == path[0][2] ? "Alice's group card is paid" : "Alice holds the unlimited pass already"

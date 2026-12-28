@@ -54,6 +54,10 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
     /** The gift it pays for. */
     public String gift;
     public Instant attemptedAt;
+    /** What was paid will not be given: the payment is to be given back. */
+    public boolean refunding;
+    /** Given up before 0.19.0: neither tried nor refunded, left to the agency. */
+    public boolean setAside;
     public long version;
 
     /** An order read from the database: it remembers the version it was read at. */
@@ -72,6 +76,7 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
             pack(e.pack == null ? null : UUID.fromString(e.pack));
             digital(e.digital);
             gift(e.gift == null ? null : UUID.fromString(e.gift), e.attemptedAt);
+            waiting(e.refunding, e.setAside);
             this.version = e.version;
         }
     }
@@ -105,6 +110,8 @@ public class MongoOrderEntity extends ReactivePanacheMongoEntityBase {
         handedOverAt = order.handedOverAt();
         gift = order.gift() == null ? null : order.gift().toString();
         attemptedAt = order.attemptedAt();
+        refunding = order.refunding();
+        setAside = order.setAside();
         return this;
     }
 

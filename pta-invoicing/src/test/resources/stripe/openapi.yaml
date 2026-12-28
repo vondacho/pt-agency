@@ -1,0 +1,95 @@
+# The part of Stripe's API pta-invoicing calls, as Stripe documents it (https://docs.stripe.com/api): Microcks plays it in
+# the scenarios. No key, no call to Stripe.
+openapi: 3.0.3
+info:
+  title: Stripe API
+  version: 1.0.0
+paths:
+  /v1/checkout/sessions:
+    post:
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+        - { name: Stripe-Account, in: header, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object }
+      responses:
+        '200':
+          description: The checkout, open
+          content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } }
+  /v1/checkout/sessions/{id}:
+    get:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: Stripe-Account, in: header, schema: { type: string } }
+      responses:
+        '200':
+          description: The checkout as it is now
+          content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } }
+  /v1/refunds:
+    get:
+      description: Not called by pta-invoicing; the scenarios look here whether the money went back
+      parameters:
+        - { name: payment_intent, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The payment's refunds
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { data: { type: array, items: { $ref: '#/components/schemas/Refund' } } }
+    post:
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+        - { name: Stripe-Account, in: header, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object }
+      responses:
+        '200':
+          description: The whole payment given back
+          content: { application/json: { schema: { $ref: '#/components/schemas/Refund' } } }
+        '400':
+          description: Refused, for example given back already
+          content: { application/json: { schema: { $ref: '#/components/schemas/Refusal' } } }
+  /c/pay/{id}:
+    post:
+      description: Not Stripe's API but its hosted page, where the client pays (or leaves); used by the scenarios only
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: by, in: query, required: true, schema: { type: string, enum: [card, reference, nothing] } }
+      responses:
+        '204':
+          description: Done
+components:
+  schemas:
+    Session:
+      type: object
+      required: [id, status, payment_status]
+      properties:
+        id: { type: string }
+        url: { type: string, nullable: true }
+        status: { type: string, enum: [open, complete, expired] }
+        payment_status: { type: string, enum: [paid, unpaid, no_payment_required] }
+        payment_intent: { type: string, nullable: true }
+    Refund:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [pending, requires_action, succeeded, failed, canceled] }
+        payment_intent: { type: string }
+    Refusal:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            type: { type: string }
+            code: { type: string }
+            message: { type: string }
