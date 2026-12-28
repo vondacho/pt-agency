@@ -26,7 +26,7 @@ services by answers written by hand, which nothing compared with what those serv
   phone's screen. What portals share is in `pta-acceptance`.
 - **What a person does shows afterwards**: Microcks remembers a cancellation, as told in the service's `metadata.yaml`.
 - **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
-- **One module after the other**: pta-booking, the back office, pta-customer (passes), then the others.
+- **One module after the other**: pta-booking, the back office, pta-customer, then the others.
 
 ## Consequences
 

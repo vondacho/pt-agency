@@ -58,7 +58,17 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+
+      # setup-java's own cache starts empty again whenever a pom changes, so with each new version: here, from the
+      # module's last one, else from main's (setup-java's, whose path must be written as it does)
+      - name: Maven's downloads
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.m2/repository
+          key: maven-${{ matrix.module }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ matrix.module }}-
+            setup-java-Linux-x64-maven-
 
       # with pta-common and pta-storage as they are here (-am), published or not
       - name: Test

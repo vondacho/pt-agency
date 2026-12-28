@@ -83,6 +83,19 @@ operations:
           id: { id: 50000000-0000-0000-0000-000000000003 }
           name: { content: Monthly group pass }
           profile: [{ name: SUBSCRIPTION }, { name: ONE_MONTH }]
+    The unlimited pass is a yearly subscription:
+      request:
+        parameters:
+          id: 50000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 50000000-0000-0000-0000-000000000001 }
+          name: { content: Unlimited pass }
+          profile: [{ name: SUBSCRIPTION }, { name: ONE_YEAR }]
     The trial week is for newcomers:
       request:
         parameters:
