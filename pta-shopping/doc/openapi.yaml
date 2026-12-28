@@ -446,9 +446,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ArticleDto"
+        "404":
+          description: No such article in this business
+          content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/ArticleDto"
+                type: object
       summary: Get
       tags:
       - Article Resource

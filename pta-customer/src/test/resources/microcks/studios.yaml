@@ -1,0 +1,57 @@
+# Made up for pta-customer's tests: a business of its own for each test (invitations and gifts are counted by business),
+# known by the first word of its short name (MicrocksResource); pta-tenant's own examples stay as they are.
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
+metadata:
+  name: Tenant API
+  version: 1.0.0
+operations:
+  'GET /tenants/{id}':
+    A test studio:
+      request:
+        parameters:
+          id: studio
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: '{{studio}}'
+          name: 'Studio Été'
+          demo: false
+          currency: CHF
+          hosts:
+            - { host: office.example.test, portal: BACKOFFICE }
+            - { host: '{{studio}}.example.test', portal: WWW }
+          brand: { defaultLanguage: fr, languages: [fr, de, en], contact: { email: hello@studio.test } }
+    A test quoted:
+      request:
+        parameters:
+          id: quoted
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: '{{studio}}'
+          name: 'Studio "Été", Lausanne'
+          demo: false
+          currency: CHF
+          hosts:
+            - { host: office.example.test, portal: BACKOFFICE }
+            - { host: '{{studio}}.example.test', portal: WWW }
+          brand: { defaultLanguage: fr, languages: [fr, de], contact: { email: hello@studio.test } }
+    A test demo:
+      request:
+        parameters:
+          id: demo
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: '{{studio}}'
+          name: 'Studio Été'
+          demo: true
+          currency: CHF
+          hosts:
+            - { host: office.example.test, portal: BACKOFFICE }
+            - { host: '{{studio}}.example.test', portal: WWW }
+          brand: { defaultLanguage: fr, languages: [fr, de, en], contact: { email: hello@studio.test } }

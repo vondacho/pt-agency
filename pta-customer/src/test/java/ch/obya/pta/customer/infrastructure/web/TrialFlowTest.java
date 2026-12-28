@@ -7,50 +7,36 @@ import jakarta.inject.Inject;
 
 import org.junit.jupiter.api.Test;
 
-import com.github.tomakehurst.wiremock.client.WireMock;
-
-import io.quarkiverse.wiremock.devservice.ConnectWireMock;
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 
+import ch.obya.pta.acceptance.MicrocksResource;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import ch.obya.pta.customer.domain.util.Samples;
 import ch.obya.pta.customer.domain.vo.EmailAddress;
 
+import static ch.obya.pta.customer.Articles.LUCIAS_CARD;
+import static ch.obya.pta.customer.Articles.TRIAL_CLASS;
 import static ch.obya.pta.customer.Tenancy.as;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.hamcrest.Matchers.equalTo;
 
 /**
  * A business's trial (an article tagged TRIAL): a newcomer may buy it or ask for it at the desk, once; someone who
- * has already been a customer may not. pta-shopping stubbed by WireMock.
+ * has already been a customer may not. pta-shopping played by Microcks from its examples.
  */
 @QuarkusTest
-@ConnectWireMock
+@QuarkusTestResource(MicrocksResource.class)
 class TrialFlowTest {
 
     static final String LUCIA = "lucia-nunez";
-
-    WireMock wiremock;
 
     @Inject
     CustomerRepository repository;
 
     @Inject
     Tenants tenants;
-
-    private String article(String name, String... tags) {
-        var id = UUID.randomUUID().toString();
-        var profile = new StringBuilder();
-        for (var t : tags) profile.append(profile.isEmpty() ? "" : ",").append("{\"name\":\"").append(t).append("\"}");
-        wiremock.register(get(urlPathEqualTo("/articles/" + id)).willReturn(okJson("""
-                {"id":{"id":"%s"},"name":{"content":"%s"},"profile":[%s],"quota":{"min":0,"max":1}}"""
-                .formatted(id, name, profile))));
-        return id;
-    }
 
     private String newcomer() {
         var customer = Samples.oneCustomer.get();
@@ -61,7 +47,7 @@ class TrialFlowTest {
 
     @Test
     void a_newcomer_tries_once_at_the_desk() {
-        var trial = article("Cours d'essai", "PASS", "TRIAL", "ONE_MONTH");
+        var trial = TRIAL_CLASS;
         var customer = newcomer();
         as(LUCIA).when().get("/customers/{id}/purchases/newcomer", customer).then().statusCode(200).body("newcomer", equalTo(true));
         as(LUCIA).queryParam("article", trial).when().get("/customers/{id}/purchases/eligibility", customer)
@@ -82,8 +68,8 @@ class TrialFlowTest {
 
     @Test
     void a_customer_who_bought_a_card_may_not_try() {
-        var trial = article("Cours d'essai", "PASS", "TRIAL", "ONE_MONTH");
-        var card = article("Carte 10 cours", "PASS", "ONE_YEAR");
+        var trial = TRIAL_CLASS;
+        var card = LUCIAS_CARD;
         var customer = newcomer();
         as(LUCIA).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(card))
                 .when().put("/customers/{id}/purchases/{payment}", customer, UUID.randomUUID().toString()).then().statusCode(200);

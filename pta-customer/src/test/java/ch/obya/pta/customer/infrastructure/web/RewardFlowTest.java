@@ -17,15 +17,14 @@ import org.eclipse.microprofile.reactive.messaging.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.github.tomakehurst.wiremock.client.WireMock;
-
-import io.quarkiverse.wiremock.devservice.ConnectWireMock;
 import io.quarkus.mailer.MockMailbox;
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.ValidatableResponse;
 import io.smallrye.mutiny.Uni;
 import io.vertx.core.json.JsonObject;
 
+import ch.obya.pta.acceptance.MicrocksResource;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.application.CustomerService;
@@ -40,10 +39,12 @@ import ch.obya.pta.customer.domain.vo.EmailAddress;
 import ch.obya.pta.customer.domain.vo.SubscriptionId;
 import ch.obya.pta.customer.infrastructure.messaging.BookingEventsConsumer;
 
+import static ch.obya.pta.customer.Articles.BOOTCAMP;
+import static ch.obya.pta.customer.Articles.CARD;
+import static ch.obya.pta.customer.Articles.YEARLY;
+import static ch.obya.pta.customer.Articles.ZUMBA;
+import static ch.obya.pta.customer.Articles.ZUMBA_GOLD;
 import static ch.obya.pta.customer.Tenancy.as;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
@@ -51,15 +52,13 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 
-/** What clients get for the new clients they bring. A business of its own per test; pta-shopping, pta-tenant stubbed. */
+/** What clients get for the new clients they bring. A business of its own per test; pta-shopping and pta-tenant played by Microcks. */
 @QuarkusTest
-@ConnectWireMock
+@QuarkusTestResource(MicrocksResource.class)
 class RewardFlowTest {
 
     static final Duration AWAIT = Duration.ofSeconds(10);
     static final String OWNER = "{\"kind\":\"OWNER\",\"id\":\"account-1\",\"name\":\"Lia\"}";
-
-    WireMock wiremock;
 
     @Inject
     MockMailbox mailbox;
@@ -77,34 +76,18 @@ class RewardFlowTest {
     BookingEventsConsumer events;
 
     String business;
-    String zumba;
-    String yoga;
-    String pass;
-    String yearly;
+    static final String zumba = ZUMBA;
+    static final String yoga = ZUMBA_GOLD;
+    static final String pass = CARD;
+    static final String yearly = YEARLY;
 
     @BeforeEach
     void business() {
         mailbox.clear();
         business = "studio-" + System.nanoTime();
-        wiremock.register(get(urlPathEqualTo("/tenants/" + business)).willReturn(okJson("""
-                {"id":"%1$s","name":"Studio Été","demo":false,"currency":"CHF",
-                 "hosts":[{"host":"%1$s.example.test","portal":"WWW"}],
-                 "brand":{"defaultLanguage":"fr","languages":["fr","de","en"],"contact":{"email":"hello@studio.test"}}}""".formatted(business))));
-        zumba = article("Zumba", "", "SESSION");
-        yoga = article("Yoga", "", "SESSION");
-        pass = article("Carte 10", "\"quota\":{\"min\":0,\"max\":10},", "PASS", "THREE_MONTHS");
-        yearly = article("Annuel", "", "SUBSCRIPTION", "ONE_YEAR");
         as(business).contentType("application/json").body("""
                 {"sessions":["%s","%s"],"clientsMayInvite":true,"perClientPerYear":5}""".formatted(zumba, yoga))
                 .when().put("/invitation-settings").then().statusCode(200);
-    }
-
-    private String article(String name, String more, String... tags) {
-        var id = UUID.randomUUID().toString();
-        wiremock.register(get(urlPathEqualTo("/articles/" + id)).willReturn(okJson("""
-                {"id":{"id":"%s"},"name":{"content":"%s"},%s"profile":[%s]}""".formatted(id, name, more,
-                String.join(",", List.of(tags).stream().map("{\"name\":\"%s\"}"::formatted).toList())))));
-        return id;
     }
 
     private ValidatableResponse settings(boolean invitations, String gifts) {
@@ -231,7 +214,7 @@ class RewardFlowTest {
 
         String reward = earned(client).extract().path("[0].id");
         choose(reward, friend, yoga).statusCode(404).body("code", equalTo("RewardUnknown"));
-        choose(reward, client, article("Boxe", "", "SESSION")).statusCode(422).body("code", equalTo("SessionNotOffered"));
+        choose(reward, client, BOOTCAMP).statusCode(422).body("code", equalTo("SessionNotOffered"));
         choose(reward, client, yoga).statusCode(204);
         choose(reward, client, yoga).statusCode(204);
         choose(reward, client, zumba).statusCode(409).body("code", equalTo("RewardNotOpen"));
@@ -316,14 +299,14 @@ class RewardFlowTest {
         subscriptions(client).body("$", hasSize(2), "findAll { it.reward }.size()", equalTo(1), "find { it.reward }.credits", equalTo(2),
                 "find { it.reward }.offered", equalTo(false), "find { it.reward }.articleId.id", equalTo(pass),
                 "find { it.reward }.validity.from", equalTo(LocalDate.now().toString()),
-                "find { it.reward }.validity.to", equalTo(LocalDate.now().plusMonths(3).minusDays(1).toString()));
+                "find { it.reward }.validity.to", equalTo(LocalDate.now().plusYears(1).minusDays(1).toString()));
         earned(client).body("$", hasSize(1), "[0].kind", equalTo("SESSIONS"), "[0].amount", equalTo(2), "[0].state", equalTo("GIVEN"),
-                "[0].articleName", equalTo("Carte 10"), "[0].chooseBefore", nullValue());
+                "[0].articleName", equalTo("10-session group card"), "[0].chooseBefore", nullValue());
         tell();
-        assertThat(mailbox.getMailsSentTo(address).getLast().getText()).contains("Carte 10 : 2 séances offertes");
+        assertThat(mailbox.getMailsSentTo(address).getLast().getText()).contains("10-session group card : 2 séances offertes");
         // they go on buying the same pass after the one they hold
         accept(offered(OWNER, pass), client);
-        assertThat(subscriptions(client).extract().jsonPath().<String>getList("validity.from")).contains(LocalDate.now().plusMonths(3).toString());
+        assertThat(subscriptions(client).extract().jsonPath().<String>getList("validity.from")).contains(LocalDate.now().plusYears(1).toString());
     }
 
     @Test

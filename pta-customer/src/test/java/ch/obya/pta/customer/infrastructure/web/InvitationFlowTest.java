@@ -12,15 +12,14 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.github.tomakehurst.wiremock.client.WireMock;
-
 import tools.jackson.databind.ObjectMapper;
 
-import io.quarkiverse.wiremock.devservice.ConnectWireMock;
 import io.quarkus.mailer.MockMailbox;
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.ValidatableResponse;
 
+import ch.obya.pta.acceptance.MicrocksResource;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.domain.aggregate.Invitation;
@@ -30,27 +29,24 @@ import ch.obya.pta.customer.domain.util.Samples;
 import ch.obya.pta.customer.domain.vo.EmailAddress;
 import ch.obya.pta.customer.domain.vo.InvitationSettings;
 
+import static ch.obya.pta.customer.Articles.CARD;
+import static ch.obya.pta.customer.Articles.ZUMBA;
+import static ch.obya.pta.customer.Articles.ZUMBA_GOLD;
 import static ch.obya.pta.customer.Tenancy.as;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
-import static com.github.tomakehurst.wiremock.client.WireMock.serverError;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 
-/** Invitations by e-mail and what their links give. A business of its own per test; pta-shopping, pta-tenant stubbed. */
+/** Invitations by e-mail and what their links give. A business of its own per test; pta-shopping and pta-tenant played by Microcks. */
 @QuarkusTest
-@ConnectWireMock
+@QuarkusTestResource(MicrocksResource.class)
 class InvitationFlowTest {
 
     static final Duration AWAIT = Duration.ofSeconds(10);
     static final String OWNER = "{\"kind\":\"OWNER\",\"id\":\"account-1\",\"name\":\"Lia\"}";
     static final String COACH = "{\"kind\":\"COACH\",\"id\":\"account-2\",\"name\":\"Marco\"}";
-
-    WireMock wiremock;
 
     @Inject
     MockMailbox mailbox;
@@ -64,29 +60,12 @@ class InvitationFlowTest {
     Tenants tenants;
 
     String business;
-    String zumba;
+    static final String zumba = ZUMBA;
 
     @BeforeEach
     void business() {
         mailbox.clear();
-        business = "studio-" + System.nanoTime();
-        register(business, false);
-        zumba = article("Zumba", "SESSION");
-    }
-
-    private void register(String slug, boolean demo) {
-        wiremock.register(get(urlPathEqualTo("/tenants/" + slug)).willReturn(okJson("""
-                {"id":"%1$s","name":"Studio \\"Été\\", Lausanne","demo":%2$s,"currency":"CHF",
-                 "hosts":[{"host":"office.example.test","portal":"BACKOFFICE"},{"host":"%1$s.example.test","portal":"WWW"}],
-                 "brand":{"defaultLanguage":"fr","languages":["fr","de"],"contact":{"email":"hello@studio.test"}}}"""
-                .formatted(slug, demo))));
-    }
-
-    private String article(String name, String tag) {
-        var id = UUID.randomUUID().toString();
-        wiremock.register(get(urlPathEqualTo("/articles/" + id)).willReturn(okJson("""
-                {"id":{"id":"%s"},"name":{"content":"%s"},"profile":[{"name":"%s"}]}""".formatted(id, name, tag))));
-        return id;
+        business = "quoted-" + System.nanoTime();
     }
 
     private ValidatableResponse settings(boolean clients, int perYear, String... sessions) {
@@ -192,7 +171,7 @@ class InvitationFlowTest {
         var address = address();
         invite(address, OWNER).statusCode(201);
         accept(token(address), customer(address()), zumba, false).statusCode(409).body("code", equalTo("InvitationForNewClients"));
-        accept(token(address), customer(address()), article("Yoga", "SESSION"), true).statusCode(422).body("code", equalTo("SessionNotOffered"));
+        accept(token(address), customer(address()), ZUMBA_GOLD, true).statusCode(422).body("code", equalTo("SessionNotOffered"));
         lookUp(token(address)).body("state", equalTo("SENT"));
     }
 
@@ -203,14 +182,16 @@ class InvitationFlowTest {
         invite(address, OWNER).statusCode(201);
         var token = token(address);
         var guest = customer(address());
-        wiremock.register(get(urlPathEqualTo("/articles/" + zumba)).willReturn(serverError()));
-        accept(token, guest, zumba, true).statusCode(502);
+        MicrocksResource.articlesAnswer(503);
+        try {
+            accept(token, guest, zumba, true).statusCode(502);
+        } finally {
+            MicrocksResource.inOrder();
+        }
         // the link is theirs already
         accept(token, customer(address()), zumba, true).statusCode(409);
         passes(guest).body("$", hasSize(0));
 
-        wiremock.register(get(urlPathEqualTo("/articles/" + zumba)).willReturn(okJson("""
-                {"name":{"content":"Zumba"},"profile":[{"name":"SESSION"}]}""")));
         accept(token, guest, zumba, false).statusCode(200).body("passGiven", equalTo(true));
 
         // interrupted after the pass was given, before it was written down
@@ -347,11 +328,10 @@ class InvitationFlowTest {
         as(business).when().get("/invitation-settings").then().statusCode(200)
                 .body("obstacle", equalTo("NO_SESSION"), "clientsMayInvite", equalTo(false), "perClientPerYear", equalTo(5));
         invite(address(), OWNER).statusCode(409).body("code", equalTo("InvitationsUnavailable"));
-        settings(false, 5, article("Carte", "PASS")).statusCode(422).body("code", equalTo("NotASession"));
+        settings(false, 5, CARD).statusCode(422).body("code", equalTo("NotASession"));
         settings(false, 0, zumba).statusCode(400);
 
         business = "demo-" + System.nanoTime();
-        register(business, true);
         settings(false, 5, zumba).body("obstacle", equalTo("DEMO"));
         invite(address(), OWNER).statusCode(409);
         assertThat(mailbox.getTotalMessagesSent()).isZero();
@@ -373,7 +353,6 @@ class InvitationFlowTest {
         invite(address, OWNER).statusCode(201);
         var token = token(address);
         business = "other-" + System.nanoTime();
-        register(business, false);
         lookUp(token).statusCode(404);
         as(business).when().get("/invitations").then().body("$", hasSize(0));
         as(business).when().get("/invitation-settings").then().body("obstacle", equalTo("NO_SESSION"));

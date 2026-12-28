@@ -81,6 +81,10 @@ public class ArticleResource {
     @RestLink(rel = "self")
     @GET
     @Path("{id}")
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @org.eclipse.microprofile.openapi.annotations.media.Content(mediaType = "application/json", schema = @Schema(implementation = ArticleDto.class)))
+    @APIResponse(responseCode = "404", description = "No such article in this business",
+            content = @org.eclipse.microprofile.openapi.annotations.media.Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<ArticleDto> get(ArticleId id) {
         return service.findOne(id).map(ArticleDto::from);
     }

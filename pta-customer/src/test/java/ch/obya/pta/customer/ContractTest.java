@@ -32,6 +32,8 @@ import io.github.microcks.testcontainers.model.TestRunnerType;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.QuarkusTestProfile;
+import io.quarkus.test.junit.TestProfile;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import tools.jackson.databind.JsonNode;
@@ -56,8 +58,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * from pta-shopping's and pta-tenant's own examples.
  */
 @QuarkusTest
-@QuarkusTestResource(value = MicrocksResource.class, restrictToAnnotatedClass = true)
+@QuarkusTestResource(MicrocksResource.class)
+@TestProfile(ContractTest.AfterTheOthers.class)
 class ContractTest {
+
+    /** Its examples buy for the seeded clients, whose passes other tests read: a profile of its own makes it run after them. */
+    public static class AfterTheOthers implements QuarkusTestProfile {
+    }
 
     static final String API = "Customer API";
     static final String VERSION = "1.0.0";
