@@ -1,0 +1,27 @@
+# pta-tenant's answers by example, for those who call it: Microcks serves them in their tests, and
+# ContractTest checks here that pta-tenant really answers so (the businesses of src/test/resources/instances). An
+# example may leave out what its readers do not need.
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
+metadata:
+  name: Tenant API
+  version: 1.0.0
+operations:
+  'GET /tenants/{id}':
+    François writes to his clients in French first:
+      request:
+        parameters:
+          id: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: francois-marques
+          name: François Marques
+          demo: false
+          hosts:
+            - { host: francois-marques.localhost, portal: WWW }
+          brand:
+            defaultLanguage: fr
+            languages: [fr, en, de]
+            contact: { email: hello@francois-marques.example }
