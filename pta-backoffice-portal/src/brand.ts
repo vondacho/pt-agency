@@ -1,5 +1,5 @@
 import express, { type Request, type Router } from 'express';
-import { type Asset, isStatus, problem, relayDetail, seg, tenantOf } from '@pta/portal-kit';
+import { type Asset, isStatus, Problem, problem, relayDetail, seg, tenantOf } from '@pta/portal-kit';
 import type { Json, Services } from './services.ts';
 
 const TENANT_UNAVAILABLE = 'The registry of businesses is temporarily unavailable.';
@@ -108,6 +108,20 @@ export class BrandEditor {
     return this.services.tenant;
   }
 
+  /**
+   * The change made anew on the business as it is now, when another one came since it was read (pta-tenant's 412): both
+   * are then kept, e.g. the operator's who suspends it while its owner words its brand.
+   */
+  private async again<T>(change: () => Promise<T>): Promise<T> {
+    for (let left = 2; ; left--) {
+      try {
+        return await change();
+      } catch (failure) {
+        if (left === 0 || !(failure instanceof Problem) || failure.status !== 412) throw failure;
+      }
+    }
+  }
+
   private async tenant(id: string): Promise<Json> {
     return this.tenants.get<Json>(`/tenants/${seg(id)}`).catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
   }
@@ -158,6 +172,12 @@ export class BrandEditor {
 
   /** Saves what the owner worded; what the input leaves out stays. */
   async save(req: Request, input: BrandInput | undefined) {
+    await this.again(() => this.change(req, input));
+    this.changed();
+    return this.get(req);
+  }
+
+  private async change(req: Request, input: BrandInput | undefined): Promise<void> {
     if (!input || typeof input !== 'object') throw problem(400, 'The brand is required.');
     const id = tenantOf(req);
     const [tenant, assets] = await Promise.all([this.tenant(id), this.assets(id)]);
@@ -235,8 +255,6 @@ export class BrandEditor {
 
     await this.tenants.put(`/tenants/${seg(id)}`, { body: { ...tenant, brand } })
       .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
-    this.changed();
-    return this.get(req);
   }
 
   private async writeMessages(id: string, messages: Json, assets: Asset[]) {
@@ -320,7 +338,7 @@ export class BrandEditor {
     const last = Math.max(0, ...used);
     const n = last < MAX_BANNERS ? last + 1 : [...Array(MAX_BANNERS).keys()].map((i) => i + 1).find((i) => !used.has(i))!;
     await this.put(id, `banner-${n}.${type}`, picture, type);
-    await this.keepPositions(id, tenant, banners, bannersOf(await this.assets(id)));
+    await this.keepPositions(id, banners, bannersOf(await this.assets(id)));
     this.changed();
     return this.get(req);
   }
@@ -337,7 +355,7 @@ export class BrandEditor {
     const replacement = `${name.substring(0, name.lastIndexOf('.'))}.${type}`;
     await this.put(id, replacement, picture, type);
     if (replacement !== name) await this.remove(id, name);
-    await this.keepPositions(id, tenant, before, bannersOf(await this.assets(id)), { [name]: replacement });
+    await this.keepPositions(id, before, bannersOf(await this.assets(id)), { [name]: replacement });
     this.changed();
     return this.get(req);
   }
@@ -348,20 +366,23 @@ export class BrandEditor {
     const before = bannersOf(assets);
     if (!before.some((b) => b.name === name)) throw problem(404, `No header picture ${name}.`);
     await this.remove(id, name);
-    await this.keepPositions(id, tenant, before, bannersOf(await this.assets(id)));
+    await this.keepPositions(id, before, bannersOf(await this.assets(id)));
     this.changed();
     return this.get(req);
   }
 
   /** The positions follow their pictures (pta-tenant keeps them in the pictures' order). */
-  private async keepPositions(id: string, tenant: Json, before: Asset[], after: Asset[], renamed: Record<string, string> = {}) {
-    const old: string[] = tenant.brand?.bannerPositions ?? [];
-    const byName = new Map(before.map((b, i) => [renamed[b.name] ?? b.name, old[i] ?? '']));
-    const positions = trimPositions(after.map((b) => byName.get(b.name) ?? ''));
-    if (positions.join('|') === trimPositions(old).join('|')) return;
-    const brand = { ...(tenant.brand ?? {}), bannerPositions: positions };
-    await this.tenants.put(`/tenants/${seg(id)}`, { body: { ...tenant, brand } })
-      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+  private async keepPositions(id: string, before: Asset[], after: Asset[], renamed: Record<string, string> = {}) {
+    await this.again(async () => {
+      const tenant = await this.tenant(id);
+      const old: string[] = tenant.brand?.bannerPositions ?? [];
+      const byName = new Map(before.map((b, i) => [renamed[b.name] ?? b.name, old[i] ?? '']));
+      const positions = trimPositions(after.map((b) => byName.get(b.name) ?? ''));
+      if (positions.join('|') === trimPositions(old).join('|')) return;
+      const brand = { ...(tenant.brand ?? {}), bannerPositions: positions };
+      await this.tenants.put(`/tenants/${seg(id)}`, { body: { ...tenant, brand } })
+        .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+    });
   }
 
   private async put(id: string, name: string, data: Buffer, type: string) {

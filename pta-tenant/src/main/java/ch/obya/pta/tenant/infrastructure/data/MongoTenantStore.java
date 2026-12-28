@@ -7,6 +7,7 @@ import java.util.List;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import org.bson.Document;
+import org.bson.conversions.Bson;
 import org.bson.types.Binary;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -68,10 +69,26 @@ public class MongoTenantStore implements TenantStore {
 
     @Override
     public Uni<Boolean> save(Tenant tenant) {
-        return tenants.replaceOne(Filters.eq("_id", tenant.id()), toDocument(tenant), new ReplaceOptions().upsert(true))
-                .map(result -> result.getUpsertedId() != null)
-                .onFailure(MongoTenantStore::duplicate)
-                .transform(f -> new HostTaken("A host of %s already serves another tenant's portal.".formatted(tenant.id())));
+        if (tenant.version() == null) {
+            return findOne(tenant.id()).flatMap(there -> save(tenant.withVersion(there == null ? 0L : there.version())))
+                    .onFailure(Outdated.class).retry().atMost(10);
+        }
+        var document = toDocument(tenant.withVersion(tenant.version() + 1));
+        var saved = tenant.version() == 0
+                ? tenants.insertOne(document).replaceWith(true)
+                : tenants.replaceOne(at(tenant.id(), tenant.version()), document).map(result -> {
+                    if (result.getMatchedCount() == 0) throw new Outdated(tenant.id());
+                    return false;
+                });
+        return saved.onFailure(MongoTenantStore::duplicate)
+                .transform(f -> f.getMessage().contains("_id_") ? new Outdated(tenant.id())
+                        : new HostTaken("A host of %s already serves another business's portal.".formatted(tenant.id())));
+    }
+
+    /** The tenant at this version; one stored before they were counted is at 1. */
+    private static Bson at(String id, long version) {
+        var counted = Filters.eq("version", version);
+        return Filters.and(Filters.eq("_id", id), version == 1 ? Filters.or(counted, Filters.exists("version", false)) : counted);
     }
 
     @Override
@@ -96,7 +113,9 @@ public class MongoTenantStore implements TenantStore {
                 .append("size", asset.size()).append("width", asset.width()).append("height", asset.height())
                 .append("data", new Binary(bytes)).append("updatedAt", Instant.now());
         return assets.replaceOne(Filters.eq("_id", document.get("_id")), document, new ReplaceOptions().upsert(true))
-                .replaceWith(asset);
+                // removed meanwhile: this one goes too
+                .flatMap(x -> tenants.find(Filters.eq("_id", tenant)).collect().first())
+                .flatMap(there -> there != null ? Uni.createFrom().item(asset) : removeAsset(tenant, name).replaceWith((Asset) null));
     }
 
     @Override
@@ -106,8 +125,9 @@ public class MongoTenantStore implements TenantStore {
 
     @Override
     public Uni<Boolean> remove(String tenant) {
-        return assets.deleteMany(Filters.eq("tenantId", tenant))
-                .flatMap(x -> tenants.deleteOne(Filters.eq("_id", tenant)))
+        // itself first: a file added from now on sees it gone (saveAsset)
+        return tenants.deleteOne(Filters.eq("_id", tenant))
+                .call(() -> assets.deleteMany(Filters.eq("tenantId", tenant)))
                 .map(result -> result.getDeletedCount() > 0);
     }
 
@@ -117,7 +137,8 @@ public class MongoTenantStore implements TenantStore {
             document.remove("id");
             var keyed = new Document("_id", tenant.id());
             keyed.putAll(document);
-            keyed.put("hostKeys", tenant.hosts().stream().map(h -> key(h.portal(), h.host())).toList());
+            // left out when there is none: the unique index would take an empty list for a host of its own
+            if (!tenant.hosts().isEmpty()) keyed.put("hostKeys", tenant.hosts().stream().map(h -> key(h.portal(), h.host())).toList());
             return keyed;
         } catch (JacksonException e) {
             throw new IllegalStateException(e);
@@ -128,6 +149,7 @@ public class MongoTenantStore implements TenantStore {
         var copy = new Document(document);
         copy.put("id", copy.remove("_id"));
         copy.remove("hostKeys");
+        copy.putIfAbsent("version", 1L);
         try {
             return json.readValue(copy.toJson(), Tenant.class);
         } catch (JacksonException e) {

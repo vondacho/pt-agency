@@ -64,16 +64,25 @@ public class TenantResource {
                 .onItem().ifNull().failWith(() -> new NotFoundException("No business's %s portal at %s".formatted(p, host)));
     }
 
-    /** Registers (201) or changes (200) the tenant; 409 when another's portal answers at one of its hosts. */
+    /**
+     * Registers (201) or changes (200) the tenant; 409 when another's portal answers at one of its hosts, or when a demo
+     * business would become a real one (or the reverse); 412 when sent with a version it is no longer at.
+     */
     @PUT
     @Path("{id}")
     @Consumes(MediaType.APPLICATION_JSON)
+    @APIResponseSchema(value = Tenant.class, responseCode = "200", responseDescription = "Changed")
+    @APIResponse(responseCode = "201", description = "Registered")
+    @APIResponse(responseCode = "409", description = "A host is another business's, or a demo business would become a real one or the reverse")
+    @APIResponse(responseCode = "412", description = "Changed since the version sent: read it again")
     public Uni<Response> save(@RestPath String id, ObjectNode input) throws JacksonException {
         if (input == null) throw new IllegalArgumentException("the tenant is required");
         if (input.hasNonNull("id") && !input.get("id").asText().equals(id)) throw new IllegalArgumentException("a tenant's id cannot change");
         // read here, the id from the path: the tenant's own checks then answer why it is refused
         var tenant = json.treeToValue(input.put("id", id), Tenant.class);
-        return registry.save(tenant).map(created -> Response.status(created ? 201 : 200).entity(tenant).build());
+        // not said: stays what it is
+        var demo = input.hasNonNull("demo") ? tenant.demo() : null;
+        return registry.save(tenant, demo).map(saved -> Response.status(saved.created() ? 201 : 200).entity(saved.tenant()).build());
     }
 
     @GET

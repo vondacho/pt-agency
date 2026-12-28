@@ -231,6 +231,10 @@
           },
           "demo" : {
             "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       }
@@ -311,10 +315,23 @@
           "required" : true
         },
         "responses" : {
+          "201" : {
+            "description" : "Registered"
+          },
+          "409" : {
+            "description" : "A host is another business's, or a demo business would become a real one or the reverse"
+          },
+          "412" : {
+            "description" : "Changed since the version sent: read it again"
+          },
           "200" : {
-            "description" : "OK",
+            "description" : "Changed",
             "content" : {
-              "application/json" : { }
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Tenant"
+                }
+              }
             }
           },
           "400" : {

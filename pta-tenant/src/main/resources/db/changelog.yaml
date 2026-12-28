@@ -18,3 +18,16 @@ databaseChangeLog:
             collectionName: asset
             keys: '{ "tenantId": 1, "name": 1 }'
             options: '{ "name": "asset_tenant" }'
+  - changeSet:
+      id: 1.1.0-tenant-without-host
+      author: pt-agency
+      comment: Several businesses may have no host yet; the unique index then skips them (sparse).
+      changes:
+        - dropIndex:
+            collectionName: tenant
+            keys: '{ "hostKeys": 1 }'
+            options: '{ "name": "tenant_host" }'
+        - createIndex:
+            collectionName: tenant
+            keys: '{ "hostKeys": 1 }'
+            options: '{ "name": "tenant_host", "unique": true, "sparse": true }'
