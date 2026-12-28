@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -36,11 +37,15 @@ import io.restassured.response.Response;
 import io.smallrye.mutiny.Uni;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
+import ch.obya.pta.training.application.AnamnesisRepository;
 import ch.obya.pta.training.application.PackRepository;
+import ch.obya.pta.training.domain.Anamnesis;
 import ch.obya.pta.training.domain.Pack;
+import ch.obya.pta.training.domain.Vocabulary;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -96,6 +101,42 @@ class ContractTest {
         in_lucias(() -> packs.remove(EMPTIED));
     }
 
+    @Inject
+    AnamnesisRepository profiles;
+
+    private static final String CLIENT = "20000000-0000-0000-0000-0000000000";
+    private static final UUID ALICE = UUID.fromString(CLIENT + "0a");
+    private static final UUID BOB = UUID.fromString(CLIENT + "0b");
+    private static final UUID CARLA = UUID.fromString(CLIENT + "0d");
+    private static final UUID JULIEN = UUID.fromString(CLIENT + "02");
+
+    /** Alice's profile, reviewed, and Julien's, which waits; Bob and Carla have none. */
+    private void profiles_as_told() {
+        no_profiles();
+        in_fabiens(() -> profiles.add(profile(ALICE, 1, Vocabulary.Goal.STRENGTH, Vocabulary.Level.INTERMEDIATE, 3, 60, Set.of(Vocabulary.Equipment.MAT), "I sit all day.", null)));
+        in_fabiens(() -> profiles.add(profile(ALICE, 2, Vocabulary.Goal.STRENGTH, Vocabulary.Level.INTERMEDIATE, 3, 40, Set.of(Vocabulary.Equipment.MAT), "I sit all day.",
+                new Anamnesis.Review("fabien", Instant.parse("2026-12-03T09:00:00Z"), "Weak lower back: start slowly."))));
+        in_fabiens(() -> profiles.add(profile(JULIEN, 1, Vocabulary.Goal.CARDIO, Vocabulary.Level.BEGINNER, 2, 60, Set.of(), null, null)));
+    }
+
+    /** The other tests have their own. */
+    @AfterEach
+    void no_profiles() {
+        for (var client : List.of(ALICE, BOB, CARLA, JULIEN)) in_fabiens(() -> profiles.erase(client));
+    }
+
+    private static Anamnesis profile(UUID client, int version, Vocabulary.Goal goal, Vocabulary.Level level, int weekly, int minutes,
+                                     Set<Vocabulary.Equipment> equipment, String notes, Anamnesis.Review review) {
+        var at = Instant.parse("2026-12-01T18:00:00Z");
+        var no = Stream.of(Anamnesis.Question.values()).collect(java.util.stream.Collectors.toMap(q -> q, q -> false));
+        return new Anamnesis(client, version, Set.of(goal), level, weekly, minutes, equipment, Set.of(), null, no, null, notes,
+                new Anamnesis.Consent(at, Anamnesis.CONSENT_TEXT), at, review);
+    }
+
+    private <T> void in_fabiens(Supplier<Uni<T>> work) {
+        tenants.run(TenantId.of("fabien-gerard"), work).await().atMost(Duration.ofSeconds(10));
+    }
+
     private <T> void in_lucias(Supplier<Uni<T>> work) {
         tenants.run(TenantId.of("lucia-nunez"), work).await().atMost(Duration.ofSeconds(10));
     }
@@ -104,6 +145,7 @@ class ContractTest {
     @TestFactory
     Stream<DynamicTest> answers_follow_the_contract() {
         return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
+            profiles_as_told();
             Testcontainers.exposeHostPorts(service.getPort());
             var result = MICROCKS.testEndpoint(new TestRequest.Builder()
                     .serviceId(API + ":" + VERSION)
@@ -122,11 +164,15 @@ class ContractTest {
                 .map(example -> DynamicTest.dynamicTest(example.getKey(), () -> {
                     granted(MICROCKS.getRestMockEndpoint(API, VERSION));
                     granted(service.toString().replaceAll("/$", ""));
+                    sold();
+                    profiles_as_told();
                     var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
                     var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
                     assertThat(real.statusCode()).isEqualTo(mock.statusCode());
                     var said = JSON.readTree(mock.asString());
                     var answered = JSON.readTree(real.asString());
+                    if (example.getKey().equals("Bob sends his answers")) assertThat(((ObjectNode) said).remove("submittedAt")).isNotNull();
+                    if (example.getKey().equals("Hugo bought Strength basics")) assertThat(((ObjectNode) said.get(0)).remove("at")).isNotNull();
                     assertThat(holds(answered, said)).as("answered %s, the example says %s", answered, said).isTrue();
                 })));
     }
@@ -136,6 +182,13 @@ class ContractTest {
         RestAssured.given().header("X-PTA-Tenant", "beta-studio").contentType("application/json")
                 .body("{\"pack\":\"73000000-0000-0000-0000-000000000011\",\"order\":\"0d000000-0000-0000-0000-000000000001\"}")
                 .post(base + "/licences").then().statusCode(200);
+    }
+
+    /** Hugo's pack, paid once however often it is told. */
+    private void sold() {
+        RestAssured.given().header("X-PTA-Tenant", "fabien-gerard").contentType("application/json")
+                .body("{\"customer\":\"" + CLIENT + "0c\",\"order\":\"0d000000-0000-0000-0000-000000000004\"}")
+                .post(service.toString().replaceAll("/$", "") + "/packs/73000000-0000-0000-0000-000000000001/sold").then().statusCode(200);
     }
 
     private static Response call(String base, String operation, Example example) {

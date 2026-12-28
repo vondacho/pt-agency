@@ -13,6 +13,11 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
@@ -114,6 +119,9 @@ public class InvitationResource {
     @POST
     @Path("invitations")
     @ResponseStatus(201)
+    @APIResponseSchema(value = InvitationDto.class, responseCode = "201", responseDescription = "Sent")
+    @APIResponse(responseCode = "409", description = "This address cannot be invited",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<InvitationDto> invite(NewInvitation input) {
         if (input == null || input.inviter() == null || input.inviter().kind() == null || input.inviter().id() == null) {
             throw new BadRequestException("address and inviter (kind, id) are required");

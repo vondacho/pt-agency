@@ -83,6 +83,10 @@ public class AnamnesisResource {
 
     @GET
     @Path("/customers/{customer}/anamnesis")
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnamnesisView.class)))
+    @APIResponse(responseCode = "404", description = "The client has none yet",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<AnamnesisView> current(@RestPath UUID customer) {
         return service.current(customer).map(AnamnesisView::of);
     }
@@ -98,6 +102,10 @@ public class AnamnesisResource {
     @PUT
     @Path("/customers/{customer}/anamnesis")
     @Consumes(MediaType.APPLICATION_JSON)
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnamnesisView.class)))
+    @APIResponse(responseCode = "400", description = "No consent yet, or an answer out of range",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<AnamnesisView> submit(@RestPath UUID customer, AnamnesisInput input) {
         if (input == null) throw new BadRequestException("The anamnesis is required.");
         return service.submit(customer, input.answers(customer), input.consent()).map(AnamnesisView::of);

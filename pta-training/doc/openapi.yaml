@@ -881,7 +881,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/AnamnesisView"
         "400":
-          description: Bad Request
+          description: "No consent yet, or an answer out of range"
+          content:
+            application/problem+json:
+              schema:
+                type: object
       summary: Submit
       tags:
       - Anamnesis Resource
@@ -926,6 +930,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AnamnesisView"
+        "404":
+          description: The client has none yet
+          content:
+            application/problem+json:
+              schema:
+                type: object
       summary: Current
       tags:
       - Anamnesis Resource

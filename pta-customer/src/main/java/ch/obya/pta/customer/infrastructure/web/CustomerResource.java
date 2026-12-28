@@ -1,5 +1,6 @@
 package ch.obya.pta.customer.infrastructure.web;
 
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -35,6 +36,7 @@ public class CustomerResource {
     CustomerRepository repository;
 
     @ResponseStatus(201)
+    @APIResponseSchema(value = CustomerId.class, responseCode = "201", responseDescription = "Created")
     @POST
     public Uni<CustomerId> create(CustomerDto input) {
         return service.create(

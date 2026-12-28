@@ -13,6 +13,11 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
 
@@ -83,6 +88,9 @@ public class RewardResource {
     /** The client chooses their free session: they have a pass for it, valid one month (204). */
     @POST
     @Path("rewards/{id}/choice")
+    @APIResponse(responseCode = "204", description = "Theirs")
+    @APIResponse(responseCode = "409", description = "Chosen already, or a free pass for this session is held",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Void> choose(@RestPath UUID id, Choice input) {
         if (input == null || input.client() == null || input.session() == null) throw new BadRequestException("client and session are required");
         return service.choose(id, input.client(), input.session()).replaceWithVoid();

@@ -795,8 +795,8 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "201" : {
+            "description" : "Created",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -1793,8 +1793,18 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "400" : {
+            "description" : "Not an e-mail address, or a message too long or with a link",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Offered",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -1807,9 +1817,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Bad Request"
           }
         },
         "summary" : "Offer",
@@ -2282,8 +2289,18 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "409" : {
+            "description" : "This address cannot be invited",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Sent",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -2678,8 +2695,18 @@
           "required" : true
         },
         "responses" : {
-          "201" : {
-            "description" : "Created"
+          "204" : {
+            "description" : "Theirs"
+          },
+          "409" : {
+            "description" : "Chosen already, or a free pass for this session is held",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
           },
           "400" : {
             "description" : "Bad Request"

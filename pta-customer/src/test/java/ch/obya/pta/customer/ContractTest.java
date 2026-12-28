@@ -50,6 +50,11 @@ import ch.obya.pta.customer.domain.entity.SubscriptionRequest;
 import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import ch.obya.pta.customer.domain.repository.GiftRepository;
 import ch.obya.pta.customer.domain.vo.CustomerId;
+import ch.obya.pta.customer.domain.vo.RewardSettings;
+import ch.obya.pta.customer.domain.vo.InvitationSettings;
+import ch.obya.pta.customer.domain.repository.RewardRepository;
+import ch.obya.pta.customer.domain.repository.InvitationRepository;
+import ch.obya.pta.customer.domain.aggregate.Reward;
 import ch.obya.pta.customer.domain.vo.Person;
 import ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument;
 
@@ -137,6 +142,134 @@ class ContractTest {
         save(client(CARLA, "Ms", "Carla", "Bianchi", Person.Gender.FEMALE, "+41791000013"), card);
     }
 
+    @Inject
+    InvitationRepository invitations;
+    @Inject
+    RewardRepository rewards;
+
+    private static final String ALICE = "20000000-0000-0000-0000-00000000000a";
+    private static final String JULIEN = "20000000-0000-0000-0000-000000000002";
+    private static final String MILA = "20000000-0000-0000-0000-00000000000e";
+    private static final UUID HIIT = UUID.fromString("10000000-0000-0000-0000-000000000002");
+    private static final UUID BOOTCAMP = UUID.fromString("10000000-0000-0000-0000-000000000003");
+    private static final String CARD = "50000000-0000-0000-0000-000000000004";
+    private static final List<String> NOTHING_YET = List.of("Mila has nothing yet", "Alice may invite five people", "Alice invited nobody yet", "Alice has a session to choose");
+    private static final String INVITATION = "0a000000-0000-0000-0000-00000000000";
+    private static final String REWARD = "0c000000-0000-0000-0000-00000000000";
+
+    /** What each example says happened before, among friends: invitations, gifts and rewards; here, then in Microcks. */
+    private void amongFriends(String example, boolean played) {
+        nothingAmongFriends();
+        var now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        var gone = example.equals("The sessions offered are no longer in the catalogue") ? List.of(UUID.fromString("10000000-0000-0000-0000-0000000000ff")) : List.of(HIIT, BOOTCAMP);
+        in(() -> invitations.save(new InvitationSettings(gone, true, 5, 5, 5)));
+        in(() -> rewards.save(new RewardSettings(true, Map.of(UUID.fromString(CARD), 2))));
+        if (!example.equals("Mila registers") && !example.equals("Nobody has Mila's e-mail")) {
+            var free = new CustomerDocument.SubscriptionDocument();
+            free.id = "40000000-0000-0000-0000-00000000000e";
+            free.articleId = BOOTCAMP.toString();
+            free.validFrom = LocalDate.now();
+            free.validTo = LocalDate.now().plusDays(30);
+            free.quotaMin = 0;
+            free.quotaMax = 1;
+            free.credits = 1;
+            free.offered = true;
+            var mila = client(MILA, "Ms", "Mila", "Novak", Person.Gender.FEMALE, "+41791000014");
+            if (example.equals("Mila has the free session she chose")) {
+                save(mila, free);
+                if (played) play("POST", "/invitations/acceptance", Map.of("token", "invitation-open", "customer", MILA, "session", BOOTCAMP, "registering", true));
+            }
+            else save(mila);
+        }
+        // links: the token's hash is kept
+        for (var link : Map.of("invitation-open", Invitation.Status.SENT, "invitation-used", Invitation.Status.USED,
+                "invitation-expired", Invitation.Status.SENT, "invitation-nothing-left", Invitation.Status.SENT).entrySet()) {
+            var sent = link.getKey().endsWith("expired") ? now.minus(31, ChronoUnit.DAYS) : now;
+            // from someone else, not to count among Alice's
+            invited(UUID.randomUUID(), link.getKey(), "20000000-0000-0000-0000-000000000003", "Alice", null, sent, link.getValue());
+        }
+        for (var i = 0; i < 5; i++) invited(UUID.randomUUID(), "bob-" + i, BOB, "Bob", null, now, Invitation.Status.USED);
+        var cancelled = example.equals("Alice's invitation is cancelled");
+        if (cancelled || List.of("Alice's friend has not answered yet", "Alice may invite four more", "Alice cancels her invitation").contains(example)) {
+            invited(UUID.fromString(INVITATION + 1), "alice", ALICE, "Alice", "pia@example.ch", now, cancelled ? Invitation.Status.CANCELLED : Invitation.Status.SENT);
+            if (played) play("POST", "/invitations", Map.of("address", "pia@example.ch", "language", "en", "inviter", Map.of("kind", "CUSTOMER", "id", ALICE)));
+            if (played && cancelled) play("DELETE", "/invitations/" + INVITATION + 1, null);
+        }
+        offered("8", JULIEN, "Julien", Gift.Status.SENT, null, now);
+        offered("a", ALICE, "Alice", Gift.Status.SENT, "Happy birthday!", now);
+        if (example.startsWith("Alice's card")) {
+            in(() -> gifts.remove(UUID.fromString(GIFT + 1)));
+            var kept = example.endsWith("no more") ? Gift.Status.CANCELLED : Gift.Status.UNPAID;
+            offered("1", ALICE, "Alice", kept, null, now);
+            if (played) play("POST", "/gifts", Map.of("address", "elena@example.ch", "language", "en", "message", "", "article", CARD, "giver", Map.of("kind", "CUSTOMER", "id", ALICE)));
+            if (played && kept == Gift.Status.CANCELLED) play("DELETE", "/gifts/" + GIFT + 1, null);
+        }
+        earned(1, ALICE, now, example.equals("Alice chose her session"));
+        earned(2, HUGO, now, false);
+        if (played && example.equals("Alice chose her session")) play("POST", "/rewards/" + REWARD + 1 + "/choice", Map.of("client", ALICE, "session", HIIT));
+    }
+
+    private void invited(UUID id, String token, String by, String name, String address, Instant at, Invitation.Status status) {
+        var used = status == Invitation.Status.USED;
+        in(() -> invitations.add(new Invitation(id, hash(token), "key-" + token, address,
+                new Invitation.Inviter(Invitation.Inviter.Kind.CUSTOMER, by, name), "en", List.of(HIIT, BOOTCAMP), at, at.plus(Invitation.VALIDITY), status,
+                used ? UUID.fromString("20000000-0000-0000-0000-000000000005") : null, used ? at : null, used ? HIIT : null, used)));
+    }
+
+    private void offered(String n, String by, String name, Gift.Status status, String message, Instant at) {
+        var paid = status == Gift.Status.SENT;
+        in(() -> gifts.add(new Gift(UUID.fromString(GIFT + n), hash(GIFT + n), "elena@example.ch", new Invitation.Inviter(Invitation.Inviter.Kind.CUSTOMER, by, name),
+                "en", message, new Gift.Item(UUID.fromString(CARD), "10-session group card", "P1Y", 10), at, paid ? at : null, paid ? at.plus(300, ChronoUnit.DAYS) : null,
+                status, paid ? 1 : 0, paid, null, paid ? PAYMENT + n : null, null, null, false, null, null)));
+    }
+
+    private void earned(int n, String client, Instant at, boolean chosen) {
+        var reward = reward(n, client, at, chosen);
+        if (!in(() -> rewards.add(reward))) in(() -> rewards.change(reward.id(), r -> reward));
+    }
+
+    private static Reward reward(int n, String client, Instant at, boolean chosen) {
+        return new Reward(UUID.fromString(REWARD + n), Reward.Source.INVITATION, UUID.fromString(client),
+                UUID.fromString("20000000-0000-0000-0000-000000000005"), Reward.Kind.SESSION, chosen ? HIIT : null, null, 1, List.of(HIIT, BOOTCAMP), at,
+                chosen ? Reward.Status.GIVEN : Reward.Status.TO_CHOOSE, chosen ? LocalDate.now() : null, chosen ? LocalDate.now().plusMonths(1).minusDays(1) : null, true, at);
+    }
+
+    /** Nothing is left of it: not for the next example, nor for the other tests. */
+    @AfterEach
+    void nothingAmongFriends() {
+        in(() -> invitations.save(InvitationSettings.DEFAULT));
+        in(() -> rewards.save(RewardSettings.DEFAULT));
+        for (var i : in(() -> invitations.all())) in(() -> invitations.remove(i.id()));
+        for (var g : in(() -> gifts.all())) if (!g.id().toString().matches(GIFT + "[1-7]")) in(() -> gifts.remove(g.id()));
+        // a reward is never removed: these become nobody's
+        for (var n : List.of(1, 2)) {
+            var id = UUID.fromString(REWARD + n);
+            if (in(() -> rewards.findOne(id)) != null) in(() -> rewards.change(id, r -> reward(n, "0f000000-0000-0000-0000-000000000000", r.earnedAt(), true)));
+        }
+        for (var c : in(customers::findAll)) {
+            if (c.state().emailAddress() != null && "mila@example.ch".equals(c.state().emailAddress().address())) in(() -> customers.remove(c.id()));
+        }
+    }
+
+    private <T> T in(java.util.function.Supplier<io.smallrye.mutiny.Uni<T>> work) {
+        return tenants.run(TenantId.of(Tenancy.FABIEN), work).await().atMost(Duration.ofSeconds(10));
+    }
+
+    private static String hash(String token) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes()));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Asked from Microcks, for it to remember. */
+    private static void play(String method, String path, Map<String, ?> body) {
+        var request = RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN);
+        if (body != null) request.contentType("application/json").body(body);
+        assertThat(request.request(method, MICROCKS.getRestMockEndpoint(API, VERSION) + path).statusCode()).isBetween(200, 299);
+    }
+
     /** Bob, who never bought anything; he may have asked for the monthly pass. */
     private void bob(boolean asked) {
         var bob = client(BOB, "Mr", "Bob", "Keller", Person.Gender.MALE, "+41797654321");
@@ -206,6 +339,7 @@ class ContractTest {
     Stream<DynamicTest> answers_follow_the_contract() {
         return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
             bob(operation.startsWith("DELETE"));
+            amongFriends(first(operation), false);
             Testcontainers.exposeHostPorts(service.getPort());
             var result = MICROCKS.testEndpoint(new TestRequest.Builder()
                     .serviceId(API + ":" + VERSION)
@@ -220,12 +354,18 @@ class ContractTest {
     /** The service's own answer holds all that the example says. */
     @TestFactory
     Stream<DynamicTest> examples_are_what_the_service_answers() {
-        return operations().entrySet().stream().flatMap(operation -> operation.getValue().entrySet().stream()
-                .map(example -> DynamicTest.dynamicTest(example.getKey(), () -> {
+        return operations().entrySet().stream().flatMap(operation -> operation.getValue().entrySet().stream().map(example -> Map.entry(operation.getKey(), example)))
+                // what nothing happened to yet comes first: Microcks forgets nothing
+                .sorted(java.util.Comparator.comparing(one -> !NOTHING_YET.contains(one.getValue().getKey())))
+                .map(one -> {
+                    var operation = one.getKey();
+                    var example = one.getValue();
+                    return DynamicTest.dynamicTest(example.getKey(), () -> {
                     asTold(example.getKey());
-                    var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
-                    var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
-                    assertThat(real.statusCode()).isEqualTo(mock.statusCode());
+                    amongFriends(example.getKey(), true);
+                    var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation, example.getValue());
+                    var real = call(service.toString().replaceAll("/$", ""), operation, example.getValue());
+                    assertThat(real.statusCode()).as(real.asString()).isEqualTo(mock.statusCode());
                     var said = JSON.readTree(mock.asString());
                     var answered = JSON.readTree(real.asString());
                     if (example.getKey().equals("Bob asks for the monthly pass")) {
@@ -233,8 +373,26 @@ class ContractTest {
                         assertThat(answered.get("id")).isNotNull();
                         ((ObjectNode) said).remove("id");
                     }
+                    forget(said, answered, List.of("POST /customers", "POST /invitations", "POST /gifts").contains(operation));
                     assertThat(holds(answered, said)).as("answered %s, the example says %s", answered, said).isTrue();
-                })));
+                    });
+                });
+    }
+
+    /** What each answer has of its own: the moment, and the id of what was just made. */
+    private static void forget(JsonNode said, JsonNode answered, boolean made) {
+        for (var one : said.isArray() ? said.valueStream().toList() : List.of(said)) {
+            if (!(one instanceof ObjectNode object)) continue;
+            for (var moment : List.of("sentAt", "createdAt", "expiresAt", "earnedAt", "chooseBefore")) {
+                if (object.remove(moment) != null && !said.isArray()) assertThat(answered.get(moment)).as(moment).isNotNull();
+            }
+            if (made && object.remove("id") != null) assertThat(answered.get("id")).isNotNull();
+        }
+    }
+
+    /** The operation's first example, whose story fits the others. */
+    private static String first(String operation) {
+        return operations().get(operation).keySet().iterator().next();
     }
 
     /** Microcks remembers what was asked from it only: Alice holds the unlimited pass, her gifts were paid, cancelled or used. */

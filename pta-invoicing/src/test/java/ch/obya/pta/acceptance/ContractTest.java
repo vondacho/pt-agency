@@ -73,20 +73,30 @@ class ContractTest {
         MICROCKS.importAsSecondaryArtifact(Path.of("doc/metadata.yaml").toFile());
     }
 
-    /** What Bob paid for. */
+    /** What Bob, Alice, Julien and Hugo paid for. */
     @BeforeEach
     void orders() {
         order(1, World.CARD, "10-session group card", 22000, Order.Status.ACTIVATED);
         order(2, "50000000-0000-0000-0000-000000000003", "Monthly group pass", 13900, Order.Status.REFUNDED);
         order(3, World.PERSONAL_TRAINING, "Personal training", 7000, Order.Status.ACTIVATED);
+        order(7, "0a", World.CARD, "10-session group card", 22000, Order.Status.ACTIVATED);
+        order(8, "02", World.CARD, "10-session group card", 22000, Order.Status.ACTIVATED);
+        order(9, "0c", "60000000-0000-0000-0000-000000000004", "Mobility at home, on video", 4900, Order.Status.ACTIVATED);
     }
 
     private void order(int n, String article, String name, long amount, Order.Status status) {
+        order(n, "0b", article, name, amount, status);
+    }
+
+    private void order(int n, String client, String article, String name, long amount, Order.Status status) {
         var id = UUID.fromString("0d000000-0000-0000-0000-00000000000" + n);
-        var now = Instant.now();
-        var order = new Order(id, BOB, UUID.fromString(article), name, amount, "chf", LocalDate.now(), now, status, "cs_" + id, null, now,
+        var now = n == 9 ? Instant.parse("2026-12-01T10:00:00Z") : Instant.now();
+        var order = new Order(id, UUID.fromString("20000000-0000-0000-0000-0000000000" + client), UUID.fromString(article), name, amount, "chf", LocalDate.now(), now, status, "cs_" + id, null, now,
                 status == Order.Status.ACTIVATED ? now : null, 0, null);
         if (n == 3) order.appointment(UUID.fromString("ec000000-0000-0000-0000-000000000006"), "REMOTE", null);
+        if (n == 7) order.gift(UUID.fromString("0e000000-0000-0000-0000-000000000005"), null);
+        if (n == 8) order.gift(UUID.fromString("0e000000-0000-0000-0000-000000000008"), null);
+        if (n == 9) order.digital(true);
         tenants.run(TenantId.of(Tenancy.FABIEN), () -> orders.findOne(id)
                 .flatMap(there -> there == null ? orders.save(order) : orders.save(there))).await().atMost(Duration.ofSeconds(10));
     }
@@ -132,10 +142,10 @@ class ContractTest {
     /** The page Microcks sends Bob to knows where he goes next, his order named. */
     @TestFactory
     Stream<DynamicTest> the_page_to_pay_on_tells_where_to_go_next() {
-        return Stream.of("POST /checkouts", "POST /checkouts/appointments").map(operation -> DynamicTest.dynamicTest(operation, () -> {
+        return Stream.of("POST /checkouts", "POST /checkouts/appointments", "POST /checkouts/gifts").map(operation -> DynamicTest.dynamicTest(operation, () -> {
             var opened = call(played(), operation, operations().get(operation).values().iterator().next()).jsonPath();
             assertThat(opened.getString("checkoutUrl")).isEqualTo("http://payment.test/pay?success=http%3A%2F%2Fshop.test%2Fshop%2Fpayment%3Forder%3D"
-                    + opened.getString("id") + "&cancel=http%3A%2F%2Fshop.test%2Fshop%3Fpayment%3Dcancelled");
+                    + opened.getString("id") + "&cancel=http%3A%2F%2Fshop.test%2F" + (operation.endsWith("gifts") ? "%3Fgift%3Dunpaid" : "shop%3Fpayment%3Dcancelled"));
         }));
     }
 

@@ -3,7 +3,8 @@
 #
 # Bob, at Fabien Gérard's: he pays for the 10-session card and gets it, for the monthly pass which can no longer be given (he is
 # refunded), and for a training in the slot held for him. He pays on the page at checkoutUrl, Stripe's in reality; here an
-# address that exists nowhere, which tells where he goes next: paid, or back.
+# address that exists nowhere, which tells where he goes next: paid, or back. Alice pays there for a card she offers, Julien did
+# before, and Hugo bought a video course.
 apiVersion: mocks.microcks.io/v1alpha1
 kind: APIExamples
 metadata:
@@ -85,6 +86,17 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: 0d000000-0000-0000-0000-000000000003, customer: 20000000-0000-0000-0000-00000000000b, article: 10000000-0000-0000-0000-000000000001, articleName: Personal training, amount: 7000, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: ACTIVATED, appointment: ec000000-0000-0000-0000-000000000006, format: REMOTE }
+    Alice's gift is paid and on its way:
+      request:
+        parameters:
+          id: 0d000000-0000-0000-0000-000000000007
+          customer: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-000000000007, customer: 20000000-0000-0000-0000-00000000000a, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-000000000005, refunding: false }
   'GET /customers/{id}/orders':
     Bob paid for a card, a pass and a training:
       request:
@@ -109,3 +121,35 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+    Hugo bought the video course:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0d000000-0000-0000-0000-000000000009, customer: 20000000-0000-0000-0000-00000000000c, article: 60000000-0000-0000-0000-000000000004, articleName: 'Mobility at home, on video', amount: 4900, currency: chf, createdAt: '2026-12-01T10:00:00Z', paidAt: '2026-12-01T10:00:00Z', status: ACTIVATED, digital: true, refunding: false }
+  'POST /checkouts/gifts':
+    Alice goes to pay for the card she offers:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { gift: 0e000000-0000-0000-0000-000000000009, giver: 20000000-0000-0000-0000-00000000000a, successUrl: 'http://shop.test/shop/payment?order={order}', cancelUrl: 'http://shop.test/?gift=unpaid' }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-000000000007, customer: 20000000-0000-0000-0000-00000000000a, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: PENDING, gift: '{{gift}}', checkoutUrl: '{{page}}' }
+  'GET /orders/gifts':
+    Julien paid for a gift:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0d000000-0000-0000-0000-000000000008, customer: 20000000-0000-0000-0000-000000000002, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-000000000008, refunding: false }

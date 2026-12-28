@@ -26,3 +26,43 @@ operations:
       if (store.get(holds) == null) store.put(holds, paid.order, 3600)
       requestContext.order = store.get(holds)
       return "A studio paid for Lucia's pack"
+  # a profile is there once sent, until it is erased
+  'GET /customers/{customer}/anamnesis':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      requestContext.customer = customer
+      def kept = store.get("profile:" + customer)
+      if (kept == "erased") return "Bob has no profile yet"
+      if (customer == "20000000-0000-0000-0000-00000000000a") return "Alice's profile was reviewed, for sessions of 40 minutes"
+      return kept == "sent" || customer == "20000000-0000-0000-0000-000000000002" ? "Julien's profile waits for his coach" : "Bob has no profile yet"
+  'PUT /customers/{customer}/anamnesis':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      requestContext.customer = customer
+      def weekly = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).sessionsPerWeek
+      if (weekly != null && (weekly < 1 || weekly > 14)) return "Nobody trains twenty times a week"
+      store.put("profile:" + customer, "sent", 3600)
+      return "Bob sends his answers"
+  'DELETE /customers/{customer}/anamnesis':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      store.put("profile:" + customer, "erased", 3600)
+      return "Julien erases his profile"
+  'GET /customers/{customer}/programs/followed':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      return customer == "20000000-0000-0000-0000-00000000000a" ? "Alice follows her coach's programme" : "Bob follows none"
+  'GET /customers/{customer}/packs':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      return customer == "20000000-0000-0000-0000-00000000000c" ? "Hugo bought Strength basics" : "Carla bought none"
