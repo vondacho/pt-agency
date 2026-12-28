@@ -32,3 +32,18 @@ databaseChangeLog:
                 updated_at timestamptz not null,
                 primary key (tenant_id, article, content)
               );
+  - changeSet:
+      id: 1.2.0-article-name-unique
+      author: pt-agency
+      comment: >
+        A name is unique within a business, also for two articles written at the same moment. Not applied while a
+        business has two of the same name (tried again at each start): rename one of them.
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 0
+            sql: >
+              select count(*) from (select 1 from article group by tenant_id, lower(data->>'name') having count(*) > 1) same_name
+      changes:
+        - sql:
+            sql: create unique index article_unique_name on article (tenant_id, lower(data->>'name'));

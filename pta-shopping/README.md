@@ -2,10 +2,14 @@
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/shopping.yml/badge.svg)
 The articles of each business: sessions, appointments, subscriptions and passes, with what each gives access to.
 Every call names its business in the `X-PTA-Tenant` header (see [pta-common](../pta-common/README.md#tenants)); a
-business never sees another's articles but those offered to businesses, and an article's name is unique within its business. In dev and test,
+business never sees another's articles but those offered to businesses, and an article's name is unique within its business,
+those no longer on sale included. In dev and test,
 `DevSeed` writes François Marques' catalogue (personal training, and two trials: "Trial week" for his group courses,
 "Personal training trial", one session at 20) and Luisa Castañeda's (Zumba classes and cards, and "Cours d'essai", her
 trial).
+
+**On sale** between two days, or for good. Closing an article (`DELETE`) makes yesterday its last day: it is no longer sold,
+from now on, and stays readable for those who hold it; one that ended before keeps its days. `?force=true` removes it.
 
 **A trial**: a pass whose profile has the tag `TRIAL` (e.g. one class, at a reduced price) lets someone try the
 business; pta-customer sells it to newcomers only, and the shop of pta-customers-portal shows it first, to them only.
@@ -48,8 +52,15 @@ dev catalogue offers the bottle (CHF 16) and the warm-up video (CHF 40).
 change (`PUT`) without `translations` keeps them, `{}` removes them. The own name alone is unique, searched by, and
 copied to sessions, orders and payments.
 
+## Tests
+
+`AcceptanceTest` runs the scenarios of `src/test/resources/features` through the API, and writes
+`target/cucumber/pta-shopping.html`: what is on sale, what a pass opens, products, digital products, offers between
+businesses. `ContractTest` checks that the service answers what [its examples](doc/examples.yaml) say: Microcks plays them
+in the other services' scenarios ([why](../docs/architecture/0015-acceptance-tests.md)).
+
 ## Storage
 
 PostgreSQL, schema `shopping` (see [pta-storage](../pta-storage/README.md)): `article`, an article as a JSONB
-document, and `article_file`, a digital product's file as `bytea`. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_SHOPPING_DB_USER`,
+document (its name unique within the business, the index created once no two are the same), and `article_file`, a digital product's file as `bytea`. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_SHOPPING_DB_USER`,
 `PTA_SHOPPING_DB_PASSWORD`. `mvn verify -Pmongodb` builds and tests the MongoDB adapter instead.

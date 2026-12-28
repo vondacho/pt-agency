@@ -79,6 +79,13 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         this(ArticleId.create(), name, description, validity, profile, grants, quota, price);
     }
 
+    /** Nothing is sold below zero; free is a price. Checked when it is set: what was stored before stays readable. */
+    public static void checkPrice(Price price) {
+        if (price != null && (price.value() == null || !(price.value() >= 0))) {
+            throw ch.obya.pta.shopping.domain.util.ArticleProblem.PriceInvalid.toException(price.value()).get();
+        }
+    }
+
     /** A PROGRAM article names the template it sells; no other article does. */
     public static void checkProgram(Set<Tag> profile, java.util.UUID program) {
         var isProgram = profile != null && profile.contains(Tag.Default.PROGRAM.toTag());
@@ -98,8 +105,12 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         return state.toBuilder().build();
     }
 
+    /** No longer sold, from now on: yesterday was its last day at most; one that ended before keeps its days. */
     public Article close() {
-        state = state.toBuilder().validity(state.validity().closeNow()).build();
+        var yesterday = LocalDate.now().minusDays(1);
+        var days = state.validity();
+        if (days.to() != null && !days.to().isAfter(yesterday)) return this;
+        state = state.toBuilder().validity(new Validity(days.from().isAfter(yesterday) ? yesterday : days.from(), yesterday)).build();
         andEvent(new ArticleModified(id));
         return this;
     }
@@ -126,6 +137,7 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         }
 
         public Modifier price(Price price) {
+            checkPrice(price);
             if (price != null) stateBuilder.price(price);
             return this;
         }

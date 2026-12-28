@@ -48,3 +48,15 @@ databaseChangeLog:
             collectionName: article_file
             keys: '{ "tenantId": 1, "article": 1 }'
             options: '{ "name": "article_file_article" }'
+  - changeSet:
+      id: 4.0.0-article-name-unique
+      author: pt-agency
+      comment: A name is unique within a business, also for two articles written at the same moment.
+      changes:
+        - dropIndex:
+            collectionName: article
+            keys: '{ "tenantId": 1, "name": 1 }'
+        - createIndex:
+            collectionName: article
+            keys: '{ "tenantId": 1, "name": 1 }'
+            options: '{ "name": "article_unique_name", "unique": true }'

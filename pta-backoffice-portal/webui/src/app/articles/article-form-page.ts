@@ -38,6 +38,8 @@ export class ArticleFormPage {
   protected readonly error = signal('');
   protected readonly saved = signal('');
   protected readonly onSale = signal<boolean | null>(null);
+  /** on sale, or to be: there is something to close */
+  protected readonly closable = signal(true);
   protected readonly isNew = computed(() => !this.id());
 
   protected readonly form = this.fb.group({
@@ -203,12 +205,17 @@ export class ArticleFormPage {
       this.grants.set(a.grants ?? []);
       this.soldOut.set(a.soldOut ?? false);
       this.contents.set(a.contents ?? []);
-      this.onSale.set(a.onSale ?? null);
+      this.showSale(a);
     } catch (e) {
       this.error.set(problemDetail(e));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private showSale(a: Article) {
+    this.onSale.set(a.onSale ?? null);
+    this.closable.set(a.onSale !== false || a.validFrom > today());
   }
 
   protected async save() {
@@ -252,7 +259,7 @@ export class ArticleFormPage {
       const result = await this.service.save(article);
       this.saved.set(t('article.saved', { name: result.name }));
       if (!article.id) await this.router.navigate(['/articles', result.id]);
-      else this.onSale.set(result.onSale ?? null);
+      else this.showSale(result);
     });
   }
 

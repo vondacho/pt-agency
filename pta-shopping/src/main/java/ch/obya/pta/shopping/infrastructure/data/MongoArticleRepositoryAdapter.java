@@ -3,6 +3,7 @@ package ch.obya.pta.shopping.infrastructure.data;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -10,6 +11,7 @@ import jakarta.inject.Inject;
 
 import org.bson.conversions.Bson;
 
+import com.mongodb.MongoWriteException;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.ReplaceOptions;
 
@@ -20,6 +22,7 @@ import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.common.util.search.AttributeFilter;
 import ch.obya.pta.shopping.domain.aggregate.Article;
 import ch.obya.pta.shopping.domain.repository.ArticleRepository;
+import ch.obya.pta.shopping.domain.util.ArticleProblem;
 import ch.obya.pta.shopping.domain.vo.ArticleId;
 import ch.obya.pta.shopping.domain.vo.Tag;
 
@@ -31,6 +34,11 @@ import ch.obya.pta.shopping.domain.vo.Tag;
 @ApplicationScoped
 @IfBuildProfile("mongodb")
 public class MongoArticleRepositoryAdapter implements ArticleRepository {
+
+    private static final int ATTEMPTS = 5;
+    private static final int DUPLICATE_KEY = 11000;
+    /** See db/changelog.yaml. */
+    private static final String UNIQUE_NAME = "article_unique_name";
 
     @Inject
     TenantContext tenant;
@@ -70,11 +78,48 @@ public class MongoArticleRepositoryAdapter implements ArticleRepository {
     /** An upsert filtered on the tenant too: an id taken by another tenant fails on the key, it is never replaced. */
     @Override
     public Uni<ArticleId> save(ArticleId id, Article.State state) {
+        return MongoArticleEntity.<MongoArticleEntity>find(scoped(byId(id))).firstResult()
+                .flatMap(found -> MongoArticleEntity.<MongoArticleEntity>mongoCollection()
+                        .replaceOne(scoped(byId(id)), document(id, state, found == null ? 1 : found.version + 1), new ReplaceOptions().upsert(true)))
+                .onFailure(MongoArticleRepositoryAdapter::nameTaken).transform(f -> alreadyExisting(state))
+                .replaceWith(id);
+    }
+
+    @Override
+    public Uni<Article> change(ArticleId id, Consumer<Article> change) {
+        return change(id, change, ATTEMPTS);
+    }
+
+    private Uni<Article> change(ArticleId id, Consumer<Article> change, int attempts) {
+        return MongoArticleEntity.<MongoArticleEntity>find(scoped(byId(id))).firstResult()
+                .onItem().ifNotNull().transformToUni(found -> {
+                    var article = found.toDomain();
+                    change.accept(article);
+                    // one stored before there were versions has none
+                    var unchanged = found.version == 0 ? Filters.in("version", 0L, null) : Filters.eq("version", found.version);
+                    return MongoArticleEntity.<MongoArticleEntity>mongoCollection()
+                            .replaceOne(Filters.and(scoped(byId(id)), unchanged), document(id, article.state(), found.version + 1))
+                            .onFailure(MongoArticleRepositoryAdapter::nameTaken).transform(f -> alreadyExisting(article.state()))
+                            .flatMap(r -> r.getMatchedCount() == 1 ? Uni.createFrom().item(article)
+                                    : attempts > 1 ? change(id, change, attempts - 1)
+                                    : Uni.createFrom().failure(new IllegalStateException("Article %s keeps changing".formatted(id.id()))));
+                });
+    }
+
+    private MongoArticleEntity document(ArticleId id, Article.State state, long version) {
         var entity = new MongoArticleEntity().set(id, state);
         entity.tenantId = tenant.current().value();
-        return MongoArticleEntity.<MongoArticleEntity>mongoCollection()
-                .replaceOne(scoped(byId(id)), entity, new ReplaceOptions().upsert(true))
-                .replaceWith(id);
+        entity.version = version;
+        return entity;
+    }
+
+    /** The unique index on the name: another article took it at the same moment. */
+    private static boolean nameTaken(Throwable f) {
+        return f instanceof MongoWriteException e && e.getCode() == DUPLICATE_KEY && e.getMessage().contains(UNIQUE_NAME);
+    }
+
+    private static Throwable alreadyExisting(Article.State state) {
+        return ArticleProblem.AlreadyExisting.toException(state.name().content(), state.validity().from(), state.validity().to()).get();
     }
 
     @Override

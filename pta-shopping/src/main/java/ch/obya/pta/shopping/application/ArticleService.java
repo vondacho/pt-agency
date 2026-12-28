@@ -62,6 +62,7 @@ public class ArticleService {
                                  Map<String, Translation> translations) {
         return checkUniqueness(null, name, validity).replaceWith(
                 Uni.createFrom().item(() -> {
+                            Article.checkPrice(price);
                             Article.checkProgram(profile, program);
                             Article.checkPack(profile, pack);
                             var article = new Article(name.standardize(), description, validity, profile, grants, quota, price);
@@ -76,20 +77,27 @@ public class ArticleService {
     }
 
     public Uni<Void> modify(ArticleId articleId, Consumer<Article.Modifier> patches) {
+        Consumer<Article> change = a -> {
+            var modifier = a.modify();
+            patches.accept(modifier);
+            modifier.done();
+        };
         return findOne(articleId)
-                .map(a -> {
-                    var modifier = a.modify();
-                    patches.accept(modifier);
-                    modifier.done();
-                    return a;
-                })
-                .flatMap(a -> checkUniqueness(articleId, a.state().name(), a.state().validity()).replaceWith(a))
-                .flatMap(a -> repository.save(a).replaceWith(a))
+                .invoke(change)
+                .flatMap(a -> checkUniqueness(articleId, a.state().name(), a.state().validity()))
+                .flatMap(x -> change(articleId, change))
                 .flatMap(a -> eventPublisher.publish(a.domainEvents()));
     }
 
+    /** Changes the article as it is when written: what someone else changed at the same moment is kept. */
+    private Uni<Article> change(ArticleId id, Consumer<Article> change) {
+        return repository.change(id, change)
+                .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException(Article.class.getSimpleName(), id));
+    }
+
     /**
-     * An article name is unique: another article with the same (standardized) name is a conflict.
+     * An article name is unique: another article with the same (standardized) name is a conflict, no longer on sale or
+     * not. Two created at the same moment: the storage refuses the second.
      */
     private Uni<Void> checkUniqueness(@Nullable ArticleId exclude, Name name, Validity validity) {
         var standardized = name.standardize();
@@ -105,7 +113,7 @@ public class ArticleService {
 
     public Uni<Void> remove(ArticleId articleId, Boolean force) {
         return findOne(articleId)
-                .flatMap(a -> (force ? repository.remove(articleId).call(() -> files.removeAll(articleId)) : repository.save(a.close()).replaceWithVoid()).replaceWith(a))
+                .flatMap(a -> (force ? repository.remove(articleId).call(() -> files.removeAll(articleId)) : change(articleId, Article::close).invoke(closed -> a.close()).replaceWithVoid()).replaceWith(a))
                 .flatMap(a -> eventPublisher.publish(force ? Set.of(new ArticleRemoved(articleId)) : a.domainEvents()));
     }
 
