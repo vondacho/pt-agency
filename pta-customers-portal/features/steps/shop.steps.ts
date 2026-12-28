@@ -3,30 +3,13 @@ import { Ensure, equals, includes, isPresent, not } from '@serenity-js/assertion
 import { actorCalled, actorInTheSpotlight, type Activity, Task, Wait } from '@serenity-js/core';
 import { By, Click, Enter, Navigate, PageElement, PageElements, Text } from '@serenity-js/web';
 import { OnThePaymentPage } from './planning.ts';
+import { InItem, item, Item, LookAt } from './shop.ts';
 import { Button, inDays, Notice, ThePage, TheTitle } from './site.ts';
 
 const they = (...activities: Activity[]) => actorInTheSpotlight().attemptsTo(...activities);
 
-/** pta-shopping's articles, by their names. */
-const ARTICLES: Record<string, string> = {
-  'Unlimited pass': '50000000-0000-0000-0000-000000000001',
-  'Monthly group pass': '50000000-0000-0000-0000-000000000003',
-  '10-session group card': '50000000-0000-0000-0000-000000000004',
-  'Trial week': '50000000-0000-0000-0000-000000000005',
-};
-const item = (name: string) => `article[data-article="${ARTICLES[name]}"]`;
-const Item = (name: string) => PageElement.located(By.css(item(name))).describedAs(`the ${name}`);
-const InItem = (name: string, button: string) => PageElement.located(By.cssContainingText(`${item(name)} button`, button)).describedAs(`"${button}"`);
 const shown = (isoDay: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(isoDay));
 
-const LookAt = {
-  theShop: () => Task.where('#actor looks at the shop',
-    Navigate.to('/shop'),
-    Wait.until(Item('Unlimited pass'), isPresent())),
-  mySpace: () => Task.where('#actor looks at My space',
-    Navigate.to('/'),
-    Wait.until(TheTitle(), equals('My space'))),
-};
 const Buy = (name: string, day: string) => Task.where(`#actor buys the ${name} from ${day}`,
   LookAt.theShop(),
   Click.on(InItem(name, 'Buy online')),

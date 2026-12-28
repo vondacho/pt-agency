@@ -67,6 +67,12 @@ const LISTED = 5;
           }
         </ul>
       </section>
+    } @else if (choosing() && rewards.error()) {
+      <section class="rewards" aria-labelledby="rewards-title">
+        <h2 id="rewards-title">{{ t('reward.mine') }}</h2>
+        <p class="problem" role="alert">{{ t('reward.unavailable') }}
+          <button type="button" class="link" (click)="rewards.reload()">{{ t('common.tryAgain') }}</button></p>
+      </section>
     }
   `,
   styles: `
@@ -84,6 +90,7 @@ const LISTED = 5;
     }
     p { flex-basis: 100%; margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
     .problem { color: var(--caution); }
+    .link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
     .done { color: var(--positive); }
     .what { font-weight: 600; }
     .meta { font-size: 0.85rem; color: var(--text-secondary); }
@@ -96,7 +103,8 @@ const LISTED = 5;
 })
 export class MyRewards {
   private readonly http = inject(HttpClient);
-  private readonly rewards = httpResource<MyReward[]>(() => '/api/me/rewards', { defaultValue: [] });
+  /** those who come to choose one are told when they cannot be read; the others miss nothing */
+  protected readonly rewards = httpResource<MyReward[]>(() => '/api/me/rewards', { defaultValue: [] });
 
   /** come from the e-mail to choose a session */
   readonly choosing = input(false);
@@ -121,7 +129,7 @@ export class MyRewards {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     let shown = false;
     afterRenderEffect(() => {
-      if (shown || !this.choosing() || !this.listed().some(r => r.state === 'TO_CHOOSE')) return;
+      if (shown || !this.choosing() || !(this.rewards.error() || this.listed().some(r => r.state === 'TO_CHOOSE'))) return;
       shown = true;
       host.scrollIntoView?.({ block: 'center' });
     });

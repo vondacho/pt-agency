@@ -14,7 +14,11 @@
     <p class="notice is-error" role="alert">{{ message }} <button type="button" class="link" (click)="load()">{{ t('common.tryAgain') }}</button></p>
   } @else {
     @if (library(); as mine) {
-      @if (!mine.products.length && !mine.packs.length) {
+      @if (mine.missing?.length) {
+        <p class="notice is-error" role="alert">
+          @for (part of mine.missing; track part) { {{ t(part === 'packs' ? 'library.packsMissing' : 'library.productsMissing') }} }
+          <button type="button" class="link" (click)="load()">{{ t('common.tryAgain') }}</button></p>
+      } @else if (!mine.products.length && !mine.packs.length) {
         <p class="notice">{{ t('library.none') }} <a routerLink="/shop">{{ t('library.toShop') }}</a></p>
       }
       @for (p of mine.products; track p.id) {

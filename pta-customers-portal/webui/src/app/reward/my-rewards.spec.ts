@@ -83,4 +83,26 @@ describe('MyRewards', () => {
     expect(page.querySelector('select')!.value).toBe('zumba');
     expect(taken()).toBe(0);
   });
+
+  it('says that they cannot be read to who comes to choose one only', async () => {
+    for (const choosing of [true, false]) {
+      const fixture = TestBed.createComponent(MyRewards);
+      const page = fixture.nativeElement as HTMLElement;
+      page.scrollIntoView = vi.fn();
+      fixture.componentRef.setInput('choosing', choosing);
+      fixture.detectChanges();
+      http.expectOne('/api/me/rewards').flush(null, { status: 502, statusText: 'Bad Gateway' });
+      await settle();
+      fixture.detectChanges();
+      if (!choosing) { expect(page.textContent?.trim()).toBe(''); continue; }
+      expect(page.querySelector('[role=alert]')?.textContent).toContain('Your rewards cannot be read for now.');
+      page.querySelector<HTMLButtonElement>('[role=alert] button')!.click();
+      fixture.detectChanges();
+      TestBed.tick();
+      http.expectOne('/api/me/rewards').flush([open]);
+      await settle();
+      fixture.detectChanges();
+      expect(page.querySelector('select')).not.toBeNull();
+    }
+  });
 });

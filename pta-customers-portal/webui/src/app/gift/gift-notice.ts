@@ -6,7 +6,7 @@ import { MySubscriptionsService } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
 import { GiftService } from './gift.service';
 
-/** In the participant's space, after they used a gift's link: what became of it. */
+/** In the participant's space: the gift that waits, when they opened its link before signing in; then what became of it. */
 @Component({
   selector: 'pta-gift-notice',
   imports: [RouterLink],
@@ -24,6 +24,11 @@ import { GiftService } from './gift.service';
         @if (outcome !== 'FAILED') {
           <button type="button" (click)="gift.forget()">{{ t('invitation.close') }}</button>
         }
+      </div>
+    } @else if (gift.token()) {
+      <div class="notice" role="status">
+        <p>{{ t('gift.waiting') }} <a routerLink="/gift">{{ t('gift.see') }}</a></p>
+        <button type="button" (click)="gift.forget()">{{ t('gift.notNow') }}</button>
       </div>
     }
   `,

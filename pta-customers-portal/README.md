@@ -81,8 +81,10 @@ The services and Zitadel must run for the pages to show data. Its server is Type
 
 ## Scenarios
 
-`features/` tells what clients can do (booking, the shop, payments, My space), and runs in a browser against this portal,
-with the services played by Microcks ([why](../docs/architecture/0015-acceptance-tests.md)). With Docker started, from the
+`features/` tells what clients can do (signing up, booking, the shop, payments, My space, purchases, invitations, gifts and
+rewards, the training profile), and runs in a browser against this portal, with the services played by Microcks
+([why](../docs/architecture/0015-acceptance-tests.md)). The identity provider is one page of ours
+(`features/steps/accounts.ts`): its real sign-in, sign-up and e-mails are not checked here. With Docker started, from the
 repository's root:
 
 ```

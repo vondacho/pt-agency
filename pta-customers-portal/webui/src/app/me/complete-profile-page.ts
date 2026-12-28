@@ -89,6 +89,8 @@ export class CompleteProfilePage {
       this.error.set(t('complete.missing'));
       return;
     }
+    // the sessions it offered are all gone: registered without it, the business is to be asked
+    if (this.offer()?.sessions.length === 0) this.invitations.forget();
     const token = this.invitations.token();
     if (token && !this.session()) {
       // still being read, or not read: registering now would lose the free session

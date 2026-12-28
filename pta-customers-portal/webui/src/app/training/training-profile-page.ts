@@ -10,6 +10,10 @@ import { Level, TrainingAnswers, TrainingProfile, TrainingProfileService, Traini
 type Status = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind: 'error'; message: string };
 type Group = 'goals' | 'equipment' | 'conditions';
 
+/** How often one can train, as pta-training accepts it. */
+const WEEKLY = { min: 1, max: 14 };
+const MINUTES = [30, 45, 60, 75, 90, 120];
+
 const EMPTY: TrainingAnswers = {
   goals: [], level: 'BEGINNER', sessionsPerWeek: 2, minutesPerSession: 60, equipment: [], conditions: [],
   injuries: null, screening: {}, medications: null, notes: null,
@@ -48,7 +52,12 @@ export class TrainingProfilePage {
   protected readonly screened = computed(() =>
     (this.vocabulary()?.questions ?? []).every(q => typeof this.answers().screening[q] === 'boolean'));
   protected readonly anyYes = computed(() => Object.values(this.answers().screening).some(v => v));
-  protected readonly minutes = [30, 45, 60, 75, 90, 120];
+  protected readonly weekly = WEEKLY;
+  /** the lengths to choose from, with the one kept: their coach may set any */
+  protected readonly minutes = computed(() => {
+    const kept = this.profile()?.minutesPerSession;
+    return kept == null || MINUTES.includes(kept) ? MINUTES : [...MINUTES, kept].sort((a, b) => a - b);
+  });
 
   constructor() {
     this.load();
@@ -112,6 +121,10 @@ export class TrainingProfilePage {
   protected async save() {
     if (!this.screened()) return this.status.set({ kind: 'error', message: t('training.answerAll') });
     if (this.consentNeeded() && !this.consent()) return this.status.set({ kind: 'error', message: t('training.consentRequired') });
+    const weekly = this.answers().sessionsPerWeek;
+    if (weekly != null && !(Number.isInteger(weekly) && weekly >= WEEKLY.min && weekly <= WEEKLY.max)) {
+      return this.status.set({ kind: 'error', message: t('training.weeklyLimits', WEEKLY) });
+    }
     this.status.set({ kind: 'saving' });
     try {
       this.show(await this.service.submit(this.answers(), this.consent()));

@@ -415,6 +415,7 @@ export const en = {
     sendingNow: "We are sending your gift, {name}.",
   },
   reward: {
+    unavailable: "Your rewards cannot be read for now.",
     mine: "My rewards",
     oneSession: "One free session",
     months: { one: "{name}: {n} month", other: "{name}: {n} months" },
@@ -436,6 +437,9 @@ export const en = {
     forPass: { one: "If a new client uses it, you get {n} session free.", other: "If a new client uses it, you get {n} sessions free." },
   },
   gift: {
+    waiting: "A gift is waiting for you.",
+    see: "See it",
+    notNow: "Not now",
     title: "Your gift",
     offers: "{name} has a gift for you",
     at: "At {brand}, from the day you accept it:",
@@ -455,6 +459,7 @@ export const en = {
     failed: "Your gift could not be added yet.",
   },
   invitation: {
+    nothingLeft: "The sessions this invitation offered are no longer available: register, then ask us for your free session.",
     title: "Your invitation",
     invites: "{name} invites you to {brand}",
     free: "Your first session is free. Create your account, then choose yours among:",
@@ -638,6 +643,7 @@ export const en = {
     mapsRule: 'Maps are shown only when you ask for one. They come from swisstopo, the Swiss federal office of topography, which then receives your IP address.',
   },
   training: {
+    weeklyLimits: "Between {min} and {max} sessions a week, please.",
     title: "My training profile",
     lead: "So that your coach builds training that suits you: your goals, your habits, what to take care of. Only you and the coaches of this business see it.",
     pleaseAfter: " to fill in your training profile.",
@@ -743,6 +749,8 @@ export const en = {
     unavailable: "Exercise no longer available",
   },
   library: {
+    packsMissing: "Your exercise packs cannot be read for now.",
+    productsMissing: "Your videos and files cannot be read for now.",
     title: "My purchases",
     pleaseAfter: " to open what you bought.",
     none: "Nothing to open yet. Exercise packs, files and videos you buy online are kept here.",

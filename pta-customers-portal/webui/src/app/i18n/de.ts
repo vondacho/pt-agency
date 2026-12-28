@@ -416,6 +416,7 @@ export const de: Messages = {
     sendingNow: "Wir verschicken Ihr Geschenk, {name}.",
   },
   reward: {
+    unavailable: "Ihre Belohnungen können im Moment nicht gelesen werden.",
     mine: "Meine Belohnungen",
     oneSession: "Ein kostenloses Training",
     months: { one: "{name}: {n} Monat", other: "{name}: {n} Monate" },
@@ -437,6 +438,9 @@ export const de: Messages = {
     forPass: { one: "Nutzt es ein neuer Kunde, erhalten Sie {n} Training gratis.", other: "Nutzt es ein neuer Kunde, erhalten Sie {n} Trainings gratis." },
   },
   gift: {
+    waiting: "Ein Geschenk wartet auf Sie.",
+    see: "Ansehen",
+    notNow: "Nicht jetzt",
     title: "Ihr Geschenk",
     offers: "{name} hat ein Geschenk für Sie",
     at: "Bei {brand}, ab dem Tag, an dem Sie es annehmen:",
@@ -456,6 +460,7 @@ export const de: Messages = {
     failed: "Ihr Geschenk konnte noch nicht hinzugefügt werden.",
   },
   invitation: {
+    nothingLeft: "Die Trainings dieser Einladung sind nicht mehr verfügbar: Registrieren Sie sich und fragen Sie uns dann nach Ihrem Gratis-Training.",
     title: "Ihre Einladung",
     invites: "{name} lädt Sie zu {brand} ein",
     free: "Ihr erstes Training ist gratis. Erstellen Sie Ihr Konto und wählen Sie danach aus:",
@@ -639,6 +644,7 @@ export const de: Messages = {
     mapsRule: 'Karten werden nur auf Ihren Wunsch angezeigt. Sie stammen von swisstopo, dem Schweizer Bundesamt für Landestopografie, das dabei Ihre IP-Adresse erhält.',
   },
   training: {
+    weeklyLimits: "Bitte zwischen {min} und {max} Einheiten pro Woche.",
     title: "Mein Trainingsprofil",
     lead: "Damit Ihr Coach ein Training aufbaut, das zu Ihnen passt: Ihre Ziele, Ihre Gewohnheiten, worauf zu achten ist. Nur Sie und die Coaches dieses Unternehmens sehen es.",
     pleaseAfter: ", um Ihr Trainingsprofil auszufüllen.",
@@ -744,6 +750,8 @@ export const de: Messages = {
     unavailable: "Übung nicht mehr verfügbar",
   },
   library: {
+    packsMissing: "Ihre Übungspakete können im Moment nicht gelesen werden.",
+    productsMissing: "Ihre Videos und Dateien können im Moment nicht gelesen werden.",
     title: "Meine Käufe",
     pleaseAfter: ", um Ihre Käufe zu öffnen.",
     none: "Noch nichts zu öffnen. Online gekaufte Übungspakete, Dateien und Videos finden Sie hier.",

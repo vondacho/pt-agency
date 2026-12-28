@@ -25,11 +25,10 @@ export function libraryRoutes(api: Router, services: Services, participantOf: (r
       .filter((o) => o.digital === true && o.status === 'ACTIVATED');
   const packs = (req: Request, customer: string) => training.get<Json[]>(`/customers/${customer}/packs`, services.of(req)).catch(unavailable);
 
-  api.get('/me/library', async (req, res) => {
-    const id = (await participantOf(req, res)).requireLinked();
-    const [orders, bought] = await Promise.all([digital(req, id), packs(req, id)]);
-    const byArticle = new Map(orders.map((o) => [String(o.article), o]));
-    const products = await Promise.all([...byArticle].map(async ([article, order]) => {
+  /** Those products, with what each has to open. */
+  const productsOf = async (req: Request, customer: string) => {
+    const byArticle = new Map((await digital(req, customer)).map((o) => [String(o.article), o]));
+    return Promise.all([...byArticle].map(async ([article, order]) => {
       // no longer in the shop: shown, with nothing to open
       const a = await shopping.get<Json>(`/articles/${article}`, services.of(req)).catch((f) => (isStatus(f, 404) ? undefined : unavailable(f)));
       return {
@@ -37,9 +36,18 @@ export function libraryRoutes(api: Router, services: Services, participantOf: (r
         contents: (a?.contents ?? []).map((c: Json) => ({ id: c.id, title: c.title, url: c.url, contentType: c.contentType, size: c.size })),
       };
     }));
+  };
+
+  /** What they bought; {@code missing}: what could not be read, of products and packs. */
+  api.get('/me/library', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinked();
+    // read apart: what cannot be read is said, and does not hide the rest
+    const [products, bought] = await Promise.allSettled([productsOf(req, id), packs(req, id)]);
+    if (products.status === 'rejected' && bought.status === 'rejected') throw products.reason;
     res.json({
-      products,
-      packs: bought.map((p) => ({ id: p.pack, title: p.title, description: p.description, boughtAt: p.at, exercises: (p.exercises ?? []).map(exerciseForTheClient) })),
+      products: products.status === 'fulfilled' ? products.value : [],
+      missing: [...(products.status === 'rejected' ? ['products'] : []), ...(bought.status === 'rejected' ? ['packs'] : [])],
+      packs: (bought.status === 'fulfilled' ? bought.value : []).map((p) => ({ id: p.pack, title: p.title, description: p.description, boughtAt: p.at, exercises: (p.exercises ?? []).map(exerciseForTheClient) })),
     });
   });
 

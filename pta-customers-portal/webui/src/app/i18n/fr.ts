@@ -416,6 +416,7 @@ export const fr: Messages = {
     sendingNow: "Nous envoyons votre cadeau, {name}.",
   },
   reward: {
+    unavailable: "Vos récompenses ne peuvent pas être lues pour le moment.",
     mine: "Mes récompenses",
     oneSession: "Une séance offerte",
     months: { one: "{name} : {n} mois", other: "{name} : {n} mois" },
@@ -437,6 +438,9 @@ export const fr: Messages = {
     forPass: { one: "Si un nouveau client l’utilise, vous recevez {n} séance offerte.", other: "Si un nouveau client l’utilise, vous recevez {n} séances offertes." },
   },
   gift: {
+    waiting: "Un cadeau vous attend.",
+    see: "Le voir",
+    notNow: "Pas maintenant",
     title: "Votre cadeau",
     offers: "{name} vous offre un cadeau",
     at: "Chez {brand}, à partir du jour où vous l’acceptez :",
@@ -456,6 +460,7 @@ export const fr: Messages = {
     failed: "Votre cadeau n’a pas encore pu être ajouté.",
   },
   invitation: {
+    nothingLeft: "Les séances que cette invitation offrait ne sont plus disponibles : inscrivez-vous, puis demandez-nous votre séance gratuite.",
     title: "Votre invitation",
     invites: "{name} vous invite chez {brand}",
     free: "Votre première séance est offerte. Créez votre compte, puis choisissez-la parmi :",
@@ -639,6 +644,7 @@ export const fr: Messages = {
     mapsRule: 'Les cartes ne s’affichent qu’à votre demande. Elles proviennent de swisstopo, l’Office fédéral suisse de topographie, qui reçoit alors votre adresse IP.',
   },
   training: {
+    weeklyLimits: "Entre {min} et {max} séances par semaine, s’il vous plaît.",
     title: "Mon profil d’entraînement",
     lead: "Pour que votre coach vous propose un entraînement qui vous convient : vos objectifs, vos habitudes, ce qu’il faut ménager. Seuls vous et les coachs de cette entreprise le voient.",
     pleaseAfter: " pour remplir votre profil d’entraînement.",
@@ -744,6 +750,8 @@ export const fr: Messages = {
     unavailable: "Exercice plus disponible",
   },
   library: {
+    packsMissing: "Vos packs d’exercices ne peuvent pas être lus pour le moment.",
+    productsMissing: "Vos vidéos et fichiers ne peuvent pas être lus pour le moment.",
     title: "Mes achats",
     pleaseAfter: " pour ouvrir ce que vous avez acheté.",
     none: "Rien à ouvrir pour l'instant. Les packs d'exercices, fichiers et vidéos achetés en ligne sont gardés ici.",

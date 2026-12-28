@@ -34,6 +34,8 @@ export interface LibraryPack {
 export interface Library {
   products: LibraryProduct[];
   packs: LibraryPack[];
+  /** what could not be read this time */
+  missing?: ('products' | 'packs')[];
 }
 
 @Injectable({ providedIn: 'root' })
