@@ -4,6 +4,7 @@
   "description": "The portals' servers (Node): pta-portal-kit and the portals using it. Each portal's Angular app has its own package in <portal>/webui.",
   "workspaces": [
     "pta-portal-kit",
+    "pta-acceptance",
     "pta-admin-portal",
     "pta-backoffice-portal",
     "pta-coaches-portal",
@@ -11,6 +12,9 @@
   ],
   "engines": {
     "node": ">=24"
+  },
+  "overrides": {
+    "semver@7": "^7.8.6"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

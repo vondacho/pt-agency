@@ -1,0 +1,27 @@
+{
+  "name": "@pta/acceptance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What the portals' scenarios share: the services played by Microcks, the browser, and what the people of the scenarios can do.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "pta-acceptance": "bin/acceptance.mjs"
+  },
+  "scripts": {
+    "test": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@serenity-js/assertions": "~3.50.1",
+    "@serenity-js/core": "~3.50.1",
+    "@serenity-js/cucumber": "~3.50.1",
+    "@serenity-js/playwright": "~3.50.1",
+    "@serenity-js/web": "~3.50.1",
+    "playwright-core": "~1.66.1",
+    "testcontainers": "^12.2.4",
+    "tsx": "^4.23.15"
+  }
+}

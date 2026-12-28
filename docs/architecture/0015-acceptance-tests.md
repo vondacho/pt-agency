@@ -21,6 +21,10 @@ services by answers written by hand, which nothing compared with what those serv
 - **Each service proves its own examples**, seeds as data: its `ContractTest` has Microcks call it and check its answers
   against the contract, then compares each example with the real answer. An example that is no longer true fails there.
   A contract has one title in every profile: it is the name the examples are found by.
+- **On the portals, Cucumber with Serenity/JS (Screenplay) and Playwright** (`pta-<portal>/features`): the portal's own
+  server and pages, someone signed in already, the services played by the same Microcks files, on a computer's and a
+  phone's screen. What portals share is in `pta-acceptance`.
+- **What a person does shows afterwards**: Microcks remembers a cancellation, as told in the service's `metadata.yaml`.
 - **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
 - **One module after the other**, pta-booking first, the portals next.
 

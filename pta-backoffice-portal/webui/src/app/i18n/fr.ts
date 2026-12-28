@@ -430,7 +430,7 @@ export const fr: Messages = {
     statusWaiting: "Liste d'attente",
     saved: '{title} du {day} est enregistrée.',
     confirmCancel: 'Annuler cette séance ? Elle est supprimée avec ses inscriptions.',
-    tellThem: { one: '{n} participant est inscrit ou en attente : prévenez-le.', other: '{n} participants sont inscrits ou en attente : prévenez-les.' },
+    tellThem: { one: '{n} inscription : ce qu’elle a coûté est rendu. Le client n’est pas prévenu automatiquement : contactez-le.', other: '{n} inscriptions : ce qu’elles ont coûté est rendu. Les clients ne sont pas prévenus automatiquement : contactez-les.' },
     venue: "Lieu",
     location: "Endroit (point de rendez-vous)",
     room: "Salle ou point de rendez-vous (facultatif)",

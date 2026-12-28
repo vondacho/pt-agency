@@ -430,7 +430,7 @@ export const pt: Messages = {
     statusWaiting: 'Lista de espera',
     saved: '{title} de {day} está guardada.',
     confirmCancel: 'Cancelar esta sessão? É eliminada com as suas reservas.',
-    tellThem: { one: '{n} participante tem reserva ou está em espera: avise-o.', other: '{n} participantes têm reserva ou estão em espera: avise-os.' },
+    tellThem: { one: '{n} reserva: o que custou é devolvido. O cliente não é avisado automaticamente: contacte-o.', other: '{n} reservas: o que custaram é devolvido. Os clientes não são avisados automaticamente: contacte-os.' },
     venue: "Local",
     location: "Sítio (ponto de encontro)",
     room: "Sala ou ponto de encontro (opcional)",

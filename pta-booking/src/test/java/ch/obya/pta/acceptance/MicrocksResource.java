@@ -43,7 +43,7 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
 
     private static void play(String module) {
         var doc = Path.of("..", module, "doc");
-        load(doc.resolve("openapi.yaml").toFile(), true);
+        load(doc.resolve("openapi.json").toFile(), true);
         load(doc.resolve("examples.yaml").toFile(), false);
         var metadata = doc.resolve("metadata.yaml").toFile();
         if (metadata.exists()) load(metadata, false);

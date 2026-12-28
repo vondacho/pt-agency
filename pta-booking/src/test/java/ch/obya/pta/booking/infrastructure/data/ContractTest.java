@@ -1,0 +1,206 @@
+package ch.obya.pta.booking.infrastructure.data;
+
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import jakarta.inject.Inject;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
+import org.testcontainers.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
+import org.yaml.snakeyaml.Yaml;
+
+import io.github.microcks.testcontainers.MicrocksContainer;
+import io.github.microcks.testcontainers.model.TestRequest;
+import io.github.microcks.testcontainers.model.TestRunnerType;
+import io.quarkus.test.common.http.TestHTTPResource;
+import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.RestAssured;
+import io.restassured.response.Response;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import ch.obya.pta.booking.domain.entity.Booking;
+import ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * pta-booking answers what its contract (doc/openapi.yaml) and its examples (doc/examples.yaml) say, so that Microcks,
+ * playing it in the other modules' tests, tells them the truth.
+ */
+@QuarkusTest
+class ContractTest {
+
+    static final String API = "Booking API";
+    static final String VERSION = "1.0.0";
+    static final Path EXAMPLES = Path.of("doc/examples.yaml");
+    static final JsonMapper JSON = JsonMapper.builder().build();
+
+    static final MicrocksContainer MICROCKS = new MicrocksContainer(DockerImageName.parse("microcks/microcks-uber:1.13.2")
+            .asCompatibleSubstituteFor("quay.io/microcks/microcks-uber"));
+
+    @TestHTTPResource
+    URI service;
+
+    @Inject
+    SeedWriter seeds;
+
+    @BeforeAll
+    static void start() throws Exception {
+        MICROCKS.withAccessToHost(true).start();
+        MICROCKS.importAsMainArtifact(Path.of("doc/openapi.json").toFile());
+        MICROCKS.importAsSecondaryArtifact(Files.writeString(Files.createDirectories(Path.of("target", "microcks")).resolve("examples.yaml"), examples()).toFile());
+        var metadata = Path.of("doc/metadata.yaml");
+        if (Files.exists(metadata)) MICROCKS.importAsSecondaryArtifact(metadata.toFile());
+    }
+
+    @AfterAll
+    static void stop() {
+        MICROCKS.stop();
+    }
+
+    /** Microcks sends each example's request to the service and checks its answer against the contract. */
+    @TestFactory
+    Stream<DynamicTest> answers_follow_the_contract() {
+        return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
+            plan();
+            Testcontainers.exposeHostPorts(service.getPort());
+            var result = MICROCKS.testEndpoint(new TestRequest.Builder()
+                    .serviceId(API + ":" + VERSION)
+                    .runnerType(TestRunnerType.OPEN_API_SCHEMA.name())
+                    .testEndpoint("http://host.testcontainers.internal:" + service.getPort())
+                    .filteredOperations(List.of(operation))
+                    .timeout(Duration.ofSeconds(10)).build());
+            assertThat(result.isSuccess()).as(() -> JSON.writeValueAsString(result.getTestCaseResults())).isTrue();
+        }));
+    }
+
+    /** The service's own answer holds all that the example says. */
+    @TestFactory
+    Stream<DynamicTest> examples_are_what_the_service_answers() {
+        return operations().entrySet().stream().flatMap(operation -> operation.getValue().entrySet().stream()
+                .map(example -> DynamicTest.dynamicTest(example.getKey(), () -> {
+                    plan();
+                    var cancelled = cancelledIn(example.getKey());
+                    var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
+                    var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
+                    assertThat(real.statusCode()).isEqualTo(mock.statusCode());
+                    if (mock.statusCode() == 204) return;
+                    var said = JSON.readTree(mock.asString());
+                    var answered = JSON.readTree(real.asString());
+                    assertThat(holds(answered, said)).as("answered %s, the example says %s", answered, said).isTrue();
+                    // what it leaves out because it was cancelled is not there either
+                    assertThat(real.asString()).doesNotContain(cancelled);
+                })));
+    }
+
+    /** The planning the examples are about, whatever was cancelled in it before. */
+    private void plan() {
+        var today = LocalDate.now();
+        var sessions = List.of(
+                booked(session(1, DevSeed.BOOTCAMP, "Bootcamp", today, "21:00", "22:00", "City park", 20), DevSeed.PARC, ALICE, NORA),
+                booked(session(2, DevSeed.MOBILITY, "Mobility & stretching", today, "19:00", "20:00", "Studio A", 12), DevSeed.STUDIO, NORA),
+                booked(session(3, DevSeed.HIIT, "Small group HIIT", today, "20:00", "21:00", "Studio B", 5), DevSeed.STUDIO, ALICE),
+                booked(session(4, DevSeed.HIIT, "Small group HIIT", today.plusWeeks(1), "20:00", "21:00", "Studio B", 5), DevSeed.STUDIO, ALICE),
+                booked(session(5, DevSeed.HIIT, "Small group HIIT", today.plusWeeks(2), "20:00", "21:00", "Studio B", 5), DevSeed.STUDIO, ALICE));
+        sessions.subList(2, 5).forEach(s -> s.seriesId = "e5000000-0000-0000-0000-000000000001");
+        seeds.sessions(sessions).await().indefinitely();
+    }
+
+    /** Cancels, in pta-booking and in Microcks, what the example says was; the sessions then gone. */
+    private String[] cancelledIn(String example) {
+        var cancelled = example.endsWith("tonight's Bootcamp cancelled") ? List.of(id(1))
+                : example.endsWith("the rest of the series cancelled") ? List.of(id(4), id(5)) : List.<String>of();
+        if (cancelled.isEmpty()) return new String[] {"nothing was cancelled"};
+        for (var base : List.of(MICROCKS.getRestMockEndpoint(API, VERSION), service.toString().replaceAll("/$", ""))) {
+            RestAssured.given().header("X-PTA-Tenant", DevSeed.FRANCOIS).queryParam("following", cancelled.size() > 1)
+                    .delete(base + "/sessions/" + cancelled.getFirst()).then().statusCode(204);
+        }
+        return cancelled.toArray(String[]::new);
+    }
+
+    private static final String ALICE = "20000000-0000-0000-0000-00000000000a";
+    private static final String NORA = "20000000-0000-0000-0000-000000000001";
+
+    private static String id(int number) {
+        return "ec000000-0000-0000-0000-%012d".formatted(number);
+    }
+
+    private static SessionDocument session(int number, String article, String title, LocalDate day, String start, String stop, String place, int seats) {
+        return DevSeed.session(id(number), article, title, day, start, stop, 60, place, 1, seats);
+    }
+
+    private static SessionDocument booked(SessionDocument session, String venue, String... participants) {
+        session.instructorId = DevSeed.MARCO;
+        session.venueId = venue;
+        for (var participant : participants) {
+            var booking = new SessionDocument.BookingDocument();
+            booking.participantId = participant;
+            booking.status = Booking.Status.DONE;
+            booking.bookedAt = Instant.now();
+            session.bookings.add(booking);
+        }
+        return session;
+    }
+
+    private static Response call(String base, String operation, Example example) {
+        var method = operation.substring(0, operation.indexOf(' '));
+        var path = operation.substring(operation.indexOf(' ') + 1);
+        var query = new HashMap<String, String>();
+        for (var p : example.parameters().entrySet()) {
+            if (path.contains("{" + p.getKey() + "}")) path = path.replace("{" + p.getKey() + "}", p.getValue());
+            else query.put(p.getKey(), p.getValue());
+        }
+        return RestAssured.given().headers(example.headers()).queryParams(query).request(method, base + path);
+    }
+
+    /** The examples, the days they ask for written out: Microcks fills in {@code {{now(…)}}} in answers only. */
+    private static String examples() throws IOException {
+        return Pattern.compile("(?m)^( +(?:from|to): )'\\{\\{now\\(yyyy-MM-dd(?:,(\\d+)d)?\\)}}'$").matcher(Files.readString(EXAMPLES))
+                .replaceAll(day -> day.group(1) + "'" + LocalDate.now().plusDays(day.group(2) == null ? 0 : Long.parseLong(day.group(2))) + "'");
+    }
+
+    /** Whether {@code answer} has every value of {@code example}: an example may leave some out; in a list, in any order. */
+    private static boolean holds(JsonNode answer, JsonNode example) {
+        if (answer == null) return false;
+        if (example.isObject()) return example.properties().stream().allMatch(p -> holds(answer.get(p.getKey()), p.getValue()));
+        if (example.isArray()) return answer.isArray() && example.valueStream().allMatch(e -> answer.valueStream().anyMatch(a -> holds(a, e)));
+        return example.isNumber() ? answer.isNumber() && answer.doubleValue() == example.doubleValue() : answer.equals(example);
+    }
+
+    private record Example(Map<String, String> parameters, Map<String, String> headers) {
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Map<String, Example>> operations() {
+        try {
+            var file = (Map<String, Object>) new Yaml().load(examples());
+            var all = new java.util.LinkedHashMap<String, Map<String, Example>>();
+            ((Map<String, Map<String, Map<String, Object>>>) file.get("operations")).forEach((operation, examples) -> {
+                var read = new java.util.LinkedHashMap<String, Example>();
+                examples.forEach((name, example) -> {
+                    var request = (Map<String, Map<String, String>>) example.get("request");
+                    read.put(name, new Example(request.getOrDefault("parameters", Map.of()), request.getOrDefault("headers", Map.of())));
+                });
+                all.put(operation, read);
+            });
+            return all;
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+}

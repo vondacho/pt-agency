@@ -430,7 +430,7 @@ export const de: Messages = {
     statusWaiting: 'Warteliste',
     saved: '{title} am {day} ist gespeichert.',
     confirmCancel: 'Dieses Training absagen? Es wird mit seinen Buchungen gelöscht.',
-    tellThem: { one: '{n} Teilnehmer ist gebucht oder wartet: Informieren Sie ihn.', other: '{n} Teilnehmer sind gebucht oder warten: Informieren Sie sie.' },
+    tellThem: { one: '{n} Buchung: Was sie gekostet hat, wird zurückgegeben. Der Kunde wird nicht automatisch informiert: Kontaktieren Sie ihn.', other: '{n} Buchungen: Was sie gekostet haben, wird zurückgegeben. Die Kunden werden nicht automatisch informiert: Kontaktieren Sie sie.' },
     venue: "Standort",
     location: "Ort (Treffpunkt)",
     room: "Raum oder Treffpunkt (optional)",

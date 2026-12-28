@@ -1,0 +1,41 @@
+# How Microcks serves pta-booking's examples: what chooses the example, and how long it waits before answering (delay, in
+# milliseconds). What was cancelled last is remembered (store), and no longer planned.
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIMetadata
+metadata:
+  name: Booking API
+  version: 1.0.0
+operations:
+  'GET /sessions':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
+      def asked = { name -> def m = (query =~ "(?:^|&)" + name + "=([0-9-]+)"); m ? java.time.LocalDate.parse(m[0][1]) : null }
+      def from = asked("from") ?: java.time.LocalDate.now()
+      def to = asked("to") ?: from.plusDays(6)
+      def weeks = [0, 1, 2].findAll { !java.time.LocalDate.now().plusWeeks(it).isBefore(from) && !java.time.LocalDate.now().plusWeeks(it).isAfter(to) }
+      def cancelled = store.get("cancelled")
+      if (weeks == [0]) return cancelled == "bootcamp" ? "This week, tonight's Bootcamp cancelled" : "This week"
+      if (weeks == [1]) return cancelled == "series" ? "Next week, the rest of the series cancelled" : "Next week"
+      if (weeks == [2]) return cancelled == "series" ? "In two weeks, the rest of the series cancelled" : "In two weeks"
+      return "no example for these days"
+  'GET /sessions/{id}/details':
+    delay: 0
+    dispatcher: URI_PARTS
+    dispatcherRules: id
+  'GET /sessions/{id}/bookings':
+    delay: 0
+    dispatcher: URI_PARTS
+    dispatcherRules: id
+  'GET /sessions/{id}/following':
+    delay: 0
+    dispatcher: URI_PARTS
+    dispatcherRules: id
+  'DELETE /sessions/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def bootcamp = mockRequest.getRequest().getRequestURI().endsWith("1")
+      store.put("cancelled", bootcamp ? "bootcamp" : "series", 3600)
+      return bootcamp ? "Tonight's Bootcamp" : "Next week's HIIT and the later ones"
