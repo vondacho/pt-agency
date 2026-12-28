@@ -20,7 +20,9 @@ operations:
     delay: 0
     dispatcher: GROOVY
     dispatcherRules: |
+      def paid = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      if (paid.pack == "73000000-0000-0000-0000-000000000012") return "Nothing is left of what a studio paid for"
       def holds = "holds:" + mockRequest.getRequest().getHeader("X-PTA-Tenant")
-      if (store.get(holds) == null) store.put(holds, new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).order, 3600)
+      if (store.get(holds) == null) store.put(holds, paid.order, 3600)
       requestContext.order = store.get(holds)
       return "A studio paid for Lucia's pack"

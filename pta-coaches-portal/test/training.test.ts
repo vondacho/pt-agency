@@ -123,6 +123,7 @@ describe('the programmes', () => {
 describe('the training profiles', () => {
   const ANAMNESIS = { customer: CAMILLE, version: 1, level: 'BEGINNER', conditions: ['KNEE'], screening: { BONE_OR_JOINT: true },
     submittedAt: '2026-12-01T18:00:00Z', doctorFirst: true, reviewed: false };
+  const READ = { version: 1, submittedAt: '2026-12-01T18:00:00Z' };
   beforeEach(() => {
     ws.stub.on('GET', `/customers/${CAMILLE}`, (r) => (r.headers['x-pta-tenant'] === 'lucia-nunez'
       ? { json: { firstName: { content: 'Camille' }, lastName: { content: 'Roux' }, email: { address: 'camille@example.com' } } } : { status: 404 }));
@@ -164,11 +165,19 @@ describe('the training profiles', () => {
   it('are reviewed by the coach as themself', async () => {
     ws.stub.on('POST', `/customers/${CAMILLE}/anamnesis/review`, { json: { version: 2, reviewed: true } });
     const res = await post(`/api/profiles/${CAMILLE}/review`)
-      .send({ level: 'BEGINNER', conditions: ['KNEE'], reviewNotes: 'No jumps.', coach: 'someone-else', consent: true });
+      .send({ level: 'BEGINNER', conditions: ['KNEE'], reviewNotes: 'No jumps.', read: READ, coach: 'someone-else', consent: true });
     expect(res.status).toBe(200);
     const sent = ws.stub.received('POST', `/customers/${CAMILLE}/anamnesis/review`)[0];
     expect(sent.headers['x-pta-tenant']).toBe('lucia-nunez');
-    expect(sent.body).toEqual({ level: 'BEGINNER', conditions: ['KNEE'], reviewNotes: 'No jumps.', coach: LEA });
+    expect(sent.body).toEqual({ level: 'BEGINNER', conditions: ['KNEE'], reviewNotes: 'No jumps.', read: READ, coach: LEA });
+  });
+
+  it('are not reviewed when the client changed theirs meanwhile', async () => {
+    ws.stub.on('POST', `/customers/${CAMILLE}/anamnesis/review`,
+      { status: 409, json: { status: 409, code: 'ProfileChanged', detail: 'This profile changed since you opened it.' } });
+    const res = await post(`/api/profiles/${CAMILLE}/review`).send({ level: 'BEGINNER', read: READ });
+    expect(res.status).toBe(409);
+    expect(res.body.detail).toBe('This profile changed since you opened it.');
   });
 
   it('are never shown in a business the coach does not coach for', async () => {

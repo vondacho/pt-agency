@@ -20,6 +20,10 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
@@ -98,6 +102,10 @@ public class ExerciseResource {
     @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Exercise.class)))
+    @APIResponse(responseCode = "409", description = "A pack on offer holds it: it stays for sale",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Exercise> change(@RestPath UUID id, ExerciseInput input) {
         if (input == null) throw new BadRequestException("The exercise is required.");
         return library.change(id, input.toDraft());
@@ -107,6 +115,9 @@ public class ExerciseResource {
     @DELETE
     @Path("/{id}")
     @ResponseStatus(204)
+    @APIResponse(responseCode = "204", description = "No Content")
+    @APIResponse(responseCode = "409", description = "Sold, or in a pack on offer",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Void> remove(@RestPath UUID id) {
         return library.remove(id);
     }

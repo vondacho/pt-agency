@@ -108,13 +108,15 @@ public class PackService {
 
     /**
      * Grants the current business the pack, paid with {@code order}: its exercises as they are now. Once per pack: a
-     * licence held already is answered as it is. Its own packs are not the business's to buy.
+     * licence held already is answered as it is. Its own packs are not the business's to buy; one with no exercise left
+     * is refused for good (the payment is given back).
      */
     public Uni<Licence> grant(UUID pack, UUID order) {
         return licences.heldOf(pack).flatMap(existing -> existing != null ? Uni.createFrom().item(existing)
                 : anyPack(pack).flatMap(o -> {
                     if (o.seller().equals(here())) return Uni.createFrom().failure(new IllegalArgumentException("A business does not buy its own pack."));
-                    return licences.add(new Licence(pack, o.seller(), o.pack().title(), java.util.Set.copyOf(o.pack().exercises()), order, Instant.now()));
+                    return left(o.pack()).flatMap(x -> licences.add(new Licence(pack, o.seller(), o.pack().title(),
+                            java.util.Set.copyOf(o.pack().exercises()), order, Instant.now())));
                 }));
     }
 
@@ -125,11 +127,20 @@ public class PackService {
     /**
      * Opens one of the business's packs to the customer who paid for it with {@code order}: its exercises as they are
      * now, whether or not other businesses can buy it. Once per customer and pack: what they hold is answered as it is.
+     * Refused for good when none is left: the payment is given back.
      */
     public Uni<Purchase> sold(UUID pack, UUID customer, UUID order) {
-        return one(pack).flatMap(p -> {
-            if (p.exercises().isEmpty()) return Uni.createFrom().failure(new IllegalArgumentException("This pack holds no exercise."));
-            return purchases.add(new Purchase(customer, pack, p.title(), p.description(), p.exercises(), order, Instant.now()));
+        return one(pack).flatMap(p -> purchases.of(customer).flatMap(bought -> bought.stream().filter(b -> b.pack().equals(pack)).findFirst()
+                .map(held -> Uni.createFrom().item(held))
+                .orElseGet(() -> left(p).flatMap(x -> purchases.add(
+                        new Purchase(customer, pack, p.title(), p.description(), p.exercises(), order, Instant.now()))))));
+    }
+
+    /** Refuses, for good, to sell a pack none of whose exercises is left. */
+    private Uni<Void> left(Pack pack) {
+        return marketplace.of(pack.exercises(), ExerciseRepository.Search.all()).map(found -> {
+            if (found.isEmpty()) throw new Refused(Refused.Reason.NOTHING_LEFT, "None of this pack's exercises is left.");
+            return null;
         });
     }
 
@@ -143,9 +154,9 @@ public class PackService {
                 }));
     }
 
-    /** Refuses exercises that are not the business's own, for sale. */
+    /** Refuses exercises that are not the business's own, for sale; a pack is withdrawn whatever became of them. */
     private Uni<Pack> forSale(Pack pack) {
-        if (pack.exercises().isEmpty()) return Uni.createFrom().item(pack);
+        if (pack.exercises().isEmpty() || pack.status() == Pack.Status.WITHDRAWN) return Uni.createFrom().item(pack);
         return exercises.find(new ExerciseRepository.Search(null, null, null, null, null, Vocabulary.Visibility.FOR_SALE)).map(own -> {
             var ids = own.stream().map(Exercise::id).collect(Collectors.toSet());
             var not = pack.exercises().stream().filter(e -> !ids.contains(e)).toList();

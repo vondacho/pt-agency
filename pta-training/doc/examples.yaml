@@ -18,6 +18,16 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: 73000000-0000-0000-0000-000000000011, title: { en: Latin cardio, fr: Cardio latino }, price: 19.0, currency: CHF, status: PUBLISHED, seller: lucia-nunez }
+    Lucia sells a pack with nothing left in it:
+      request:
+        parameters:
+          id: 73000000-0000-0000-0000-000000000012
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 73000000-0000-0000-0000-000000000012, title: { en: Emptied }, price: 19.0, currency: CHF, status: PUBLISHED, seller: lucia-nunez }
   'GET /licences':
     A studio holds Lucia's pack:
       request:
@@ -46,3 +56,13 @@ operations:
         status: '200'
         mediaType: application/json
         body: { pack: 73000000-0000-0000-0000-000000000011, seller: lucia-nunez, order: '{{order}}' }
+    Nothing is left of what a studio paid for:
+      request:
+        headers:
+          X-PTA-Tenant: gamma-studio
+          Content-Type: application/json
+        body: { pack: 73000000-0000-0000-0000-000000000012, order: 0d000000-0000-0000-0000-000000000002 }
+      response:
+        status: '422'
+        mediaType: application/problem+json
+        body: { status: 422, code: NothingLeft }

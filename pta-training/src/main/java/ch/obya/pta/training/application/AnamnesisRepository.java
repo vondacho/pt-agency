@@ -19,8 +19,17 @@ public interface AnamnesisRepository {
     /** The latest version of each customer whose latest version is not reviewed, the oldest first. */
     Uni<List<Anamnesis>> toReview();
 
-    /** Adds a version (its number the next one). */
+    /**
+     * Adds a version (its number the next one); fails with {@link VersionTaken} when it no longer is: another was added,
+     * or all were erased, meanwhile.
+     */
     Uni<Anamnesis> add(Anamnesis anamnesis);
+
+    final class VersionTaken extends RuntimeException {
+        public VersionTaken(Anamnesis anamnesis) {
+            super("Version %d of %s is no longer the next one.".formatted(anamnesis.version(), anamnesis.customer()));
+        }
+    }
 
     /** Erases every version of the customer's; how many there were. */
     Uni<Long> erase(UUID customer);

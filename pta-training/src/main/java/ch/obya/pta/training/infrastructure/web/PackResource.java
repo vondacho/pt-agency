@@ -18,6 +18,10 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 
@@ -134,6 +138,10 @@ public class PackResource {
     @POST
     @Path("/licences")
     @Consumes(MediaType.APPLICATION_JSON)
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Licence.class)))
+    @APIResponse(responseCode = "422", description = "None of its exercises is left: refused for good, the payment is to be given back",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Licence> grant(GrantInput input) {
         if (input == null || input.pack() == null || input.order() == null) throw new BadRequestException("The pack and its order are required.");
         return service.grant(input.pack(), input.order());
@@ -143,6 +151,10 @@ public class PackResource {
     @POST
     @Path("/packs/{id}/sold")
     @Consumes(MediaType.APPLICATION_JSON)
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Purchase.class)))
+    @APIResponse(responseCode = "422", description = "None of its exercises is left: refused for good, the payment is to be given back",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Purchase> sold(@RestPath UUID id, SoldInput input) {
         if (input == null || input.customer() == null || input.order() == null) throw new BadRequestException("The customer and the order are required.");
         return service.sold(id, input.customer(), input.order());

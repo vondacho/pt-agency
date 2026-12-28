@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -36,7 +37,7 @@ export class ProfilePage {
   protected readonly profile = signal<ClientProfile | null>(null);
   protected readonly draft = signal<Review | null>(null);
   protected readonly error = signal<string | null>(null);
-  protected readonly status = signal<'idle' | 'saving' | 'saved' | { error: string }>('idle');
+  protected readonly status = signal<'idle' | 'saving' | 'saved' | 'changed' | { error: string }>('idle');
   /** The client's programmes and the templates: in the request's business only (none named). */
   protected readonly programs = signal<Program[] | null>(null);
   protected readonly templates = signal<Program[]>([]);
@@ -88,6 +89,7 @@ export class ProfilePage {
       goals: a.goals, level: a.level, sessionsPerWeek: a.sessionsPerWeek ?? null, minutesPerSession: a.minutesPerSession ?? null,
       equipment: a.equipment.filter(e => e !== 'NONE'), conditions: a.conditions, injuries: a.injuries ?? null,
       medications: a.medications ?? null, notes: a.notes ?? null, reviewNotes: a.review?.notes ?? null,
+      read: { version: a.version, submittedAt: a.submittedAt },
     } : null);
   }
 
@@ -105,7 +107,7 @@ export class ProfilePage {
 
   protected set(changes: Partial<Review>) {
     this.draft.update(d => (d ? { ...d, ...changes } : d));
-    this.status.set('idle');
+    if (this.status() !== 'changed') this.status.set('idle');
   }
 
   protected toggle(group: Group, value: string, on: boolean) {
@@ -134,6 +136,18 @@ export class ProfilePage {
       await this.service.review(this.customer, { ...d, injuries: d.injuries ?? '', medications: d.medications ?? '', notes: d.notes ?? '' }, this.business);
       this.show(await this.service.profile(this.customer, this.business));
       this.status.set('saved');
+    } catch (e) {
+      this.status.set(e instanceof HttpErrorResponse && e.status === 409 ? 'changed' : { error: problemDetail(e) });
+    }
+  }
+
+  /** The profile the client sent meanwhile, to review; the coach's own notes stay. */
+  protected async showNew() {
+    const mine = this.draft()?.reviewNotes ?? null;
+    try {
+      this.show(await this.service.profile(this.customer, this.business));
+      this.draft.update(d => (d ? { ...d, reviewNotes: mine } : d));
+      this.status.set('idle');
     } catch (e) {
       this.status.set({ error: problemDetail(e) });
     }

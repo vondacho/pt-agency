@@ -373,6 +373,8 @@ export const fr: Messages = {
     markReviewed: "Marquer comme revu",
     reviewAgain: "Enregistrer la revue",
     reviewSaved: "Revue enregistrée.",
+    changedMeanwhile: "Ce profil a changé pendant votre lecture : votre revue n’est pas enregistrée. Affichez le nouveau profil pour le revoir ; vos notes de coach sont gardées, pas vos autres modifications.",
+    showNew: "Afficher le nouveau profil",
     libraryTitle: "La bibliothèque pour ce client",
     librarySummary: "{suitable} adaptés, {flagged} signalés pour ses conditions, {other} au-dessus de son niveau ou demandant un autre matériel.",
     history: "Historique",

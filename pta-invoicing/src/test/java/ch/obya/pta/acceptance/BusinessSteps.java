@@ -23,6 +23,7 @@ public class BusinessSteps {
 
     private String latestCheckout;
     private Response answer;
+    private String pack = World.LUCIAS_PACK;
 
     @Given("Lucia's account takes payments, and the platform's fee is 5%")
     public void takes_payments() {
@@ -106,6 +107,18 @@ public class BusinessSteps {
         world.atLucias(); // the bottle and the pack of pta-shopping's and pta-training's examples
     }
 
+    @Given("every exercise of a pack Lucia sells is gone")
+    public void sells_an_emptied_pack() {
+        sells_to_businesses();
+        pack = World.EMPTIED_PACK;
+    }
+
+    @Then("its payment is refunded")
+    public void its_payment_is_refunded() {
+        world.shop().queryParam("buyer", world.buyer()).get("/orders/{id}", world.placed(0)).then().statusCode(200).body("status", equalTo("REFUNDED"));
+        assertThat(world.refunds(world.placed(0))).isEqualTo(1);
+    }
+
     @Given("Fabien's business has Lucia's pack")
     public void has_the_pack() {
         sells_to_businesses();
@@ -121,7 +134,7 @@ public class BusinessSteps {
 
     @When("Fabien's business pays for it")
     public void pays_for_the_pack() {
-        world.opened(world.businessTriesToPay(World.LUCIAS_PACK));
+        world.opened(world.businessTriesToPay(pack));
         world.paid(world.placed(0));
     }
 

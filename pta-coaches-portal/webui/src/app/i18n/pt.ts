@@ -373,6 +373,8 @@ export const pt: Messages = {
     markReviewed: "Marcar como revisto",
     reviewAgain: "Guardar a revisão",
     reviewSaved: "Revisão guardada.",
+    changedMeanwhile: "Este perfil mudou enquanto o lia: a sua revisão não foi guardada. Mostre o novo perfil para o rever; as suas notas de coach são mantidas, as outras alterações não.",
+    showNew: "Mostrar o novo perfil",
     libraryTitle: "A biblioteca para este cliente",
     librarySummary: "{suitable} adequados, {flagged} assinalados pelas suas condições, {other} acima do seu nível ou com outro material.",
     history: "Histórico",

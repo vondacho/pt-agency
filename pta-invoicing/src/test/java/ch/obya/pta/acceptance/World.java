@@ -50,6 +50,9 @@ public class World {
     static final String T_SHIRT = "61000000-0000-0000-0000-000000000003";
     static final String LUCIAS_PACK = "73000000-0000-0000-0000-000000000011";
 
+    /** None of its exercises is left. */
+    static final String EMPTIED_PACK = "73000000-0000-0000-0000-000000000012";
+
     /** pta-customer's Alice: whose the gifts of its examples are. */
     static final String ALICE = "20000000-0000-0000-0000-00000000000a";
 

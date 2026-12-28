@@ -11,6 +11,7 @@ import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.storage.Where;
 import io.vertx.mutiny.sqlclient.Tuple;
+import io.vertx.pgclient.PgException;
 
 import ch.obya.pta.training.application.AnamnesisRepository;
 import ch.obya.pta.training.domain.Anamnesis;
@@ -29,6 +30,8 @@ public class PgAnamnesisRepository implements AnamnesisRepository {
     private static Where of(UUID customer) {
         return Where.of("data->>'customer' = ?", customer.toString());
     }
+
+    private static final String UNIQUE_VIOLATION = "23505";
 
     private static final Where LATEST = Where.of("(data->>'latest')::boolean");
 
@@ -65,10 +68,15 @@ public class PgAnamnesisRepository implements AnamnesisRepository {
                                 update training.anamnesis set data = jsonb_set(data, '{latest}', 'false'), version = version + 1, updated_at = now()
                                 where tenant_id = $1 and data->>'customer' = $2 and (data->>'latest')::boolean""")
                         .execute(Tuple.of(business, d.customer))
+                        // a next version of none: erased meanwhile, nothing of it comes back
+                        .invoke(former -> {
+                            if (anamnesis.version() > 1 && former.rowCount() == 0) throw new VersionTaken(anamnesis);
+                        })
                         .flatMap(x -> tx.preparedQuery("""
                                         insert into training.anamnesis (id, tenant_id, version, data, updated_at)
                                         values ($1, $2, 1, $3::text::jsonb, now())""")
                                 .execute(Tuple.of(d.id, business, data))))
+                .onFailure(f -> f instanceof PgException e && UNIQUE_VIOLATION.equals(e.getSqlState())).transform(f -> new VersionTaken(anamnesis))
                 .replaceWith(anamnesis);
     }
 

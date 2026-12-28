@@ -15,6 +15,7 @@ import ch.obya.pta.training.domain.Adoption;
 import ch.obya.pta.training.domain.Exercise;
 import ch.obya.pta.training.domain.Picture;
 import ch.obya.pta.training.domain.Shared;
+import ch.obya.pta.training.domain.Vocabulary;
 
 /**
  * A business's exercise library: its own exercises and their pictures, and the exercises other businesses share that it
@@ -55,6 +56,12 @@ public class LibraryService {
 
     @Inject
     LicenceRepository licences;
+
+    @Inject
+    PackRepository packs;
+
+    @Inject
+    PurchaseRepository purchases;
 
     /** Other businesses' exercises the library holds: used (shared) or bought (in a pack), by owner. */
     private record Theirs(java.util.Map<UUID, String> used, java.util.Map<UUID, String> bought, java.util.Map<UUID, String> copies) {
@@ -133,17 +140,39 @@ public class LibraryService {
         return exercises.save(exercise);
     }
 
-    /** Changes what the exercise says; its author and pictures stay. */
+    /** Changes what the exercise says; its author and pictures stay. In a pack on offer, it stays for sale. */
     public Uni<Exercise> change(UUID id, Exercise changes) {
-        return one(id).flatMap(current -> exercises.save(new Exercise(id, changes.name(), changes.description(),
+        return one(id).call(current -> changes.visibility() == Vocabulary.Visibility.FOR_SALE ? Uni.createFrom().voidItem() : notOnOffer(id))
+                .flatMap(current -> exercises.save(new Exercise(id, changes.name(), changes.description(),
                 changes.instructions(), changes.videoUrl(), changes.level(), changes.muscles(), changes.patterns(),
                 changes.equipment(), changes.goals(), changes.contraindications(), changes.visibility(),
                 current.author(), current.pictures(), Instant.now())));
     }
 
-    /** Removes one of its own exercises and its pictures; for one it uses, stops using it. */
+    /** Refuses when a pack on offer holds the exercise. */
+    private Uni<Void> notOnOffer(UUID id) {
+        return packs.all().map(all -> {
+            if (all.stream().anyMatch(p -> p.published() && p.exercises().contains(id))) throw new Refused(Refused.Reason.EXERCISE_ON_OFFER,
+                    "A pack on offer holds this exercise: take it out of the pack, or withdraw the pack, first.");
+            return null;
+        });
+    }
+
+    /** Refuses when someone, a business or a customer, bought the exercise in a pack: they keep it. */
+    private Uni<Void> notSold(UUID id) {
+        return Uni.combine().all().unis(licences.sales(), purchases.soldExercise(id)).with((sales, sold) -> {
+            if (sold || sales.stream().anyMatch(s -> s.licence().exercises().contains(id))) throw new Refused(Refused.Reason.EXERCISE_SOLD,
+                    "This exercise was sold in a pack, and stays for those who bought it: make it private instead.");
+            return null;
+        });
+    }
+
+    /**
+     * Removes one of its own exercises and its pictures, unless sold or in a pack on offer; for one it uses, stops using it.
+     */
     public Uni<Void> remove(UUID id) {
-        return exercises.remove(id).flatMap(removed -> {
+        return exercises.findOne(id).flatMap(own -> own == null ? Uni.createFrom().voidItem() : notOnOffer(id).flatMap(x -> notSold(id)))
+                .flatMap(x -> exercises.remove(id)).flatMap(removed -> {
             if (removed) return pictures.removeAll(id).flatMap(x -> adoptions.forget(id));
             return adoptions.removeUse(id).flatMap(stopped -> stopped ? Uni.createFrom().voidItem()
                     : theirs().map(t -> {

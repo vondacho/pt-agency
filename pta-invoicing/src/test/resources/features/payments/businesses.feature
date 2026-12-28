@@ -33,6 +33,11 @@ Feature: Businesses paid on their own account
       When Fabien's business pays for it
       Then his coaches can use it
 
+    Scenario: A pack with nothing left in it
+      Given every exercise of a pack Lucia sells is gone
+      When Fabien's business pays for it
+      Then its payment is refunded
+
     Scenario: A pack it has already
       Given Fabien's business has Lucia's pack
       When it wants to buy it again

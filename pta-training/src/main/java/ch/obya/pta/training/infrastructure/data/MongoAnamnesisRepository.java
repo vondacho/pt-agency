@@ -7,6 +7,8 @@ import java.util.UUID;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import com.mongodb.ErrorCategory;
+import com.mongodb.MongoWriteException;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.Updates;
@@ -28,7 +30,7 @@ public class MongoAnamnesisRepository implements AnamnesisRepository {
     @Override
     public Uni<Anamnesis> current(UUID customer) {
         return MongoAnamnesisEntity.<MongoAnamnesisEntity>find(tenant.filter(Filters.and(
-                        Filters.eq("customer", customer.toString()), Filters.eq("latest", true)))).firstResult()
+                        Filters.eq("customer", customer.toString()), Filters.eq("latest", true))), Sorts.descending("version")).firstResult()
                 .onItem().ifNotNull().transform(MongoAnamnesisEntity::toDomain);
     }
 
@@ -49,10 +51,15 @@ public class MongoAnamnesisRepository implements AnamnesisRepository {
     @Override
     public Uni<Anamnesis> add(Anamnesis anamnesis) {
         var document = MongoAnamnesisEntity.of(tenant.id(), anamnesis);
-        return MongoAnamnesisEntity.mongoCollection()
-                .updateMany(tenant.filter(Filters.eq("customer", document.customer)), Updates.set("latest", false))
-                .flatMap(x -> MongoAnamnesisEntity.mongoCollection().insertOne(document))
-                .replaceWith(anamnesis);
+        // added first: refused when the version is taken, and the one there stays the latest
+        return MongoAnamnesisEntity.mongoCollection().insertOne(document)
+                .onFailure(f -> f instanceof MongoWriteException e && e.getError().getCategory() == ErrorCategory.DUPLICATE_KEY)
+                .transform(f -> new VersionTaken(anamnesis))
+                .flatMap(x -> MongoAnamnesisEntity.mongoCollection().updateMany(tenant.filter(Filters.and(
+                        Filters.eq("customer", document.customer), Filters.lt("version", anamnesis.version()))), Updates.set("latest", false)))
+                .flatMap(former -> anamnesis.version() == 1 || former.getMatchedCount() > 0 ? Uni.createFrom().item(anamnesis)
+                        // a next version of none: erased meanwhile, nothing of it comes back
+                        : MongoAnamnesisEntity.mongoCollection().deleteOne(tenant.byId(document.id)).flatMap(n -> Uni.createFrom().failure(new VersionTaken(anamnesis))));
     }
 
     @Override

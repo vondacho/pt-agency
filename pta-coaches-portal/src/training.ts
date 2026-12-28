@@ -5,9 +5,9 @@ import type { Coach } from './coach.ts';
 
 type Json = Record<string, any>;
 const PICTURE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-/** What a coach completes in a review. */
+/** What a coach completes in a review, and which profile they read. */
 const REVIEW = new Set(['goals', 'level', 'sessionsPerWeek', 'minutesPerSession', 'equipment', 'conditions', 'injuries',
-  'medications', 'notes', 'reviewNotes']);
+  'medications', 'notes', 'reviewNotes', 'read']);
 
 const blank = (value: unknown) => {
   const t = text(value);
