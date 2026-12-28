@@ -1,5 +1,5 @@
 # How Microcks plays Stripe: a checkout is named after its order, remembered as paid once the client paid on its page
-# (/c/pay), and given back once: another refund of it is refused, the same one (its idempotency key) answered again.
+# (/c/pay), known to the account it was opened on only, and given back once: another refund of it is refused, the same one (its idempotency key) answered again.
 # delay: how long it waits before answering, in milliseconds.
 apiVersion: mocks.microcks.io/v1alpha1
 kind: APIMetadata
@@ -11,7 +11,15 @@ operations:
     delay: 0
     dispatcher: GROOVY
     dispatcherRules: |
-      requestContext.session = "cs_" + (mockRequest.getRequestContent() =~ "client_reference_id=([0-9a-f-]+)")[0][1]
+      def form = [:]
+      mockRequest.getRequestContent().split("&").each { def kv = it.split("=", 2); form[java.net.URLDecoder.decode(kv[0], "UTF-8")] = kv[1] }
+      def session = "cs_" + form["client_reference_id"]
+      store.put("account:" + session, mockRequest.getRequest().getHeader("Stripe-Account") ?: "platform", 3600)
+      store.put("amount:" + session, form["line_items[0][price_data][unit_amount]"] ?: "0", 3600)
+      store.put("currency:" + session, form["line_items[0][price_data][currency]"] ?: "", 3600)
+      store.put("fee:" + session, form["payment_intent_data[application_fee_amount]"] ?: "0", 3600)
+      store.put("latest", session, 3600)
+      requestContext.session = session
       return "The checkout is opened"
   'GET /v1/checkout/sessions/{id}':
     delay: 0
@@ -19,12 +27,55 @@ operations:
     dispatcherRules: |
       def session = (mockRequest.getRequest().getRequestURI() =~ "sessions/([^/?]+)")[0][1]
       requestContext.session = session
+      if (store.get("account:" + session) != (mockRequest.getRequest().getHeader("Stripe-Account") ?: "platform")) return "The checkout is of another account"
       switch (store.get("paid:" + session)) {
         case "card": return "The checkout is paid"
         case "reference": return "The payment is on its way"
         case "nothing": return "The checkout was left"
         default: return "The checkout is open"
       }
+  'GET /v1/checkout/sessions':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      requestContext.session = store.get("latest")
+      return "The latest checkout"
+  'GET /v1/payment_intents/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def payment = (mockRequest.getRequest().getRequestURI() =~ "payment_intents/([^/?]+)")[0][1]
+      def session = payment.substring(3)
+      requestContext.payment = payment
+      requestContext.amount = store.get("amount:" + session)
+      requestContext.currency = store.get("currency:" + session)
+      requestContext.fee = store.get("fee:" + session)
+      return store.get("account:" + session) == (mockRequest.getRequest().getHeader("Stripe-Account") ?: "platform") ? "The payment" : "The payment is of another account"
+  'GET /v1/application_fees':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def session = (mockRequest.getRequest().getQueryString() =~ "charge=ch_([^&]+)")[0][1]
+      requestContext.fee = store.get("fee:" + session)
+      requestContext.back = store.get("feeBack:pi_" + session) == null ? "0" : store.get("fee:" + session)
+      return "The platform's fee"
+  # one account for each business; the scenarios tell, as Stripe does, when it is ready
+  'POST /v1/accounts':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      requestContext.account = "acct_" + (mockRequest.getRequestContent() =~ "metadata%5Bbusiness%5D=([a-z0-9-]+)")[0][1]
+      return "The account is created"
+  'GET /v1/accounts/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      requestContext.account = (mockRequest.getRequest().getRequestURI() =~ "accounts/([^/?]+)")[0][1]
+      return "The account is not set up"
+  'POST /v1/account_links':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Where to set it up"
   'GET /v1/refunds':
     delay: 0
     dispatcher: GROOVY
@@ -35,10 +86,13 @@ operations:
     delay: 0
     dispatcher: GROOVY
     dispatcherRules: |
-      def refund = "refund:" + (mockRequest.getRequestContent() =~ "payment_intent=([^&]+)")[0][1]
+      def payment = (mockRequest.getRequestContent() =~ "payment_intent=([^&]+)")[0][1]
+      if (store.get("account:" + payment.substring(3)) != (mockRequest.getRequest().getHeader("Stripe-Account") ?: "platform")) return "The payment to refund is of another account"
+      def refund = "refund:" + payment
       def key = mockRequest.getRequest().getHeader("Idempotency-Key")
       def former = store.get(refund)
       if (former == null) store.put(refund, key, 3600)
+      if (former == null && mockRequest.getRequestContent().contains("refund_application_fee=true")) store.put("feeBack:" + payment, "yes", 3600)
       return former == null || former == key ? "The payment is refunded" : "The payment was refunded already"
   'POST /c/pay/{id}':
     delay: 0

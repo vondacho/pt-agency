@@ -6,6 +6,16 @@ info:
   version: 1.0.0
 paths:
   /v1/checkout/sessions:
+    get:
+      description: Not called by pta-invoicing; the scenarios look here whether a checkout was opened
+      responses:
+        '200':
+          description: The latest checkout
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { data: { type: array, items: { type: object, properties: { id: { type: string } } } } }
     post:
       parameters:
         - { name: Idempotency-Key, in: header, schema: { type: string } }
@@ -28,6 +38,67 @@ paths:
         '200':
           description: The checkout as it is now
           content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } }
+        '404':
+          description: Not a checkout of this account
+          content: { application/json: { schema: { $ref: '#/components/schemas/Refusal' } } }
+  /v1/payment_intents/{id}:
+    get:
+      description: Not called by pta-invoicing; the scenarios look here what was asked, and the platform's share
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: Stripe-Account, in: header, schema: { type: string } }
+      responses:
+        '200':
+          description: The payment
+          content: { application/json: { schema: { $ref: '#/components/schemas/PaymentIntent' } } }
+        '404':
+          description: Not a payment of this account
+          content: { application/json: { schema: { $ref: '#/components/schemas/Refusal' } } }
+  /v1/application_fees:
+    get:
+      description: Not called by pta-invoicing; the scenarios look here whether the platform gave its share back
+      parameters:
+        - { name: charge, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The platform's fee on a payment
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { data: { type: array, items: { $ref: '#/components/schemas/ApplicationFee' } } }
+  /v1/accounts:
+    post:
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object }
+      responses:
+        '200':
+          description: The account, to be set up
+          content: { application/json: { schema: { $ref: '#/components/schemas/Account' } } }
+  /v1/accounts/{id}:
+    get:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The account as it is now
+          content: { application/json: { schema: { $ref: '#/components/schemas/Account' } } }
+  /v1/account_links:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object }
+      responses:
+        '200':
+          description: Where the business sets its account up
+          content: { application/json: { schema: { type: object, required: [url], properties: { url: { type: string } } } } }
   /v1/refunds:
     get:
       description: Not called by pta-invoicing; the scenarios look here whether the money went back
@@ -57,6 +128,9 @@ paths:
         '400':
           description: Refused, for example given back already
           content: { application/json: { schema: { $ref: '#/components/schemas/Refusal' } } }
+        '404':
+          description: Not a payment of this account
+          content: { application/json: { schema: { $ref: '#/components/schemas/Refusal' } } }
   /c/pay/{id}:
     post:
       description: Not Stripe's API but its hosted page, where the client pays (or leaves); used by the scenarios only
@@ -77,6 +151,28 @@ components:
         status: { type: string, enum: [open, complete, expired] }
         payment_status: { type: string, enum: [paid, unpaid, no_payment_required] }
         payment_intent: { type: string, nullable: true }
+    PaymentIntent:
+      type: object
+      required: [id, amount, currency]
+      properties:
+        id: { type: string }
+        amount: { type: integer }
+        currency: { type: string }
+        application_fee_amount: { type: integer, nullable: true }
+    ApplicationFee:
+      type: object
+      required: [amount, amount_refunded]
+      properties:
+        amount: { type: integer }
+        amount_refunded: { type: integer }
+    Account:
+      type: object
+      required: [id, charges_enabled, details_submitted, payouts_enabled]
+      properties:
+        id: { type: string }
+        charges_enabled: { type: boolean }
+        details_submitted: { type: boolean }
+        payouts_enabled: { type: boolean }
     Refund:
       type: object
       required: [id, status]

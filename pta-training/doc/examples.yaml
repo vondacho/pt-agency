@@ -1,0 +1,48 @@
+# pta-training's answers by example, for those who call it: Microcks serves them in their tests, and
+# ContractTest checks here that pta-training really answers so (its seeded packs, see DevSeed). An example may leave out
+# what its readers do not need. An error's status goes in `status`.
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
+metadata:
+  name: Training API
+  version: 1.0.0
+operations:
+  'GET /platform/packs/{id}':
+    Luisa sells Latin cardio:
+      request:
+        parameters:
+          id: 73000000-0000-0000-0000-000000000011
+        headers:
+          X-PTA-Tenant: luisa-castaneda
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 73000000-0000-0000-0000-000000000011, title: { en: Latin cardio, fr: Cardio latino }, price: 19.0, currency: CHF, status: PUBLISHED, seller: luisa-castaneda }
+  'GET /licences':
+    A studio holds Luisa's pack:
+      request:
+        headers:
+          X-PTA-Tenant: beta-studio
+      response:
+        status: '200'
+        mediaType: application/json
+        body: [{ pack: 73000000-0000-0000-0000-000000000011, seller: luisa-castaneda }]
+    A studio holds none:
+      request:
+        headers:
+          X-PTA-Tenant: gamma-studio
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+  'POST /licences':
+    A studio paid for Luisa's pack:
+      request:
+        headers:
+          X-PTA-Tenant: beta-studio
+          Content-Type: application/json
+        body: { pack: 73000000-0000-0000-0000-000000000011, order: 0d000000-0000-0000-0000-000000000001 }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { pack: 73000000-0000-0000-0000-000000000011, seller: luisa-castaneda, order: '{{order}}' }

@@ -1,0 +1,18 @@
+# How Microcks serves pta-tenant's examples: which part of a request chooses the example, and how long it waits before
+# answering (delay, in milliseconds).
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIMetadata
+metadata:
+  name: Tenant API
+  version: 1.0.0
+operations:
+  'GET /tenants/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      switch ((mockRequest.getRequest().getRequestURI() =~ "tenants/([^/?]+)")[0][1]) {
+        case "francois-marques": return "François writes to his clients in French first"
+        case "luisa-castaneda": return "Luisa is paid in francs"
+        case "demo-studio": return "The demo studio is for visitors"
+        default: return "There is no such business"
+      }

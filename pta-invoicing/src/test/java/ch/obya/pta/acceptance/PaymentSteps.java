@@ -192,7 +192,7 @@ public class PaymentSteps {
         assertThat(world.bookingTheSlot()).isEqualTo(404);
     }
 
-    @Then("his payment is refunded")
+    @Then("his/her/Alice's payment is refunded")
     public void the_payment_is_refunded() {
         refunded(world.placed(0));
     }

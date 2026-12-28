@@ -132,8 +132,8 @@ coach's own.
 ## Tests
 
 `AcceptanceTest` runs [the scenarios](src/test/resources/features/payments) through the API, Stripe's signed notifications
-and pta-booking's events, and writes `target/cucumber/pta-invoicing.html`. pta-shopping, pta-tenant, pta-customer and
-pta-booking are played by Microcks from their `doc`, Stripe from the part of its contract used here
+and pta-booking's events, and writes `target/cucumber/pta-invoicing.html`. pta-shopping, pta-tenant, pta-customer,
+pta-booking and pta-training are played by Microcks from their `doc`, Stripe from the part of its contract used here
 (`src/test/resources/stripe`; [why](../docs/architecture/0015-acceptance-tests.md)): no key, no call to Stripe.
 
 ## Several businesses

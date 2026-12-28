@@ -13,7 +13,22 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: '{{session}}', url: 'https://checkout.stripe.test/c/pay/{{session}}', status: open, payment_status: unpaid }
+  'GET /v1/checkout/sessions':
+    The latest checkout:
+      request: {}
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { data: [{ id: '{{session}}' }] }
   'GET /v1/checkout/sessions/{id}':
+    The checkout is of another account:
+      request:
+        parameters:
+          id: cs_other
+      response:
+        status: '404'
+        mediaType: application/json
+        body: { error: { type: invalid_request_error, code: resource_missing, message: No such object on this account. } }
     The checkout is open:
       request:
         parameters:
@@ -46,6 +61,57 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: '{{session}}', url: null, status: expired, payment_status: unpaid, payment_intent: 'pi_{{session}}' }
+  'GET /v1/payment_intents/{id}':
+    The payment:
+      request:
+        parameters:
+          id: pi_known
+      response:
+        status: '200'
+        mediaType: application/json
+        body: '{ "id": "{{payment}}", "amount": {{amount}}, "currency": "{{currency}}", "application_fee_amount": {{fee}} }'
+    The payment is of another account:
+      request:
+        parameters:
+          id: pi_other
+      response:
+        status: '404'
+        mediaType: application/json
+        body: { error: { type: invalid_request_error, code: resource_missing, message: No such object on this account. } }
+  'GET /v1/application_fees':
+    The platform's fee:
+      request:
+        parameters:
+          charge: ch_known
+      response:
+        status: '200'
+        mediaType: application/json
+        body: '{ "data": [{ "amount": {{fee}}, "amount_refunded": {{back}} }] }'
+  'POST /v1/accounts':
+    The account is created:
+      request:
+        body: type=standard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{account}}', charges_enabled: false, details_submitted: false, payouts_enabled: false }
+  'GET /v1/accounts/{id}':
+    The account is not set up:
+      request:
+        parameters:
+          id: acct_1
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{account}}', charges_enabled: false, details_submitted: false, payouts_enabled: false }
+  'POST /v1/account_links':
+    Where to set it up:
+      request:
+        body: account=acct_1
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { url: 'https://connect.stripe.test/setup' }
   'GET /v1/refunds':
     The money went back:
       request:
@@ -78,6 +144,13 @@ operations:
         status: '400'
         mediaType: application/json
         body: { error: { type: invalid_request_error, code: charge_already_refunded, message: Charge has already been refunded. } }
+    The payment to refund is of another account:
+      request:
+        body: payment_intent=pi_other
+      response:
+        status: '404'
+        mediaType: application/json
+        body: { error: { type: invalid_request_error, code: resource_missing, message: No such object on this account. } }
   'POST /c/pay/{id}':
     Done:
       request:

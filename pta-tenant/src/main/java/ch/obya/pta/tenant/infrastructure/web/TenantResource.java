@@ -13,6 +13,8 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
 
@@ -47,6 +49,8 @@ public class TenantResource {
 
     @GET
     @Path("{id}")
+    @APIResponseSchema(value = Tenant.class, responseCode = "200", responseDescription = "OK")
+    @APIResponse(responseCode = "404", description = "No such business")
     public Uni<Tenant> one(@RestPath String id) {
         return registry.one(id).onItem().ifNull().failWith(() -> unknown(id));
     }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
@@ -36,7 +37,7 @@ public class TrainingLicencesAdapter implements Licences {
     public interface TrainingClient {
         @GET
         @Path("/platform/packs/{id}")
-        Uni<Pack> pack(@RestPath UUID id);
+        Uni<Pack> pack(@HeaderParam(TenantContext.HEADER) String seller, @RestPath UUID id);
 
         @GET
         @Path("/licences")
@@ -50,9 +51,12 @@ public class TrainingLicencesAdapter implements Licences {
     @RestClient
     TrainingClient client;
 
+    @Inject
+    TenantContext tenant;
+
     @Override
     public Uni<Pack> pack(UUID id) {
-        return client.pack(id).onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
+        return client.pack(tenant.current().value(), id).onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
                 ? InvoicingProblem.UnknownPack.toException(id).get()
                 : InvoicingProblem.ServiceUnavailable.toException("pta-training", f.getMessage()).get());
     }

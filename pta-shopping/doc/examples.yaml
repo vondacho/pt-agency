@@ -98,6 +98,8 @@ operations:
         body:
           id: { id: 50000000-0000-0000-0000-000000000001 }
           name: { content: Unlimited pass }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 1200.0 }
           profile: [{ name: SUBSCRIPTION }, { name: ONE_YEAR }]
     The trial week is for newcomers:
       request:
@@ -111,6 +113,8 @@ operations:
         body:
           id: { id: 50000000-0000-0000-0000-000000000005 }
           name: { content: Trial week }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 29.0 }
           profile: [{ name: SUBSCRIPTION }, { name: ONE_WEEK }, { name: TRIAL }]
     The video course is bought for good:
       request:
@@ -128,6 +132,55 @@ operations:
           price: { value: 49.0 }
           profile: [{ name: DIGITAL }]
           contents: [{ id: 60000000-0000-0000-0001-000000000001, title: Hips and back, url: 'https://vimeo.com/76979871' }]
+    Luisa's card has ten classes:
+      request:
+        parameters:
+          id: 51000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: luisa-castaneda
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 51000000-0000-0000-0000-000000000001 }
+          name: { content: Carte 10 cours }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 170.0 }
+          profile: [{ name: PASS }, { name: ONE_YEAR }]
+          quota: { min: 0, max: 10 }
+    Luisa's bottle is offered to businesses too:
+      request:
+        parameters:
+          id: 61000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: luisa-castaneda
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 61000000-0000-0000-0000-000000000002 }
+          name: { content: Gourde Luisa Move }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 24.0 }
+          profile: [{ name: PRODUCT }]
+          soldOut: false
+          market: { clients: true, businessPrice: 16.0 }
+    Luisa's T-shirt is sold out:
+      request:
+        parameters:
+          id: 61000000-0000-0000-0000-000000000003
+        headers:
+          X-PTA-Tenant: luisa-castaneda
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 61000000-0000-0000-0000-000000000003 }
+          name: { content: T-shirt Zumba }
+          validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
+          price: { value: 35.0 }
+          profile: [{ name: PRODUCT }]
+          soldOut: true
   'GET /articles/{id}/subscriptions':
     The unlimited pass opens Bootcamp:
       request:
