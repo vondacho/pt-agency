@@ -354,7 +354,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -423,7 +423,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -462,7 +462,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -489,7 +489,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -515,7 +515,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -602,7 +602,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -628,7 +628,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -680,7 +680,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -731,7 +731,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -791,7 +791,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -824,7 +824,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -867,7 +867,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
@@ -895,7 +895,7 @@
           "name" : "X-PTA-Tenant",
           "in" : "header",
           "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. francois-marques",
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
           "schema" : {
             "type" : "string",
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"

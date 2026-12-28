@@ -104,10 +104,10 @@ PostgreSQL, schema `training` (a row per aggregate, its state a JSONB document, 
 name), `anamnesis` (a row per version, the latest marked in the same transaction as a new one is added), `program` (one document
 per programme, its sessions within), `adoption` (what a business uses or copied of another's), `pack` and `licence`
 (what a business bought: the pack, its seller, the exercises, the order), `purchase` (a pack
-a customer bought). In dev and tests, `DevSeed` writes François Marques' and Luisa Castañeda's
-libraries again at each start, Luisa's client Camille's profile (a knee to take care of, a yes to a health question),
-to review, Luisa's template "Dance fit, 4 weeks", Alice's programme at François' "Strong back, 6 weeks", and a
-published pack each: François' "Strength basics" (EUR 29) and Luisa's "Latin cardio" (CHF 19).
+a customer bought). In dev and tests, `DevSeed` writes Fabien Gérard's and Lucia Núñez's
+libraries again at each start, Lucia's client Camille's profile (a knee to take care of, a yes to a health question),
+to review, Lucia's template "Dance fit, 4 weeks", Alice's programme at Fabien's "Strong back, 6 weeks", and a
+published pack each: Fabien's "Strength basics" (EUR 29) and Lucia's "Latin cardio" (CHF 19).
 
 ## Tests
 

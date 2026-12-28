@@ -29,8 +29,8 @@ import ch.obya.pta.invoicing.application.OrderRepository;
 import ch.obya.pta.invoicing.domain.Order;
 import ch.obya.pta.invoicing.infrastructure.external.StripeGatewayAccess;
 
-import static ch.obya.pta.invoicing.Tenancy.FRANCOIS;
-import static ch.obya.pta.invoicing.Tenancy.LUISA;
+import static ch.obya.pta.invoicing.Tenancy.FABIEN;
+import static ch.obya.pta.invoicing.Tenancy.LUCIA;
 import static ch.obya.pta.invoicing.Tenancy.as;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
@@ -77,11 +77,11 @@ class NotGivenTest {
     }
 
     private Order stored(Order order) {
-        return tenants.run(TenantId.of(FRANCOIS), () -> orders.save(order)).await().atMost(Duration.ofSeconds(10));
+        return tenants.run(TenantId.of(FABIEN), () -> orders.save(order)).await().atMost(Duration.ofSeconds(10));
     }
 
     private Order now(Order order) {
-        return tenants.run(TenantId.of(FRANCOIS), () -> orders.findOne(order.id())).await().atMost(Duration.ofSeconds(10));
+        return tenants.run(TenantId.of(FABIEN), () -> orders.findOne(order.id())).await().atMost(Duration.ofSeconds(10));
     }
 
     private void retry() {
@@ -210,7 +210,7 @@ class NotGivenTest {
         var order = open(pass());
         paid(order);
         assertThat(now(order).awaitsRefund()).isTrue();
-        as(FRANCOIS).when().get("/orders/{id}", order.id()).then().statusCode(200).body("refunding", org.hamcrest.Matchers.is(true));
+        as(FABIEN).when().get("/orders/{id}", order.id()).then().statusCode(200).body("refunding", org.hamcrest.Matchers.is(true));
 
         wiremock.register(post(urlPathEqualTo("/v1/refunds")).willReturn(aResponse().withStatus(400).withHeader("Content-Type", "application/json")
                 .withBody("{\"error\":{\"code\":\"balance_insufficient\"}}")));
@@ -252,6 +252,6 @@ class NotGivenTest {
         assertThat(now(order).status()).isEqualTo(Order.Status.PAID);
         wiremock.verifyThat(0, putRequestedFor(urlPathMatching("/customers/.*/purchases/.*")));
         wiremock.verifyThat(0, postRequestedFor(urlPathEqualTo("/v1/refunds")));
-        as(LUISA).when().get("/orders/{id}", order.id()).then().statusCode(404);
+        as(LUCIA).when().get("/orders/{id}", order.id()).then().statusCode(404);
     }
 }

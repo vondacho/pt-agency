@@ -2,8 +2,8 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { backOffice } from './setup.ts';
 
-const LUISA = 'luisa-castaneda.localhost';
-const STAFF = { 'luisa-castaneda': ['staff'], 'closed-studio': ['staff'] };
+const LUCIA = 'lucia-nunez.localhost';
+const STAFF = { 'lucia-nunez': ['staff'], 'closed-studio': ['staff'] };
 
 /** One back office for every business: the host it is reached at names the business, as pta-tenant registers it. */
 describe('the business of the host', () => {
@@ -13,10 +13,10 @@ describe('the business of the host', () => {
   beforeEach(() => {
     bo.stub.reset();
     bo.resolver.forget();
-    bo.stub.on('GET', `/tenants/by-host/${LUISA}`, { json: {
-      id: 'luisa-castaneda', name: 'Luisa Castañeda', status: 'ACTIVE', currency: 'CHF', offerings: ['GROUP_CLASSES'],
+    bo.stub.on('GET', `/tenants/by-host/${LUCIA}`, { json: {
+      id: 'lucia-nunez', name: 'Lucia Núñez', status: 'ACTIVE', currency: 'CHF', offerings: ['GROUP_CLASSES'],
       brand: { defaultLanguage: 'fr', languages: ['fr'] } } }, { portal: 'BACKOFFICE' });
-    bo.stub.on('GET', '/tenants/luisa-castaneda/assets', { json: [] });
+    bo.stub.on('GET', '/tenants/lucia-nunez/assets', { json: [] });
     bo.stub.on('GET', '/tenants/by-host/closed-studio.localhost', { json: {
       id: 'closed-studio', name: 'Closed Studio', status: 'SUSPENDED', currency: 'CHF' } });
     bo.stub.on('GET', '/tenants/closed-studio/assets', { json: [] });
@@ -29,18 +29,18 @@ describe('the business of the host', () => {
   });
 
   it("is the back office of the host's business", async () => {
-    const res = await request(bo.app).get('/api/me').set('Host', `${LUISA}:8085`).set('Cookie', bo.as('dana', STAFF));
+    const res = await request(bo.app).get('/api/me').set('Host', `${LUCIA}:8085`).set('Cookie', bo.as('dana', STAFF));
     expect(res.status).toBe(200);
     // the business's own languages (its brand): French only
     expect(res.body).toMatchObject({
-      business: { id: 'luisa-castaneda', name: 'Luisa Castañeda', currency: 'CHF' }, languages: ['fr'], defaultLanguage: 'fr',
+      business: { id: 'lucia-nunez', name: 'Lucia Núñez', currency: 'CHF' }, languages: ['fr'], defaultLanguage: 'fr',
     });
   });
 
   it("asks the services for the host's business", async () => {
     bo.stub.on('GET', '/articles', { json: [] });
-    expect((await request(bo.app).get('/api/articles').set('Host', LUISA).set('Cookie', bo.as('dana', STAFF))).status).toBe(200);
-    expect(bo.stub.received('GET', '/articles')[0].headers['x-pta-tenant']).toBe('luisa-castaneda');
+    expect((await request(bo.app).get('/api/articles').set('Host', LUCIA).set('Cookie', bo.as('dana', STAFF))).status).toBe(200);
+    expect(bo.stub.received('GET', '/articles')[0].headers['x-pta-tenant']).toBe('lucia-nunez');
   });
 
   it('has no back office at a host no business answers at', async () => {
@@ -55,14 +55,14 @@ describe('the brand files', () => {
   afterAll(() => bo.stub.close());
   beforeEach(() => {
     bo.stub.reset();
-    bo.stub.on('GET', '/tenants/francois-marques', { json: { id: 'francois-marques', name: 'Someone', currency: 'CHF' } });
-    bo.stub.on('GET', '/tenants/francois-marques/assets', { json: [
+    bo.stub.on('GET', '/tenants/fabien-gerard', { json: { id: 'fabien-gerard', name: 'Someone', currency: 'CHF' } });
+    bo.stub.on('GET', '/tenants/fabien-gerard/assets', { json: [
       { name: 'logo.png', contentType: 'image/png', size: 3 }, { name: 'banner-1.jpg', contentType: 'image/jpeg', size: 3 },
       { name: 'favicon.png', contentType: 'image/png', size: 3 }, { name: 'theme.css', contentType: 'text/css', size: 10 }] });
-    bo.stub.on('GET', '/tenants/francois-marques/assets/favicon.png', { body: Buffer.from([7, 8, 9]), type: 'application/octet-stream' });
-    bo.stub.on('GET', '/tenants/francois-marques/assets/logo.png', { body: Buffer.from([1, 2, 3]), type: 'application/octet-stream' });
-    bo.stub.on('GET', '/tenants/francois-marques/assets/banner-1.jpg', { body: Buffer.from([4, 5, 6]), type: 'application/octet-stream' });
-    bo.stub.on('GET', '/tenants/francois-marques/assets/theme.css', { body: ':root { }', type: 'application/octet-stream' });
+    bo.stub.on('GET', '/tenants/fabien-gerard/assets/favicon.png', { body: Buffer.from([7, 8, 9]), type: 'application/octet-stream' });
+    bo.stub.on('GET', '/tenants/fabien-gerard/assets/logo.png', { body: Buffer.from([1, 2, 3]), type: 'application/octet-stream' });
+    bo.stub.on('GET', '/tenants/fabien-gerard/assets/banner-1.jpg', { body: Buffer.from([4, 5, 6]), type: 'application/octet-stream' });
+    bo.stub.on('GET', '/tenants/fabien-gerard/assets/theme.css', { body: ':root { }', type: 'application/octet-stream' });
   });
 
   it("serves the business's logo, picture and colours", async () => {
@@ -81,7 +81,7 @@ describe('the brand files', () => {
     const someone = bo.as('someone');
     expect((await request(bo.app).get('/brand/favicon.png').set('Cookie', someone)).status).toBe(404);
     // a business without a logo: its initials
-    bo.stub.on('GET', '/tenants/francois-marques/assets', { json: [] });
+    bo.stub.on('GET', '/tenants/fabien-gerard/assets', { json: [] });
     expect((await request(bo.app).get('/brand/logo').set('Cookie', someone)).status).toBe(404);
   });
 });

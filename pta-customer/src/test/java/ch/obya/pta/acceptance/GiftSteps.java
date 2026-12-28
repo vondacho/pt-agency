@@ -34,7 +34,7 @@ public class GiftSteps {
     @Given("^(Alice|the owner) offers Carol a (pass|yearly subscription)$")
     public void offers(String who, String what) {
         var giver = new HashMap<String, Object>(who.equals("Alice") ? Map.of("kind", "CUSTOMER", "id", world.speakOf("Alice"))
-                : Map.of("kind", "OWNER", "id", "account-1", "name", "François"));
+                : Map.of("kind", "OWNER", "id", "account-1", "name", "Fabien"));
         gift = world.business().body(Map.of("address", world.address("Carol"), "language", "en",
                         "article", what.equals("pass") ? World.CARD : World.YEARLY, "giver", giver))
                 .post("/gifts").then().statusCode(201).extract().path("id");

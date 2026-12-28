@@ -21,8 +21,8 @@ import io.smallrye.mutiny.Uni;
 import ch.obya.pta.booking.application.ArticleStore;
 import ch.obya.pta.booking.domain.vo.Format;
 
-import static ch.obya.pta.booking.Tenancy.FRANCOIS;
-import static ch.obya.pta.booking.Tenancy.LUISA;
+import static ch.obya.pta.booking.Tenancy.FABIEN;
+import static ch.obya.pta.booking.Tenancy.LUCIA;
 import static ch.obya.pta.booking.Tenancy.as;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
@@ -61,25 +61,25 @@ class SessionAssignmentTest {
     }
 
     private static String create(LocalDate day, String start, String stop, String instructor) {
-        return as(FRANCOIS).contentType(ContentType.JSON).body(session(day, start, stop, instructor))
+        return as(FABIEN).contentType(ContentType.JSON).body(session(day, start, stop, instructor))
                 .when().post("/sessions").then().statusCode(201).extract().path("id");
     }
 
     private static List<String> weekly(LocalDate first, int count) {
         var days = IntStream.range(0, count).mapToObj(i -> first.plusWeeks(i).toString()).toList();
-        return as(FRANCOIS).contentType(ContentType.JSON).body(Map.of("session", session(first, "09:00:00", "10:00:00", null), "days", days))
+        return as(FABIEN).contentType(ContentType.JSON).body(Map.of("session", session(first, "09:00:00", "10:00:00", null), "days", days))
                 .when().post("/sessions/series").then().statusCode(201).extract().path("id");
     }
 
     private static ValidatableResponse assign(String id, String instructor, boolean following, boolean refuseBusy) {
         var body = new HashMap<String, Object>();
         body.put("instructorId", instructor);
-        return as(FRANCOIS).contentType(ContentType.JSON).body(body).queryParam("following", following).queryParam("refuseBusy", refuseBusy)
+        return as(FABIEN).contentType(ContentType.JSON).body(body).queryParam("following", following).queryParam("refuseBusy", refuseBusy)
                 .when().put("/sessions/{id}/instructor", id).then();
     }
 
     private static ValidatableResponse instructorOf(String id, org.hamcrest.Matcher<?> name) {
-        return as(FRANCOIS).when().get("/sessions/{id}/details", id).then().statusCode(200).body("instructor.name", name);
+        return as(FABIEN).when().get("/sessions/{id}/details", id).then().statusCode(200).body("instructor.name", name);
     }
 
     @Test
@@ -90,7 +90,7 @@ class SessionAssignmentTest {
         assign(id, null, false, true).statusCode(200);
         instructorOf(id, nullValue());
         assign(id, java.util.UUID.randomUUID().toString(), false, true).statusCode(400);
-        as(LUISA).contentType(ContentType.JSON).body(Map.of()).when().put("/sessions/{id}/instructor", id).then().statusCode(404);
+        as(LUCIA).contentType(ContentType.JSON).body(Map.of()).when().put("/sessions/{id}/instructor", id).then().statusCode(404);
     }
 
     @Test
@@ -104,7 +104,7 @@ class SessionAssignmentTest {
 
         // the same when the whole session is changed
         var changed = session(monday(72).plusWeeks(1), "09:00:00", "10:00:00", null);
-        as(FRANCOIS).contentType(ContentType.JSON).body(changed).queryParam("following", true)
+        as(FABIEN).contentType(ContentType.JSON).body(changed).queryParam("following", true)
                 .when().put("/sessions/{id}", ids.get(1)).then().statusCode(200);
         instructorOf(ids.get(2), equalTo("Léa Dubois"));
         instructorOf(ids.get(3), nullValue());
@@ -131,13 +131,13 @@ class SessionAssignmentTest {
         // known: another change of the session is not refused again, a new time is
         var changed = session(first.plusWeeks(1), "09:00:00", "10:00:00", MARCO);
         changed.put("note", "Bring a mat");
-        as(FRANCOIS).contentType(ContentType.JSON).body(changed).queryParam("refuseBusy", true)
+        as(FABIEN).contentType(ContentType.JSON).body(changed).queryParam("refuseBusy", true)
                 .when().put("/sessions/{id}", ids.get(1)).then().statusCode(200);
         changed.put("start", "09:15:00");
-        as(FRANCOIS).contentType(ContentType.JSON).body(changed).queryParam("refuseBusy", true)
+        as(FABIEN).contentType(ContentType.JSON).body(changed).queryParam("refuseBusy", true)
                 .when().put("/sessions/{id}", ids.get(1)).then().statusCode(409);
         // a new session too
-        as(FRANCOIS).contentType(ContentType.JSON).body(session(first, "10:30:00", "11:30:00", MARCO)).queryParam("refuseBusy", true)
+        as(FABIEN).contentType(ContentType.JSON).body(session(first, "10:30:00", "11:30:00", MARCO)).queryParam("refuseBusy", true)
                 .when().post("/sessions").then().statusCode(409);
     }
 
@@ -155,7 +155,7 @@ class SessionAssignmentTest {
     }
 
     private static ValidatableResponse slots(LocalDate day) {
-        return as(FRANCOIS).queryParam("article", "10000000-0000-0000-0000-000000000001").queryParam("format", "GYM")
+        return as(FABIEN).queryParam("article", "10000000-0000-0000-0000-000000000001").queryParam("format", "GYM")
                 .queryParam("from", day.toString()).queryParam("to", day.toString())
                 .when().get("/appointments/slots").then().statusCode(200);
     }

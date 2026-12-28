@@ -14,7 +14,7 @@ describe('MarketplacePage', () => {
   const strength: Pack = { id: 'p1', title: { en: 'Strength basics' }, description: {}, exercises: ['e2'], price: 29, currency: 'EUR', status: 'PUBLISHED', updatedAt: '' };
   const latin: Offer = {
     id: 'p2', title: { en: 'Latin cardio' }, description: { en: 'Dance steps.' }, exercises: ['e13'], price: 19, currency: 'CHF', status: 'PUBLISHED',
-    updatedAt: '', seller: 'luisa-castaneda', sellerName: 'Luisa Castañeda', items: [{ id: 'e13', name: { en: 'Reggaeton squat jump' }, level: 'INTERMEDIATE' }], held: false,
+    updatedAt: '', seller: 'lucia-nunez', sellerName: 'Lucia Núñez', items: [{ id: 'e13', name: { en: 'Reggaeton squat jump' }, level: 'INTERMEDIATE' }], held: false,
   };
 
   const strengthSold: Selling = { kind: 'EXERCISES', id: 'p1', names: { en: 'Strength basics' }, count: 1, soldOut: false, clients: { on: false }, businesses: { on: true, price: 29 } };
@@ -42,7 +42,7 @@ describe('MarketplacePage', () => {
     http.expectOne('/api/marketplace/selling').flush(items);
     http.expectOne('/api/marketplace/packs').flush(packs);
     http.expectOne('/api/marketplace/exercises').flush([{ id: 'e2', name: { en: 'Romanian deadlift' }, level: 'INTERMEDIATE' }, { id: 'e6', name: { en: 'Kettlebell swing' }, level: 'INTERMEDIATE' }]);
-    http.expectOne('/api/marketplace/sales').flush([{ order: 'o9', buyer: 'luisa-castaneda', buyerName: 'Luisa Castañeda', names: { en: 'Strength basics' }, at: '2026-12-05T10:00:00Z' }]);
+    http.expectOne('/api/marketplace/sales').flush([{ order: 'o9', buyer: 'lucia-nunez', buyerName: 'Lucia Núñez', names: { en: 'Strength basics' }, at: '2026-12-05T10:00:00Z' }]);
   }
 
   function market(offers: Offer[] = [], products: object[] = [], purchases: object[] = []) {
@@ -57,15 +57,15 @@ describe('MarketplacePage', () => {
   it('shows what the business sells to each audience, who bought it, and what others sell', async () => {
     const fixture = render();
     selling([strengthSold, bottle], [strength]);
-    market([latin], [{ kind: 'PRODUCT', id: 'a7', seller: 'luisa-castaneda', sellerName: 'Luisa Castañeda', name: 'T-shirt', names: {}, descriptions: {}, price: 20, currency: 'CHF', soldOut: true, holds: [], held: false },
-      { kind: 'DIGITAL', id: 'a8', seller: 'luisa-castaneda', name: 'Vidéo', names: { en: 'Video' }, descriptions: {}, price: 40, currency: 'CHF', soldOut: false, holds: ['Warm-up'], held: false }]);
+    market([latin], [{ kind: 'PRODUCT', id: 'a7', seller: 'lucia-nunez', sellerName: 'Lucia Núñez', name: 'T-shirt', names: {}, descriptions: {}, price: 20, currency: 'CHF', soldOut: true, holds: [], held: false },
+      { kind: 'DIGITAL', id: 'a8', seller: 'lucia-nunez', name: 'Vidéo', names: { en: 'Video' }, descriptions: {}, price: 40, currency: 'CHF', soldOut: false, holds: ['Warm-up'], held: false }]);
     await settle(fixture);
     const page = fixture.nativeElement as HTMLElement;
     const row = (id: string) => page.querySelector(`[data-selling] [data-item=${id}]`)!;
     expect([text(row('p1').querySelector('strong')), text(row('p1').querySelector('[data-clients]')), text(row('p1').querySelector('[data-businesses]'))]).toEqual(['Strength basics', 'Not on sale', '€29.00']);
     expect([text(row('a1').querySelector('strong')), text(row('a1').querySelector('[data-clients]')), text(row('a1').querySelector('[data-businesses]'))]).toEqual(['Bottle', '€24.00', 'Not on sale']);
     expect(row('a1').querySelector('a')?.getAttribute('href')).toBe('/articles/a1');
-    expect(page.querySelector('.sales li')?.textContent).toContain('Luisa Castañeda bought “Strength basics”');
+    expect(page.querySelector('.sales li')?.textContent).toContain('Lucia Núñez bought “Strength basics”');
 
     const offers = [...page.querySelectorAll('.offer')];
     expect(offers.map(o => text(o.querySelector('strong')))).toEqual(['Latin cardio', 'Video', 'T-shirt']);
@@ -131,20 +131,20 @@ describe('MarketplacePage', () => {
   });
 
   it('follows what was bought, then says where to collect or open it', async () => {
-    const fixture = render({ order: 'o1', seller: 'luisa-castaneda' });
+    const fixture = render({ order: 'o1', seller: 'lucia-nunez' });
     selling([]);
     market();
-    http.expectOne(r => r.url === '/api/marketplace/orders/o1' && r.params.get('seller') === 'luisa-castaneda')
+    http.expectOne(r => r.url === '/api/marketplace/orders/o1' && r.params.get('seller') === 'lucia-nunez')
       .flush({ id: 'o1', status: 'ACTIVATED', articleName: 'Gourde', amount: 1600, currency: 'chf', product: true });
     await settle(fixture);
-    const bought = { seller: 'luisa-castaneda', sellerName: 'Luisa Castañeda', names: {}, at: '2026-12-27T09:00:00Z', contents: [], venues: [] };
-    market([{ ...latin, held: true }], [], [{ ...bought, order: 'o1', article: 'a7', kind: 'PRODUCT', name: 'Gourde', venues: [{ name: 'Studio Luisa', address: 'Rue 1, Genève' }] },
+    const bought = { seller: 'lucia-nunez', sellerName: 'Lucia Núñez', names: {}, at: '2026-12-27T09:00:00Z', contents: [], venues: [] };
+    market([{ ...latin, held: true }], [], [{ ...bought, order: 'o1', article: 'a7', kind: 'PRODUCT', name: 'Gourde', venues: [{ name: 'Studio Lucia', address: 'Rue 1, Genève' }] },
       { ...bought, order: 'o2', article: 'a8', kind: 'DIGITAL', name: 'Vidéo', contents: [{ id: 'c1', title: 'Plan' }, { id: 'c2', title: 'Class', url: 'https://vimeo.com/1' }] }]);
     await settle(fixture);
     const page = fixture.nativeElement as HTMLElement;
     expect(text(page.querySelector('[role="status"]'))).toBe('“Gourde” is paid: collect it at the seller’s studio.');
     expect(text(page.querySelector('.offer .badge'))).toBe('You have it');
-    expect(text(page.querySelector('[data-purchase=o1]'))).toContain('Studio Luisa, Rue 1, Genève');
+    expect(text(page.querySelector('[data-purchase=o1]'))).toContain('Studio Lucia, Rue 1, Genève');
     expect([...page.querySelectorAll('[data-purchase=o2] a')].map(a => a.getAttribute('href'))).toEqual(['/api/marketplace/purchases/a8/files/c1', 'https://vimeo.com/1']);
   });
 });

@@ -18,7 +18,7 @@ describe('who is signed in', () => {
   });
 
   it('is a linked participant', async () => {
-    const me = await request(s.app).get('/api/me').set('Cookie', s.as('alice', { given_name: 'Alice', ...linkedTo({ 'francois-marques': ALICE }) }));
+    const me = await request(s.app).get('/api/me').set('Cookie', s.as('alice', { given_name: 'Alice', ...linkedTo({ 'fabien-gerard': ALICE }) }));
     expect(me.body).toMatchObject({ authenticated: true, linked: true, name: 'Alice' });
   });
 
@@ -29,9 +29,9 @@ describe('who is signed in', () => {
 
   /** One account, a participant of each business on its own: the site knows only its own participant. */
   it("knows this business's participant from the account's metadata", async () => {
-    const both = s.as('alice', linkedTo({ 'luisa-castaneda': '31000000-0000-0000-0000-000000000001', 'francois-marques': ALICE }));
+    const both = s.as('alice', linkedTo({ 'lucia-nunez': '31000000-0000-0000-0000-000000000001', 'fabien-gerard': ALICE }));
     expect((await request(s.app).get('/api/me').set('Cookie', both)).body.linked).toBe(true);
-    const elsewhere = s.as('alice', linkedTo({ 'luisa-castaneda': '31000000-0000-0000-0000-000000000001' }));
+    const elsewhere = s.as('alice', linkedTo({ 'lucia-nunez': '31000000-0000-0000-0000-000000000001' }));
     expect((await request(s.app).get('/api/me').set('Cookie', elsewhere)).body.linked).toBe(false);
   });
 

@@ -136,7 +136,7 @@ class ContractTest {
                 : example.endsWith("the rest of the series cancelled") ? List.of(id(4), id(5)) : List.<String>of();
         if (cancelled.isEmpty()) return new String[] {"nothing was cancelled"};
         for (var base : List.of(MICROCKS.getRestMockEndpoint(API, VERSION), service.toString().replaceAll("/$", ""))) {
-            RestAssured.given().header("X-PTA-Tenant", DevSeed.FRANCOIS).queryParam("following", cancelled.size() > 1)
+            RestAssured.given().header("X-PTA-Tenant", DevSeed.FABIEN).queryParam("following", cancelled.size() > 1)
                     .delete(base + "/sessions/" + cancelled.getFirst()).then().statusCode(204);
         }
         return cancelled.toArray(String[]::new);
@@ -144,7 +144,7 @@ class ContractTest {
 
     /** pta-booking never planned the slot; for Microcks, any slot is held until given up. */
     private static void givenUpInMicrocks(String slot) {
-        RestAssured.given().header("X-PTA-Tenant", DevSeed.FRANCOIS).queryParam("participant", BOB)
+        RestAssured.given().header("X-PTA-Tenant", DevSeed.FABIEN).queryParam("participant", BOB)
                 .delete(MICROCKS.getRestMockEndpoint(API, VERSION) + "/appointments/" + slot + "/hold").then().statusCode(204);
     }
 

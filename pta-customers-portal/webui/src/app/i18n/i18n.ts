@@ -85,7 +85,7 @@ export function tp(key: PluralKey, n: number, params?: Record<string, string | n
 
 /**
  * The instance's own wording: per language, any messages of the dictionaries said otherwise (same nesting, e.g.
- * `{"fr": {"home": {"title": "Danser avec Luisa"}}}`). Placeholders such as `{brand}` or `{n}` work the same.
+ * `{"fr": {"home": {"title": "Danser avec Lucia"}}}`). Placeholders such as `{brand}` or `{n}` work the same.
  */
 export function override(messages: Partial<Record<string, object>>): void {
   const valid: Partial<Record<Lang, object>> = {};

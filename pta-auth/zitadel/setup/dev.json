@@ -18,8 +18,8 @@
     "operator"
   ],
   "businesses": [
-    "francois-marques",
-    "luisa-castaneda"
+    "fabien-gerard",
+    "lucia-nunez"
   ],
   "apps": [
     {
@@ -27,8 +27,8 @@
       "name": "pta-www",
       "origins": [
         "http://localhost:8081",
-        "http://francois-marques.localhost:8081",
-        "http://luisa-castaneda.localhost:8081"
+        "http://fabien-gerard.localhost:8081",
+        "http://lucia-nunez.localhost:8081"
       ]
     },
     {
@@ -36,8 +36,8 @@
       "name": "pta-backoffice",
       "origins": [
         "http://localhost:8085",
-        "http://francois-marques.localhost:8085",
-        "http://luisa-castaneda.localhost:8085"
+        "http://fabien-gerard.localhost:8085",
+        "http://lucia-nunez.localhost:8085"
       ]
     },
     {
@@ -45,8 +45,8 @@
       "name": "pta-workspace",
       "origins": [
         "http://localhost:8087",
-        "http://francois-marques.localhost:8087",
-        "http://luisa-castaneda.localhost:8087"
+        "http://fabien-gerard.localhost:8087",
+        "http://lucia-nunez.localhost:8087"
       ]
     },
     {
@@ -80,7 +80,7 @@
       "familyName": "Martin",
       "password": "alice-3iYo04YPRSKe",
       "metadata": {
-        "customers.francois-marques": "20000000-0000-0000-0000-00000000000a"
+        "customers.fabien-gerard": "20000000-0000-0000-0000-00000000000a"
       }
     },
     {
@@ -89,7 +89,7 @@
       "familyName": "Keller",
       "password": "bob-W2psFjPLUZFt",
       "metadata": {
-        "customers.francois-marques": "20000000-0000-0000-0000-00000000000b"
+        "customers.fabien-gerard": "20000000-0000-0000-0000-00000000000b"
       }
     },
     {
@@ -104,8 +104,8 @@
       "familyName": "Weber",
       "password": "dana-Z87EVW1eIAa5",
       "roles": [
-        "francois-marques:staff",
-        "luisa-castaneda:staff"
+        "fabien-gerard:staff",
+        "lucia-nunez:staff"
       ]
     },
     {
@@ -115,8 +115,8 @@
       "familyName": "Dubois",
       "password": "lea-Q4m8TzR2wKs6",
       "roles": [
-        "francois-marques:coach",
-        "luisa-castaneda:coach"
+        "fabien-gerard:coach",
+        "lucia-nunez:coach"
       ]
     },
     {
@@ -126,28 +126,28 @@
       "familyName": "Rossi",
       "password": "marco-H7v3NpX9cLe1",
       "roles": [
-        "francois-marques:coach"
+        "fabien-gerard:coach"
       ]
     },
     {
-      "email": "francois@example.ch",
-      "givenName": "François",
-      "familyName": "Marques",
-      "password": "francois-G5bACIlpHce0",
+      "email": "fabien@example.ch",
+      "givenName": "Fabien",
+      "familyName": "Gérard",
+      "password": "fabien-G5bACIlpHce0",
       "roles": [
-        "francois-marques:owner"
+        "fabien-gerard:owner"
       ]
     },
     {
       "id": "c0000000-0000-0000-0000-000000000003",
-      "email": "luisa@example.ch",
-      "givenName": "Luisa",
-      "familyName": "Castañeda",
-      "password": "luisa-B5j2YwG8uFo4",
+      "email": "lucia@example.ch",
+      "givenName": "Lucia",
+      "familyName": "Núñez",
+      "password": "lucia-B5j2YwG8uFo4",
       "roles": [
-        "luisa-castaneda:owner",
-        "luisa-castaneda:staff",
-        "luisa-castaneda:coach"
+        "lucia-nunez:owner",
+        "lucia-nunez:staff",
+        "lucia-nunez:coach"
       ]
     },
     {

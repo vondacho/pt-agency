@@ -45,8 +45,8 @@ class ArticleRepositoryAdapterTest {
     @Inject
     Tenants tenants;
 
-    private <T> Uni<T> asFrancois(Supplier<Uni<T>> work) {
-        return tenants.run(TenantId.of("francois-marques"), work);
+    private <T> Uni<T> asFabien(Supplier<Uni<T>> work) {
+        return tenants.run(TenantId.of("fabien-gerard"), work);
     }
 
     private static Article article(String name, Set<Tag> profile, Set<Tag> grants, Quota quota) {
@@ -64,7 +64,7 @@ class ArticleRepositoryAdapterTest {
         article.domainEvents();
 
         asserter.assertThat(
-                () -> asFrancois(() -> repository.save(article).flatMap(repository::findOne)),
+                () -> asFabien(() -> repository.save(article).flatMap(repository::findOne)),
                 found -> {
                     assertThat(found.id()).isEqualTo(article.id());
                     assertThat(found.state()).isEqualTo(article.state());
@@ -77,10 +77,10 @@ class ArticleRepositoryAdapterTest {
     void updated_tags_should_replace_the_previous_ones(UniAsserter asserter) {
         var article = article("Pilates " + System.nanoTime(), Set.of(Tag.Default.SESSION.toTag()), Set.of(), null);
 
-        asserter.execute(() -> asFrancois(() -> repository.save(article)));
+        asserter.execute(() -> asFabien(() -> repository.save(article)));
         asserter.execute(() -> article.modify().tag(Set.of(Tag.Default.COURSE.toTag()), Set.of(Tag.Default.SAUNA.toTag())).done());
         asserter.assertThat(
-                () -> asFrancois(() -> repository.save(article.id(), article.state()).flatMap(repository::findOne)),
+                () -> asFabien(() -> repository.save(article.id(), article.state()).flatMap(repository::findOne)),
                 found -> {
                     assertThat(found.state().profile()).containsExactly(Tag.Default.COURSE.toTag());
                     assertThat(found.state().grants()).containsExactly(Tag.Default.SAUNA.toTag());
@@ -92,7 +92,7 @@ class ArticleRepositoryAdapterTest {
     @Test
     void articles_should_be_found_by_profile_tags(UniAsserter asserter) {
         asserter.assertThat(
-                () -> asFrancois(() -> repository.findAllInTags(Tag.Default.SUBSCRIPTION.toTag(), Tag.Default.PASS.toTag())),
+                () -> asFabien(() -> repository.findAllInTags(Tag.Default.SUBSCRIPTION.toTag(), Tag.Default.PASS.toTag())),
                 found -> assertThat(found).extracting(Article::id).contains(UNLIMITED_PASS, PT_10X));
     }
 
@@ -100,7 +100,7 @@ class ArticleRepositoryAdapterTest {
     @Test
     void articles_should_be_found_by_name(UniAsserter asserter) {
         asserter.assertThat(
-                () -> asFrancois(() -> repository.findByCriteria(Map.of("name", List.of(equal(new Name("Unlimited pass")))))),
+                () -> asFabien(() -> repository.findByCriteria(Map.of("name", List.of(equal(new Name("Unlimited pass")))))),
                 found -> assertThat(found).extracting(Article::id).containsExactly(UNLIMITED_PASS));
     }
 
@@ -108,7 +108,7 @@ class ArticleRepositoryAdapterTest {
     @Test
     void articles_should_be_found_by_a_like_pattern_and_a_validity_range(UniAsserter asserter) {
         asserter.assertThat(
-                () -> asFrancois(() -> repository.findByCriteria(Map.of(
+                () -> asFabien(() -> repository.findByCriteria(Map.of(
                         "name", List.of(ch.obya.pta.common.util.search.AttributeFilter.like(new Name("%pass"))),
                         "validFrom", List.of(ch.obya.pta.common.util.search.AttributeFilter.lessThanOrEqual(LocalDate.now()))))),
                 found -> assertThat(found).extracting(a -> a.state().name().content())
@@ -120,15 +120,15 @@ class ArticleRepositoryAdapterTest {
     @Test
     void removed_article_should_not_be_found(UniAsserter asserter) {
         var article = article("Boxing " + System.nanoTime(), Set.of(Tag.Default.SESSION.toTag()), Set.of(), null);
-        asserter.execute(() -> asFrancois(() -> repository.save(article)));
-        asserter.execute(() -> asFrancois(() -> repository.remove(article.id())));
-        asserter.assertThat(() -> asFrancois(() -> repository.findOne(article.id())), found -> assertThat(found).isNull());
+        asserter.execute(() -> asFabien(() -> repository.save(article)));
+        asserter.execute(() -> asFabien(() -> repository.remove(article.id())));
+        asserter.assertThat(() -> asFabien(() -> repository.findOne(article.id())), found -> assertThat(found).isNull());
     }
 
     @RunOnVertxContext
     @Test
     void unknown_article_should_not_be_found(UniAsserter asserter) {
-        asserter.assertThat(() -> asFrancois(() -> repository.findOne(ArticleId.create())), found -> assertThat(found).isNull());
+        asserter.assertThat(() -> asFabien(() -> repository.findOne(ArticleId.create())), found -> assertThat(found).isNull());
     }
 
     @RunOnVertxContext
@@ -140,7 +140,7 @@ class ArticleRepositoryAdapterTest {
         article.modify().describe(course).done();
 
         asserter.assertThat(
-                () -> asFrancois(() -> repository.save(article).flatMap(repository::findOne)),
+                () -> asFabien(() -> repository.save(article).flatMap(repository::findOne)),
                 found -> {
                     assertThat(found.state().course()).isEqualTo(course);
                     assertThat(found.state().course().objectives()).containsExactly("Warm up", "Intervals", "Cool down");

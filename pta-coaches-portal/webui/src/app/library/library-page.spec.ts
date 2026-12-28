@@ -46,14 +46,14 @@ describe('LibraryPage', () => {
   });
 
   it('shows another business\'s exercise it uses as theirs, read only, and stops using it', async () => {
-    const pushUp: Exercise = { ...squat, id: 'p1', name: { en: 'Push-up' }, owner: 'francois-marques', ownerName: 'François Marques' };
-    const copy: Exercise = { ...squat, id: 'c1', name: { en: 'Plank' }, visibility: 'PRIVATE', copiedFrom: 'francois-marques', copiedFromName: 'François Marques' };
+    const pushUp: Exercise = { ...squat, id: 'p1', name: { en: 'Push-up' }, owner: 'fabien-gerard', ownerName: 'Fabien Gérard' };
+    const copy: Exercise = { ...squat, id: 'c1', name: { en: 'Plank' }, visibility: 'PRIVATE', copiedFrom: 'fabien-gerard', copiedFromName: 'Fabien Gérard' };
     const fixture = await render([pushUp, copy]);
     const page = fixture.nativeElement as HTMLElement;
     const [used, copied] = [...page.querySelectorAll<HTMLElement>('.exercise-card')];
-    expect(used.querySelector('.badges')?.textContent).toContain('From François Marques');
+    expect(used.querySelector('.badges')?.textContent).toContain('From Fabien Gérard');
     expect(used.querySelector<HTMLButtonElement>('.exercise-open')?.disabled).toBe(true);
-    expect(copied.textContent).toContain('Copied from François Marques');
+    expect(copied.textContent).toContain('Copied from Fabien Gérard');
     expect(copied.querySelector<HTMLButtonElement>('.exercise-open')?.disabled).toBe(false);
 
     [...used.querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent?.includes('Stop using it'))!.click();
@@ -65,7 +65,7 @@ describe('LibraryPage', () => {
   });
 
   it('shows an exercise bought in a pack as bought, kept in the library', async () => {
-    const swing: Exercise = { ...squat, id: 'b1', name: { en: 'Kettlebell swing' }, visibility: 'FOR_SALE', owner: 'francois-marques', ownerName: 'François Marques', licensed: true };
+    const swing: Exercise = { ...squat, id: 'b1', name: { en: 'Kettlebell swing' }, visibility: 'FOR_SALE', owner: 'fabien-gerard', ownerName: 'Fabien Gérard', licensed: true };
     const card = (await render([swing])).nativeElement.querySelector('.exercise-card') as HTMLElement;
     expect(card.querySelector('.badges')?.textContent).toContain('Bought');
     expect(card.querySelector<HTMLButtonElement>('.exercise-open')?.disabled).toBe(true);

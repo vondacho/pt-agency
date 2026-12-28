@@ -24,7 +24,7 @@ import static org.hamcrest.Matchers.equalTo;
 /** Invitations of new clients, and what the client who invited them gets. */
 public class InvitationSteps {
 
-    private static final Map<String, Object> OWNER = Map.of("kind", "OWNER", "id", "account-1", "name", "François");
+    private static final Map<String, Object> OWNER = Map.of("kind", "OWNER", "id", "account-1", "name", "Fabien");
 
     @Inject
     World world;

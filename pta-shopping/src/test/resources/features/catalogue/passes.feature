@@ -7,7 +7,7 @@ Feature: What a pass opens
 
   Scenario: Every theme must be included
     Given a class with the theme "Zumba"
-    Then Luisa's card, which includes Zumba, opens it
+    Then Lucia's card, which includes Zumba, opens it
     But a card for group classes without this theme does not
 
   Scenario: Personal training has a price for each place

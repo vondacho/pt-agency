@@ -15,7 +15,7 @@ operations:
     delay: 0
     dispatcher: GROOVY
     dispatcherRules: |
-      return store.get("holds:" + mockRequest.getRequest().getHeader("X-PTA-Tenant")) == null ? "A studio holds none" : "A studio holds Luisa's pack"
+      return store.get("holds:" + mockRequest.getRequest().getHeader("X-PTA-Tenant")) == null ? "A studio holds none" : "A studio holds Lucia's pack"
   'POST /licences':
     delay: 0
     dispatcher: GROOVY
@@ -23,4 +23,4 @@ operations:
       def holds = "holds:" + mockRequest.getRequest().getHeader("X-PTA-Tenant")
       if (store.get(holds) == null) store.put(holds, new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).order, 3600)
       requestContext.order = store.get(holds)
-      return "A studio paid for Luisa's pack"
+      return "A studio paid for Lucia's pack"

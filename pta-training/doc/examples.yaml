@@ -8,25 +8,25 @@ metadata:
   version: 1.0.0
 operations:
   'GET /platform/packs/{id}':
-    Luisa sells Latin cardio:
+    Lucia sells Latin cardio:
       request:
         parameters:
           id: 73000000-0000-0000-0000-000000000011
         headers:
-          X-PTA-Tenant: luisa-castaneda
+          X-PTA-Tenant: lucia-nunez
       response:
         status: '200'
         mediaType: application/json
-        body: { id: 73000000-0000-0000-0000-000000000011, title: { en: Latin cardio, fr: Cardio latino }, price: 19.0, currency: CHF, status: PUBLISHED, seller: luisa-castaneda }
+        body: { id: 73000000-0000-0000-0000-000000000011, title: { en: Latin cardio, fr: Cardio latino }, price: 19.0, currency: CHF, status: PUBLISHED, seller: lucia-nunez }
   'GET /licences':
-    A studio holds Luisa's pack:
+    A studio holds Lucia's pack:
       request:
         headers:
           X-PTA-Tenant: beta-studio
       response:
         status: '200'
         mediaType: application/json
-        body: [{ pack: 73000000-0000-0000-0000-000000000011, seller: luisa-castaneda }]
+        body: [{ pack: 73000000-0000-0000-0000-000000000011, seller: lucia-nunez }]
     A studio holds none:
       request:
         headers:
@@ -36,7 +36,7 @@ operations:
         mediaType: application/json
         body: []
   'POST /licences':
-    A studio paid for Luisa's pack:
+    A studio paid for Lucia's pack:
       request:
         headers:
           X-PTA-Tenant: beta-studio
@@ -45,4 +45,4 @@ operations:
       response:
         status: '200'
         mediaType: application/json
-        body: { pack: 73000000-0000-0000-0000-000000000011, seller: luisa-castaneda, order: '{{order}}' }
+        body: { pack: 73000000-0000-0000-0000-000000000011, seller: lucia-nunez, order: '{{order}}' }

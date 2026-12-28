@@ -33,8 +33,9 @@ public class TenantBootstrap {
     @Inject
     TenantStore store;
 
+    /** Folders of instance folders, comma separated; those that do not exist are passed over. */
     @ConfigProperty(name = "pta.tenant.import-dir")
-    Optional<String> importDir;
+    Optional<List<String>> importDirs;
 
     @ConfigProperty(name = "pta.tenant.import-overwrite", defaultValue = "false")
     boolean overwrite;
@@ -43,8 +44,8 @@ public class TenantBootstrap {
     boolean devHosts;
 
     void onStart(@Observes StartupEvent event) throws java.io.IOException {
-        if (importDir.isEmpty() || importDir.get().isBlank()) return;
-        var folders = InstanceImporter.folders(Path.of(importDir.get()));
+        var folders = new ArrayList<Path>();
+        for (var dir : importDirs.orElse(List.of())) if (!dir.isBlank()) folders.addAll(InstanceImporter.folders(Path.of(dir.strip())));
         var instances = new ArrayList<InstanceImporter.Instance>();
         for (int i = 0; i < folders.size(); i++) {
             var first = i == 0;

@@ -7,7 +7,7 @@ let ws: Workspace;
 let lea: string;
 beforeAll(async () => {
   ws = await workspace();
-  lea = ws.as(LEA, { 'luisa-castaneda': ['coach'] }, { given_name: 'Léa', name: 'Léa Dubois' });
+  lea = ws.as(LEA, { 'lucia-nunez': ['coach'] }, { given_name: 'Léa', name: 'Léa Dubois' });
 });
 afterAll(() => ws.stub.close());
 beforeEach(() => {
@@ -18,11 +18,11 @@ const post = (body: object, cookie = lea) => request(ws.app).post('/api/invitati
 
 describe('invitations', () => {
   it("are sent in the coach's own name, for the business of the host", async () => {
-    const sent = await post({ address: ' guest@example.test ', language: 'fr', inviter: { kind: 'OWNER', id: 'x', name: 'Luisa' } });
+    const sent = await post({ address: ' guest@example.test ', language: 'fr', inviter: { kind: 'OWNER', id: 'x', name: 'Lucia' } });
     expect(sent.status).toBe(201);
     const [received] = ws.stub.received('POST', '/invitations');
     expect(received.body).toEqual({ address: 'guest@example.test', language: 'fr', inviter: { kind: 'COACH', id: LEA, name: 'Léa' } });
-    expect(received.headers['x-pta-tenant']).toBe('luisa-castaneda');
+    expect(received.headers['x-pta-tenant']).toBe('lucia-nunez');
   });
 
   it('are those the coach sent', async () => {
@@ -54,7 +54,7 @@ describe('invitations', () => {
   });
 
   it("are the business's coaches' only", async () => {
-    for (const cookie of [ws.as('dana', { 'luisa-castaneda': ['staff'] }), ws.as(LEA, { 'francois-marques': ['coach'] })]) {
+    for (const cookie of [ws.as('dana', { 'lucia-nunez': ['staff'] }), ws.as(LEA, { 'fabien-gerard': ['coach'] })]) {
       expect((await post({ address: 'guest@example.test' }, cookie)).status).toBe(403);
     }
     expect((await request(ws.app).post('/api/invitations').set('Cookie', lea).send({ address: 'guest@example.test' })).status).toBe(403);

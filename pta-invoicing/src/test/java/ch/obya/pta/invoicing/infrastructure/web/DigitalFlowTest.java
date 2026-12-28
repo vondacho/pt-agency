@@ -22,8 +22,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static ch.obya.pta.invoicing.Tenancy.FRANCOIS;
-import static ch.obya.pta.invoicing.Tenancy.LUISA;
+import static ch.obya.pta.invoicing.Tenancy.FABIEN;
+import static ch.obya.pta.invoicing.Tenancy.LUCIA;
 import static ch.obya.pta.invoicing.Tenancy.as;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
@@ -71,7 +71,7 @@ class DigitalFlowTest {
     }
 
     private io.restassured.response.ValidatableResponse buy() {
-        return as(FRANCOIS).contentType("application/json").body("""
+        return as(FABIEN).contentType("application/json").body("""
                         {"customer":"%s","article":"%s","successUrl":"http://shop.test/orders/{order}","cancelUrl":"http://shop.test/shop","language":"fr"}"""
                         .formatted(customer, article))
                 .when().post("/checkouts").then();
@@ -80,20 +80,20 @@ class DigitalFlowTest {
     @Test
     void a_digital_product_is_theirs_once_paid_and_never_paid_twice() {
         article("DIGITAL", ",\"contents\":[{\"id\":\"%s\",\"title\":\"Video\",\"url\":\"https://vimeo.com/1\"}]".formatted(UUID.randomUUID()));
-        as(FRANCOIS).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(false));
+        as(FABIEN).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(false));
         String order = buy().statusCode(201).body("digital", equalTo(true), "amount", equalTo(1200)).extract().path("id");
         // not a subscription: pta-customer is not asked whether they hold one
         wiremock.verifyThat(0, getRequestedFor(urlPathMatching("/customers/.*/purchases/eligibility")));
         wiremock.verifyThat(postRequestedFor(urlPathEqualTo("/v1/checkout/sessions")).withRequestBody(containing("ouvrir+dans+votre+compte")));
         // a checkout left open does not sell it
-        as(FRANCOIS).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(false));
+        as(FABIEN).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(false));
 
         paid();
-        as(FRANCOIS).when().get("/customers/{id}/orders", customer).then().statusCode(200)
+        as(FABIEN).when().get("/customers/{id}/orders", customer).then().statusCode(200)
                 .body("[0].id", equalTo(order), "[0].status", equalTo("ACTIVATED"), "[0].digital", equalTo(true));
-        as(FRANCOIS).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
-        as(FRANCOIS).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(true));
-        as(LUISA).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(false));
+        as(FABIEN).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
+        as(FABIEN).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(true));
+        as(LUCIA).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(false));
 
         buy().statusCode(409).body("code", equalTo("AlreadyBought"));
         customer = UUID.randomUUID();
@@ -119,9 +119,9 @@ class DigitalFlowTest {
 
         paid();
         wiremock.verifyThat(postRequestedFor(urlPathEqualTo("/packs/%s/sold".formatted(pack)))
-                .withHeader("X-PTA-Tenant", WireMock.equalTo(FRANCOIS))
+                .withHeader("X-PTA-Tenant", WireMock.equalTo(FABIEN))
                 .withRequestBody(WireMock.equalToJson("{\"customer\":\"%s\",\"order\":\"%s\"}".formatted(customer, order))));
-        as(FRANCOIS).queryParam("customer", customer).when().get("/orders/{id}", order).then().statusCode(200).body("status", equalTo("ACTIVATED"));
+        as(FABIEN).queryParam("customer", customer).when().get("/orders/{id}", order).then().statusCode(200).body("status", equalTo("ACTIVATED"));
         buy().statusCode(409).body("code", equalTo("AlreadyBought"));
     }
 }

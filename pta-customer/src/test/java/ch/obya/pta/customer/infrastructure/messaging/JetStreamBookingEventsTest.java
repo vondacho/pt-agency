@@ -25,7 +25,7 @@ import io.smallrye.common.annotation.Identifier;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static ch.obya.pta.customer.Tenancy.FRANCOIS;
+import static ch.obya.pta.customer.Tenancy.FABIEN;
 import static ch.obya.pta.customer.Tenancy.as;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -64,7 +64,7 @@ class JetStreamBookingEventsTest {
         event.put("session", UUID.randomUUID().toString());
         event.put("participant", BOB);
         event.put("subscription", pass);
-        event.put("tenant", FRANCOIS);
+        event.put("tenant", FABIEN);
 
         publish(event);
         publish(event); // the outbox sending it again: JetStream stores it once
@@ -84,13 +84,13 @@ class JetStreamBookingEventsTest {
         wiremock.register(get(urlPathEqualTo("/articles/" + article)).willReturn(okJson("""
                 {"id":{"id":"%s"},"name":{"content":"Pass"},"profile":[{"name":"SUBSCRIPTION"},{"name":"ONE_YEAR"}],
                  "grants":[{"name":"SESSION"},{"name":"COURSE"}],"quota":{"min":0,"max":2}}""".formatted(article))));
-        return as(FRANCOIS).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(article))
+        return as(FABIEN).contentType("application/json").body("{\"articleId\":\"%s\"}".formatted(article))
                 .when().put("/customers/{id}/purchases/{payment}", BOB, UUID.randomUUID().toString())
                 .then().statusCode(200).extract().path("subscription");
     }
 
     private int creditsOf(String subscription) {
-        return as(FRANCOIS).queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
+        return as(FABIEN).queryParam("at", LocalDate.now().toString()).when().get("/customers/{id}/subscriptions", BOB)
                 .then().statusCode(200).extract().path("find { it.id.id == '%s' }.credits".formatted(subscription));
     }
 

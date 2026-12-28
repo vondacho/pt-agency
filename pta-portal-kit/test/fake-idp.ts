@@ -15,7 +15,7 @@ export class FakeIdp {
   readonly refreshTokens = new Set<string>();
   tokenRequests: URLSearchParams[] = [];
   expiresIn = 300;
-  /** the project roles granted, e.g. operator, luisa-castaneda:staff */
+  /** the project roles granted, e.g. operator, lucia-nunez:staff */
   roles: string[] = [];
   claims: Record<string, unknown> = { sub: 'u-1', name: 'Alice Martin' };
 

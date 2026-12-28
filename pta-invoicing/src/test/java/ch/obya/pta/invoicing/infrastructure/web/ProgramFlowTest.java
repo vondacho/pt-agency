@@ -23,7 +23,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static ch.obya.pta.invoicing.Tenancy.FRANCOIS;
+import static ch.obya.pta.invoicing.Tenancy.FABIEN;
 import static ch.obya.pta.invoicing.Tenancy.as;
 import static io.restassured.RestAssured.given;
 
@@ -57,7 +57,7 @@ class ProgramFlowTest {
 
     @Test
     void the_customer_pays_and_gets_their_own_copy_of_the_template() {
-        String order = as(FRANCOIS).contentType("application/json").body("""
+        String order = as(FABIEN).contentType("application/json").body("""
                         {"customer":"%s","article":"%s","successUrl":"http://shop.test/orders/{order}","cancelUrl":"http://shop.test/shop"}"""
                         .formatted(customer, article))
                 .when().post("/checkouts").then().statusCode(201)
@@ -75,9 +75,9 @@ class ProgramFlowTest {
                 .body(payload).when().post("/webhooks/stripe").then().statusCode(200);
 
         wiremock.verifyThat(postRequestedFor(urlPathEqualTo("/programs/%s/sold".formatted(template)))
-                .withHeader("X-PTA-Tenant", equalTo(FRANCOIS))
+                .withHeader("X-PTA-Tenant", equalTo(FABIEN))
                 .withRequestBody(equalToJson("{\"customer\":\"%s\",\"order\":\"%s\"}".formatted(customer, order))));
-        as(FRANCOIS).queryParam("customer", customer).when().get("/orders/{id}", order).then().statusCode(200)
+        as(FABIEN).queryParam("customer", customer).when().get("/orders/{id}", order).then().statusCode(200)
                 .body("status", org.hamcrest.Matchers.equalTo("ACTIVATED"));
     }
 }

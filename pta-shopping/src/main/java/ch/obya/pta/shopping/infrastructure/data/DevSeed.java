@@ -21,7 +21,7 @@ import ch.obya.pta.shopping.infrastructure.data.postgresql.ArticleDocument;
 
 /**
  * Development and test data only, written again at each start (dates are relative to today), for two businesses:
- * François Marques (personal training, {@link #FRANCOIS}) and Luisa Castañeda (Zumba classes, {@link #LUISA}).
+ * Fabien Gérard (personal training, {@link #FABIEN}) and Lucia Núñez (Zumba classes, {@link #LUCIA}).
  * Session article ids match the articleId of pta-booking's seeded sessions; subscription article ids match the
  * articleId of pta-customer's seeded subscriptions. Written through the repository: the same with either storage.
  */
@@ -29,8 +29,8 @@ import ch.obya.pta.shopping.infrastructure.data.postgresql.ArticleDocument;
 @IfBuildProfile(anyOf = {"dev", "test"})
 public class DevSeed {
 
-    public static final String FRANCOIS = "francois-marques";
-    public static final String LUISA = "luisa-castaneda";
+    public static final String FABIEN = "fabien-gerard";
+    public static final String LUCIA = "lucia-nunez";
 
     @Inject
     ArticleRepository repository;
@@ -40,7 +40,7 @@ public class DevSeed {
 
     void onStart(@Observes StartupEvent event) {
         var today = LocalDate.now();
-        save(FRANCOIS, articles(today)).flatMap(x -> save(LUISA, zumba(today))).await().indefinitely();
+        save(FABIEN, articles(today)).flatMap(x -> save(LUCIA, zumba(today))).await().indefinitely();
     }
 
     private Uni<Void> save(String business, List<Seeded> articles) {
@@ -136,7 +136,7 @@ public class DevSeed {
         return all;
     }
 
-    /** Luisa's catalogue: Zumba classes open to all, paid per class or with her cards and passes. */
+    /** Lucia's catalogue: Zumba classes open to all, paid per class or with her cards and passes. */
     static List<Seeded> zumba(LocalDate today) {
         var from = today.minusDays(365);
         var all = new ArrayList<Seeded>();
@@ -153,7 +153,7 @@ public class DevSeed {
                         "La Zumba en douceur, pour les seniors et la reprise", from, null, 18.0, null, null,
                         Set.of("SESSION", "COURSE", "ZUMBA"), Set.of()),
                 "Débutant", 12,
-                "Aucun prérequis. Parlez à Luisa de toute douleur ou contre-indication.",
+                "Aucun prérequis. Parlez à Lucia de toute douleur ou contre-indication.",
                 "Une tenue confortable, des chaussures stables, une gourde.",
                 "Bouger en douceur et garder la forme",
                 "Équilibre, mobilité et mémoire des pas"));
@@ -164,7 +164,7 @@ public class DevSeed {
                 "Build coordination and endurance",
                 "Share the joy of moving as a group");
         translated(all.get(1), "en", "Gentle Zumba", "Zumba taken gently, for seniors and a fresh start",
-                "Beginner", "No prerequisite. Tell Luisa about any pain or health condition.",
+                "Beginner", "No prerequisite. Tell Lucia about any pain or health condition.",
                 "Comfortable clothes, stable shoes, a water bottle.",
                 "Move gently and stay in shape",
                 "Balance, mobility and memory for the steps");
@@ -187,7 +187,7 @@ public class DevSeed {
         danceFit.document().program = java.util.UUID.fromString("72000000-0000-0000-0000-000000000011");
         all.add(danceFit);
         // physical products (the bottle offered to other businesses too): paid online, collected at the studio
-        all.add(article("61000000-0000-0000-0000-000000000002", "Gourde Luisa Move",
+        all.add(article("61000000-0000-0000-0000-000000000002", "Gourde Lucia Move",
                 "Gourde en inox, 750 ml", from, null, 24.0, null, null, Set.of("PRODUCT"), Set.of()));
         all.get(all.size() - 1).document().businessPrice = 16.0;
         var shirt = article("61000000-0000-0000-0000-000000000003", "T-shirt Zumba",

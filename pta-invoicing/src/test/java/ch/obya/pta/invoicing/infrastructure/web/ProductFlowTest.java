@@ -22,8 +22,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static ch.obya.pta.invoicing.Tenancy.FRANCOIS;
-import static ch.obya.pta.invoicing.Tenancy.LUISA;
+import static ch.obya.pta.invoicing.Tenancy.FABIEN;
+import static ch.obya.pta.invoicing.Tenancy.LUCIA;
 import static ch.obya.pta.invoicing.Tenancy.as;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
@@ -63,7 +63,7 @@ class ProductFlowTest {
     }
 
     private io.restassured.response.ValidatableResponse buy() {
-        return as(FRANCOIS).contentType("application/json").body("""
+        return as(FABIEN).contentType("application/json").body("""
                         {"customer":"%s","article":"%s","successUrl":"http://shop.test/orders/{order}","cancelUrl":"http://shop.test/shop","language":"fr"}"""
                         .formatted(customer, article))
                 .when().post("/checkouts").then();
@@ -77,8 +77,8 @@ class ProductFlowTest {
         wiremock.verifyThat(postRequestedFor(urlPathEqualTo("/v1/checkout/sessions"))
                 .withRequestBody(containing("retirer+au+studio")));
         // not paid yet: nothing to hand over
-        as(FRANCOIS).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
-        as(FRANCOIS).when().post("/orders/{id}/hand-over", order).then().statusCode(409).body("code", equalTo("NothingToCollect"));
+        as(FABIEN).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
+        as(FABIEN).when().post("/orders/{id}/hand-over", order).then().statusCode(409).body("code", equalTo("NothingToCollect"));
 
         var payload = """
                 {"id":"evt_%s","type":"checkout.session.completed","data":{"object":{"id":"%s","payment_status":"paid"}}}"""
@@ -90,14 +90,14 @@ class ProductFlowTest {
 
         // no subscription is made of it
         wiremock.verifyThat(0, postRequestedFor(urlPathMatching("/customers/.*")));
-        as(FRANCOIS).when().get("/orders/to-collect").then().statusCode(200).body("id", hasItem(order));
-        as(LUISA).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
-        as(LUISA).when().post("/orders/{id}/hand-over", order).then().statusCode(404);
+        as(FABIEN).when().get("/orders/to-collect").then().statusCode(200).body("id", hasItem(order));
+        as(LUCIA).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
+        as(LUCIA).when().post("/orders/{id}/hand-over", order).then().statusCode(404);
 
-        String at = as(FRANCOIS).when().post("/orders/{id}/hand-over", order).then().statusCode(200)
+        String at = as(FABIEN).when().post("/orders/{id}/hand-over", order).then().statusCode(200)
                 .body("status", equalTo("ACTIVATED"), "handedOverAt", notNullValue()).extract().path("handedOverAt");
-        as(FRANCOIS).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
-        as(FRANCOIS).when().get("/customers/{id}/orders", customer).then().statusCode(200).body("[0].handedOverAt", notNullValue());
+        as(FABIEN).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
+        as(FABIEN).when().get("/customers/{id}/orders", customer).then().statusCode(200).body("[0].handedOverAt", notNullValue());
         org.assertj.core.api.Assertions.assertThat(at).isNotBlank();
     }
 

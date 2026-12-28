@@ -11,8 +11,8 @@ let dana: string;
 let owner: string;
 beforeAll(async () => {
   bo = await backOffice();
-  dana = bo.as('dana', { 'francois-marques': ['staff'] });
-  owner = bo.as('francois', { 'francois-marques': ['staff', 'owner'] });
+  dana = bo.as('dana', { 'fabien-gerard': ['staff'] });
+  owner = bo.as('fabien', { 'fabien-gerard': ['staff', 'owner'] });
 });
 afterAll(() => bo.stub.close());
 beforeEach(() => bo.stub.reset());
@@ -30,11 +30,11 @@ describe('rewards', () => {
     expect(body[0]).toMatchObject({ kind: 'SESSION', article: 'Zumba', client: { id: CLIENT, name: 'Alice Martin' }, friend: { id: FRIEND, name: 'Gina Guest' } });
     expect(body[1]).toMatchObject({ kind: 'MONTHS', article: 'Yearly' });
     expect(body[1].friend).toBeUndefined();
-    expect(bo.stub.received('GET', '/rewards')[0].headers['x-pta-tenant']).toBe('francois-marques');
+    expect(bo.stub.received('GET', '/rewards')[0].headers['x-pta-tenant']).toBe('fabien-gerard');
   });
 
   it('are nobody else’s', async () => {
-    for (const cookie of [bo.as('lea', { 'francois-marques': ['coach'] }), bo.as('luisa', { 'luisa-castaneda': ['staff', 'owner'] })]) {
+    for (const cookie of [bo.as('lea', { 'fabien-gerard': ['coach'] }), bo.as('lucia', { 'lucia-nunez': ['staff', 'owner'] })]) {
       expect((await get(cookie, '/api/rewards')).status).toBe(403);
       expect((await get(cookie, '/api/reward-settings')).status).toBe(403);
       expect((await save(cookie, { forInvitations: true })).status).toBe(403);

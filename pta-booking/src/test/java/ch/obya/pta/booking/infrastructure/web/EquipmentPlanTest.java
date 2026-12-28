@@ -1,7 +1,7 @@
 package ch.obya.pta.booking.infrastructure.web;
 
-import static ch.obya.pta.booking.Tenancy.FRANCOIS;
-import static ch.obya.pta.booking.Tenancy.LUISA;
+import static ch.obya.pta.booking.Tenancy.FABIEN;
+import static ch.obya.pta.booking.Tenancy.LUCIA;
 import static ch.obya.pta.booking.Tenancy.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -44,7 +44,7 @@ class EquipmentPlanTest {
 
     static final String STUDIO = "71000000-0000-0000-0000-000000000001";
     static final List<String> VENUES = new ArrayList<>();
-    static final String BY = "\"by\":{\"role\":\"STAFF\",\"id\":\"acct-1\",\"name\":\"Luisa\"}";
+    static final String BY = "\"by\":{\"role\":\"STAFF\",\"id\":\"acct-1\",\"name\":\"Lucia\"}";
     static final LocalDate YESTERDAY = LocalDate.now().minusDays(1);
 
     @Inject
@@ -62,7 +62,7 @@ class EquipmentPlanTest {
     /** Those added: other tests look at the business's own. */
     @AfterEach
     void leave() {
-        VENUES.forEach(v -> as(LUISA).when().delete("/venues/{id}", v).then().statusCode(204));
+        VENUES.forEach(v -> as(LUCIA).when().delete("/venues/{id}", v).then().statusCode(204));
         VENUES.clear();
     }
 
@@ -71,11 +71,11 @@ class EquipmentPlanTest {
     }
 
     private static ValidatableResponse post(String path, String body) {
-        return as(LUISA).contentType("application/json").body(body).when().post(path).then();
+        return as(LUCIA).contentType("application/json").body(body).when().post(path).then();
     }
 
     private static ValidatableResponse put(String path, String body) {
-        return as(LUISA).contentType("application/json").body(body).when().put(path).then();
+        return as(LUCIA).contentType("application/json").body(body).when().put(path).then();
     }
 
     private static String venue(String name) {
@@ -103,7 +103,7 @@ class EquipmentPlanTest {
 
     /** As told long ago. */
     private void neededSince(String article, String kind, int quantity, EquipmentNeeds.Per per, LocalDateTime since) {
-        tenants.run(TenantId.of(LUISA), () -> needs.save(new EquipmentNeeds(new ArticleId(UUID.fromString(article)),
+        tenants.run(TenantId.of(LUCIA), () -> needs.save(new EquipmentNeeds(new ArticleId(UUID.fromString(article)),
                 List.of(new EquipmentNeeds.Need(UUID.fromString(kind), quantity, per, since))))).await().indefinitely();
     }
 
@@ -111,7 +111,7 @@ class EquipmentPlanTest {
         var s = DevSeed.session(id(), article, "Zumba class", day, start, stop, 60, "Somewhere", 1, 1);
         s.quotaMin = min;
         s.quotaMax = max;
-        s.tenantId = LUISA;
+        s.tenantId = LUCIA;
         s.venueId = venue;
         return s;
     }
@@ -133,14 +133,14 @@ class EquipmentPlanTest {
 
     /** Session → how many short, of this kind. */
     private static Map<String, Integer> shortages(String kind, LocalDate day) {
-        var all = as(LUISA).queryParam("from", day.toString()).queryParam("to", day.toString()).when().get("/equipment-shortages")
+        var all = as(LUCIA).queryParam("from", day.toString()).queryParam("to", day.toString()).when().get("/equipment-shortages")
                 .then().statusCode(200).extract().jsonPath();
         return all.<Map<String, Object>>getList("findAll { it.equipment == '%s' }".formatted(kind)).stream()
                 .collect(java.util.stream.Collectors.toMap(s -> (String) s.get("session"), s -> (Integer) s.get("missing")));
     }
 
     private static List<Map<String, Object>> uses(String kind) {
-        return as(LUISA).when().get("/equipment/{id}/entries", kind).then().statusCode(200).extract().jsonPath().getList("findAll { it.kind == 'USED' }");
+        return as(LUCIA).when().get("/equipment/{id}/entries", kind).then().statusCode(200).extract().jsonPath().getList("findAll { it.kind == 'USED' }");
     }
 
     @Test
@@ -148,18 +148,18 @@ class EquipmentPlanTest {
         var article = id();
         var mats = kind("Mats");
         needs(article, mats, 1, "PARTICIPANT").statusCode(200).body("needs.quantity", contains(1));
-        as(LUISA).when().get("/equipment-needs").then().body("article", hasItem(article));
-        as(FRANCOIS).when().get("/equipment-needs").then().body("article", not(hasItem(article)));
+        as(LUCIA).when().get("/equipment-needs").then().body("article", hasItem(article));
+        as(FABIEN).when().get("/equipment-needs").then().body("article", not(hasItem(article)));
         needs(article, id(), 1, "SESSION").statusCode(404);
         needs(article, mats, 0, "SESSION").statusCode(400);
         put("/equipment-needs/" + article, "{\"needs\":[{\"equipment\":\"%1$s\",\"quantity\":1,\"per\":\"SESSION\"},{\"equipment\":\"%1$s\",\"quantity\":2,\"per\":\"SESSION\"}]}"
                 .formatted(mats)).statusCode(400);
         put("/equipment-needs/" + article, "{\"needs\":[{\"equipment\":\"%s\",\"quantity\":1}]}".formatted(mats)).statusCode(400);
         // another business neither replaces it nor learns of it
-        as(FRANCOIS).contentType("application/json").body("{\"needs\":[{\"equipment\":\"80000000-0000-0000-0000-000000000001\",\"quantity\":1,\"per\":\"SESSION\"}]}")
+        as(FABIEN).contentType("application/json").body("{\"needs\":[{\"equipment\":\"80000000-0000-0000-0000-000000000001\",\"quantity\":1,\"per\":\"SESSION\"}]}")
                 .when().put("/equipment-needs/{a}", article).then().statusCode(404);
         put("/equipment-needs/" + article, "{\"needs\":[]}").statusCode(200);
-        as(LUISA).when().get("/equipment-needs").then().body("article", not(hasItem(article)));
+        as(LUCIA).when().get("/equipment-needs").then().body("article", not(hasItem(article)));
     }
 
     @Test
@@ -217,7 +217,7 @@ class EquipmentPlanTest {
         save(remote, home, session(article, YESTERDAY, "05:00", "06:00", null, 1, 5));
         assertThat(shortages(box, day)).isEqualTo(Map.of(home.id, 2));
         assertThat(shortages(box, YESTERDAY)).isEmpty();
-        as(LUISA).queryParam("from", day.toString()).queryParam("to", day.plusDays(43).toString()).when().get("/equipment-shortages").then().statusCode(400);
+        as(LUCIA).queryParam("from", day.toString()).queryParam("to", day.plusDays(43).toString()).when().get("/equipment-shortages").then().statusCode(400);
     }
 
     @Test
@@ -246,12 +246,12 @@ class EquipmentPlanTest {
         assertThat(uses(mats)).extracting(u -> u.get("quantity")).containsExactlyInAnyOrder(4, 3);
 
         post("/equipment/" + mats + "/entries", "{\"kind\":\"USED\",\"quantity\":5,\"venue\":\"" + STUDIO + "\"," + BY + "}").statusCode(200);
-        as(LUISA).when().get("/equipment/{id}/usage", mats).then().statusCode(200)
+        as(LUCIA).when().get("/equipment/{id}/usage", mats).then().statusCode(200)
                 .body("sessions", equalTo(2), "pieces", equalTo(12), "byHand", equalTo(1))
                 .body("venues.pieces", contains(9, 3), "venues.name", contains("Salle de danse", null), "venues.sessions", contains(1, 1))
                 .body("classes.id", contains(article), "classes.pieces", contains(7), "classes.name", contains("Zumba class"));
-        as(LUISA).queryParam("to", YESTERDAY.minusDays(1).toString()).when().get("/equipment/{id}/usage", mats).then().body("sessions", equalTo(0), "venues", empty());
-        as(FRANCOIS).when().get("/equipment/{id}/usage", mats).then().statusCode(404);
+        as(LUCIA).queryParam("to", YESTERDAY.minusDays(1).toString()).when().get("/equipment/{id}/usage", mats).then().body("sessions", equalTo(0), "venues", empty());
+        as(FABIEN).when().get("/equipment/{id}/usage", mats).then().statusCode(404);
     }
 
     @Test
@@ -261,8 +261,8 @@ class EquipmentPlanTest {
         needs(article, mats, 1, "PARTICIPANT").statusCode(200);
         var s = booked(session(article, LocalDate.now().plusDays(53), "10:00", "11:00", STUDIO, 1, 10), 3);
         save(s);
-        as(LUISA).when().get("/equipment-needs/sessions/{id}", s.id).then().statusCode(200).body("name", contains("Mats"), "quantity", contains(3));
-        as(FRANCOIS).when().get("/equipment-needs/sessions/{id}", s.id).then().statusCode(404);
+        as(LUCIA).when().get("/equipment-needs/sessions/{id}", s.id).then().statusCode(200).body("name", contains("Mats"), "quantity", contains(3));
+        as(FABIEN).when().get("/equipment-needs/sessions/{id}", s.id).then().statusCode(404);
     }
 
     @Test
@@ -276,20 +276,20 @@ class EquipmentPlanTest {
                 .body("title", equalTo("Zumba class"), "day", equalTo(YESTERDAY.toString()), "venueName", equalTo("Salle de danse"), "note", equalTo("Torn")).extract().<String>path("id");
         post("/equipment-reports", report.formatted(id(), s.id)).statusCode(404);
         post("/equipment-reports", report.formatted(mats, id())).statusCode(404);
-        as(LUISA).when().get("/equipment/{id}", mats).then().body("stock.health", contains("GOOD"));
-        as(LUISA).when().get("/equipment-reports").then().body("id", hasItem(id));
-        as(FRANCOIS).when().get("/equipment-reports").then().body("id", not(hasItem(id)));
+        as(LUCIA).when().get("/equipment/{id}", mats).then().body("stock.health", contains("GOOD"));
+        as(LUCIA).when().get("/equipment-reports").then().body("id", hasItem(id));
+        as(FABIEN).when().get("/equipment-reports").then().body("id", not(hasItem(id)));
 
         var settlement = "{\"change\":{\"kind\":\"HEALTH\",\"venue\":\"" + STUDIO + "\",\"health\":\"GOOD\",\"quantity\":%d,\"toHealth\":\"TO_REPAIR\",\"note\":\"Torn\"}," + BY + "}";
         // refused: the report stays open
         post("/equipment-reports/" + id + "/settlement", settlement.formatted(6)).statusCode(409).body("code", equalTo("NotEnoughEquipment"));
-        as(LUISA).when().get("/equipment-reports").then().body("id", hasItem(id));
+        as(LUCIA).when().get("/equipment-reports").then().body("id", hasItem(id));
         post("/equipment-reports/" + id + "/settlement", settlement.formatted(2).replace("HEALTH", "MOVED")).statusCode(400);
-        as(FRANCOIS).contentType("application/json").body("{" + BY + "}").when().post("/equipment-reports/{id}/settlement", id).then().statusCode(404);
+        as(FABIEN).contentType("application/json").body("{" + BY + "}").when().post("/equipment-reports/{id}/settlement", id).then().statusCode(404);
         post("/equipment-reports/" + id + "/settlement", settlement.formatted(2)).statusCode(200).body("outcome", equalTo("HEALTH"));
         post("/equipment-reports/" + id + "/settlement", settlement.formatted(2)).statusCode(409).body("code", equalTo("EquipmentReportSettled"));
-        as(LUISA).when().get("/equipment-reports").then().body("id", not(hasItem(id)));
-        as(LUISA).when().get("/equipment/{id}/entries", mats).then().body("kind", contains("HEALTH", "ADDED"), "[0].note", equalTo("Torn"));
+        as(LUCIA).when().get("/equipment-reports").then().body("id", not(hasItem(id)));
+        as(LUCIA).when().get("/equipment/{id}/entries", mats).then().body("kind", contains("HEALTH", "ADDED"), "[0].note", equalTo("Torn"));
     }
 
     @Test
@@ -299,8 +299,8 @@ class EquipmentPlanTest {
         save(s);
         var id = post("/equipment-reports", "{\"equipment\":\"%s\",\"session\":\"%s\",\"problem\":\"MISSING\",\"quantity\":1,%s}".formatted(mats, s.id, BY))
                 .statusCode(201).body("venueName", equalTo("Somewhere")).extract().<String>path("id");
-        as(LUISA).when().delete("/equipment/{id}", mats).then().statusCode(409);
+        as(LUCIA).when().delete("/equipment/{id}", mats).then().statusCode(409);
         post("/equipment-reports/" + id + "/settlement", "{" + BY + "}").statusCode(200).body("outcome", equalTo("NOTHING"));
-        as(LUISA).when().get("/equipment/{id}/entries", mats).then().body("$", hasSize(0));
+        as(LUCIA).when().get("/equipment/{id}/entries", mats).then().body("$", hasSize(0));
     }
 }

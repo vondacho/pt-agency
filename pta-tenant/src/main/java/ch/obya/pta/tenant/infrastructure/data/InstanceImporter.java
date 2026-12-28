@@ -49,7 +49,7 @@ final class InstanceImporter {
         var id = p.getProperty("pta.tenant", folder.getFileName().toString()).strip();
         var hosts = new ArrayList<Tenant.Host>();
         for (var entry : list(p, "pta.tenant.hosts")) {
-            // portal:host, e.g. www:francois.example
+            // portal:host, e.g. www:fabien.example
             var parts = entry.split(":", 2);
             if (parts.length != 2) throw new IllegalArgumentException("pta.tenant.hosts: %s is not portal:host".formatted(entry));
             hosts.add(new Tenant.Host(parts[1], Tenant.Portal.valueOf(parts[0].strip().toUpperCase(java.util.Locale.ROOT))));

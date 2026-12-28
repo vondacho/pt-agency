@@ -42,7 +42,7 @@ class JetStreamEventsTest {
     @Test
     void a_message_sent_twice_is_stored_once() {
         var message = new BookingEventMessage(UUID.randomUUID(), "SubscriptionCharged", Instant.now(), UUID.randomUUID(),
-                UUID.randomUUID(), UUID.randomUUID()).in("francois-marques");
+                UUID.randomUUID(), UUID.randomUUID()).in("fabien-gerard");
         var before = stored();
 
         publisher.send(message).await().indefinitely();

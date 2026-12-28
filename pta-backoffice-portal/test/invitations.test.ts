@@ -11,8 +11,8 @@ let dana: string;
 let owner: string;
 beforeAll(async () => {
   bo = await backOffice();
-  dana = bo.as('dana', { 'francois-marques': ['staff'] });
-  owner = bo.as('francois', { 'francois-marques': ['staff', 'owner'] }, { given_name: 'François', name: 'François Marques' });
+  dana = bo.as('dana', { 'fabien-gerard': ['staff'] });
+  owner = bo.as('fabien', { 'fabien-gerard': ['staff', 'owner'] }, { given_name: 'Fabien', name: 'Fabien Gérard' });
 });
 afterAll(() => bo.stub.close());
 beforeEach(() => {
@@ -29,13 +29,13 @@ describe('invitations', () => {
     expect((await post(owner, forged)).status).toBe(201);
     expect(bo.stub.received('POST', '/invitations').map((r) => r.body)).toEqual([
       { address: 'guest@example.test', language: 'fr', inviter: { kind: 'STAFF', id: 'dana', name: 'dana' } },
-      { address: 'guest@example.test', language: 'fr', inviter: { kind: 'OWNER', id: 'francois', name: 'François' } },
+      { address: 'guest@example.test', language: 'fr', inviter: { kind: 'OWNER', id: 'fabien', name: 'Fabien' } },
     ]);
-    expect(bo.stub.received('POST', '/invitations')[0].headers['x-pta-tenant']).toBe('francois-marques');
+    expect(bo.stub.received('POST', '/invitations')[0].headers['x-pta-tenant']).toBe('fabien-gerard');
   });
 
   it('are nobody else’s', async () => {
-    for (const cookie of [bo.as('lea', { 'francois-marques': ['coach'] }), bo.as('luisa', { 'luisa-castaneda': ['staff', 'owner'] })]) {
+    for (const cookie of [bo.as('lea', { 'fabien-gerard': ['coach'] }), bo.as('lucia', { 'lucia-nunez': ['staff', 'owner'] })]) {
       expect((await post(cookie, { address: 'guest@example.test' })).status).toBe(403);
       expect((await request(bo.app).get('/api/invitations').set('Cookie', cookie)).status).toBe(403);
     }
@@ -65,7 +65,7 @@ describe('invitations', () => {
 
   it('are counted for who is signed in', async () => {
     bo.stub.on('GET', '/invitations/left', { json: { left: 2 } }, { kind: 'STAFF', inviter: 'dana' });
-    bo.stub.on('GET', '/invitations/left', { json: {} }, { kind: 'OWNER', inviter: 'francois' });
+    bo.stub.on('GET', '/invitations/left', { json: {} }, { kind: 'OWNER', inviter: 'fabien' });
     expect((await request(bo.app).get('/api/invitations/left?inviter=x').set('Cookie', dana)).body).toEqual({ left: 2 });
     expect((await request(bo.app).get('/api/invitations/left').set('Cookie', owner)).body).toEqual({});
   });

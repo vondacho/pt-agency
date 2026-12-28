@@ -98,7 +98,8 @@ quarkus:
           max-deliver: 5
 pta:
   tenant:
-    legacy: ${PTA_TENANT_LEGACY:francois-marques}
+    # the messages that name no business are its own
+    legacy: ${PTA_TENANT_LEGACY:unnamed-business}
   invitation:
     # the site of a business, {host} its host in pta-tenant (another one: PTA_INVITATION_SITE)
     site: https://{host}

@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import static ch.obya.pta.customer.domain.util.Samples.*;
-import static ch.obya.pta.customer.Tenancy.FRANCOIS;
+import static ch.obya.pta.customer.Tenancy.FABIEN;
 import static ch.obya.pta.customer.Tenancy.as;
 import static java.time.format.DateTimeFormatter.ISO_LOCAL_DATE;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,7 +41,7 @@ class CustomerResourceTest {
         var customer = CustomerId.create();
         when(customerService.findOne(customer)).thenReturn(Uni.createFrom()
                 .failure(CommonProblem.EntityNotFound.toException("Customer", customer.id()).get()));
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .get("/{id}", Map.of("id", customer.id()))
                 .then()
@@ -55,7 +55,7 @@ class CustomerResourceTest {
         var customer = oneCustomer.get();
         var state = customer.state();
         when(customerService.findOne(customer.id())).thenReturn(Uni.createFrom().item(customer));
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .get("/{id}", Map.of("id", customer.id().id()))
                 .then()
@@ -73,7 +73,7 @@ class CustomerResourceTest {
         var customer = oneCustomerWithOneYearSubscription.get();
         var subscription = SubscriptionDto.from(customer.subscriptions().iterator().next());
         when(customerService.findOne(customer.id())).thenReturn(Uni.createFrom().item(customer));
-        var result = as(FRANCOIS)
+        var result = as(FABIEN)
                 .when()
                 .queryParams("at", ISO_LOCAL_DATE.format(LocalDate.now()))
                 .get("/{id}/subscriptions", Map.of("id", customer.id().id()))
@@ -93,7 +93,7 @@ class CustomerResourceTest {
 
         when(customerService.create(any(), any(), any(), any(), any(), any())).thenReturn(Uni.createFrom().item(id));
 
-        as(FRANCOIS)
+        as(FABIEN)
                 .contentType(ContentType.JSON)
                 .body(dto)
                 .when()
@@ -123,7 +123,7 @@ class CustomerResourceTest {
                 .gender(Person.Gender.MALE)
                 .build();
 
-        as(FRANCOIS)
+        as(FABIEN)
                 .contentType(ContentType.JSON)
                 .body(dto)
                 .when()
@@ -143,7 +143,7 @@ class CustomerResourceTest {
         var customer = johnDoe();
         when(customerService.modify(any(), any())).thenReturn(Uni.createFrom().voidItem());
 
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("firstName", "albert", "lastName", "einstein")
                 .queryParams("birth", "1958-12-12", "gender", "MALE")
@@ -163,7 +163,7 @@ class CustomerResourceTest {
         var customer = oneCustomer.get();
         when(customerService.modify(any(), any())).thenReturn(Uni.createFrom().voidItem());
 
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("firstName", "albert", "lastName", "einstein")
                 .patch("/{id}/naming", Map.of("id", customer.id().id()))
@@ -180,7 +180,7 @@ class CustomerResourceTest {
         var customer = oneCustomer.get();
         when(customerService.modify(any(), any())).thenReturn(Uni.createFrom().voidItem());
 
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("birth", "1958-12-12", "gender", "MALE")
                 .patch("/{id}/definition", Map.of("id", customer.id().id()))
@@ -197,7 +197,7 @@ class CustomerResourceTest {
         var customer = oneCustomer.get();
         when(customerService.modify(any(), any())).thenReturn(Uni.createFrom().voidItem());
 
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("email", "albert@einstein.com", "phone", "+33123456789")
                 .patch("/{id}/connection", Map.of("id", customer.id().id()))
@@ -214,7 +214,7 @@ class CustomerResourceTest {
         var customer = oneCustomer.get();
         when(customerService.modify(any(), any())).thenReturn(Uni.createFrom().voidItem());
 
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("delivery", "Bakerstreet 22,89000,London,London,UK")
                 .patch("/{id}/location", Map.of("id", customer.id().id()))
@@ -243,7 +243,7 @@ class CustomerResourceTest {
         var customer = oneCustomer.get();
         when(customerService.remove(customer.id(), true)).thenReturn(Uni.createFrom().voidItem());
 
-        as(FRANCOIS)
+        as(FABIEN)
                 .when()
                 .queryParams("force", "true")
                 .delete("/{id}", Map.of("id", customer.id().id()))

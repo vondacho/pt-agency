@@ -15,43 +15,43 @@ Feature: What is on sale
 
     Scenario: The owner closes an article
       Given the monthly pass is on sale
-      When Luisa closes it
+      When Lucia closes it
       Then it is no longer on sale, from now on
       And those who hold it can still see what it is
 
     Scenario: It had already ended
       Given a pass whose sale ended last month
-      When Luisa closes it
+      When Lucia closes it
       Then it is still not on sale
 
     Scenario: It was not on sale yet
       Given a pass to be sold from next month
-      When Luisa closes it
+      When Lucia closes it
       Then it will not be on sale next month
 
   Rule: Each article has its own name
 
     Scenario: The name is taken
-      Given Luisa sells "Zumba Gold"
+      Given Lucia sells "Zumba Gold"
       When she creates another article named "zumba gold"
       Then it is refused, as the name is taken
 
     Scenario: Another business may use it
-      Given Luisa sells "Zumba Gold"
-      When François creates an article named "Zumba Gold"
+      Given Lucia sells "Zumba Gold"
+      When Fabien creates an article named "Zumba Gold"
       Then it is created
 
     Scenario: A closed article keeps its name
-      Given Luisa closed "Summer pass"
+      Given Lucia closed "Summer pass"
       When she creates another article named "Summer pass"
       Then it is refused, as the name is taken
 
     Scenario: The same article is created twice at once
-      When Luisa creates "Zumba Kids" in two tabs at the same time
+      When Lucia creates "Zumba Kids" in two tabs at the same time
       Then there is one "Zumba Kids"
 
   Rule: A price is never negative
 
     Scenario: A price below zero
-      When Luisa creates a pass at -5 francs
+      When Lucia creates a pass at -5 francs
       Then it is refused

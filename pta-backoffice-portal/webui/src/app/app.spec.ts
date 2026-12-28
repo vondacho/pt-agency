@@ -44,14 +44,14 @@ describe('App', () => {
   });
 
   it('offers the owner the marketplace and the brand too', async () => {
-    const page = await render({ name: 'François Marques', staff: true, owner: true }, 0);
+    const page = await render({ name: 'Fabien Gérard', staff: true, owner: true }, 0);
     expect([...page.querySelectorAll('.main-nav a')].map(a => a.textContent?.replace(/\s+/g, ' ').trim()))
       .toEqual(['Articles', 'Requests', 'Customers', 'Sessions', 'Instructors', 'Venues', 'Payments', 'Marketplace', 'Brand']);
   });
 
   it('names the business whose back office it is', async () => {
-    const page = await render({ name: 'Dana Weber', staff: true, business: { id: 'luisa-castaneda', name: 'Luisa Castañeda' } });
-    expect(page.querySelector('.brand-name')?.textContent).toContain('Luisa Castañeda');
+    const page = await render({ name: 'Dana Weber', staff: true, business: { id: 'lucia-nunez', name: 'Lucia Núñez' } });
+    expect(page.querySelector('.brand-name')?.textContent).toContain('Lucia Núñez');
     // the business's header, as on its sign-in pages: its picture and its logo; its initials when it has no logo
     expect(page.querySelector<HTMLElement>('.site-header.has-banner')?.style.getPropertyValue('--pta-banner')).toContain('/brand/banner');
     const logo = page.querySelector<HTMLImageElement>('img.logo')!;
@@ -60,11 +60,11 @@ describe('App', () => {
     await new Promise(r => setTimeout(r));
     TestBed.tick();
     expect(page.querySelector('img.logo')).toBeNull();
-    expect(page.querySelector('.logo')?.textContent?.trim()).toBe('LC');
+    expect(page.querySelector('.logo')?.textContent?.trim()).toBe('LN');
     // the page title (I18nTitleStrategy): the business's name, in the language
     TestBed.inject(TitleStrategy);
     TestBed.tick();
-    expect(document.title).toBe('Back office · Luisa Castañeda');
+    expect(document.title).toBe('Back office · Lucia Núñez');
   });
 
   it('tells someone who is not staff they have no access', async () => {
@@ -73,7 +73,7 @@ describe('App', () => {
     expect(page.querySelector('.main-nav')).toBeNull();
   });
   it('speaks the business\'s languages, switched in the header', async () => {
-    const page = await render({ name: 'Dana Weber', staff: true, business: { id: 'luisa-castaneda', name: 'Luisa Castañeda' },
+    const page = await render({ name: 'Dana Weber', staff: true, business: { id: 'lucia-nunez', name: 'Lucia Núñez' },
       languages: ['fr', 'de'], defaultLanguage: 'fr' }, 1);
     expect([...page.querySelectorAll('.langs .lang')].map(b => b.textContent)).toEqual(['FR', 'DE']);
     // the browser's English is not offered: the business's default

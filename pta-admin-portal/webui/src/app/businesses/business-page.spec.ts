@@ -9,10 +9,10 @@ import { BusinessPage } from './business-page';
 describe('BusinessPage', () => {
   let http: HttpTestingController;
 
-  const luisa: Business = {
-    id: 'luisa-castaneda', name: 'Luisa Castañeda', status: 'ACTIVE', currency: 'CHF', offerings: ['GROUP_CLASSES'],
-    hosts: [{ host: 'luisa-castaneda.localhost', portal: 'WWW' }], signIn: true,
-    people: [{ id: 'u1', email: 'luisa@example.ch', firstName: 'Luisa', roles: ['owner', 'coach'], pending: false }],
+  const lucia: Business = {
+    id: 'lucia-nunez', name: 'Lucia Núñez', status: 'ACTIVE', currency: 'CHF', offerings: ['GROUP_CLASSES'],
+    hosts: [{ host: 'lucia-nunez.localhost', portal: 'WWW' }], signIn: true,
+    people: [{ id: 'u1', email: 'lucia@example.ch', firstName: 'Lucia', roles: ['owner', 'coach'], pending: false }],
   };
 
   beforeEach(() => {
@@ -58,17 +58,17 @@ describe('BusinessPage', () => {
     expect(put.request.method).toBe('PUT');
     expect(put.request.body).toEqual({ name: 'Studio Nord', status: 'ACTIVE', currency: 'CHF', offerings: ['GROUP_CLASSES'],
       hosts: [{ host: 'studio-nord.ch', portal: 'WWW' }], languages: ['fr', 'en'], defaultLanguage: 'fr' });
-    put.flush({ ...luisa, id: 'studio-nord', name: 'Studio Nord', people: [] });
+    put.flush({ ...lucia, id: 'studio-nord', name: 'Studio Nord', people: [] });
     await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith(['/businesses', 'studio-nord']);
   });
 
   it('gives someone roles in the business, and takes them back', async () => {
     const fixture = TestBed.createComponent(BusinessPage);
-    fixture.componentRef.setInput('id', 'luisa-castaneda');
+    fixture.componentRef.setInput('id', 'lucia-nunez');
     fixture.detectChanges();
-    http.expectOne('/api/businesses/luisa-castaneda').flush(luisa);
-    http.expectOne('/api/businesses/luisa-castaneda/files').flush([]);
+    http.expectOne('/api/businesses/lucia-nunez').flush(lucia);
+    http.expectOne('/api/businesses/lucia-nunez/files').flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
@@ -80,34 +80,34 @@ describe('BusinessPage', () => {
     check(page, 'staff');
     fixture.detectChanges();
     [...page.querySelectorAll('button')].find(b => b.textContent === 'Add')!.click();
-    const add = http.expectOne('/api/businesses/luisa-castaneda/people');
+    const add = http.expectOne('/api/businesses/lucia-nunez/people');
     expect(add.request.body).toEqual({ email: 'nina@example.ch', firstName: 'Nina', lastName: '', roles: ['staff'] });
-    add.flush(luisa);
+    add.flush(lucia);
     await fixture.whenStable();
     fixture.detectChanges();
 
     boxes[2].checked = false;
     boxes[2].dispatchEvent(new Event('change'));
-    const take = http.expectOne('/api/businesses/luisa-castaneda/people');
-    expect(take.request.body).toEqual({ email: 'luisa@example.ch', roles: ['owner'] });
-    take.flush(luisa);
+    const take = http.expectOne('/api/businesses/lucia-nunez/people');
+    expect(take.request.body).toEqual({ email: 'lucia@example.ch', roles: ['owner'] });
+    take.flush(lucia);
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(page.querySelector('[role="status"]')?.textContent).toContain('luisa@example.ch: owner');
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('lucia@example.ch: owner');
   });
 
   it('shows the brand files, uploads one under the name the portals look for, and removes one at the second click', async () => {
     const fixture = TestBed.createComponent(BusinessPage);
-    fixture.componentRef.setInput('id', 'luisa-castaneda');
+    fixture.componentRef.setInput('id', 'lucia-nunez');
     fixture.detectChanges();
-    http.expectOne('/api/businesses/luisa-castaneda').flush(luisa);
-    http.expectOne('/api/businesses/luisa-castaneda/files').flush([
+    http.expectOne('/api/businesses/lucia-nunez').flush(lucia);
+    http.expectOne('/api/businesses/lucia-nunez/files').flush([
       { name: 'logo.png', contentType: 'image/png', size: 13045, width: 512, height: 512 },
       { name: 'theme.css', contentType: 'text/css; charset=utf-8', size: 120 }]);
     await fixture.whenStable();
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector<HTMLImageElement>('img.brand-preview')!.getAttribute('src')).toBe('/api/businesses/luisa-castaneda/files/logo.png?v=0');
+    expect(page.querySelector<HTMLImageElement>('img.brand-preview')!.getAttribute('src')).toBe('/api/businesses/lucia-nunez/files/logo.png?v=0');
     expect(page.querySelector('.brand-files')!.textContent).toContain('13 KB · 512 × 512');
 
     const picker = page.querySelector<HTMLInputElement>('input[data-add]')!;
@@ -116,12 +116,12 @@ describe('BusinessPage', () => {
     picker.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     [...page.querySelectorAll('button')].find(b => b.textContent === 'Upload')!.click();
-    const put = http.expectOne('/api/businesses/luisa-castaneda/files/banner-1.jpg');
+    const put = http.expectOne('/api/businesses/lucia-nunez/files/banner-1.jpg');
     expect(put.request.method).toBe('PUT');
     expect(put.request.body).toBe(banner);
     put.flush({ name: 'banner-1.jpg', contentType: 'image/jpeg', size: 3 });
     await Promise.resolve();
-    http.expectOne('/api/businesses/luisa-castaneda/files').flush([{ name: 'theme.css', contentType: 'text/css', size: 120 }]);
+    http.expectOne('/api/businesses/lucia-nunez/files').flush([{ name: 'theme.css', contentType: 'text/css', size: 120 }]);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(page.querySelector('[role="status"]')?.textContent).toContain('banner-1.jpg is saved');
@@ -132,11 +132,11 @@ describe('BusinessPage', () => {
     expect(remove.textContent?.trim()).toBe('Really remove');
     http.expectNone(r => r.method === 'DELETE');
     remove.click();
-    const del = http.expectOne('/api/businesses/luisa-castaneda/files/theme.css');
+    const del = http.expectOne('/api/businesses/lucia-nunez/files/theme.css');
     expect(del.request.method).toBe('DELETE');
     del.flush(null);
     await Promise.resolve();
-    http.expectOne('/api/businesses/luisa-castaneda/files').flush([]);
+    http.expectOne('/api/businesses/lucia-nunez/files').flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(page.querySelector('.empty')?.textContent).toContain('No brand file yet');
@@ -144,10 +144,10 @@ describe('BusinessPage', () => {
 
   async function brandPage(existing: { name: string; contentType: string; size: number }[]) {
     const fixture = TestBed.createComponent(BusinessPage);
-    fixture.componentRef.setInput('id', 'luisa-castaneda');
+    fixture.componentRef.setInput('id', 'lucia-nunez');
     fixture.detectChanges();
-    http.expectOne('/api/businesses/luisa-castaneda').flush(luisa);
-    http.expectOne('/api/businesses/luisa-castaneda/files').flush(existing);
+    http.expectOne('/api/businesses/lucia-nunez').flush(lucia);
+    http.expectOne('/api/businesses/lucia-nunez/files').flush(existing);
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture;
@@ -156,7 +156,7 @@ describe('BusinessPage', () => {
   /** Answers the PUT of each brand file in turn, then the list. */
   async function save(names: string[]) {
     for (const name of names) {
-      await vi.waitFor(() => http.expectOne(`/api/businesses/luisa-castaneda/files/${name}`).flush({ name, contentType: 'x', size: 1 }));
+      await vi.waitFor(() => http.expectOne(`/api/businesses/lucia-nunez/files/${name}`).flush({ name, contentType: 'x', size: 1 }));
     }
   }
 
@@ -173,7 +173,7 @@ describe('BusinessPage', () => {
     await save(['logo.png', 'theme.css', 'banner-2.jpg']);
     const puts = http.match(r => r.method === 'PUT');
     expect(puts).toEqual([]);
-    await vi.waitFor(() => http.expectOne('/api/businesses/luisa-castaneda/files').flush([]));
+    await vi.waitFor(() => http.expectOne('/api/businesses/lucia-nunez/files').flush([]));
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -207,7 +207,7 @@ describe('BusinessPage', () => {
 
     expect(drop([new File(['x'], 'favicon.ico')]).defaultPrevented).toBe(true);
     await save(['favicon.ico']);
-    await vi.waitFor(() => http.expectOne('/api/businesses/luisa-castaneda/files').flush([]));
+    await vi.waitFor(() => http.expectOne('/api/businesses/lucia-nunez/files').flush([]));
     await fixture.whenStable();
     fixture.detectChanges();
     expect(zone.classList).not.toContain('is-dragging');

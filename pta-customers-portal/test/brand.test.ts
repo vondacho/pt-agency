@@ -56,16 +56,16 @@ describe("a site's own brand", () => {
     writeFileSync(path.join(dir, 'banner-2.png'), png(40, 30));
     writeFileSync(path.join(dir, 'theme.css'), ':root { --accent: #c2410c; }');
     writeFileSync(path.join(dir, 'messages.json'), '{"pt": {"home": {"title": "Treine comigo"}}}');
-    s = await site({ brand: { ...BUILT_IN_BRAND, name: 'François Marques', defaultLanguage: 'pt', currency: 'eur',
+    s = await site({ brand: { ...BUILT_IN_BRAND, name: 'Fabien Gérard', defaultLanguage: 'pt', currency: 'eur',
       languages: ['pt', 'fr', 'de', 'en'], tagline: { pt: 'Invista na sua saúde' },
-      contact: { place: 'François Marques, personal trainer', email: 'contact@example.test' },
+      contact: { place: 'Fabien Gérard, personal trainer', email: 'contact@example.test' },
       links: { Instagram: 'https://www.instagram.com/example' }, assetsDir: dir, bannerSeconds: 8, bannerPositions: ['60% 25%'] } });
   });
   afterAll(() => s.stub.close());
 
   it('is served', async () => {
     const brand = await request(s.app).get('/api/brand');
-    expect(brand.body).toMatchObject({ name: 'François Marques', defaultLanguage: 'pt', currency: 'EUR', languages: ['pt', 'fr', 'de', 'en'],
+    expect(brand.body).toMatchObject({ name: 'Fabien Gérard', defaultLanguage: 'pt', currency: 'EUR', languages: ['pt', 'fr', 'de', 'en'],
       tagline: { pt: 'Invista na sua saúde' }, contact: { email: 'contact@example.test' }, links: [{ label: 'Instagram' }],
       logo: '/brand/logo.svg', banner: '/brand/banner-1.svg', bannerSeconds: 8, messages: '/brand/messages.json' });
     expect(brand.body.banners).toEqual([{ url: '/brand/banner-1.svg', position: '60% 25%' }, { url: '/brand/banner-2.png', width: 40, height: 30 }]);
@@ -83,37 +83,37 @@ describe("a site's own brand", () => {
 
 /** One site for every business: the host it is reached at names the business, its brand comes from pta-tenant. */
 describe('the brand of the host', () => {
-  const LUISA = 'luisa-castaneda.localhost';
+  const LUCIA = 'lucia-nunez.localhost';
   let s: Site;
   beforeAll(async () => { s = await site({ tenant: undefined }); });
   afterAll(() => s.stub.close());
   beforeEach(() => {
     s.stub.reset();
     s.resolver.forget();
-    s.stub.on('GET', `/tenants/by-host/${LUISA}`, { json: { id: 'luisa-castaneda', name: 'Luisa Castañeda', status: 'ACTIVE', currency: 'CHF',
-      offerings: ['GROUP_CLASSES', 'PASSES'], brand: { tagline: { fr: 'Bougez avec Luisa' }, subline: {}, defaultLanguage: 'fr',
-        languages: ['fr', 'en'], contact: { place: 'Salle de danse', email: 'luisa@example.test' },
-        links: { Instagram: 'https://instagram.example/luisa', Facebook: 'https://facebook.example/luisa' },
+    s.stub.on('GET', `/tenants/by-host/${LUCIA}`, { json: { id: 'lucia-nunez', name: 'Lucia Núñez', status: 'ACTIVE', currency: 'CHF',
+      offerings: ['GROUP_CLASSES', 'PASSES'], brand: { tagline: { fr: 'Bougez avec Lucia' }, subline: {}, defaultLanguage: 'fr',
+        languages: ['fr', 'en'], contact: { place: 'Salle de danse', email: 'lucia@example.test' },
+        links: { Instagram: 'https://instagram.example/lucia', Facebook: 'https://facebook.example/lucia' },
         bannerSeconds: 8, bannerPositions: ['50% 30%'] } } }, { portal: 'WWW' });
-    s.stub.on('GET', '/tenants/luisa-castaneda/assets', { json: [
+    s.stub.on('GET', '/tenants/lucia-nunez/assets', { json: [
       { name: 'logo.png', contentType: 'image/png', size: 3 }, { name: 'banner.jpg', contentType: 'image/jpeg', size: 10, width: 1600, height: 900 }] });
-    s.stub.on('GET', '/tenants/luisa-castaneda/assets/logo.png', { body: Buffer.from([1, 2, 3]), type: 'image/png' });
-    s.stub.on('GET', '/tenants/luisa-castaneda/assets/banner.jpg', { body: Buffer.from([0xff, 0xd8]), type: 'image/jpeg' });
+    s.stub.on('GET', '/tenants/lucia-nunez/assets/logo.png', { body: Buffer.from([1, 2, 3]), type: 'image/png' });
+    s.stub.on('GET', '/tenants/lucia-nunez/assets/banner.jpg', { body: Buffer.from([0xff, 0xd8]), type: 'image/jpeg' });
   });
 
   it("is the host's business", async () => {
-    const brand = await request(s.app).get('/api/brand').set('Host', `${LUISA}:8081`);
+    const brand = await request(s.app).get('/api/brand').set('Host', `${LUCIA}:8081`);
     expect(brand.status).toBe(200);
-    expect(brand.body).toMatchObject({ name: 'Luisa Castañeda', currency: 'CHF', defaultLanguage: 'fr', languages: ['fr', 'en'],
-      tagline: { fr: 'Bougez avec Luisa' }, contact: { place: 'Salle de danse' }, logo: '/brand/logo.png', bannerSeconds: 8,
+    expect(brand.body).toMatchObject({ name: 'Lucia Núñez', currency: 'CHF', defaultLanguage: 'fr', languages: ['fr', 'en'],
+      tagline: { fr: 'Bougez avec Lucia' }, contact: { place: 'Salle de danse' }, logo: '/brand/logo.png', bannerSeconds: 8,
       offerings: ['GROUP_CLASSES', 'PASSES'] });
     expect(brand.body.links.map((l: any) => l.label)).toEqual(['Instagram', 'Facebook']);
     expect(brand.body.banners).toEqual([{ url: '/brand/banner.jpg', width: 1600, height: 900, position: '50% 30%' }]);
   });
 
   it('serves the logo and banner whatever their kind, for the sign-in pages', async () => {
-    expect((await request(s.app).get('/brand/logo').set('Host', LUISA)).type).toBe('image/png');
-    expect((await request(s.app).get('/brand/banner').set('Host', LUISA)).type).toBe('image/jpeg');
+    expect((await request(s.app).get('/brand/logo').set('Host', LUCIA)).type).toBe('image/png');
+    expect((await request(s.app).get('/brand/banner').set('Host', LUCIA)).type).toBe('image/jpeg');
     expect((await request(s.app).get('/brand/logo').set('Host', 'nobody.example')).status).toBe(404);
   });
 
@@ -123,16 +123,16 @@ describe('the brand of the host', () => {
   });
 
   it("serves the business's files from pta-tenant and the defaults for the others", async () => {
-    const logo = await request(s.app).get('/brand/logo.png').set('Host', LUISA);
+    const logo = await request(s.app).get('/brand/logo.png').set('Host', LUCIA);
     expect([logo.status, [...logo.body]]).toEqual([200, [1, 2, 3]]);
     expect(logo.headers['cache-control']).toBe('public, max-age=300');
-    expect((await request(s.app).get('/brand/theme.css').set('Host', LUISA)).headers['content-type']).toMatch(/text\/css/);
+    expect((await request(s.app).get('/brand/theme.css').set('Host', LUCIA)).headers['content-type']).toMatch(/text\/css/);
   });
 
   it('asks the registry once per host', async () => {
-    await request(s.app).get('/api/brand').set('Host', LUISA);
-    await request(s.app).get('/api/brand').set('Host', LUISA.toUpperCase());
-    await request(s.app).get('/brand/logo.png').set('Host', LUISA);
-    expect(s.stub.received('GET', `/tenants/by-host/${LUISA}`)).toHaveLength(1);
+    await request(s.app).get('/api/brand').set('Host', LUCIA);
+    await request(s.app).get('/api/brand').set('Host', LUCIA.toUpperCase());
+    await request(s.app).get('/brand/logo.png').set('Host', LUCIA);
+    expect(s.stub.received('GET', `/tenants/by-host/${LUCIA}`)).toHaveLength(1);
   });
 });

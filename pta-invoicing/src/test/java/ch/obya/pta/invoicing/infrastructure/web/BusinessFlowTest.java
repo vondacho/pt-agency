@@ -21,15 +21,15 @@ import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static ch.obya.pta.invoicing.Tenancy.FRANCOIS;
-import static ch.obya.pta.invoicing.Tenancy.LUISA;
+import static ch.obya.pta.invoicing.Tenancy.FABIEN;
+import static ch.obya.pta.invoicing.Tenancy.LUCIA;
 import static ch.obya.pta.invoicing.Tenancy.as;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 
-/** Luisa's business buys a product, then a digital product, of François'. */
+/** Lucia's business buys a product, then a digital product, of Fabien'. */
 @QuarkusTest
 @ConnectWireMock
 class BusinessFlowTest {
@@ -69,8 +69,8 @@ class BusinessFlowTest {
     }
 
     private ValidatableResponse buy(String buyer) {
-        return as(FRANCOIS).contentType("application/json").body("""
-                        {"buyer":"%s","article":"%s","email":"luisa@example.test","language":"fr",
+        return as(FABIEN).contentType("application/json").body("""
+                        {"buyer":"%s","article":"%s","email":"lucia@example.test","language":"fr",
                          "successUrl":"http://office.test/marketplace?order={order}","cancelUrl":"http://office.test/marketplace"}"""
                         .formatted(buyer, article))
                 .when().post("/checkouts/businesses").then();
@@ -79,22 +79,22 @@ class BusinessFlowTest {
     @Test
     void a_product_waits_at_the_sellers_studio_and_may_be_bought_again() {
         article("PRODUCT", ",\"market\":{\"clients\":false,\"businessPrice\":180.0}");
-        String order = buy(LUISA).statusCode(201).body("amount", equalTo(18000), "buyer", equalTo(LUISA), "product", equalTo(true)).extract().path("id");
+        String order = buy(LUCIA).statusCode(201).body("amount", equalTo(18000), "buyer", equalTo(LUCIA), "product", equalTo(true)).extract().path("id");
         wiremock.verifyThat(postRequestedFor(urlPathEqualTo("/v1/checkout/sessions")).withRequestBody(containing("retirer+au+studio")));
-        as(LUISA).when().get("/purchases").then().statusCode(200).body("order.id", not(hasItem(order)));
+        as(LUCIA).when().get("/purchases").then().statusCode(200).body("order.id", not(hasItem(order)));
 
         paid();
-        as(LUISA).when().get("/purchases").then().statusCode(200)
-                .body("find { it.order.id == '%s' }.seller".formatted(order), equalTo(FRANCOIS));
-        as(FRANCOIS).when().get("/purchases").then().statusCode(200).body("order.id", not(hasItem(order)));
-        as(FRANCOIS).when().get("/orders/to-collect").then().statusCode(200).body("find { it.id == '%s' }.buyer".formatted(order), equalTo(LUISA));
-        as(LUISA).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
-        as(FRANCOIS).when().post("/orders/{id}/hand-over", order).then().statusCode(200);
+        as(LUCIA).when().get("/purchases").then().statusCode(200)
+                .body("find { it.order.id == '%s' }.seller".formatted(order), equalTo(FABIEN));
+        as(FABIEN).when().get("/purchases").then().statusCode(200).body("order.id", not(hasItem(order)));
+        as(FABIEN).when().get("/orders/to-collect").then().statusCode(200).body("find { it.id == '%s' }.buyer".formatted(order), equalTo(LUCIA));
+        as(LUCIA).when().get("/orders/to-collect").then().statusCode(200).body("id", not(hasItem(order)));
+        as(FABIEN).when().post("/orders/{id}/hand-over", order).then().statusCode(200);
         checkout();
-        buy(LUISA).statusCode(201);
+        buy(LUCIA).statusCode(201);
 
-        // not in François' shop: a customer cannot buy it
-        as(FRANCOIS).contentType("application/json").body("""
+        // not in Fabien's shop: a customer cannot buy it
+        as(FABIEN).contentType("application/json").body("""
                         {"customer":"%s","article":"%s","successUrl":"http://shop.test/o","cancelUrl":"http://shop.test/shop"}"""
                         .formatted(UUID.randomUUID(), article))
                 .when().post("/checkouts").then().statusCode(422).body("code", equalTo("NotForSale"));
@@ -103,25 +103,25 @@ class BusinessFlowTest {
     @Test
     void a_digital_product_is_the_buyers_once_paid_and_bought_once() {
         article("DIGITAL", ",\"contents\":[{\"title\":\"Video\"}],\"market\":{\"clients\":true,\"businessPrice\":40.0}");
-        String order = buy(LUISA).statusCode(201).body("digital", equalTo(true), "amount", equalTo(4000)).extract().path("id");
+        String order = buy(LUCIA).statusCode(201).body("digital", equalTo(true), "amount", equalTo(4000)).extract().path("id");
         paid();
         // nothing for pta-training to grant
         wiremock.verifyThat(0, postRequestedFor(urlPathEqualTo("/licences")));
-        as(FRANCOIS).queryParam("buyer", LUISA).when().get("/orders/{id}", order).then().statusCode(200).body("status", equalTo("ACTIVATED"));
-        as(FRANCOIS).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(true));
-        buy(LUISA).statusCode(409).body("code", equalTo("BusinessHolds"));
+        as(FABIEN).queryParam("buyer", LUCIA).when().get("/orders/{id}", order).then().statusCode(200).body("status", equalTo("ACTIVATED"));
+        as(FABIEN).when().get("/articles/{id}/sold", article).then().statusCode(200).body("sold", equalTo(true));
+        buy(LUCIA).statusCode(409).body("code", equalTo("BusinessHolds"));
     }
 
     @Test
     void refuses_what_is_not_offered_to_businesses() {
         article("PRODUCT", "");
-        buy(LUISA).statusCode(422).body("code", equalTo("NotForBusinesses"));
+        buy(LUCIA).statusCode(422).body("code", equalTo("NotForBusinesses"));
         article("PRODUCT", ",\"market\":{\"clients\":true,\"businessPrice\":180.0}");
-        buy(FRANCOIS).statusCode(422).body("code", equalTo("NotForBusinesses"));
+        buy(FABIEN).statusCode(422).body("code", equalTo("NotForBusinesses"));
         article("PRODUCT", ",\"soldOut\":true,\"market\":{\"clients\":true,\"businessPrice\":180.0}");
-        buy(LUISA).statusCode(409).body("code", equalTo("SoldOut"));
+        buy(LUCIA).statusCode(409).body("code", equalTo("SoldOut"));
         article("DIGITAL", ",\"market\":{\"clients\":true,\"businessPrice\":40.0}");
-        buy(LUISA).statusCode(422).body("code", equalTo("NotForBusinesses"));
+        buy(LUCIA).statusCode(422).body("code", equalTo("NotForBusinesses"));
         wiremock.verifyThat(0, postRequestedFor(urlPathEqualTo("/v1/checkout/sessions")));
     }
 }

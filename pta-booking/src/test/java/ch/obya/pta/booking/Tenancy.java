@@ -9,8 +9,8 @@ import ch.obya.pta.common.tenant.TenantContext;
 /** Calls to pta-booking for one of the two seeded businesses. */
 public final class Tenancy {
 
-    public static final String FRANCOIS = "francois-marques";
-    public static final String LUISA = "luisa-castaneda";
+    public static final String FABIEN = "fabien-gerard";
+    public static final String LUCIA = "lucia-nunez";
 
     private Tenancy() {
     }

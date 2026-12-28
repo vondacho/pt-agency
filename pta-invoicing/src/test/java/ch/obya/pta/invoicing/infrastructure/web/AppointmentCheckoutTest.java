@@ -29,7 +29,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static ch.obya.pta.invoicing.Tenancy.FRANCOIS;
+import static ch.obya.pta.invoicing.Tenancy.FABIEN;
 import static ch.obya.pta.invoicing.Tenancy.as;
 import static io.restassured.RestAssured.given;
 
@@ -81,7 +81,7 @@ class AppointmentCheckoutTest {
     }
 
     private String checkout(String format, int status) {
-        return as(FRANCOIS).contentType("application/json").body("""
+        return as(FABIEN).contentType("application/json").body("""
                         {"customer":"%s","article":"%s","format":"%s","session":"%s","day":"%s","successUrl":"%s","cancelUrl":"%s","language":"pt"}"""
                         .formatted(customer, personal, format, session, day, SUCCESS, CANCEL))
                 .when().post("/checkouts/appointments")
@@ -99,7 +99,7 @@ class AppointmentCheckoutTest {
     }
 
     private void orderIs(String order, String status) {
-        as(FRANCOIS).queryParam("customer", customer).when().get("/orders/{id}", order)
+        as(FABIEN).queryParam("customer", customer).when().get("/orders/{id}", order)
                 .then().statusCode(200).body("status", org.hamcrest.Matchers.equalTo(status));
     }
 
@@ -109,7 +109,7 @@ class AppointmentCheckoutTest {
         wiremock.register(post(urlPathEqualTo("/appointments/%s/confirm".formatted(session))).willReturn(okJson("{}")));
 
         var order = checkout("REMOTE", 201);
-        as(FRANCOIS).queryParam("customer", customer).when().get("/orders/{id}", order).then().statusCode(200)
+        as(FABIEN).queryParam("customer", customer).when().get("/orders/{id}", order).then().statusCode(200)
                 .body("amount", org.hamcrest.Matchers.equalTo(7000), "appointment", org.hamcrest.Matchers.equalTo(session.toString()),
                         "format", org.hamcrest.Matchers.equalTo("REMOTE"));
         checkout("GYM", 422);
@@ -157,7 +157,7 @@ class AppointmentCheckoutTest {
                 .put("session", session.toString()).put("participant", customer.toString()).put("payment", order);
         events.deliver(message);
         events.deliver(message.copy().put("id", UUID.randomUUID().toString())); // delivered again
-        for (int i = 0; i < 50 && !"REFUNDED".equals(as(FRANCOIS).queryParam("customer", customer).when().get("/orders/{id}", order)
+        for (int i = 0; i < 50 && !"REFUNDED".equals(as(FABIEN).queryParam("customer", customer).when().get("/orders/{id}", order)
                 .then().extract().path("status")); i++) Thread.sleep(100);
 
         orderIs(order, "REFUNDED");

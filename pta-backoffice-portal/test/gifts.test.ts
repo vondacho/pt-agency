@@ -6,7 +6,7 @@ const CARD = '50000000-0000-0000-0000-000000000004';
 const GUEST = '20000000-0000-0000-0000-00000000000c';
 const ID = '90000000-0000-0000-0000-000000000002';
 const GIFT = {
-  id: ID, address: 'guest@example.test', giver: { kind: 'OWNER', id: 'francois', name: 'François' }, language: 'fr', item: { article: CARD, name: 'Carte 10', duration: 'P3M', sessions: 10 },
+  id: ID, address: 'guest@example.test', giver: { kind: 'OWNER', id: 'fabien', name: 'Fabien' }, language: 'fr', item: { article: CARD, name: 'Carte 10', duration: 'P3M', sessions: 10 },
   createdAt: '2026-12-01T10:00:00Z', expiresAt: '2027-12-01T10:00:00Z', state: 'SENT', mailed: true, resends: 3,
 };
 let bo: Awaited<ReturnType<typeof backOffice>>;
@@ -14,8 +14,8 @@ let dana: string;
 let owner: string;
 beforeAll(async () => {
   bo = await backOffice();
-  dana = bo.as('dana', { 'francois-marques': ['staff'] });
-  owner = bo.as('francois', { 'francois-marques': ['staff', 'owner'] }, { given_name: 'François', name: 'François Marques' });
+  dana = bo.as('dana', { 'fabien-gerard': ['staff'] });
+  owner = bo.as('fabien', { 'fabien-gerard': ['staff', 'owner'] }, { given_name: 'Fabien', name: 'Fabien Gérard' });
 });
 afterAll(() => bo.stub.close());
 beforeEach(() => {
@@ -32,12 +32,12 @@ describe('gifts', () => {
     expect(done.status).toBe(201);
     expect(done.body).toMatchObject({ id: ID, address: 'guest@example.test' });
     const [sent] = bo.stub.received('POST', '/gifts');
-    expect(sent.body).toEqual({ ...NEW, address: 'guest@example.test', giver: { kind: 'OWNER', id: 'francois', name: 'François' } });
-    expect(sent.headers['x-pta-tenant']).toBe('francois-marques');
+    expect(sent.body).toEqual({ ...NEW, address: 'guest@example.test', giver: { kind: 'OWNER', id: 'fabien', name: 'Fabien' } });
+    expect(sent.headers['x-pta-tenant']).toBe('fabien-gerard');
   });
 
   it('are for the business’s staff only', async () => {
-    for (const cookie of [bo.as('lea', { 'francois-marques': ['coach'] }), bo.as('luisa', { 'luisa-castaneda': ['staff', 'owner'] })]) {
+    for (const cookie of [bo.as('lea', { 'fabien-gerard': ['coach'] }), bo.as('lucia', { 'lucia-nunez': ['staff', 'owner'] })]) {
       expect((await call('post', '/api/gifts', cookie, NEW)).status).toBe(403);
       expect((await call('get', '/api/gifts', cookie)).status).toBe(403);
       expect((await call('get', '/api/gifts/availability', cookie)).status).toBe(403);
@@ -64,7 +64,7 @@ describe('gifts', () => {
   it('are listed with whose they are', async () => {
     bo.stub.on('GET', '/gifts', { json: [GIFT, { ...GIFT, address: null, state: 'USED', customer: GUEST, customerName: 'Gina Guest' }] });
     const { body } = await call('get', '/api/gifts', owner);
-    expect(body[0]).toMatchObject({ address: 'guest@example.test', giver: 'François', giverKind: 'OWNER', state: 'SENT' });
+    expect(body[0]).toMatchObject({ address: 'guest@example.test', giver: 'Fabien', giverKind: 'OWNER', state: 'SENT' });
     expect(body[1]).toMatchObject({ state: 'USED', customer: { id: GUEST, name: 'Gina Guest' } });
   });
 
@@ -86,12 +86,12 @@ describe('gifts', () => {
     it('are paid at the shop’s price, in their own name', async () => {
       bo.stub.on('POST', '/gifts', { status: 201, json: { ...DANAS, state: 'UNPAID' } });
       bo.stub.on('POST', '/checkouts/gifts', { status: 201, json: { id: ORDER, checkoutUrl: PAGE } });
-      const done = await call('post', '/api/gifts', dana, { ...NEW, giver: { kind: 'OWNER', id: 'francois', name: 'François' } });
+      const done = await call('post', '/api/gifts', dana, { ...NEW, giver: { kind: 'OWNER', id: 'fabien', name: 'Fabien' } });
       expect([done.status, done.body]).toEqual([201, { id: ID, checkoutUrl: PAGE }]);
       expect((bo.stub.received('POST', '/gifts')[0].body as { giver: object }).giver).toEqual({ kind: 'STAFF', id: 'dana', name: 'dana' });
       const [paid] = bo.stub.received('POST', '/checkouts/gifts');
       expect(paid.body).toEqual({ gift: ID, giver: 'dana', language: 'fr', successUrl: 'https://office.test/gifts?order={order}', cancelUrl: 'https://office.test/gifts?cancelled=1' });
-      expect(paid.headers['x-pta-tenant']).toBe('francois-marques');
+      expect(paid.headers['x-pta-tenant']).toBe('fabien-gerard');
 
       // the payment page not opening: the gift is kept, to be paid later
       bo.stub.on('POST', '/checkouts/gifts', { status: 502, json: {} });

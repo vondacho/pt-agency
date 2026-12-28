@@ -1,6 +1,6 @@
 package ch.obya.pta.invoicing.infrastructure.web;
 
-import static ch.obya.pta.invoicing.Tenancy.FRANCOIS;
+import static ch.obya.pta.invoicing.Tenancy.FABIEN;
 import static ch.obya.pta.invoicing.Tenancy.as;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
@@ -39,8 +39,8 @@ class DemoBusinessTest {
                 .willReturn(okJson("{\"id\":\"%s\",\"currency\":\"CHF\",\"demo\":true}".formatted(DEMO))));
         wiremock.register(get(urlPathEqualTo("/tenants/" + DEMO_BUYER))
                 .willReturn(okJson("{\"id\":\"%s\",\"currency\":\"CHF\",\"demo\":true}".formatted(DEMO_BUYER))));
-        wiremock.register(get(urlPathEqualTo("/tenants/" + FRANCOIS))
-                .willReturn(okJson("{\"id\":\"%s\",\"currency\":\"CHF\"}".formatted(FRANCOIS))));
+        wiremock.register(get(urlPathEqualTo("/tenants/" + FABIEN))
+                .willReturn(okJson("{\"id\":\"%s\",\"currency\":\"CHF\"}".formatted(FABIEN))));
     }
 
     @Test
@@ -66,7 +66,7 @@ class DemoBusinessTest {
 
     @Test
     void a_demo_business_buys_no_pack_from_another() {
-        as(FRANCOIS).contentType("application/json").body("""
+        as(FABIEN).contentType("application/json").body("""
                         {"buyer":"%s","pack":"%s","email":"owner@example.com","successUrl":"https://office.test/m","cancelUrl":"https://office.test/m"}"""
                         .formatted(DEMO_BUYER, UUID.randomUUID()))
                 .when().post("/checkouts/licences").then().statusCode(409).body("code", equalTo("DemoBusiness"),

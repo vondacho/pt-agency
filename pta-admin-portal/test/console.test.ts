@@ -7,15 +7,15 @@ import type { Config } from '../src/config.ts';
 
 /** The operator's console against stubs of pta-tenant, pta-invoicing and Zitadel (its token and API). */
 const PROJECT = '/management/v1/projects/p1';
-const FRANCOIS = {
-  id: 'francois-marques', name: 'François Marques', status: 'ACTIVE', currency: 'EUR',
-  hosts: [{ host: 'francois-marques.localhost', portal: 'WWW' }], offerings: ['APPOINTMENTS', 'PASSES'],
+const FABIEN = {
+  id: 'fabien-gerard', name: 'Fabien Gérard', status: 'ACTIVE', currency: 'EUR',
+  hosts: [{ host: 'fabien-gerard.localhost', portal: 'WWW' }], offerings: ['APPOINTMENTS', 'PASSES'],
   brand: { defaultLanguage: 'pt', languages: ['pt', 'en'] },
 };
-const FRANCOIS_ROLES = ['francois-marques:owner', 'francois-marques:staff', 'francois-marques:coach'];
+const FABIEN_ROLES = ['fabien-gerard:owner', 'fabien-gerard:staff', 'fabien-gerard:coach'];
 const APPS = [
-  { id: 'a1', name: 'pta-www', oidcConfig: { redirectUris: ['https://francois-marques.localhost/login'],
-    postLogoutRedirectUris: ['https://francois-marques.localhost/'], devMode: false, clientId: 'c1', version: 'V1' } },
+  { id: 'a1', name: 'pta-www', oidcConfig: { redirectUris: ['https://fabien-gerard.localhost/login'],
+    postLogoutRedirectUris: ['https://fabien-gerard.localhost/'], devMode: false, clientId: 'c1', version: 'V1' } },
   { id: 'a2', name: 'pta-backoffice', oidcConfig: { redirectUris: [], postLogoutRedirectUris: [] } },
   { id: 'a3', name: 'pta-workspace', oidcConfig: {} },
 ];
@@ -63,11 +63,11 @@ describe('the console', () => {
   });
 
   it('lists the businesses with whether their sign-in exists', async () => {
-    stub.on('GET', '/tenants', { json: [FRANCOIS, { id: 'luisa-castaneda', name: 'Luisa Castañeda', currency: 'CHF' }] });
-    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: [...FRANCOIS_ROLES, 'luisa-castaneda:staff', 'operator'].map((key) => ({ key })) } });
+    stub.on('GET', '/tenants', { json: [FABIEN, { id: 'lucia-nunez', name: 'Lucia Núñez', currency: 'CHF' }] });
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: [...FABIEN_ROLES, 'lucia-nunez:staff', 'operator'].map((key) => ({ key })) } });
     const res = await request(app).get('/api/businesses').set('Cookie', olga);
     expect(res.status).toBe(200);
-    expect(res.body.map((b: any) => b.id)).toEqual(['francois-marques', 'luisa-castaneda']);
+    expect(res.body.map((b: any) => b.id)).toEqual(['fabien-gerard', 'lucia-nunez']);
     expect(res.body.map((b: any) => b.signIn)).toEqual([true, false]);
     expect(res.body[0].offerings).toEqual(['APPOINTMENTS', 'PASSES']);
     expect(res.body[1].status).toBe('ACTIVE');
@@ -105,8 +105,8 @@ describe('the console', () => {
       ['owner', 'staff', 'coach'].map((r) => ({ key: `studio-nord:${r}`, displayName: `studio-nord:${r}`, group: 'studio-nord' })));
     // each portal's app comes back to its hosts too, its other settings as they were
     expect(stub.received('PUT', `${PROJECT}/apps/a1/oidc_config`)[0].body).toEqual({
-      redirectUris: ['https://francois-marques.localhost/login', 'https://studio-nord.ch/login'],
-      postLogoutRedirectUris: ['https://francois-marques.localhost/', 'https://studio-nord.ch/'], devMode: false,
+      redirectUris: ['https://fabien-gerard.localhost/login', 'https://studio-nord.ch/login'],
+      postLogoutRedirectUris: ['https://fabien-gerard.localhost/', 'https://studio-nord.ch/'], devMode: false,
     });
     expect(stub.received('PUT', `${PROJECT}/apps/a2/oidc_config`)[0].body).toEqual({
       redirectUris: ['https://office.studio-nord.ch/login'], postLogoutRedirectUris: ['https://office.studio-nord.ch/'],
@@ -115,11 +115,11 @@ describe('the console', () => {
   });
 
   it('keeps the brand the console does not edit', async () => {
-    stub.on('GET', '/tenants/francois-marques', { json: FRANCOIS });
-    stub.on('PUT', '/tenants/francois-marques', { json: FRANCOIS });
-    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FRANCOIS_ROLES.map((key) => ({ key })) } });
-    expect((await put('/api/businesses/francois-marques', { name: 'François Marques', status: 'SUSPENDED' })).status).toBe(200);
-    const sent = stub.received('PUT', '/tenants/francois-marques')[0].body;
+    stub.on('GET', '/tenants/fabien-gerard', { json: FABIEN });
+    stub.on('PUT', '/tenants/fabien-gerard', { json: FABIEN });
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FABIEN_ROLES.map((key) => ({ key })) } });
+    expect((await put('/api/businesses/fabien-gerard', { name: 'Fabien Gérard', status: 'SUSPENDED' })).status).toBe(200);
+    const sent = stub.received('PUT', '/tenants/fabien-gerard')[0].body;
     expect(sent.status).toBe('SUSPENDED');
     expect(sent.brand.defaultLanguage).toBe('pt');
     // its sign-in was up to date: not changed
@@ -128,16 +128,16 @@ describe('the console', () => {
   });
 
   it("puts the languages of a business's portals in its brand", async () => {
-    stub.on('GET', '/tenants/francois-marques', { json: FRANCOIS });
-    stub.on('PUT', '/tenants/francois-marques', { json: FRANCOIS });
-    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FRANCOIS_ROLES.map((key) => ({ key })) } });
-    expect((await put('/api/businesses/francois-marques',
-      { name: 'François Marques', languages: ['pt', 'en'], defaultLanguage: 'pt' })).status).toBe(200);
-    expect(stub.received('PUT', '/tenants/francois-marques')[0].body.brand)
+    stub.on('GET', '/tenants/fabien-gerard', { json: FABIEN });
+    stub.on('PUT', '/tenants/fabien-gerard', { json: FABIEN });
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FABIEN_ROLES.map((key) => ({ key })) } });
+    expect((await put('/api/businesses/fabien-gerard',
+      { name: 'Fabien Gérard', languages: ['pt', 'en'], defaultLanguage: 'pt' })).status).toBe(200);
+    expect(stub.received('PUT', '/tenants/fabien-gerard')[0].body.brand)
       .toMatchObject({ languages: ['pt', 'en'], defaultLanguage: 'pt' });
-    expect((await put('/api/businesses/francois-marques', { name: 'François Marques', languages: ['pt', 'it'] })).status).toBe(400);
-    expect((await put('/api/businesses/francois-marques',
-      { name: 'François Marques', languages: ['pt'], defaultLanguage: 'fr' })).status).toBe(400);
+    expect((await put('/api/businesses/fabien-gerard', { name: 'Fabien Gérard', languages: ['pt', 'it'] })).status).toBe(400);
+    expect((await put('/api/businesses/fabien-gerard',
+      { name: 'Fabien Gérard', languages: ['pt'], defaultLanguage: 'fr' })).status).toBe(400);
   });
 
   it('tells its languages', async () => {
@@ -148,8 +148,8 @@ describe('the console', () => {
 
   it('gives someone new an account, an invitation and their roles', async () => {
     let grants: unknown[] = [];
-    stub.on('GET', '/tenants/francois-marques', { json: FRANCOIS });
-    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FRANCOIS_ROLES.map((key) => ({ key })) } });
+    stub.on('GET', '/tenants/fabien-gerard', { json: FABIEN });
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FABIEN_ROLES.map((key) => ({ key })) } });
     stub.on('POST', '/v2/users', (r) => (r.body.queries[0].emailQuery ? { json: { result: [] } } : { json: { result: [
       { userId: 'u7', state: 'USER_STATE_ACTIVE', username: 'nina@example.ch',
         human: { profile: { givenName: 'Nina', familyName: 'Keller' }, email: { email: 'nina@example.ch' } } }] } }));
@@ -161,7 +161,7 @@ describe('the console', () => {
       return { json: { userGrantId: 'g7' } };
     });
 
-    const res = await put('/api/businesses/francois-marques/people',
+    const res = await put('/api/businesses/fabien-gerard/people',
       { email: 'Nina@Example.ch', firstName: 'Nina', lastName: 'Keller', roles: ['coach'] });
     expect(res.status).toBe(200);
     expect(res.body.people).toEqual([
@@ -173,31 +173,31 @@ describe('the console', () => {
     });
     expect(stub.received('POST', '/v2/users/u7/invite_code')[0].body).toEqual({ sendCode: { applicationName: 'PT Agency',
       urlTemplate: `${stub.url}/ui/v2/login/verify?code={{.Code}}&userId={{.UserID}}&organization={{.OrgID}}&invite=true` } });
-    expect(stub.received('POST', '/management/v1/users/u7/grants')[0].body).toEqual({ projectId: 'p1', roleKeys: ['francois-marques:coach'] });
+    expect(stub.received('POST', '/management/v1/users/u7/grants')[0].body).toEqual({ projectId: 'p1', roleKeys: ['fabien-gerard:coach'] });
   });
 
   it("changes someone's roles in the business, keeping theirs elsewhere; none: gone from it", async () => {
-    stub.on('GET', '/tenants/francois-marques', { json: FRANCOIS });
-    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FRANCOIS_ROLES.map((key) => ({ key })) } });
+    stub.on('GET', '/tenants/fabien-gerard', { json: FABIEN });
+    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FABIEN_ROLES.map((key) => ({ key })) } });
     stub.on('POST', '/v2/users', { json: { result: [{ userId: 'u3', human: { email: { email: 'dana@example.ch', isVerified: true } } }] } });
     stub.on('POST', '/management/v1/users/grants/_search', { json: { result: [
-      { id: 'g3', userId: 'u3', roleKeys: ['luisa-castaneda:staff', 'francois-marques:coach'] }] } });
+      { id: 'g3', userId: 'u3', roleKeys: ['lucia-nunez:staff', 'fabien-gerard:coach'] }] } });
     stub.on('PUT', '/management/v1/users/u3/grants/g3', { json: {} });
     stub.on('DELETE', '/management/v1/users/u3/grants/g3', { json: {} });
 
-    expect((await put('/api/businesses/francois-marques/people', { email: 'dana@example.ch', roles: ['staff', 'owner'] })).status).toBe(200);
+    expect((await put('/api/businesses/fabien-gerard/people', { email: 'dana@example.ch', roles: ['staff', 'owner'] })).status).toBe(200);
     expect(stub.received('PUT', '/management/v1/users/u3/grants/g3')[0].body)
-      .toEqual({ roleKeys: ['luisa-castaneda:staff', 'francois-marques:staff', 'francois-marques:owner'] });
+      .toEqual({ roleKeys: ['lucia-nunez:staff', 'fabien-gerard:staff', 'fabien-gerard:owner'] });
     expect(stub.received('POST', '/v2/users/human')).toHaveLength(0);
 
     stub.on('POST', '/management/v1/users/grants/_search', { json: { result: [
-      { id: 'g3', userId: 'u3', roleKeys: ['francois-marques:coach'] }] } });
-    expect((await put('/api/businesses/francois-marques/people', { email: 'dana@example.ch', roles: [] })).status).toBe(200);
+      { id: 'g3', userId: 'u3', roleKeys: ['fabien-gerard:coach'] }] } });
+    expect((await put('/api/businesses/fabien-gerard/people', { email: 'dana@example.ch', roles: [] })).status).toBe(200);
     expect(stub.received('DELETE', '/management/v1/users/u3/grants/g3')).toHaveLength(1);
   });
 
   it("takes only a business's roles, and slugs", async () => {
-    expect((await put('/api/businesses/francois-marques/people', { email: 'nina@example.ch', roles: ['admin'] })).status).toBe(400);
+    expect((await put('/api/businesses/fabien-gerard/people', { email: 'nina@example.ch', roles: ['admin'] })).status).toBe(400);
     expect((await put('/api/businesses/Not%20A%20Slug', { name: 'X' })).status).toBe(400);
   });
 
@@ -208,53 +208,53 @@ describe('the console', () => {
   });
 
   it("lists a business's brand files, shows one inert, adds, replaces and removes them", async () => {
-    stub.on('GET', '/tenants/luisa-castaneda/assets', { json: [
+    stub.on('GET', '/tenants/lucia-nunez/assets', { json: [
       { name: 'theme.css', contentType: 'text/css; charset=utf-8', size: 120 },
       { name: 'logo.png', contentType: 'image/png', size: 13045, width: 512, height: 512 }] });
-    const list = await request(app).get('/api/businesses/luisa-castaneda/files').set('Cookie', olga);
+    const list = await request(app).get('/api/businesses/lucia-nunez/files').set('Cookie', olga);
     expect(list.status).toBe(200);
     expect(list.body.map((f: { name: string }) => f.name)).toEqual(['logo.png', 'theme.css']);
 
-    stub.on('GET', '/tenants/luisa-castaneda/assets/logo.svg', { body: '<svg xmlns="http://www.w3.org/2000/svg"/>', type: 'image/svg+xml' });
-    const shown = await request(app).get('/api/businesses/luisa-castaneda/files/logo.svg').set('Cookie', olga);
+    stub.on('GET', '/tenants/lucia-nunez/assets/logo.svg', { body: '<svg xmlns="http://www.w3.org/2000/svg"/>', type: 'image/svg+xml' });
+    const shown = await request(app).get('/api/businesses/lucia-nunez/files/logo.svg').set('Cookie', olga);
     expect(shown.status).toBe(200);
     expect(shown.headers['content-type']).toContain('image/svg+xml');
     expect(shown.headers['content-security-policy']).toContain('sandbox');
 
-    stub.on('PUT', '/tenants/luisa-castaneda/assets/banner-1.jpg', (r) => ({ json: { name: 'banner-1.jpg', contentType: 'image/jpeg', size: r.raw.length } }));
+    stub.on('PUT', '/tenants/lucia-nunez/assets/banner-1.jpg', (r) => ({ json: { name: 'banner-1.jpg', contentType: 'image/jpeg', size: r.raw.length } }));
     const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
-    const added = await request(app).put('/api/businesses/luisa-castaneda/files/banner-1.jpg').set('Cookie', olga)
+    const added = await request(app).put('/api/businesses/lucia-nunez/files/banner-1.jpg').set('Cookie', olga)
       .set('X-PTA-Request', '1').set('Content-Type', 'application/octet-stream').send(jpeg);
     expect(added.status).toBe(200);
     expect(added.body).toMatchObject({ name: 'banner-1.jpg', size: 7 });
-    const sent = stub.received('PUT', '/tenants/luisa-castaneda/assets/banner-1.jpg')[0];
+    const sent = stub.received('PUT', '/tenants/lucia-nunez/assets/banner-1.jpg')[0];
     expect(sent.headers['content-type']).toBe('image/jpeg');
     expect(sent.raw.equals(jpeg)).toBe(true);
 
-    stub.on('DELETE', '/tenants/luisa-castaneda/assets/banner-1.jpg', { status: 204 });
-    const removed = await request(app).delete('/api/businesses/luisa-castaneda/files/banner-1.jpg').set('Cookie', olga).set('X-PTA-Request', '1');
+    stub.on('DELETE', '/tenants/lucia-nunez/assets/banner-1.jpg', { status: 204 });
+    const removed = await request(app).delete('/api/businesses/lucia-nunez/files/banner-1.jpg').set('Cookie', olga).set('X-PTA-Request', '1');
     expect(removed.status).toBe(204);
   });
 
   it('takes only brand files named as the portals look for them, and not empty', async () => {
-    const send = (name: string, body: Buffer) => request(app).put(`/api/businesses/luisa-castaneda/files/${name}`)
+    const send = (name: string, body: Buffer) => request(app).put(`/api/businesses/lucia-nunez/files/${name}`)
       .set('Cookie', olga).set('X-PTA-Request', '1').set('Content-Type', 'application/octet-stream').send(body);
     expect((await send('Logo.PNG', Buffer.from('x'))).status).toBe(400);
     expect((await send('script.js', Buffer.from('x'))).status).toBe(400);
     expect((await send('logo.png', Buffer.alloc(0))).status).toBe(400);
     expect(stub.received('PUT', /assets/)).toHaveLength(0);
     // without the request header, nothing changes
-    const res = await request(app).delete('/api/businesses/luisa-castaneda/files/logo.png').set('Cookie', olga);
+    const res = await request(app).delete('/api/businesses/lucia-nunez/files/logo.png').set('Cookie', olga);
     expect(res.status).toBe(403);
   });
 
   it('gives the fees of the businesses with their names', async () => {
     stub.on('GET', '/platform/fees', { json: { from: '2026-12-01', to: '2026-12-04', businesses: [
-      { business: 'luisa-castaneda', currency: 'chf', payments: 2, amount: 25000, fees: 1250, refunded: 10000, feesBack: 500 }] } });
-    stub.on('GET', '/tenants', { json: [{ id: 'luisa-castaneda', name: 'Luisa Castañeda' }] });
+      { business: 'lucia-nunez', currency: 'chf', payments: 2, amount: 25000, fees: 1250, refunded: 10000, feesBack: 500 }] } });
+    stub.on('GET', '/tenants', { json: [{ id: 'lucia-nunez', name: 'Lucia Núñez' }] });
     const res = await request(app).get('/api/fees?from=2026-12-01').set('Cookie', olga);
     expect(res.status).toBe(200);
-    expect(res.body.businesses[0]).toMatchObject({ name: 'Luisa Castañeda', netFees: 750 });
+    expect(res.body.businesses[0]).toMatchObject({ name: 'Lucia Núñez', netFees: 750 });
     expect(stub.received('GET', '/platform/fees')[0].query.get('from')).toBe('2026-12-01');
   });
 

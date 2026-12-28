@@ -3,7 +3,7 @@ package ch.obya.pta.common.tenant;
 import java.util.regex.Pattern;
 
 /**
- * A business on the platform (a coach, a studio), named by an immutable slug such as {@code francois-marques}.
+ * A business on the platform (a coach, a studio), named by an immutable slug such as {@code fabien-gerard}.
  * Every record, request and message of a service belongs to exactly one tenant.
  */
 public record TenantId(String value) {

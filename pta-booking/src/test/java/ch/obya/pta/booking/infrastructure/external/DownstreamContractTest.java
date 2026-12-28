@@ -142,11 +142,11 @@ class DownstreamContractTest {
     void the_business_is_passed_on_to_the_service_called() {
         var session = UUID.randomUUID();
         wiremock.register(get(urlPathEqualTo("/articles/%s/subscriptions".formatted(session)))
-                .withHeader("X-PTA-Tenant", equalTo("luisa-castaneda"))
+                .withHeader("X-PTA-Tenant", equalTo("lucia-nunez"))
                 .willReturn(okJson("""
                         [{"id":"51000000-0000-0000-0000-000000000001"}]""")));
 
-        var eligible = tenants.run(TenantId.of("luisa-castaneda"),
+        var eligible = tenants.run(TenantId.of("lucia-nunez"),
                         () -> articles.eligibleSubscriptionsFor(new ArticleId(session)).collect().asList())
                 .await().atMost(TIMEOUT);
 

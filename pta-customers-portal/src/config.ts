@@ -90,7 +90,7 @@ export function brandVariables(properties: Record<string, string>): Record<strin
 
 /**
  * The brand of a site serving one business, from {@code PTA_BRAND_*} variables over the {@code pta.brand.*} of an
- * instance's properties file ({@code PTA_BRAND_PROPERTIES}, e.g. instances/luisa-castaneda/application.properties). A
+ * instance's properties file ({@code PTA_BRAND_PROPERTIES}, e.g. instances/lucia-nunez/application.properties). A
  * setting left empty in the file removes the built-in one (e.g. its contact address).
  */
 export function brandSettings(environment: NodeJS.ProcessEnv = process.env): BrandSettings {

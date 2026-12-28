@@ -147,18 +147,18 @@ describe('AgendaSessionPage', () => {
 
   it("names the session's business when the coach's agenda spans several, and tells who came to that business", async () => {
     const day = agenda(today());
-    const luisa = { id: 'luisa-castaneda', name: 'Luisa Castañeda' };
-    const francois = { id: 'francois-marques', name: 'François Marques' };
+    const lucia = { id: 'lucia-nunez', name: 'Lucia Núñez' };
+    const fabien = { id: 'fabien-gerard', name: 'Fabien Gérard' };
     const harness = await open('s1', {
-      ...day, businesses: [luisa, francois],
-      sessions: [{ ...day.sessions[0], business: francois }, { ...day.sessions[1], business: luisa }],
-    }, '?business=francois-marques');
+      ...day, businesses: [lucia, fabien],
+      sessions: [{ ...day.sessions[0], business: fabien }, { ...day.sessions[1], business: lucia }],
+    }, '?business=fabien-gerard');
     const page = harness.routeNativeElement!;
-    expect(page.querySelector('.badge.business')?.textContent).toBe('François Marques');
+    expect(page.querySelector('.badge.business')?.textContent).toBe('Fabien Gérard');
 
     [...page.querySelectorAll('button')].find(b => b.textContent === 'Came')!.click();
     const put = http.expectOne(r => r.url === '/api/agenda/sessions/s1/participants/p1/attendance');
-    expect(put.request.params.get('business')).toBe('francois-marques');
+    expect(put.request.params.get('business')).toBe('fabien-gerard');
     put.flush({ attendance: 'ATTENDED' });
   });
 

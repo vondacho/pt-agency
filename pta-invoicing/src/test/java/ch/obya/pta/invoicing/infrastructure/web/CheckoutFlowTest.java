@@ -28,8 +28,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.put;
 import static com.github.tomakehurst.wiremock.client.WireMock.putRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static ch.obya.pta.invoicing.Tenancy.FRANCOIS;
-import static ch.obya.pta.invoicing.Tenancy.LUISA;
+import static ch.obya.pta.invoicing.Tenancy.FABIEN;
+import static ch.obya.pta.invoicing.Tenancy.LUCIA;
 import static ch.obya.pta.invoicing.Tenancy.as;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.nullValue;
@@ -83,7 +83,7 @@ class CheckoutFlowTest {
     }
 
     private String checkout(UUID article, LocalDate start, int status) {
-        return as(FRANCOIS).contentType("application/json")
+        return as(FABIEN).contentType("application/json")
                 .body("""
                         {"customer":"%s","article":"%s","startDate":"%s","successUrl":"%s","cancelUrl":"%s"}"""
                         .formatted(customer, article, start, SUCCESS, CANCEL))
@@ -105,7 +105,7 @@ class CheckoutFlowTest {
     }
 
     private void orderIs(String order, String status) {
-        as(FRANCOIS).queryParam("customer", customer).when().get("/orders/{id}", order)
+        as(FABIEN).queryParam("customer", customer).when().get("/orders/{id}", order)
                 .then().statusCode(200).body("status", org.hamcrest.Matchers.equalTo(status));
     }
 
@@ -116,7 +116,7 @@ class CheckoutFlowTest {
 
         var order = checkout(monthly, start, 201);
 
-        as(FRANCOIS).queryParam("customer", customer).when().get("/orders/{id}", order)
+        as(FABIEN).queryParam("customer", customer).when().get("/orders/{id}", order)
                 .then().statusCode(200)
                 .body("status", org.hamcrest.Matchers.equalTo("PENDING"),
                         "amount", org.hamcrest.Matchers.equalTo(13900),
@@ -137,7 +137,7 @@ class CheckoutFlowTest {
     @Test
     void the_checkout_speaks_the_customers_language_without_imposing_payment_methods() {
         stripeCreates("cs_lang");
-        var order = as(FRANCOIS).contentType("application/json")
+        var order = as(FABIEN).contentType("application/json")
                 .body("""
                         {"customer":"%s","article":"%s","successUrl":"%s","cancelUrl":"%s","language":"PT"}"""
                         .formatted(customer, monthly, SUCCESS, CANCEL))
@@ -162,7 +162,7 @@ class CheckoutFlowTest {
         wiremock.verifyThat(1, putRequestedFor(urlPathEqualTo("/customers/%s/purchases/%s".formatted(customer, order)))
                 .withRequestBody(containing("\"articleId\":\"%s\"".formatted(monthly)))
                 // the notification names no business: the order's is passed on to pta-customer
-                .withHeader("X-PTA-Tenant", equalTo(FRANCOIS)));
+                .withHeader("X-PTA-Tenant", equalTo(FABIEN)));
     }
 
     @Test
@@ -170,9 +170,9 @@ class CheckoutFlowTest {
         stripeCreates("cs_other_business");
         var order = checkout(monthly, LocalDate.now(), 201);
 
-        as(LUISA).when().get("/orders/{id}", order).then().statusCode(404);
-        as(LUISA).when().get("/customers/{id}/orders", customer).then().statusCode(200).body("", org.hamcrest.Matchers.empty());
-        as(FRANCOIS).when().get("/orders/{id}", order).then().statusCode(200);
+        as(LUCIA).when().get("/orders/{id}", order).then().statusCode(404);
+        as(LUCIA).when().get("/customers/{id}/orders", customer).then().statusCode(200).body("", org.hamcrest.Matchers.empty());
+        as(FABIEN).when().get("/orders/{id}", order).then().statusCode(200);
         given().when().get("/orders/{id}", order).then().statusCode(400);
     }
 
@@ -204,7 +204,7 @@ class CheckoutFlowTest {
 
         notify("checkout.session.completed", "cs_retry", "paid", 200);
         orderIs(order, "PAID");
-        as(FRANCOIS).queryParam("status", "PAID").when().get("/orders")
+        as(FABIEN).queryParam("status", "PAID").when().get("/orders")
                 .then().statusCode(200)
                 .body("find { it.id == '%s' }.lastError".formatted(order), org.hamcrest.Matchers.notNullValue());
 
@@ -259,7 +259,7 @@ class CheckoutFlowTest {
         org.assertj.core.api.Assertions.assertThat(detail)
                 .isEqualTo("Trial class is for newcomers, to try: you have already been a customer.");
         wiremock.verifyThat(0, postRequestedFor(urlPathEqualTo("/v1/checkout/sessions")));
-        as(FRANCOIS).when().get("/customers/{id}/orders", customer).then().statusCode(200)
+        as(FABIEN).when().get("/customers/{id}/orders", customer).then().statusCode(200)
                 .body("size()", org.hamcrest.Matchers.equalTo(0));
     }
 
@@ -268,8 +268,8 @@ class CheckoutFlowTest {
         stripeCreates("cs_own");
         var order = checkout(monthly, LocalDate.now(), 201);
 
-        as(FRANCOIS).queryParam("customer", UUID.randomUUID()).when().get("/orders/{id}", order).then().statusCode(404);
-        as(FRANCOIS).when().get("/customers/{id}/orders", customer)
+        as(FABIEN).queryParam("customer", UUID.randomUUID()).when().get("/orders/{id}", order).then().statusCode(404);
+        as(FABIEN).when().get("/customers/{id}/orders", customer)
                 .then().statusCode(200)
                 .body("[0].id", org.hamcrest.Matchers.equalTo(order), "[0].lastError", nullValue());
     }
@@ -278,12 +278,12 @@ class CheckoutFlowTest {
     void stripe_unavailable_answers_502_and_the_order_cannot_be_paid() {
         wiremock.register(post(urlPathEqualTo("/v1/checkout/sessions")).willReturn(aResponse().withStatus(500)));
         checkout(monthly, LocalDate.now(), 502);
-        as(FRANCOIS).when().get("/customers/{id}/orders", customer)
+        as(FABIEN).when().get("/customers/{id}/orders", customer)
                 .then().statusCode(200).body("[0].status", org.hamcrest.Matchers.equalTo("FAILED"));
     }
 
     @Test
     void availability_tells_whether_payment_is_configured() {
-        as(FRANCOIS).when().get("/checkouts/availability").then().statusCode(200).body("available", org.hamcrest.Matchers.equalTo(true));
+        as(FABIEN).when().get("/checkouts/availability").then().statusCode(200).body("available", org.hamcrest.Matchers.equalTo(true));
     }
 }

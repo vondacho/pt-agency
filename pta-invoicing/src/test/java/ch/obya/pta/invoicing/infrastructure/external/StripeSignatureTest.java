@@ -104,11 +104,11 @@ class StripeSignatureTest {
         gateway.connectWebhookSecret = Optional.of("whsec_connect_dummy");
         var now = Instant.now().getEpochSecond();
         var updated = """
-                {"id":"evt_9","type":"account.updated","account":"acct_1Luisa","data":{"object":{"id":"acct_1Luisa",
+                {"id":"evt_9","type":"account.updated","account":"acct_1Lucia","data":{"object":{"id":"acct_1Lucia",
                  "charges_enabled":true,"details_submitted":true,"payouts_enabled":false}}}""";
         var event = gateway.parse(updated, header("whsec_connect_dummy", now, updated));
         assertThat(event).isEqualTo(new PaymentGateway.AccountUpdated("evt_9",
-                new PaymentGateway.AccountState("acct_1Luisa", true, true, false)));
+                new PaymentGateway.AccountState("acct_1Lucia", true, true, false)));
         // the platform's endpoint secret still holds
         assertThat(gateway.parse(updated, header(SECRET, now, updated))).isInstanceOf(PaymentGateway.AccountUpdated.class);
     }

@@ -18,5 +18,6 @@ a suspended business's portals 503. A portal may still serve one fixed business 
 ## Consequences
 
 - No code names a brand; a new business needs no deployment, only its registration and its DNS.
-- `.instances/` stays the source of the dev businesses, imported at pta-tenant's start.
+- In development, businesses come from instance folders, imported at pta-tenant's start: the made-up ones of the seeds
+  (`pta-tenant/dev-instances/`) and, if any, those of `.instances/`.
 - pta-invoicing asks pta-tenant a business's currency.

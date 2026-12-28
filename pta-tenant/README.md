@@ -24,13 +24,14 @@ At start, pta-tenant registers the businesses of the instance folders under `PTA
 |---|---|
 | `pta.tenant` | the slug (default: the folder's name) |
 | `pta.tenant.offerings` | e.g. `APPOINTMENTS,GROUP_CLASSES,PASSES` |
-| `pta.tenant.hosts` | the portals' hosts in production, `portal:host` comma separated, e.g. `www:francois.example,backoffice:office.francois.example` |
+| `pta.tenant.hosts` | the portals' hosts in production, `portal:host` comma separated, e.g. `www:fabien.example,backoffice:office.fabien.example` |
 
 In production a business already registered is left as it is (the registry is then the source); in development and
-test the repository's `.instances/` are registered again at each start, each business's portals also at
+test they are registered again at each start: the two made-up businesses of the services' seeds
+([dev-instances](dev-instances)), then those of the repository's `.instances/`, if any (real ones, ignored by git). Each business's portals also answer at
 `<slug>.localhost` (browsers resolve `*.localhost` to this machine), and the first one's at `localhost`.
 
 | Variable | Purpose |
 |---|---|
 | `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_TENANT_DB_USER`, `PTA_TENANT_DB_PASSWORD` | the platform's PostgreSQL database and this service's user; its schema is `tenant`: `tenant` (a row per business, its settings a JSONB document), `tenant_host` (a host of a portal per row: one business each), `asset` (the files, as `bytea`). See [pta-storage](../pta-storage/README.md) |
-| `PTA_TENANT_IMPORT_DIR` | a folder of instance folders to register at start (optional) |
+| `PTA_TENANT_IMPORT_DIR` | folders of instance folders to register at start, comma separated (optional) |

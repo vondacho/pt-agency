@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * A business on the platform (a coach, a studio): its slug (the {@code X-PTA-Tenant} the services know it by), its
  * name, the host names its portals answer at, what it offers, its currency and its brand.
  *
- * @param id        the slug, immutable, e.g. {@code francois-marques}
+ * @param id        the slug, immutable, e.g. {@code fabien-gerard}
  * @param hosts     the host names (without port) of its portals; a host may serve several portals
  * @param offerings what the portals show: appointments in the coaches' free slots, group classes, passes
  * @param demo      a demonstration business (made-up content): no online payment, and it may be removed

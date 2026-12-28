@@ -22,7 +22,7 @@ import ch.obya.pta.booking.infrastructure.messaging.BookingEventMessage;
 @ScenarioScope
 public class World {
 
-    /** The people of the scenarios, clients of François Marques as every module's seed and examples know them. */
+    /** The people of the scenarios, clients of Fabien Gérard as every module's seed and examples know them. */
     static final Map<String, String> PEOPLE = Map.of(
             "Alice", "20000000-0000-0000-0000-00000000000a",
             "Bob", "20000000-0000-0000-0000-00000000000b",
@@ -63,7 +63,7 @@ public class World {
     }
 
     RequestSpecification business() {
-        return Tenancy.as(Tenancy.FRANCOIS).contentType("application/json");
+        return Tenancy.as(Tenancy.FABIEN).contentType("application/json");
     }
 
     String session() {

@@ -66,13 +66,13 @@ describe('AgendaPage', () => {
   });
 
   it('opens a session from its row, in its business', async () => {
-    const fixture = await render([slot(today(), 's1', 'Zumba Gold', '10:00:00', { business: { id: 'francois-marques', name: 'François Marques' } })],
-      { businesses: [{ id: 'luisa-castaneda', name: 'Luisa Castañeda' }, { id: 'francois-marques', name: 'François Marques' }] });
+    const fixture = await render([slot(today(), 's1', 'Zumba Gold', '10:00:00', { business: { id: 'fabien-gerard', name: 'Fabien Gérard' } })],
+      { businesses: [{ id: 'lucia-nunez', name: 'Lucia Núñez' }, { id: 'fabien-gerard', name: 'Fabien Gérard' }] });
     const page = fixture.nativeElement as HTMLElement;
     expect([...page.querySelectorAll('thead th')].map(th => th.textContent)).toContain('Business');
     (page.querySelector('tbody tr') as HTMLElement).click();
     await settle(fixture);
-    expect(TestBed.inject(Router).url).toBe(`/agenda/${today()}/s1?business=francois-marques`);
+    expect(TestBed.inject(Router).url).toBe(`/agenda/${today()}/s1?business=fabien-gerard`);
   });
 
   it('goes to the next day', async () => {

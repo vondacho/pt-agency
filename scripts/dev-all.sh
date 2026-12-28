@@ -6,7 +6,7 @@
 #   GreenMail (the dev SMTP server Zitadel sends its e-mails to: SMTP :3025,
 #   read them on :8090)
 #   pta-customer :8082   pta-shopping :8083   pta-booking :8080   pta-invoicing :8084   pta-tenant :8086 (the businesses,
-#   registered from instances/ at its start)   pta-training :8089 (exercises)
+#   registered from its dev-instances/ and from .instances/ at its start)   pta-training :8089 (exercises)
 #   the portals (Node, each in front of its Angular dev server): pta-customers-portal :8081 (ng :4200),
 #   pta-backoffice-portal :8085 (:4201), pta-coaches-portal :8087 (:4202), pta-admin-portal :8088 (the platform's
 #   operator, :4203)
@@ -17,8 +17,8 @@
 # Needs Docker with Compose v2 (Dev Services) and Node 24 (see .nvmrc; e.g. nvm use). With Rancher Desktop, if /var/run/docker.sock is not available:
 #   DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
 #
-# Every business's site, on one pta-customers-portal: http://<slug>.localhost:8081 (e.g. luisa-castaneda;
-# http://localhost:8081 is the first one's, francois-marques), each with its brand from pta-tenant; its back office
+# Every business's site, on one pta-customers-portal: http://<slug>.localhost:8081 (e.g. lucia-nunez;
+# http://localhost:8081 is the first one's, fabien-gerard), each with its brand from pta-tenant; its back office
 # likewise on :8085, its coach workspace on :8087.
 set -euo pipefail
 
@@ -58,9 +58,9 @@ start_portal() {
 
 wait_for() {
   local name=$1 url=$2
-  # --fail: an error answer (e.g. a service started without its database) is not "up"; the probes read François
-  # Marques' seeded records, in his business (the fronts ignore the header)
-  if curl -sf -o /dev/null -H "X-PTA-Tenant: francois-marques" --retry 120 --retry-delay 2 --retry-connrefused --retry-all-errors "$url"; then
+  # --fail: an error answer (e.g. a service started without its database) is not "up"; the probes read Fabien
+  # Gérard's seeded records, in his business (the fronts ignore the header)
+  if curl -sf -o /dev/null -H "X-PTA-Tenant: fabien-gerard" --retry 120 --retry-delay 2 --retry-connrefused --retry-all-errors "$url"; then
     echo "$name is up: $url"
   else
     echo "$name did not start, see its target/dev.log" >&2
@@ -146,12 +146,12 @@ wait_for pta-coaches-portal http://localhost:8087/
 wait_for pta-admin-portal http://localhost:8088/
 
 echo
-echo "Sign in with e-mail addresses (<name>@example.ch). Open http://francois-marques.localhost:8081 (or"
+echo "Sign in with e-mail addresses (<name>@example.ch). Open http://fabien-gerard.localhost:8081 (or"
 echo "http://localhost:8081) and sign in as alice (has a pass), bob (no subscription) or carol (account not linked);"
-echo "Luisa's Zumba site: http://luisa-castaneda.localhost:8081."
-echo "Back offices: http://francois-marques.localhost:8085, http://luisa-castaneda.localhost:8085; sign in as dana (staff)."
-echo "Coach workspaces: http://<slug>.localhost:8087; sign in as lea (coaches for both), marco (François) or luisa."
-echo "Owners (payments, back office): francois, luisa. The platform's console: http://localhost:8088; sign in as olga."
+echo "Lucia's Zumba site: http://lucia-nunez.localhost:8081."
+echo "Back offices: http://fabien-gerard.localhost:8085, http://lucia-nunez.localhost:8085; sign in as dana (staff)."
+echo "Coach workspaces: http://<slug>.localhost:8087; sign in as lea (coaches for both), marco (Fabien) or lucia."
+echo "Owners (payments, back office): fabien, lucia. The platform's console: http://localhost:8088; sign in as olga."
 echo "E-mails sent by Zitadel (sign-up, password): http://localhost:8090 (GreenMail; API /api/user/<e-mail>/messages/INBOX/)."
 echo "Test credentials: pta-auth/zitadel/setup/dev.json. Zitadel's console: http://localhost:8180/ui/console"
 echo "(zitadel-admin@zitadel.localhost, Password1!)."

@@ -87,10 +87,10 @@ class ContractTest {
         sells("50000000-0000-0000-0000-000000000003", "SUBSCRIPTION", "ONE_MONTH", "");
         wiremock.register(get(urlPathEqualTo("/articles/50000000-0000-0000-0000-000000000005")).willReturn(okJson("""
                 {"id":{"id":"50000000-0000-0000-0000-000000000005"},"name":{"content":"Trial week"},"profile":[{"name":"SUBSCRIPTION"},{"name":"ONE_WEEK"},{"name":"TRIAL"}]}""")));
-        wiremock.register(get(urlPathEqualTo("/tenants/" + Tenancy.FRANCOIS)).willReturn(okJson("""
-                {"id":"francois-marques","name":"François Marques","demo":false,"currency":"CHF",
-                 "hosts":[{"host":"francois.example.test","portal":"WWW"}],
-                 "brand":{"defaultLanguage":"fr","languages":["fr","en"],"contact":{"email":"hello@francois.test"}}}""")));
+        wiremock.register(get(urlPathEqualTo("/tenants/" + Tenancy.FABIEN)).willReturn(okJson("""
+                {"id":"fabien-gerard","name":"Fabien Gérard","demo":false,"currency":"CHF",
+                 "hosts":[{"host":"fabien.example.test","portal":"WWW"}],
+                 "brand":{"defaultLanguage":"fr","languages":["fr","en"],"contact":{"email":"hello@fabien.test"}}}""")));
         sells("50000000-0000-0000-0000-000000000004", "PASS", "ONE_YEAR", ",\"quota\":{\"min\":0,\"max\":10}");
     }
 
@@ -114,7 +114,7 @@ class ContractTest {
                     "fr", null, new Gift.Item(UUID.fromString("50000000-0000-0000-0000-000000000004"), "10-session group card", "P1Y", 10),
                     at, paid ? at : null, paid ? at.plus(300, ChronoUnit.DAYS) : null, one.getValue(), paid ? 1 : 0, paid, null,
                     paid ? PAYMENT + n : null, used ? UUID.fromString("20000000-0000-0000-0000-000000000005") : null, used ? at : null, used, null, null);
-            tenants.run(TenantId.of(Tenancy.FRANCOIS), () -> gifts.remove(id).flatMap(x -> gifts.add(gift))).await().atMost(Duration.ofSeconds(10));
+            tenants.run(TenantId.of(Tenancy.FABIEN), () -> gifts.remove(id).flatMap(x -> gifts.add(gift))).await().atMost(Duration.ofSeconds(10));
         }
     }
 
@@ -165,14 +165,14 @@ class ContractTest {
     /** Microcks remembers what was asked from it only: Alice holds the unlimited pass, her gifts were paid, cancelled or used. */
     private static void asTheExamplesTell() {
         var microcks = MICROCKS.getRestMockEndpoint(API, VERSION);
-        RestAssured.given().header("X-PTA-Tenant", Tenancy.FRANCOIS).contentType("application/json")
+        RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).contentType("application/json")
                 .body("{\"articleId\":\"50000000-0000-0000-0000-000000000001\"}")
                 .put(microcks + "/customers/20000000-0000-0000-0000-00000000000a/purchases/former").then().statusCode(200);
         for (var n : List.of(2, 4)) {
-            RestAssured.given().header("X-PTA-Tenant", Tenancy.FRANCOIS).put(microcks + "/gifts/" + GIFT + n + "/payment/" + PAYMENT + n).then().statusCode(200);
+            RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).put(microcks + "/gifts/" + GIFT + n + "/payment/" + PAYMENT + n).then().statusCode(200);
         }
-        RestAssured.given().header("X-PTA-Tenant", Tenancy.FRANCOIS).delete(microcks + "/gifts/" + GIFT + 3).then().statusCode(204);
-        RestAssured.given().header("X-PTA-Tenant", Tenancy.FRANCOIS).contentType("application/json")
+        RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).delete(microcks + "/gifts/" + GIFT + 3).then().statusCode(204);
+        RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).contentType("application/json")
                 .body(Map.of("token", GIFT + 4, "customer", "20000000-0000-0000-0000-000000000005"))
                 .post(microcks + "/gifts/acceptance").then().statusCode(200);
     }

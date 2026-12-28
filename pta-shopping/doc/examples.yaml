@@ -13,7 +13,7 @@ operations:
         parameters:
           id: 10000000-0000-0000-0000-000000000003
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -27,7 +27,7 @@ operations:
         parameters:
           id: 10000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -48,7 +48,7 @@ operations:
         parameters:
           id: 50000000-0000-0000-0000-000000000004
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -64,7 +64,7 @@ operations:
         parameters:
           id: 50000000-0000-0000-0000-000000000002
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -78,7 +78,7 @@ operations:
         parameters:
           id: 50000000-0000-0000-0000-000000000003
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -91,7 +91,7 @@ operations:
         parameters:
           id: 50000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -106,7 +106,7 @@ operations:
         parameters:
           id: 50000000-0000-0000-0000-000000000005
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -121,7 +121,7 @@ operations:
         parameters:
           id: 60000000-0000-0000-0000-000000000004
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -132,12 +132,12 @@ operations:
           price: { value: 49.0 }
           profile: [{ name: DIGITAL }]
           contents: [{ id: 60000000-0000-0000-0001-000000000001, title: Hips and back, url: 'https://vimeo.com/76979871' }]
-    Luisa's card has ten classes:
+    Lucia's card has ten classes:
       request:
         parameters:
           id: 51000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: luisa-castaneda
+          X-PTA-Tenant: lucia-nunez
       response:
         status: '200'
         mediaType: application/json
@@ -148,29 +148,29 @@ operations:
           price: { value: 170.0 }
           profile: [{ name: PASS }, { name: ONE_YEAR }]
           quota: { min: 0, max: 10 }
-    Luisa's bottle is offered to businesses too:
+    Lucia's bottle is offered to businesses too:
       request:
         parameters:
           id: 61000000-0000-0000-0000-000000000002
         headers:
-          X-PTA-Tenant: luisa-castaneda
+          X-PTA-Tenant: lucia-nunez
       response:
         status: '200'
         mediaType: application/json
         body:
           id: { id: 61000000-0000-0000-0000-000000000002 }
-          name: { content: Gourde Luisa Move }
+          name: { content: Gourde Lucia Move }
           validity: { from: '{{now(yyyy-MM-dd,-365d)}}' }
           price: { value: 24.0 }
           profile: [{ name: PRODUCT }]
           soldOut: false
           market: { clients: true, businessPrice: 16.0 }
-    Luisa's T-shirt is sold out:
+    Lucia's T-shirt is sold out:
       request:
         parameters:
           id: 61000000-0000-0000-0000-000000000003
         headers:
-          X-PTA-Tenant: luisa-castaneda
+          X-PTA-Tenant: lucia-nunez
       response:
         status: '200'
         mediaType: application/json
@@ -187,7 +187,7 @@ operations:
         parameters:
           id: 10000000-0000-0000-0000-000000000003
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -198,7 +198,7 @@ operations:
         parameters:
           id: 10000000-0000-0000-0000-000000000001
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json
@@ -210,7 +210,7 @@ operations:
         parameters:
           tag: SESSION
         headers:
-          X-PTA-Tenant: francois-marques
+          X-PTA-Tenant: fabien-gerard
       response:
         status: '200'
         mediaType: application/json

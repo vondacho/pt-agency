@@ -7,7 +7,7 @@ keeping the rest of the business as registered (name, hosts, offerings, currency
 --keep-languages  the business's languages and default one as registered (the console edits them), not the folder's
 
 e.g. with kubectl -n pta port-forward svc/pta-tenant 18086:8080 running:
-  scripts/push-brand.py instances/luisa-castaneda http://localhost:18086
+  scripts/push-brand.py .instances/<slug> http://localhost:18086
 The mapping of pta.brand.* is pta-tenant's InstanceImporter's."""
 import json, pathlib, sys, urllib.request
 

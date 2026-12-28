@@ -32,16 +32,16 @@ class HoldCleanupTest {
     @Test
     void expired_holds_of_each_business_are_removed() {
         var day = LocalDate.now().plusDays(40);
-        var francois = hold("e0000000-0000-0000-0000-000000000001", DevSeed.FRANCOIS, day, Instant.now().minusSeconds(60));
-        var luisa = hold("e0000000-0000-0000-0000-000000000002", DevSeed.LUISA, day, Instant.now().minusSeconds(60));
-        var running = hold("e0000000-0000-0000-0000-000000000003", DevSeed.LUISA, day, Instant.now().plusSeconds(600));
-        seeds.sessions(List.of(francois, luisa, running)).await().indefinitely();
+        var fabien = hold("e0000000-0000-0000-0000-000000000001", DevSeed.FABIEN, day, Instant.now().minusSeconds(60));
+        var lucia = hold("e0000000-0000-0000-0000-000000000002", DevSeed.LUCIA, day, Instant.now().minusSeconds(60));
+        var running = hold("e0000000-0000-0000-0000-000000000003", DevSeed.LUCIA, day, Instant.now().plusSeconds(600));
+        seeds.sessions(List.of(fabien, lucia, running)).await().indefinitely();
 
         cleanup.run().await().indefinitely();
 
-        assertThat(find(DevSeed.FRANCOIS, francois.id)).isNull();
-        assertThat(find(DevSeed.LUISA, luisa.id)).isNull();
-        assertThat(find(DevSeed.LUISA, running.id)).isNotNull();
+        assertThat(find(DevSeed.FABIEN, fabien.id)).isNull();
+        assertThat(find(DevSeed.LUCIA, lucia.id)).isNull();
+        assertThat(find(DevSeed.LUCIA, running.id)).isNotNull();
     }
 
     private Object find(String business, String id) {

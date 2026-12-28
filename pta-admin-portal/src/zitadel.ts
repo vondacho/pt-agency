@@ -1,6 +1,6 @@
 import { seg, ZitadelApi } from '@pta/portal-kit';
 
-/** A person's grant in the platform's project: their roles there, e.g. francois-marques:staff, operator. */
+/** A person's grant in the platform's project: their roles there, e.g. fabien-gerard:staff, operator. */
 export interface Grant {
   id: string;
   userId: string;

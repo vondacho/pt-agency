@@ -17,7 +17,7 @@ describe('Profiles', () => {
     goals: ['CARDIO', 'STRENGTH'], contraindications: ['KNEE', 'PREGNANCY'], visibilities: ['PRIVATE'], languages: ['en'],
   };
   const camille: ClientProfile = {
-    customer: CAMILLE, business: 'luisa-castaneda', name: 'Camille Roux', email: 'camille@example.com',
+    customer: CAMILLE, business: 'lucia-nunez', name: 'Camille Roux', email: 'camille@example.com',
     anamnesis: {
       customer: CAMILLE, version: 1, goals: ['CARDIO'], level: 'BEGINNER', sessionsPerWeek: 2, minutesPerSession: 60,
       equipment: ['MAT', 'NONE'], conditions: ['KNEE'], injuries: 'Meniscus, 2023', screening: { BONE_OR_JOINT: true, CHEST_PAIN: false },
@@ -74,11 +74,11 @@ describe('Profiles', () => {
   });
 
   it('reviews it, in the business named', async () => {
-    setUp('francois-marques');
+    setUp('fabien-gerard');
     const fixture = TestBed.createComponent(ProfilePage);
     fixture.detectChanges();
     http.expectOne('/api/library/vocabulary').flush(vocabulary);
-    http.expectOne(r => r.url === `/api/profiles/${CAMILLE}` && r.params.get('business') === 'francois-marques').flush(camille);
+    http.expectOne(r => r.url === `/api/profiles/${CAMILLE}` && r.params.get('business') === 'fabien-gerard').flush(camille);
     await settle(fixture);
     const page = fixture.nativeElement as HTMLElement;
     const pregnancy = [...page.querySelectorAll<HTMLLabelElement>('form label')].find(l => l.textContent!.includes('Pregnancy'))!.querySelector('input')!;
@@ -88,7 +88,7 @@ describe('Profiles', () => {
     notes.dispatchEvent(new Event('input'));
     (page.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
     const post = http.expectOne(r => r.method === 'POST' && r.url === `/api/profiles/${CAMILLE}/review`);
-    expect(post.request.params.get('business')).toBe('francois-marques');
+    expect(post.request.params.get('business')).toBe('fabien-gerard');
     expect(post.request.body.conditions).toEqual(['KNEE', 'PREGNANCY']);
     expect(post.request.body.reviewNotes).toBe('No jumps for now.');
     expect(post.request.body.equipment).toEqual(['MAT']);

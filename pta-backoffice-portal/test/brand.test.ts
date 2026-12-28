@@ -17,14 +17,14 @@ describe("the owner's brand", () => {
 
   beforeAll(async () => {
     bo = await backOffice();
-    owner = bo.as('francois', { 'francois-marques': ['owner'] });
-    staff = bo.as('dana', { 'francois-marques': ['staff'] });
+    owner = bo.as('fabien', { 'fabien-gerard': ['owner'] });
+    staff = bo.as('dana', { 'fabien-gerard': ['staff'] });
   });
   afterAll(() => bo.stub.close());
   beforeEach(() => {
     bo.stub.reset();
     tenant = {
-      id: 'francois-marques', name: 'François Marques', status: 'ACTIVE', currency: 'EUR', hosts: [{ host: 'fm.test', portal: 'WWW' }],
+      id: 'fabien-gerard', name: 'Fabien Gérard', status: 'ACTIVE', currency: 'EUR', hosts: [{ host: 'fm.test', portal: 'WWW' }],
       brand: { languages: ['pt', 'fr'], defaultLanguage: 'pt', tagline: { pt: 'Invista na sua saúde.' }, bannerPositions: ['40% 25%'],
         links: { Instagram: 'https://instagram.com/fm' } },
     };
@@ -32,24 +32,24 @@ describe("the owner's brand", () => {
       ['logo.svg', SVG],
       ['banner.jpg', JPEG],
       ['theme.css', Buffer.from(':root {}')],
-      ['messages.json', Buffer.from(JSON.stringify({ fr: { home: { title: 'Avec François' }, footer: { agency: 'François' } } }))],
+      ['messages.json', Buffer.from(JSON.stringify({ fr: { home: { title: 'Avec Fabien' }, footer: { agency: 'Fabien' } } }))],
     ]);
     const type = (name: string) => ({ svg: 'image/svg+xml', jpg: 'image/jpeg', png: 'image/png', css: 'text/css', json: 'application/json' })[
       name.split('.').pop()!] ?? 'application/octet-stream';
-    bo.stub.on('GET', '/tenants/francois-marques', () => ({ json: tenant }));
-    bo.stub.on('PUT', '/tenants/francois-marques', (r) => { tenant = r.body; return { json: tenant }; });
-    bo.stub.on('GET', '/tenants/francois-marques/assets', () => ({
+    bo.stub.on('GET', '/tenants/fabien-gerard', () => ({ json: tenant }));
+    bo.stub.on('PUT', '/tenants/fabien-gerard', (r) => { tenant = r.body; return { json: tenant }; });
+    bo.stub.on('GET', '/tenants/fabien-gerard/assets', () => ({
       json: [...files.entries()].map(([name, data]) => ({ name, contentType: type(name), size: data.length })) }));
-    bo.stub.on('GET', /^\/tenants\/francois-marques\/assets\/[^/]+$/, (r) => {
+    bo.stub.on('GET', /^\/tenants\/fabien-gerard\/assets\/[^/]+$/, (r) => {
       const data = files.get(r.path.split('/').pop()!);
       return data ? { body: data, type: type(r.path) } : { status: 404 };
     });
-    bo.stub.on('PUT', /^\/tenants\/francois-marques\/assets\/[^/]+$/, (r) => {
+    bo.stub.on('PUT', /^\/tenants\/fabien-gerard\/assets\/[^/]+$/, (r) => {
       const name = r.path.split('/').pop()!;
       files.set(name, r.raw);
       return { json: { name, contentType: r.headers['content-type'], size: r.raw.length } };
     });
-    bo.stub.on('DELETE', /^\/tenants\/francois-marques\/assets\/[^/]+$/, (r) => {
+    bo.stub.on('DELETE', /^\/tenants\/fabien-gerard\/assets\/[^/]+$/, (r) => {
       files.delete(r.path.split('/').pop()!);
       return { status: 204 };
     });
@@ -72,7 +72,7 @@ describe("the owner's brand", () => {
     expect(res.body).toMatchObject({
       languages: ['pt', 'fr'], defaultLanguage: 'pt', tagline: { pt: 'Invista na sua saúde.' },
       links: [{ label: 'Instagram', url: 'https://instagram.com/fm' }],
-      texts: { fr: { 'home.title': 'Avec François', 'home.intro': '' }, pt: { 'home.title': '' } },
+      texts: { fr: { 'home.title': 'Avec Fabien', 'home.intro': '' }, pt: { 'home.title': '' } },
       logo: { name: 'logo.svg' },
       banners: [{ name: 'banner.jpg', position: '40% 25%' }],
       maxBanners: 9,
@@ -94,7 +94,7 @@ describe("the owner's brand", () => {
     // the rest of the business stays as it was
     expect(tenant.hosts).toEqual([{ host: 'fm.test', portal: 'WWW' }]);
     expect(JSON.parse(files.get('messages.json')!.toString())).toEqual({
-      fr: { home: { intro: 'Bienvenue' }, footer: { agency: 'François' } },
+      fr: { home: { intro: 'Bienvenue' }, footer: { agency: 'Fabien' } },
       pt: { shop: { lead: 'Escolha o seu plano.' } },
     });
     expect(res.body.texts.fr['home.intro']).toBe('Bienvenue');

@@ -9,7 +9,7 @@ let bo: Awaited<ReturnType<typeof backOffice>>;
 let dana: string;
 beforeAll(async () => {
   bo = await backOffice();
-  dana = bo.as('dana', { 'francois-marques': ['staff'] });
+  dana = bo.as('dana', { 'fabien-gerard': ['staff'] });
 });
 afterAll(() => bo.stub.close());
 beforeEach(() => bo.stub.reset());
@@ -19,7 +19,7 @@ const added = { kind: 'ADDED', venue: STUDIO, health: 'GOOD', quantity: 3 };
 
 describe('equipment', () => {
   it('is the staff’s', async () => {
-    for (const cookie of [bo.as('lea', { 'francois-marques': ['coach'] }), bo.as('luisa', { 'luisa-castaneda': ['staff', 'owner'] })]) {
+    for (const cookie of [bo.as('lea', { 'fabien-gerard': ['coach'] }), bo.as('lucia', { 'lucia-nunez': ['staff', 'owner'] })]) {
       for (const [method, path] of [['get', ''], ['post', ''], ['get', `/${MATS}`], ['put', `/${MATS}`], ['delete', `/${MATS}`], ['post', `/${MATS}/entries`]] as const) {
         expect((await call(method, `/api/equipment${path}`, method === 'get' ? undefined : { name: 'x', ...added }, cookie)).status).toBe(403);
       }
@@ -34,7 +34,7 @@ describe('equipment', () => {
     const { body } = await call('get', `/api/equipment/${MATS}`);
     expect(body.entries.map((e: any) => e.by ?? null)).toEqual(['Dana', null]);
     expect(JSON.stringify(body)).not.toContain('account-of-dana');
-    expect(bo.stub.received('GET', '/equipment')[0].headers['x-pta-tenant']).toBe('francois-marques');
+    expect(bo.stub.received('GET', '/equipment')[0].headers['x-pta-tenant']).toBe('fabien-gerard');
   });
 
   it('is changed in the name of who is signed in', async () => {
@@ -46,7 +46,7 @@ describe('equipment', () => {
     const body = await sent(dana);
     expect(body).toMatchObject({ ...added, note: 'New', by: { role: 'STAFF' } });
     expect(body.by.id).not.toBe('someone');
-    expect((await sent(bo.as('francois', { 'francois-marques': ['staff', 'owner'] }))).by.role).toBe('OWNER');
+    expect((await sent(bo.as('fabien', { 'fabien-gerard': ['staff', 'owner'] }))).by.role).toBe('OWNER');
   });
 
   it('refuses what makes no sense, and says why the service refuses', async () => {
@@ -77,7 +77,7 @@ describe('equipment', () => {
     expect(bo.stub.received('PUT', `/equipment-needs/${STUDIO}`)).toHaveLength(0);
     expect((await call('put', path, { needs: [{ ...need, since: '2020-01-01' }] })).status).toBe(200);
     expect(bo.stub.received('PUT', `/equipment-needs/${STUDIO}`)[0].body).toEqual({ needs: [need] });
-    const coach = bo.as('lea', { 'francois-marques': ['coach'] });
+    const coach = bo.as('lea', { 'fabien-gerard': ['coach'] });
     for (const p of ['equipment-needs', 'equipment-shortages', 'equipment-reports', `equipment/${MATS}/usage`]) {
       expect((await call('get', `/api/${p}`, undefined, coach)).status).toBe(403);
     }
@@ -109,7 +109,7 @@ describe('equipment', () => {
   });
 
   describe('money', () => {
-    const owner = () => bo.as('francois', { 'francois-marques': ['staff', 'owner'] });
+    const owner = () => bo.as('fabien', { 'fabien-gerard': ['staff', 'owner'] });
     const reformer = { id: MATS, name: 'Reformer', archived: false, stock: [], labelled: true, pieces: [{ number: 1, health: 'GOOD' }], lifeYears: 8, unknown: 2,
       purchases: [{ id: 'p', bought: '2026-01-01', price: 2400, quantity: 1, left: 1 }], maintenanceDue: '2026-01-31' };
     beforeEach(() => {

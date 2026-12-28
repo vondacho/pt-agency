@@ -1,7 +1,7 @@
 package ch.obya.pta.booking.infrastructure.web;
 
-import static ch.obya.pta.booking.Tenancy.FRANCOIS;
-import static ch.obya.pta.booking.Tenancy.LUISA;
+import static ch.obya.pta.booking.Tenancy.FABIEN;
+import static ch.obya.pta.booking.Tenancy.LUCIA;
 import static ch.obya.pta.booking.Tenancy.as;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
@@ -22,17 +22,17 @@ import ch.obya.pta.booking.infrastructure.data.DevSeed;
 @QuarkusTest
 class CoachAgendaTest {
 
-    static final String LEA_AT_FRANCOIS = "60000000-0000-0000-0000-000000000001";
-    static final String LEA_AT_LUISA = "61000000-0000-0000-0000-000000000002";
+    static final String LEA_AT_FABIEN = "60000000-0000-0000-0000-000000000001";
+    static final String LEA_AT_LUCIA = "61000000-0000-0000-0000-000000000002";
 
     @Test
     void a_coach_account_is_an_instructor_in_each_business_they_work_for() {
-        as(FRANCOIS).queryParam("account", DevSeed.LEA_ACCOUNT).when().get("/instructors").then().statusCode(200)
-                .body("id", contains(LEA_AT_FRANCOIS));
-        as(LUISA).queryParam("account", DevSeed.LEA_ACCOUNT).when().get("/instructors").then().statusCode(200)
-                .body("id", contains(LEA_AT_LUISA));
-        // Marco works for François only
-        as(LUISA).queryParam("account", DevSeed.MARCO_ACCOUNT).when().get("/instructors").then().statusCode(200)
+        as(FABIEN).queryParam("account", DevSeed.LEA_ACCOUNT).when().get("/instructors").then().statusCode(200)
+                .body("id", contains(LEA_AT_FABIEN));
+        as(LUCIA).queryParam("account", DevSeed.LEA_ACCOUNT).when().get("/instructors").then().statusCode(200)
+                .body("id", contains(LEA_AT_LUCIA));
+        // Marco works for Fabien only
+        as(LUCIA).queryParam("account", DevSeed.MARCO_ACCOUNT).when().get("/instructors").then().statusCode(200)
                 .body("$", empty());
     }
 
@@ -40,17 +40,17 @@ class CoachAgendaTest {
     void the_sessions_of_one_instructor() {
         var from = LocalDate.now().minusDays(7).toString();
         var to = LocalDate.now().plusDays(14).toString();
-        as(LUISA).queryParam("from", from).queryParam("to", to).queryParam("instructor", LEA_AT_LUISA)
+        as(LUCIA).queryParam("from", from).queryParam("to", to).queryParam("instructor", LEA_AT_LUCIA)
                 .queryParam("appointments", true)
                 .when().get("/sessions").then().statusCode(200)
                 .body("$", not(empty()), "title", everyItem(equalTo("Zumba Gold")), "instructor", everyItem(equalTo("Léa Dubois")));
-        // her appointments at François' included, nobody else's
-        as(FRANCOIS).queryParam("from", from).queryParam("to", to).queryParam("instructor", LEA_AT_FRANCOIS)
+        // her appointments at Fabien's included, nobody else's
+        as(FABIEN).queryParam("from", from).queryParam("to", to).queryParam("instructor", LEA_AT_FABIEN)
                 .queryParam("appointments", true)
                 .when().get("/sessions").then().statusCode(200)
                 .body("instructor", everyItem(equalTo("Léa Dubois")));
         // an instructor of another business leads nothing here
-        as(FRANCOIS).queryParam("from", from).queryParam("to", to).queryParam("instructor", LEA_AT_LUISA)
+        as(FABIEN).queryParam("from", from).queryParam("to", to).queryParam("instructor", LEA_AT_LUCIA)
                 .when().get("/sessions").then().statusCode(200).body("$", hasSize(0));
     }
 
@@ -59,7 +59,7 @@ class CoachAgendaTest {
         // the platform's query: no business named
         io.restassured.RestAssured.given().queryParam("account", DevSeed.LEA_ACCOUNT).when().get("/platform/instructors")
                 .then().statusCode(200)
-                .body("business", org.hamcrest.Matchers.contains("francois-marques", "luisa-castaneda"),
+                .body("business", org.hamcrest.Matchers.contains("fabien-gerard", "lucia-nunez"),
                         "id", org.hamcrest.Matchers.contains("60000000-0000-0000-0000-000000000001", "61000000-0000-0000-0000-000000000002"));
         io.restassured.RestAssured.given().queryParam("account", "nobody").when().get("/platform/instructors")
                 .then().statusCode(200).body("size()", org.hamcrest.Matchers.equalTo(0));

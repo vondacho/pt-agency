@@ -17,7 +17,7 @@ Until December 2026 this was Keycloak: see [ADR 0010](../docs/architecture/0010-
 One organization and one project serve the whole platform. A person who works for a business has a role of the project
 named after its slug (as pta-tenant registers it): **`<slug>:owner`** (its money and settings; an owner is staff too),
 **`<slug>:staff`** (its back office), **`<slug>:coach`** (its coach workspace). Léa can be a coach of two businesses,
-Luisa owner and coach of her own. The platform's operators have **`operator`**, which opens the console only.
+Lucia owner and coach of her own. The platform's operators have **`operator`**, which opens the console only.
 
 The portals read the roles in the claim `urn:zitadel:iam:org:project:roles` and grant those of the business they serve
 the request for, and only those (pta-portal-kit's `Memberships`).
@@ -43,8 +43,8 @@ shown is the one the portal asks for (`ui_locales`, from `/login?ui_locales=…`
 ## Development
 
 `scripts/dev-all.sh` starts it all on http://localhost:8180 and sets it up with `zitadel/setup/dev.json`, **test
-credentials only**: alice, bob and carol (customers), francois and luisa (owners), dana (staff of both businesses), lea
-(coach of both), marco (coach of François), olga (operator), all `@example.ch`.
+credentials only**: alice, bob and carol (customers), fabien and lucia (owners), dana (staff of both businesses), lea
+(coach of both), marco (coach of Fabien), olga (operator), all `@example.ch`.
 
 The e-mails go to **GreenMail**, which the script starts on the host (SMTP :3025). Read them at http://localhost:8090,
 or with its API: `GET http://localhost:8090/api/user/<e-mail>/messages/INBOX/`.

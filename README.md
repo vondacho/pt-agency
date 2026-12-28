@@ -78,14 +78,14 @@ Then open http://localhost:8081 and sign in with one of the development accounts
 
 | User | Situation |
 |---|---|
-| alice | a participant of François holding an "Unlimited pass": can book every session (at Luisa's, she can sign up) |
-| bob | a participant of François holding no subscription: bookings are refused |
+| alice | a participant of Fabien holding an "Unlimited pass": can book every session (at Lucia's, she can sign up) |
+| bob | a participant of Fabien holding no subscription: bookings are refused |
 | carol | account not linked to a participant |
 | dana | staff of both businesses: may use their back offices (:8085) |
 | lea | coach of both businesses (:8087) |
-| marco | coach of François |
-| francois | owner of his business: sets up its payments |
-| luisa | owner, staff and coach of her own business |
+| marco | coach of Fabien |
+| fabien | owner of his business: sets up its payments |
+| lucia | owner, staff and coach of her own business |
 | olga | the platform's operator: the console (http://localhost:8088) |
 
 Passwords are in that file.
@@ -119,10 +119,10 @@ and follow the system's light or dark mode.
 The decisions behind it are recorded in [docs/architecture](docs/architecture/README.md).
 
 The services (pta-booking, pta-customer, pta-shopping, pta-invoicing) run once for every coach or studio: each is a
-**tenant**, named by a slug (`francois-marques`, `luisa-castaneda`), and every document, call (header
+**tenant**, named by a slug (`fabien-gerard`, `lucia-nunez`), and every document, call (header
 `X-PTA-Tenant`) and message belongs to one; no business sees another's data (see
 [pta-common](pta-common/README.md#tenants)). Data stored before belongs to `PTA_TENANT_LEGACY` (default
-`francois-marques`).
+`unnamed-business`).
 
 Each business has three portals: pta-customers-portal (its customers), pta-backoffice-portal (its owner and staff) and pta-coaches-portal (its
 coaches), each serving every business by host name (below), or one with `pta.tenant` (`PTA_TENANT`). People sign in
@@ -149,24 +149,24 @@ overridable by a variable (`pta.brand.contact.email` is `PTA_BRAND_CONTACT_EMAIL
 For example, an instance's `application.properties`, given as `PTA_BRAND_PROPERTIES`:
 
 ```properties
-pta.brand.name=François Marques
+pta.brand.name=Fabien Gérard
 pta.brand.default-language=pt
 pta.brand.languages=pt,fr,de,en
 pta.brand.tagline.pt=Invista na sua saúde
 pta.brand.tagline.fr=Investis dans ta santé
-pta.brand.contact.place=François Marques, personal trainer
+pta.brand.contact.place=Fabien Gérard, personal trainer
 pta.brand.contact.email=contact@example.pt
 pta.brand.assets-dir=/srv/brand
 ```
 
-Instances live in `.instances/<name>/` (e.g. [.instances/francois-marques](.instances/francois-marques/README.md),
-[.instances/luisa-castaneda](.instances/luisa-castaneda/README.md)). A setting left empty in an instance's file
+Real businesses' instances live in `.instances/<slug>/`, ignored by git; the two made-up ones of the development data, in
+[pta-tenant/dev-instances](pta-tenant/dev-instances). A setting left empty in an instance's file
 (`pta.brand.contact.address=`) removes the built-in one.
 
 **One site for every business.** With `PTA_TENANT` left empty, pta-customers-portal serves the business whose site answers at the
 host it is reached at, with its brand, as [pta-tenant](pta-tenant/README.md) registers it (from the instance folders,
 which it imports at start). The back office likewise, its business named in its header. `scripts/dev-all.sh` runs
-them so: http://francois-marques.localhost:8081 (also http://localhost:8081) and http://luisa-castaneda.localhost:8081,
+them so: http://fabien-gerard.localhost:8081 (also http://localhost:8081) and http://lucia-nunez.localhost:8081,
 the back offices on :8085. A host no business answers at gets 404. The portals share this in
 [pta-portal-kit](pta-portal-kit/README.md).
 
@@ -222,7 +222,7 @@ console pta-admin-portal.
 | `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | backoffice, workspace, console | the languages a portal offers (default `fr,en,de,es,pt`, `en`) when its business has none of its own in pta-tenant (`brand.languages`, set in pta-admin-portal); the console's own |
 | `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www, backoffice, workspace | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
 | `PTA_TENANT_IMPORT_DIR` | tenant | see [pta-tenant/README.md](pta-tenant/README.md) |
-| `PTA_TENANT_LEGACY` | customer, invoicing (and the MongoDB builds) | the business of the messages that name none, and of the MongoDB data stored before tenants (default `francois-marques`) |
+| `PTA_TENANT_LEGACY` | customer, invoicing (and the MongoDB builds) | the business of the messages that name none, and of the MongoDB data stored before tenants (default `unnamed-business`) |
 | `PTA_TRAINING_URL` | www | base URL of pta-training (participants' training profiles) |
 | `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-customers-portal's public URL, where Stripe sends participants back |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_WEBHOOK_SECRET`, `PTA_PAYMENT_FEE_PERCENT`, `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` | invoicing | online payment, each business on its own Stripe account (Stripe Connect), in its currency (pta-tenant's), see [pta-invoicing/README.md](pta-invoicing/README.md) |

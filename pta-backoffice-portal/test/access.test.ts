@@ -25,40 +25,40 @@ describe('access', () => {
   });
 
   it('knows staff', async () => {
-    const me = await request(bo.app).get('/api/me').set('Cookie', bo.as('dana', { 'francois-marques': ['staff'] }));
+    const me = await request(bo.app).get('/api/me').set('Cookie', bo.as('dana', { 'fabien-gerard': ['staff'] }));
     expect(me.status).toBe(200);
     // a back office serving one business (PTA_TENANT): its slug for a name when pta-tenant cannot tell
-    expect(me.body).toMatchObject({ staff: true, name: 'dana', business: { id: 'francois-marques', name: 'francois-marques' } });
+    expect(me.body).toMatchObject({ staff: true, name: 'dana', business: { id: 'fabien-gerard', name: 'fabien-gerard' } });
   });
 
   it('wants the SPA header on state-changing calls', async () => {
-    const res = await request(bo.app).post('/api/articles').set('Cookie', bo.as('dana', { 'francois-marques': ['staff'] })).send({});
+    const res = await request(bo.app).post('/api/articles').set('Cookie', bo.as('dana', { 'fabien-gerard': ['staff'] })).send({});
     expect(res.status).toBe(403);
     expect(res.body.detail).toBe('Missing X-PTA-Request header.');
   });
 });
 
-/** Staff of a business, as the platform's sign-in tells (the roles slug:role): only francois-marques' here. */
+/** Staff of a business, as the platform's sign-in tells (the roles slug:role): only fabien-gerard' here. */
 describe('business roles', () => {
   it('takes staff of this business for staff here', async () => {
-    const dana = bo.as('dana', { 'francois-marques': ['staff'], 'luisa-castaneda': ['staff'] });
+    const dana = bo.as('dana', { 'fabien-gerard': ['staff'], 'lucia-nunez': ['staff'] });
     expect((await request(bo.app).get('/api/me').set('Cookie', dana)).body.staff).toBe(true);
   });
 
   it('takes staff of another business for nobody', async () => {
-    const luisa = bo.as('luisa', { 'luisa-castaneda': ['staff', 'coach'] });
-    expect((await request(bo.app).get('/api/me').set('Cookie', luisa)).body.staff).toBe(false);
-    expect((await request(bo.app).get('/api/articles').set('Cookie', luisa)).status).toBe(403);
+    const lucia = bo.as('lucia', { 'lucia-nunez': ['staff', 'coach'] });
+    expect((await request(bo.app).get('/api/me').set('Cookie', lucia)).body.staff).toBe(false);
+    expect((await request(bo.app).get('/api/articles').set('Cookie', lucia)).status).toBe(403);
   });
 
   it('counts staff granted outside the business for nothing', async () => {
     // a role of no business
-    const marco = bo.as('marco', { 'francois-marques': ['coach'] }, {}, ['staff']);
+    const marco = bo.as('marco', { 'fabien-gerard': ['coach'] }, {}, ['staff']);
     expect((await request(bo.app).get('/api/me').set('Cookie', marco)).body.staff).toBe(false);
   });
 
   it('lets the owner run the business, its back office too', async () => {
-    const me = await request(bo.app).get('/api/me').set('Cookie', bo.as('francois', { 'francois-marques': ['owner'] }));
+    const me = await request(bo.app).get('/api/me').set('Cookie', bo.as('fabien', { 'fabien-gerard': ['owner'] }));
     expect(me.body).toMatchObject({ staff: true, owner: true });
   });
 });

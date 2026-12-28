@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 
-import static ch.obya.pta.booking.Tenancy.FRANCOIS;
+import static ch.obya.pta.booking.Tenancy.FABIEN;
 import static ch.obya.pta.booking.Tenancy.as;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
@@ -25,7 +25,7 @@ class ParticipantResourceTest {
 
     @Test
     void lists_the_participant_s_coming_bookings_in_chronological_order() {
-        as(FRANCOIS).when().get("/{id}/bookings", PARTICIPANT)
+        as(FABIEN).when().get("/{id}/bookings", PARTICIPANT)
                 .then().statusCode(200)
                 .body("id", contains("00000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000003"),
                         "participantBooking", contains("DONE", "PREBOOKED"));
@@ -33,7 +33,7 @@ class ParticipantResourceTest {
 
     @Test
     void lists_only_the_bookings_from_the_given_day() {
-        as(FRANCOIS).queryParam("from", LocalDate.now().plusDays(2).toString())
+        as(FABIEN).queryParam("from", LocalDate.now().plusDays(2).toString())
                 .when().get("/{id}/bookings", PARTICIPANT)
                 .then().statusCode(200)
                 .body("id", contains("00000000-0000-0000-0000-000000000003"));
@@ -41,7 +41,7 @@ class ParticipantResourceTest {
 
     @Test
     void a_participant_without_booking_has_none() {
-        as(FRANCOIS).when().get("/{id}/bookings", UUID.randomUUID())
+        as(FABIEN).when().get("/{id}/bookings", UUID.randomUUID())
                 .then().statusCode(200)
                 .body("", empty());
     }

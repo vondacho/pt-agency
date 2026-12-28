@@ -23,7 +23,7 @@ describe('what the participant bought to open online', () => {
       contents: [{ id: FILE, title: 'The plan', fileName: 'Plan été.mp3', contentType: 'audio/mpeg', size: 6 },
         { id: randomUUID(), title: 'The video', url: 'https://vimeo.com/76979871' }] } });
     s.stub.on('GET', `/customers/${ALICE}/packs`, { json: [{ pack: PACK, title: { en: 'At home' }, order: randomUUID(), at: '2026-12-26T09:00:00Z',
-      exercises: [{ id: SQUAT, name: { en: 'Squat' }, author: 'francois', visibility: 'FOR_SALE', pictures: [{ name: '1.jpg' }] }] }] });
+      exercises: [{ id: SQUAT, name: { en: 'Squat' }, author: 'fabien', visibility: 'FOR_SALE', pictures: [{ name: '1.jpg' }] }] }] });
     for (const article of [WARM_UP, OTHER, REFUNDED]) {
       s.stub.on('GET', `/articles/${article}/contents/${FILE}`, { body: Buffer.from('ID3abc'), type: 'audio/mpeg' });
     }

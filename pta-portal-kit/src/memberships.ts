@@ -24,7 +24,7 @@ export function platformRoles(claim: unknown): string[] {
 
 /**
  * The businesses a person works for and their roles in each, as the platform's identity provider tells them: the
- * project roles {@code <slug>:<role>} granted to them, e.g. {@code {"francois-marques:coach": {...}}}.
+ * project roles {@code <slug>:<role>} granted to them, e.g. {@code {"fabien-gerard:coach": {...}}}.
  */
 export class Memberships {
   private constructor(private readonly byBusiness: ReadonlyMap<string, ReadonlySet<string>>) {}

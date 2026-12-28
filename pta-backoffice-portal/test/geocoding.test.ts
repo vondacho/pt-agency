@@ -11,7 +11,7 @@ let dana: string;
 beforeAll(async () => {
   geo = await Stub.start();
   bo = await backOffice(undefined, { geocoderUrl: `${geo.url}/search` });
-  dana = bo.as('dana', { 'francois-marques': ['staff'] });
+  dana = bo.as('dana', { 'fabien-gerard': ['staff'] });
 });
 afterAll(async () => {
   await geo.close();

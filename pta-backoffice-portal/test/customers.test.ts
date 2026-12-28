@@ -11,7 +11,7 @@ let bo: Awaited<ReturnType<typeof backOffice>>;
 let dana: string;
 beforeAll(async () => {
   bo = await backOffice();
-  dana = bo.as('dana', { 'francois-marques': ['staff'] });
+  dana = bo.as('dana', { 'fabien-gerard': ['staff'] });
 });
 afterAll(() => bo.stub.close());
 
@@ -59,7 +59,7 @@ describe('the customers', () => {
     const offer = (cookie: string, body: object) => request(bo.app).post(`/api${path}`).set('Cookie', cookie).set('X-PTA-Request', '1').send(body);
     expect((await offer(dana, { articleId: SESSION })).status).toBe(403);
     expect(bo.stub.received('POST', path)).toHaveLength(0);
-    const owner = bo.as('francois', { 'francois-marques': ['staff', 'owner'] });
+    const owner = bo.as('fabien', { 'fabien-gerard': ['staff', 'owner'] });
     expect((await offer(owner, {})).status).toBe(400);
     const given = await offer(owner, { articleId: SESSION });
     expect([given.status, given.body]).toEqual([201, { id: '40000000-0000-0000-0000-000000000009', articleId: SESSION, from: '2026-12-27', to: '2027-01-26' }]);
@@ -120,9 +120,9 @@ describe('the products paid online', () => {
   });
 
   it('are handed over to other businesses too', async () => {
-    bo.stub.on('GET', '/tenants/luisa-castaneda', { json: { id: 'luisa-castaneda', name: 'Luisa Castañeda' } });
-    bo.stub.on('GET', '/orders/to-collect', { json: [{ ...order, customer: PASS, buyer: 'luisa-castaneda' }] });
-    expect((await get('/api/orders/to-collect')).body).toEqual([{ id: ORDER, customerName: 'Luisa Castañeda',
+    bo.stub.on('GET', '/tenants/lucia-nunez', { json: { id: 'lucia-nunez', name: 'Lucia Núñez' } });
+    bo.stub.on('GET', '/orders/to-collect', { json: [{ ...order, customer: PASS, buyer: 'lucia-nunez' }] });
+    expect((await get('/api/orders/to-collect')).body).toEqual([{ id: ORDER, customerName: 'Lucia Núñez',
       articleName: 'Steel bottle', amount: 2400, currency: 'chf', paidAt: '2026-12-27T09:00:00Z' }]);
   });
 

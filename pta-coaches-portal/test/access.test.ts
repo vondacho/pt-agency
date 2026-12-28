@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { workspace, type Workspace } from './setup.ts';
 
-const LUISA = 'luisa-castaneda.localhost';
+const LUCIA = 'lucia-nunez.localhost';
 
 /** Who may use the coach workspace: signed-in coaches only. */
 describe('access', () => {
@@ -20,7 +20,7 @@ describe('access', () => {
     const alice = ws.as('alice');
     const me = await request(ws.app).get('/api/me').set('Cookie', alice);
     expect(me.status).toBe(200);
-    expect(me.body).toMatchObject({ coach: false, business: { id: 'luisa-castaneda' },
+    expect(me.body).toMatchObject({ coach: false, business: { id: 'lucia-nunez' },
       // a business unknown to pta-tenant in the tests: the workspace's own languages
       languages: ['fr', 'en', 'de', 'es', 'pt'], defaultLanguage: 'en' });
     expect(me.body.instructor).toBeUndefined();
@@ -28,7 +28,7 @@ describe('access', () => {
   });
 
   it('takes staff for no coach', async () => {
-    expect((await request(ws.app).get('/api/agenda').set('Cookie', ws.as('dana', { 'luisa-castaneda': ['staff'] }))).status).toBe(403);
+    expect((await request(ws.app).get('/api/agenda').set('Cookie', ws.as('dana', { 'lucia-nunez': ['staff'] }))).status).toBe(403);
   });
 });
 
@@ -40,15 +40,15 @@ describe('the business of the host', () => {
   beforeEach(() => {
     ws.stub.reset();
     ws.resolver.forget();
-    ws.stub.on('GET', `/tenants/by-host/${LUISA}`, { json: { id: 'luisa-castaneda', name: 'Luisa Castañeda', status: 'ACTIVE',
+    ws.stub.on('GET', `/tenants/by-host/${LUCIA}`, { json: { id: 'lucia-nunez', name: 'Lucia Núñez', status: 'ACTIVE',
       currency: 'CHF', offerings: ['GROUP_CLASSES'], brand: { defaultLanguage: 'fr', languages: ['fr'] } } }, { portal: 'WORKSPACE' });
-    ws.stub.on('GET', '/tenants/luisa-castaneda/assets', { json: [] });
+    ws.stub.on('GET', '/tenants/lucia-nunez/assets', { json: [] });
   });
 
   it("is the workspace of the host's business", async () => {
-    const me = await request(ws.app).get('/api/me').set('Host', `${LUISA}:8087`).set('Cookie', ws.as('alice'));
+    const me = await request(ws.app).get('/api/me').set('Host', `${LUCIA}:8087`).set('Cookie', ws.as('alice'));
     expect(me.status).toBe(200);
-    expect(me.body.business).toMatchObject({ id: 'luisa-castaneda', name: 'Luisa Castañeda' });
+    expect(me.body.business).toMatchObject({ id: 'lucia-nunez', name: 'Lucia Núñez' });
   });
 
   it('has no workspace at a host no business answers at', async () => {
@@ -63,13 +63,13 @@ describe('the brand files', () => {
   afterAll(() => ws.stub.close());
   beforeEach(() => {
     ws.stub.reset();
-    ws.stub.on('GET', '/tenants/luisa-castaneda', { json: { id: 'luisa-castaneda', name: 'Someone', currency: 'CHF' } });
-    ws.stub.on('GET', '/tenants/luisa-castaneda/assets', { json: [
+    ws.stub.on('GET', '/tenants/lucia-nunez', { json: { id: 'lucia-nunez', name: 'Someone', currency: 'CHF' } });
+    ws.stub.on('GET', '/tenants/lucia-nunez/assets', { json: [
       { name: 'logo.png', contentType: 'image/png', size: 3 }, { name: 'banner-1.jpg', contentType: 'image/jpeg', size: 3 },
       { name: 'theme.css', contentType: 'text/css', size: 10 }] });
-    ws.stub.on('GET', '/tenants/luisa-castaneda/assets/logo.png', { body: Buffer.from([1, 2, 3]), type: 'application/octet-stream' });
-    ws.stub.on('GET', '/tenants/luisa-castaneda/assets/banner-1.jpg', { body: Buffer.from([4, 5, 6]), type: 'application/octet-stream' });
-    ws.stub.on('GET', '/tenants/luisa-castaneda/assets/theme.css', { body: ':root { }', type: 'application/octet-stream' });
+    ws.stub.on('GET', '/tenants/lucia-nunez/assets/logo.png', { body: Buffer.from([1, 2, 3]), type: 'application/octet-stream' });
+    ws.stub.on('GET', '/tenants/lucia-nunez/assets/banner-1.jpg', { body: Buffer.from([4, 5, 6]), type: 'application/octet-stream' });
+    ws.stub.on('GET', '/tenants/lucia-nunez/assets/theme.css', { body: ':root { }', type: 'application/octet-stream' });
   });
 
   it("serves the business's logo, picture and colours", async () => {
@@ -83,7 +83,7 @@ describe('the brand files', () => {
   it('serves nothing else', async () => {
     const someone = ws.as('someone');
     expect((await request(ws.app).get('/brand/favicon.png').set('Cookie', someone)).status).toBe(404);
-    ws.stub.on('GET', '/tenants/luisa-castaneda/assets', { json: [] });
+    ws.stub.on('GET', '/tenants/lucia-nunez/assets', { json: [] });
     expect((await request(ws.app).get('/brand/logo').set('Cookie', someone)).status).toBe(404);
   });
 });
