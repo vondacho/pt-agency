@@ -1,5 +1,4 @@
 {
-  "openapi" : "3.1.0",
   "components" : {
     "schemas" : {
       "AssignmentInput" : {
@@ -428,8 +427,9 @@
       },
       "LocalDateTime" : {
         "type" : "string",
-        "format" : "date-time",
-        "examples" : [ "2022-03-10T12:15:50" ]
+        "format" : "local-date-time",
+        "description" : "The business's local time, without an offset",
+        "examples" : [ "2026-03-10T12:15:00" ]
       },
       "LocalTime" : {
         "type" : "string",
@@ -1106,6 +1106,7 @@
       }
     }
   },
+  "openapi" : "3.1.0",
   "paths" : {
     "/appointments" : {
       "post" : {

@@ -1639,6 +1639,16 @@
                 }
               }
             }
+          },
+          "404" : {
+            "description" : "No such client",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
           }
         },
         "summary" : "Valid Subscriptions Of",

@@ -204,6 +204,28 @@ operations:
         mediaType: application/json
         body:
           - { id: 50000000-0000-0000-0000-000000000001 }
+    Lucia's passes open Zumba:
+      request:
+        parameters:
+          id: 11000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 51000000-0000-0000-0000-000000000001 }
+          - { id: 51000000-0000-0000-0000-000000000002 }
+    Fabien has no Zumba:
+      request:
+        parameters:
+          id: 11000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '404'
+        mediaType: application/problem+json
+        body: { status: 404, code: EntityNotFound }
   'GET /articles':
     What sessions are held of:
       request:

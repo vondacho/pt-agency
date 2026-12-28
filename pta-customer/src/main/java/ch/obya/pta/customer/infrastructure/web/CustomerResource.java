@@ -1,5 +1,10 @@
 package ch.obya.pta.customer.infrastructure.web;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+
 import ch.obya.pta.common.domain.vo.Name;
 import ch.obya.pta.common.util.search.AttributeFilter;
 import ch.obya.pta.customer.application.CustomerService;
@@ -143,6 +148,10 @@ public class CustomerResource {
 
     @GET
     @Path("/{id}/subscriptions")
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(type = SchemaType.ARRAY, implementation = SubscriptionDto.class)))
+    @APIResponse(responseCode = "404", description = "No such client",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Multi<SubscriptionDto> validSubscriptionsOf(@RestPath CustomerId id, @RestQuery LocalDate at) {
         return service.findOne(id)
                 .onFailure().transform(f -> HttpProblem.notFound(f.getMessage()))

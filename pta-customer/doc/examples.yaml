@@ -48,6 +48,43 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+    Hugo was offered one session:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - id: { id: 40000000-0000-0000-0000-00000000000c }
+            articleId: { id: 10000000-0000-0000-0000-000000000003 }
+            validity: { from: '{{now(yyyy-MM-dd)}}', to: '{{now(yyyy-MM-dd,30d)}}' }
+            quota: { min: 0, max: 1 }
+            credits: 1
+            offered: true
+    Alice's pass is over in 2100:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          at: '2100-01-01'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+    Nobody knows this client:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-0000000000ff
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '404'
+        mediaType: application/problem+json
+        body: { status: 404 }
   'GET /customers':
     Alice and Nora are clients:
       request:
