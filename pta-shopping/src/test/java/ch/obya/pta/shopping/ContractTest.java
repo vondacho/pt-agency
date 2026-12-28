@@ -49,7 +49,7 @@ class ContractTest {
     @BeforeAll
     static void start() throws Exception {
         MICROCKS.withAccessToHost(true).start();
-        MICROCKS.importAsMainArtifact(Path.of("doc/openapi.yaml").toFile());
+        MICROCKS.importAsMainArtifact(Path.of("doc/openapi.json").toFile());
         MICROCKS.importAsSecondaryArtifact(EXAMPLES.toFile());
         var metadata = Path.of("doc/metadata.yaml");
         if (Files.exists(metadata)) MICROCKS.importAsSecondaryArtifact(metadata.toFile());
@@ -92,8 +92,12 @@ class ContractTest {
     private static Response call(String base, String operation, Example example) {
         var method = operation.substring(0, operation.indexOf(' '));
         var path = operation.substring(operation.indexOf(' ') + 1);
-        for (var p : example.parameters().entrySet()) path = path.replace("{" + p.getKey() + "}", p.getValue());
-        return RestAssured.given().headers(example.headers()).request(method, base + path);
+        var query = new java.util.HashMap<String, String>();
+        for (var p : example.parameters().entrySet()) {
+            if (path.contains("{" + p.getKey() + "}")) path = path.replace("{" + p.getKey() + "}", p.getValue());
+            else query.put(p.getKey(), p.getValue());
+        }
+        return RestAssured.given().headers(example.headers()).queryParams(query).request(method, base + path);
     }
 
     /** Whether {@code answer} has every value of {@code example}: an example may leave some out; in a list, in any order. */

@@ -135,6 +135,18 @@ The SPA's first load holds the desk requests, the first page; each other page is
 background afterwards (`app.routes.ts`). A tab left open during a deployment asks for files that are gone: the page is
 then loaded in full.
 
+## Scenarios
+
+`features/` tells what the staff can do, and runs in a browser against this portal, with the services played by Microcks
+([why](../docs/architecture/0015-acceptance-tests.md)). With Docker started, from the repository's root:
+
+```
+npx playwright-core install chromium-headless-shell          # once
+npm run build:webui -w pta-backoffice-portal                 # after each change of the pages
+npm run test:acceptance -w pta-backoffice-portal             # reports in target/cucumber
+npm run test:acceptance -w pta-backoffice-portal -- --name 'changes her mind'
+```
+
 ## Image
 
 `Dockerfile`, from the build (CI: `ci-backoffice-portal.yml`, pushed for a tag `vX.Y.Z-pta-backoffice-portal`): Node 24 on Alpine, the site on

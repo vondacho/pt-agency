@@ -49,7 +49,7 @@ class ContractTest {
     @BeforeAll
     static void start() throws Exception {
         MICROCKS.withAccessToHost(true).start();
-        MICROCKS.importAsMainArtifact(Path.of("doc/openapi.yaml").toFile());
+        MICROCKS.importAsMainArtifact(Path.of("doc/openapi.json").toFile());
         MICROCKS.importAsSecondaryArtifact(EXAMPLES.toFile());
         var metadata = Path.of("doc/metadata.yaml");
         if (Files.exists(metadata)) MICROCKS.importAsSecondaryArtifact(metadata.toFile());

@@ -64,3 +64,17 @@ operations:
         mediaType: application/json
         body:
           - { id: 50000000-0000-0000-0000-000000000001 }
+  'GET /articles':
+    What sessions are held of:
+      request:
+        parameters:
+          tag: SESSION
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 10000000-0000-0000-0000-000000000002 }, name: { content: Small group hiit }, profile: [{ name: SESSION }] }
+          - { id: { id: 10000000-0000-0000-0000-000000000003 }, name: { content: Bootcamp }, profile: [{ name: SESSION }] }
+          - { id: { id: 10000000-0000-0000-0000-000000000004 }, name: { content: Mobility & stretching }, profile: [{ name: SESSION }] }

@@ -1,0 +1,212 @@
+# pta-booking's answers by example, for those who call it: Microcks serves them in their tests, and ContractTest
+# checks here that pta-booking really answers so, to the planning it writes first. Dates are relative to the day of the
+# test. An error's status goes in `status`.
+#
+# The planning: tonight, Mobility (Nora), a small group HIIT (Alice) and a Bootcamp (Alice and Nora); the HIIT comes back the two
+# weeks after (Alice). Cancelling changes what is planned (metadata.yaml), as in pta-booking.
+apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
+metadata:
+  name: Booking API
+  version: 1.0.0
+operations:
+  'GET /sessions':
+    This week:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd)}}'
+          to: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000002, title: Mobility & stretching, day: '{{now(yyyy-MM-dd)}}', start: '19:00:00', stop: '20:00:00', location: Studio A, minSeats: 1, maxSeats: 12, bookedSeats: 1, availableSeats: 11, waitlisted: 0, confirmed: true, instructor: Marco Rossi }
+          - { id: ec000000-0000-0000-0000-000000000003, title: Small group HIIT, day: '{{now(yyyy-MM-dd)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, series: e5000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000001, title: Bootcamp, day: '{{now(yyyy-MM-dd)}}', start: '21:00:00', stop: '22:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, instructor: Marco Rossi }
+    Next week:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, series: e5000000-0000-0000-0000-000000000001 }
+    In two weeks:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,14d)}}'
+          to: '{{now(yyyy-MM-dd,14d)}}'
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000005, title: Small group HIIT, day: '{{now(yyyy-MM-dd,14d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, series: e5000000-0000-0000-0000-000000000001 }
+    This week, tonight's Bootcamp cancelled:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd)}}'
+          to: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000002, title: Mobility & stretching, day: '{{now(yyyy-MM-dd)}}', start: '19:00:00', stop: '20:00:00', location: Studio A, minSeats: 1, maxSeats: 12, bookedSeats: 1, availableSeats: 11, waitlisted: 0, confirmed: true, instructor: Marco Rossi }
+          - { id: ec000000-0000-0000-0000-000000000003, title: Small group HIIT, day: '{{now(yyyy-MM-dd)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, series: e5000000-0000-0000-0000-000000000001 }
+    Next week, the rest of the series cancelled:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+    In two weeks, the rest of the series cancelled:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,14d)}}'
+          to: '{{now(yyyy-MM-dd,14d)}}'
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+  'GET /sessions/{id}/details':
+    Tonight's Bootcamp:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000001, title: Bootcamp, day: '{{now(yyyy-MM-dd)}}', start: '21:00:00', stop: '22:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, instructor: Marco Rossi }
+          articleId: 10000000-0000-0000-0000-000000000003
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+    Tonight's Mobility:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000002, title: Mobility & stretching, day: '{{now(yyyy-MM-dd)}}', start: '19:00:00', stop: '20:00:00', location: Studio A, minSeats: 1, maxSeats: 12, bookedSeats: 1, availableSeats: 11, waitlisted: 0, confirmed: true, instructor: Marco Rossi }
+          articleId: 10000000-0000-0000-0000-000000000004
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+    Next week's HIIT:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, series: e5000000-0000-0000-0000-000000000001 }
+          articleId: 10000000-0000-0000-0000-000000000002
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+  'GET /sessions/{id}/bookings':
+    Tonight's Bootcamp:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000001 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
+          - { session: { id: ec000000-0000-0000-0000-000000000001 }, participant: { id: 20000000-0000-0000-0000-000000000001 }, status: DONE }
+    Tonight's Mobility:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000002 }, participant: { id: 20000000-0000-0000-0000-000000000001 }, status: DONE }
+    Next week's HIIT:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000004 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
+  'GET /sessions/{id}/following':
+    Next week's HIIT:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000005, title: Small group HIIT, day: '{{now(yyyy-MM-dd,14d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001 }
+  'GET /instructors':
+    Marco leads them:
+      request:
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+  'GET /venues':
+    The studio:
+      request:
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 70000000-0000-0000-0000-000000000001, name: PT Agency studio }
+  'DELETE /sessions/{id}':
+    Tonight's Bootcamp:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '204'
+    Next week's HIIT and the later ones:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+          following: 'true'
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '204'

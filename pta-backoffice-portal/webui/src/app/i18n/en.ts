@@ -429,7 +429,7 @@ export const en = {
     statusWaiting: 'Waiting list',
     saved: '{title} on {day} is saved.',
     confirmCancel: 'Cancel this session? It is removed with its bookings.',
-    tellThem: { one: '{n} participant is booked or waiting: tell them.', other: '{n} participants are booked or waiting: tell them.' },
+    tellThem: { one: '{n} booking: what it cost is given back. The client is not told automatically: contact them.', other: '{n} bookings: what they cost is given back. The clients are not told automatically: contact them.' },
     venue: "Venue",
     location: "Location (meeting point)",
     room: "Room or meeting point (optional)",

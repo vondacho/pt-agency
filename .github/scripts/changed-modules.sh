@@ -15,8 +15,9 @@ if changed '\.github/(workflows/ci-pull-request\.yml|scripts/)'; then all_servic
 if changed '(pta-quarkus-parent|pta-modules|pta-common|pta-storage)/'; then all_services=true; fi
 if changed 'pta-portal-kit/|(package(-lock)?\.json|\.nvmrc)$'; then all_node=true; fi
 
-# pta-booking's scenarios play these two from their contracts and examples
+# scenarios play the services they need from their contracts and examples
 if changed 'pta-(customer|shopping)/doc/'; then files+=$'\npta-booking/'; fi
+if changed 'pta-((booking|customer|shopping)/doc|acceptance)/'; then files+=$'\npta-backoffice-portal/'; fi
 
 matrix() {
   local all=$1 list=() module

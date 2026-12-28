@@ -48,3 +48,14 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+  'GET /customers':
+    Alice and Nora are clients:
+      request:
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 20000000-0000-0000-0000-00000000000a }, firstName: { content: Alice }, lastName: { content: Martin } }
+          - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer } }

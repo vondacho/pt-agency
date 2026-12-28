@@ -114,6 +114,21 @@ jobs:
           npm run test:webui -w "$MODULE"
           npm run build -w "$MODULE"
 
+      # the portals that have some, in a browser
+      - name: Run the scenarios
+        if: hashFiles(format('{0}/features/**/*.feature', matrix.module)) != ''
+        run: |
+          npx playwright-core install --with-deps chromium-headless-shell
+          npm run test:acceptance -w "$MODULE"
+
+      - name: Keep the scenarios' report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scenarios-${{ matrix.module }}
+          path: ${{ matrix.module }}/target/cucumber/*.html
+          if-no-files-found: ignore
+
   # one check for them all, whatever modules changed: the one to require on main
   tests:
     needs: [changes, service, node]
