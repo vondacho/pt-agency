@@ -30,7 +30,8 @@ transaction: there, those saved before a failure stay. A session without a `loca
 
 `DELETE /sessions/{id}` cancels what the business had planned, whatever the clients' own deadline. Each booking is
 cancelled and what paid for it given back (`SubscriptionCredited`, or `PaidBookingCancelled` for pta-invoicing to
-refund), except for who was marked `ATTENDED`; nobody moves up from the waiting list. Mark who came before removing a
+refund), except for who was marked `ATTENDED`; `SubscriptionCredited` says `byBusiness` for who loses a seat, which
+pta-customer lets use their pass a little longer. Nobody moves up from the waiting list. Mark who came before removing a
 session that took place: the others are given theirs back. See
 [the scenarios](src/test/resources/features/planning/cancel-a-session.feature).
 

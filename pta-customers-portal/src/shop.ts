@@ -186,7 +186,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
         .sort((a, b) => (a.validity.from < b.validity.from ? -1 : a.validity.from > b.validity.from ? 1 : 0))
         .map((s) => ({
           id: s.id.id, articleId: s.articleId.id, ...(names.get(s.articleId.id) ?? UNNAMED),
-          from: s.validity.from, to: s.validity.to ?? null, sessions: s.credits == null || s.credits === 0 ? null : s.credits,
+          from: s.validity.from, to: s.validity.to ?? null, sessions: s.quota?.max == null && !s.credits ? null : s.credits ?? 0,
           // a free pass always ends within the month, and is not renewed; nor is one that another follows
           offered: s.offered === true, reserved: s.offered === true && reserved.has(s.id.id), expiresSoon: !s.offered && s.validity.to != null && s.validity.to <= soon && !subscriptions.some((o) => follows(o, s)), upcoming: s.validity.from > day,
         })),

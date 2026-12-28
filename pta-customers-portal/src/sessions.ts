@@ -134,7 +134,8 @@ export function sessionRoutes(api: Router, services: Services, participantOf: (r
       // reserved by the booking of this session, or by another one
       const reserved = passes.length && details.session?.participantBooking == null ? await reservedBy(services, req, linked) : new Set<string>();
       return {
-        articles: new Set(subscriptions.filter((s) => !s.offered).map((s) => s.articleId?.id)),
+        // a pass used up opens nothing: another can be bought
+        articles: new Set(subscriptions.filter((s) => !s.offered && (s.quota?.max == null || s.credits > 0)).map((s) => s.articleId?.id)),
         pass: passes.length > 0,
         free: passes.some((s) => !reserved.has(s.id?.id)),
       };

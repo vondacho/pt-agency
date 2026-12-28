@@ -145,6 +145,16 @@ describe("the catalogue and the participant's space", () => {
     expect(await soon(held)).toBe(true);
   });
 
+  it('tells a pass used up from an unlimited subscription', async () => {
+    const day = today();
+    const held = (article: string, more: object) => ({ id: { id: randomUUID() }, articleId: { id: article }, validity: { from: plusDays(day, -10), to: plusDays(day, 60) }, credits: 0, ...more });
+    s.stub.on('GET', `/customers/${ALICE}/subscriptions`, { json: [held(CARD, { quota: { min: 0, max: 10 } }), held(MONTHLY, {})] });
+    s.stub.on('GET', `/customers/${ALICE}/subscription-requests`, { json: [] });
+    const [card, monthly] = (await request(s.app).get('/api/me/subscriptions').set('Cookie', s.alice)).body.subscriptions;
+    expect(card.sessions).toBe(0);
+    expect(monthly.sessions).toBeUndefined();
+  });
+
   it('lists current and coming subscriptions with their names, and pending requests', async () => {
     const day = today();
     const sub = (article: string, from: string, to: string, credits = 0) => ({ id: { id: randomUUID() }, articleId: { id: article }, validity: { from, to }, credits });

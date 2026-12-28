@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.*;
@@ -125,24 +126,24 @@ public class CustomerServiceTest {
     void modify_existing_customer_should_apply_and_persist_and_publish_and_return_expected_id() {
         var customer = Samples.oneCustomer.get();
 
+        var stored = Samples.oneCustomer.get();
         when(customerRepository.findOne(customer.id())).thenReturn(Uni.createFrom().item(customer));
         when(customerRepository.findByCriteria(anyMap())).thenReturn(Uni.createFrom().item(Collections.emptyList()));
-        when(customerRepository.save(any()))
-                .thenAnswer(invocation -> Uni.createFrom().item(invocation.getArgument(0, Customer.class)));
+        when(customerRepository.change(any(), any())).thenAnswer(invocation -> Uni.createFrom()
+                .item(invocation.<java.util.function.Function<Customer, ?>>getArgument(1).apply(stored)));
         when(eventPublisher.publish(anyCollection())).thenReturn(Uni.createFrom().voidItem());
 
         customerService.modify(customer.id(), m -> m.annotate("modified").done())
                 .subscribe().withSubscriber(UniAssertSubscriber.create()).getItem();
 
         verify(customerRepository, times(1)).findOne(customer.id());
-        verify(customerRepository, times(1)).save(persistedCustomerCaptor.capture());
-        assertThat(persistedCustomerCaptor.getValue().id()).isEqualTo(customer.id());
-        assertThat(persistedCustomerCaptor.getValue().state().notes()).isEqualTo("modified");
+        verify(customerRepository, times(1)).change(eq(customer.id()), any());
+        assertThat(stored.state().notes()).isEqualTo("modified");
 
         verify(eventPublisher, times(1)).publish(eventCaptor.capture());
         assertThat(eventCaptor.getValue())
                 .usingRecursiveFieldByFieldElementComparatorIgnoringFields("timestamp")
-                .contains(new CustomerModified(customer.id()));
+                .contains(new CustomerModified(stored.id()));
     }
 
     @Test

@@ -18,12 +18,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import ch.obya.pta.customer.domain.entity.Subscription;
 import ch.obya.pta.customer.domain.entity.SubscriptionRequest;
 import ch.obya.pta.customer.domain.vo.ArticleId;
 import ch.obya.pta.customer.domain.vo.SubscriptionRequestId;
 import ch.obya.pta.common.domain.vo.Validity;
+import java.time.Instant;
 import java.time.LocalDate;
 import static ch.obya.pta.common.util.search.AttributeFilter.equal;
 import static ch.obya.pta.common.util.search.AttributeFilter.notEqual;
@@ -60,18 +62,16 @@ public class CustomerService {
     }
 
     public Uni<Void> modify(CustomerId customerId, Consumer<Customer.Modifier> patches) {
+        Function<Customer, Customer> modified = c -> {
+            var modifier = c.modify();
+            patches.accept(modifier);
+            modifier.done();
+            return c;
+        };
         return findOne(customerId)
-                .map(c -> {
-                    var modifier = c.modify();
-                    patches.accept(modifier);
-                    modifier.done();
-                    return c;
-                })
-                .flatMap(c -> {
-                    var state = c.state();
-                    return checkUniqueness(customerId, state.person(), state.emailAddress()).replaceWith(c);
-                })
-                .flatMap(c -> repository.save(c).replaceWith(c))
+                .map(modified)
+                .flatMap(c -> checkUniqueness(customerId, c.state().person(), c.state().emailAddress()))
+                .flatMap(x -> repository.change(customerId, modified))
                 .flatMap(c -> eventPublisher.publish(c.domainEvents()));
     }
 
@@ -97,7 +97,7 @@ public class CustomerService {
 
     public Uni<Void> remove(CustomerId customerId, Boolean force) {
         return findOne(customerId)
-                .flatMap(c -> (force ? repository.remove(customerId) : repository.save(c.close())).replaceWith(c))
+                .flatMap(c -> (force ? repository.remove(customerId) : repository.change(customerId, Customer::close)).replaceWith(c))
                 .flatMap(c -> eventPublisher.publish(force ? Set.of(new CustomerRemoved(customerId)) : c.domainEvents()));
     }
 
@@ -111,23 +111,16 @@ public class CustomerService {
     /** A customer requests a subscription article, to be confirmed by the agency. */
     public Uni<SubscriptionRequest> requestSubscription(CustomerId customerId, ArticleId article) {
         return catalogue.termsOf(article) // the article must exist
-                .flatMap(terms -> findOne(customerId).invoke(c -> {
+                .flatMap(terms -> repository.change(customerId, c -> {
                     if (terms.trial() && !c.newcomer(article)) {
                         throw CustomerProblem.TrialForNewcomers.toException(terms.name()).get();
                     }
-                }))
-                .flatMap(c -> {
-                    var request = c.request(article);
-                    return repository.save(c).replaceWith(request);
-                });
+                    return c.request(article);
+                }));
     }
 
     public Uni<SubscriptionRequest> cancelSubscriptionRequest(CustomerId customerId, SubscriptionRequestId request) {
-        return findOne(customerId)
-                .flatMap(c -> {
-                    var cancelled = c.cancelRequest(request);
-                    return repository.save(c).replaceWith(cancelled);
-                });
+        return repository.change(customerId, c -> c.cancelRequest(request));
     }
 
     /**
@@ -136,12 +129,8 @@ public class CustomerService {
      */
     public Uni<SubscriptionRequest> confirmSubscriptionRequest(CustomerId customerId, SubscriptionRequestId request, LocalDate from) {
         return findOne(customerId)
-                .flatMap(c -> {
-                    var article = c.requestAt(request).articleId();
-                    return subscriptionTo(article, from)
-                            .map(subscription -> c.confirm(request, subscription))
-                            .flatMap(confirmed -> repository.save(c).replaceWith(confirmed));
-                });
+                .flatMap(c -> subscriptionTo(c.requestAt(request).articleId(), from))
+                .flatMap(subscription -> repository.change(customerId, c -> c.confirm(request, subscription)));
     }
 
     /**
@@ -150,9 +139,8 @@ public class CustomerService {
      */
     public Uni<SubscriptionRequest> purchase(CustomerId customerId, ArticleId article, LocalDate from, String payment) {
         return findOne(customerId)
-                .flatMap(c -> subscriptionTo(article, from)
-                        .map(subscription -> c.purchase(subscription, payment))
-                        .flatMap(purchased -> repository.save(c).replaceWith(purchased)));
+                .flatMap(c -> subscriptionTo(article, from))
+                .flatMap(subscription -> repository.change(customerId, c -> c.purchase(subscription, payment)));
     }
 
     /**
@@ -160,18 +148,12 @@ public class CustomerService {
      * Idempotent for a gift.
      */
     public Uni<SubscriptionRequest> receive(CustomerId customerId, Gift gift) {
-        return findOne(customerId).flatMap(c -> {
-            var received = c.receive(gift.item(), LocalDate.now(), "gift:" + gift.id());
-            return repository.save(c).replaceWith(received);
-        });
+        return repository.change(customerId, c -> c.receive(gift.item(), LocalDate.now(), "gift:" + gift.id()));
     }
 
     /** The customer has the months or sessions they earned. Idempotent for the id. */
     public Uni<Subscription> reward(CustomerId customerId, SubscriptionId id, Gift.Item item) {
-        return findOne(customerId).flatMap(c -> {
-            var earned = c.reward(id, item, LocalDate.now());
-            return repository.save(c).replaceWith(earned);
-        });
+        return repository.change(customerId, c -> c.reward(id, item, LocalDate.now()));
     }
 
     /** The business gives the customer a free pass for one session of the article, valid one month from today. */
@@ -189,11 +171,7 @@ public class CustomerService {
                 .invoke(terms -> {
                     if (!terms.session()) throw CustomerProblem.NotASession.toException(terms.name()).get();
                 })
-                .flatMap(terms -> findOne(customerId))
-                .flatMap(c -> {
-                    var pass = c.offer(id, session, LocalDate.now(), reward);
-                    return repository.save(c).replaceWith(pass);
-                });
+                .flatMap(terms -> repository.change(customerId, c -> c.offer(id, session, LocalDate.now(), reward)));
     }
 
     /**
@@ -233,20 +211,27 @@ public class CustomerService {
 
     /** Pays for a booked session with the subscription; refused (SubscriptionWithoutCredit) when none is left. */
     public Uni<Subscription> chargeFor(CustomerId customerId, SubscriptionId subscription, String session) {
-        return findOne(customerId)
-                .flatMap(c -> {
-                    var charged = c.chargeFor(subscription, session);
-                    return repository.save(c).replaceWith(charged);
-                });
+        return repository.change(customerId, c -> c.chargeFor(subscription, session));
+    }
+
+    /** The same, as told by an event of {@code when}; nothing when a later one about the session was heard. */
+    public Uni<Subscription> chargeFor(CustomerId customerId, SubscriptionId subscription, String session, Instant when) {
+        return repository.change(customerId, c -> c.chargeFor(subscription, session, when));
     }
 
     /** Gives the subscription back what a cancelled session cost. */
     public Uni<Subscription> refundFor(CustomerId customerId, SubscriptionId subscription, String session) {
-        return findOne(customerId)
-                .flatMap(c -> {
-                    var refunded = c.refundFor(subscription, session);
-                    return repository.save(c).replaceWith(refunded);
-                });
+        return repository.change(customerId, c -> c.refundFor(subscription, session));
+    }
+
+    /**
+     * The same, as told by an event of {@code when}; nothing when a later one about the session was heard.
+     *
+     * @param byBusiness the business cancelled the session: a pass can then still be used for {@link Subscription#GRACE}
+     */
+    public Uni<Subscription> refundFor(CustomerId customerId, SubscriptionId subscription, String session, Instant when, boolean byBusiness) {
+        var usableUntil = byBusiness ? LocalDate.now().plus(Subscription.GRACE) : null;
+        return repository.change(customerId, c -> c.refundFor(subscription, session, when, usableUntil));
     }
 
     /** A subscription to the article from {@code from} (default today), on the article's terms. */

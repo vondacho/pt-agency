@@ -250,7 +250,7 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
                         && cancellableUntil(cancellationHours).map(deadline -> !now.isBefore(deadline)).orElse(false),
                 BookingProblem.CancellationClosed.toException(this.id, cancellationHours));
 
-        giveBack(booking.get());
+        giveBack(booking.get(), false);
 
         // only a cancelled seat can go to the waiting list; leaving the waiting list frees none
         if (booking.get().status() != WAITING) {
@@ -263,16 +263,19 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
      * anyone from the waiting list. Whoever came keeps their booking: they had their session.
      */
     public void cancelAll() {
-        state.bookings.stream().filter(b -> b.attendance() != Booking.Attendance.ATTENDED).toList().forEach(this::giveBack);
+        state.bookings.stream().filter(b -> b.attendance() != Booking.Attendance.ATTENDED).toList()
+                .forEach(b -> giveBack(b, true));
     }
 
     /** Takes the booking away and gives back what paid for it: the subscription's session, or the online payment (refunded). */
-    private void giveBack(Booking booking) {
+    private void giveBack(Booking booking, boolean byBusiness) {
         var participant = booking.id().participant();
         state.bookings.removeIf(b -> b.id().equals(booking.id()));
         andEvent(new BookingCancelled(this.id, participant));
         if (booking.subscription() != null) {
-            andEvent(new SubscriptionCredited(this.id, booking.subscription(), participant));
+            andEvent(new SubscriptionCredited(this.id, booking.subscription(), participant,
+                    // who was only waiting loses no seat
+                    byBusiness && booking.status() != WAITING));
         } else if (booking.payment() != null) {
             andEvent(new ch.obya.pta.booking.domain.event.PaidBookingCancelled(this.id, participant, booking.payment()));
         }

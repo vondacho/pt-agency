@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -60,6 +61,8 @@ public class CustomerDocument {
         public boolean reward;
         /** the sessions it paid for (pta-booking's ids) */
         public List<String> charges = new ArrayList<>();
+        /** when something was last heard of each session; none in what was stored before that was noted */
+        public Map<String, Instant> heard = new LinkedHashMap<>();
     }
 
     /** A request of the customer for a subscription article, confirmed by the agency. */
@@ -100,12 +103,12 @@ public class CustomerDocument {
                 email == null ? null : new EmailAddress(email),
                 phone == null ? null : new PhoneNumber(phone),
                 notes);
-        subscriptions.forEach(s -> customer.add(new Subscription(
+        subscriptions.forEach(s -> customer.restore(new Subscription(
                 new SubscriptionId(UUID.fromString(s.id)),
                 new Validity(s.validFrom, s.validTo),
                 s.quotaMin == null && s.quotaMax == null ? null : new Quota(s.quotaMin, s.quotaMax),
                 s.credits,
-                new ArticleId(UUID.fromString(s.articleId)), s.offered, s.reward).restoreCharges(s.charges)));
+                new ArticleId(UUID.fromString(s.articleId)), s.offered, s.reward).restoreCharges(s.charges, s.heard)));
         requests.stream()
                 .sorted(Comparator.comparing((RequestDocument r) -> r.requestedAt))
                 .forEach(r -> customer.restore(new SubscriptionRequest(
@@ -136,6 +139,7 @@ public class CustomerDocument {
             document.offered = s.offered();
             document.reward = s.reward();
             document.charges = new ArrayList<>(s.charges());
+            document.heard = new LinkedHashMap<>(s.heard());
             return document;
         }).collect(Collectors.toCollection(ArrayList::new));
         requests = customer.requests().stream().map(r -> {

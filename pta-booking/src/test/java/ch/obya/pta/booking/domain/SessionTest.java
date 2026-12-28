@@ -111,6 +111,22 @@ public class SessionTest {
         assertThat(session.domainEvents()).isEmpty();
     }
 
+    @Test
+    void only_who_loses_a_seat_the_business_cancelled_is_said_so() {
+        var cancelled = sessionWith(1, 1, 1, 1);
+        cancelled.cancelAll();
+        assertThat(credited(cancelled)).containsExactlyInAnyOrder(true, false); // the one seated, the one waiting
+
+        var left = sessionWith(1, 1, 1, 0);
+        left.cancel(left.bookings().iterator().next().id().participant());
+        assertThat(credited(left)).containsExactly(false);
+    }
+
+    private static java.util.List<Boolean> credited(Session session) {
+        return session.domainEvents().stream().filter(SubscriptionCredited.class::isInstance)
+                .map(e -> ((SubscriptionCredited) e).byBusiness()).toList();
+    }
+
     /** A session with {@code done} confirmed participants and {@code waiting} participants on its waiting list. */
     private static Session sessionWith(int min, int max, int done, int waiting) {
         var id = SessionId.create();

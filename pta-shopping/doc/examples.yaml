@@ -20,6 +20,7 @@ operations:
         body:
           id: { id: 10000000-0000-0000-0000-000000000003 }
           name: { content: Bootcamp }
+          profile: [{ name: SESSION }]
           course: { level: All levels, cancellationHours: 12 }
     Personal training is booked in the coach's free slots:
       request:
@@ -41,6 +42,60 @@ operations:
               - { format: HOME, price: 110.0 }
               - { format: REMOTE, price: 70.0 }
               - { format: GYM, price: 90.0 }
+    The group card has ten sessions to use within a year:
+      request:
+        parameters:
+          id: 50000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 50000000-0000-0000-0000-000000000004 }
+          name: { content: 10-session group card }
+          profile: [{ name: PASS }, { name: ONE_YEAR }]
+          quota: { min: 0, max: 10 }
+    The personal training card has ten sessions too:
+      request:
+        parameters:
+          id: 50000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 50000000-0000-0000-0000-000000000002 }
+          name: { content: Personal training 10x }
+          profile: [{ name: PASS }, { name: ONE_YEAR }]
+          quota: { min: 0, max: 10 }
+    The monthly pass has no limit:
+      request:
+        parameters:
+          id: 50000000-0000-0000-0000-000000000003
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 50000000-0000-0000-0000-000000000003 }
+          name: { content: Monthly group pass }
+          profile: [{ name: SUBSCRIPTION }, { name: ONE_MONTH }]
+    The trial week is for newcomers:
+      request:
+        parameters:
+          id: 50000000-0000-0000-0000-000000000005
+        headers:
+          X-PTA-Tenant: francois-marques
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 50000000-0000-0000-0000-000000000005 }
+          name: { content: Trial week }
+          profile: [{ name: SUBSCRIPTION }, { name: ONE_WEEK }, { name: TRIAL }]
   'GET /articles/{id}/subscriptions':
     The unlimited pass opens Bootcamp:
       request:
