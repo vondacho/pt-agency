@@ -1,4 +1,4 @@
-package ch.obya.pta.booking;
+package ch.obya.pta.acceptance;
 
 import java.util.HashMap;
 import java.util.List;

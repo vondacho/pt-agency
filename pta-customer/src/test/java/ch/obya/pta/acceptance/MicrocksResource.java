@@ -11,19 +11,20 @@ import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 
 /**
  * The services pta-customer calls, played by Microcks from their own contracts and examples ({@code pta-<module>/doc});
- * each checks its examples against itself (its ContractTest).
+ * each checks its examples against itself (its ContractTest, which pta-customer's runs in the same Microcks).
  */
 public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
 
     /** How long pta-customer waits for the catalogue here, in milliseconds. */
     static final int PATIENCE = 1500;
 
-    static final MicrocksContainer MICROCKS = new MicrocksContainer(DockerImageName.parse("microcks/microcks-uber:1.13.2")
+    public static final MicrocksContainer MICROCKS = new MicrocksContainer(DockerImageName.parse("microcks/microcks-uber:1.13.2")
             .asCompatibleSubstituteFor("quay.io/microcks/microcks-uber"));
 
     @Override
     public Map<String, String> start() {
-        MICROCKS.start();
+        // to the host: Microcks calls pta-customer itself in its ContractTest
+        MICROCKS.withAccessToHost(true).start();
         play("pta-shopping");
         play("pta-tenant");
         return Map.of(
