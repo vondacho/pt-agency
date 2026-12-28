@@ -131,6 +131,9 @@ public class AppointmentResource {
     @POST
     @Path("appointments/holds")
     @ResponseStatus(201)
+    @APIResponseSchema(value = SessionDto.class, responseCode = "201", responseDescription = "Held")
+    @APIResponse(responseCode = "409", description = "SlotNotFree: taken meanwhile",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<SessionDto> hold(NewAppointment input) {
         var request = request(input);
         return service.hold(request).map(session -> SessionDto.from(session, request.participant()));
@@ -175,6 +178,11 @@ public class AppointmentResource {
     @POST
     @Path("appointments")
     @ResponseStatus(201)
+    @APIResponseSchema(value = SessionDto.class, responseCode = "201", responseDescription = "Booked")
+    @APIResponse(responseCode = "409", description = "SlotNotFree: taken meanwhile",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "422", description = "NoActiveSubscription, or FreePassReserved: nothing they hold pays for it",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<SessionDto> book(NewAppointment input) {
         if (input == null || input.article() == null || input.format() == null || input.start() == null || input.participant() == null) {
             throw new BadRequestException("article, format, start and participant are required");

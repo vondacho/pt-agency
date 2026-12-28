@@ -6,6 +6,18 @@ metadata:
   name: Shopping API
   version: 1.0.0
 operations:
+  # by the kinds asked for (a tag each, or together), on sale today or ever
+  'GET /articles':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
+      def tags = (query =~ "(?:^|&)tag=([^&]*)").collect { it[1].split(",") as List }.flatten()
+      def onSale = query.contains("onSale=true")
+      if (!tags.contains("PASS")) return onSale ? "The sessions on sale" : "What sessions are held of"
+      if (tags.contains("DIGITAL")) return "What is sold"
+      if (onSale) return "The passes on sale"
+      return tags.contains("SESSION") ? "Every pass and session" : "Every pass"
   'GET /articles/{id}':
     delay: 0
     dispatcher: URI_PARTS
@@ -17,7 +29,9 @@ operations:
     dispatcherRules: |
       def article = (mockRequest.getRequest().getRequestURI() =~ "articles/([^/]+)/")[0][1]
       switch (article) {
+        case "10000000-0000-0000-0000-000000000002": return "The unlimited pass opens HIIT"
         case "10000000-0000-0000-0000-000000000003": return "The unlimited pass opens Bootcamp"
+        case "10000000-0000-0000-0000-000000000004": return "The unlimited pass opens Mobility"
         case "10000000-0000-0000-0000-000000000001": return "The unlimited pass opens personal training"
         default: return mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez" ? "Lucia's passes open Zumba" : "Fabien has no Zumba"
       }

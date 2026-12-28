@@ -14,6 +14,7 @@ import { sessionRoutes } from './sessions.ts';
 import { shopRoutes } from './shop.ts';
 import { libraryRoutes } from './library.ts';
 import { trainingRoutes } from './training.ts';
+import { refused, relayed } from './refusals.ts';
 
 type Json = Record<string, any>;
 const GENDERS = new Set(['FEMALE', 'MALE']);
@@ -78,12 +79,12 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
     const participant = await participantOf(req, res);
     if (!participant.signedIn) throw problem(401, 'Please sign in.');
     requireSpa(req);
-    if (participant.id()) throw problem(409, 'Your account is already linked to a participant.');
+    if (participant.id()) throw refused(409, 'AlreadyLinked');
     const email = participant.email();
-    if (!email) throw problem(403, 'Your account has no e-mail address.');
-    if (!participant.emailVerified()) throw problem(403, 'Please confirm your e-mail address first: follow the link we sent you.');
+    if (!email) throw refused(403, 'NoEmail');
+    if (!participant.emailVerified()) throw refused(403, 'EmailNotConfirmed');
     const names = participant.names();
-    if (!names) throw problem(403, 'Your account has no first and last name.');
+    if (!names) throw refused(403, 'NoName');
     const input = checked(req.body);
     const invitation = invited(req.body.invitation);
     const gift = bodyText(req.body.gift);
@@ -102,20 +103,19 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
         // a customer the business knows by this e-mail: linked, unless another account is linked to it already
         const customer = found[0].id.id;
         if ((await zitadel.linkedTo(business, customer)).some((a) => a.userId !== account)) {
-          throw problem(409, 'Another account is linked to your participant record: please contact the agency.');
+          throw refused(409, 'RecordTaken');
         }
         linked = { participant: customer, known: true };
         if (invitation) outcome = await accept(services, req, customer, invitation, false);
       } else {
-        throw problem(409, 'Several participants have this e-mail address: please contact the agency.');
+        throw refused(409, 'SeveralRecords');
       }
       const gifted = gift ? await acceptGift(services, req, linked.participant, gift) : undefined;
       await zitadel.link(business, account, linked.participant);
       log.info(`account ${account} linked to participant ${linked.participant} (${linked.known ? 'known' : 'new'})`);
       res.status(201).json({ ...linked, invitation: outcome, gift: gifted });
     } catch (failure) {
-      throw relay(failure, (status) => (status === 400 ? 'Please check your details: the birth date, the phone number and the address.'
-        : null), 'Signing up is temporarily unavailable. Please try again later.');
+      throw relayed(failure, (status) => (status === 400 ? 'CheckDetails' : null), 'Signing up is temporarily unavailable. Please try again later.');
     }
   });
 
@@ -159,9 +159,9 @@ function checked(body: unknown): NewParticipant {
   const gender = bodyText(b.gender);
   const blank = (v: unknown) => v == null || typeof v !== 'string' || !v.trim();
   if (birth == null || gender == null || !GENDERS.has(gender) || d == null || blank(d.zip) || blank(d.city) || blank(d.country)) {
-    throw problem(400, 'Please give your birth date, your gender and your address (postcode, town, country).');
+    throw refused(400, 'DetailsMissing');
   }
-  if (birth >= today()) throw problem(400, 'The birth date must be in the past.');
+  if (birth >= today()) throw refused(400, 'BirthDatePast');
   return { salutation: bodyText(b.salutation), birth, gender, phone: bodyText(b.phone), delivery: d };
 }
 

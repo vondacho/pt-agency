@@ -15,7 +15,9 @@ mkdirSync('target/cucumber', { recursive: true });
 const run = (device) => new Promise((resolve) => {
   const child = spawn(process.execPath, [
     '--import', 'tsx', cucumber, 'features/**/*.feature', '--import', 'features/steps/**/*.ts', '--strict',
-    '--format', 'progress', '--format', `html:target/cucumber/${name}-${device}.html`, ...process.argv.slice(2),
+    '--format', 'progress', '--format', `html:target/cucumber/${name}-${device}.html`,
+    // tells Serenity/JS where scenarios end: everyone gets a new browser in the next one
+    '--format', `@serenity-js/cucumber:target/cucumber/${name}-${device}.txt`, ...process.argv.slice(2),
     // UTC: the planning's days are the same for the browser, the portal and Microcks
   ], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PTA_DEVICE: device, TZ: 'UTC' } });
   let output = '';

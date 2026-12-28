@@ -18,6 +18,8 @@ operations:
         case "20000000-0000-0000-0000-000000000001": return "Nora has an unlimited pass"
         case "20000000-0000-0000-0000-00000000000b": return "Bob has none"
         case "20000000-0000-0000-0000-00000000000c": return "Hugo was offered one session"
+        case "20000000-0000-0000-0000-00000000000d": return "Carla's group card is used up"
+        case "20000000-0000-0000-0000-000000000002": return "Julien has an unlimited pass"
         default: return "Nobody knows this client"
       }
   # whoever buys: their purchases follow Alice's; once they bought something, they are a client
@@ -34,6 +36,31 @@ operations:
       if (store.get("held:" + customer + ":" + article) != null) return "Alice holds the unlimited pass until next year"
       def trial = article == "50000000-0000-0000-0000-000000000005"
       return trial && store.get("client:" + customer) != null ? "The trial is not for Alice, a client already" : "Alice may buy the monthly pass"
+  'GET /customers/{id}/purchases/newcomer':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      return customer == "20000000-0000-0000-0000-00000000000b" && store.get("client:" + customer) == null ? "Bob never bought anything" : "Alice is a client already"
+  # what a client asked for waits until they cancel it
+  'GET /customers/{id}/subscription-requests':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      return store.get("asked:" + customer) == null ? "Bob asked for nothing" : "Bob waits for the monthly pass he asked for"
+  'POST /customers/{id}/subscription-requests':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      store.put("asked:" + (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1], "yes", 3600)
+      return "Bob asks for the monthly pass"
+  'DELETE /customers/{id}/subscription-requests/{request}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      store.delete("asked:" + (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1])
+      return "Bob asks for it no more"
   # the first payment for an article gives it (again when told again), another payment is refused: held already
   'PUT /customers/{id}/purchases/{payment}':
     delay: 0

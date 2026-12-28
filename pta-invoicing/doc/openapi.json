@@ -406,8 +406,8 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "201" : {
+            "description" : "To be paid at checkoutUrl",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -452,8 +452,8 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "201" : {
+            "description" : "To be paid at checkoutUrl",
             "content" : {
               "application/json" : {
                 "schema" : {

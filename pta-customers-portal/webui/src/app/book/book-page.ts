@@ -6,12 +6,12 @@ import { Key, t, tp } from '../i18n/i18n';
 import { titleOf, translated } from '../i18n/translated';
 import { price } from '../me/my-space.model';
 import { MyBookings, MyProfile } from '../me/my-space.service';
-import { problemDetail } from '../sessions/booking-actions.service';
+import { problemDetail, refusalCode } from '../sessions/booking-actions.service';
 import { addDays, longDay, startOfWeek, today } from '../sessions/calendar';
 import { Session, shortTime } from '../sessions/session.model';
 import { ThemeService } from '../theme/theme.service';
 import { CatalogueService } from '../shop/catalogue.service';
-import { AppointmentService, Format, refusalCode, Slot, SlotQuery } from './appointment.service';
+import { AppointmentService, Format, Slot, SlotQuery } from './appointment.service';
 
 /** pta-booking's refusals the page says in the participant's language. */
 const KNOWN_REFUSALS = ['SlotNotFree', 'NoActiveSubscription', 'OutsideHomeArea', 'AddressNeeded', 'VenueNeeded',
@@ -48,6 +48,10 @@ export class BookPage {
   protected readonly online = inject(CatalogueService).online;
   /** `cancelled` when back from Stripe's page left without paying. */
   readonly payment = input<string>();
+  /** The slot that was held for them meanwhile. */
+  readonly held = input<string>();
+  /** Whether that slot is free again; unknown until told. */
+  protected readonly freed = signal<boolean | undefined>(undefined);
   protected readonly cancelledDismissed = signal(false);
   protected readonly paying = signal(false);
   protected readonly gyms = this.api.gyms;
@@ -97,6 +101,9 @@ export class BookPage {
   protected readonly canGoBack = computed(() => this.weekStart() > this.firstWeek);
 
   constructor() {
+    effect(() => {
+      if (this.payment() === 'cancelled') void this.release(this.held());
+    });
     // a home session: the participant's address, unless they gave another one
     effect(() => {
       const delivery = this.profile.hasValue() ? this.profile.value()?.delivery : undefined;
@@ -106,6 +113,12 @@ export class BookPage {
         this.town.set(delivery.city ?? '');
       }
     });
+  }
+
+  private async release(held: string | undefined) {
+    const freed = !!held && await this.api.release(held).then(() => true, () => false);
+    this.freed.set(freed);
+    if (freed) this.slots.reload();
   }
 
   protected chooseService(id: string) {

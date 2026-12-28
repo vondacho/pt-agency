@@ -1,5 +1,6 @@
 # How Microcks serves pta-booking's examples: what chooses the example, and how long it waits before answering (delay, in
-# milliseconds). What was cancelled last is remembered (store), and no longer planned.
+# milliseconds). What was cancelled last is remembered (store), and no longer planned; so is what each client did last, and
+# the last slot taken.
 apiVersion: mocks.microcks.io/v1alpha1
 kind: APIMetadata
 metadata:
@@ -15,6 +16,14 @@ operations:
       def from = asked("from") ?: java.time.LocalDate.now()
       def to = asked("to") ?: from.plusDays(6)
       def weeks = [0, 1, 2].findAll { !java.time.LocalDate.now().plusWeeks(it).isBefore(from) && !java.time.LocalDate.now().plusWeeks(it).isAfter(to) }
+      def client = (query =~ "(?:^|&)participant=([0-9a-f-]+)")
+      if (client && client[0][1].endsWith("-000000000002")) return "Julien trains in a few hours"
+      if (client && weeks == [1]) switch (store.get("last:" + client[0][1])) {
+        case "booked the Bootcamp": return client[0][1].endsWith("c") ? "Next week, Hugo booked on the Bootcamp" : "Next week, Alice booked on the Bootcamp too"
+        case "gave up the HIIT": return "Next week, Alice's HIIT given up"
+        case "waits": return "Next week, Alice waiting for a seat"
+        default: return client[0][1].endsWith("a") ? "Next week, for Alice" : "Next week, for who booked nothing"
+      }
       def cancelled = store.get("cancelled")
       if (weeks == [0]) return cancelled == "bootcamp" ? "This week, tonight's Bootcamp cancelled" : "This week"
       if (weeks == [1]) return cancelled == "series" ? "Next week, the rest of the series cancelled" : "Next week"
@@ -22,8 +31,96 @@ operations:
       return "no example for these days"
   'GET /sessions/{id}/details':
     delay: 0
-    dispatcher: URI_PARTS
-    dispatcherRules: id
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def session = (mockRequest.getRequest().getRequestURI() =~ "sessions/([^/]+)/")[0][1][-2..-1]
+      def client = ((mockRequest.getRequest().getQueryString() ?: "") =~ "participant=([0-9a-f-]+)")
+      def last = client ? store.get("last:" + client[0][1]) : null
+      def alice = client && client[0][1].endsWith("a")
+      switch (session) {
+        case "01": return "Tonight's Bootcamp"
+        case "02": return "Tonight's Mobility"
+        case "04": return !alice ? "Next week's HIIT" : last == "gave up the HIIT" ? "Next week's HIIT, given up by Alice" : "Next week's HIIT, booked by Alice"
+        case "08": return last != "booked the Bootcamp" ? "Next week's Bootcamp" : alice ? "Next week's Bootcamp, booked by Alice" : "Next week's Bootcamp, booked by Hugo"
+        case "09": return last == "waits" ? "Next week's Mobility is full, Alice waiting" : "Next week's Mobility is full"
+        case "10": return "Julien's HIIT in a few hours"
+        default: return "no example for this session"
+      }
+  # what each client did last is remembered; doing the contrary forgets it
+  'POST /sessions/{id}/bookings/{participant}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def path = mockRequest.getRequest().getRequestURI() =~ "sessions/([^/]+)/bookings/([^/?]+)"
+      def session = path[0][1][-2..-1]
+      def client = path[0][2]
+      if (client.endsWith("b")) return "Bob has no pass for the Bootcamp"
+      if (session == "04") { store.delete("last:" + client); return "Alice books the HIIT again" }
+      store.put("last:" + client, session == "09" ? "waits" : "booked the Bootcamp", 3600)
+      return session == "09" ? "Alice waits for a seat at Mobility" : client.endsWith("c") ? "Hugo books the Bootcamp with his free session" : "Alice books the Bootcamp"
+  'DELETE /sessions/{id}/bookings/{participant}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def path = mockRequest.getRequest().getRequestURI() =~ "sessions/([^/]+)/bookings/([^/?]+)"
+      def session = path[0][1][-2..-1]
+      if (session == "10") return "It is too late for Julien to give up the HIIT"
+      if (session == "04") store.put("last:" + path[0][2], "gave up the HIIT", 3600)
+      else store.delete("last:" + path[0][2])
+      return session == "04" ? "Alice gives up the HIIT" : "Alice gives up the Bootcamp"
+  'GET /participants/{id}/bookings':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def client = (mockRequest.getRequest().getRequestURI() =~ "participants/([^/]+)/")[0][1]
+      if (client.endsWith("-000000000002")) return "Julien's next session"
+      switch (store.get("last:" + client)) {
+        case "booked the Bootcamp": return client.endsWith("c") ? "Hugo's next session" : "Alice's next sessions, with the Bootcamp"
+        case "gave up the HIIT": return "Alice's next sessions, without next week's HIIT"
+        case "waits": return "Alice's next sessions, with the one she waits for"
+        default: return client.endsWith("a") ? "Alice's next sessions" : "Bob booked nothing"
+      }
+  'GET /participants/{id}/reserved-subscriptions':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def client = (mockRequest.getRequest().getRequestURI() =~ "participants/([^/]+)/")[0][1]
+      return client.endsWith("c") && store.get("last:" + client) != null ? "Hugo's free session pays for the Bootcamp" : "Nothing is reserved for Bob"
+  # {{day}}: the same day next week, or the Friday before a weekend (Léa's hours)
+  'GET /appointments/slots':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def day = java.time.LocalDate.now().plusWeeks(1)
+      requestContext.day = day.minusDays(Math.max(0, day.getDayOfWeek().getValue() - 5)).toString()
+      switch (store.get("taken")) {
+        case "15": return "Three o'clock is taken"
+        case "16": return "Four o'clock is taken"
+        case "17": return "Five o'clock is taken"
+        default: return "Léa's free slots next week"
+      }
+  # five o'clock is offered, then found taken
+  'POST /appointments':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      def day = java.time.LocalDate.now().plusWeeks(1)
+      requestContext.day = day.minusDays(Math.max(0, day.getDayOfWeek().getValue() - 5)).toString()
+      if (asked.participant.endsWith("b")) return "Bob has no pass for a training"
+      if (!asked.start.contains("T17")) return "Alice books a training at two"
+      store.put("taken", "17", 3600)
+      return "Somebody took five o'clock meanwhile"
+  'POST /appointments/holds':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      def day = java.time.LocalDate.now().plusWeeks(1)
+      requestContext.day = day.minusDays(Math.max(0, day.getDayOfWeek().getValue() - 5)).toString()
+      def hour = asked.start.contains("T16") ? "16" : "15"
+      store.put("taken", hour, 3600)
+      return hour == "16" ? "Four o'clock is held for Bob, who goes to pay" : "Three o'clock is held for Bob, who goes to pay"
   'GET /sessions/{id}/bookings':
     delay: 0
     dispatcher: URI_PARTS
@@ -52,4 +149,5 @@ operations:
     dispatcherRules: |
       def slot = (mockRequest.getRequest().getRequestURI() =~ "appointments/([^/]+)/hold")[0][1]
       store.put("free:" + slot, "true", 3600)
+      store.delete("taken")
       return "Bob gives up the slot held for him"

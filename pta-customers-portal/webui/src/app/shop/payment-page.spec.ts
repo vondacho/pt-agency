@@ -102,6 +102,12 @@ describe('PaymentPage', () => {
     expect(failed.page.textContent).toContain('request it instead');
   });
 
+  it.each(['EXPIRED', 'FAILED'] as const)('leads back to booking when a training was not paid (%s)', async status => {
+    const { page } = await render({ ...payment(status), appointment: true });
+    expect(page.querySelector('a[href="/book"]')?.textContent).toBe('Choose another slot');
+    expect(page.querySelector('a[href="/shop"]')).toBeNull();
+  });
+
   it('asks again until the payment is settled', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const { fixture, page } = await render(payment('PENDING'));

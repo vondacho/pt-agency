@@ -1,7 +1,8 @@
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { t } from '../i18n/i18n';
+import { en } from '../i18n/en';
+import { Key, t } from '../i18n/i18n';
 
 /** Marks state-changing API calls as coming from the SPA (CSRF protection, checked by pta-www). */
 export const ptaRequestHeader: HttpInterceptorFn = (request, next) =>
@@ -36,13 +37,21 @@ export class BookingActions {
   }
 }
 
-/** The problem detail sent by pta-www, or a generic message. */
+/** The code of a refusal, to say it in the participant's language. */
+export function refusalCode(error: unknown): string | undefined {
+  const code = error instanceof HttpErrorResponse ? (error.error as { code?: unknown } | null)?.code : undefined;
+  return typeof code === 'string' ? code : undefined;
+}
+
+/** Why the server refused, in the visitor's language: by its code, else a general message, never the server's English. */
 export function problemDetail(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 401) return t('common.sessionExpired');
-    const { detail, code } = (error.error ?? {}) as { detail?: unknown; code?: unknown };
-    if (code === 'FreePassReserved') return t('common.freePassReserved');
-    if (typeof detail === 'string' && detail) return detail;
+    const code = refusalCode(error);
+    if (code && Object.hasOwn(en.refusals, code)) {
+      return t(`refusals.${code}` as Key, (error.error as { values?: Record<string, string | number> }).values);
+    }
+    if (error.status === 502) return t('refusals.Unavailable');
   }
   return t('common.failed');
 }

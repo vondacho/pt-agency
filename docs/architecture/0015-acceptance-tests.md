@@ -23,7 +23,8 @@ services by answers written by hand, which nothing compared with what those serv
   A contract has one title in every profile: it is the name the examples are found by.
 - **On the portals, Cucumber with Serenity/JS (Screenplay) and Playwright** (`pta-<portal>/features`): the portal's own
   server and pages, someone signed in already, the services played by the same Microcks files, on a computer's and a
-  phone's screen. What portals share is in `pta-acceptance`.
+  phone's screen. What portals share is in `pta-acceptance`. Paying is done on a page of ours, played at the address the
+  examples give: Stripe's own page belongs to the full journeys.
 - **What a person does shows afterwards**: Microcks remembers a cancellation, a purchase or a payment, as told in the
   service's `metadata.yaml`.
 - **Stripe is played too**, from the part of its public contract we call (`pta-invoicing/src/test/resources/stripe`),
@@ -35,7 +36,7 @@ services by answers written by hand, which nothing compared with what those serv
 - **pta-invoicing's technical tests keep WireMock**: they check what was sent to the other services and to Stripe (the
   amount, the key, how many times), and Microcks does not keep what the calls it received contained.
 - **One module after the other**: pta-booking, the back office, pta-customer, pta-invoicing, pta-shopping, pta-tenant,
-  pta-training, then the other portals.
+  pta-training, the customers' portal, then the other portals.
 
 ## Consequences
 

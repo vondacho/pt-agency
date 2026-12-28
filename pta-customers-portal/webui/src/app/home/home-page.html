@@ -89,6 +89,8 @@
               </div>
               @if (s.offered) {
                 <span class="badge is-active">{{ t(s.reserved ? 'home.reserved' : 'home.offered') }}</span>
+              } @else if (s.sessions === 0) {
+                <span class="badge is-warning">{{ t('home.usedUp') }} · <a routerLink="/shop">{{ t('home.buyAnother') }}</a></span>
               } @else if (s.expiresSoon) {
                 <span class="badge is-warning">{{ t('home.endsSoon') }} · <a routerLink="/shop">{{ t('home.renew') }}</a></span>
               } @else if (s.upcoming) {

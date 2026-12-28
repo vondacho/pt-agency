@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { BookingActions, problemDetail } from './booking-actions.service';
+import { BookingActions, problemDetail, refusalCode } from './booking-actions.service';
 import { bookingActionFor, Me, participantBookingLabel, Session } from './session.model';
 import { ThemeService } from '../theme/theme.service';
 import { t } from '../i18n/i18n';
@@ -37,7 +37,7 @@ export class SessionActions {
     !this.cancellationOpen() && this.session().participantBooking === 'DONE');
   protected readonly yourBooking = computed(() => participantBookingLabel(this.session()));
   protected readonly pending = signal(false);
-  protected readonly error = signal<string | null>(null);
+  protected readonly error = signal<{ text: string; noPass: boolean } | null>(null);
 
   protected async run(kind: 'book' | 'cancel') {
     this.pending.set(true);
@@ -50,7 +50,7 @@ export class SessionActions {
       }
       this.changed.emit();
     } catch (e) {
-      this.error.set(problemDetail(e));
+      this.error.set({ text: problemDetail(e), noPass: refusalCode(e) === 'NoActiveSubscription' });
     } finally {
       this.pending.set(false);
     }

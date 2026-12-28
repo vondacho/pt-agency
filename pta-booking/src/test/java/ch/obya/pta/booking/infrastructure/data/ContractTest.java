@@ -7,16 +7,19 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import jakarta.inject.Inject;
 
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -29,14 +32,22 @@ import io.github.microcks.testcontainers.model.TestRequest;
 import io.github.microcks.testcontainers.model.TestRunnerType;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
+import io.smallrye.mutiny.Multi;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
+import ch.obya.pta.booking.domain.aggregate.Session;
 import ch.obya.pta.booking.domain.entity.Booking;
+import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.vo.Format;
+import ch.obya.pta.booking.domain.vo.InstructorId;
+import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument;
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -60,6 +71,10 @@ class ContractTest {
 
     @Inject
     SeedWriter seeds;
+    @Inject
+    SessionRepository repository;
+    @Inject
+    Tenants tenants;
 
     @BeforeAll
     static void start() throws Exception {
@@ -80,6 +95,7 @@ class ContractTest {
     Stream<DynamicTest> answers_follow_the_contract() {
         return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
             plan();
+            operations().get(operation).keySet().forEach(example -> before(example).forEach(step -> step.ask(real())));
             Testcontainers.exposeHostPorts(service.getPort());
             var result = MICROCKS.testEndpoint(new TestRequest.Builder()
                     .serviceId(API + ":" + VERSION)
@@ -99,12 +115,24 @@ class ContractTest {
                     plan();
                     var cancelled = cancelledIn(example.getKey());
                     if (example.getKey().equals("The slot is not held for Bob any more")) givenUpInMicrocks(id(7));
-                    var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
-                    var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
+                    before(example.getKey()).forEach(step -> {
+                        step.ask(real());
+                        step.ask(played());
+                    });
+                    var mock = call(played(), operation.getKey(), example.getValue());
+                    var real = call(real(), operation.getKey(), example.getValue());
+                    forgetInMicrocks();
                     assertThat(real.statusCode()).isEqualTo(mock.statusCode());
                     if (mock.statusCode() == 204) return;
                     var said = JSON.readTree(mock.asString());
                     var answered = JSON.readTree(real.asString());
+                    if (mock.statusCode() == 201 && operation.getKey().startsWith("POST /appointments")) {
+                        // each training has its own
+                        for (var own : List.of("id", "meetingUrl")) {
+                            assertThat(answered.get(own)).isNotNull();
+                            ((ObjectNode) said).remove(own);
+                        }
+                    }
                     assertThat(holds(answered, said)).as("answered %s, the example says %s", answered, said).isTrue();
                     // what it leaves out because it was cancelled is not there either
                     assertThat(real.asString()).doesNotContain(cancelled);
@@ -126,8 +154,87 @@ class ContractTest {
         held.heldFor = BOB;
         held.heldUntil = Instant.now().plus(Duration.ofMinutes(30));
         sessions.add(held);
+        sessions.add(booked(session(8, DevSeed.BOOTCAMP, "Bootcamp", today.plusWeeks(1), "18:00", "19:00", "City park", 20), DevSeed.PARC, NORA));
+        sessions.add(booked(session(9, DevSeed.MOBILITY, "Mobility & stretching", today.plusWeeks(1), "12:00", "13:00", "Studio A", 1), DevSeed.STUDIO, NORA));
+        // a small group HIIT can be given up until 12 hours before
+        var soon = LocalDateTime.now().plusHours(6);
+        sessions.add(booked(DevSeed.session(id(10), DevSeed.HIIT, "Small group HIIT", soon.toLocalDate(), "%02d:00".formatted(soon.getHour()),
+                "%02d:45".formatted(soon.getHour()), 45, "Studio B", 1, 5), DevSeed.STUDIO, JULIEN));
         sessions.subList(2, 5).forEach(s -> s.seriesId = "e5000000-0000-0000-0000-000000000001");
         seeds.sessions(sessions).await().indefinitely();
+        freeAfternoon();
+    }
+
+    /** The other tests count the sessions of the same business. */
+    @AfterEach
+    void unplan() {
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> Multi.createFrom().range(1, 11)
+                .onItem().transformToUniAndConcatenate(n -> repository.remove(new SessionId(UUID.fromString(id(n))))).collect().last())
+                .await().indefinitely();
+        freeAfternoon();
+    }
+
+    /** Nothing is booked with Léa on the day of the trainings. */
+    private void freeAfternoon() {
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> repository.findInAgendaOf(new InstructorId(UUID.fromString(DevSeed.LEA)), trainings(), trainings())
+                .flatMap(all -> Multi.createFrom().iterable(all).filter(Session::isAppointment)
+                        .onItem().transformToUniAndConcatenate(s -> repository.remove(s.id())).collect().last())).await().indefinitely();
+    }
+
+    /** The day of the trainings: the same day next week, or the Friday before a weekend. */
+    private static LocalDate trainings() {
+        var day = LocalDate.now().plusWeeks(1);
+        return day.minusDays(Math.max(0, day.getDayOfWeek().getValue() - 5));
+    }
+
+    /** What is asked before an example, from pta-booking and from Microcks playing it. */
+    private record Step(String method, String path, String body) {
+        void ask(String base) {
+            var request = RestAssured.given().header("X-PTA-Tenant", DevSeed.FABIEN);
+            if (body != null) request.contentType("application/json").body(body);
+            request.request(method, base + path);
+        }
+    }
+
+    private static List<Step> before(String example) {
+        return switch (example) {
+            case "Next week, Alice booked on the Bootcamp too", "Next week's Bootcamp, booked by Alice", "Alice's next sessions, with the Bootcamp",
+                    "Alice gives up the Bootcamp" -> List.of(new Step("POST", seat(8, ALICE), null));
+            case "Next week, Hugo booked on the Bootcamp", "Next week's Bootcamp, booked by Hugo", "Hugo's next session",
+                    "Hugo's free session pays for the Bootcamp" -> List.of(new Step("POST", seat(8, HUGO), null));
+            case "Next week, Alice waiting for a seat", "Next week's Mobility is full, Alice waiting",
+                    "Alice's next sessions, with the one she waits for" -> List.of(new Step("POST", seat(9, ALICE), null));
+            case "Next week, Alice's HIIT given up", "Next week's HIIT, given up by Alice", "Alice's next sessions, without next week's HIIT",
+                    "Alice books the HIIT again" -> List.of(new Step("DELETE", seat(4, ALICE), null));
+            case "Three o'clock is taken" -> List.of(new Step("POST", "/appointments/holds", training(15, BOB)));
+            case "Four o'clock is taken" -> List.of(new Step("POST", "/appointments/holds", training(16, BOB)));
+            // Microcks finds it taken when Alice asks for it, whoever took it
+            case "Five o'clock is taken" -> List.of(new Step("POST", "/appointments", training(17, NORA)), new Step("POST", "/appointments", training(17, ALICE)));
+            case "Somebody took five o'clock meanwhile" -> List.of(new Step("POST", "/appointments", training(17, NORA)));
+            default -> List.of();
+        };
+    }
+
+    private static String seat(int session, String participant) {
+        return "/sessions/" + id(session) + "/bookings/" + participant;
+    }
+
+    private static String training(int hour, String participant) {
+        return JSON.writeValueAsString(Map.of("article", DevSeed.PERSONAL, "format", "REMOTE", "start", trainings() + "T" + hour + ":00:00", "participant", participant));
+    }
+
+    /** Microcks remembers what the clients did: the next example starts anew, as pta-booking does with its plan. */
+    private static void forgetInMicrocks() {
+        for (var participant : List.of(ALICE, HUGO, NORA)) new Step("DELETE", seat(8, participant), null).ask(played());
+        new Step("DELETE", "/appointments/" + id(99) + "/hold?participant=" + BOB, null).ask(played());
+    }
+
+    private String real() {
+        return service.toString().replaceAll("/$", "");
+    }
+
+    private static String played() {
+        return MICROCKS.getRestMockEndpoint(API, VERSION);
     }
 
     /** Cancels, in pta-booking and in Microcks, what the example says was; the sessions then gone. */
@@ -150,6 +257,8 @@ class ContractTest {
 
     private static final String ALICE = "20000000-0000-0000-0000-00000000000a";
     private static final String BOB = "20000000-0000-0000-0000-00000000000b";
+    private static final String HUGO = "20000000-0000-0000-0000-00000000000c";
+    private static final String JULIEN = "20000000-0000-0000-0000-000000000002";
     private static final String NORA = "20000000-0000-0000-0000-000000000001";
 
     private static String id(int number) {
@@ -188,8 +297,13 @@ class ContractTest {
 
     /** The examples, the days they ask for written out: Microcks fills in {@code {{now(…)}}} in answers only. */
     private static String examples() throws IOException {
-        return Pattern.compile("(?m)^( +(?:from|to): )'\\{\\{now\\(yyyy-MM-dd(?:,(\\d+)d)?\\)}}'$").matcher(Files.readString(EXAMPLES))
-                .replaceAll(day -> day.group(1) + "'" + LocalDate.now().plusDays(day.group(2) == null ? 0 : Long.parseLong(day.group(2))) + "'");
+        return Pattern.compile("(?m)^( +(?:from|to): )'\\{\\{now\\(yyyy-MM-dd(?:,(\\d+)([dH]))?\\)}}'$").matcher(Files.readString(EXAMPLES))
+                .replaceAll(day -> {
+                    var in = day.group(2) == null ? 0 : Long.parseLong(day.group(2));
+                    return day.group(1) + "'" + ("H".equals(day.group(3)) ? LocalDateTime.now().plusHours(in).toLocalDate() : LocalDate.now().plusDays(in)) + "'";
+                })
+                // the day a training is asked for
+                .replaceAll("(?m)^( +body: \\{ article: .*)\\{\\{day}}", "$1" + trainings());
     }
 
     /** Whether {@code answer} has every value of {@code example}: an example may leave some out; in a list, in any order. */

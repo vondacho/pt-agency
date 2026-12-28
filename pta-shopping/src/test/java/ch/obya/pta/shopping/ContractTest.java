@@ -5,6 +5,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -69,7 +70,7 @@ class ContractTest {
                     .serviceId(API + ":" + VERSION)
                     .runnerType(TestRunnerType.OPEN_API_SCHEMA.name())
                     .testEndpoint("http://host.testcontainers.internal:" + service.getPort())
-                    .filteredOperations(java.util.List.of(operation))
+                    .filteredOperations(List.of(operation))
                     .timeout(Duration.ofSeconds(10)).build());
             assertThat(result.isSuccess()).as(() -> JSON.writeValueAsString(result.getTestCaseResults())).isTrue();
         }));
@@ -92,10 +93,10 @@ class ContractTest {
     private static Response call(String base, String operation, Example example) {
         var method = operation.substring(0, operation.indexOf(' '));
         var path = operation.substring(operation.indexOf(' ') + 1);
-        var query = new java.util.HashMap<String, String>();
+        var query = new java.util.HashMap<String, List<String>>();
         for (var p : example.parameters().entrySet()) {
             if (path.contains("{" + p.getKey() + "}")) path = path.replace("{" + p.getKey() + "}", p.getValue());
-            else query.put(p.getKey(), p.getValue());
+            else query.put(p.getKey(), List.of(p.getValue().split(","))); // several kinds: a tag each
         }
         return RestAssured.given().headers(example.headers()).queryParams(query).request(method, base + path);
     }

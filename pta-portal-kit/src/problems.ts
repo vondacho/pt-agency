@@ -18,13 +18,14 @@ const TITLES: Record<number, string> = {
 
 /**
  * A problem document (RFC 9457) for the SPA: {@code title}, {@code status}, {@code detail} said to the user, and the
- * service's {@code code} when the SPA says it in the user's language.
+ * service's {@code code} when the SPA says it in the user's language, with the {@code values} it says (e.g. hours).
  */
 export class Problem extends Error {
   constructor(
     readonly status: number,
     readonly detail: string,
     readonly code?: string,
+    readonly values?: Record<string, string | number>,
   ) {
     super(detail);
   }
@@ -32,6 +33,7 @@ export class Problem extends Error {
   body(): Record<string, unknown> {
     const body: Record<string, unknown> = { title: TITLES[this.status] ?? 'Error', status: this.status, detail: this.detail };
     if (this.code) body.code = this.code;
+    if (this.values) body.values = this.values;
     return body;
   }
 }

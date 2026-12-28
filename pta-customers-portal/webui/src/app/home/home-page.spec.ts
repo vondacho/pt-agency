@@ -201,4 +201,19 @@ describe('HomePage', () => {
     expect(badge.textContent).toContain('Ends soon');
     expect(badge.querySelector('a')?.getAttribute('href')).toBe('/shop');
   });
+
+  it('tells that a pass is used up, and links to the shop', async () => {
+    const fixture = await render({ authenticated: true, name: 'Carla', linked: true });
+    http.expectOne('/api/me/bookings').flush([]);
+    http.expectOne('/api/me/subscriptions').flush({
+      subscriptions: [{ id: 's1', articleId: 'card', name: 'Group card', from: '2026-11-01', to: '2027-10-31', sessions: 0, expiresSoon: true, upcoming: false }],
+      requests: [],
+    });
+    http.expectOne('/api/me/profile').flush({ firstName: 'Carla' });
+    await settle(fixture);
+    fixture.detectChanges();
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('.subscription .badge') as HTMLElement;
+    expect(badge.textContent).toContain('Used up');
+    expect(badge.querySelector('a')?.getAttribute('href')).toBe('/shop');
+  });
 });

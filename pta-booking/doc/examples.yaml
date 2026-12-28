@@ -5,6 +5,10 @@
 # The planning: tonight, Mobility (Nora), a small group HIIT (Alice) and a Bootcamp (Alice and Nora); the HIIT comes back the two
 # weeks after (Alice). Cancelling changes what is planned (metadata.yaml), as in pta-booking. Bob is paying for a personal
 # training, its slot held for him.
+#
+# Next week, for the clients' own site: a Bootcamp with free seats, a Mobility class whose only seat is Nora's, the HIIT;
+# Julien trains in a few hours, too late to give it up. Alice and Julien have an unlimited pass, Hugo a free Bootcamp, Bob
+# nothing. Léa has free slots for a training next week, {{day}} (the same day next week, or the Friday before a weekend).
 apiVersion: mocks.microcks.io/v1alpha1
 kind: APIExamples
 metadata:
@@ -85,6 +89,109 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+    Next week, for Alice:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000009, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,7d)}}', start: '12:00:00', stop: '13:00:00', location: Studio A, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true }
+          - { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 1, availableSeats: 19, waitlisted: 0, confirmed: true }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+    Next week, Alice booked on the Bootcamp too:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000009, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,7d)}}', start: '12:00:00', stop: '13:00:00', location: Studio A, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true }
+          - { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+    Next week, Alice's HIIT given up:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000009, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,7d)}}', start: '12:00:00', stop: '13:00:00', location: Studio A, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true }
+          - { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 1, availableSeats: 19, waitlisted: 0, confirmed: true }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 0, availableSeats: 5, waitlisted: 0, confirmed: false, series: e5000000-0000-0000-0000-000000000001 }
+    Next week, Alice waiting for a seat:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000009, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,7d)}}', start: '12:00:00', stop: '13:00:00', location: Studio A, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 1, confirmed: true, participantBooking: WAITING }
+          - { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 1, availableSeats: 19, waitlisted: 0, confirmed: true }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+    Next week, for who booked nothing:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+          participant: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000009, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,7d)}}', start: '12:00:00', stop: '13:00:00', location: Studio A, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true }
+          - { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 1, availableSeats: 19, waitlisted: 0, confirmed: true }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001 }
+    Next week, Hugo booked on the Bootcamp:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+          participant: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000009, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,7d)}}', start: '12:00:00', stop: '13:00:00', location: Studio A, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true }
+          - { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001 }
+    Julien trains in a few hours:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,6H)}}'
+          to: '{{now(yyyy-MM-dd,6H)}}'
+          participant: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000010, title: Small group HIIT, day: '{{now(yyyy-MM-dd,6H)}}', start: '{{now(HH,6H)}}:00:00', stop: '{{now(HH,6H)}}:45:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, participantBooking: DONE }
   'GET /sessions/{id}/details':
     Tonight's Bootcamp:
       request:
@@ -125,6 +232,134 @@ operations:
           session: { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, series: e5000000-0000-0000-0000-000000000001 }
           articleId: 10000000-0000-0000-0000-000000000002
           instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+    Next week's Bootcamp:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000008
+          participant: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 1, availableSeats: 19, waitlisted: 0, confirmed: true }
+          articleId: 10000000-0000-0000-0000-000000000003
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+          cancellationHours: 12
+          cancellableUntil: '{{now(yyyy-MM-dd,7d)}}T06:00:00'
+    Next week's Bootcamp, booked by Alice:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000008
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          articleId: 10000000-0000-0000-0000-000000000003
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+          cancellationHours: 12
+          cancellableUntil: '{{now(yyyy-MM-dd,7d)}}T06:00:00'
+    Next week's Bootcamp, booked by Hugo:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000008
+          participant: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          articleId: 10000000-0000-0000-0000-000000000003
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+          cancellationHours: 12
+          cancellableUntil: '{{now(yyyy-MM-dd,7d)}}T06:00:00'
+    Next week's HIIT, booked by Alice:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+          articleId: 10000000-0000-0000-0000-000000000002
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+          cancellationHours: 12
+          cancellableUntil: '{{now(yyyy-MM-dd,7d)}}T08:00:00'
+    Next week's HIIT, given up by Alice:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 0, availableSeats: 5, waitlisted: 0, confirmed: false, series: e5000000-0000-0000-0000-000000000001 }
+          articleId: 10000000-0000-0000-0000-000000000002
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+          cancellationHours: 12
+          cancellableUntil: '{{now(yyyy-MM-dd,7d)}}T08:00:00'
+    Next week's Mobility is full:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000009
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000009, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,7d)}}', start: '12:00:00', stop: '13:00:00', location: Studio A, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true }
+          articleId: 10000000-0000-0000-0000-000000000004
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+          cancellationHours: 6
+          cancellableUntil: '{{now(yyyy-MM-dd,7d)}}T06:00:00'
+    Next week's Mobility is full, Alice waiting:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000009
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000009, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,7d)}}', start: '12:00:00', stop: '13:00:00', location: Studio A, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 1, confirmed: true, participantBooking: WAITING }
+          articleId: 10000000-0000-0000-0000-000000000004
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+          cancellationHours: 6
+          cancellableUntil: '{{now(yyyy-MM-dd,7d)}}T06:00:00'
+    Julien's HIIT in a few hours:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000010
+          participant: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000010, title: Small group HIIT, day: '{{now(yyyy-MM-dd,6H)}}', start: '{{now(HH,6H)}}:00:00', stop: '{{now(HH,6H)}}:45:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          articleId: 10000000-0000-0000-0000-000000000002
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+          cancellationHours: 12
+          cancellableUntil: '{{now(yyyy-MM-dd,-6H)}}T{{now(HH,-6H)}}:00:00'
   'GET /sessions/{id}/bookings':
     Tonight's Bootcamp:
       request:
@@ -246,3 +481,326 @@ operations:
           X-PTA-Tenant: fabien-gerard
       response:
         status: '204'
+  'POST /sessions/{id}/bookings/{participant}':
+    Alice books the Bootcamp:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000008
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { session: { id: ec000000-0000-0000-0000-000000000008 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
+    Hugo books the Bootcamp with his free session:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000008
+          participant: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { session: { id: ec000000-0000-0000-0000-000000000008 }, participant: { id: 20000000-0000-0000-0000-00000000000c }, status: DONE }
+    Alice waits for a seat at Mobility:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000009
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { session: { id: ec000000-0000-0000-0000-000000000009 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: WAITING }
+    Alice books the HIIT again:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { session: { id: ec000000-0000-0000-0000-000000000004 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
+    Bob has no pass for the Bootcamp:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000008
+          participant: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '422'
+        mediaType: application/problem+json
+        body: { status: 422, code: NoActiveSubscription }
+  'DELETE /sessions/{id}/bookings/{participant}':
+    Alice gives up the HIIT:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
+    Alice gives up the Bootcamp:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000008
+          participant: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
+    It is too late for Julien to give up the HIIT:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000010
+          participant: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '422'
+        mediaType: application/problem+json
+        body: { status: 422, code: CancellationClosed }
+  'GET /participants/{id}/bookings':
+    Alice's next sessions:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          from: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000003, title: Small group HIIT, day: '{{now(yyyy-MM-dd)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000001, title: Bootcamp, day: '{{now(yyyy-MM-dd)}}', start: '21:00:00', stop: '22:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000005, title: Small group HIIT, day: '{{now(yyyy-MM-dd,14d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+    Alice's next sessions, with the Bootcamp:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          from: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000003, title: Small group HIIT, day: '{{now(yyyy-MM-dd)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000001, title: Bootcamp, day: '{{now(yyyy-MM-dd)}}', start: '21:00:00', stop: '22:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000005, title: Small group HIIT, day: '{{now(yyyy-MM-dd,14d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+    Alice's next sessions, without next week's HIIT:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          from: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000003, title: Small group HIIT, day: '{{now(yyyy-MM-dd)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000001, title: Bootcamp, day: '{{now(yyyy-MM-dd)}}', start: '21:00:00', stop: '22:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000005, title: Small group HIIT, day: '{{now(yyyy-MM-dd,14d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+    Alice's next sessions, with the one she waits for:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          from: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000003, title: Small group HIIT, day: '{{now(yyyy-MM-dd)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000001, title: Bootcamp, day: '{{now(yyyy-MM-dd)}}', start: '21:00:00', stop: '22:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000009, title: Mobility & stretching, day: '{{now(yyyy-MM-dd,7d)}}', start: '12:00:00', stop: '13:00:00', location: Studio A, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 1, confirmed: true, participantBooking: WAITING }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000005, title: Small group HIIT, day: '{{now(yyyy-MM-dd,14d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001, participantBooking: DONE }
+    Hugo's next session:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000c
+          from: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000008, title: Bootcamp, day: '{{now(yyyy-MM-dd,7d)}}', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 2, availableSeats: 18, waitlisted: 0, confirmed: true, participantBooking: DONE }
+    Julien's next session:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-000000000002
+          from: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000010, title: Small group HIIT, day: '{{now(yyyy-MM-dd,6H)}}', start: '{{now(HH,6H)}}:00:00', stop: '{{now(HH,6H)}}:45:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, participantBooking: DONE }
+    Bob booked nothing:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+          from: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+  'GET /participants/{id}/reserved-subscriptions':
+    Hugo's free session pays for the Bootcamp:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - 40000000-0000-0000-0000-00000000000c
+    Nothing is reserved for Bob:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+  'GET /appointments/slots':
+    Léa's free slots next week:
+      request:
+        parameters:
+          article: 10000000-0000-0000-0000-000000000001
+          format: REMOTE
+          from: '{{now(yyyy-MM-dd,5d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { start: '{{day}}T14:00:00', end: '{{day}}T15:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+          - { start: '{{day}}T15:00:00', end: '{{day}}T16:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+          - { start: '{{day}}T16:00:00', end: '{{day}}T17:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+          - { start: '{{day}}T17:00:00', end: '{{day}}T18:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+    Three o'clock is taken:
+      request:
+        parameters:
+          article: 10000000-0000-0000-0000-000000000001
+          format: REMOTE
+          from: '{{now(yyyy-MM-dd,5d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { start: '{{day}}T14:00:00', end: '{{day}}T15:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+          - { start: '{{day}}T16:00:00', end: '{{day}}T17:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+          - { start: '{{day}}T17:00:00', end: '{{day}}T18:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+    Four o'clock is taken:
+      request:
+        parameters:
+          article: 10000000-0000-0000-0000-000000000001
+          format: REMOTE
+          from: '{{now(yyyy-MM-dd,5d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { start: '{{day}}T14:00:00', end: '{{day}}T15:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+          - { start: '{{day}}T15:00:00', end: '{{day}}T16:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+          - { start: '{{day}}T17:00:00', end: '{{day}}T18:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+    Five o'clock is taken:
+      request:
+        parameters:
+          article: 10000000-0000-0000-0000-000000000001
+          format: REMOTE
+          from: '{{now(yyyy-MM-dd,5d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { start: '{{day}}T14:00:00', end: '{{day}}T15:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+          - { start: '{{day}}T15:00:00', end: '{{day}}T16:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+          - { start: '{{day}}T16:00:00', end: '{{day}}T17:00:00', instructor: 60000000-0000-0000-0000-000000000001 }
+  'POST /appointments':
+    Alice books a training at two:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { article: 10000000-0000-0000-0000-000000000001, format: REMOTE, start: '{{day}}T14:00:00', participant: 20000000-0000-0000-0000-00000000000a, people: 1 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: '{{uuid()}}', title: Personal training, day: '{{day}}', start: '14:00:00', stop: '15:00:00', location: Online, format: REMOTE, people: 1, meetingUrl: 'https://meet.test/pta-training', confirmed: true, participantBooking: DONE }
+    Somebody took five o'clock meanwhile:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { article: 10000000-0000-0000-0000-000000000001, format: REMOTE, start: '{{day}}T17:00:00', participant: 20000000-0000-0000-0000-00000000000a, people: 1 }
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: SlotNotFree }
+    Bob has no pass for a training:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { article: 10000000-0000-0000-0000-000000000001, format: REMOTE, start: '{{day}}T14:00:00', participant: 20000000-0000-0000-0000-00000000000b, people: 1 }
+      response:
+        status: '422'
+        mediaType: application/problem+json
+        body: { status: 422, code: NoActiveSubscription }
+  'POST /appointments/holds':
+    Three o'clock is held for Bob, who goes to pay:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { article: 10000000-0000-0000-0000-000000000001, format: REMOTE, start: '{{day}}T15:00:00', participant: 20000000-0000-0000-0000-00000000000b, people: 1 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: '{{uuid()}}', title: Personal training, day: '{{day}}', start: '15:00:00', stop: '16:00:00', location: Online, format: REMOTE, people: 1, meetingUrl: 'https://meet.test/pta-training' }
+    Four o'clock is held for Bob, who goes to pay:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { article: 10000000-0000-0000-0000-000000000001, format: REMOTE, start: '{{day}}T16:00:00', participant: 20000000-0000-0000-0000-00000000000b, people: 1 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: '{{uuid()}}', title: Personal training, day: '{{day}}', start: '16:00:00', stop: '17:00:00', location: Online, format: REMOTE, people: 1, meetingUrl: 'https://meet.test/pta-training' }

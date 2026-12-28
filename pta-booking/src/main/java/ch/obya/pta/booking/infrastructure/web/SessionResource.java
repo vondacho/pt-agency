@@ -11,6 +11,11 @@ import jakarta.ws.rs.*;
 
 import ch.obya.pta.booking.domain.entity.Booking;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestQuery;
 import ch.obya.pta.common.infrastructure.web.HttpProblem;
@@ -302,6 +307,9 @@ public class SessionResource {
     @ResponseStatus(201)
     @POST
     @Path("{id}/bookings/{participant}")
+    @APIResponseSchema(value = BookingDto.class, responseCode = "201", responseDescription = "Booked, or on the waiting list")
+    @APIResponse(responseCode = "422", description = "NoActiveSubscription, or FreePassReserved: nothing they hold pays for it",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<BookingDto> book(SessionId id, ParticipantId participant) {
         return bookingService.book(id, participant).map(BookingDto::from);
     }
@@ -309,6 +317,9 @@ public class SessionResource {
     @ResponseStatus(204)
     @DELETE
     @Path("{id}/bookings/{participant}")
+    @APIResponse(responseCode = "204", description = "Given up")
+    @APIResponse(responseCode = "422", description = "CancellationClosed: too late",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Void> cancel(SessionId id, ParticipantId participant) {
         return bookingService.cancel(id, participant);
     }

@@ -11,10 +11,14 @@
     "build:server": "pta-portal-build",
     "start": "NODE_ENV=production node --enable-source-maps dist/server.mjs",
     "test": "tsc --noEmit && vitest run",
-    "test:webui": "npm --prefix webui test"
+    "test:webui": "npm --prefix webui test",
+    "test:acceptance": "pta-acceptance"
   },
   "dependencies": {
     "@pta/portal-kit": "0.1.0",
     "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@pta/acceptance": "0.1.0"
   }
 }

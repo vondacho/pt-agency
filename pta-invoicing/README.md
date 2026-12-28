@@ -90,7 +90,8 @@ A client without a pass pays for the session itself: pta-booking holds the slot 
 slot (`POST /appointments/{id}/confirm` on pta-booking). Nothing to do by hand:
 
 - the slot lost meanwhile (the hold expired and someone booked it): the payment is refunded at once (Stripe refund);
-- the checkout abandoned: the hold is set free;
+- the checkout abandoned: the hold is set free once its time is over, or at once when the client comes back to the site by
+  Stripe's back link; whoever pays all the same afterwards is refunded;
 - the session cancelled in time: pta-booking publishes `PaidBookingCancelled` on NATS JetStream (stream `PTA_BOOKING`,
   subject `pta.booking.PaidBookingCancelled`), consumed here by the durable consumer `pta-invoicing`: the payment is
   refunded, once.
@@ -135,6 +136,8 @@ coach's own.
 and pta-booking's events, and writes `target/cucumber/pta-invoicing.html`. pta-shopping, pta-tenant, pta-customer,
 pta-booking and pta-training are played by Microcks from their `doc`, Stripe from the part of its contract used here
 (`src/test/resources/stripe`; [why](../docs/architecture/0015-acceptance-tests.md)): no key, no call to Stripe.
+`ContractTest` checks that the service answers what [its examples](doc/examples.yaml) say: Microcks plays them to the
+customers' portal's scenarios.
 
 ## Several businesses
 

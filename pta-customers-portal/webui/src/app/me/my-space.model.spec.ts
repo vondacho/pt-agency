@@ -24,6 +24,12 @@ describe('shop offer', () => {
     expect(offerFor(item, alice, { subscriptions: [owned], requests: [] })).toEqual({ kind: 'owned', until: '2026-12-31' });
     expect(offerFor(item, alice, { subscriptions: [{ ...owned, expiresSoon: true }], requests: [] })).toEqual({ kind: 'request' });
   });
+
+  it('offers a used-up pass again, unless another one follows', () => {
+    const card = { id: 's', articleId: 'monthly', name: 'Card', from: '2026-11-01', to: '2027-10-31', sessions: 0, expiresSoon: false, upcoming: false };
+    expect(offerFor(item, alice, { subscriptions: [card], requests: [] })).toEqual({ kind: 'request' });
+    expect(offerFor(item, alice, { subscriptions: [card, { ...card, id: 't', sessions: 3 }], requests: [] })).toEqual({ kind: 'owned', until: '2027-10-31' });
+  });
 });
 
 describe('formats', () => {

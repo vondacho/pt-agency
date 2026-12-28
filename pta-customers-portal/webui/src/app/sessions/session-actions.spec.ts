@@ -100,13 +100,25 @@ describe('SessionActions', () => {
     const card = render(alice);
     button().click();
     http.expectOne('/api/sessions/f0000000-0000-0000-0000-000000000001/booking').flush(
-      { status: 422, detail: 'You have no active subscription valid for this session.' },
+      { status: 422, code: 'NoActiveSubscription', detail: 'x' },
       { status: 422, statusText: 'Unprocessable Content' });
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(card.querySelector('[role="alert"]')?.textContent).toBe('You have no active subscription valid for this session.');
+    expect(card.querySelector('[role="alert"]')?.textContent).toContain('You need a subscription or a pass giving access to this session.');
+    expect(card.querySelector('[role="alert"] a')?.getAttribute('href')).toBe('/shop');
     expect(changes).toBe(0);
+  });
+
+  it('never shows the words of the server', async () => {
+    const card = render(alice);
+    button().click();
+    http.expectOne('/api/sessions/f0000000-0000-0000-0000-000000000001/booking').flush(
+      { status: 422, code: 'Unheard', detail: 'internal words' }, { status: 422, statusText: 'Unprocessable Content' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(card.querySelector('[role="alert"]')?.textContent?.trim()).toBe('Something went wrong. Please try again.');
+    expect(card.querySelector('[role="alert"] a')).toBeNull();
   });
 
   it('asks to sign in again when the session expired', async () => {
@@ -115,7 +127,7 @@ describe('SessionActions', () => {
     http.expectOne('/api/sessions/f0000000-0000-0000-0000-000000000001/booking').flush(null, { status: 401, statusText: 'Unauthorized' });
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(card.querySelector('[role="alert"]')?.textContent).toBe('Your session has expired. Please sign in again.');
+    expect(card.querySelector('[role="alert"]')?.textContent?.trim()).toBe('Your session has expired. Please sign in again.');
   });
 
   it('sends a participant whose profile is not complete to complete it', () => {

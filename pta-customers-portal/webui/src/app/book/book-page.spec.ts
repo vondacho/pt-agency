@@ -30,7 +30,10 @@ describe('BookPage', () => {
 
   async function render(me: object, online = false, payment?: string, offered: object[] = services): Promise<{ fixture: ComponentFixture<BookPage>; page: HTMLElement }> {
     const fixture = TestBed.createComponent(BookPage);
-    if (payment) fixture.componentRef.setInput('payment', payment);
+    if (payment) {
+      fixture.componentRef.setInput('payment', payment);
+      fixture.componentRef.setInput('held', 'held-1');
+    }
     fixture.detectChanges();
     http.match('/api/catalogue').forEach(r => r.flush([]));
     http.expectOne('/api/catalogue/payment').flush({ online });
@@ -180,8 +183,15 @@ describe('BookPage', () => {
     expect(leftFor).toBe('https://checkout.stripe.test/c/pay/cs_1');
   });
 
-  it('tells a participant back from a cancelled payment that the slot is free again', async () => {
-    const { page } = await render(linked, true, 'cancelled');
-    expect(page.querySelector('[role="status"]')?.textContent).toContain('nothing was charged');
-  });
+  it.each([[204, 'the slot is free again.'], [502, 'free again within 35 minutes']])(
+    'frees the slot of a participant back without paying (%i: %s)', async (status, said) => {
+      const { fixture, page } = await render(linked, true, 'cancelled');
+      expect(page.querySelector('[role="status"]')).toBeNull();
+      const release = http.expectOne('/api/me/appointments/holds/held-1');
+      expect(release.request.method).toBe('DELETE');
+      release.flush(null, { status, statusText: '-' });
+      await settle(fixture);
+      expect(page.querySelector('[role="status"]')?.textContent).toContain('nothing was charged');
+      expect(page.querySelector('[role="status"]')?.textContent).toContain(said);
+    });
 });

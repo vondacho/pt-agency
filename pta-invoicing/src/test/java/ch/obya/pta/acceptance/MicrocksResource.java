@@ -35,7 +35,8 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
 
     @Override
     public Map<String, String> start() {
-        MICROCKS.start();
+        // it calls pta-invoicing too, to check its contract (ContractTest)
+        MICROCKS.withAccessToHost(true).start();
         var settings = new HashMap<String, String>();
         plays("shopping", SHOPPING, "openapi.json", "Shopping API", settings);
         plays("tenant", Path.of("..", "pta-tenant", "doc"), "openapi.json", "Tenant API", settings);

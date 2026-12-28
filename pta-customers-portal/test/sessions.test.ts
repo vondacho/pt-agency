@@ -182,7 +182,7 @@ describe('sessions and bookings', () => {
   it("explains pta-booking's refusals", async () => {
     const book = () => request(s.app).post(`/api/sessions/${SESSION}/booking`).set('Cookie', s.alice).set(SPA);
     s.stub.on('POST', `/sessions/${SESSION}/bookings/${ALICE}`, { status: 422 });
-    expect((await book()).body.detail).toBe('You have no active subscription valid for this session.');
+    expect((await book()).body).toMatchObject({ code: 'NoActiveSubscription', detail: 'You have no active subscription valid for this session.' });
     s.stub.on('POST', `/sessions/${SESSION}/bookings/${ALICE}`, { status: 409 });
     expect((await book()).body.detail).toBe('This session has just changed. Please try again.');
   });
@@ -190,7 +190,7 @@ describe('sessions and bookings', () => {
   it('tells the deadline of a refused cancellation', async () => {
     s.stub.on('DELETE', `/sessions/${SESSION}/bookings/${ALICE}`, { status: 422 });
     const refused = await request(s.app).delete(`/api/sessions/${SESSION}/booking`).set('Cookie', s.alice).set(SPA);
-    expect([refused.status, refused.body.detail]).toEqual([422, 'Cancellations close 12 hours before the session.']);
+    expect(refused.body).toMatchObject({ status: 422, code: 'CancellationClosed', values: { hours: 12 }, detail: 'Cancellations close 12 hours before the session.' });
   });
 });
 
@@ -257,7 +257,8 @@ describe('appointments', () => {
       .send({ service: PERSONAL, format: 'REMOTE', start: MONDAY_9 });
     expect([paid.status, paid.body.checkoutUrl]).toEqual([201, 'https://checkout.stripe.test/c/pay/cs_1']);
     expect(s.stub.received('POST', '/checkouts/appointments')[0].body).toMatchObject({ session, customer: ALICE, format: 'REMOTE',
-      language: 'pt', successUrl: 'http://localhost:8081/shop/payment?order={order}' });
+      language: 'pt', successUrl: 'http://localhost:8081/shop/payment?order={order}',
+      cancelUrl: `http://localhost:8081/book?payment=cancelled&held=${session}` });
   });
 
   it('releases the hold when the payment cannot be opened', async () => {
@@ -269,5 +270,21 @@ describe('appointments', () => {
       .send({ service: PERSONAL, format: 'REMOTE', start: MONDAY_9 });
     expect(paid.status).toBe(502);
     expect(s.stub.received('DELETE', `/appointments/${session}/hold`)[0].query.get('participant')).toBe(ALICE);
+  });
+
+  it('frees the slot of who comes back without paying, theirs only', async () => {
+    const session = randomUUID();
+    const free = () => request(s.app).delete(`/api/me/appointments/holds/${session}`);
+    s.stub.on('DELETE', `/appointments/${session}/hold`, { status: 204 });
+    expect((await free().set(SPA)).status).toBe(401);
+    expect((await free().set('Cookie', s.alice)).status).toBe(403);
+    expect(s.stub.received('DELETE', `/appointments/${session}/hold`)).toHaveLength(0);
+    expect((await free().set('Cookie', s.alice).set(SPA)).status).toBe(204);
+    expect(s.stub.received('DELETE', `/appointments/${session}/hold`)[0].query.get('participant')).toBe(ALICE);
+    // its time is over: it is free
+    s.stub.on('DELETE', `/appointments/${session}/hold`, { status: 404 });
+    expect((await free().set('Cookie', s.alice).set(SPA)).status).toBe(204);
+    s.stub.on('DELETE', `/appointments/${session}/hold`, { status: 503 });
+    expect((await free().set('Cookie', s.alice).set(SPA)).status).toBe(502);
   });
 });
