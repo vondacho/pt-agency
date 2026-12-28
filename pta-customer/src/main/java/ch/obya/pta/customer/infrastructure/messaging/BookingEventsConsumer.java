@@ -29,7 +29,8 @@ import ch.obya.pta.customer.domain.vo.SubscriptionId;
 
 /**
  * pta-booking's events about the sessions of a pass: a session booked with it costs a session (SubscriptionCharged),
- * a cancelled one gives it back (SubscriptionCredited). Applied once per session, however often a message comes.
+ * a cancelled one gives it back (SubscriptionCredited), the pass lasting a little longer when the business cancelled.
+ * Applied once per session, however often a message comes, and in the order things happened, not the messages'.
  * The first one of an invited friend may bring a reward to who invited them.
  * A failure of our own (database) is retried at once, then the message is given again later by JetStream (up to the
  * consumer's max-deliver; then its advisory lands in the stream PTA_DEAD). A message that can never be applied is
@@ -44,9 +45,14 @@ public class BookingEventsConsumer {
     /** Problems a retry cannot solve: the message is set aside at once. */
     private static final Set<String> PERMANENT = Set.of("SubscriptionWithoutCredit", "EntityNotFound", "NoCustomer");
 
-    /** pta-booking's message (BookingEventMessage); {@code tenant} the business it happened in. */
+    /**
+     * pta-booking's message (BookingEventMessage).
+     *
+     * @param tenant     the business it happened in
+     * @param byBusiness for SubscriptionCredited: whether the business cancelled the session; null: the client their booking
+     */
     public record BookingEvent(UUID id, String type, Instant occurredAt, UUID session, UUID participant, UUID subscription,
-                               String tenant) {
+                               String tenant, Boolean byBusiness) {
     }
 
     @Inject
@@ -87,11 +93,13 @@ public class BookingEventsConsumer {
         var customer = new CustomerId(event.participant());
         var subscription = new SubscriptionId(event.subscription());
         var session = event.session().toString();
+        var when = event.occurredAt() == null ? Instant.now() : event.occurredAt();
         var tenant = TenantId.of(event.tenant() == null ? legacy : event.tenant());
         Uni<?> applied = tenants.run(tenant, () -> switch (event.type()) {
-            case "SubscriptionCharged" -> service.chargeFor(customer, subscription, session)
+            case "SubscriptionCharged" -> service.chargeFor(customer, subscription, session, when)
                     .flatMap(charged -> rewards.booked(customer, charged));
-            case "SubscriptionCredited" -> service.refundFor(customer, subscription, session).replaceWithVoid();
+            case "SubscriptionCredited" -> service.refundFor(customer, subscription, session, when,
+                    Boolean.TRUE.equals(event.byBusiness())).replaceWithVoid();
             default -> Uni.createFrom().voidItem();
         });
         return applied

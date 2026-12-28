@@ -117,6 +117,8 @@ public class PlanningSteps {
         assertThat(world.announced("SubscriptionCredited", person)).singleElement().satisfies(given -> {
             assertThat(given.session()).hasToString(world.session());
             assertThat(given.subscription()).hasToString(World.PASSES.get(person));
+            // pta-customer then lets the pass be used a little longer
+            assertThat(given.byBusiness()).isTrue();
         });
     }
 

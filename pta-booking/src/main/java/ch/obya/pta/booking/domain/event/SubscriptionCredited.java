@@ -12,8 +12,12 @@ import java.time.Instant;
 import static ch.obya.pta.common.domain.util.CommonProblem.ifNullThrow;
 import static java.util.Optional.ofNullable;
 
-/** About a booking of {@code session}: the subscription paying for it (charged) or given it back (credited). */
-public record SubscriptionCredited(SessionId session, SubscriptionId subscription, ParticipantId participant, Instant timestamp) implements Event {
+/**
+ * About a booking of {@code session}: the subscription paying for it (charged) or given it back (credited).
+ *
+ * @param byBusiness the business cancelled the session, and the participant lost their seat in it
+ */
+public record SubscriptionCredited(SessionId session, SubscriptionId subscription, ParticipantId participant, boolean byBusiness, Instant timestamp) implements Event {
     public SubscriptionCredited {
         ifNullThrow(session, CommonProblem.AttributeNotNull.toException("SubscriptionCredited.session"));
         ifNullThrow(subscription, CommonProblem.AttributeNotNull.toException("SubscriptionCredited.subscription"));
@@ -22,6 +26,10 @@ public record SubscriptionCredited(SessionId session, SubscriptionId subscriptio
     }
 
     public SubscriptionCredited(SessionId session, SubscriptionId subscription, ParticipantId participant) {
-        this(session, subscription, participant, null);
+        this(session, subscription, participant, false);
+    }
+
+    public SubscriptionCredited(SessionId session, SubscriptionId subscription, ParticipantId participant, boolean byBusiness) {
+        this(session, subscription, participant, byBusiness, null);
     }
 }

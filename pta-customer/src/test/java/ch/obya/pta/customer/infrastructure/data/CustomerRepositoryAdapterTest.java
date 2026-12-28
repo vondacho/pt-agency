@@ -7,6 +7,7 @@ import jakarta.inject.Inject;
 
 import org.junit.jupiter.api.Test;
 
+import io.smallrye.mutiny.Uni;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.vertx.RunOnVertxContext;
 import io.quarkus.test.vertx.UniAsserter;
@@ -88,6 +89,24 @@ class CustomerRepositoryAdapterTest {
                 () -> asFrancois(() -> repository.save(customer).flatMap(repository::findOne)),
                 found -> assertThat(found.subscriptions()).extracting(Subscription::id)
                         .containsExactlyInAnyOrderElementsOf(customer.subscriptions().stream().map(Subscription::id).toList()));
+    }
+
+    @RunOnVertxContext
+    @Test
+    void changes_made_at_the_same_moment_should_all_be_kept(UniAsserter asserter) {
+        var customer = distinct(Samples.oneCustomer.get());
+        asserter.execute(() -> asFrancois(() -> repository.save(customer)));
+        asserter.execute(() -> asFrancois(() -> Uni.join().all(
+                repository.change(customer.id(), c -> c.request(ch.obya.pta.customer.domain.vo.ArticleId.create())),
+                repository.change(customer.id(), c -> c.request(ch.obya.pta.customer.domain.vo.ArticleId.create())),
+                repository.change(customer.id(), c -> {
+                    c.modify().annotate("knee").done();
+                    return c;
+                })).andFailFast()));
+        asserter.assertThat(() -> asFrancois(() -> repository.findOne(customer.id())), found -> {
+            assertThat(found.requests()).hasSize(2);
+            assertThat(found.state().notes()).isEqualTo("knee");
+        });
     }
 
     @RunOnVertxContext

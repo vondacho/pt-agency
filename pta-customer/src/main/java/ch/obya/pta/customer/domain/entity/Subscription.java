@@ -14,6 +14,7 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 import static ch.obya.pta.common.domain.util.CommonProblem.ifNullThrow;
@@ -31,6 +32,11 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
     private boolean reward;
     /** The sessions (pta-booking's ids) this subscription paid for: each once, whatever the retries. */
     private java.util.Set<String> charges = new java.util.LinkedHashSet<>();
+    /** When pta-booking last said something of a session: what it said before does not count any more. */
+    private java.util.Map<String, Instant> heard = new java.util.LinkedHashMap<>();
+
+    /** How long a session the business cancelled can be used after that, whenever the pass ends. */
+    public static final java.time.Period GRACE = java.time.Period.ofDays(14);
 
     @lombok.Builder(builderClassName = "Builder", toBuilder = true, access = AccessLevel.PRIVATE)
     public record State(Validity validity, Quota quota, int credits) {
@@ -87,14 +93,48 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
         if (!unlimited()) credit();
     }
 
+    /** {@link #chargeFor(String)} as told by an event of {@code when}; nothing when a later one was heard. */
+    public void chargeFor(String session, Instant when) {
+        if (!news(session, when)) return;
+        chargeFor(session);
+        heard.put(session, when);
+    }
+
+    /**
+     * {@link #refundFor(String)} as told by an event of {@code when}; nothing when a later one was heard.
+     *
+     * @param usableUntil the business cancelled the session: a limited subscription ends that day at the earliest; null: not so
+     */
+    public void refundFor(String session, Instant when, LocalDate usableUntil) {
+        if (!news(session, when)) return;
+        refundFor(session);
+        heard.put(session, when);
+        var ends = state.validity.to();
+        if (usableUntil != null && !unlimited() && ends != null && ends.isBefore(usableUntil)) {
+            state = state.toBuilder().validity(state.validity.closeOn(usableUntil)).build();
+        }
+    }
+
+    /** Events come more than once, and not always in their order. */
+    private boolean news(String session, Instant when) {
+        var last = heard.get(session);
+        return last == null || when.isAfter(last);
+    }
+
+    /** When something was last heard of each session, as stored. */
+    public java.util.Map<String, Instant> heard() {
+        return java.util.Collections.unmodifiableMap(heard);
+    }
+
     /** The sessions it paid for, as stored. */
     public java.util.Set<String> charges() {
         return java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(charges));
     }
 
-    /** Restores the sessions paid for, for rehydration only. */
-    public Subscription restoreCharges(java.util.Collection<String> sessions) {
+    /** Restores the sessions paid for, and when something was last heard of each, for rehydration only. */
+    public Subscription restoreCharges(java.util.Collection<String> sessions, java.util.Map<String, Instant> heard) {
         if (sessions != null) charges.addAll(sessions);
+        if (heard != null) this.heard.putAll(heard);
         return this;
     }
 
@@ -116,9 +156,14 @@ public class Subscription extends BaseEntity<Subscription, SubscriptionId, Subsc
         return offered || reward && !unlimited();
     }
 
-    /** Whether both are for the same article and overlap; a free pass or sessions earned overlap nothing. */
+    /** No session left: another can be had for the same article. */
+    private boolean usedUp() {
+        return !unlimited() && state.credits == 0;
+    }
+
+    /** Whether both are for the same article and overlap; a free pass, sessions earned or one used up overlap nothing. */
     public boolean overlappedBy(Subscription other) {
-        return !beside() && !other.beside() && articleId.equals(other.articleId) && state.validity.overlappedBy(other.state.validity);
+        return !beside() && !other.beside() && !usedUp() && !other.usedUp() && articleId.equals(other.articleId) && state.validity.overlappedBy(other.state.validity);
     }
 
     public Subscription.Modifier modify() {

@@ -7,6 +7,13 @@ messages named theirs belongs to `pta.tenant.legacy` (`PTA_TENANT_LEGACY`, by de
 and test, `DevSeed` writes François Marques' participants (Alice, Bob) and Luisa Castañeda's (Camille, Sofia, each
 with a 10-class card).
 
+**Passes**: pta-booking's events take a session from the pass that pays for it, and give it back. What happened last to a
+session counts (`occurredAt`), however often the events come and in whatever order. A session the *business* cancelled can
+be used for 14 more days at least: the pass's last day moves if it ends before. One subscription or pass per article at a
+time, but a pass used up counts no more: another can be bought, or received as a gift, from today. Changes made to a customer
+at the same moment are all kept (`CustomerRepository.change`). See
+[the scenarios](src/test/resources/features/passes/use-a-pass.feature).
+
 **Trying the business**: an article tagged `TRIAL` in pta-shopping is for newcomers, who have never been a customer
 of the business: no subscription ever, whatever its state, and no request waiting for another article. Asking for it
 at the desk is refused otherwise (409 `TrialForNewcomers`), and `GET /customers/{id}/purchases/eligibility` answers
@@ -46,7 +53,7 @@ link (`https://<site>/gift#<token>`) that works once, for one year, for whoever 
 
 - Subscriptions and passes on sale to customers only, no trials. Name, duration and sessions are fixed that day: later
   changes to the article do not matter. The subscription starts the day the link is used, or the day after the one held
-  for the same article ends.
+  for the same article ends, unless that one is a pass used up.
 - The owner's is free: its e-mail leaves at once, and it is not kept if the mail server refuses it. Anyone else's is
   `UNPAID` until `PUT /gifts/{id}/payment/{order}`, idempotent and to be asked again after a failure. One not paid within
   8 days is removed.
@@ -81,6 +88,13 @@ E-mails go from the platform's mailbox (`PTA_SMTP_HOST`, `_PORT` (587, STARTTLS)
 business's name, answers to its contact address, in the language chosen among its own (pta-tenant, `PTA_TENANT_URL`). In
 development they go to GreenMail: http://localhost:8090. See
 [0011](../docs/architecture/0011-invitations-and-emails.md).
+
+## Tests
+
+`AcceptanceTest` runs the scenarios of `src/test/resources/features` through the API and pta-booking's events, and writes
+`target/cucumber/pta-customer.html`. pta-shopping and pta-tenant are played by Microcks, from their `doc`
+([why](../docs/architecture/0015-acceptance-tests.md)). One scenario only:
+`mvn test -Dtest=AcceptanceTest -Dcucumber.filter.name='.*used them all'`.
 
 ## Storage
 

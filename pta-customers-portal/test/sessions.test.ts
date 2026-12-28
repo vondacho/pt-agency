@@ -127,6 +127,18 @@ describe('sessions and bookings', () => {
     expect((await overview(pass(1, randomUUID()))).youHoldOne).toBe(false);
   });
 
+  it('does not count a pass used up as held: another can be bought', async () => {
+    const card = (credits: number) => ({ id: { id: randomUUID() }, articleId: { id: UNLIMITED },
+      validity: { from: plusDays(DAY, -90), to: plusDays(DAY, 275) }, quota: { min: 0, max: 10 }, credits, offered: false });
+    const holds = async (...held: object[]) => {
+      s.stub.on('GET', `/customers/${ALICE}/subscriptions`, { json: held });
+      return (await request(s.app).get(`/api/sessions/${SESSION}/overview`).set('Cookie', s.alice)).body.youHoldOne;
+    };
+    expect(await holds(card(1))).toBe(true);
+    expect(await holds(card(0))).toBe(false);
+    expect(await holds(card(0), card(10))).toBe(true);
+  });
+
   it('says a free pass is reserved by another booking', async () => {
     s.stub.on('POST', `/sessions/${SESSION}/bookings/${ALICE}`, { status: 422, json: { code: 'FreePassReserved', detail: '-' } });
     const refused = await request(s.app).post(`/api/sessions/${SESSION}/booking`).set('Cookie', s.alice).set('X-PTA-Request', '1');

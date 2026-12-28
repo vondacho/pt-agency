@@ -23,22 +23,23 @@ import ch.obya.pta.common.domain.event.Event;
  * @param subscription for SubscriptionCharged and SubscriptionCredited: the subscription paying for the session
  * @param payment      for PaidBookingCancelled: pta-invoicing's order to refund
  * @param tenant       the business the event happened in (its slug): consumers act for it
+ * @param byBusiness   for SubscriptionCredited: true when the business cancelled the session, not the client their booking
  */
 public record BookingEventMessage(UUID id, String type, Instant occurredAt, UUID session, UUID participant,
-                                  UUID subscription, String payment, String tenant) {
+                                  UUID subscription, String payment, String tenant, Boolean byBusiness) {
 
     public BookingEventMessage(UUID id, String type, Instant occurredAt, UUID session, UUID participant, UUID subscription) {
-        this(id, type, occurredAt, session, participant, subscription, null, null);
+        this(id, type, occurredAt, session, participant, subscription, null, null, null);
     }
 
     public BookingEventMessage(UUID id, String type, Instant occurredAt, UUID session, UUID participant, UUID subscription,
                                String payment) {
-        this(id, type, occurredAt, session, participant, subscription, payment, null);
+        this(id, type, occurredAt, session, participant, subscription, payment, null, null);
     }
 
     /** This message, in {@code tenant}'s business. */
     public BookingEventMessage in(String tenant) {
-        return new BookingEventMessage(id, type, occurredAt, session, participant, subscription, payment, tenant);
+        return new BookingEventMessage(id, type, occurredAt, session, participant, subscription, payment, tenant, byBusiness);
     }
 
     /** The message of a domain event; null for an event not published. */
@@ -48,7 +49,7 @@ public record BookingEventMessage(UUID id, String type, Instant occurredAt, UUID
             case SubscriptionCharged e -> new BookingEventMessage(id, "SubscriptionCharged", e.timestamp(), e.session().id(),
                     e.participant().id(), e.subscription().id());
             case SubscriptionCredited e -> new BookingEventMessage(id, "SubscriptionCredited", e.timestamp(), e.session().id(),
-                    e.participant().id(), e.subscription().id());
+                    e.participant().id(), e.subscription().id(), null, null, e.byBusiness() ? true : null);
             case ch.obya.pta.booking.domain.event.PaidBookingCancelled e -> new BookingEventMessage(id, "PaidBookingCancelled",
                     e.timestamp(), e.session().id(), e.participant().id(), null, e.payment());
             case SessionBooked e -> new BookingEventMessage(id, "SessionBooked", e.timestamp(), e.session().id(), e.participant().id(), null);

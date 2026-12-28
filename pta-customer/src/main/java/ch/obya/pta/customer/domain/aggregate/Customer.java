@@ -223,9 +223,10 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
         return newcomer(null);
     }
 
-    /** The subscription held for the same article that the candidate would overlap, if any. */
+    /** The subscription held for the same article that the candidate would overlap, if any: of several, the one ending last. */
     public java.util.Optional<Subscription> overlapping(Subscription candidate) {
-        return subscriptions.stream().filter(s -> s.overlappedBy(candidate)).findFirst();
+        return subscriptions.stream().filter(s -> s.overlappedBy(candidate)).max(java.util.Comparator.comparing(
+                s -> s.state().validity().to(), java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())));
     }
 
     public SubscriptionRequest requestAt(SubscriptionRequestId id) {
@@ -233,6 +234,14 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
                 .filter(r -> r.id().equals(id))
                 .findFirst()
                 .orElseThrow(CommonProblem.EntityNotFound.toException("SubscriptionRequest", id.id()));
+    }
+
+    /**
+     * Restores a subscription as stored, for rehydration only: two of the same article may overlap by now, a session
+     * having come back to one used up, or one lasting longer for a session the business cancelled.
+     */
+    public void restore(Subscription subscription) {
+        subscriptions.add(subscription);
     }
 
     /** Restores a request as stored, for rehydration only. */
@@ -262,6 +271,20 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
     public Subscription refundFor(SubscriptionId subscription, String session) {
         var s = subscriptionAt(subscription);
         s.refundFor(session);
+        return s;
+    }
+
+    /** The same, as told by an event of {@code when} (see {@link Subscription#chargeFor(String, java.time.Instant)}). */
+    public Subscription chargeFor(SubscriptionId subscription, String session, java.time.Instant when) {
+        var s = subscriptionAt(subscription);
+        s.chargeFor(session, when);
+        return s;
+    }
+
+    /** The same, as told by an event of {@code when} (see {@link Subscription#refundFor(String, java.time.Instant, LocalDate)}). */
+    public Subscription refundFor(SubscriptionId subscription, String session, java.time.Instant when, LocalDate usableUntil) {
+        var s = subscriptionAt(subscription);
+        s.refundFor(session, when, usableUntil);
         return s;
     }
 

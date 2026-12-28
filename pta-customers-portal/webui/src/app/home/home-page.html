@@ -84,7 +84,7 @@
                 <span class="title">{{ s.offered ? t('home.freeSession', { name: translated(s.name, s.names) }) : translated(s.name, s.names) }}</span>
                 <span class="meta">
                   {{ s.upcoming ? t('home.from', { date: shortDate(s.from) }) + ' ' : '' }}{{ s.to ? t('home.until', { date: shortDate(s.to) }) : t('home.noEnd') }}
-                  @if (s.sessions) { · {{ tp('home.sessions', s.sessions) }} }
+                  @if (s.sessions != null) { · {{ tp('home.sessions', s.sessions) }} }
                 </span>
               </div>
               @if (s.offered) {

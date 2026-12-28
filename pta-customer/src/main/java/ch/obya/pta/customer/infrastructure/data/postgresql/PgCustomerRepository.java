@@ -3,6 +3,8 @@ package ch.obya.pta.customer.infrastructure.data.postgresql;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -91,6 +93,20 @@ public class PgCustomerRepository implements CustomerRepository {
         return customers.update(business(), id.id().toString(), d -> d.set(id, state))
                 .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("Customer", id.id()))
                 .replaceWith(id);
+    }
+
+    @Override
+    public <T> Uni<T> change(CustomerId id, Function<Customer, T> change) {
+        return Uni.createFrom().deferred(() -> {
+            var result = new AtomicReference<T>();
+            return customers.update(business(), id.id().toString(), d -> {
+                        var customer = d.toDomain();
+                        result.set(change.apply(customer));
+                        return new CustomerDocument().set(customer);
+                    })
+                    .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("Customer", id.id()))
+                    .map(x -> result.get());
+        });
     }
 
     @Override

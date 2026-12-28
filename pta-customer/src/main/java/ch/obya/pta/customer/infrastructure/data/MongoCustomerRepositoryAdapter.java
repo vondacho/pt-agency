@@ -3,6 +3,7 @@ package ch.obya.pta.customer.infrastructure.data;
 import io.quarkus.arc.profile.IfBuildProfile;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -27,6 +28,9 @@ import ch.obya.pta.customer.domain.vo.CustomerId;
 @ApplicationScoped
 @IfBuildProfile("mongodb")
 public class MongoCustomerRepositoryAdapter implements CustomerRepository {
+
+    /** How often a change is made again on a customer changed meanwhile. */
+    private static final int ATTEMPTS = 5;
 
     @Inject
     MongoTenantScope tenant;
@@ -77,8 +81,35 @@ public class MongoCustomerRepositoryAdapter implements CustomerRepository {
     public Uni<CustomerId> save(CustomerId id, Customer.State state) {
         return MongoCustomerEntity.<MongoCustomerEntity>find(tenant.byId(id.id().toString())).firstResult()
                 .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("Customer", id.id()))
-                .flatMap(e -> upsert(e.set(id, state)))
+                .flatMap(e -> {
+                    e.version++;
+                    return upsert(e.set(id, state));
+                })
                 .replaceWith(id);
+    }
+
+    @Override
+    public <T> Uni<T> change(CustomerId id, Function<Customer, T> change) {
+        return change(id, change, ATTEMPTS);
+    }
+
+    private <T> Uni<T> change(CustomerId id, Function<Customer, T> change, int attempts) {
+        return MongoCustomerEntity.<MongoCustomerEntity>find(tenant.byId(id.id().toString())).firstResult()
+                .onItem().ifNull().failWith(CommonProblem.EntityNotFound.toException("Customer", id.id()))
+                .flatMap(found -> {
+                    var customer = found.toDomain();
+                    var result = change.apply(customer);
+                    var changed = new MongoCustomerEntity().set(customer);
+                    changed.tenantId = tenant.id();
+                    changed.version = found.version + 1;
+                    // one stored before there were versions has none
+                    var unchanged = found.version == 0 ? Filters.in("version", 0L, null) : Filters.eq("version", found.version);
+                    return MongoCustomerEntity.<MongoCustomerEntity>mongoCollection()
+                            .replaceOne(Filters.and(tenant.byId(changed.id), unchanged), changed)
+                            .flatMap(r -> r.getMatchedCount() == 1 ? Uni.createFrom().item(result)
+                                    : attempts > 1 ? change(id, change, attempts - 1)
+                                    : Uni.createFrom().failure(new IllegalStateException("Customer %s keeps changing".formatted(id.id()))));
+                });
     }
 
     @Override
