@@ -14,12 +14,37 @@ export interface PaymentStatus {
   demo?: boolean;
 }
 
+/** A payment made online, as the owner reads it. */
+export interface Payment {
+  id: string;
+  paidAt: string;
+  /** a client who has a page: neither another business, nor someone of the team */
+  customerId?: string | null;
+  payer?: string | null;
+  /** a gift paid by a coach or the staff */
+  team: boolean;
+  articleName: string;
+  /** in the currency's minor unit */
+  amount: number;
+  currency: string;
+  state: 'PAID' | 'REFUNDING' | 'REFUNDED';
+  refundedAt?: string | null;
+}
+
+/** The server lists no more, the latest. */
+export const MOST_PAYMENTS = 200;
+
 @Injectable({ providedIn: 'root' })
 export class PaymentsService {
   private readonly http = inject(HttpClient);
 
   status(): Promise<PaymentStatus> {
     return firstValueFrom(this.http.get<PaymentStatus>('/api/payments'));
+  }
+
+  /** What was paid online, the latest first; the owner's only. */
+  received(): Promise<Payment[]> {
+    return firstValueFrom(this.http.get<Payment[]>('/api/payments/received'));
   }
 
   /** Stripe's onboarding of the business's account (created if none): where to send the user. */

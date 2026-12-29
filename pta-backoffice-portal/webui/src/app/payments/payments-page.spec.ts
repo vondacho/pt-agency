@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
-import { PaymentStatus } from './payments.service';
+import { Payment, PaymentStatus } from './payments.service';
 import { PaymentsPage } from './payments-page';
 
 describe('PaymentsPage', () => {
@@ -22,11 +22,14 @@ describe('PaymentsPage', () => {
     http = TestBed.inject(HttpTestingController);
   }
 
-  async function render(status: PaymentStatus) {
+  async function render(status: PaymentStatus, received: Payment[] | null = [], owner = true) {
     const fixture = TestBed.createComponent(PaymentsPage);
     const go = vi.spyOn(fixture.componentInstance as unknown as { go: (url: string) => void }, 'go').mockImplementation(() => {});
     fixture.detectChanges();
     http.expectOne('/api/payments').flush(status);
+    if (!owner) http.expectNone('/api/payments/received');
+    else if (received) http.expectOne('/api/payments/received').flush(received);
+    else http.expectOne('/api/payments/received').flush({ detail: 'The payments are temporarily unavailable.' }, { status: 502, statusText: 'Bad Gateway' });
     await fixture.whenStable();
     fixture.detectChanges();
     return { page: fixture.nativeElement as HTMLElement, fixture, go };
@@ -84,8 +87,41 @@ describe('PaymentsPage', () => {
   });
   it('leaves the setting up to the business\'s owner', async () => {
     setUp({}, false);
-    const { page } = await render(none);
+    const { page } = await render(none, [], false);
     expect(page.querySelector('button')).toBeNull();
+    expect(page.querySelector('[data-payments]')).toBeNull();
     expect(page.textContent).toContain('Only the business\'s owner');
+  });
+
+  const payment = (n: number, more: Partial<Payment> = {}): Payment => ({ id: `p${n}`, paidAt: `2026-12-0${n % 9 + 1}T09:30:00Z`, customerId: null,
+    payer: 'Lucia Núñez', team: false, articleName: `Article ${n}`, amount: 2400, currency: 'chf', state: 'PAID', refundedAt: null, ...more });
+  const cells = (page: HTMLElement, column: number) =>
+    [...page.querySelectorAll(`[data-payments] tbody td:nth-child(${column})`)].map(c => c.textContent!.trim());
+
+  it('lists what was paid, sorted as asked', async () => {
+    setUp();
+    const { page, fixture } = await render(none, [payment(3), payment(2, { amount: 100 }), payment(1, { team: true, payer: null })]);
+    expect(cells(page, 3)).toEqual(['Article 3', 'Article 2', 'Article 1']);
+    expect(cells(page, 2)).toEqual(['Lucia Núñez', 'Lucia Núñez', 'A member of the team']);
+    page.querySelectorAll<HTMLElement>('[data-payments] th button')[3].click();
+    fixture.detectChanges();
+    expect(cells(page, 3)[0]).toBe('Article 2');
+    expect(page.textContent).not.toContain('latest payments');
+    sessionStorage.clear();
+  });
+
+  it('says that only the latest are shown when there may be more', async () => {
+    setUp();
+    const { page } = await render(none, Array.from({ length: 200 }, (_, n) => payment(n)));
+    expect(page.textContent).toContain('Only the 200 latest payments are shown.');
+  });
+
+  it('tells that the payments cannot be read, not that there are none', async () => {
+    setUp();
+    const { page, fixture } = await render(none, null);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(page.querySelector('[data-payments] [role="alert"]')?.textContent).toContain('temporarily unavailable');
+    expect(page.textContent).not.toContain('No payment was made');
   });
 });

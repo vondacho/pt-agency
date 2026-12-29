@@ -1,18 +1,21 @@
-import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
-import { problemDetail } from '../api';
+import { moment, money, problemDetail } from '../api';
 import { t } from '../i18n/i18n';
 import { AuthService } from '../auth/auth.service';
 import { COUNTRIES, countryName } from '../countries';
-import { PaymentsService, PaymentStatus } from './payments.service';
+import { SortHeader, Sorting } from '../sort';
+import { MOST_PAYMENTS, Payment, PaymentsService, PaymentStatus } from './payments.service';
 
 /**
  * Online payments: the business's customers pay it directly on its own Stripe account (Stripe Connect). Setting it up
- * happens on Stripe's pages; the business comes back here afterwards, or when the link has expired.
+ * happens on Stripe's pages; the business comes back here afterwards, or when the link has expired. Then, for its owner,
+ * what was paid online.
  */
 @Component({
   selector: 'pta-payments-page',
+  imports: [RouterLink, SortHeader],
   templateUrl: './payments-page.html',
 })
 export class PaymentsPage {
@@ -33,8 +36,26 @@ export class PaymentsPage {
   protected readonly back = this.query.get('from') === 'stripe';
   protected readonly expired = this.query.has('expired');
 
+  protected readonly received = signal<Payment[] | null>(null);
+  protected readonly receivedError = signal<string | null>(null);
+  protected readonly most = MOST_PAYMENTS;
+  protected readonly sorting = new Sorting<Payment>('payments', {
+    paid: (p) => p.paidAt, by: (p) => this.payer(p), article: (p) => p.articleName, amount: (p) => p.amount, state: (p) => p.state,
+  }, { column: 'paid', direction: 'descending' });
+  protected readonly rows = computed(() => this.sorting.sort(this.received() ?? []));
+  protected readonly moment = moment;
+
   constructor() {
     this.service.status().then(s => this.status.set(s)).catch(e => this.loadError.set(problemDetail(e)));
+    if (this.owner()) this.service.received().then(p => this.received.set(p)).catch(e => this.receivedError.set(problemDetail(e)));
+  }
+
+  protected payer(payment: Payment): string {
+    return payment.team ? t('payments.team') : payment.payer ?? t('requests.customer');
+  }
+
+  protected price(payment: Payment): string {
+    return money(payment.amount / 100, payment.currency);
   }
 
   /** Goes to Stripe's onboarding (a new link each time: they are used once). */

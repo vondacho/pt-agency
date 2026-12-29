@@ -59,3 +59,51 @@
 } @else {
   <p class="muted">{{ t('common.loading') }}</p>
 }
+
+@if (owner()) {
+<section aria-labelledby="payments-received" data-payments>
+  <div class="page-head">
+    <h2 id="payments-received">{{ t('payments.receivedTitle') }}</h2>
+    <span class="muted">{{ t('payments.receivedLead') }}</span>
+  </div>
+  @if (receivedError(); as message) {
+    <p class="message" role="alert">{{ message }}</p>
+  } @else if (received(); as all) {
+    @if (all.length === 0) {
+      <p class="empty">{{ t('payments.none') }}</p>
+    } @else {
+      <div class="scroll">
+      <table class="list">
+        <thead>
+          <tr><th ptaSort="paid" [sorting]="sorting">{{ t('requests.paidOn') }}</th><th ptaSort="by" [sorting]="sorting">{{ t('payments.by') }}</th><th ptaSort="article" [sorting]="sorting">{{ t('payments.for') }}</th><th class="num" ptaSort="amount" [sorting]="sorting">{{ t('payments.amount') }}</th><th ptaSort="state" [sorting]="sorting">{{ t('payments.state') }}</th></tr>
+        </thead>
+        <tbody>
+          @for (p of rows(); track p.id) {
+            <tr>
+              <td>{{ moment(p.paidAt) }}</td>
+              <td>
+                @if (p.customerId) {
+                  <a [routerLink]="['/customers', p.customerId]">{{ payer(p) }}</a>
+                } @else { {{ payer(p) }} }
+              </td>
+              <td>{{ p.articleName }}</td>
+              <td class="num">{{ price(p) }}</td>
+              <td>
+                @switch (p.state) {
+                  @case ('REFUNDED') { <span class="badge">{{ t('payments.refunded') }}</span> @if (p.refundedAt) { <div class="muted">{{ moment(p.refundedAt) }}</div> } }
+                  @case ('REFUNDING') { <span class="badge">{{ t('payments.refunding') }}</span> }
+                  @default { {{ t('payments.paid') }} }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      </div>
+      @if (all.length >= most) { <p class="muted">{{ t('payments.latest', { n: most }) }}</p> }
+    }
+  } @else {
+    <p class="muted">{{ t('common.loading') }}</p>
+  }
+</section>
+}

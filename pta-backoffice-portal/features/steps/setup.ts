@@ -15,13 +15,13 @@ export const accounts = new Accounts();
 
 /** Fabien Gérard's back office: he owns the business, Dana is of its staff. */
 BeforeAll(async () => {
-  services = await ServicesPlayed.start('pta-booking', 'pta-customer', 'pta-shopping');
+  services = await ServicesPlayed.start('pta-booking', 'pta-customer', 'pta-invoicing', 'pta-shopping', 'pta-tenant');
   // not played: the page does without them
   const absent = 'http://127.0.0.1:9';
   const { app, signIn } = createApp({
     ...testConfig(absent, { tenant: 'fabien-gerard' }),
     bookingUrl: services.url('Booking API'), customerUrl: services.url('Customer API'), shoppingUrl: services.url('Shopping API'),
-    invoicingUrl: absent, trainingUrl: absent, geocoderUrl: absent, map: { tiles: '', attribution: '', countries: [] },
+    invoicingUrl: services.url('Invoicing API'), tenantUrl: services.url('Tenant API'), trainingUrl: absent, geocoderUrl: absent, map: { tiles: '', attribution: '', countries: [] },
   }, accounts);
   portal = await Portal.open(() => ({
     app,
@@ -48,6 +48,18 @@ export async function instructorsCanBeAdded(yes: boolean): Promise<void> {
 export async function instructors(): Promise<{ id: string; name: string; account?: string }[]> {
   return (await fetch(`${services.url('Booking API')}/instructors/accounts`, { headers: { 'X-PTA-Tenant': 'fabien-gerard' } })).json() as Promise<{ id: string; name: string; account?: string }[]>;
 }
+
+let paymentsChanged = false;
+/** What pta-invoicing says of the payments: that there are none, or nothing at all. */
+export async function payments(are: 'none' | 'unreadable'): Promise<void> {
+  paymentsChanged = true;
+  if (are === 'none') await services.answersWith('pta-invoicing', 'Invoicing API', 'GET /payments', 'Nobody paid yet');
+  else await services.outOfOrder('pta-invoicing', 'Invoicing API', 'GET /payments');
+}
+After('@payment', async () => {
+  if (paymentsChanged) await services.inOrder('pta-invoicing');
+  paymentsChanged = false;
+});
 
 After('@team', async () => {
   accounts.forget();

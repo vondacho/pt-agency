@@ -441,6 +441,14 @@ public class CheckoutService {
         return orders.sold(article);
     }
 
+    /** How many of a business's payments are listed, the latest. */
+    private static final int LATEST_PAYMENTS = 200;
+
+    /** What was paid to the business, refunded since or not, the latest payment first; at most the 200 latest. */
+    public Uni<List<Order>> payments() {
+        return orders.findPaid(LATEST_PAYMENTS);
+    }
+
     /** The products waiting to be collected at the studio, oldest first. */
     public Uni<List<Order>> toCollect() {
         return orders.findToCollect();

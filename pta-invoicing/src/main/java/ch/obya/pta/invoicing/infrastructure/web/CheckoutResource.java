@@ -198,6 +198,13 @@ public class CheckoutResource {
         return service.ordersIn(status).map(list -> list.stream().map(OrderDto::from).toList());
     }
 
+    /** What was paid to the business, refunded since or not, the latest payment first; at most the 200 latest. */
+    @GET
+    @Path("payments")
+    public Uni<List<OrderDto>> payments() {
+        return service.payments().map(list -> list.stream().map(OrderDto::from).toList());
+    }
+
     public record Sold(boolean sold) {
     }
 

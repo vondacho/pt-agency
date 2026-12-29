@@ -43,15 +43,14 @@ export class ServicesPlayed {
 
   /** From now on this operation answers 503, until {@link inOrder}. No contract says so: any service may be out of order. */
   async outOfOrder(module: string, api: string, operation: string): Promise<void> {
-    const about = (kind: string) => `apiVersion: mocks.microcks.io/v1alpha1
-kind: ${kind}
+    await this.upload(`${module}-failure.yaml`, `apiVersion: mocks.microcks.io/v1alpha1
+kind: APIExamples
 metadata:
   name: ${api}
   version: 1.0.0
 operations:
   '${operation}':
-`;
-    await this.upload(`${module}-failure.yaml`, `${about('APIExamples')}    Out of order:
+    Out of order:
       request:
         parameters: { id: 00000000-0000-0000-0000-000000000503 }
       response:
@@ -59,9 +58,21 @@ operations:
         mediaType: application/json
         body: {}
 `, false);
-    await this.upload(`${module}-out-of-order.yaml`, `${about('APIMetadata')}    delay: 0
+    await this.answersWith(module, api, operation, 'Out of order');
+  }
+
+  /** From now on this operation answers with this example, whatever is asked, until {@link inOrder}. */
+  async answersWith(module: string, api: string, operation: string, example: string): Promise<void> {
+    await this.upload(`${module}-answer.yaml`, `apiVersion: mocks.microcks.io/v1alpha1
+kind: APIMetadata
+metadata:
+  name: ${api}
+  version: 1.0.0
+operations:
+  '${operation}':
+    delay: 0
     dispatcher: GROOVY
-    dispatcherRules: return "Out of order"
+    dispatcherRules: return "${example}"
 `, false);
   }
 

@@ -84,6 +84,13 @@ public class MongoOrderRepositoryAdapter implements OrderRepository {
     }
 
     @Override
+    public Uni<List<Order>> findPaid(int most) {
+        return MongoOrderEntity.<MongoOrderEntity>find(tenant.filter(Filters.in("status", Order.Status.PAID.name(),
+                        Order.Status.ACTIVATED.name(), Order.Status.REFUNDED.name())), Sorts.descending("paidAt"))
+                .page(0, most).list().map(MongoOrderRepositoryAdapter::toDomain);
+    }
+
+    @Override
     public Uni<List<Order>> findToCollect() {
         return MongoOrderEntity.<MongoOrderEntity>find(tenant.filter(Filters.and(Filters.eq("status", Order.Status.ACTIVATED.name()),
                         Filters.eq("product", true), Filters.eq("handedOverAt", null))), Sorts.ascending("createdAt"))

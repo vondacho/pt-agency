@@ -28,6 +28,9 @@ public interface OrderRepository {
     /** The orders of gifts that were paid, refunded since or not, latest first. */
     Uni<List<Order>> findGifts();
 
+    /** What was paid to the business, refunded since or not, the latest payment first; the {@code most} latest. */
+    Uni<List<Order>> findPaid(int most);
+
     /** The products paid and not handed over yet, oldest first. */
     Uni<List<Order>> findToCollect();
 

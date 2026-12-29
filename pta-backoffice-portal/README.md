@@ -74,7 +74,8 @@ the business it serves. It stores no data.
   year's end, is the **owner**'s only: the server takes it out of the staff's answers.
 - **Payments**: whether customers can pay online, on the business's own Stripe account (Stripe Connect); its **owner**
   sets it up, or goes on setting it up, on Stripe's pages (country, who the business is, its bank account), back here
-  afterwards.
+  afterwards. Below, for the **owner** only, what was paid online: when, by whom, for what, how much, and whether it was
+  refunded; the latest 200.
 - **Marketplace** (its **owner** only): **what it sells**, in one list: its packs of exercises (title and description in
   the portal's language, the exercises its coaches marked for sale), digital and physical products. Each is offered to
   its clients, to other businesses, both or none, at a price for each, in the business's currency. A pack's price for
