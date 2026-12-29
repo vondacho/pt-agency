@@ -364,7 +364,8 @@ table.list {
   .venue {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem 1rem;
+    align-items: center;
+    gap: 0.4rem 1rem;
     margin: 0 0 0.75rem;
     font-style: normal;
 

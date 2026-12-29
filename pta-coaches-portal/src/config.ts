@@ -1,4 +1,4 @@
-import { env, type PortalConfig, portalConfig } from '@pta/portal-kit';
+import { env, type MapSettings, mapSettings, type PortalConfig, portalConfig } from '@pta/portal-kit';
 
 /** The coach workspace's settings, from the environment; in development, the dev stack's. */
 export interface Config extends PortalConfig {
@@ -9,6 +9,8 @@ export interface Config extends PortalConfig {
   invoicingUrl: string;
   /** the portal's own address, when the business's host is not registered (a fixed business) */
   publicUrl?: string;
+  /** what the venues' maps are drawn with */
+  map: MapSettings;
 }
 
 export function config(): Config {
@@ -20,5 +22,6 @@ export function config(): Config {
     shoppingUrl: env('PTA_SHOPPING_URL', 'http://localhost:8083')!,
     invoicingUrl: env('PTA_INVOICING_URL', 'http://localhost:8084')!,
     publicUrl: env('PTA_COACHES_PUBLIC_URL', process.env.NODE_ENV === 'production' ? undefined : 'http://localhost:8087'),
+    map: mapSettings(),
   };
 }

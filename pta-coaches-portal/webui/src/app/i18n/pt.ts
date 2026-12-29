@@ -129,6 +129,12 @@ export const pt: Messages = {
     thanks: "Obrigado: a equipa vai tratar disso.",
     needNumber: "Introduza um número inteiro.",
   },
+  map: {
+    label: 'Mapa',
+    failed: 'O mapa não pode ser mostrado de momento.',
+    show: 'Mostrar o mapa',
+    hide: 'Ocultar o mapa',
+  },
   agenda: {
     title: 'Agenda',
     today: 'Hoje',

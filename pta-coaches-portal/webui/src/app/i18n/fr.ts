@@ -129,6 +129,12 @@ export const fr: Messages = {
     thanks: "Merci : l’équipe s’en occupera.",
     needNumber: "Entrez un nombre entier.",
   },
+  map: {
+    label: 'Carte',
+    failed: 'La carte ne peut pas être affichée pour le moment.',
+    show: 'Afficher la carte',
+    hide: 'Masquer la carte',
+  },
   agenda: {
     title: 'Agenda',
     today: "Aujourd'hui",

@@ -1,4 +1,4 @@
-import { testConfig } from '@pta/portal-kit';
+import { mapSettings, testConfig } from '@pta/portal-kit';
 import { rolesClaim, Stub } from '@pta/portal-kit/testing';
 import { createApp } from '../src/app.ts';
 
@@ -12,6 +12,7 @@ export async function workspace(tenant = 'lucia-nunez') {
   const created = createApp({
     ...testConfig(stub.url, { tenant }), bookingUrl: stub.url, customerUrl: stub.url, trainingUrl: stub.url,
     shoppingUrl: stub.url, invoicingUrl: stub.url, publicUrl: 'http://localhost:8087',
+    map: mapSettings(),
   });
   /** A session of someone with these roles at these businesses (the roles claim). */
   const as = (sub: string, memberships: Record<string, string[]> = {}, claims: Record<string, unknown> = {}) =>

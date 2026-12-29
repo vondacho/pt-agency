@@ -60,10 +60,15 @@ describe('the agenda', () => {
     expect(ws.stub.received('GET', `/customers/${CAMILLE}`)[0].headers['x-pta-tenant']).toBe('lucia-nunez');
   });
 
+  it('tells what maps are drawn with', async () => {
+    const map = await request(ws.app).get('/api/map').set('Cookie', ws.as(LEA, LUCIA_COACH));
+    expect(map.body).toMatchObject({ tiles: expect.stringContaining('geo.admin.ch'), countries: ['CH', 'LI'] });
+  });
+
   it('tells where a session is, and still answers when the venues cannot be read', async () => {
     const at = (venue?: string) => ({ id: '01000000-0000-0000-0000-000000000009', title: 'Zumba Gold', day: DAY, start: '08:00:00', stop: '09:00:00',
       location: 'Salle de danse', venue });
-    const venue = { name: 'Salle de danse', address: 'Rue 1, Lausanne', accessNotes: 'First floor', position: { latitude: 46.5, longitude: 6.6 } };
+    const venue = { name: 'Salle de danse', address: 'Rue 1, Lausanne', accessNotes: 'First floor', position: { latitude: 46.5, longitude: 6.6 }, country: 'CH' };
     ws.stub.on('GET', '/sessions', { json: [at('v1'), at('gone'), at()] }, { instructor: LEA_HERE });
     ws.stub.on('GET', '/venues', of('lucia-nunez', { json: [{ id: 'v1', ...venue }] }));
     const day = () => request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', ws.as(LEA, LUCIA_COACH));

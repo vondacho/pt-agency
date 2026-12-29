@@ -37,10 +37,11 @@ BeforeAll(async () => {
       ...testConfig(services.url('Tenant API'), { tenant: '', tenantUrl: services.url('Tenant API') }),
       bookingUrl: services.url('Booking API'), customerUrl: services.url('Customer API'), trainingUrl: services.url('Training API'),
       shoppingUrl: services.url('Shopping API'), invoicingUrl: services.url('Invoicing API'), publicUrl: address,
+      map: { tiles: '/played-map/{z}/{x}/{y}', attribution: '', countries: ['CH', 'LI'] },
     });
     const atItsHost: RequestListener = (req, res) => {
-      // the services' examples name the pictures, but have no image
-      if (req.method === 'GET' && /^\/api\/.*\/pictures\//.test(req.url ?? '')) {
+      // the services' examples name the pictures, but have no image; the map's are played too
+      if (req.method === 'GET' && /^\/(api\/.*\/pictures|played-map)\//.test(req.url ?? '')) {
         res.setHeader('Content-Type', 'image/svg+xml');
         res.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><path fill="#7a9" d="M0 0h4v3H0z"/></svg>');
         return;

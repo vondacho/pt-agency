@@ -17,7 +17,8 @@ Feature: Who comes to a session
 
   Scenario: Finding the place
     When Marco opens tomorrow's Mobility & stretching
-    Then he reads the address and how to get in, with a link to the map
+    Then he reads the address and how to get in
+    And he can show the venue on the map
 
   Scenario: The clients cannot be read
     Given the clients cannot be read
