@@ -74,8 +74,9 @@ zitadel:
     image:
       # pta-login: Zitadel's login app with the agency's pages (pta-auth/login), built for the same Zitadel version
       repository: ghcr.io/vondacho/pt-agency/pta-login
-      # published from the tag v4.22.1-pta-login (.github/workflows/ci-auth.yml)
-      tag: 4.22.1
+      # the commit whose build on main published it (.github/workflows/ci-auth.yml): to change after each change of
+      # pta-auth/login, else the pages stay as they were
+      tag: sha-bcc7ca6
     env:
       # an address is checked (a code by e-mail) before the first sign-in
       - name: EMAIL_VERIFICATION

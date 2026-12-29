@@ -49,8 +49,13 @@ run `docker rmi pta-login:dev` so it is built again. pta-tenant in dev mode acce
 for these pages (`quarkus.http.host-validation`).
 
 CI (`.github/workflows/ci-auth.yml`, job `zitadel`) builds the image on every run. It publishes it as
-`ghcr.io/<owner>/pt-agency/pta-login` from main, and as `<x.y.z>` from the tag `v<x.y.z>-pta-login`, where x.y.z is
-the Zitadel version. The chart (`pta-auth/zitadel/chart`) uses that version.
+`ghcr.io/<owner>/pt-agency/pta-login`, as `sha-<commit>` from main, and as `<x.y.z>` from the tag `v<x.y.z>-pta-login`,
+where x.y.z is the Zitadel version.
+
+**After a change here is merged**, name its image in the chart (`zitadel.login.image.tag` of
+`pta-auth/zitadel/chart/values.yaml`: `sha-<commit>`, the merge's), then upgrade Zitadel's release
+([playbook](../../deploy/PLAYBOOK.md), section 12): it is not deployed by itself. Do not move a version tag already
+published: the cluster may keep the image it has under that name.
 
 When Zitadel is upgraded, change `ZITADEL_VERSION`, the chart's tags and the Compose images together. Then compare
 the replaced files with Zitadel's new ones (`git diff v<old> v<new> -- apps/login/src/...`).

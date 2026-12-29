@@ -302,6 +302,9 @@ kubectl logs job/pta-zitadel-setup -c zitadel-setup -f        # in another termi
 curl -s https://auth.operhythm.online/.well-known/openid-configuration | jq .issuer
 ```
 
+The sign-in pages' image is the one named in `pta-auth/zitadel/chart/values.yaml` (`zitadel.login.image.tag`): change it
+there after a change of `pta-auth/login`, not with `--set`, which the next upgrade forgets.
+
 Its setup (again after a change of `operhythm.json`) ✏️:
 
 ```sh
