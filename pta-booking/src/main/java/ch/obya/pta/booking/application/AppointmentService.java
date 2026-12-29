@@ -21,6 +21,7 @@ import ch.obya.pta.booking.application.ArticleStore.AppointmentTerms;
 import ch.obya.pta.booking.domain.aggregate.Availability;
 import ch.obya.pta.booking.domain.aggregate.Session;
 import ch.obya.pta.booking.domain.event.SessionCreated;
+import ch.obya.pta.booking.domain.event.SessionRemoved;
 import ch.obya.pta.booking.domain.repository.AvailabilityRepository;
 import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.repository.VenueRepository;
@@ -32,7 +33,6 @@ import ch.obya.pta.booking.domain.vo.InstructorId;
 import ch.obya.pta.booking.domain.vo.Location;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
 import ch.obya.pta.booking.domain.vo.VenueId;
-import ch.obya.pta.common.application.EventPublisher;
 import ch.obya.pta.common.domain.event.Event;
 
 /**
@@ -78,9 +78,6 @@ public class AppointmentService {
     @Inject
     BookingService bookings;
 
-    @Inject
-    EventPublisher events;
-
     /** The video room of a remote appointment: this base and a random, unguessable name. */
     @ConfigProperty(name = "pta.appointments.meeting-url-base", defaultValue = "https://meet.jit.si/pta-")
     String meetingUrlBase;
@@ -123,12 +120,11 @@ public class AppointmentService {
                                 .flatMap(subscription -> chooseInstructor(request, terms)
                                         .call(chosen -> agenda.claim(chosen.instructor(), day, chosen.version()))
                                         .map(chosen -> appointment(request, terms, place, chosen.instructor(), subscription)))))
-                .call(sessions::save)
                 .call(session -> {
                     var all = new ArrayList<Event>();
                     all.add(new SessionCreated(session.id()));
                     all.addAll(session.domainEvents());
-                    return events.publish(all);
+                    return sessions.save(session, all);
                 });
     }
 
@@ -169,8 +165,7 @@ public class AppointmentService {
                                                     request.format() == Format.REMOTE ? meetingUrlBase + room() : null,
                                                     request.participant(), java.time.Instant.now().plus(HOLD)));
                                 })))
-                .call(sessions::save)
-                .call(session -> events.publish(List.of(new SessionCreated(session.id()))));
+                .call(session -> sessions.save(session, List.of(new SessionCreated(session.id()))));
     }
 
     /**
@@ -190,26 +185,28 @@ public class AppointmentService {
                                 session.bookPaid(participant, payment);
                                 return session;
                             })
-                            .call(sessions::save)
-                            .call(s -> events.publish(new ArrayList<>(s.domainEvents())));
+                            .call(s -> sessions.save(s, s.domainEvents()));
                 });
     }
 
     /** Sets the held slot free (the client gave up paying); a booked appointment stays. */
     public Uni<Void> release(ch.obya.pta.booking.domain.vo.SessionId id, ParticipantId participant) {
-        return sessions.findOne(id)
+        return Uni.createFrom().deferred(() -> sessions.findOne(id))
                 .onItem().ifNull().failWith(ch.obya.pta.common.domain.util.CommonProblem.EntityNotFound.toException("Session", id.id()))
                 .flatMap(session -> session.isAppointment() && participant.equals(session.appointment().heldFor()) && session.bookings().isEmpty()
-                        ? sessions.remove(id).call(() -> events.publish(List.of(new ch.obya.pta.booking.domain.event.SessionRemoved(id))))
-                        : Uni.createFrom().voidItem());
+                        ? sessions.removeAll(List.of(session), List.of(new SessionRemoved(id)))
+                        : Uni.createFrom().voidItem())
+                // paid at that very moment, say: read again
+                .onFailure(BookingService::changedMeanwhile).retry().atMost(3);
     }
 
     /** Removes the current tenant's holds whose time is over and that nobody booked (see HoldCleanup). */
     public Uni<Void> removeExpiredHolds() {
         return sessions.findExpiredHolds(java.time.Instant.now())
                 .onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
-                .onItem().transformToUniAndConcatenate(s -> sessions.remove(s.id())
-                        .call(() -> events.publish(List.of(new ch.obya.pta.booking.domain.event.SessionRemoved(s.id())))))
+                .onItem().transformToUniAndConcatenate(s -> sessions.removeAll(List.of(s), List.of(new SessionRemoved(s.id())))
+                        // paid at that very moment, or removed already: left to the next time, if it is still to be
+                        .onFailure(BookingService::changedMeanwhile).recoverWithNull())
                 .collect().last()
                 .replaceWithVoid();
     }

@@ -139,7 +139,8 @@ kubectl get --raw '/api/v1/namespaces/pta/pods/pta-nats-0:8222/proxy/jsz?consume
       consumers:[.consumer_detail[]? | {name, waiting:.num_pending, unacked:.num_ack_pending}]}'
 ```
 
-`PTA_DEAD` holds the messages given up on: it should be empty.
+`PTA_DEAD` holds the messages given up on: it should be empty. The table `booking.outbox` holds what pta-booking has yet to
+send: it empties by itself, within a minute once NATS answers.
 
 **A service stays `0/1` with "Publish processor unhealthy for channel: booking-events"**: NATS answered too slowly
 once, and the service stopped listening. It does not recover by itself. ✏️

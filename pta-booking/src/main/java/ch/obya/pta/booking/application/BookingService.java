@@ -22,7 +22,6 @@ import ch.obya.pta.booking.domain.event.SessionRemoved;
 import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.util.BookingProblem;
 import ch.obya.pta.booking.domain.vo.*;
-import ch.obya.pta.common.application.EventPublisher;
 import ch.obya.pta.common.domain.event.Event;
 import ch.obya.pta.common.domain.util.CommonProblem;
 import ch.obya.pta.common.domain.util.EntityFinder;
@@ -31,7 +30,8 @@ import lombok.RequiredArgsConstructor;
 /**
  * Booking use cases. A session and its bookings are saved as a whole: a session changed concurrently between its load
  * and its save is detected by the repository (optimistic locking, {@code ConcurrentModification}) instead of being
- * silently overwritten.
+ * silently overwritten. What happened is saved with it, so that the other services are told of all that was saved, and of
+ * nothing else.
  */
 @ApplicationScoped
 @RequiredArgsConstructor
@@ -43,8 +43,6 @@ public class BookingService {
 
     private final CustomerProfile clientProfile;
 
-    private final EventPublisher eventPublisher;
-
     /**
      * Books a seat for the participant, or puts them on the waiting list when the session is full.
      * Requires an active subscription of the participant which gives access to the session's article.
@@ -52,8 +50,7 @@ public class BookingService {
     public Uni<Booking> book(SessionId session, ParticipantId participant) {
         return findOne(session)
                 .flatMap(it -> findOneSubscription(it, participant).map(su -> Tuple2.of(it, su)))
-                .flatMap(it -> makeBooking(it.getItem1(), participant, it.getItem2()).map(bo -> Tuple2.of(it.getItem1(), bo)))
-                .flatMap(it -> notify(it.getItem1().domainEvents()).replaceWith(it.getItem2()));
+                .flatMap(it -> makeBooking(it.getItem1(), participant, it.getItem2()));
     }
 
     /**
@@ -62,11 +59,7 @@ public class BookingService {
      */
     public Uni<Void> cancel(SessionId session, ParticipantId participant) {
         return findOne(session)
-                .flatMap(it -> deadlineFor(it, participant).flatMap(hours -> cancelBooking(it, participant, hours)).replaceWith(it))
-                .call(it -> notify(it.domainEvents()))
-                .flatMap(it -> it.isAppointment() && it.bookings().isEmpty()
-                        ? sessionRepository.remove(it.id()).call(() -> notify(Set.of(new SessionRemoved(it.id()))))
-                        : Uni.createFrom().voidItem());
+                .flatMap(it -> deadlineFor(it, participant).flatMap(hours -> cancelBooking(it, participant, hours)));
     }
 
     /** The course's cancellation deadline, needed only for a booked seat. */
@@ -89,8 +82,7 @@ public class BookingService {
                     return session;
                 })
                 .call(session -> refuseBusy ? instructorsFree(List.of(session), Map.of()) : Uni.createFrom().voidItem())
-                .call(sessionRepository::save)
-                .call(session -> notify(Set.of(new ch.obya.pta.booking.domain.event.SessionCreated(session.id()))));
+                .call(session -> sessionRepository.save(session, List.of(new ch.obya.pta.booking.domain.event.SessionCreated(session.id()))));
     }
 
     /**
@@ -112,9 +104,8 @@ public class BookingService {
                     modifier.done();
                     return refuseBusy ? instructorsFree(List.of(session), before) : Uni.createFrom().voidItem();
                 })
-                .call(sessionRepository::save)
                 // the change itself, then what it did to the bookings (e.g. waiting participants given a seat)
-                .call(session -> notify(java.util.stream.Stream.concat(
+                .call(session -> sessionRepository.save(session, java.util.stream.Stream.concat(
                         java.util.stream.Stream.<Event>of(new ch.obya.pta.booking.domain.event.SessionModified(session.id())),
                         session.domainEvents().stream()).toList()));
     }
@@ -137,8 +128,7 @@ public class BookingService {
                     }).toList();
                 })
                 .call(sessions -> refuseBusy ? instructorsFree(sessions, Map.of()) : Uni.createFrom().voidItem())
-                .call(sessionRepository::saveAll)
-                .call(sessions -> notify(sessions.stream()
+                .call(sessions -> sessionRepository.saveAll(sessions, sessions.stream()
                         .<Event>map(s -> new ch.obya.pta.booking.domain.event.SessionCreated(s.id())).toList()));
     }
 
@@ -187,8 +177,7 @@ public class BookingService {
                     all.forEach(changes);
                     return refuseBusy ? instructorsFree(all, before) : Uni.createFrom().voidItem();
                 })
-                .call(sessionRepository::saveAll)
-                .call(all -> notify(all.stream().flatMap(s -> java.util.stream.Stream.concat(
+                .call(all -> sessionRepository.saveAll(all, all.stream().flatMap(s -> java.util.stream.Stream.concat(
                         java.util.stream.Stream.<Event>of(new ch.obya.pta.booking.domain.event.SessionModified(s.id())),
                         s.domainEvents().stream())).toList()));
     }
@@ -271,13 +260,17 @@ public class BookingService {
     private Uni<Void> removeAll(java.util.function.Supplier<Uni<List<Session>>> found) {
         return Uni.createFrom().deferred(found::get)
                 .invoke(sessions -> sessions.forEach(Session::cancelAll))
-                .call(sessionRepository::removeAll)
+                .call(sessions -> sessionRepository.removeAll(sessions, sessions.stream().flatMap(BookingService::removed).toList()))
                 .onFailure(BookingService::changedMeanwhile).retry().atMost(REMOVAL_RETRIES)
-                .flatMap(sessions -> notify(sessions.stream().flatMap(s -> java.util.stream.Stream.concat(
-                        s.domainEvents().stream(), java.util.stream.Stream.<Event>of(new SessionRemoved(s.id())))).toList()));
+                .replaceWithVoid();
     }
 
-    private static boolean changedMeanwhile(Throwable f) {
+    /** What happened to the session's bookings, then to the session, removed. */
+    private static java.util.stream.Stream<Event> removed(Session session) {
+        return java.util.stream.Stream.concat(session.domainEvents().stream(), java.util.stream.Stream.of(new SessionRemoved(session.id())));
+    }
+
+    static boolean changedMeanwhile(Throwable f) {
         return f instanceof ch.obya.pta.common.domain.util.Problem.Exception p && BookingProblem.ConcurrentModification.name().equals(p.code());
     }
 
@@ -357,17 +350,14 @@ public class BookingService {
     private Uni<Booking> makeBooking(Session session, ParticipantId participant, SubscriptionId subscriptionId) {
         return Uni.createFrom()
                 .item(() -> session.book(participant, subscriptionId))
-                .call(() -> sessionRepository.save(session));
+                .call(() -> sessionRepository.save(session, session.domainEvents()));
     }
 
     private Uni<Void> cancelBooking(Session session, ParticipantId participant, Integer cancellationHours) {
         return Uni.createFrom().voidItem()
                 .invoke(() -> session.cancel(participant, LocalDateTime.now(), cancellationHours))
-                .call(() -> sessionRepository.save(session))
-                .replaceWithVoid();
-    }
-
-    private Uni<Void> notify(Collection<Event> events) {
-        return eventPublisher.publish(events);
+                .call(() -> session.isAppointment() && session.bookings().isEmpty()
+                        ? sessionRepository.removeAll(List.of(session), removed(session).toList())
+                        : sessionRepository.save(session, session.domainEvents()));
     }
 }

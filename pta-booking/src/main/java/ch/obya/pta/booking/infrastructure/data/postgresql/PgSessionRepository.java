@@ -4,9 +4,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -29,7 +31,11 @@ import ch.obya.pta.booking.domain.vo.InstructorId;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
 import ch.obya.pta.booking.domain.vo.SeriesId;
 import ch.obya.pta.booking.domain.vo.SessionId;
+import ch.obya.pta.booking.infrastructure.messaging.BookingEventMessage;
+import ch.obya.pta.booking.infrastructure.messaging.NatsEventPublisher;
+import ch.obya.pta.booking.infrastructure.messaging.postgresql.PgOutbox;
 import ch.obya.pta.common.domain.entity.Entity;
+import ch.obya.pta.common.domain.event.Event;
 import ch.obya.pta.common.domain.util.CommonProblem;
 import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.common.util.search.AttributeFilter;
@@ -40,7 +46,8 @@ import ch.obya.pta.storage.Where;
  * Sessions in PostgreSQL: a session and its bookings are one row, a JSONB document (pta-storage). A save writes only
  * if the session is still at the version read (optimistic locking), so a session changed by a concurrent booking is
  * never silently overwritten: such a save fails with {@link BookingProblem#ConcurrentModification}. Every statement
- * names the current business. The MongoDB adapter replaces it with the build profile {@code mongodb}.
+ * names the current business. What happened to a session is written to the outbox in the same transaction, then sent: an
+ * interruption in between leaves it to the relay. The MongoDB adapter replaces it with the build profile {@code mongodb}.
  */
 @ApplicationScoped
 @UnlessBuildProfile("mongodb")
@@ -56,6 +63,12 @@ public class PgSessionRepository implements SessionRepository {
 
     @Inject
     TenantContext tenant;
+
+    @Inject
+    PgOutbox outbox;
+
+    @Inject
+    NatsEventPublisher publisher;
 
     private Documents<SessionDocument> sessions;
 
@@ -110,16 +123,29 @@ public class PgSessionRepository implements SessionRepository {
 
     /** In one transaction (pta-storage writes one document at a time): a session changed meanwhile undoes them all. */
     @Override
-    public Uni<Void> saveAll(List<Session> all) {
+    public Uni<Void> saveAll(List<Session> all, Collection<Event> events) {
         if (all.isEmpty()) return Uni.createFrom().voidItem();
         // the current business, read now: the transaction's work may run out of the request's scope
         var business = business();
-        return pool.withTransaction(tx -> Multi.createFrom().iterable(all)
+        return told(business, events, tx -> Multi.createFrom().iterable(all)
                         .onItem().transformToUniAndConcatenate(session -> write(tx, business, session))
-                        .collect().last().replaceWithVoid())
-                .invoke(() -> all.forEach(session -> {
+                        .collect().last().replaceWithVoid(),
+                () -> all.forEach(session -> {
                     if (session instanceof SessionDocument.Loaded loaded) loaded.version++;
                 }));
+    }
+
+    @Override
+    public Uni<Void> save(Session session, Collection<Event> events) {
+        return saveAll(List.of(session), events);
+    }
+
+    /** The change and what it is to tell in one transaction; once both are saved, {@code saved}, then the telling. */
+    private Uni<Void> told(String business, Collection<Event> events, Function<SqlClient, Uni<Void>> change, Runnable saved) {
+        var messages = BookingEventMessage.of(events, business);
+        return pool.withTransaction(tx -> change.apply(tx).call(() -> outbox.keep(tx, messages)))
+                .invoke(saved)
+                .call(() -> publisher.announce(messages));
     }
 
     private Uni<Integer> write(SqlClient tx, String business, Session session) {
@@ -139,10 +165,10 @@ public class PgSessionRepository implements SessionRepository {
 
     /** In one transaction: a session changed meanwhile (booked, say) keeps them all. */
     @Override
-    public Uni<Void> removeAll(List<Session> all) {
+    public Uni<Void> removeAll(List<Session> all, Collection<Event> events) {
         if (all.isEmpty()) return Uni.createFrom().voidItem();
         var business = business();
-        return pool.withTransaction(tx -> Multi.createFrom().iterable(all)
+        return told(business, events, tx -> Multi.createFrom().iterable(all)
                 .onItem().transformToUniAndConcatenate(session -> {
                     var id = session.id().id().toString();
                     return tx.preparedQuery("delete from booking.session where tenant_id = $1 and id = $2 and version = $3")
@@ -151,7 +177,8 @@ public class PgSessionRepository implements SessionRepository {
                                 if (rows.rowCount() != 1) throw (RuntimeException) BookingProblem.ConcurrentModification.toException(id).get();
                             });
                 })
-                .collect().last().replaceWithVoid());
+                .collect().last().replaceWithVoid(), () -> {
+                });
     }
 
     @Override
