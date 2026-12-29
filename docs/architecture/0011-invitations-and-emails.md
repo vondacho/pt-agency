@@ -30,3 +30,17 @@ Until now only Zitadel sent e-mails (codes, passwords), and people a business do
   invitations fails.
 - The daily limit per business (50) and the yearly ones per client, coach and member of the staff protect the shared mailbox's reputation.
 - An address refused later by its own server is seen in the mailbox only.
+
+## News of sessions (added 2026-12-29)
+
+Clients are told when a session they are to come to is cancelled, moves or is confirmed, and when they get a seat from the
+waiting list. This is the second kind of e-mail asked for by another service, the moment named above to make a notification
+service. **pta-customer sends them all the same**: it has the clients' addresses and languages, the mailbox, the business's
+name and the way to try again. A service of its own would ask it for all of that.
+
+- **pta-booking decides who is told what**, comparing the sessions before and after a change, and saves it with the change
+  ([0009](0009-nats-jetstream-events.md)); pta-customer decides how it is said.
+- **The client's language** is the one they last used on the customers' portal while signed in, else the business's first.
+- **Useful or not at all**: an e-mail the mail server refuses is tried again until the session starts, 3 days at most.
+- These e-mails are outside the 50 a day: they answer a booking, nobody chooses the address.
+- Kept only until sent: then the content is erased.

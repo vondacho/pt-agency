@@ -301,6 +301,29 @@ table.list {
   margin-top: 1.25rem;
 }
 
+/* a question, before something is done */
+dialog.ask {
+  width: min(32rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+  }
+
+  .message {
+    margin: 0.9rem 0;
+  }
+}
+
 .badge {
   display: inline-block;
   padding: 0.1rem 0.5rem;

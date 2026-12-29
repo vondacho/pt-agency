@@ -1,7 +1,8 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import { and, Ensure, includes, isPresent, not } from '@serenity-js/assertions';
 import { type Actor, actorCalled, actorInTheSpotlight, Task, Wait } from '@serenity-js/core';
-import { Attribute, By, Click, ModalDialog, Navigate, PageElements, Text } from '@serenity-js/web';
+import { Attribute, By, Click, Enter, Navigate, PageElements, Text } from '@serenity-js/web';
+import { readInTheMail } from '../../src/mailbox.ts';
 import { personCalled } from '../../src/people.ts';
 import { becomesAClient, Book, BuyTheGroupCard, NEXT_HIIT, PayForATraining } from './clients.ts';
 import { backOffice, FABIEN, Part, PartSaying, SignIn, site, they, TheTitle, untilThePage } from './pages.ts';
@@ -9,12 +10,16 @@ import { backOffice, FABIEN, Part, PartSaying, SignIn, site, they, TheTitle, unt
 const Booking = () => Part('li.booking', 'the next booking, in My space');
 const TheCard = () => Text.of(PartSaying('li.subscription', '10-session group card'));
 
-const CancelTheSession = (id: string) => Task.where('#actor cancels the session, and says yes',
+const CancelTheSession = (id: string, word?: string) => Task.where('#actor cancels the session, and says yes',
   SignIn.to(backOffice(FABIEN, `/sessions/${id}`), personCalled('Dana'), Part('main form button.is-danger', 'the button to cancel it')),
-  ModalDialog.acceptNext(),
   Click.on(Part('main form button.is-danger', 'the button to cancel it')),
+  Wait.until(Part('dialog.ask[open]', 'the question'), isPresent()),
+  ...(word ? [Enter.theValue(word).into(Part('dialog.ask[open] textarea[name=word]', 'the word to the clients'))] : []),
+  Click.on(Part('dialog.ask[open] button.is-danger', 'yes')),
   // back to the planning
   Wait.until(TheTitle(), includes('Sessions')));
+
+let said = '';
 
 // below its minimum, two people, a class takes nothing from a card yet
 Given('Lena has booked a class with her 10-session card, and Alice too: it takes place', async () => {
@@ -31,11 +36,21 @@ Given('Lena has booked a class with her 10-session card, and Alice too: it takes
     Wait.until(TheCard(), includes('9 sessions')),
   );
 });
-When('Dana cancels the class', () => actorCalled('Dana').attemptsTo(CancelTheSession(NEXT_HIIT.id)));
+When('Dana cancels the class, with the word {string}', (word: string) => {
+  said = word;
+  return actorCalled('Dana').attemptsTo(CancelTheSession(NEXT_HIIT.id, word));
+});
 Then('Lena has 10 sessions on her card again, and the class has left her space', async () => {
   actorCalled('Lena');
   await untilThePage(site(FABIEN), TheCard(), includes('10 sessions'));
   await they(Ensure.that(Booking(), not(isPresent())));
+});
+// told within a minute; the business's own first language is French
+Then("she is told by e-mail, in English as she reads the site, that her session is back, with Dana's word", async () => {
+  const { email } = personCalled('Lena');
+  await readInTheMail(email, /has cancelled this session/, 90);
+  await readInTheMail(email, /taken from your pass is back on it/);
+  await readInTheMail(email, new RegExp(said));
 });
 
 let training = '';

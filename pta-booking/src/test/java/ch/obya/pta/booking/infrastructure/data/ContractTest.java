@@ -391,6 +391,8 @@ class ContractTest {
                     var in = day.group(2) == null ? 0 : Long.parseLong(day.group(2));
                     return day.group(1) + "'" + ("H".equals(day.group(3)) ? LocalDateTime.now().plusHours(in).toLocalDate() : LocalDate.now().plusDays(in)) + "'";
                 })
+                // the day a session moves to
+                .transform(s -> Pattern.compile("(?m)^( +body: \\{ title: .*)\\{\\{now\\(yyyy-MM-dd,7d\\)}}").matcher(s).replaceAll("$1" + LocalDate.now().plusWeeks(1)))
                 // the day a training is asked for
                 .replaceAll("(?m)^( +body: \\{ article: .*)\\{\\{day}}", "$1" + trainings());
     }

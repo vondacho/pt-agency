@@ -8,6 +8,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.smallrye.mutiny.Multi;
@@ -42,6 +43,9 @@ public class BookingServiceTest {
     CustomerProfile clientProfile;
     @Mock
     SessionRepository sessionRepository;
+    /** nobody else is concerned here: features/booking/clients-are-told.feature says who is told what */
+    @Spy
+    ClientsTold clientsTold = new ClientsTold(null);
     @InjectMocks
     BookingService bookingService;
     @Captor

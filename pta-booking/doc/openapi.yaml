@@ -63,6 +63,11 @@ components:
           type: string
         name:
           type: string
+    CancellationInput:
+      type: object
+      properties:
+        word:
+          type: string
     CandidateDto:
       type: object
       properties:
@@ -677,6 +682,8 @@ components:
         venueId:
           $ref: "#/components/schemas/UUID"
         note:
+          type: string
+        word:
           type: string
     SettlementInput:
       type: object
@@ -2235,8 +2242,15 @@ paths:
               $ref: "#/components/schemas/SessionInput"
         required: true
       responses:
+        "400":
+          description: "WordInvalid: the word to the clients is too long, or holds\
+            \ a link"
+          content:
+            application/problem+json:
+              schema:
+                type: object
         "200":
-          description: OK
+          description: Changed
           content:
             application/json:
               schema:
@@ -2244,8 +2258,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/SessionDto"
-        "400":
-          description: Bad Request
       summary: Update
       tags:
       - Session Resource
@@ -2442,6 +2454,43 @@ paths:
         "400":
           description: Bad Request
       summary: Attendance
+      tags:
+      - Session Resource
+  /sessions/{id}/cancellation:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/SessionId"
+      - name: following
+        in: query
+        schema:
+          type: boolean
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. fabien-gerard"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancellationInput"
+        required: true
+      responses:
+        "204":
+          description: "Cancelled: the clients are told by e-mail"
+        "400":
+          description: "WordInvalid: too long, or with a link"
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      summary: Cancel Session
       tags:
       - Session Resource
   /sessions/{id}/details:

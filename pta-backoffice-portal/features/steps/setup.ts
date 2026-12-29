@@ -64,9 +64,14 @@ After('@payment', async () => {
 After('@team', async () => {
   accounts.forget();
   if (instructorsRefused) await instructorsCanBeAdded(true);
-  // the examples remember who came and left: back to the beginning
+  await backToTheBeginning();
+});
+After('@planning', () => backToTheBeginning());
+
+/** The examples remember who came and left, and what was cancelled. */
+async function backToTheBeginning(): Promise<void> {
   await fetch(`${services.url('Booking API')}/instructors`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PTA-Tenant': 'fabien-gerard' },
     body: JSON.stringify({ name: 'Léa Dubois', account: 'c0000000-0000-0000-0000-000000000001' }),
   });
-});
+}

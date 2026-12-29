@@ -2,6 +2,7 @@ import type { Request, Response, Router } from 'express';
 import {
   bodyDate, bodyNumber, bodyText, bodyTime, bodyUuid, flag, optionalDate, plusDays, problem, relayDetail, ServiceError, secondsOf, today, uuid,
 } from '@pta/portal-kit';
+import { REFUSED } from './refusals.ts';
 import { compare, inBusiness, type Json, type Services } from './services.ts';
 
 const UNAVAILABLE = 'The sessions are temporarily unavailable.';
@@ -67,21 +68,29 @@ export function sessionRoutes(api: Router, services: Services): void {
     try {
       res.status(status).json(await write);
     } catch (f) {
+      wordRefused(f);
       if (!(f instanceof ServiceError) || f.code() !== 'InstructorBusy') throw relayDetail(f, UNAVAILABLE);
       const { clashes } = f.body as Json;
       res.status(409).type('application/problem+json')
         .send(JSON.stringify({ ...problem(409, f.detail() ?? 'The instructor is busy.', 'InstructorBusy').body(), clashes }));
     }
   }
+  /** The word is what is wrong: the page says so in its language. */
+  function wordRefused(f: unknown): void {
+    if (f instanceof ServiceError && f.code() === 'WordInvalid') throw problem(...REFUSED.WordInvalid, 'WordInvalid');
+  }
+  const wordOf = (req: Request) => bodyText(req.body?.word)?.trim() || null;
   const refuseBusy = (req: Request) => !flag(req.query.evenIfBusy);
 
-  /** Participant id → name; empty when pta-customer cannot answer, so that the bookings stay listed. */
-  async function participantNames(req: Request): Promise<Map<string, string>> {
-    const names = new Map<string, string>();
+  /** Participant id → name, and whether they can be written to; empty when pta-customer cannot answer, so that the bookings stay listed. */
+  async function participants(req: Request): Promise<Map<string, { name: string; reachable: boolean }>> {
+    const names = new Map<string, { name: string; reachable: boolean }>();
     try {
       for (const c of await services.customer.get<Json[]>('/customers', inBusiness(req))) {
         const id = c?.id?.id;
-        if (id != null && !names.has(id)) names.set(id, `${c.firstName?.content ?? ''} ${c.lastName?.content ?? ''}`.trim());
+        if (id != null && !names.has(id)) {
+          names.set(id, { name: `${c.firstName?.content ?? ''} ${c.lastName?.content ?? ''}`.trim(), reachable: Boolean(c.email?.address) });
+        }
       }
     } catch {
       // the names then missing
@@ -109,13 +118,18 @@ export function sessionRoutes(api: Router, services: Services): void {
     const id = uuid(req.params.id);
     const details = await booking.get<Json>(`/sessions/${id}/details`, inBusiness(req)).catch(relay);
     const bookings = await booking.get<Json[]>(`/sessions/${id}/bookings`, inBusiness(req)).catch(relay);
-    const names = await participantNames(req);
+    const clients = await participants(req);
     // of a series: this session and the later ones, to change or cancel them together
     const following = details.session?.series == null ? []
       : await booking.get<Json[]>(`/sessions/${id}/following`, inBusiness(req)).catch(relay);
     const row = (b: Json, position: number | null) => {
       const participant = b.participant?.id ?? null;
-      return { participantId: participant, participantName: names.get(participant) ?? null, status: b.status, bookedAt: b.bookedAt, position };
+      const client = clients.get(participant);
+      return {
+        participantId: participant, participantName: client?.name ?? null, status: b.status, bookedAt: b.bookedAt, position,
+        // only what is known: no e-mail address, they are to be called
+        ...(client?.reachable === false ? { unreachable: true } : {}),
+      };
     };
     // seats by name, then the waiting list in its order (first in, first out)
     const seats = bookings.filter((b) => b.status !== 'WAITING').map((b) => row(b, null))
@@ -148,12 +162,15 @@ export function sessionRoutes(api: Router, services: Services): void {
     await save(res, 201, booking.post('/sessions/series',
       inBusiness(req, { body: { session, days }, query: { refuseBusy: refuseBusy(req) } })));
   });
-  /** Changes the session; {@code following}: the later ones of its series too, in what changed. */
+  /**
+   * Changes the session; {@code following}: the later ones of its series too, in what changed. {@code word}: to the
+   * clients, in the e-mail telling them that it moves.
+   */
   api.put('/sessions/:id', async (req, res) => {
     const id = uuid(req.params.id);
     const input = checked(req.body);
     await save(res, 200, booking.put(`/sessions/${id}`,
-      inBusiness(req, { body: input, query: { following: flag(req.query.following), refuseBusy: refuseBusy(req) } })));
+      inBusiness(req, { body: { ...input, word: wordOf(req) }, query: { following: flag(req.query.following), refuseBusy: refuseBusy(req) } })));
   });
   /** Gives the session its instructor (null: none); {@code following}: the later ones like it too. The sessions changed. */
   api.put('/sessions/:id/instructor', async (req, res) => {
@@ -162,10 +179,14 @@ export function sessionRoutes(api: Router, services: Services): void {
     await save(res, 200, booking.put(`/sessions/${id}/instructor`,
       inBusiness(req, { body: { instructorId }, query: { following: flag(req.query.following), refuseBusy: refuseBusy(req) } })));
   });
-  /** Cancels the session: it is removed with its bookings; {@code following}: the later ones of its series too. */
-  api.delete('/sessions/:id', async (req, res) => {
+  /**
+   * Cancels the session: it is removed with its bookings, and the clients are told by e-mail, with {@code word} if any;
+   * {@code following}: the later ones of its series too.
+   */
+  api.post('/sessions/:id/cancellation', async (req, res) => {
     const id = uuid(req.params.id);
-    await booking.delete(`/sessions/${id}`, inBusiness(req, { query: { following: flag(req.query.following) } })).catch(relay);
+    await booking.post(`/sessions/${id}/cancellation`, inBusiness(req, { body: { word: wordOf(req) }, query: { following: flag(req.query.following) } }))
+      .catch((f) => { wordRefused(f); return relay(f); });
     res.status(204).end();
   });
   api.get('/instructors', async (req, res) => {
