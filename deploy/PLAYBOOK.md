@@ -269,6 +269,8 @@ by anybody. A new key (`age-keygen`) serves the backups made from then on: keep 
    kubectl create secret generic pta-backup --from-env-file=.env/secrets/pta-backup.env
    ```
 6. After `scripts/deploy-services.sh pta-backup`, one now (above), and its restore (below).
+   `ImagePullBackOff`: the image is new, and may still be private; GitHub → Packages → `pt-agency/pta-backup` → Package
+   settings → Change visibility → Public (it holds the program, nothing secret).
 
 ### Restoring
 
