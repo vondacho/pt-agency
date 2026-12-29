@@ -20,3 +20,10 @@ Feature: A session paid when booked
     Given Bob paid for a personal training
     When its cancellation is announced twice
     Then his payment is refunded, once
+
+  Scenario: Stripe is down for hours when the session is cancelled
+    Given Bob paid for a personal training
+    And Stripe does not answer
+    When its cancellation is announced
+    Then the business reads that his payment is being refunded
+    And his payment is refunded, once, when Stripe answers again

@@ -94,7 +94,7 @@ slot (`POST /appointments/{id}/confirm` on pta-booking). Nothing to do by hand:
   Stripe's back link; whoever pays all the same afterwards is refunded;
 - the session cancelled in time: pta-booking publishes `PaidBookingCancelled` on NATS JetStream (stream `PTA_BOOKING`,
   subject `pta.booking.PaidBookingCancelled`), consumed here by the durable consumer `pta-invoicing`: the payment is
-  refunded, once.
+  refunded, once. The order is `refunding: true` at once, until Stripe gave the payment back, as above.
 
 ## Running it with Stripe test mode
 

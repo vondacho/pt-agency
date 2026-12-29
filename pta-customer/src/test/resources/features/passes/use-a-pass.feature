@@ -99,6 +99,12 @@ Feature: Passes and what they pay for
       Then she has the subscription
       And she has 4 sessions left
 
+    Scenario: The clients' records are out of order for hours
+      Given Alice cancelled a class booked with her pass
+      And her pass could not be read for three hours
+      When it can be read again
+      Then the session is back on her pass
+
   Rule: A gift of the same pass follows what is left to use
 
     Scenario: The pass already held is used up

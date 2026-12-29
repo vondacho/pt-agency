@@ -139,7 +139,30 @@ kubectl get --raw '/api/v1/namespaces/pta/pods/pta-nats-0:8222/proxy/jsz?consume
       consumers:[.consumer_detail[]? | {name, waiting:.num_pending, unacked:.num_ack_pending}]}'
 ```
 
-`PTA_DEAD` holds the messages given up on: it should be empty. The table `booking.outbox` holds what pta-booking has yet to
+`unacked` that stays above 0: a message cannot be applied for now. The service says which in its logs ("not applied", "not
+refunded") and tries again, each hour at the least.
+
+`PTA_DEAD` names the messages given up on before pta-customer 0.25.0 and pta-invoicing 0.20.0: nothing is added to it any
+more. To see and replay them, on your machine with `nats` (`brew install nats-io/nats-tools/nats`) and `jq`:
+
+```sh
+kubectl port-forward pta-nats-0 4222 &
+n() { nats -s nats://localhost:4222 --user pta \
+  --password "$(kubectl get secret pta-customer -o json | jq -r '.data.PTA_NATS_PASSWORD | @base64d')" "$@"; }
+
+for i in $(seq 1 "$(n stream info PTA_DEAD --json | jq .state.last_seq)"); do                    # 🔎 what was given up on
+  s=$(n stream get PTA_DEAD "$i" --json 2>/dev/null | jq -r '.data | @base64d | fromjson | .stream_seq')
+  [ -n "$s" ] && n stream get PTA_BOOKING "$s" --json | jq -r '"\(.seq) \(.subject) \(.data | @base64d)"'
+done
+
+m=$(n stream get PTA_BOOKING 1234 --json)       # ✏️ replay one, by its number: applied once, even if it was already
+jq -r '.data | @base64d' <<< "$m" | n pub "$(jq -r .subject <<< "$m")" --force-stdin
+kill %1
+```
+
+A message is kept 14 days: past that, `stream get PTA_BOOKING` finds nothing, and the credit is given back by hand.
+
+The table `booking.outbox` holds what pta-booking has yet to
 send: it empties by itself, within a minute once NATS answers.
 
 **A service stays `0/1` with "Publish processor unhealthy for channel: booking-events"**: NATS answered too slowly
@@ -370,6 +393,6 @@ demo/demo.sh remove <slug ...|all>   # ⚠️ content, accounts and the business
 ## Routine
 
 - **After each deployment**: section 1, then sign in once on the site concerned.
-- **Every week**: section 1, `PTA_DEAD` empty (section 6), a backup of each database (section 8).
+- **Every week**: section 1, no message `unacked` for long (section 6), a backup of each database (section 8).
 - **Every month**: the certificates' dates, `helm list`, GitHub's Dependabot alerts.
 - **Before any upgrade of Zitadel or PostgreSQL**: a backup of its database.

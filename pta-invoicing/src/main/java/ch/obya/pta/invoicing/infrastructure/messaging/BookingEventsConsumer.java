@@ -24,8 +24,9 @@ import ch.obya.pta.invoicing.application.CheckoutService;
 
 /**
  * pta-booking's events: a session paid online and cancelled in time (PaidBookingCancelled) is refunded, once,
- * however often the message comes. A failure of Stripe or of our own is retried at once, then the message is given
- * again later by JetStream (up to the consumer's max-deliver; then its advisory lands in the stream PTA_DEAD). An
+ * however often the message comes. That it is to be refunded is saved with the order: Stripe is then asked as long as it
+ * takes, message or not. A failure of our own is retried at once, then the message is given again later by JetStream,
+ * until it is applied ({@link Redelivery}). An
  * unknown order or a payment that cannot be refunded is logged with the event's id and acknowledged: it stays in the
  * stream PTA_BOOKING, not given again. Each is applied in the business it names.
  */
@@ -40,9 +41,6 @@ public class BookingEventsConsumer {
     @Inject
     Tenants tenants;
 
-    /** How long JetStream waits before giving a failed message again. */
-    static final Duration REDELIVERY = Duration.ofSeconds(30);
-
     /** The business of a message sent before messages named theirs. */
     @ConfigProperty(name = "pta.tenant.legacy")
     String legacy;
@@ -55,7 +53,7 @@ public class BookingEventsConsumer {
                 LOG.errorf("booking event %s set aside: %s", message.getPayload().getString("id"), failure.getMessage());
                 return Uni.createFrom().completionStage(message.ack());
             }
-            return Uni.createFrom().completionStage(message.nack(failure, Metadata.of(NotAcknowledgeMetadata.of(REDELIVERY))));
+            return Uni.createFrom().completionStage(message.nack(failure, Metadata.of(NotAcknowledgeMetadata.of(Redelivery.after(message)))));
         });
     }
 
@@ -72,7 +70,7 @@ public class BookingEventsConsumer {
             return Uni.createFrom().voidItem();
         }
         var tenant = TenantId.of(event.getString("tenant", legacy));
-        return tenants.run(tenant, () -> checkouts.refund(order))
+        return tenants.run(tenant, () -> checkouts.sessionCancelled(order))
                 .onFailure(f -> !permanent(f)).retry().withBackOff(Duration.ofMillis(500), Duration.ofSeconds(5)).atMost(3)
                 .onFailure().invoke(f -> LOG.warnf("order %s (%s) not refunded: %s", order, tenant, f.getMessage()))
                 .replaceWithVoid();
