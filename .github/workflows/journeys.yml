@@ -8,6 +8,7 @@ on:
     # each night; not on the hour, when GitHub is busiest
     - cron: '17 2 * * *'
   workflow_dispatch:
+  pull_request: # temporary: tried before the merge
 
 concurrency:
   group: journeys-${{ github.ref }}
