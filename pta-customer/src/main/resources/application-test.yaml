@@ -17,6 +17,8 @@ mp:
     incoming:
       booking-events:
         connector: smallrye-testing
+      client-news:
+        connector: smallrye-testing
 
 # the messages that name no business belong to the seeds' first one
 pta:

@@ -24,12 +24,15 @@ describe('App', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
+    // the business knows the language already
+    sessionStorage.setItem('pta-lang-told', 'en');
   });
 
   afterEach(() => {
     http.verify();
     setLang('en');
     localStorage.removeItem('pta-lang');
+    sessionStorage.clear();
     setBrand(DEFAULT_BRAND);
     configure(LANGS, 'en');
   });

@@ -15,3 +15,10 @@ Feature: My space
       Given the payments cannot be read
       When Alice looks at My space
       Then she sees her next bookings and her Unlimited pass
+
+  Rule: The business writes in my language
+
+    Scenario: The site remembers my language for its e-mails
+      When Alice looks at My space
+      And she switches the site to German
+      Then the business writes to her in German from now on

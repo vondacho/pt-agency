@@ -119,6 +119,22 @@ public class CustomerResource {
                 .onFailure().transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
+    /** @param language fr, en, es, pt or de */
+    public record LanguageInput(String language) {
+    }
+
+    /** The language the client uses on the business's site: its e-mails to them are in it. */
+    @ResponseStatus(204)
+    @PUT
+    @Path("/{id}/language")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @APIResponse(responseCode = "204", description = "Known")
+    @APIResponse(responseCode = "404", description = "No such client",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    public Uni<Void> speak(@RestPath CustomerId id, LanguageInput input) {
+        return service.speaks(id, input == null ? null : input.language());
+    }
+
     @GET
     @Path("/{id}")
     public Uni<CustomerDto> get(@RestPath CustomerId id) {

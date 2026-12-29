@@ -5,6 +5,7 @@ import { AuthService } from './auth/auth.service';
 import { brand, initials } from './brand/brand';
 import { LANG_NAMES, lang, languages, multilingual, setLang, t } from './i18n/i18n';
 import { ThemeService } from './theme/theme.service';
+import { LanguageTold } from './i18n/language-told';
 import { VenueService } from './venues/venue.service';
 
 /**
@@ -50,6 +51,7 @@ export class App {
   protected readonly ready = signal(1);
 
   constructor() {
+    inject(LanguageTold);
     const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     let timer: ReturnType<typeof setInterval> | undefined;
     effect(() => {

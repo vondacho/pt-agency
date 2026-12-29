@@ -35,6 +35,10 @@ operations:
         case "02": return "Who Julien is"
         default: return "Alice's address"
       }
+  'PUT /customers/{id}/language':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Alice uses the site in German"
   'GET /customers/{id}/purchases/eligibility':
     delay: 0
     dispatcher: GROOVY

@@ -30,8 +30,10 @@ JetStream persistence gives what the events need. Its Quarkus extension (Quarkiv
   sends what is left, but for what is under 10 seconds old. An event may be sent twice, never none: past the duplicate
   window, the consumers' idempotence holds.
 - Each consumer is a **durable pull consumer** with a filter: `pta-customer` on `pta.booking.SubscriptionCharged` and
-  `pta.booking.SubscriptionCredited`, `pta-invoicing` on `pta.booking.PaidBookingCancelled`; `acknowledge-wait` 60 s,
+  `pta.booking.SubscriptionCredited`, `pta-customer-news` on `pta.booking.ClientNews`, `pta-invoicing` on
+  `pta.booking.PaidBookingCancelled`; `acknowledge-wait` 60 s,
   no `max-deliver`. The consumers keep their idempotence and their retries at once.
+  A new subject gets a consumer of its own: the extension never changes one that exists.
 - **Failures.** A failure that may pass (a database, Stripe) is nacked with a delay: JetStream gives the message
   again. One a retry cannot solve (no session left, unknown customer, pass or order) is logged with the
   event's id and acknowledged (the extension cannot terminate a message); it stays in `PTA_BOOKING` for its 14 days.

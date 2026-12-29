@@ -75,6 +75,15 @@ public class CustomerService {
                 .flatMap(c -> eventPublisher.publish(c.domainEvents()));
     }
 
+    /** The language the client uses on the business's site; nothing is written when it is known already. */
+    public Uni<Void> speaks(CustomerId id, String language) {
+        return findOne(id).flatMap(known -> language != null && language.equals(known.state().language()) ? Uni.createFrom().voidItem()
+                : repository.change(id, c -> {
+                    c.modify().speak(language).done();
+                    return c;
+                }).flatMap(c -> eventPublisher.publish(c.domainEvents())));
+    }
+
     private Uni<Void> checkUniqueness(@Nullable CustomerId exclude, Person person, EmailAddress emailAddress) {
         return repository.findByCriteria(exclude != null ?
                 Map.of(

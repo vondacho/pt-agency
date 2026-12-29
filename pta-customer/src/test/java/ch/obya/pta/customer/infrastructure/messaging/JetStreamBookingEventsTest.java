@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -26,7 +27,9 @@ import io.smallrye.common.annotation.Identifier;
 import ch.obya.pta.acceptance.MicrocksResource;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
+import ch.obya.pta.customer.domain.aggregate.News;
 import ch.obya.pta.customer.domain.repository.CustomerRepository;
+import ch.obya.pta.customer.domain.repository.NewsRepository;
 import ch.obya.pta.customer.domain.util.Samples;
 import ch.obya.pta.customer.domain.vo.EmailAddress;
 
@@ -48,7 +51,8 @@ class JetStreamBookingEventsTest {
     public static class OnJetStream implements QuarkusTestProfile {
         @Override
         public Map<String, String> getConfigOverrides() {
-            return Map.of("mp.messaging.incoming.booking-events.connector", "quarkus-jetstream");
+            return Map.of("mp.messaging.incoming.booking-events.connector", "quarkus-jetstream",
+                    "mp.messaging.incoming.client-news.connector", "quarkus-jetstream");
         }
     }
 
@@ -114,6 +118,37 @@ class JetStreamBookingEventsTest {
 
         // and it listens
         a_session_sent_twice_by_pta_booking_is_charged_once();
+    }
+
+    @Inject
+    NewsRepository news;
+
+    /** On a consumer of its own: the other one's subjects stay as they were. */
+    @Test
+    void news_of_a_session_reaches_its_client_once() throws Exception {
+        var id = UUID.randomUUID();
+        var event = new LinkedHashMap<String, Object>();
+        event.put("id", id.toString());
+        event.put("type", "ClientNews");
+        event.put("occurredAt", Instant.now().toString());
+        event.put("tenant", FABIEN);
+        event.put("participant", bob);
+        event.put("news", "CANCELLED");
+        event.put("sessions", List.of(Map.of("id", UUID.randomUUID().toString(), "title", "Bootcamp", "start", "2030-01-07T18:30:00",
+                "stop", "2030-01-07T19:30:00", "place", "Parc de Milan", "status", "WAITING", "paid", "NOTHING")));
+
+        publish(event);
+        News kept = null;
+        for (int i = 0; i < 100 && kept == null; i++) {
+            Thread.sleep(100);
+            kept = tenants.run(TenantId.of(FABIEN), () -> news.findOne(id)).await().atMost(Duration.ofSeconds(10));
+        }
+        assertThat(kept).isNotNull();
+        assertThat(kept.kind()).isEqualTo(News.Kind.CANCELLED);
+        var consumers = client.nativeConnection().jetStreamManagement();
+        assertThat(consumers.getConsumerInfo("PTA_BOOKING", "pta-customer-news").getConsumerConfiguration().getMaxDeliver()).isEqualTo(-1);
+        assertThat(consumers.getConsumerInfo("PTA_BOOKING", "pta-customer").getConsumerConfiguration().getFilterSubjects())
+                .doesNotContain("pta.booking.ClientNews");
     }
 
     /** As pta-booking does: subject pta.booking.<type>, Nats-Msg-Id the event's id. */
