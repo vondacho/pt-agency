@@ -281,6 +281,7 @@ export const es: Messages = {
     newLink: "Enviar un nuevo enlace",
     againTerms: "Corrige la dirección si hace falta. El enlace anterior dejará de funcionar. Aún posible: {n}.",
     noPayment: "Esta empresa aún no acepta pagos en línea: solo el propietario puede regalar bonos y abonos, gratis.",
+    paymentUnavailable: "El pago en línea no está disponible por el momento: podrás hacer un regalo en cuanto vuelva.",
     payTerms: "Pagas en línea el precio de la tienda y luego sale el enlace. Funciona una sola vez, durante un año; quien lo use, ya sea cliente o no, tiene el bono o el abono desde ese día. Mientras no se use, el propietario puede cancelarlo y reembolsarlo.",
     pay: "Pagar",
     payIt: "Pagar {price} y regalar",

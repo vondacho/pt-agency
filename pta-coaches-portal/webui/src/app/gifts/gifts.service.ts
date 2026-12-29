@@ -28,9 +28,9 @@ export interface Gift {
 
 export interface MyGifts {
   /** why they cannot offer; none when they can */
-  obstacle?: 'DEMO' | 'NO_SITE' | 'NO_PAYMENT' | null;
-  /** what can be offered, for how much */
-  articles: { id: string; name: string; price: number }[];
+  obstacle?: 'DEMO' | 'NO_SITE' | 'NO_PAYMENT' | 'PAYMENT_UNAVAILABLE' | null;
+  /** what can be offered, for how much; null while the shop cannot be read */
+  articles: { id: string; name: string; price: number }[] | null;
   currency: string;
   offered: Gift[];
 }

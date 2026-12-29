@@ -33,7 +33,7 @@ operations:
       response:
         status: '200'
         mediaType: application/json
-        body: { id: lucia-nunez, name: Lucia Núñez, currency: CHF, demo: false }
+        body: { id: lucia-nunez, name: Lucia Núñez, currency: CHF, demo: false, hosts: [{ host: lucia-nunez.localhost, portal: WWW }] }
     The demo studio is for visitors:
       request:
         parameters:

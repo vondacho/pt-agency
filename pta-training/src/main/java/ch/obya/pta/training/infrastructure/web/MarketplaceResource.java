@@ -13,6 +13,10 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
@@ -67,6 +71,10 @@ public class MarketplaceResource {
     /** Uses it as it is, in the library. */
     @POST
     @Path("/{id}/use")
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ExerciseResource.EntryView.class)))
+    @APIResponse(responseCode = "404", description = "No longer shared",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<ExerciseResource.EntryView> use(@RestPath UUID id) {
         return marketplace.use(id).map(ExerciseResource.EntryView::of);
     }
@@ -76,6 +84,10 @@ public class MarketplaceResource {
     @Path("/{id}/copy")
     @Consumes(MediaType.APPLICATION_JSON)
     @ResponseStatus(201)
+    @APIResponse(responseCode = "201", description = "Copied",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ExerciseResource.EntryView.class)))
+    @APIResponse(responseCode = "404", description = "No longer shared",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<ExerciseResource.EntryView> copy(@RestPath UUID id, CopyInput input) {
         return marketplace.copy(id, input == null ? null : input.author()).map(ExerciseResource.EntryView::of);
     }

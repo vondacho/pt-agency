@@ -27,16 +27,20 @@ const elsewhere = new Map<string, string>();
 export const opensTheWorkspaceOf = (person: string, business: string) => elsewhere.set(person, business);
 
 BeforeAll(async () => {
-  services = await ServicesPlayed.start('pta-booking', 'pta-customer', 'pta-training', 'pta-tenant');
-  // not played: no page of these scenarios asks it
-  const absent = 'http://127.0.0.1:9';
+  services = await ServicesPlayed.start('pta-booking', 'pta-customer', 'pta-training', 'pta-tenant', 'pta-shopping', 'pta-invoicing');
   portal = await Portal.open((address) => {
     const { app, signIn } = createApp({
-      ...testConfig(absent, { tenant: '', tenantUrl: services.url('Tenant API') }),
+      ...testConfig(services.url('Tenant API'), { tenant: '', tenantUrl: services.url('Tenant API') }),
       bookingUrl: services.url('Booking API'), customerUrl: services.url('Customer API'), trainingUrl: services.url('Training API'),
-      shoppingUrl: absent, invoicingUrl: absent, publicUrl: address,
+      shoppingUrl: services.url('Shopping API'), invoicingUrl: services.url('Invoicing API'), publicUrl: address,
     });
     const atItsHost: RequestListener = (req, res) => {
+      // the services' examples name the pictures, but have no image
+      if (req.method === 'GET' && /^\/api\/.*\/pictures\//.test(req.url ?? '')) {
+        res.setHeader('Content-Type', 'image/svg+xml');
+        res.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><path fill="#7a9" d="M0 0h4v3H0z"/></svg>');
+        return;
+      }
       const cookie = (req.headers.cookie ?? '').split('; ').find((c) => workspaces.has(c));
       req.headers.host = `${cookie ? workspaces.get(cookie) : FABIEN}.localhost`;
       app(req, res);
@@ -69,6 +73,11 @@ const ASKED = {
   'the clients': ['pta-customer', 'Customer API', 'GET /customers/{id}'],
   'the training profiles': ['pta-training', 'Training API', 'GET /customers/{customer}/anamnesis'],
   'the programmes': ['pta-training', 'Training API', 'GET /programs'],
+  'the library': ['pta-training', 'Training API', 'GET /exercises'],
+  'the marketplace': ['pta-training', 'Training API', 'GET /marketplace'],
+  'the invitations': ['pta-customer', 'Customer API', 'GET /invitations'],
+  'the payments': ['pta-invoicing', 'Invoicing API', 'GET /checkouts/availability'],
+  'the shop': ['pta-shopping', 'Shopping API', 'GET /articles'],
   'templates': ['pta-training', 'Training API', 'POST /programs/{id}/copy'],
 } as const;
 const outOfOrder = new Set<string>();
@@ -78,26 +87,38 @@ async function noAnswer(what: string): Promise<void> {
   outOfOrder.add(module);
   await services.outOfOrder(module, api, operation);
 }
+let libraryChanged = false;
+/** To say when a scenario may add something to the library: it is taken out after it. */
+export const theLibraryChanges = () => { libraryChanged = true; };
 /** Everything answers again. */
 export async function answered(): Promise<void> {
   for (const module of outOfOrder) await services.inOrder(module);
   outOfOrder.clear();
 }
 
-Given(/^(the sessions|where coaches coach|the clients|the training profiles|the programmes) cannot be read$/, noAnswer);
+Given(/^(the sessions|where coaches coach|the clients|the training profiles|the programmes|the library|the marketplace|the invitations) cannot be read$/, noAnswer);
+Given(/^(the payments|the shop) do(?:es)? not answer$/, noAnswer);
 Given(/^(who came) cannot be recorded any more$/, noAnswer);
 Given(/^(templates) cannot be copied for now$/, noAnswer);
+
+/** Their browser is in this language, not in English: to say before they do anything. */
+export const speaks = (person: string, language: string) => portal.speaks(person, language);
+
+/** What happens outside the portal, straight at a service, in Fabien Gérard's business. */
+export async function meanwhile(api: string, method: string, path: string, body?: unknown): Promise<any> {
+  const answer = await fetch(`${services.url(api)}${path}`, {
+    method, headers: { 'Content-Type': 'application/json', 'X-PTA-Tenant': FABIEN }, body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!answer.ok) throw new Error(`${method} ${path}: ${answer.status} ${await answer.text()}`);
+  return answer.status === 204 ? undefined : answer.json();
+}
 
 /** Julien fills in his training profile again on the business's site. */
 Given('Julien sends new answers meanwhile', async () => {
   const no = Object.fromEntries(['HEART_OR_BLOOD_PRESSURE', 'CHEST_PAIN', 'DIZZINESS', 'CHRONIC_CONDITION', 'MEDICATION', 'BONE_OR_JOINT', 'SUPERVISED_ONLY']
     .map((question) => [question, false]));
-  const answer = await fetch(`${services.url('Training API')}/customers/20000000-0000-0000-0000-000000000002/anamnesis`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'X-PTA-Tenant': FABIEN },
-    body: JSON.stringify({ goals: ['WEIGHT_LOSS'], level: 'BEGINNER', sessionsPerWeek: 2, minutesPerSession: 30, equipment: [], conditions: [], screening: no, consent: true }),
-  });
-  if (!answer.ok) throw new Error(`Julien's answers were refused: ${answer.status} ${await answer.text()}`);
+  await meanwhile('Training API', 'PUT', '/customers/20000000-0000-0000-0000-000000000002/anamnesis',
+    { goals: ['WEIGHT_LOSS'], level: 'BEGINNER', sessionsPerWeek: 2, minutesPerSession: 30, equipment: [], conditions: [], screening: no, consent: true });
 });
 
 After(async () => {
@@ -105,4 +126,7 @@ After(async () => {
   workspaces.clear();
   elsewhere.clear();
   await answered();
+  // the library as it was: the examples remember what was added to it
+  if (libraryChanged) await meanwhile('Training API', 'DELETE', '/exercises/70000000-0000-0000-0000-000000000051');
+  libraryChanged = false;
 });

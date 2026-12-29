@@ -34,13 +34,19 @@ export class Gifts {
     private readonly invoicing: Service,
   ) {}
 
-  /** Why the giver cannot offer; null when they can. Only the owner can without online payments. */
+  /**
+   * Why the giver cannot offer; null when they can. Only the owner can without online payments: NO_PAYMENT, or
+   * PAYMENT_UNAVAILABLE when pta-invoicing does not say whether there are any.
+   */
   async obstacle(tenant: string, kind: Giver['kind']): Promise<string | null> {
-    const [{ obstacle }, payable] = await Promise.all([
+    const [{ obstacle }, payment] = await Promise.all([
       this.customers.get<Json>('/gifts/availability', { tenant }).catch(refused) as Promise<Json>,
-      kind === 'OWNER' ? true : this.invoicing.get<Json>('/checkouts/availability', { tenant }).then((a) => a.available === true, () => false),
+      kind === 'OWNER' ? null : this.invoicing.get<Json>('/checkouts/availability', { tenant }).then((a) => (a.available === true ? null : 'NO_PAYMENT'), (f) => {
+        log.warn(`gifts without knowing whether they can be paid: ${String(f)}`);
+        return 'PAYMENT_UNAVAILABLE';
+      }),
     ]);
-    return obstacle ?? (payable ? null : 'NO_PAYMENT');
+    return obstacle ?? payment;
   }
 
   /** The gifts, the latest first, with what became of their payments. {@code giver}: only theirs; none: everyone's. */
@@ -153,7 +159,9 @@ function refused(failure: unknown): never {
     if (failure.status === 400 && failure.code() !== 'GiftMessageInvalid') throw problem(400, 'This is not a valid e-mail address.', 'InvalidAddress');
     throw problem(failure.status, (relayDetail(failure, UNAVAILABLE) as Problem).message, failure.code());
   }
-  throw relayDetail(failure, UNAVAILABLE);
+  const answer = relayDetail(failure, UNAVAILABLE);
+  // a link that did not leave: the code says so
+  throw failure instanceof ServiceError ? problem(answer.status, answer.detail, failure.code()) : answer;
 }
 
 function unpaid(failure: unknown): never {

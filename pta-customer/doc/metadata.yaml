@@ -94,7 +94,7 @@ operations:
         case "SENT": return "Alice's gift was sent"
         case "CANCELLED": return "Alice's gift was cancelled"
         case "USED": return "Alice's gift was used"
-        default: return "Alice's gift is to be paid"
+        default: return gift.endsWith("0b") ? "Marco's gift is to be paid" : "Alice's gift is to be paid"
       }
   'PUT /gifts/{id}/payment/{payment}':
     delay: 0
@@ -144,7 +144,7 @@ operations:
     delay: 0
     dispatcher: GROOVY
     dispatcherRules: |
-      return "Clients may invite, for a free HIIT or Bootcamp"
+      return mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez" ? "Lucia chose no session to offer yet" : "Clients may invite, for a free HIIT or Bootcamp"
   # one invitation is remembered, Alice's; Bob sent all his
   'GET /invitations/left/{customer}':
     delay: 0
@@ -157,7 +157,18 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
+      if (mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez") return "Léa invited nobody to Lucia's"
       if (query.contains("20000000-0000-0000-0000-00000000000b")) return "Bob invited five people"
+      if (query.contains("c0000000-0000-0000-0000-000000000001")) return "Léa invited five people"
+      if (query.contains("c0000000-0000-0000-0000-000000000002")) {
+        requestContext.address = store.get("marcoInvitedAddress") ?: "pia@example.ch"
+        requestContext.language = store.get("marcoInvitedLanguage") ?: "en"
+        switch (store.get("marcoInvited")) {
+          case "SENT": return "Pia has not answered Marco yet"
+          case "CANCELLED": return "Marco's invitation of Pia is cancelled"
+          default: return "Marco invited Julien, who registered"
+        }
+      }
       requestContext.address = store.get("invitedAddress") ?: "pia@example.ch"
       if (!query.contains("20000000-0000-0000-0000-00000000000a") || store.get("invited") == null) return "Alice invited nobody yet"
       return store.get("invited") == "SENT" ? "Alice's friend has not answered yet" : "Alice's invitation is cancelled"
@@ -167,7 +178,16 @@ operations:
     dispatcherRules: |
       def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
       if (asked.address == "nora@example.ch") return "Nora cannot be invited"
+      if (asked.address == "julien@example.ch") return "Julien is a client already"
+      if (asked.inviter.id == "c0000000-0000-0000-0000-000000000001") return "Léa sends Nina another link"
       requestContext.address = asked.address
+      if (asked.inviter.id == "c0000000-0000-0000-0000-000000000002") {
+        requestContext.language = asked.language
+        store.put("marcoInvited", "SENT", 3600)
+        store.put("marcoInvitedAddress", asked.address, 3600)
+        store.put("marcoInvitedLanguage", asked.language, 3600)
+        return "Marco invites Pia"
+      }
       store.put("invited", "SENT", 3600)
       store.put("invitedAddress", asked.address, 3600)
       return "Alice invites Pia"
@@ -175,6 +195,10 @@ operations:
     delay: 0
     dispatcher: GROOVY
     dispatcherRules: |
+      if (mockRequest.getRequest().getRequestURI().endsWith("22")) {
+        store.put("marcoInvited", "CANCELLED", 3600)
+        return "Marco cancels Pia's invitation"
+      }
       store.put("invited", "CANCELLED", 3600)
       return "Alice cancels her invitation"
   'POST /invitations/lookup':
@@ -203,6 +227,14 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
+      if (mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez") return "Léa offered nothing at Lucia's"
+      if (query.contains("c0000000-0000-0000-0000-000000000002")) {
+        requestContext.address = store.get("giftAddress:0e000000-0000-0000-0000-00000000000c") ?: "elena@example.ch"
+        def other = store.get("giftAddress:0e000000-0000-0000-0000-00000000000b")
+        if (other == null) return "Marco's card is on its way"
+        requestContext.other = other
+        return store.get("gift:0e000000-0000-0000-0000-00000000000b") == "CANCELLED" ? "Marco's other card is offered no more" : "Marco's other card waits to be paid"
+      }
       if (query.contains("20000000-0000-0000-0000-000000000002")) {
         requestContext.address = store.get("giftAddress:0e000000-0000-0000-0000-000000000008") ?: "elena@example.ch"
         return "Julien's card is on its way"
@@ -217,6 +249,12 @@ operations:
       def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
       if (asked.message =~ "www") return "A message has no link"
       requestContext.address = asked.address
+      if (asked.giver.id == "c0000000-0000-0000-0000-000000000002") {
+        requestContext.other = asked.address
+        store.put("giftAddress:0e000000-0000-0000-0000-00000000000b", asked.address, 3600)
+        store.delete("gift:0e000000-0000-0000-0000-00000000000b")
+        return "Marco offers a card"
+      }
       store.put("giftAddress:0e000000-0000-0000-0000-000000000001", asked.address, 3600)
       store.delete("gift:0e000000-0000-0000-0000-000000000001")
       return "Alice offers a card"
@@ -226,6 +264,10 @@ operations:
     dispatcherRules: |
       def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
       requestContext.address = asked.address
+      if (mockRequest.getRequest().getRequestURI().contains("00000000000c/")) {
+        store.put("giftAddress:0e000000-0000-0000-0000-00000000000c", asked.address, 3600)
+        return "Marco sends another link"
+      }
       store.put("giftAddress:0e000000-0000-0000-0000-000000000008", asked.address, 3600)
       return "Julien sends another link"
   'POST /gifts/lookup':
@@ -258,3 +300,16 @@ operations:
       if (asked.client == "20000000-0000-0000-0000-00000000000c" && asked.session == "10000000-0000-0000-0000-000000000003") return "Hugo still has a free Bootcamp"
       if (asked.client == "20000000-0000-0000-0000-00000000000a") store.put("chosen", asked.session, 3600)
       return "Alice takes a HIIT"
+  # coaches: Marco invited Julien, and may invite Pia; Léa sent all hers
+  'GET /invitations/left':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      if (mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez") return "Nobody may invite to Lucia's yet"
+      if ((mockRequest.getRequest().getQueryString() ?: "").contains("c0000000-0000-0000-0000-000000000001")) return "Léa has no invitation left"
+      return store.get("marcoInvited") == null ? "Marco may invite four more" : "Marco may invite three more"
+  'GET /gifts/availability':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez" ? "Gifts are possible at Lucia's" : "Gifts are possible"

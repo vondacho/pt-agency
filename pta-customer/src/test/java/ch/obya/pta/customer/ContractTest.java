@@ -153,7 +153,10 @@ class ContractTest {
     private static final UUID HIIT = UUID.fromString("10000000-0000-0000-0000-000000000002");
     private static final UUID BOOTCAMP = UUID.fromString("10000000-0000-0000-0000-000000000003");
     private static final String CARD = "50000000-0000-0000-0000-000000000004";
-    private static final List<String> NOTHING_YET = List.of("Mila has nothing yet", "Alice may invite five people", "Alice invited nobody yet", "Alice has a session to choose");
+    private static final List<String> NOTHING_YET = List.of("Mila has nothing yet", "Alice may invite five people", "Alice invited nobody yet", "Alice has a session to choose",
+            "Marco invited Julien, who registered", "Marco may invite four more", "Marco's card is on its way");
+    private static final String MARCO = "c0000000-0000-0000-0000-000000000002";
+    private static final String LEA = "c0000000-0000-0000-0000-000000000001";
     private static final String INVITATION = "0a000000-0000-0000-0000-00000000000";
     private static final String REWARD = "0c000000-0000-0000-0000-00000000000";
 
@@ -195,6 +198,7 @@ class ContractTest {
             if (played) play("POST", "/invitations", Map.of("address", "pia@example.ch", "language", "en", "inviter", Map.of("kind", "CUSTOMER", "id", ALICE)));
             if (played && cancelled) play("DELETE", "/invitations/" + INVITATION + 1, null);
         }
+        coaches(example, played, now);
         offered("8", JULIEN, "Julien", Gift.Status.SENT, null, now);
         offered("a", ALICE, "Alice", Gift.Status.SENT, "Happy birthday!", now);
         if (example.startsWith("Alice's card")) {
@@ -209,6 +213,39 @@ class ContractTest {
         if (played && example.equals("Alice chose her session")) play("POST", "/rewards/" + REWARD + 1 + "/choice", Map.of("client", ALICE, "session", HIIT));
     }
 
+    /** Marco invited Julien, and perhaps Pia; Léa sent all hers; Marco offered a card, and perhaps another. */
+    private void coaches(String example, boolean played, Instant now) {
+        invitedBy(UUID.fromString(INVITATION.substring(0, 34) + "21"), MARCO, "Marco", "marco-julien", null, "en", now, Invitation.Status.USED);
+        for (var i = 0; i < 4; i++) invitedBy(UUID.randomUUID(), LEA, "Léa", "lea-" + i, null, "en", now, Invitation.Status.USED);
+        // the address is kept by its hash, which the service makes
+        RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).contentType("application/json")
+                .body(Map.of("address", "nina@example.ch", "language", "en", "inviter", Map.of("kind", "COACH", "id", LEA, "name", "Léa")))
+                .post(service.toString().replaceAll("/$", "") + "/invitations").then().statusCode(201);
+        var nina = in(() -> invitations.sentBy(LEA)).stream().filter(i -> "nina@example.ch".equals(i.address())).findFirst().orElseThrow();
+        in(() -> invitations.remove(nina.id()));
+        in(() -> invitations.add(new Invitation(UUID.fromString(INVITATION.substring(0, 34) + "31"), nina.tokenHash(), nina.addressKey(), nina.address(), nina.inviter(),
+                nina.language(), nina.sessions(), nina.sentAt(), nina.expiresAt(), nina.status(), null, null, null, false)));
+        var cancelled = example.equals("Marco's invitation of Pia is cancelled");
+        if (cancelled || List.of("Pia has not answered Marco yet", "Marco may invite three more", "Marco cancels Pia's invitation", "Alice cancels her invitation").contains(example)) {
+            invitedBy(UUID.fromString(INVITATION.substring(0, 34) + "22"), MARCO, "Marco", "marco-pia", "pia@example.ch", "de", now, cancelled ? Invitation.Status.CANCELLED : Invitation.Status.SENT);
+            if (played) play("POST", "/invitations", Map.of("address", "pia@example.ch", "language", "de", "inviter", Map.of("kind", "COACH", "id", MARCO, "name", "Marco")));
+            if (played && cancelled) play("DELETE", "/invitations/" + INVITATION.substring(0, 34) + "22", null);
+        }
+        offeredBy("c", Invitation.Inviter.Kind.COACH, MARCO, "Marco", Gift.Status.SENT, null, now);
+        if (example.startsWith("Marco's other card") || example.endsWith("gift is to be paid")) {
+            var kept = example.endsWith("no more") ? Gift.Status.CANCELLED : Gift.Status.UNPAID;
+            offeredBy("b", Invitation.Inviter.Kind.COACH, MARCO, "Marco", kept, null, now);
+            if (played) play("POST", "/gifts", Map.of("address", "elena@example.ch", "language", "en", "message", "", "article", CARD, "giver", Map.of("kind", "COACH", "id", MARCO, "name", "Marco")));
+            if (played && kept == Gift.Status.CANCELLED) play("DELETE", "/gifts/" + GIFT + "b", null);
+        }
+    }
+
+    private void invitedBy(UUID id, String by, String name, String key, String address, String language, Instant at, Invitation.Status status) {
+        var used = status == Invitation.Status.USED;
+        in(() -> invitations.add(new Invitation(id, hash(key), "key-" + key, address, new Invitation.Inviter(Invitation.Inviter.Kind.COACH, by, name), language,
+                List.of(HIIT, BOOTCAMP), at, at.plus(Invitation.VALIDITY), status, used ? UUID.fromString(JULIEN) : null, used ? at : null, used ? HIIT : null, used)));
+    }
+
     private void invited(UUID id, String token, String by, String name, String address, Instant at, Invitation.Status status) {
         var used = status == Invitation.Status.USED;
         in(() -> invitations.add(new Invitation(id, hash(token), "key-" + token, address,
@@ -217,8 +254,12 @@ class ContractTest {
     }
 
     private void offered(String n, String by, String name, Gift.Status status, String message, Instant at) {
+        offeredBy(n, Invitation.Inviter.Kind.CUSTOMER, by, name, status, message, at);
+    }
+
+    private void offeredBy(String n, Invitation.Inviter.Kind kind, String by, String name, Gift.Status status, String message, Instant at) {
         var paid = status == Gift.Status.SENT;
-        in(() -> gifts.add(new Gift(UUID.fromString(GIFT + n), hash(GIFT + n), "elena@example.ch", new Invitation.Inviter(Invitation.Inviter.Kind.CUSTOMER, by, name),
+        in(() -> gifts.add(new Gift(UUID.fromString(GIFT + n), hash(GIFT + n), "elena@example.ch", new Invitation.Inviter(kind, by, name),
                 "en", message, new Gift.Item(UUID.fromString(CARD), "10-session group card", "P1Y", 10), at, paid ? at : null, paid ? at.plus(300, ChronoUnit.DAYS) : null,
                 status, paid ? 1 : 0, paid, null, paid ? PAYMENT + n : null, null, null, false, null, null)));
     }

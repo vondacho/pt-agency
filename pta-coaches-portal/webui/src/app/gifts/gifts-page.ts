@@ -43,7 +43,7 @@ export class GiftsPage {
   protected readonly rows = computed(() => this.sorting.sort(this.mine()?.offered ?? []));
 
   protected readonly article = signal('');
-  protected readonly price = computed(() => this.mine()?.articles.find((a) => a.id === this.article())?.price);
+  protected readonly price = computed(() => this.mine()?.articles?.find((a) => a.id === this.article())?.price);
   protected readonly address = signal('');
   protected readonly message = signal('');
   /** the e-mail's: the site's, whenever that changes, until another is picked */
@@ -107,6 +107,8 @@ export class GiftsPage {
   protected cancel(g: Gift) {
     return this.run(async () => {
       await this.service.cancel(g.id);
+      // back from the payment page, it said that this gift waits
+      this.payment.set(null);
       this.done.set(t('gifts.cancelled', { address: g.address ?? '' }));
       this.gifts.reload();
     });

@@ -142,7 +142,13 @@ export function pictureUrl(exercise: Pick<Exercise, 'id'>, picture: Picture): st
 /** The text in the language, else in the first language it has. */
 export function inLang(texts: Texts | null | undefined, lang: string): string {
   if (!texts) return '';
-  return texts[lang as ExerciseLang] ?? Object.values(texts).find(v => !!v) ?? '';
+  return texts[lang as ExerciseLang] || Object.values(texts).find(v => !!v) || '';
+}
+
+/** The language {@link inLang}'s text is in. */
+export function langOf(texts: Texts | null | undefined, lang: string): string | null {
+  if (!texts) return null;
+  return texts[lang as ExerciseLang] ? lang : Object.keys(texts).find(l => !!texts[l as ExerciseLang]) ?? null;
 }
 
 /** The picture of a shared exercise, in the marketplace. */

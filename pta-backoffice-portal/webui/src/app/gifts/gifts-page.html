@@ -11,7 +11,7 @@
 
 @if (auth.me()?.staff) {
   @if (obstacle(); as why) {
-    <p class="message is-kept">{{ t(why === 'DEMO' ? 'invitations.demo' : why === 'NO_SITE' ? 'invitations.noSite' : 'gifts.noPayment') }}</p>
+    <p class="message is-kept">{{ t(why === 'DEMO' ? 'invitations.demo' : why === 'NO_SITE' ? 'invitations.noSite' : why === 'NO_PAYMENT' ? 'gifts.noPayment' : 'gifts.paymentUnavailable') }}</p>
   } @else if (articles(); as all) {
     <section class="panel" data-offer>
       <h2>{{ t('gifts.offer') }}</h2>

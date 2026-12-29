@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 
-import { locale, t } from './i18n/i18n';
+import { en } from './i18n/en';
+import { Key, locale, t } from './i18n/i18n';
 
 /** State-changing API calls carry the header the workspace requires (protection from CSRF). */
 export const ptaRequestHeader: HttpInterceptorFn = (request, next) =>
@@ -8,11 +9,13 @@ export const ptaRequestHeader: HttpInterceptorFn = (request, next) =>
     ? next(request)
     : next(request.clone({ setHeaders: { 'X-PTA-Request': '1' } }));
 
-/** The message to show for a failed call: the problem's detail, when the workspace gives one. */
+/** The message to show for a failed call: in the coach's language for the codes it knows, else the problem's detail. */
 export function problemDetail(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 401) return t('errors.expired');
     if (error.status === 403) return t('errors.forbidden');
+    const code = (error.error as { code?: unknown } | null)?.code;
+    if (typeof code === 'string' && Object.hasOwn(en.refusals, code)) return t(`refusals.${code}` as Key);
     const detail = (error.error as { detail?: unknown } | null)?.detail;
     if (typeof detail === 'string' && detail) return detail;
   }

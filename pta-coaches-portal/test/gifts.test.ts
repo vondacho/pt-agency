@@ -46,7 +46,25 @@ describe('gifts', () => {
     expect(body.obstacle).toBeUndefined();
     expect(JSON.stringify(body)).not.toMatch(/Gina|refundable|someone/);
     ws.stub.on('GET', '/checkouts/availability', { status: 500 });
+    expect((await call('get', '/api/gifts')).body.obstacle).toBe('PAYMENT_UNAVAILABLE');
+    ws.stub.on('GET', '/checkouts/availability', { json: { available: false } });
     expect((await call('get', '/api/gifts')).body.obstacle).toBe('NO_PAYMENT');
+  });
+
+  it('still show when the shop does not answer', async () => {
+    ws.stub.on('GET', '/gifts/availability', { json: {} });
+    ws.stub.on('GET', '/checkouts/availability', { json: { available: true } });
+    ws.stub.on('GET', '/articles', { status: 503 });
+    ws.stub.on('GET', '/gifts', { json: [GIFT] });
+    ws.stub.on('GET', '/orders/gifts', { json: [] });
+    const { status, body } = await call('get', '/api/gifts');
+    expect([status, body.articles ?? null, body.offered.length]).toEqual([200, null, 1]);
+  });
+
+  it('say by a code why they are refused', async () => {
+    ws.stub.on('POST', `/gifts/${ID}/resend`, { status: 502, json: { code: 'GiftNotSent', detail: 'Later.' } });
+    const { status, body } = await call('post', `/api/gifts/${ID}/resend`, { address: 'right@example.test' });
+    expect([status, body.code]).toEqual([502, 'GiftNotSent']);
   });
 
   it('are followed, sent again and cancelled by who offers them', async () => {

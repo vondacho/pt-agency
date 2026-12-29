@@ -25,6 +25,7 @@ operations:
       def holds = "holds:" + mockRequest.getRequest().getHeader("X-PTA-Tenant")
       if (store.get(holds) == null) store.put(holds, paid.order, 3600)
       requestContext.order = store.get(holds)
+      if (holds.endsWith("fabien-gerard")) store.put("library", "bought", 3600)
       return "A studio paid for Lucia's pack"
   # a profile is there once sent, until it is erased
   'GET /customers/{customer}/anamnesis':
@@ -120,3 +121,74 @@ operations:
     dispatcherRules: |
       def written = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
       return written.sessions.any { it.blocks } ? "Marco writes a programme for Hugo and assigns it" : "A programme to follow has exercises"
+  # Fabien's library, and the last thing that happened to it here (store); removing an exercise puts it back as it was
+  'GET /exercises':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
+      if (query.contains("q=zumba")) return "Nothing is called zumba"
+      if (query.contains("equipment=MAT")) return "What needs a mat"
+      switch (store.get("library")) {
+        case "written": return "The library has what Marco wrote"
+        case "used": return "The library uses Lucia's salsa step"
+        case "bought": return "The library has the exercise it bought"
+        case "copied": return "The library has a copy of Lucia's salsa step"
+        default: return "Fabien's library"
+      }
+  'POST /exercises':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      store.put("library", "written", 3600)
+      return "Marco writes the wall sit"
+  'PUT /exercises/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def id = (mockRequest.getRequest().getRequestURI() =~ "exercises/([^/?]+)")[0][1]
+      return id.endsWith("06") ? "An exercise of a pack on offer stays for sale" : "Marco shares the plank"
+  'DELETE /exercises/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def id = (mockRequest.getRequest().getRequestURI() =~ "exercises/([^/?]+)")[0][1]
+      store.delete("library")
+      return id.endsWith("11") ? "The library stops using Lucia's salsa step" : "Marco removes the wall sit"
+  'POST /exercises/{id}/pictures':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return "Marco adds a picture of the wall sit"
+  'DELETE /exercises/{id}/pictures/{name}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return "Marco removes the picture of the wall sit"
+  'GET /marketplace':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      switch (store.get("library")) {
+        case "used": return "The salsa step is used already"
+        case "copied": return "The salsa step is copied already"
+        case "refused": return "Lucia shares the cumbia no more"
+        default: return "What Lucia shares"
+      }
+  'POST /marketplace/{id}/use':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def id = (mockRequest.getRequest().getRequestURI() =~ "marketplace/([^/?]+)")[0][1]
+      if (id.endsWith("12")) {
+        store.put("library", "refused", 3600)
+        return "The cumbia is no longer shared"
+      }
+      store.put("library", "used", 3600)
+      return "Marco uses Lucia's salsa step"
+  'POST /marketplace/{id}/copy':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      store.put("library", "copied", 3600)
+      return "Marco copies Lucia's salsa step"

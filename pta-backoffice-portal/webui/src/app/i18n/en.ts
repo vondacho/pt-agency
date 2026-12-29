@@ -280,6 +280,7 @@ export const en = {
     newLink: "Send a new link",
     againTerms: "Correct the address if needed. The former link stops working. Still possible: {n}.",
     noPayment: "This business takes no online payment yet: only the owner can offer passes and subscriptions, for free.",
+    paymentUnavailable: "Online payment is temporarily unavailable: a gift can be offered once it is back.",
     payTerms: "You pay the shop’s price online, then the link leaves. It works once, for one year; whoever uses it, a client already or a new one, has the pass or subscription from that day. While it is not used, the owner can cancel and refund it.",
     pay: "Pay",
     payIt: "Pay {price} and offer",

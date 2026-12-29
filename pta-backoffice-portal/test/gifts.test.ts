@@ -126,6 +126,8 @@ describe('gifts', () => {
       bo.stub.on('GET', '/checkouts/availability', { json: { available: false } });
       expect((await call('get', '/api/gifts/availability', dana)).body).toEqual({ obstacle: 'NO_PAYMENT' });
       expect((await call('get', '/api/gifts/availability', owner)).body).toEqual({});
+      bo.stub.on('GET', '/checkouts/availability', { status: 503 });
+      expect((await call('get', '/api/gifts/availability', dana)).body).toEqual({ obstacle: 'PAYMENT_UNAVAILABLE' });
       bo.stub.on('GET', '/checkouts/availability', { json: { available: true } });
       expect((await call('get', '/api/gifts/availability', dana)).body).toEqual({});
     });

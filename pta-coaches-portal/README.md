@@ -74,15 +74,18 @@ herself (test credentials in `pta-auth/zitadel/setup/dev.json`).
 **Library** (`/library`): the business's exercises, from [pta-training](../pta-training/README.md) (`/api/library/…`
 relays it, in the request's business). Coaches search it (words, level at most, the equipment there is, muscle, goal,
 who may use it), write exercises in the languages they choose (they are their author), add up to 6 pictures and link a
-YouTube or Vimeo video. `PTA_TRAINING_URL`: pta-training's base URL (dev: `http://localhost:8089`).
+YouTube or Vimeo video. Another business's exercise opens to be read in full, and is never changed. `PTA_TRAINING_URL`: pta-training's base URL (dev: `http://localhost:8089`).
 
 **Marketplace** (`/marketplace`, from the library): the exercises other businesses share, with the name of the
-business sharing each, searched like the library. A coach uses one as it is (it shows in the library "From …", read
+business sharing each, searched like the library, and read in full before choosing. A coach uses one as it is (it shows in the library "From …", read
 only; "Stop using it" takes it out) or copies it into the library as the business's own, to change it ("Copied from
 …"); the coach copying it is the copy's author. See [pta-training](../pta-training/README.md#sharing).
 
 **Bought**: the exercises of a pack the business bought (its owner, in the back office) show in the library "From …"
 and "Bought", read only and kept: no "Stop using it". See [pta-training](../pta-training/README.md#selling-packs).
+
+**Refusals** about invitations, gifts and the marketplace carry a code (`src/refusals.ts`), which the pages say in the
+coach's language; about exercises, programmes and profiles, they are pta-training's own words, in English.
 
 ## Profiles
 
@@ -121,9 +124,10 @@ The services and Zitadel must run for the pages to show data. Its server is Type
 ## Scenarios
 
 `features/` tells what coaches do every day (their agenda, who comes and who came, equipment, their availability, clients'
-profiles and programmes), and runs in a browser against this portal, with the services played by Microcks
-([why](../docs/architecture/0015-acceptance-tests.md)). The library, the marketplace, invitations and gifts are not told
-yet. With Docker started, from the repository's root:
+profiles and programmes, the exercise library and the marketplace, the people they invite and the gifts they offer), and
+runs in a browser against this portal, with the services played by Microcks
+([why](../docs/architecture/0015-acceptance-tests.md)); the payment page is played too. With Docker started, from the
+repository's root:
 
 ```
 npx playwright-core install chromium-headless-shell          # once

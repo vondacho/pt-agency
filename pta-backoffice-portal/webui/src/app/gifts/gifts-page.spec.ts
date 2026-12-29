@@ -130,6 +130,12 @@ describe('GiftsPage', () => {
       expect(page.querySelector('[data-offer]')).toBeNull();
       expect(page.querySelector('.message')?.textContent).toContain('only the owner');
     });
+
+    it('wait while payments do not answer', async () => {
+      const { page } = await render(false, 'PAYMENT_UNAVAILABLE', own);
+      expect(page.querySelector('[data-offer]')).toBeNull();
+      expect(page.querySelector('.message')?.textContent).toContain('temporarily unavailable');
+    });
   });
 
   it('refunds a paid one nobody used, once confirmed', async () => {

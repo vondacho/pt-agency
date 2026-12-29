@@ -1582,8 +1582,8 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "201" : {
+            "description" : "Created",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -1593,7 +1593,14 @@
             }
           },
           "400" : {
-            "description" : "Bad Request"
+            "description" : "Not possible, e.g. without a name",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
           }
         },
         "summary" : "Create",
@@ -1780,10 +1787,24 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "201" : {
+            "description" : "Added",
             "content" : {
-              "application/json" : { }
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Picture"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Not such a picture, or one too many",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
             }
           }
         },
@@ -2067,12 +2088,22 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK",
+          "201" : {
+            "description" : "Copied",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/EntryView"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No longer shared",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
                 }
               }
             }
@@ -2149,6 +2180,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/EntryView"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No longer shared",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
                 }
               }
             }

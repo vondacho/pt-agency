@@ -47,8 +47,8 @@ export interface NewGift {
   article: string;
 }
 
-/** Why someone cannot offer; NO_PAYMENT: only the owner can, for free. */
-export type Obstacle = 'DEMO' | 'NO_SITE' | 'NO_PAYMENT';
+/** Why someone cannot offer; NO_PAYMENT: only the owner can, for free; PAYMENT_UNAVAILABLE: whether they could pay is not known now. */
+export type Obstacle = 'DEMO' | 'NO_SITE' | 'NO_PAYMENT' | 'PAYMENT_UNAVAILABLE';
 export type PaymentStatus = 'PENDING' | 'PAID' | 'ACTIVATED' | 'EXPIRED' | 'FAILED' | 'REFUNDED';
 
 @Injectable({ providedIn: 'root' })

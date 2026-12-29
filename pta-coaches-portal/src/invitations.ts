@@ -1,12 +1,13 @@
 import type { Request, Response, Router } from 'express';
 import {
-  bodyText, claim, displayName, isStatus, problem, relayDetail, type Service, type SignIn, tenantOf, uuid,
+  bodyText, claim, displayName, isStatus, problem, type Service, type SignIn, tenantOf, uuid,
 } from '@pta/portal-kit';
+import { relayCoded } from './refusals.ts';
 
 type Json = Record<string, any>;
 
 const UNAVAILABLE = 'The invitations are temporarily unavailable.';
-const relay = (f: unknown) => { throw relayDetail(f, UNAVAILABLE); };
+const relay = (f: unknown) => { throw relayCoded(f, UNAVAILABLE); };
 
 /** The invitations of new clients a coach sends by e-mail, for the business of the host: their own only. */
 export function invitationRoutes(api: Router, signIn: SignIn, customers: Service): void {
@@ -34,12 +35,12 @@ export function invitationRoutes(api: Router, signIn: SignIn, customers: Service
   /** Sends one in the coach's name; to an address with an open one, it replaces it. */
   api.post('/invitations', async (req, res) => {
     const address = bodyText(req.body?.address)?.trim();
-    if (!address) throw problem(400, 'Please give an e-mail address.');
+    if (!address) throw problem(400, 'Please give an e-mail address.', 'InvalidAddress');
     const me = await user(req, res);
     const inviter = { kind: 'COACH', id: me.sub, name: claim(me, 'given_name') ?? displayName(me) };
     const body = { address, language: bodyText(req.body.language), inviter };
     const sent = await customers.post<Json>('/invitations', { tenant: tenantOf(req), body }).catch((f) => {
-      if (isStatus(f, 400)) throw problem(400, 'This is not a valid e-mail address.');
+      if (isStatus(f, 400)) throw problem(400, 'This is not a valid e-mail address.', 'InvalidAddress');
       return relay(f);
     }) as Json;
     res.status(201).json({ id: sent.id, address: sent.address, expiresAt: sent.expiresAt });

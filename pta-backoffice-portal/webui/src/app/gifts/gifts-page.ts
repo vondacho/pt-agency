@@ -171,6 +171,8 @@ export class GiftsPage {
   protected cancel(g: Gift) {
     return this.run(async () => {
       await this.service.cancel(g.id);
+      // back from the payment page, it said that this gift waits
+      this.payment.set(null);
       this.done.set(t('gifts.cancelled', { address: g.address ?? '' }));
       this.gifts.reload();
     });
