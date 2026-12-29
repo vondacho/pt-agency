@@ -85,7 +85,29 @@ class ContractTest {
         october("0d000000-0000-0000-0000-0000000000a1", Tenancy.FABIEN, World.CARD, 22000, "chf", Order.Status.ACTIVATED);
         october("0d000000-0000-0000-0000-0000000000a2", Tenancy.FABIEN, "50000000-0000-0000-0000-000000000003", 13900, "chf", Order.Status.REFUNDED);
         october("0d000000-0000-0000-0000-0000000000a3", Tenancy.LUCIA, "50000000-0000-0000-0000-000000000003", 5000, "eur", Order.Status.ACTIVATED);
+        received(5, UUID.fromString("20000000-0000-0000-0000-00000000000a"), World.CARD, "10-session group card", 22000, Order.Status.ACTIVATED);
+        received(4, UUID.fromString("20000000-0000-0000-0000-000000000001"), World.PERSONAL_TRAINING, "Personal training", 9000, Order.Status.REFUNDED);
+        received(3, UUID.fromString("20000000-0000-0000-0000-00000000000a"), "50000000-0000-0000-0000-000000000003", "Monthly group pass", 13900, Order.Status.PAID);
+        received(2, Order.businessAsCustomer("lucia-nunez"), World.VIDEO_COURSE, "Mobility at home, on video", 4900, Order.Status.ACTIVATED);
+        received(1, Order.accountAsCustomer("c0000000-0000-0000-0000-000000000012"), World.CARD, "10-session group card", 22000, Order.Status.ACTIVATED);
         order(9, "0c", "60000000-0000-0000-0000-000000000004", "Mobility at home, on video", 4900, Order.Status.ACTIVATED);
+    }
+
+    /** Paid on that day of December 2026: by a client (refunded, or about to be), by another business, by Dana for a gift. */
+    private void received(int day, UUID payer, String article, String name, long amount, Order.Status status) {
+        var id = UUID.fromString("0d000000-0000-0000-0000-0000000000d" + day);
+        var then = Instant.parse("2026-12-0%dT09:30:00Z".formatted(day));
+        var order = new Order(id, payer, UUID.fromString(article), name, amount, "chf", LocalDate.of(2026, 12, day), then, status, "cs_" + id, null, then,
+                status == Order.Status.PAID ? null : then, 0, null);
+        switch (day) {
+            case 4 -> order.appointment(UUID.fromString("ec000000-0000-0000-0000-0000000000d4"), "GYM", Instant.parse("2026-12-04T15:00:00Z"));
+            case 3 -> order.waiting(true, false);
+            case 2 -> order.licence("lucia-nunez").digital(true);
+            case 1 -> order.gift(UUID.fromString("0e000000-0000-0000-0000-0000000000d1"), null);
+            default -> { }
+        }
+        tenants.run(TenantId.of(Tenancy.FABIEN), () -> orders.findOne(id)
+                .flatMap(there -> there == null ? orders.save(order) : orders.save(there))).await().atMost(Duration.ofSeconds(10));
     }
 
     /** Paid in October 2026, one percent of it the platform's. */

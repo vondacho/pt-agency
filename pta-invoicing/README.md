@@ -155,6 +155,8 @@ charge** on that account (`Stripe-Account` header), refunds too, and the platfor
 each payment as an application fee (given back with a refund). An order remembers the account and fee it was charged
 with.
 
+- `GET /payments`: what was paid to the business online, refunded since or not, the latest payment first; the 200 latest
+  at most. The back office shows it to the business's owner only.
 - `GET /payments/account`: how the business is paid: `CONNECTED` (its account takes payments), `OWN_ACCOUNT` (the key's
   own account, `pta.payment.own-account-business`) or `NONE` yet; with the account's state at Stripe (asked again
   while it does not take payments) and the business's currency.

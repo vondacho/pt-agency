@@ -98,6 +98,12 @@ public class PgOrderRepository implements OrderRepository {
     }
 
     @Override
+    public Uni<List<Order>> findPaid(int most) {
+        return list(Where.of("data->>'status' in ('PAID', 'ACTIVATED', 'REFUNDED')"),
+                "(data->>'paidAt')::timestamptz desc nulls last limit " + most);
+    }
+
+    @Override
     public Uni<List<Order>> findToCollect() {
         return list(Where.of("data->>'status' = ? and data->>'product' = 'true' and data->>'handedOverAt' is null",
                 Order.Status.ACTIVATED.name()), "data->>'createdAt'");

@@ -57,7 +57,7 @@ export function createApp(config: Config, played?: People) {
     });
   });
 
-  api.use(['/payments/onboarding', '/marketplace', '/brand'], requireRole(signIn, OWNER));
+  api.use(['/payments/onboarding', '/payments/received', '/marketplace', '/brand'], requireRole(signIn, OWNER));
   api.use(requireRole(signIn, STAFF));
   api.use(requireRequestHeader);
 

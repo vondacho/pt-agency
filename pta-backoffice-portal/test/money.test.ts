@@ -49,6 +49,35 @@ describe('payments', () => {
     expect(res.body.detail).toContain('nothing to connect');
   });
 
+  it('lists what was paid, with who paid, for the owner only', async () => {
+    const NORA = '20000000-0000-0000-0000-000000000001';
+    const order = { article: LATIN, articleName: 'Card', amount: 9000, currency: 'chf', status: 'ACTIVATED', paidAt: '2026-12-04T09:30:00Z' };
+    bo.stub.on('GET', '/payments', { json: [
+      { ...order, id: '1', customer: NORA, status: 'REFUNDED', refundedAt: '2026-12-04T15:00:00Z' },
+      { ...order, id: '2', customer: NORA, status: 'PAID', refunding: true },
+      { ...order, id: '3', customer: '8a5e0f4c-0000-3000-8000-000000000001', buyer: 'lucia-nunez' },
+      { ...order, id: '4', customer: '06d20ae1-98ed-33e6-a017-aabcd1d624aa', gift: LATIN },
+      { ...order, id: '5', customer: '06d20ae1-98ed-43e6-a017-aabcd1d624aa', gift: LATIN },
+    ] });
+    bo.stub.on('GET', '/customers', { json: [{ id: { id: NORA }, firstName: { content: 'Nora' }, lastName: { content: 'Fischer' } }] });
+    const received = () => request(bo.app).get('/api/payments/received');
+    const list = (await received().set('Cookie', fabien)).body;
+    expect(list[0]).toEqual({ id: '1', paidAt: '2026-12-04T09:30:00Z', customerId: NORA, payer: 'Nora Fischer', team: false, articleName: 'Card',
+      amount: 9000, currency: 'chf', state: 'REFUNDED', refundedAt: '2026-12-04T15:00:00Z' });
+    expect(list.map((p: { state: string }) => p.state)).toEqual(['REFUNDED', 'REFUNDING', 'PAID', 'PAID', 'PAID']);
+    expect(list.slice(2)).toEqual([
+      expect.objectContaining({ payer: 'Lucia Núñez', team: false }), expect.objectContaining({ team: true }), expect.objectContaining({ team: false })]);
+    expect(list.map((p: { customerId?: string }) => p.customerId)).toEqual([NORA, NORA, undefined, undefined, undefined]);
+    // without the clients, the payments still show
+    bo.stub.on('GET', '/customers', { status: 503 });
+    expect((await received().set('Cookie', fabien)).body).toHaveLength(5);
+    expect((await received().set('Cookie', dana)).status).toBe(403);
+    bo.stub.on('GET', '/payments', { status: 503 });
+    const failed = await received().set('Cookie', fabien);
+    expect(failed.status).toBe(502);
+    expect(failed.body.detail).toBe('The payments are temporarily unavailable.');
+  });
+
   it('lets only the owner set up where the money goes', async () => {
     bo.stub.on('GET', '/payments/account', { json: { mode: 'NONE' } });
     expect((await request(bo.app).get('/api/payments').set('Cookie', dana)).status).toBe(200);

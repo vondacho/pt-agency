@@ -124,7 +124,8 @@ dd a {
   }
 }
 
-.panel + .page-head {
+.panel + .page-head,
+.panel + section > .page-head:first-child {
   margin-top: 1.5rem;
 }
 

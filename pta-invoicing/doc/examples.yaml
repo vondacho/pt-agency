@@ -202,6 +202,37 @@ operations:
           - { id: 0d000000-0000-0000-0000-000000000008, customer: 20000000-0000-0000-0000-000000000002, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-000000000008, refunding: false }
           - { id: 0d000000-0000-0000-0000-00000000000c, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000c, refunding: false }
           - { id: 0d000000-0000-0000-0000-00000000000b, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000b, refunding: false }
+  'GET /payments/account':
+    Fabien is paid on the platform's own account:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { mode: OWN_ACCOUNT, chargesEnabled: true, detailsSubmitted: true, payoutsEnabled: true, currency: chf }
+  'GET /payments':
+    What Fabien was paid:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0d000000-0000-0000-0000-0000000000d5, customer: 20000000-0000-0000-0000-00000000000a, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, paidAt: '2026-12-05T09:30:00Z', refunding: false }
+          - { id: 0d000000-0000-0000-0000-0000000000d4, customer: 20000000-0000-0000-0000-000000000001, article: 10000000-0000-0000-0000-000000000001, articleName: Personal training, amount: 9000, currency: chf, status: REFUNDED, paidAt: '2026-12-04T09:30:00Z', refundedAt: '2026-12-04T15:00:00Z', appointment: ec000000-0000-0000-0000-0000000000d4, format: GYM, refunding: false }
+          - { id: 0d000000-0000-0000-0000-0000000000d3, customer: 20000000-0000-0000-0000-00000000000a, article: 50000000-0000-0000-0000-000000000003, articleName: Monthly group pass, amount: 13900, currency: chf, status: PAID, paidAt: '2026-12-03T09:30:00Z', refunding: true }
+          - { id: 0d000000-0000-0000-0000-0000000000d2, customer: 33a7da58-27aa-3e25-bb96-9a03e4dc8675, buyer: lucia-nunez, article: 60000000-0000-0000-0000-000000000004, articleName: 'Mobility at home, on video', amount: 4900, currency: chf, status: ACTIVATED, paidAt: '2026-12-02T09:30:00Z', digital: true, refunding: false }
+          - { id: 0d000000-0000-0000-0000-0000000000d1, customer: 728d0823-590f-325e-8161-7424542e5462, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, paidAt: '2026-12-01T09:30:00Z', gift: 0e000000-0000-0000-0000-0000000000d1, refunding: false }
+    Nobody paid yet:
+      request:
+        headers:
+          X-PTA-Tenant: new-studio
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
   'GET /platform/fees':
     What the platform kept of October:
       request:
