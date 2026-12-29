@@ -105,6 +105,10 @@ pta:
     site: https://{host}
     # the key of the hashes that tell an address invited before; another one forgets who was
     hash-key: development-only
+  team:
+    # a business's coach workspace and back office, {host} its hosts in pta-tenant (others: PTA_TEAM_WORKSPACE, PTA_TEAM_BACK_OFFICE)
+    workspace: https://{host}
+    back-office: https://{host}
 
 # pta-booking's events: the sessions paid with a pass (SubscriptionCharged) and given back (SubscriptionCredited),
 # through the durable consumer pta-customer on the stream PTA_BOOKING. A message that failed is given again later, up

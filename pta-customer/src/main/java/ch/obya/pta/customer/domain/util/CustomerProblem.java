@@ -37,6 +37,7 @@ public enum CustomerProblem implements Problem {
     ClientsMayNotInvite("Clients of this business do not send invitations."),
     InvitationLimitReached("No invitation left: %s."),
     SessionNotOffered("This session is not offered with an invitation."),
+    EmailNotSent("The e-mail could not be sent."),
     InvitationNotSent("The invitation could not be sent: try again later."),
     GiftsUnavailable("Gifts are not possible: %s."),
     GiftUnknown("There is no such gift."),

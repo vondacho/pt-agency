@@ -12,9 +12,13 @@ export interface Config extends PortalConfig {
   geocoderUrl: string;
   /** where the staff reaches the back office when it serves a fixed business (Stripe sends them back there) */
   publicUrl?: string;
+  /** the machine user which gives and takes the team's roles (Zitadel's API); none: the team cannot be managed here */
+  team?: { clientId: string; clientSecret: string; projectId: string };
 }
 
 export function config(): Config {
+  const clientSecret = env('PTA_TEAM_CLIENT_SECRET');
+  const projectId = env('PTA_ZITADEL_PROJECT_ID');
   return {
     ...portalConfig({ devPort: 8085, devManagementPort: 9005 }),
     bookingUrl: env('PTA_BOOKING_URL', 'http://localhost:8080')!,
@@ -25,5 +29,7 @@ export function config(): Config {
     map: mapSettings(),
     geocoderUrl: env('PTA_GEOCODER_URL', 'https://api3.geo.admin.ch/rest/services/api/SearchServer')!,
     publicUrl: env('PTA_BACKOFFICE_PUBLIC_URL', process.env.NODE_ENV === 'production' ? undefined : 'http://localhost:8085'),
+    // left out, the back office works all the same: only its Team page says that it is not set up
+    team: clientSecret && projectId ? { clientId: env('PTA_TEAM_CLIENT_ID', 'pta-team')!, clientSecret, projectId } : undefined,
   };
 }

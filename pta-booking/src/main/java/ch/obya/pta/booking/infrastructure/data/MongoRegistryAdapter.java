@@ -36,8 +36,36 @@ public class MongoRegistryAdapter implements InstructorRepository, VenueReposito
 
     @Override
     public Uni<List<Instructor>> findAll() {
+        return members().map(l -> l.stream().map(Member::instructor).toList());
+    }
+
+    @Override
+    public Uni<List<Instructor>> findEveryone() {
         return MongoInstructorEntity.<MongoInstructorEntity>find(tenant.filter(Filters.empty())).list()
                 .map(l -> l.stream().map(MongoInstructorEntity::toDomain).toList());
+    }
+
+    @Override
+    public Uni<List<Member>> members() {
+        return MongoInstructorEntity.<MongoInstructorEntity>find(tenant.filter(Filters.ne("left", true))).list()
+                .map(l -> l.stream().map(e -> new Member(e.toDomain(), e.account)).toList());
+    }
+
+    @Override
+    public Uni<Instructor> findFormer(String account) {
+        return MongoInstructorEntity.<MongoInstructorEntity>find(tenant.filter(Filters.and(Filters.eq("formerAccount", account), Filters.eq("left", true))))
+                .firstResult().onItem().ifNotNull().transform(MongoInstructorEntity::toDomain);
+    }
+
+    @Override
+    public Uni<Boolean> leave(InstructorId id) {
+        return MongoInstructorEntity.<MongoInstructorEntity>find(tenant.byId(id.id().toString())).firstResult().flatMap(e -> {
+            if (e == null) return Uni.createFrom().item(false);
+            if (e.account != null) e.formerAccount = e.account;
+            e.account = null;
+            e.left = true;
+            return e.persistOrUpdate().replaceWith(true);
+        });
     }
 
     @Override

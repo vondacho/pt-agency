@@ -1,15 +1,19 @@
-import { AfterAll, BeforeAll, setDefaultTimeout } from '@cucumber/cucumber';
+import { After, AfterAll, BeforeAll, setDefaultTimeout } from '@cucumber/cucumber';
 import { Portal, ServicesPlayed } from '@pta/acceptance';
 import { testConfig } from '@pta/portal-kit';
 import { rolesClaim } from '@pta/portal-kit/testing';
 import { createApp } from '../../src/app.ts';
+import { Accounts } from './accounts.ts';
 
 setDefaultTimeout(60_000);
 
 let services: ServicesPlayed;
 let portal: Portal;
 
-/** Fabien Gérard's back office. Dana is of its staff. */
+/** Who has an account, and what they are where. */
+export const accounts = new Accounts();
+
+/** Fabien Gérard's back office: he owns the business, Dana is of its staff. */
 BeforeAll(async () => {
   services = await ServicesPlayed.start('pta-booking', 'pta-customer', 'pta-shopping');
   // not played: the page does without them
@@ -18,11 +22,11 @@ BeforeAll(async () => {
     ...testConfig(absent, { tenant: 'fabien-gerard' }),
     bookingUrl: services.url('Booking API'), customerUrl: services.url('Customer API'), shoppingUrl: services.url('Shopping API'),
     invoicingUrl: absent, trainingUrl: absent, geocoderUrl: absent, map: { tiles: '', attribution: '', countries: [] },
-  });
+  }, accounts);
   portal = await Portal.open(() => ({
     app,
     signedIn: (person) => signIn.sessionCookie({
-      sub: person.toLowerCase(), preferred_username: person.toLowerCase(), name: person, ...rolesClaim({ 'fabien-gerard': ['staff'] }),
+      sub: person.toLowerCase(), preferred_username: person.toLowerCase(), name: person, ...rolesClaim({}, accounts.rolesOf(person)),
     }),
   }));
 });
@@ -30,4 +34,27 @@ BeforeAll(async () => {
 AfterAll(async () => {
   await portal?.close();
   await services?.stop();
+});
+
+let instructorsRefused = false;
+/** Whether pta-booking takes a new instructor. */
+export async function instructorsCanBeAdded(yes: boolean): Promise<void> {
+  instructorsRefused = !yes;
+  if (yes) await services.inOrder('pta-booking');
+  else await services.outOfOrder('pta-booking', 'Booking API', 'POST /instructors');
+}
+
+/** What pta-booking says of its instructors, asked past the back office. */
+export async function instructors(): Promise<{ id: string; name: string; account?: string }[]> {
+  return (await fetch(`${services.url('Booking API')}/instructors/accounts`, { headers: { 'X-PTA-Tenant': 'fabien-gerard' } })).json() as Promise<{ id: string; name: string; account?: string }[]>;
+}
+
+After('@team', async () => {
+  accounts.forget();
+  if (instructorsRefused) await instructorsCanBeAdded(true);
+  // the examples remember who came and left: back to the beginning
+  await fetch(`${services.url('Booking API')}/instructors`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PTA-Tenant': 'fabien-gerard' },
+    body: JSON.stringify({ name: 'Léa Dubois', account: 'c0000000-0000-0000-0000-000000000001' }),
+  });
 });

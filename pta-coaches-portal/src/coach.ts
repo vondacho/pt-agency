@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import {
-  type BusinessPortal, problem, relayDetail, rolesHere, type Service, type SignIn, tenantOf,
+  type BusinessPortal, Memberships, MEMBERSHIPS_CLAIM, problem, relayDetail, rolesHere, type Service, type SignIn, tenantOf,
 } from '@pta/portal-kit';
 
 export const COACH = 'coach';
@@ -53,7 +53,7 @@ export class Coach {
     return (await this.rolesOnce).has(COACH);
   }
 
-  /** Where the coach is an instructor, by business (pta-booking, across businesses). */
+  /** Where the coach is an instructor and still has the coach's role (their sign-in), by business: either may end. */
   private engagements(): Promise<Map<string, Instructor>> {
     this.engagementsOnce ??= (async () => {
       const user = await this.signIn.user(this.req, this.res);
@@ -61,7 +61,8 @@ export class Coach {
       if (!user?.sub) return byBusiness;
       const list = await this.booking.get<{ business: string; id: string; name: string }[]>('/platform/instructors',
         { query: { account: user.sub } }).catch((f) => { throw relayDetail(f, AGENDA_UNAVAILABLE); });
-      for (const e of list) if (!byBusiness.has(e.business)) byBusiness.set(e.business, { id: e.id, name: e.name });
+      const memberships = Memberships.of(user.claims[MEMBERSHIPS_CLAIM]);
+      for (const e of list) if (memberships.roles(e.business).has(COACH) && !byBusiness.has(e.business)) byBusiness.set(e.business, { id: e.id, name: e.name });
       return byBusiness;
     })();
     return this.engagementsOnce;
@@ -69,7 +70,7 @@ export class Coach {
 
   /**
    * The slugs of the businesses the coach coaches for: the request's first when they coach for it (its role), then
-   * every other business whose instructor names their account.
+   * every other business whose instructor names their account and which gives them that role.
    */
   async businesses(): Promise<string[]> {
     const found = await this.engagements();

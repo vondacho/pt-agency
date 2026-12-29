@@ -196,6 +196,12 @@ describe('the agenda across businesses', () => {
     expect(me.body.businesses.map((b: any) => b.id)).toEqual(['lucia-nunez', 'fabien-gerard']);
   });
 
+  it('leaves out a business which took the role away, though its instructor still names them', async () => {
+    const res = await request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', ws.as(LEA, { 'lucia-nunez': ['coach'], 'fabien-gerard': ['staff'] }));
+    expect(res.body.businesses.map((b: any) => b.id)).toEqual(['lucia-nunez']);
+    expect(ws.stub.received('GET', '/sessions').map((r) => r.headers['x-pta-tenant'])).toEqual(['lucia-nunez']);
+  });
+
   it('gives the week and month views every business\'s sessions over the days, without who comes', async () => {
     const lea = ws.as(LEA, BOTH);
     const to = plusDays(DAY, 6);

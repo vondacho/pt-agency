@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { configure } from '../i18n/i18n';
 import { CoachesPage } from './coaches-page';
@@ -10,7 +11,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 describe('CoachesPage', () => {
   async function open(ratings: object | null) {
     configure(null, 'en');
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(CoachesPage);
     const show = async () => { await settle(); fixture.detectChanges(); };

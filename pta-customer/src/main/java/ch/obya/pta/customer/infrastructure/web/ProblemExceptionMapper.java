@@ -26,7 +26,7 @@ public class ProblemExceptionMapper {
             case "ClientsMayNotInvite" -> 403;
             case "InvitationLimitReached", "GiftLimitReached" -> 429;
             case "RequestNotPending", "UnknownArticle", "NotASession", "SessionNotOffered", "NotGiftable", "RewardInvalid" -> 422;
-            case "ServiceUnavailable", "InvitationNotSent", "GiftNotSent", "GiftBeingSent" -> 502;
+            case "ServiceUnavailable", "EmailNotSent", "InvitationNotSent", "GiftNotSent", "GiftBeingSent" -> 502;
             default -> 400;
         };
         var known = Response.Status.fromStatusCode(status);

@@ -26,6 +26,9 @@ the request for, and only those (pta-portal-kit's `Memberships`).
 adds its hosts to the portals' apps (Zitadel accepts no wildcard address) and gives people their roles, inviting by
 e-mail who has no account yet. pta-booking's instructor of a coach names their account id.
 
+**pta-backoffice-portal** lets an owner add and remove their coaches and staff (its Team page), as the machine user
+**`pta-team`**: these two roles of their own business only.
+
 ## Sign-up
 
 Only customers create their account themselves, on their business's sign-up page: a code sent by e-mail checks the

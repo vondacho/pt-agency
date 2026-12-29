@@ -17,6 +17,12 @@ with `GET /instructors?account=<sub>` (none or one) and their sessions with `GET
 (appointments included with `appointments=true`). In development Léa (`c000…0001`) coaches for both businesses, Marco
 (`c000…0002`) for Fabien, Lucia (`c000…0003`) for herself.
 
+Who coaches is the owner's to say (the back office's Team page): `GET /instructors/accounts` lists the instructors with
+their account; `POST /instructors` with `{"name", "account"}` makes one (201), or finds who they are here already (200),
+including someone who left and comes back; with `instructor`, an instructor who had no account gets it and keeps their
+sessions and ratings. `POST /instructors/{id}/departure`: their sessions to come stay planned without an instructor, and
+their account opens nothing here any more; past sessions keep their name (`GET` counts first, changing nothing).
+
 ## Series
 
 `POST /sessions/series` with `{"session": {…}, "days": ["2027-01-06", …]}` schedules the session on each day (at most

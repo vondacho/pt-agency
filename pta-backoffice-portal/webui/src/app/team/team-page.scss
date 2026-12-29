@@ -1,0 +1,60 @@
+.panel {
+  margin-bottom: 1rem;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+fieldset .field + .field {
+  margin-top: 0.5rem;
+}
+
+.hint {
+  display: block;
+  font-weight: 400;
+}
+
+.form p {
+  margin: 0;
+}
+
+.state {
+  margin-top: 0.3rem;
+}
+
+.badge + .muted {
+  margin-left: 0.3rem;
+}
+
+/* on a phone: each person's buttons under their name, none past the edge */
+@media (max-width: 720px) {
+  table.list,
+  table.list tbody,
+  table.list tr,
+  table.list td {
+    display: block;
+  }
+
+  table.list thead {
+    display: none;
+  }
+
+  table.list td {
+    border: none;
+    padding-block: 0.3rem;
+  }
+
+  table.list tr {
+    padding-block: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.list tr:last-child {
+    border-bottom: none;
+  }
+}

@@ -13,7 +13,24 @@ public interface InstructorRepository {
     /** The instructor, or a null item when unknown. */
     Uni<Instructor> findOne(InstructorId id);
 
+    /** Those who work for the business. */
     Uni<List<Instructor>> findAll();
+
+    /** With those who left: whom the sessions of the past name. */
+    Uni<List<Instructor>> findEveryone();
+
+    /** @param account the coach's platform account; null: they cannot sign in for this business yet */
+    record Member(Instructor instructor, String account) {
+    }
+
+    /** Those who work for the business, with their account. */
+    Uni<List<Member>> members();
+
+    /** Who left the business and had this platform account, or a null item. */
+    Uni<Instructor> findFormer(String account);
+
+    /** The instructor no longer works for the business, and their account opens nothing of it; false when unknown. */
+    Uni<Boolean> leave(InstructorId id);
 
     /** The instructor the platform account is, in this business, or a null item. */
     Uni<Instructor> findByAccount(String account);

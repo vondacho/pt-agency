@@ -58,6 +58,8 @@ interface Pending {
  */
 export class SignIn {
   readonly codec: SessionCodec;
+  /** refresh token → the tokens asked with it, for the requests which still carry it */
+  private readonly refreshing = new Map<string, Promise<client.TokenEndpointResponse>>();
   private configuration?: Promise<client.Configuration>;
   private readonly users = new WeakMap<Request, Promise<User | undefined>>();
 
@@ -207,7 +209,7 @@ export class SignIn {
       return undefined;
     }
     try {
-      const tokens = await client.refreshTokenGrant(await this.config(), session.refreshToken);
+      const tokens = await this.refreshed(session.refreshToken);
       const fresh = this.sessionOf(tokens, session);
       this.write(req, res, fresh);
       return userOf(fresh);
@@ -221,6 +223,22 @@ export class SignIn {
       log.warn(`tokens not refreshed: ${String(failure)}`);
       return userOf(session);
     }
+  }
+
+  /**
+   * New tokens for the refresh token, asked for once: it is good for one use, and a page asks for several things at a
+   * time, each with the same cookie. Kept a minute for the requests already on their way.
+   */
+  private refreshed(refreshToken: string): Promise<client.TokenEndpointResponse> {
+    const asked = this.refreshing.get(refreshToken);
+    if (asked) return asked;
+    const answer = this.config().then((config) => client.refreshTokenGrant(config, refreshToken));
+    this.refreshing.set(refreshToken, answer);
+    answer.then(
+      () => setTimeout(() => this.refreshing.delete(refreshToken), 60_000).unref(),
+      () => this.refreshing.delete(refreshToken),
+    );
+    return answer;
   }
 
   private sessionOf(tokens: client.TokenEndpointResponse, previous?: Session): Session {

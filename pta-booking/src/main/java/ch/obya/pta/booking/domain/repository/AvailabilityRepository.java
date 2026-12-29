@@ -15,4 +15,7 @@ public interface AvailabilityRepository {
     Uni<List<Availability>> findAll();
 
     Uni<Availability> save(Availability availability);
+
+    /** The instructor takes no appointments any more. */
+    Uni<Void> remove(InstructorId instructor);
 }

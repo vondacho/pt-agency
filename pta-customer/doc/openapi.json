@@ -559,6 +559,10 @@
           }
         }
       },
+      "Role" : {
+        "type" : "string",
+        "enum" : [ "COACH", "STAFF" ]
+      },
       "SettingsDto" : {
         "type" : "object",
         "properties" : {
@@ -693,6 +697,21 @@
           },
           "to" : {
             "$ref" : "#/components/schemas/LocalDate"
+          }
+        }
+      },
+      "Welcome" : {
+        "type" : "object",
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "type" : "array",
+            "uniqueItems" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Role"
+            }
           }
         }
       }
@@ -2759,6 +2778,40 @@
         },
         "summary" : "List",
         "tags" : [ "Desk Request Resource" ]
+      }
+    },
+    "/team-welcomes" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Welcome"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Welcome",
+        "tags" : [ "Team Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
       }
     }
   },

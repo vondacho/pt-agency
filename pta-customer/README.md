@@ -82,6 +82,13 @@ Never for the owner, the staff or a coach.
 - The client is told by e-mail, in the business's first language, within a minute; one the mail server refuses is tried
   again each hour for a day. These e-mails do not count in the 50 a day.
 
+## The team
+
+`POST /team-welcomes` with `{"address", "roles": ["COACH", "STAFF"]}` tells someone who has an account already that they
+now work for the business too, with the way to its coach workspace and its back office (`PTA_TEAM_WORKSPACE`,
+`PTA_TEAM_BACK_OFFICE`, `{host}` their host in pta-tenant); 502 `EmailNotSent` when it did not leave. New people are
+invited by Zitadel instead. Nothing is stored.
+
 ## E-mails
 
 E-mails go from the platform's mailbox (`PTA_SMTP_HOST`, `_PORT` (587, STARTTLS), `_USER`, `_PASSWORD`, `_FROM`) in the

@@ -1,0 +1,29 @@
+import { problem, type Problem } from '@pta/portal-kit';
+
+/**
+ * What is refused about the team, by code: the page says it in the owner's language (its dictionaries' {@code refusals},
+ * which have every code). The answer's own words, in English, are for who calls the API.
+ */
+export const REFUSED = {
+  NameInvalid: [400, 'Please give their first and last name.'],
+  InvalidAddress: [400, 'This is not a valid e-mail address.'],
+  RoleMissing: [400, 'Please choose at least one role.'],
+  AlreadyInTeam: [409, 'This person is in the team already.'],
+  AccountUnconfirmed: [409, 'This address was never confirmed by who registered it.'],
+  // pta-booking's codes
+  AccountTaken: [409, 'This person is another instructor here already.'],
+  InstructorHasAccount: [409, 'This instructor has access already.'],
+  TooManyWaiting: [429, 'Too many people have not accepted their invitation yet.'],
+  OwnerStays: [403, 'An owner cannot be changed here.'],
+  NotInTeam: [404, 'This person is not in the team.'],
+  NotWaiting: [409, 'This person has accepted already.'],
+  DemoBusiness: [409, 'This is a demonstration business: it writes to nobody.'],
+  TeamNotSetUp: [503, 'The team cannot be managed here yet.'],
+  TeamUnavailable: [502, 'The team is temporarily unavailable.'],
+  NotFinished: [502, 'This was not finished: please try again.'],
+} as const satisfies Record<string, readonly [number, string]>;
+
+export function refused(code: keyof typeof REFUSED): Problem {
+  const [status, detail] = REFUSED[code];
+  return problem(status, detail, code);
+}

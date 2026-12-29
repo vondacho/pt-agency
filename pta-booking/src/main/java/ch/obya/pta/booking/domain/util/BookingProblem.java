@@ -46,7 +46,8 @@ public enum BookingProblem implements Problem {
     EquipmentHasHistory("Something happened to this equipment already: it can be archived, not removed."),
     EquipmentReportSettled("This report is settled already."),
     EquipmentBusy("This equipment is being changed by someone else, please retry."),
-    AccountTaken("Instructor %s already is the platform account %s in this business.");
+    AccountTaken("Instructor %s already is the platform account %s in this business."),
+    InstructorHasAccount("Instructor %s already has a platform account in this business.");
 
     private final String text;
 }

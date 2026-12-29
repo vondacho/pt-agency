@@ -217,6 +217,8 @@ public class AppointmentService {
     /** An expired hold's slot, claimed again if nobody took it meanwhile. */
     private Uni<Void> reclaim(Session session) {
         var instructor = session.state().instructor();
+        // the coach left meanwhile: staff give it another one
+        if (instructor == null) return Uni.createFrom().voidItem();
         var day = session.state().slot().dow();
         var start = session.startsAt();
         var end = LocalDateTime.of(day, session.state().slot().stop());

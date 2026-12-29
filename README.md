@@ -229,6 +229,7 @@ console pta-admin-portal.
 | `PTA_MAP_TILES_URL`, `PTA_MAP_ATTRIBUTION`, `PTA_MAP_COUNTRIES` | www, backoffice | the map server's tiles (`https://…/{z}/{x}/{y}.png`), who made the map (HTML) and the countries it covers (`CH,LI`; `none`: no map); default swisstopo's. See [Maps](#maps) |
 | `PTA_GEOCODER_URL` | backoffice | where addresses are looked up, default GeoAdmin's search; another must answer the same way |
 | `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the machine user `pta-registration` at Zitadel, with which pta-customers-portal links new accounts to their participant |
+| `PTA_TEAM_CLIENT_ID`, `PTA_TEAM_CLIENT_SECRET`, `PTA_ZITADEL_PROJECT_ID` | backoffice | the machine user `pta-team` at Zitadel (its name by default), with which an owner gives and takes their team's roles, and the project; without them the Team page says that it is not set up |
 | `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | www, backoffice, workspace, console | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-www`, resp. `pta-backoffice`, `pta-workspace`, `pta-console` (made by `pta-auth/zitadel/setup`) |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL`, `PTA_SHOPPING_URL`, `PTA_INVOICING_URL` | workspace | base URLs of the services |

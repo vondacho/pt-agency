@@ -53,6 +53,12 @@ the business it serves. It stores no data.
 - **Coaches**: how well each coach leads each class, from 1 to 5, as staff find; seen in the back office only. The
   week proposes for each session without a coach those free then, the best one first: the rating counts, and the
   sessions they already lead that week (pta-booking's policy). Staff confirm; nobody is assigned by itself.
+- **Team** (from the coaches' page, its **owner** only): who coaches and who is of the staff. The owner adds someone by
+  name and e-mail address: who has no account is invited to choose a password, who has one is told by the business. The
+  owner is never told which, nor where else they work. Roles are changed or taken away; when a coach leaves, the
+  sessions to come stay planned without an instructor, after a warning saying how many. An instructor without access
+  gets it and keeps their sessions and ratings. A change that stops halfway shows as *Not finished*: doing it again
+  finishes it. Owners stay the platform's operator's to name. Who loses the back office may still see it for 15 minutes.
 - **Venues**: where sessions take place, with the address, the directions and a map for the participants: "Find on the map" looks the
   address up (`src/geocoding.ts`), then the pin is dragged to the exact place, or its latitude and longitude typed. Only for a venue in a country the map covers. See
   [Maps](../README.md#maps).
@@ -137,7 +143,7 @@ then loaded in full.
 
 ## Scenarios
 
-`features/` tells what the staff can do, and runs in a browser against this portal, with the services played by Microcks
+`features/` tells what the staff and the owner can do (the identity provider's accounts are played too), and runs in a browser against this portal, with the services played by Microcks
 ([why](../docs/architecture/0015-acceptance-tests.md)). With Docker started, from the repository's root:
 
 ```
@@ -157,6 +163,7 @@ npm run test:acceptance -w pta-backoffice-portal -- --name 'changes her mind'
 | Variable | Default | Purpose |
 |---|---|---|
 | `PTA_SHOPPING_URL`, `PTA_CUSTOMER_URL`, `PTA_BOOKING_URL`, `PTA_INVOICING_URL`, `PTA_TRAINING_URL` | `http://localhost:` 8083, 8082, 8080, 8084, 8089 | the services |
+| `PTA_TEAM_CLIENT_ID`, `PTA_TEAM_CLIENT_SECRET`, `PTA_ZITADEL_PROJECT_ID` | `pta-team`; dev: from `scripts/dev-all.sh` | the machine user which gives and takes a team's roles at Zitadel, and the project; without the secret, the Team page says that it is not set up |
 | `PTA_BACKOFFICE_PUBLIC_URL` | dev: `http://localhost:8085` | its address when it serves one business (`PTA_TENANT`): Stripe sends the user back there |
 | `PORT`, `PTA_MANAGEMENT_PORT` | `8085`, `9005` (image: 8080, 9000) | the site's port, the health checks' |
 | `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180`, the rest from `scripts/dev-all.sh` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-backoffice` (made by the Zitadel setup, see [pta-auth](../pta-auth/README.md)) |

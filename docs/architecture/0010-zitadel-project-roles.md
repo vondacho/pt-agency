@@ -31,6 +31,15 @@ afresh (none migrated from Keycloak).
 
 - pta-console creates a business's roles and adds its hosts to the apps, and invites its people (an account, an
   invitation to Login V2, a grant) through Zitadel's API as `pta-console-sa`.
+- An **owner manages their own team** in the back office: it gives and takes `<slug>:coach` and `<slug>:staff` as the
+  machine user `pta-team`, an `ORG_USER_MANAGER` like `pta-registration`. Zitadel has no narrower right than every
+  account's roles, so that only this business's two roles are written is the back office's own rule (`src/team.ts`,
+  proven by its tests). Owners stay the operator's to name. The name an owner gives someone is the account's metadata
+  `team.<slug>`: the account's own name, and the other businesses, are never shown.
+- An account whose address was never confirmed, but which has a password, gets no role: whoever made it may not be the
+  person meant.
+- Roles come with the tokens: an access token lasts **15 minutes** (Zitadel's default is 12 hours), then the portals ask
+  again.
 - The sign-in pages are our fork of Login V2 (`pta-login`, `pta-auth/login`): our files laid over Zitadel's sources
   of the same version. They read the business's brand from pta-tenant by the redirect URI's host. Zitadel drops
   unknown parameters, so the pages follow the system's light or dark mode, not the site's `pta_mode`. E-mail and

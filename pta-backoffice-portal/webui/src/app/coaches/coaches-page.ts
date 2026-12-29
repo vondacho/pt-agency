@@ -1,8 +1,10 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { problemDetail } from '../api';
+import { AuthService } from '../auth/auth.service';
 import { t } from '../i18n/i18n';
 import { Instructor, SessionsService } from '../sessions/sessions.service';
 
@@ -15,11 +17,14 @@ interface Ratings {
 /** The business's coaches, and how well staff find each leads each class: what the proposals weigh. */
 @Component({
   selector: 'pta-coaches-page',
+  imports: [RouterLink],
   templateUrl: './coaches-page.html',
 })
 export class CoachesPage {
   private readonly http = inject(HttpClient);
   private readonly service = inject(SessionsService);
+
+  protected readonly auth = inject(AuthService);
 
   protected readonly instructors = this.service.instructors;
   protected readonly classes = this.service.articles;

@@ -313,3 +313,7 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       return mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez" ? "Gifts are possible at Lucia's" : "Gifts are possible"
+  'POST /team-welcomes':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Lucia now coaches for Fabien too"

@@ -173,6 +173,20 @@ kubectl rollout restart deploy/$m               # a portal: deploy/pta-<portal>,
 
   Then replace the Secret as above. Keep `PTA_INVITATION_HASH_KEY`: with another one, clients may invite again who was
   invited already.
+- **The Team page** (from pta-backoffice-portal 0.19.0) needs two keys more in `pta-backoffice-portal-zitadel`, added
+  **before** it is deployed. First deploy pta-booking, pta-customer and the three other portals (the setup shortens the
+  access tokens, which the portals of before renew badly when a page asks for several things at once). Then run
+  Zitadel's setup again (section 12), which makes the machine user `pta-team`, and:
+
+  ```sh
+  grep -E '^(PTA_TEAM_CLIENT_SECRET|PTA_ZITADEL_PROJECT_ID)=' .env/secrets/zitadel-operhythm.env >> .env/secrets/pta-backoffice-portal-zitadel.env
+  m=pta-backoffice-portal-zitadel
+  kubectl create secret generic $m --from-env-file=.env/secrets/$m.env --dry-run=client -o yaml | kubectl replace -f -
+  kubectl get secret $m -o json | jq -r '.data | keys[]'            # 🔎 five keys
+  ```
+
+  Deploy the back office at once after it. Access tokens last 15 minutes from then on, no longer 12 hours: who is taken off a team loses its portals within
+  that time.
 - **Never change** `masterkey` of `pta-zitadel`: Zitadel could no longer read its own secrets.
 - Keep a copy of `.env/secrets` in your password manager: git does not have it.
 

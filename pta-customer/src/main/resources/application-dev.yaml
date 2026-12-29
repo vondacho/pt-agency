@@ -23,3 +23,6 @@ pta:
     legacy: fabien-gerard
   invitation:
     site: http://{host}:8081
+  team:
+    workspace: http://{host}:8087
+    back-office: http://{host}:8085
