@@ -92,6 +92,18 @@
     </plugins>
   </build>
   <profiles>
+    <!-- what calls Stripe for real (StripeItselfTest) is run only when asked for: -Dgroups=stripe -->
+    <profile>
+      <id>without-stripe</id>
+      <activation>
+        <property>
+          <name>!groups</name>
+        </property>
+      </activation>
+      <properties>
+        <excludedGroups>stripe</excludedGroups>
+      </properties>
+    </profile>
     <!-- MongoDB instead of PostgreSQL (kept for later): mvn -Pmongodb …; run it with the Quarkus profile mongodb added
       (-Dquarkus.profile=prod,mongodb, done for its build and tests) -->
     <profile>

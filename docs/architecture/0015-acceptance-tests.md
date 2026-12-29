@@ -28,7 +28,8 @@ services by answers written by hand, which nothing compared with what those serv
 - **What a person does shows afterwards**: Microcks remembers a cancellation, a purchase or a payment, as told in the
   service's `metadata.yaml`.
 - **Stripe is played too**, from the part of its public contract we call (`pta-invoicing/src/test/resources/stripe`),
-  written by hand: nothing checks it against Stripe, unlike our own services'. Its test mode remains the last check.
+  written by hand: no build checks it against Stripe, unlike our own services'. `StripeItselfTest` (pta-invoicing) does,
+  each night, in Stripe's test mode: a checkout opened and read back, a payment refunded once.
 - **A few full journeys** (`pta-journeys`) check that the parts work together: sign-in, e-mails, events, one portal
   showing what was done in another. They go through the portals, on the whole platform as `scripts/dev-all.sh` starts it;
   nothing is played but Stripe. Each night and on demand (`journeys.yml`), not on pull requests: they are slow, and a

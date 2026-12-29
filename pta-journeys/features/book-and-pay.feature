@@ -9,3 +9,4 @@ Feature: From a first visit to the class
     And she books next week's Bootcamp with it
     Then Marco, who leads it, finds Nina among those who come
     And Fabien finds Nina among his clients, with the card she paid
+    And he finds her payment in his payments

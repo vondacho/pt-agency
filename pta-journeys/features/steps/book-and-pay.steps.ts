@@ -1,25 +1,12 @@
 import { Given, Then, When } from '@cucumber/cucumber';
-import { Ensure, includes, isPresent } from '@serenity-js/assertions';
+import { and, Ensure, includes, isPresent } from '@serenity-js/assertions';
 import { actorCalled, Wait } from '@serenity-js/core';
 import { By, Click, Navigate, PageElement, Text } from '@serenity-js/web';
-import { codeSentTo } from '../../src/mailbox.ts';
-import { newcomer, personCalled } from '../../src/people.ts';
-import { BookTheBootcamp, BuyTheGroupCard, CompleteTheProfile, NEXT_BOOTCAMP } from './clients.ts';
-import { backOffice, CreateAnAccount, FABIEN, inDays, Part, PartSaying, SignIn, site, they, ThePage, workspace } from './pages.ts';
+import { personCalled } from '../../src/people.ts';
+import { becomesAClient, BookTheBootcamp, BuyTheGroupCard, NEXT_BOOTCAMP } from './clients.ts';
+import { backOffice, FABIEN, inDays, Part, PartSaying, SignIn, site, they, ThePage, workspace } from './pages.ts';
 
-Given("Nina has created her account on Fabien Gérard's site, with the code she got by e-mail", async () => {
-  const nina = newcomer('Nina', 'Berger');
-  await actorCalled('Nina').attemptsTo(
-    Navigate.to(site(FABIEN)),
-    Click.on(Part('main a[href^="/login"]', 'the link to sign in')),
-    CreateAnAccount.as(nina),
-  );
-  await they(
-    CreateAnAccount.confirmedBy(await codeSentTo(nina.email)),
-    CompleteTheProfile.start(),
-    CompleteTheProfile.save('FEMALE'),
-  );
-});
+Given("Nina has created her account on Fabien Gérard's site, with the code she got by e-mail", () => becomesAClient('Nina', 'Berger', 'FEMALE'));
 
 When('she buys the 10-session group card, and pays', () => they(BuyTheGroupCard(), Ensure.that(ThePage(), includes('CHF 220.00'))));
 When("she books next week's Bootcamp with it", () => they(BookTheBootcamp()));
@@ -36,4 +23,10 @@ Then('Fabien finds Nina among his clients, with the card she paid', () => actorC
   // among her passes: her purchases, below, have no count of sessions
   Wait.until(TheCard(), isPresent()),
   Ensure.that(Text.of(TheCard()), includes('/ 10')),
+));
+Then('he finds her payment in his payments', () => they(
+  Navigate.to(backOffice(FABIEN, '/payments')),
+  Wait.until(Part('[data-payments] tbody tr', 'a payment'), isPresent()),
+  Ensure.that(Text.of(Part('[data-payments] tbody tr:has(a)', 'the latest payment of a client')).replaceAll('\u00a0', ' '),
+    and(includes('Nina Berger'), includes('10-session group card'), includes('CHF 220.00'), includes('Paid'))),
 ));
