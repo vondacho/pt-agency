@@ -1,12 +1,16 @@
 import { equals, includes, isPresent } from '@serenity-js/assertions';
-import { Task, Wait } from '@serenity-js/core';
+import { actorCalled, Task, Wait } from '@serenity-js/core';
 import { Click, Enter, Navigate, Select, Text } from '@serenity-js/web';
-import { FABIEN, inDays, Part, PartSaying, site } from './pages.ts';
+import { codeSentTo } from '../../src/mailbox.ts';
+import { newcomer } from '../../src/people.ts';
+import { CreateAnAccount, FABIEN, inDays, Part, PartSaying, site } from './pages.ts';
 
 /** What clients do on a business's site, whatever its language: nothing here reads a text of the site. */
 
 /** pta-booking's development sessions, and in how many days they take place. */
 export const NEXT_BOOTCAMP = { id: '00000000-0000-0000-0000-000000000007', days: 6 };
+/** The one that is cancelled: no other journey books it. */
+export const NEXT_HIIT = { id: '00000000-0000-0000-0000-000000000008', days: 8 };
 
 const Field = (name: string) => Part(`form [formcontrolname="${name}"]`, `the ${name}`);
 
@@ -24,21 +28,36 @@ export const CompleteTheProfile = {
     Wait.until(Part('main section.subscriptions', 'the passes, in My space'), isPresent())),
 };
 
+/** Someone new, on Fabien Gérard's site: an account, the code of the e-mail, a profile. */
+export async function becomesAClient(firstName: string, lastName: string, gender: 'FEMALE' | 'MALE'): Promise<void> {
+  const person = newcomer(firstName, lastName);
+  await actorCalled(firstName).attemptsTo(
+    Navigate.to(site(FABIEN)),
+    Click.on(Part('main a[href^="/login"]', 'the link to sign in')),
+    CreateAnAccount.as(person),
+  );
+  await actorCalled(firstName).attemptsTo(
+    CreateAnAccount.confirmedBy(await codeSentTo(person.email)),
+    CompleteTheProfile.start(),
+    CompleteTheProfile.save(gender),
+  );
+}
+
 const Details = (css: string, what: string) => Part(`dialog.overview[open] ${css}`, what);
 /** Their own booking, in the session's details. */
 export const TheBooking = () => Details('pta-session-actions .mine', 'their booking');
 
-export const BookTheBootcamp = () => Task.where("#actor books next week's Bootcamp",
-  Navigate.to(site(FABIEN, `/sessions?view=day&date=${inDays(NEXT_BOOTCAMP.days)}`)),
-  Click.on(Part(`article[data-session="${NEXT_BOOTCAMP.id}"] .title-button`, 'the Bootcamp')),
+export const Book = (session: { id: string; days: number }, name: string) => Task.where(`#actor books ${name}`,
+  Navigate.to(site(FABIEN, `/sessions?view=day&date=${inDays(session.days)}`)),
+  Click.on(Part(`article[data-session="${session.id}"] .title-button`, name)),
   Click.on(Details('pta-session-actions button.is-primary', 'the button to book')),
   Wait.until(TheBooking(), isPresent()));
+export const BookTheBootcamp = () => Book(NEXT_BOOTCAMP, "next week's Bootcamp");
 
-export const OnThePaymentPage = {
-  pay: () => Task.where('#actor pays',
-    Wait.until(Text.of(Part('h1', 'the title')), equals('Secure payment')),
-    Click.on(PartSaying('button', 'Pay'))),
-};
+export const PayAndComeBack = () => Task.where('#actor pays',
+  Wait.until(Text.of(Part('h1', 'the title')), equals('Secure payment')),
+  Click.on(PartSaying('button', 'Pay')),
+  Wait.until(Text.of(Part('main h1', 'the title of the page')), includes("it's paid")));
 
 /** The 10-session group card, among pta-shopping's development articles. */
 const CARD = 'article[data-article="50000000-0000-0000-0000-000000000004"]';
@@ -47,5 +66,17 @@ export const BuyTheGroupCard = () => Task.where('#actor buys the 10-session grou
   Click.on(PartSaying(`${CARD} button`, 'Buy online')),
   Enter.theValue(inDays(0)).into(Part(`${CARD} input[type=date]`, 'the first day')),
   Click.on(PartSaying(`${CARD} button`, 'Continue to secure payment')),
-  OnThePaymentPage.pay(),
-  Wait.until(Text.of(Part('main h1', 'the title of the page')), includes("it's paid")));
+  PayAndComeBack());
+
+/** Next week's Tuesday: Léa works on weekdays. */
+const nextTuesday = () => inDays(9 - (new Date().getDay() || 7));
+
+/** The first of Léa's free slots of that day, by video. */
+export const PayForATraining = () => Task.where('#actor pays for a personal training, in a free slot',
+  Navigate.to(site(FABIEN, '/book')),
+  Click.on(Part('button.choice[data-service="10000000-0000-0000-0000-000000000001"]', 'the personal training')),
+  Click.on(Part('button.choice[data-format="REMOTE"]', 'remote')),
+  Click.on(Part('nav.weeks button:last-child', 'next week')),
+  Click.on(Part(`button.time:first-child[data-start^="${nextTuesday()}"]`, "Tuesday's first free slot")),
+  Click.on(Part('button.pay', 'the button to pay')),
+  PayAndComeBack());

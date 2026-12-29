@@ -9,6 +9,8 @@
     "signInOffice": "Se connecter au bureau",
     "signInCoach": "Se connecter à l’espace coach",
     "signInAdmin": "Se connecter à la console",
+    "openOffice": "Ouvrir le bureau",
+    "openCoach": "Ouvrir l’espace coach",
     "newHere": "Nouveau chez {brand} ?",
     "createAccount": "Créer un compte",
     "backToSite": "Retour au site",

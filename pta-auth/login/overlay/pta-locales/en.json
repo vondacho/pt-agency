@@ -9,6 +9,8 @@
     "signInOffice": "Sign in to the back office",
     "signInCoach": "Sign in to the coach workspace",
     "signInAdmin": "Sign in to the console",
+    "openOffice": "Open the back office",
+    "openCoach": "Open the coach workspace",
     "newHere": "New at {brand}?",
     "createAccount": "Create an account",
     "backToSite": "Back to the site",

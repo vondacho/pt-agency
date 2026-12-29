@@ -102,11 +102,11 @@ export class ZitadelPeople {
 
   /**
    * Sends the account an invitation, in place of an earlier one: a link to the sign-in pages (Login V2) to check its
-   * e-mail address and choose a password. Without the template, Zitadel's link would open its old login.
+   * e-mail address and choose a password, then to the portal of the business they are invited to. Without the template, Zitadel's link would open its old login.
    */
-  async invite(userId: string): Promise<void> {
+  async invite(userId: string, business: string, portal: 'BACKOFFICE' | 'WORKSPACE'): Promise<void> {
     const urlTemplate = `${this.api.url.replace(/\/+$/, '')}/ui/v2/login/verify?code={{.Code}}&userId={{.UserID}}`
-      + '&organization={{.OrgID}}&invite=true';
+      + `&organization={{.OrgID}}&invite=true&business=${seg(business)}&portal=${portal}`;
     await this.api.post(`/v2/users/${seg(userId)}/invite_code`, { sendCode: { applicationName: 'PT Agency', urlTemplate } });
   }
 

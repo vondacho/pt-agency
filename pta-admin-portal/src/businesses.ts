@@ -222,7 +222,7 @@ export class Businesses {
     if (grant?.roleKeys?.includes(`${id}:owner`)) throw refused('AlreadyOwner');
     await this.zitadel.grant(user, grant, [...(grant?.roleKeys ?? []), `${id}:owner`]);
     if (!pending) return null;
-    return this.zitadel.invite(user).then(() => true, (failure) => {
+    return this.zitadel.invite(user, id, 'BACKOFFICE').then(() => true, (failure) => {
       log.warn(`an owner's invitation did not leave: ${String(failure)}`);
       return false;
     });
@@ -249,7 +249,7 @@ export class Businesses {
     await this.owner(id, user);
     const [account]: ZitadelUser[] = await this.zitadel.users([user]).catch(relayed('SignInUnavailable'));
     if (!isPending(account)) throw refused('NotWaiting');
-    await this.zitadel.invite(user).catch(relayed('InvitationNotSent'));
+    await this.zitadel.invite(user, id, 'BACKOFFICE').catch(relayed('InvitationNotSent'));
   }
 
   /** The owner's grant, and how many owners there are. */

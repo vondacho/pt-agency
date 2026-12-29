@@ -1,5 +1,6 @@
 # A few full journeys, through the portals, on the whole platform started from main (pta-journeys): that its parts work
-# together, which no module's own tests can tell. It publishes nothing.
+# together, which no module's own tests can tell. And Stripe itself, played everywhere else, in its test
+# mode. It publishes nothing.
 name: journeys
 
 on:
@@ -94,3 +95,42 @@ jobs:
             pta-*/target/dev.log
             pta-*-portal/dev.log
           if-no-files-found: ignore
+
+  # needs the secret STRIPE_TEST_SECRET_KEY: a restricted key of Stripe's test mode (write: Checkout Sessions,
+  # PaymentIntents, Charges and Refunds)
+  stripe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MAVEN_ARGS: "-Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.interval=10000 -Daether.connector.http.retryHandler.serviceUnavailable=429,503"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Is there a key?
+        id: key
+        env:
+          STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+        run: |
+          if [ -n "$STRIPE_TEST_SECRET_KEY" ]; then echo "there=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice title=Stripe skipped::no secret STRIPE_TEST_SECRET_KEY: what Stripe answers was not checked"; fi
+
+      - name: Checkout
+        if: steps.key.outputs.there
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        if: steps.key.outputs.there
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build pta-invoicing
+        if: steps.key.outputs.there
+        run: mvn -B -q -f pta-modules/pom.xml install -DskipTests -pl ../pta-invoicing -am
+
+      - name: Ask Stripe
+        if: steps.key.outputs.there
+        env:
+          STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+        run: mvn -B -f pta-invoicing/pom.xml test -Dgroups=stripe

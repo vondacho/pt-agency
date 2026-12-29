@@ -6,7 +6,8 @@ is worth adding only when it crosses several.
 
 Real: the services, their database and events, the sign-in (Zitadel and its pages), the e-mails (read in GreenMail), the
 portals. Played: Stripe, by Microcks from [pta-invoicing's files](../pta-invoicing/src/test/resources/stripe), with a page
-of ours to pay on.
+of ours to pay on. What Stripe itself answers is checked apart, by
+[`StripeItselfTest`](../pta-invoicing/README.md#tests), in the same workflow.
 
 They run each night and on demand (`.github/workflows/journeys.yml`), on a computer's screen; phones are checked portal by
 portal.
@@ -28,8 +29,9 @@ npm run platform -w pta-journeys                                    # Ctrl-C sto
 PTA_JOURNEYS_RUNNING=true npm run journeys -w pta-journeys -- --name "Nina's first class"
 ```
 
-New people get a new address each time. What the others did stays, as on any platform: after some runs, Alice has no
-invitation left this year; start the platform again.
+New people get a new address each time, and a studio that opens a new slug. What the others did stays, as on any
+platform: after some runs, Alice has no invitation left this year, and once its class is cancelled "Paid with a card"
+cannot be played again; start the platform again.
 
 ## When one fails
 

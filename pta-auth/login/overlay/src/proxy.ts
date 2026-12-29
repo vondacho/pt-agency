@@ -3,6 +3,7 @@ import { applyCustomHeaders } from "@/lib/server/custom-headers";
 import { createLogger } from "@/lib/server/logger";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { NextRequest, NextResponse } from "next/server";
+import { INVITATION_COOKIE, invitationOf } from "./lib/pta/invitation";
 import { REQUEST_ID_HEADER } from "./lib/pta/request-id";
 import { getIframeOrigins } from "./lib/server/security-settings";
 
@@ -72,10 +73,18 @@ export async function proxy(request: NextRequest) {
   const isMatched = proxyPaths.some((prefix) => request.nextUrl.pathname.startsWith(prefix));
 
   if (!isMatched) {
-    return NextResponse.next({
+    const response = NextResponse.next({
       request: { headers: requestHeaders },
       headers: responseHeaders,
     });
+    // PT Agency: an invitation's link names the portal it is for, until its password is chosen (see lib/pta/invitation.ts)
+    if (request.nextUrl.pathname === "/verify" && request.nextUrl.searchParams.get("invite") === "true") {
+      const invitation = invitationOf(request.nextUrl.searchParams);
+      const path = request.nextUrl.basePath || "/";
+      if (invitation) response.cookies.set(INVITATION_COOKIE, invitation, { path, maxAge: 3600, httpOnly: true, sameSite: "lax" });
+      else response.cookies.set(INVITATION_COOKIE, "", { path, maxAge: 0 });
+    }
+    return response;
   }
 
   // Proxy-specific headers

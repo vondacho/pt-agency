@@ -136,6 +136,11 @@ coach's own.
 and pta-booking's events, and writes `target/cucumber/pta-invoicing.html`. pta-shopping, pta-tenant, pta-customer,
 pta-booking and pta-training are played by Microcks from their `doc`, Stripe from the part of its contract used here
 (`src/test/resources/stripe`; [why](../docs/architecture/0015-acceptance-tests.md)): no key, no call to Stripe.
+`StripeItselfTest` asks the real Stripe, in its test mode, whether it still answers our gateway so: a checkout opened and
+read back, a payment refunded once even when asked again. The build leaves it out; it runs each night on GitHub with the
+secret `STRIPE_TEST_SECRET_KEY`, and here with `STRIPE_TEST_SECRET_KEY=sk_test_... mvn test -Dgroups=stripe` (a live key is
+refused). A restricted key is enough, with write access to Checkout Sessions, PaymentIntents, Charges and Refunds. Nothing
+checks a payment on Stripe's own page.
 `ContractTest` checks that the service answers what [its examples](doc/examples.yaml) say: Microcks plays them to the
 customers' portal's scenarios.
 
