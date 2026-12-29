@@ -19,7 +19,12 @@ export class BusinessesPage {
   protected readonly error = signal<string | null>(null);
 
   constructor() {
-    this.service.all().then(list => this.businesses.set(list)).catch(e => this.error.set(problemDetail(e)));
+    void this.load();
+  }
+
+  protected async load() {
+    this.error.set(null);
+    await this.service.all().then(list => this.businesses.set(list)).catch(e => this.error.set(problemDetail(e)));
   }
 
   protected readonly t = t;

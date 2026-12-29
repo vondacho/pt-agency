@@ -1,11 +1,15 @@
 # How Microcks serves pta-tenant's examples: which part of a request chooses the example, and how long it waits before
-# answering (delay, in milliseconds).
+# answering (delay, in milliseconds). Who was registered and which files were added is remembered (store).
 apiVersion: mocks.microcks.io/v1alpha1
 kind: APIMetadata
 metadata:
   name: Tenant API
   version: 1.0.0
 operations:
+  'GET /tenants':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Three businesses"
   'GET /tenants/{id}':
     delay: 0
     dispatcher: GROOVY
@@ -14,6 +18,8 @@ operations:
         case "fabien-gerard": return "Fabien writes to his clients in French first"
         case "lucia-nunez": return "Lucia is paid in francs"
         case "demo-studio": return "The demo studio is for visitors"
+        case "studio-nord": return store.get("nord") == null ? "There is no such business" : "Studio Nord was registered"
+        case "studio-sud": return store.get("sud") == null ? "There is no such business" : "Studio Sud was registered"
         default: return "There is no such business"
       }
   'GET /tenants/by-host/{host}':
@@ -28,4 +34,40 @@ operations:
   'GET /tenants/{id}/assets':
     delay: 0
     dispatcher: GROOVY
-    dispatcherRules: return "Fabien has no pictures yet"
+    dispatcherRules: |
+      def fabien = mockRequest.getRequest().getRequestURI().contains("fabien-gerard")
+      def logo = fabien && store.get("logo.svg") != null
+      def colours = fabien && store.get("theme.css") != null
+      return logo && colours ? "Fabien has a logo and colours" : logo ? "Fabien has a logo" : colours ? "Fabien has colours" : "Fabien has no pictures yet"
+  'PUT /tenants/{id}/assets/{name}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def logo = mockRequest.getRequest().getRequestURI().endsWith("logo.svg")
+      store.put(logo ? "logo.svg" : "theme.css", "yes", 3600)
+      return logo ? "Fabien gets a logo" : "Fabien gets colours"
+  'DELETE /tenants/{id}/assets/{name}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def logo = mockRequest.getRequest().getRequestURI().endsWith("logo.svg")
+      store.delete(logo ? "logo.svg" : "theme.css")
+      return logo ? "Fabien's logo goes" : "Fabien's colours go"
+  'PUT /tenants/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def sent = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      switch (sent.id) {
+        case "studio-nord":
+          store.put("nord", "yes", 3600)
+          return "Olga registers Studio Nord"
+        case "studio-sud":
+          store.put("sud", "yes", 3600)
+          return sent.version == 0 ? "Olga registers Studio Sud" : "Olga saves Studio Sud again"
+        case "studio-est": return "Studio Est wants Fabien's address"
+        case "fabien-gerard": return "Studio Nord wants Fabien's slug"
+        default:
+          if (sent.name == "Demo Dance") return "Demo Studio changes its name and languages"
+          return sent.status == "SUSPENDED" ? "Demo Studio is suspended" : "Demo Studio is open"
+      }

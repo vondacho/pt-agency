@@ -82,7 +82,21 @@ class ContractTest {
         order(3, World.PERSONAL_TRAINING, "Personal training", 7000, Order.Status.ACTIVATED);
         order(7, "0a", World.CARD, "10-session group card", 22000, Order.Status.ACTIVATED);
         order(8, "02", World.CARD, "10-session group card", 22000, Order.Status.ACTIVATED);
+        october("0d000000-0000-0000-0000-0000000000a1", Tenancy.FABIEN, World.CARD, 22000, "chf", Order.Status.ACTIVATED);
+        october("0d000000-0000-0000-0000-0000000000a2", Tenancy.FABIEN, "50000000-0000-0000-0000-000000000003", 13900, "chf", Order.Status.REFUNDED);
+        october("0d000000-0000-0000-0000-0000000000a3", Tenancy.LUCIA, "50000000-0000-0000-0000-000000000003", 5000, "eur", Order.Status.ACTIVATED);
         order(9, "0c", "60000000-0000-0000-0000-000000000004", "Mobility at home, on video", 4900, Order.Status.ACTIVATED);
+    }
+
+    /** Paid in October 2026, one percent of it the platform's. */
+    private void october(String order, String business, String article, long amount, String currency, Order.Status status) {
+        var id = UUID.fromString(order);
+        var then = Instant.parse("2026-10-15T10:00:00Z");
+        var paid = new Order(id, UUID.fromString("20000000-0000-0000-0000-0000000000d0"), UUID.fromString(article), "Paid in October", amount, currency,
+                LocalDate.of(2026, 10, 15), then, status, "cs_" + id, null, then, status == Order.Status.ACTIVATED ? then : null, 0, null);
+        paid.payTo("acct_" + business, amount / 100);
+        tenants.run(TenantId.of(business), () -> orders.findOne(id).flatMap(there -> there == null ? orders.save(paid) : orders.save(there)))
+                .await().atMost(Duration.ofSeconds(10));
     }
 
     private void order(int n, String article, String name, long amount, Order.Status status) {

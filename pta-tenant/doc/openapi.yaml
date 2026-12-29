@@ -232,11 +232,23 @@ paths:
       responses:
         "201":
           description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
         "409":
           description: "A host is another business's, or a demo business would become\
             \ a real one or the reverse"
+          content:
+            application/problem+json:
+              schema:
+                type: object
         "412":
           description: "Changed since the version sent: read it again"
+          content:
+            application/problem+json:
+              schema:
+                type: object
         "200":
           description: Changed
           content:

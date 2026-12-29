@@ -29,12 +29,12 @@
         @for (l of lines(); track l.business + l.currency) {
           <tr>
             <td>{{ l.name }}</td>
-            <td>{{ l.payments }}</td>
-            <td>{{ money(l.amount, l.currency) }}</td>
-            <td>{{ money(l.refunded, l.currency) }}</td>
-            <td>{{ money(l.fees, l.currency) }}</td>
-            <td>{{ money(l.feesBack, l.currency) }}</td>
-            <td><strong>{{ money(l.netFees, l.currency) }}</strong></td>
+            <td [attr.data-label]="t('fees.payments')">{{ l.payments }}</td>
+            <td [attr.data-label]="t('fees.taken')">{{ money(l.amount, l.currency) }}</td>
+            <td [attr.data-label]="t('fees.refunded')">{{ money(l.refunded, l.currency) }}</td>
+            <td [attr.data-label]="t('fees.fees')">{{ money(l.fees, l.currency) }}</td>
+            <td [attr.data-label]="t('fees.givenBack')">{{ money(l.feesBack, l.currency) }}</td>
+            <td [attr.data-label]="t('fees.keeps')"><strong>{{ money(l.netFees, l.currency) }}</strong></td>
           </tr>
         }
       </tbody>

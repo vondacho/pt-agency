@@ -202,3 +202,23 @@ operations:
           - { id: 0d000000-0000-0000-0000-000000000008, customer: 20000000-0000-0000-0000-000000000002, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-000000000008, refunding: false }
           - { id: 0d000000-0000-0000-0000-00000000000c, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000c, refunding: false }
           - { id: 0d000000-0000-0000-0000-00000000000b, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000b, refunding: false }
+  'GET /platform/fees':
+    What the platform kept of October:
+      request:
+        parameters: { from: '2026-10-01', to: '2026-10-31' }
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          from: '2026-10-01'
+          to: '2026-10-31'
+          businesses:
+            - { business: fabien-gerard, currency: chf, payments: 2, amount: 35900, fees: 359, refunded: 13900, feesBack: 139 }
+            - { business: lucia-nunez, currency: eur, payments: 1, amount: 5000, fees: 50, refunded: 0, feesBack: 0 }
+    Nobody paid in September:
+      request:
+        parameters: { from: '2026-09-01', to: '2026-09-30' }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { from: '2026-09-01', to: '2026-09-30', businesses: [] }

@@ -11,7 +11,7 @@ stored with it. An internal API, as the other services'; dev port 8086.
 |---|---|
 | `GET /tenants/by-host/{host}?portal=WWW` | the business a portal serves at a host (a port is ignored): how the portals find theirs |
 | `GET /tenants`, `GET /tenants/{id}` | the businesses |
-| `PUT /tenants/{id}` | registers (201) or changes (200) one; 409 when another's portal already answers at one of its hosts (said which), or when a demo business would become a real one or the reverse; 412 when the business changed since the `version` sent |
+| `PUT /tenants/{id}` | registers (201) or changes (200) one; 409 when another's portal already answers at one of its hosts (`HostTaken`, said which), or when a demo business would become a real one or the reverse; 412 when the business changed since the `version` sent (`version` 0: only if there is none yet) |
 | `DELETE /tenants/{id}` | removes a demo business, its hosts and its files; 409 for a real one |
 | `GET /tenants/{id}/assets`, `GET`/`PUT`/`DELETE /tenants/{id}/assets/{file}` | its brand files |
 

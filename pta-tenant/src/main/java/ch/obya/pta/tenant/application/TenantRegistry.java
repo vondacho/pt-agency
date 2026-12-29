@@ -12,6 +12,7 @@ import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.tenant.domain.Asset;
+import ch.obya.pta.tenant.domain.Refused;
 import ch.obya.pta.tenant.domain.Tenant;
 
 /** The businesses on the platform: registered by the platform's operator, found by the portals by their host. */
@@ -69,7 +70,7 @@ public class TenantRegistry {
                         .map(t -> t == null || t.id().equals(tenant.id()) ? "" : "%s (%s)".formatted(h.host(), h.portal())))
                 .filter(h -> !h.isEmpty()).collect().asList()
                 .flatMap(hosts -> Uni.createFrom().failure(hosts.isEmpty() ? failure
-                        : new TenantStore.HostTaken("Already the address of another business: %s.".formatted(String.join(", ", hosts)))));
+                        : new TenantStore.HostTaken("Already the address of another business: %s.".formatted(String.join(", ", hosts)), hosts)));
     }
 
     public Uni<List<Asset>> assets(String tenant) {
@@ -87,10 +88,10 @@ public class TenantRegistry {
             return Uni.createFrom().failure(new IllegalArgumentException("%s is not a brand file name".formatted(name)));
         }
         if (!Asset.isWhatItSays(name, bytes)) {
-            return Uni.createFrom().failure(new IllegalArgumentException("%s does not contain such a picture".formatted(name)));
+            return Uni.createFrom().failure(new Refused("PictureInvalid", "%s does not contain such a picture".formatted(name)));
         }
         if (name.equals("messages.json") && !isObject(bytes)) {
-            return Uni.createFrom().failure(new IllegalArgumentException("messages.json is not a JSON object"));
+            return Uni.createFrom().failure(new Refused("WordingInvalid", "messages.json is not a JSON object"));
         }
         return store.findOne(tenant).onItem().ifNotNull().transformToUni(t -> store.saveAsset(tenant, name, bytes));
     }

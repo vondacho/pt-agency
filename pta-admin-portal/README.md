@@ -5,21 +5,24 @@ The platform operator's console (replaces pta-console). A Node server (backend f
 runs the platform's businesses: it stores no data of its own.
 
 - **Businesses**: every business on the platform, with its status, currency, offer, the hosts of its portals and whether
-  its sign-in exists. Register a new one (its slug, for good) or change one: name, currency, offer (appointments, group
+  its sign-in exists. Register a new one (its slug, for good, and never another business's) or change one: name, currency, offer (appointments, group
   classes, passes), hosts per portal (customers' site, back office, coach workspace), **status** (a suspended business's
-  portals answer 503). Saved in pta-tenant, keeping what the console does not edit (the brand); its sign-in follows, in
+  portals answer 503: the operator confirms it). Saved in pta-tenant, keeping what the console does not edit (the brand); its sign-in follows, in
   Zitadel's project `pta`: the roles `<slug>:owner`, `<slug>:staff` and `<slug>:coach`, and its hosts among those its
   portals' apps (`pta-www`, `pta-backoffice`, `pta-workspace`) come back to (`PTA_PORTAL_ORIGIN`; a host it no longer
-  has stays there). Its sign-in pages read its brand from pta-tenant. Also the **languages of its portals** and the default one (its brand's `languages` and
+  has stays there). When Zitadel does not answer, the business is saved all the same, and saving it again finishes its
+  sign-in. Its sign-in pages read its brand from pta-tenant. Also the **languages of its portals** and the default one (its brand's `languages` and
   `defaultLanguage`): its customer, office and coach portals offer those.
-- **People**: who works for a business and as what (owner, staff, coach: their grant of its roles). Someone the
-  platform does not know gets an account and an invitation to confirm their address and choose their password
-  ("Invited" until then); someone known keeps their account and their roles elsewhere. Without any role left, they no longer work for the business.
+- **People**: who works for a business and as what (owner, staff, coach: their grant of its roles). The operator adds
+  and removes its **owners** only, and never the last one; the owners do so for their coaches and staff, on the Team page
+  of their back office. Someone the platform does not know gets an account and an invitation to confirm their address and
+  choose their password ("Invited" until then; it can be sent again); someone known keeps their account and what else
+  they are, here and elsewhere, and gets no e-mail. An address registered but never confirmed is refused.
 - **Fees**: what each business took online over a period, per currency, what was refunded, and what the platform keeps
   of its fees (pta-invoicing's `/platform/fees`).
 
 **Languages**: the console's own, switched in its header: `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`
-(default `fr,en,de,es,pt` and `en`).
+(default `fr,en,de,es,pt` and `en`). What is refused is said in it too (`src/refusals.ts`).
 
 ## Access
 
@@ -42,6 +45,19 @@ npm run build -w pta-admin-portal   # webui/dist and dist/server.mjs, one bundle
 
 The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
 [pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
+
+## Scenarios
+
+`features/` tells what the platform's operator does (the businesses, their owners, their brand files, the fees), and
+runs in a browser against this console, with pta-tenant and pta-invoicing played by Microcks
+([why](../docs/architecture/0015-acceptance-tests.md)) and the sign-in service by `features/steps/accounts.ts`. With
+Docker started, from the repository's root:
+
+```
+npx playwright-core install chromium-headless-shell          # once
+npm run build:webui -w pta-admin-portal                      # after each change of the pages
+npm run test:acceptance -w pta-admin-portal                  # reports in target/cucumber
+```
 
 ## Image
 

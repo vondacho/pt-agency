@@ -50,6 +50,10 @@ beforeEach(() => {
 const put = (path: string, body: unknown) =>
   request(app).put(path).set('Cookie', olga).set('X-PTA-Request', '1').send(body as object);
 
+const post = (path: string, body: unknown = {}) =>
+  request(app).post(path).set('Cookie', olga).set('X-PTA-Request', '1').send(body as object);
+const remove = (path: string) => request(app).delete(path).set('Cookie', olga).set('X-PTA-Request', '1');
+
 describe('the console', () => {
   it('lets only the signed-in in', async () => {
     expect((await request(app).get('/api/me')).status).toBe(401);
@@ -91,14 +95,14 @@ describe('the console', () => {
       return { json: {} };
     });
 
-    const res = await put('/api/businesses/studio-nord', {
-      name: 'Studio Nord', currency: 'chf', offerings: ['GROUP_CLASSES'],
+    const res = await post('/api/businesses', {
+      id: 'studio-nord', name: 'Studio Nord', currency: 'chf', offerings: ['GROUP_CLASSES'],
       hosts: [{ host: 'studio-nord.ch', portal: 'WWW' }, { host: 'office.studio-nord.ch', portal: 'BACKOFFICE' }],
     });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ id: 'studio-nord', signIn: true, people: [] });
     expect(stub.received('PUT', '/tenants/studio-nord')[0].body).toEqual({
-      id: 'studio-nord', name: 'Studio Nord', currency: 'CHF', offerings: ['GROUP_CLASSES'],
+      id: 'studio-nord', version: 0, name: 'Studio Nord', currency: 'CHF', offerings: ['GROUP_CLASSES'],
       hosts: [{ host: 'studio-nord.ch', portal: 'WWW' }, { host: 'office.studio-nord.ch', portal: 'BACKOFFICE' }],
     });
     expect(stub.received('POST', `${PROJECT}/roles/_bulk`)[0].body.roles).toEqual(
@@ -163,7 +167,38 @@ describe('the console', () => {
     expect(me.body).toEqual({ name: 'Olga', operator: true, languages: ['fr', 'en', 'de', 'es', 'pt'], defaultLanguage: 'en' });
   });
 
-  it('gives someone new an account, an invitation and their roles', async () => {
+  it('never registers a business over another', async () => {
+    stub.on('PUT', '/tenants/fabien-gerard', (r) => (r.body.version === 0 ? { status: 412, json: { detail: 'changed meanwhile' } } : { json: FABIEN }));
+    const res = await post('/api/businesses', { id: 'fabien-gerard', name: 'Studio Nord' });
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('SlugTaken');
+    expect(stub.received('PUT', '/tenants/fabien-gerard')).toHaveLength(1);
+    expect((await post('/api/businesses', { id: 'Not A Slug', name: 'X' })).body.code).toBe('SlugInvalid');
+    expect((await post('/api/businesses', { name: 'X' })).body.code).toBe('SlugInvalid');
+  });
+
+  it('says which address is taken, in words the pages translate', async () => {
+    stub.on('PUT', '/tenants/studio-nord', { status: 409, json: { detail: 'Already…', code: 'HostTaken', values: { hosts: 'a.ch (WWW)' } } });
+    const res = await post('/api/businesses', { id: 'studio-nord', name: 'Studio Nord' });
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ code: 'HostTaken', values: { hosts: 'a.ch (WWW)' } });
+  });
+
+  it('shows and saves the businesses while the sign-in service does not answer', async () => {
+    stub.on('GET', '/tenants', { json: [FABIEN] });
+    stub.on('GET', '/tenants/fabien-gerard', { json: FABIEN });
+    stub.on('PUT', '/tenants/fabien-gerard', { json: FABIEN });
+    stub.on('POST', `${PROJECT}/roles/_search`, { status: 503, json: {} });
+    expect((await request(app).get('/api/businesses').set('Cookie', olga)).body[0]).toEqual(
+      expect.not.objectContaining({ signIn: expect.anything() }));
+    expect((await request(app).get('/api/businesses/fabien-gerard').set('Cookie', olga)).body).toEqual(
+      expect.not.objectContaining({ signIn: expect.anything(), people: expect.anything() }));
+    const saved = await put('/api/businesses/fabien-gerard', { name: 'Fabien Gérard' });
+    expect(saved.status).toBe(200);
+    expect(saved.body.signIn).toBe(false);
+  });
+
+  it('makes someone new an owner, with an account and an invitation in the language of the business', async () => {
     let grants: unknown[] = [];
     stub.on('GET', '/tenants/fabien-gerard', { json: FABIEN });
     stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FABIEN_ROLES.map((key) => ({ key })) } });
@@ -178,43 +213,82 @@ describe('the console', () => {
       return { json: { userGrantId: 'g7' } };
     });
 
-    const res = await put('/api/businesses/fabien-gerard/people',
-      { email: 'Nina@Example.ch', firstName: 'Nina', lastName: 'Keller', roles: ['coach'] });
-    expect(res.status).toBe(200);
-    expect(res.body.people).toEqual([
-      { id: 'u7', email: 'nina@example.ch', firstName: 'Nina', lastName: 'Keller', roles: ['coach'], pending: true }]);
-    expect(stub.received('POST', '/v2/users')[0].body.queries[0].emailQuery.emailAddress).toBe('nina@example.ch');
+    const res = await post('/api/businesses/fabien-gerard/owners', { email: 'Nina@Example.ch', firstName: 'Nina', lastName: 'Keller' });
+    expect(res.status).toBe(201);
+    expect(res.body.told).toBe(true);
+    expect(res.body.business.people).toEqual([
+      { id: 'u7', email: 'nina@example.ch', firstName: 'Nina', lastName: 'Keller', roles: ['owner'], pending: true }]);
     expect(stub.received('POST', '/v2/users/human')[0].body).toEqual({
-      username: 'nina@example.ch', profile: { givenName: 'Nina', familyName: 'Keller' },
+      username: 'nina@example.ch', profile: { givenName: 'Nina', familyName: 'Keller', preferredLanguage: 'pt' },
       email: { email: 'nina@example.ch', returnCode: {} },
     });
     expect(stub.received('POST', '/v2/users/u7/invite_code')[0].body).toEqual({ sendCode: { applicationName: 'PT Agency',
       urlTemplate: `${stub.url}/ui/v2/login/verify?code={{.Code}}&userId={{.UserID}}&organization={{.OrgID}}&invite=true` } });
-    expect(stub.received('POST', '/management/v1/users/u7/grants')[0].body).toEqual({ projectId: 'p1', roleKeys: ['fabien-gerard:coach'] });
+    expect(stub.received('POST', '/management/v1/users/u7/grants')[0].body).toEqual({ projectId: 'p1', roleKeys: ['fabien-gerard:owner'] });
+
+    // again, once the mail leaves; and while it does not
+    expect((await post('/api/businesses/fabien-gerard/owners/u7/invitation')).status).toBe(204);
+    stub.on('POST', '/v2/users/u7/invite_code', { status: 500, json: {} });
+    expect((await post('/api/businesses/fabien-gerard/owners/u7/invitation')).body.code).toBe('InvitationNotSent');
+    grants = [];
+    expect((await post('/api/businesses/fabien-gerard/owners', { email: 'nina@example.ch' })).body.told).toBe(false);
   });
 
-  it("changes someone's roles in the business, keeping theirs elsewhere; none: gone from it", async () => {
-    stub.on('GET', '/tenants/fabien-gerard', { json: FABIEN });
-    stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FABIEN_ROLES.map((key) => ({ key })) } });
-    stub.on('POST', '/v2/users', { json: { result: [{ userId: 'u3', human: { email: { email: 'dana@example.ch', isVerified: true } } }] } });
-    stub.on('POST', '/management/v1/users/grants/_search', { json: { result: [
-      { id: 'g3', userId: 'u3', roleKeys: ['lucia-nunez:staff', 'fabien-gerard:coach'] }] } });
-    stub.on('PUT', '/management/v1/users/u3/grants/g3', { json: {} });
-    stub.on('DELETE', '/management/v1/users/u3/grants/g3', { json: {} });
+  describe('the owners', () => {
+    let roleKeys: string[];
+    let others: object[];
+    beforeEach(() => {
+      roleKeys = ['lucia-nunez:staff', 'fabien-gerard:coach'];
+      others = [];
+      stub.on('GET', '/tenants/fabien-gerard', { json: FABIEN });
+      stub.on('POST', `${PROJECT}/roles/_search`, { json: { result: FABIEN_ROLES.map((key) => ({ key })) } });
+      stub.on('POST', '/v2/users', { json: { result: [{ userId: 'u3', human: { email: { email: 'dana@example.ch', isVerified: true } } }] } });
+      stub.on('POST', '/management/v1/users/grants/_search', () => ({ json: { result: [{ id: 'g3', userId: 'u3', roleKeys }, ...others] } }));
+      stub.on('PUT', '/management/v1/users/u3/grants/g3', (r) => {
+        roleKeys = r.body.roleKeys;
+        return { json: {} };
+      });
+    });
 
-    expect((await put('/api/businesses/fabien-gerard/people', { email: 'dana@example.ch', roles: ['staff', 'owner'] })).status).toBe(200);
-    expect(stub.received('PUT', '/management/v1/users/u3/grants/g3')[0].body)
-      .toEqual({ roleKeys: ['lucia-nunez:staff', 'fabien-gerard:staff', 'fabien-gerard:owner'] });
-    expect(stub.received('POST', '/v2/users/human')).toHaveLength(0);
+    it('keep what else they are, here and elsewhere, and their account', async () => {
+      const made = await post('/api/businesses/fabien-gerard/owners', { email: 'dana@example.ch' });
+      expect(made.status).toBe(201);
+      expect(made.body.told).toBeUndefined();
+      expect(roleKeys).toEqual(['lucia-nunez:staff', 'fabien-gerard:coach', 'fabien-gerard:owner']);
+      expect(stub.received('POST', '/v2/users/human')).toHaveLength(0);
+      expect((await post('/api/businesses/fabien-gerard/owners', { email: 'dana@example.ch' })).body.code).toBe('AlreadyOwner');
+      expect((await post('/api/businesses/fabien-gerard/owners/u3/invitation')).body.code).toBe('NotWaiting');
 
-    stub.on('POST', '/management/v1/users/grants/_search', { json: { result: [
-      { id: 'g3', userId: 'u3', roleKeys: ['fabien-gerard:coach'] }] } });
-    expect((await put('/api/businesses/fabien-gerard/people', { email: 'dana@example.ch', roles: [] })).status).toBe(200);
-    expect(stub.received('DELETE', '/management/v1/users/u3/grants/g3')).toHaveLength(1);
+      others = [{ id: 'g4', userId: 'u4', roleKeys: ['fabien-gerard:owner'] }];
+      expect((await remove('/api/businesses/fabien-gerard/owners/u3')).status).toBe(200);
+      expect(roleKeys).toEqual(['lucia-nunez:staff', 'fabien-gerard:coach']);
+    });
+
+    it('are one at least', async () => {
+      roleKeys = ['fabien-gerard:owner'];
+      const res = await remove('/api/businesses/fabien-gerard/owners/u3');
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe('LastOwner');
+      expect(roleKeys).toEqual(['fabien-gerard:owner']);
+    });
+
+    it('are only those of this business', async () => {
+      others = [{ id: 'g4', userId: 'u4', roleKeys: ['lucia-nunez:owner'] }];
+      expect((await remove('/api/businesses/fabien-gerard/owners/u4')).body.code).toBe('NotAnOwner');
+      expect((await remove('/api/businesses/fabien-gerard/owners/u3')).body.code).toBe('NotAnOwner');
+      expect((await post('/api/businesses/fabien-gerard/owners/u4/invitation')).body.code).toBe('NotAnOwner');
+    });
+
+    it('are not someone whose address was never confirmed, nor an address which is none', async () => {
+      stub.on('POST', '/v2/users', { json: { result: [{ userId: 'u3', human: { email: { email: 'eve@example.ch' } } }] } });
+      stub.on('GET', '/v2/users/u3/authentication_methods', { json: { authMethodTypes: ['AUTHENTICATION_METHOD_TYPE_PASSWORD'] } });
+      expect((await post('/api/businesses/fabien-gerard/owners', { email: 'eve@example.ch' })).body.code).toBe('AccountUnconfirmed');
+      expect((await post('/api/businesses/fabien-gerard/owners', { email: 'eve' })).body.code).toBe('InvalidAddress');
+      expect(roleKeys).toEqual(['lucia-nunez:staff', 'fabien-gerard:coach']);
+    });
   });
 
-  it("takes only a business's roles, and slugs", async () => {
-    expect((await put('/api/businesses/fabien-gerard/people', { email: 'nina@example.ch', roles: ['admin'] })).status).toBe(400);
+  it('takes only slugs', async () => {
     expect((await put('/api/businesses/Not%20A%20Slug', { name: 'X' })).status).toBe(400);
   });
 
@@ -273,6 +347,7 @@ describe('the console', () => {
     expect(res.status).toBe(200);
     expect(res.body.businesses[0]).toMatchObject({ name: 'Lucia Núñez', netFees: 750 });
     expect(stub.received('GET', '/platform/fees')[0].query.get('from')).toBe('2026-12-01');
+    expect((await request(app).get('/api/fees?from=2026-12-02&to=2026-12-01').set('Cookie', olga)).body.code).toBe('PeriodInvalid');
   });
 
   it('serves the SPA behind sign-in', async () => {

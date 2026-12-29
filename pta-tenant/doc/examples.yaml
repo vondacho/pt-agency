@@ -7,6 +7,16 @@ metadata:
   name: Tenant API
   version: 1.0.0
 operations:
+  'GET /tenants':
+    Three businesses:
+      request: {}
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: fabien-gerard, name: Fabien Gérard, status: ACTIVE, currency: CHF, offerings: [APPOINTMENTS, GROUP_CLASSES, PASSES], hosts: [{ host: fabien-gerard.localhost, portal: WWW }], brand: { defaultLanguage: fr, languages: [fr, en, de] }, demo: false }
+          - { id: lucia-nunez, name: Lucia Núñez, status: ACTIVE, currency: CHF, offerings: [GROUP_CLASSES, PASSES], hosts: [{ host: lucia-nunez.localhost, portal: WWW }], brand: { defaultLanguage: fr, languages: [fr, en, es] }, demo: false }
+          - { id: demo-studio, name: Demo Studio, status: ACTIVE, currency: CHF, hosts: [{ host: demo-studio.example, portal: WWW }], brand: { defaultLanguage: en, languages: [en, fr] }, demo: true }
   'GET /tenants/{id}':
     Fabien writes to his clients in French first:
       request:
@@ -18,7 +28,9 @@ operations:
         body:
           id: fabien-gerard
           name: Fabien Gérard
+          status: ACTIVE
           currency: CHF
+          offerings: [APPOINTMENTS, GROUP_CLASSES, PASSES]
           demo: false
           hosts:
             - { host: fabien-gerard.localhost, portal: WWW }
@@ -43,13 +55,110 @@ operations:
       response:
         status: '200'
         mediaType: application/json
-        body: { id: demo-studio, name: Demo Studio, currency: CHF, demo: true }
+        body: { id: demo-studio, name: Demo Studio, status: ACTIVE, currency: CHF, demo: true, hosts: [{ host: demo-studio.example, portal: WWW }], brand: { defaultLanguage: en, languages: [en, fr], contact: { email: hello@demo-studio.example } } }
+    Studio Nord was registered:
+      request:
+        parameters:
+          id: studio-nord
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: studio-nord, name: Studio Nord, status: ACTIVE, currency: CHF, demo: false, offerings: [GROUP_CLASSES], hosts: [{ host: studio-nord.example, portal: WWW }], brand: { defaultLanguage: fr, languages: [fr, en] } }
+    Studio Sud was registered:
+      request:
+        parameters:
+          id: studio-sud
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: studio-sud, name: Studio Sud, status: ACTIVE, currency: CHF, demo: false, hosts: [{ host: studio-sud.example, portal: WWW }], brand: { defaultLanguage: fr, languages: [fr, en] } }
     There is no such business:
       request:
         parameters:
           id: nobody
       response:
         status: '404'
+  'PUT /tenants/{id}':
+    Olga registers Studio Nord:
+      request:
+        parameters:
+          id: studio-nord
+        headers: { Content-Type: application/json }
+        body: { id: studio-nord, version: 0, name: Studio Nord, status: ACTIVE, currency: CHF, offerings: [GROUP_CLASSES], hosts: [{ host: studio-nord.example, portal: WWW }], brand: { languages: [fr, en], defaultLanguage: fr } }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: studio-nord, name: Studio Nord, status: ACTIVE, currency: CHF, offerings: [GROUP_CLASSES], demo: false, hosts: [{ host: studio-nord.example, portal: WWW }], brand: { languages: [fr, en], defaultLanguage: fr } }
+    Olga registers Studio Sud:
+      request:
+        parameters:
+          id: studio-sud
+        headers: { Content-Type: application/json }
+        body: { id: studio-sud, version: 0, name: Studio Sud, status: ACTIVE, currency: CHF, hosts: [{ host: studio-sud.example, portal: WWW }], brand: { languages: [fr, en], defaultLanguage: fr } }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: studio-sud, name: Studio Sud, status: ACTIVE, demo: false, currency: CHF, hosts: [{ host: studio-sud.example, portal: WWW }], brand: { languages: [fr, en], defaultLanguage: fr } }
+    Olga saves Studio Sud again:
+      request:
+        parameters:
+          id: studio-sud
+        headers: { Content-Type: application/json }
+        body: { id: studio-sud, name: Studio Sud, status: ACTIVE, currency: CHF, hosts: [{ host: studio-sud.example, portal: WWW }], brand: { languages: [fr, en], defaultLanguage: fr } }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: studio-sud, name: Studio Sud, status: ACTIVE, demo: false, currency: CHF, hosts: [{ host: studio-sud.example, portal: WWW }], brand: { languages: [fr, en], defaultLanguage: fr } }
+    Studio Est wants Fabien's address:
+      request:
+        parameters:
+          id: studio-est
+        headers: { Content-Type: application/json }
+        body: { id: studio-est, version: 0, name: Studio Est, currency: CHF, hosts: [{ host: fabien-gerard.localhost, portal: WWW }] }
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { title: Conflict, status: 409, code: HostTaken, detail: 'Already the address of another business: fabien-gerard.localhost (WWW).', values: { hosts: fabien-gerard.localhost (WWW) } }
+    Studio Nord wants Fabien's slug:
+      request:
+        parameters:
+          id: fabien-gerard
+        headers: { Content-Type: application/json }
+        body: { id: fabien-gerard, version: 0, name: Studio Nord, currency: CHF, hosts: [{ host: studio-nord.example, portal: WWW }] }
+      response:
+        status: '412'
+        mediaType: application/problem+json
+        body: { title: Precondition Failed, status: 412 }
+    Demo Studio changes its name and languages:
+      request:
+        parameters:
+          id: demo-studio
+        headers: { Content-Type: application/json }
+        body: { id: demo-studio, name: Demo Dance, status: ACTIVE, currency: CHF, demo: true, hosts: [{ host: demo-studio.example, portal: WWW }], brand: { defaultLanguage: fr, languages: [fr, en], contact: { email: hello@demo-studio.example } } }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: demo-studio, name: Demo Dance, status: ACTIVE, currency: CHF, demo: true, hosts: [{ host: demo-studio.example, portal: WWW }], brand: { defaultLanguage: fr, languages: [fr, en], contact: { email: hello@demo-studio.example } } }
+    Demo Studio is suspended:
+      request:
+        parameters:
+          id: demo-studio
+        headers: { Content-Type: application/json }
+        body: { id: demo-studio, name: Demo Studio, status: SUSPENDED, currency: CHF, demo: true, hosts: [{ host: demo-studio.example, portal: WWW }], brand: { defaultLanguage: en, languages: [en, fr], contact: { email: hello@demo-studio.example } } }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: demo-studio, name: Demo Studio, status: SUSPENDED, currency: CHF, demo: true, hosts: [{ host: demo-studio.example, portal: WWW }], brand: { defaultLanguage: en, languages: [en, fr], contact: { email: hello@demo-studio.example } } }
+    Demo Studio is open:
+      request:
+        parameters:
+          id: demo-studio
+        headers: { Content-Type: application/json }
+        body: { id: demo-studio, name: Demo Studio, status: ACTIVE, currency: CHF, demo: true, hosts: [{ host: demo-studio.example, portal: WWW }], brand: { defaultLanguage: en, languages: [en, fr], contact: { email: hello@demo-studio.example } } }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: demo-studio, name: Demo Studio, status: ACTIVE, currency: CHF, demo: true, hosts: [{ host: demo-studio.example, portal: WWW }], brand: { defaultLanguage: en, languages: [en, fr], contact: { email: hello@demo-studio.example } } }
   'GET /tenants/by-host/{host}':
     Fabien's workspace:
       request:
@@ -85,3 +194,65 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+    Fabien has a logo and colours:
+      request:
+        parameters:
+          id: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: [{ name: logo.svg, contentType: image/svg+xml, size: 62 }, { name: theme.css, contentType: 'text/css; charset=utf-8', size: 28 }]
+    Fabien has a logo:
+      request:
+        parameters:
+          id: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: [{ name: logo.svg, contentType: image/svg+xml, size: 62 }]
+    Fabien has colours:
+      request:
+        parameters:
+          id: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: [{ name: theme.css, contentType: 'text/css; charset=utf-8', size: 28 }]
+  'PUT /tenants/{id}/assets/{name}':
+    Fabien gets a logo:
+      request:
+        parameters:
+          id: fabien-gerard
+          name: logo.svg
+        headers: { Content-Type: application/octet-stream }
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>'
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { name: logo.svg, contentType: image/svg+xml, size: 62 }
+    Fabien gets colours:
+      request:
+        parameters:
+          id: fabien-gerard
+          name: theme.css
+        headers: { Content-Type: application/octet-stream }
+        body: ':root { --accent: #7a1f5c; }'
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { name: theme.css, contentType: 'text/css; charset=utf-8', size: 28 }
+  'DELETE /tenants/{id}/assets/{name}':
+    Fabien's logo goes:
+      request:
+        parameters:
+          id: fabien-gerard
+          name: logo.svg
+      response:
+        status: '204'
+    Fabien's colours go:
+      request:
+        parameters:
+          id: fabien-gerard
+          name: theme.css
+      response:
+        status: '204'
