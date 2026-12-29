@@ -1,0 +1,96 @@
+# A few full journeys, through the portals, on the whole platform started from main (pta-journeys): that its parts work
+# together, which no module's own tests can tell. It publishes nothing.
+name: journeys
+
+on:
+  schedule:
+    # each night; not on the hour, when GitHub is busiest
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: journeys-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Maven Central throttles parallel CI downloads (HTTP 429): retry with backoff
+      MAVEN_ARGS: "-Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.interval=10000 -Daether.connector.http.retryHandler.serviceUnavailable=429,503"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Maven's downloads
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.m2/repository
+          key: maven-journeys-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-journeys-
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            pta-*/webui/package-lock.json
+
+      # minutes to build, and it seldom changes; the platform would build it itself, without this cache
+      - name: Set up Docker's builds
+        uses: docker/setup-buildx-action@v3
+      - name: Build the sign-in pages
+        uses: docker/build-push-action@v6
+        with:
+          context: pta-auth/login
+          tags: pta-login:dev
+          load: true
+          cache-from: type=gha,scope=pta-login
+          cache-to: type=gha,scope=pta-login,mode=max
+
+      # with pta-common and pta-storage as they are here, published or not
+      - name: Build the services
+        run: mvn -B -q -f pta-modules/pom.xml install -DskipTests
+
+      - name: Install
+        run: |
+          npm ci
+          npx playwright-core install --with-deps chromium-headless-shell
+
+      - name: Run the journeys
+        run: npm run journeys -w pta-journeys
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journeys
+          path: pta-journeys/target/cucumber/*.html
+          if-no-files-found: ignore
+
+      - name: Keep the screenshots and what the services said
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journeys-failure
+          path: |
+            pta-journeys/target/screenshots
+            pta-journeys/target/platform.log
+            pta-auth/target/*.log
+            pta-*/target/dev.log
+            pta-*-portal/dev.log
+          if-no-files-found: ignore

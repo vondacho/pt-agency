@@ -1,0 +1,4 @@
+{
+  "extends": "../pta-acceptance/tsconfig.json",
+  "include": ["src", "features"]
+}
