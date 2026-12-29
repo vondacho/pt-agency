@@ -1,6 +1,7 @@
 package ch.obya.pta.customer.application;
 
 import java.time.Period;
+import java.util.Map;
 
 import io.smallrye.mutiny.Uni;
 
@@ -33,4 +34,17 @@ public interface ArticleCatalogue {
 
     /** Fails with {@code CustomerProblem.UnknownArticle} or {@code CustomerProblem.ServiceUnavailable}. */
     Uni<Terms> termsOf(ArticleId article);
+
+    /**
+     * What a client is told of a session.
+     *
+     * @param names             the article's name in its other languages
+     * @param cancellationHours until how long before the start a booked seat can be given up; null: no limit
+     */
+    record SessionTerms(String name, Map<String, String> names, Integer cancellationHours) {
+        public static final SessionTerms UNKNOWN = new SessionTerms(null, Map.of(), null);
+    }
+
+    /** Fails like {@link #termsOf}. */
+    Uni<SessionTerms> sessionOf(ArticleId article);
 }

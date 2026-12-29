@@ -94,6 +94,11 @@ npm run test:acceptance -w pta-customers-portal              # reports in target
 npm run test:acceptance -w pta-customers-portal -- --name 'Without a pass'
 ```
 
+## The language of the e-mails
+
+The site tells pta-customer the language a signed-in client uses (`PUT /api/me/language`), once per visit and when they
+change it: the business's e-mails about their sessions are in it.
+
 ## Refusals
 
 What the server refuses has a `code` (`src/refusals.ts`), said by the pages in the visitor's language (`refusals` in

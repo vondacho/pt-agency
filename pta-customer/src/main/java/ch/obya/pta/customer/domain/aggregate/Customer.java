@@ -35,7 +35,9 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
         PhysicalAddress billingAddress,
         EmailAddress emailAddress,
         PhoneNumber phoneNumber,
-        String notes) {
+        String notes,
+        /* the one they last used on the business's site, for its e-mails; null until known */
+        String language) {
 
         public State {
             ifNullThrow(person, CommonProblem.AttributeNotNull.toException("Customer.person"));
@@ -45,7 +47,7 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
     }
 
     public Customer(CustomerId id, Person person, PhysicalAddress deliveryAddress, PhysicalAddress billingAddress, EmailAddress emailAddress, PhoneNumber phoneNumber, String notes) {
-        super(id, new State(person, deliveryAddress, billingAddress, emailAddress, phoneNumber, notes));
+        super(id, new State(person, deliveryAddress, billingAddress, emailAddress, phoneNumber, notes, null));
         state = validate(state);
         andEvent(new CustomerCreated(id));
     }
@@ -327,6 +329,13 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
             return this;
         }
 
+        /** One of the languages the platform speaks. */
+        public Modifier speak(String language) {
+            ifThrow(() -> language == null || !LANGUAGES.contains(language), CustomerProblem.LanguageUnknown.toException(language));
+            stateBuilder.language(language);
+            return this;
+        }
+
         public Modifier annotate(String notes) {
             stateBuilder.notes(notes);
             return this;
@@ -337,6 +346,9 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
             andEvent(new CustomerModified(id));
         }
     }
+
+    /** Those of the sites and of the e-mails. */
+    public static final Set<String> LANGUAGES = Set.of("fr", "en", "es", "pt", "de");
 
     private static final Checker<EmailAddress> emailAddressChecker = new EmailAddress.EmailAddressChecker();
     private static final Checker<PhoneNumber> phoneNumberChecker = new PhoneNumberChecker();

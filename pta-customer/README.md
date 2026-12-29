@@ -82,6 +82,20 @@ Never for the owner, the staff or a coach.
 - The client is told by e-mail, in the business's first language, within a minute; one the mail server refuses is tried
   again each hour for a day. These e-mails do not count in the 50 a day.
 
+## News of a session
+
+A client is told by e-mail when the business cancels or moves a session they are to come to, when they get a seat from the
+waiting list, and when a session waiting for enough people is confirmed.
+
+- pta-booking says so (`pta.booking.ClientNews`, a durable consumer of its own, `pta-customer-news`): one message per
+  client and action, with all the e-mail needs, since a cancelled session no longer exists.
+- In the language the client last used on the customers' portal (`PUT /customers/{id}/language`), else the business's first.
+- Saved first, its id the message's: told once, however often the message comes. Sent within a minute; one the mail
+  server refuses is tried again every 5 minutes for an hour, then each hour, for 3 days at most and never once the
+  session has started.
+- Its content is erased once sent, or too late; the id stays 20 days, longer than NATS keeps the message.
+- A demonstration business sends none. These e-mails do not count in the 50 a day.
+
 ## The team
 
 `POST /team-welcomes` with `{"address", "roles": ["COACH", "STAFF"]}` tells someone who has an account already that they
@@ -101,7 +115,7 @@ development they go to GreenMail: http://localhost:8090. See
 `AcceptanceTest` runs the scenarios of `src/test/resources/features` through the API and pta-booking's events, and writes
 `target/cucumber/pta-customer.html`. pta-shopping and pta-tenant are played by Microcks, from their `doc`
 ([why](../docs/architecture/0015-acceptance-tests.md)). Passes and trials, free passes, gifts, invitations and what they
-bring are told there. One scenario only:
+bring, and news of sessions are told there. One scenario only:
 `mvn test -Dtest=AcceptanceTest -Dcucumber.filter.name='.*used them all'`.
 
 ## Storage

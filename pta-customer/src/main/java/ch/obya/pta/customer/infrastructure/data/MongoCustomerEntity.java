@@ -56,6 +56,7 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
     public String email;
     public String phone;
     public String notes;
+    public String language;
     public List<SubscriptionDocument> subscriptions = new ArrayList<>();
     public List<RequestDocument> requests = new ArrayList<>();
 
@@ -142,6 +143,7 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
                         r.status,
                         r.subscriptionId == null ? null : new SubscriptionId(UUID.fromString(r.subscriptionId)),
                         r.payment)));
+        if (language != null) customer.modify().speak(language).done();
         // Rehydration is not a creation: drop the CustomerCreated event raised by the constructor.
         customer.domainEvents();
         return customer;
@@ -201,6 +203,7 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
         email = state.emailAddress() == null ? null : state.emailAddress().address();
         phone = state.phoneNumber() == null ? null : state.phoneNumber().number();
         notes = state.notes();
+        language = state.language();
         return this;
     }
 }

@@ -19,6 +19,8 @@ const DEFAULT_DURATION = '1 year';
 /** Subscriptions ending within this many days are flagged. */
 const EXPIRY_WARNING_DAYS = 30;
 const REMEMBERED = 60_000;
+/** Those the site speaks. */
+const LANGUAGES = ['fr', 'en', 'es', 'pt', 'de'];
 /** Why pta-invoicing does not sell it to them (409). */
 const NOT_SOLD = new Set<string>(['AlreadyHeld', 'AlreadyBought', 'SoldOut', 'TrialForNewcomers'] satisfies Refusal[]);
 
@@ -237,6 +239,15 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
       firstName: c.firstName?.content ?? null, lastName: c.lastName?.content ?? null, email: c.email?.address ?? null,
       phone: c.phone?.number ?? null, delivery: c.delivery ?? null, billing: c.billing ?? null,
     });
+  });
+  /** The language they use here: the business's e-mails to them are in it. */
+  api.put('/me/language', async (req, res) => {
+    const id = (await participantOf(req, res)).requireLinkedFromSpa();
+    const language = bodyText(req.body?.language);
+    if (language == null || !LANGUAGES.includes(language)) throw problem(400, 'Unknown language.');
+    await customer.put(`/customers/${id}/language`, services.of(req, { body: { language } }))
+      .catch((f) => { throw relayed(f, notFound, profileUnavailable); });
+    res.status(204).end();
   });
   api.put('/me/profile/contact', async (req, res) => {
     const id = (await participantOf(req, res)).requireLinkedFromSpa();

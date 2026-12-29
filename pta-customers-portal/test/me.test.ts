@@ -5,6 +5,8 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ALICE, linkedTo, site, type Site } from './setup.ts';
 
+const SPA = { 'X-PTA-Request': '1' };
+
 describe('who is signed in', () => {
   let s: Site;
   beforeAll(async () => { s = await site(); });
@@ -40,6 +42,29 @@ describe('who is signed in', () => {
     expect((await request(s.app).get('/api/me').set('Cookie', s.alice)).body).toMatchObject({ linked: true, newcomer: false });
     s.stub.on('GET', `/customers/${ALICE}/purchases/newcomer`, { json: { newcomer: true } });
     expect((await request(s.app).get('/api/me').set('Cookie', s.alice)).body.newcomer).toBe(true);
+  });
+});
+
+/** The business writes its e-mails in it. */
+describe('the language of the participant', () => {
+  let s: Site;
+  beforeAll(async () => { s = await site(); });
+  afterAll(() => s.stub.close());
+  beforeEach(() => s.stub.reset());
+  const speak = (language: unknown) => request(s.app).put('/api/me/language').set('Cookie', s.alice).set(SPA).send({ language });
+
+  it('is told to pta-customer', async () => {
+    s.stub.on('PUT', `/customers/${ALICE}/language`, { status: 204 });
+    expect((await speak('de')).status).toBe(204);
+    expect(s.stub.received('PUT', `/customers/${ALICE}/language`)[0].body).toEqual({ language: 'de' });
+  });
+
+  it('is one the site speaks, told by the site for someone known', async () => {
+    expect((await speak('it')).status).toBe(400);
+    expect((await speak(null)).status).toBe(400);
+    expect((await request(s.app).put('/api/me/language').set('Cookie', s.alice).send({ language: 'de' })).status).toBe(403);
+    expect((await request(s.app).put('/api/me/language').set(SPA).send({ language: 'de' })).status).toBe(401);
+    expect(s.stub.received('PUT', `/customers/${ALICE}/language`)).toHaveLength(0);
   });
 });
 

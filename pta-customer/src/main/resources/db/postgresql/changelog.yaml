@@ -84,3 +84,18 @@ databaseChangeLog:
                 updated_at timestamptz not null
               );
               create index invitation_tenant_used_by on invitation (tenant_id, (data->>'usedBy'));
+  - changeSet:
+      id: 1.4.0-news
+      author: pt-agency
+      comment: What clients are to be told of their sessions, one row each; what it says is erased once told.
+      changes:
+        - sql:
+            sql: >
+              create table news (
+                id text primary key,
+                tenant_id text not null,
+                version bigint not null,
+                data jsonb not null,
+                updated_at timestamptz not null
+              );
+              create index news_open on news (id) where data->>'open' = 'true';

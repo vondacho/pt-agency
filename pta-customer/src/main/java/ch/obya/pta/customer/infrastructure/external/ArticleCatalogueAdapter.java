@@ -3,7 +3,9 @@ package ch.obya.pta.customer.infrastructure.external;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.GET;
@@ -39,9 +41,28 @@ public class ArticleCatalogueAdapter implements ArticleCatalogue {
                 .map(a -> new Terms(durationOf(a.profile()), a.quota() == null ? null : new Quota(a.quota().min(), a.quota().max()),
                         a.name() == null ? null : a.name().content(),
                         tagged(a, "TRIAL"), tagged(a, "SESSION"), giftable(a)))
-                .onFailure().transform(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
-                        ? CustomerProblem.UnknownArticle.toException(article.id()).get()
-                        : CustomerProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get());
+                .onFailure().transform(f -> failure(article, f));
+    }
+
+    @Override
+    public Uni<SessionTerms> sessionOf(ArticleId article) {
+        return client.article(article.id())
+                .map(a -> new SessionTerms(a.name() == null ? null : a.name().content(), namesOf(a),
+                        a.course() == null ? null : a.course().cancellationHours()))
+                .onFailure().transform(f -> failure(article, f));
+    }
+
+    private static Map<String, String> namesOf(ArticleView article) {
+        if (article.translations() == null) return Map.of();
+        return article.translations().entrySet().stream()
+                .filter(t -> t.getValue() != null && t.getValue().name() != null && !t.getValue().name().isBlank())
+                .collect(Collectors.toMap(Map.Entry::getKey, t -> t.getValue().name()));
+    }
+
+    private static RuntimeException failure(ArticleId article, Throwable f) {
+        return f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404
+                ? CustomerProblem.UnknownArticle.toException(article.id()).get()
+                : CustomerProblem.ServiceUnavailable.toException("pta-shopping", f.getMessage()).get();
     }
 
     private static boolean tagged(ArticleView article, String tag) {
@@ -81,7 +102,14 @@ public class ArticleCatalogueAdapter implements ArticleCatalogue {
     }
 
     /** The part of pta-shopping's article representation needed here. */
-    public record ArticleView(NameView name, List<TagView> profile, QuotaView quota, ValidityView validity, MarketView market) {
+    public record ArticleView(NameView name, List<TagView> profile, QuotaView quota, ValidityView validity, MarketView market,
+                              Map<String, TranslationView> translations, CourseView course) {
+        public record TranslationView(String name) {
+        }
+
+        public record CourseView(Integer cancellationHours) {
+        }
+
         public record ValidityView(LocalDate from, LocalDate to) {
         }
 

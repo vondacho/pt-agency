@@ -217,6 +217,17 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: { id: 20000000-0000-0000-0000-000000000002 }, firstName: { content: Julien }, lastName: { content: Favre }, email: { address: julien@example.ch }, phone: { number: '+41 79 100 00 02' } }
+  'PUT /customers/{id}/language':
+    Alice uses the site in German:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { language: de }
+      response:
+        status: '204'
   'GET /customers/{id}/purchases/eligibility':
     Alice may buy the monthly pass:
       request:

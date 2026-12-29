@@ -1,7 +1,8 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import { Ensure, equals, includes, isPresent, not } from '@serenity-js/assertions';
-import { actorCalled, actorInTheSpotlight, type Activity, Wait } from '@serenity-js/core';
+import { actorCalled, actorInTheSpotlight, type Activity, Question, Wait } from '@serenity-js/core';
 import { By, Click, Enter, Navigate, PageElement, PageElements, Selected, Text, Value } from '@serenity-js/web';
+import { accounts } from './setup.ts';
 import { Button, ThePage, TheRefusal } from './site.ts';
 
 const they = (...activities: Activity[]) => actorInTheSpotlight().attemptsTo(...activities);
@@ -95,4 +96,12 @@ Then('she reads its sessions, with the sets, the load and the rest of each exerc
   Ensure.that(ThePage(), includes('Load 12 kg')),
   Ensure.that(ThePage(), includes('rest 90 s')),
   Ensure.that(ThePage(), includes('3 × 30 s')),
+));
+
+// the language of the business's e-mails
+When('she switches the site to German', () => they(
+  Click.on(PageElement.located(By.css('header .langs button[lang=de]')).describedAs('Deutsch')),
+));
+Then('the business writes to her in German from now on', () => they(
+  Wait.until(Question.about('the language the business was told', () => accounts.language ?? ''), equals('de')),
 ));

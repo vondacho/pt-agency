@@ -16,6 +16,12 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         "ch.obya.pta.customer.domain.aggregate.Invitation$Inviter",
         "ch.obya.pta.customer.domain.aggregate.Invitation$Inviter$Kind",
         "ch.obya.pta.customer.domain.aggregate.Invitation$Status",
+        "ch.obya.pta.customer.domain.aggregate.News",
+        "ch.obya.pta.customer.domain.aggregate.News$Kind",
+        "ch.obya.pta.customer.domain.aggregate.News$Moment",
+        "ch.obya.pta.customer.domain.aggregate.News$Paid",
+        "ch.obya.pta.customer.domain.aggregate.News$Session",
+        "ch.obya.pta.customer.domain.aggregate.News$Status",
         "ch.obya.pta.customer.domain.aggregate.Reward",
         "ch.obya.pta.customer.domain.aggregate.Reward$Kind",
         "ch.obya.pta.customer.domain.aggregate.Reward$Source",
@@ -27,7 +33,8 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         "ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument",
         "ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument$RequestDocument",
         "ch.obya.pta.customer.infrastructure.data.postgresql.CustomerDocument$SubscriptionDocument",
-        "ch.obya.pta.customer.infrastructure.messaging.BookingEventsConsumer$BookingEvent"
+        "ch.obya.pta.customer.infrastructure.messaging.BookingEventsConsumer$BookingEvent",
+        "ch.obya.pta.customer.infrastructure.messaging.ClientNewsConsumer$ClientNews"
 })
 public final class NativeReflection {
 

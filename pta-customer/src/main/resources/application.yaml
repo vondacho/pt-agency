@@ -95,6 +95,13 @@ quarkus:
           durable: true
           filter-subjects: pta.booking.SubscriptionCharged,pta.booking.SubscriptionCredited
           acknowledge-wait: 60s
+        # what clients are to be told by e-mail; a consumer of its own: one that exists never gets other subjects
+        news:
+          stream: PTA_BOOKING
+          name: pta-customer-news
+          durable: true
+          filter-subjects: pta.booking.ClientNews
+          acknowledge-wait: 60s
 pta:
   tenant:
     # the messages that name no business are its own
@@ -122,4 +129,10 @@ mp:
         connector: quarkus-jetstream
         stream: PTA_BOOKING
         consumer: pta-customer
+        payload-type: io.vertx.core.json.JsonObject
+      # what happened to a client's sessions (ClientNews), kept then told by e-mail
+      client-news:
+        connector: quarkus-jetstream
+        stream: PTA_BOOKING
+        consumer: pta-customer-news
         payload-type: io.vertx.core.json.JsonObject

@@ -16,6 +16,8 @@ export interface Person {
 export class Accounts {
   private readonly links = new Map<string, string>();
   private readonly signedOut = new Set<string>();
+  /** the one the site last told the business that who is signed in uses */
+  language?: string;
 
   constructor(private readonly people: Record<string, Person>) {}
 
@@ -28,6 +30,7 @@ export class Accounts {
   forget(): void {
     this.links.clear();
     this.signedOut.clear();
+    this.language = undefined;
   }
 
   /** Whether the scenario finds them signed in: the clients are, unless said otherwise. */
@@ -58,6 +61,11 @@ export class Accounts {
   before(portal: RequestListener, cookieOf: (person: string) => string): RequestListener {
     return (req: IncomingMessage, res: ServerResponse) => {
       const url = new URL(req.url ?? '/', 'http://localhost');
+      if (url.pathname === '/api/me/language') {
+        res.on('finish', () => {
+          if (res.statusCode === 204) this.language = (req as IncomingMessage & { body: { language: string } }).body.language;
+        });
+      }
       if (url.pathname !== '/login') return portal(req, res);
       const person = url.searchParams.get('as') ?? /(?:^|; )played_idp=(\w+)/.exec(req.headers.cookie ?? '')?.[1];
       if (person === undefined || !Object.hasOwn(this.people, person)) {

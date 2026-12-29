@@ -271,8 +271,12 @@ public class World {
 
     /** Sends the message; done once pta-customer has dealt with it. */
     CompletableFuture<Void> send(JsonObject event) {
+        return send("booking-events", event);
+    }
+
+    CompletableFuture<Void> send(String channel, JsonObject event) {
         var dealtWith = new CompletableFuture<Void>();
-        connector.<Message<JsonObject>>incoming("booking-events").deliver(Message.of(event, () -> {
+        connector.<Message<JsonObject>>incoming(channel).deliver(Message.of(event, () -> {
             dealtWith.complete(null);
             return CompletableFuture.completedFuture(null);
         }, failure -> {

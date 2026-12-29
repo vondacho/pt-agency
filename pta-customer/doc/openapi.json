@@ -308,6 +308,14 @@
         "type" : "string",
         "enum" : [ "SESSION", "MONTHS", "SESSIONS" ]
       },
+      "LanguageInput" : {
+        "type" : "object",
+        "properties" : {
+          "language" : {
+            "type" : "string"
+          }
+        }
+      },
       "Left" : {
         "type" : "object",
         "properties" : {
@@ -1159,6 +1167,57 @@
         },
         "summary" : "Offer",
         "tags" : [ "Free Pass Resource" ]
+      }
+    },
+    "/customers/{id}/language" : {
+      "put" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/CustomerId"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LanguageInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Known"
+          },
+          "404" : {
+            "description" : "No such client",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Speak",
+        "tags" : [ "Customer Resource" ]
       }
     },
     "/customers/{id}/location" : {

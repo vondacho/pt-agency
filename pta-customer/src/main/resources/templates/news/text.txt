@@ -1,0 +1,32 @@
+{texts.what}
+{#for s in texts.sessions}
+
+{s.title}
+{s.when}
+{#if s.where}
+{s.where}
+{/if}
+{#if s.before}
+{s.before}
+{/if}
+{#if s.note}
+{s.note}
+{/if}
+{/for}
+
+{#if texts.word}
+{texts.word.from}
+{texts.word.text}
+
+{/if}
+{#if texts.note}
+{texts.note}
+
+{/if}
+{texts.see}:
+{link}
+
+{business}
+
+--
+{texts.why}

@@ -51,6 +51,7 @@ public enum CustomerProblem implements Problem {
     RewardInvalid("This reward is not possible: %s."),
     RewardUnknown("There is no such reward."),
     RewardNotOpen("This reward is no longer open: %s."),
+    LanguageUnknown("The platform does not speak %s."),
     ServiceUnavailable("Service %s is unavailable: %s");
 
     private final String text;

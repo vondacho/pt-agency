@@ -10,9 +10,13 @@ import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.customer.application.GiftService;
 import ch.obya.pta.customer.application.InvitationService;
+import ch.obya.pta.customer.application.NewsService;
 import ch.obya.pta.customer.application.RewardService;
 
-/** Forgets, each day, the addresses of the invitations and gifts whose link no longer works; tells clients their rewards. */
+/**
+ * Forgets, each day, the addresses of the invitations and gifts whose link no longer works; tells clients their rewards, and the news
+ * of their sessions.
+ */
 @ApplicationScoped
 public class InvitationJobs {
 
@@ -24,6 +28,8 @@ public class InvitationJobs {
     GiftService gifts;
     @Inject
     RewardService rewards;
+    @Inject
+    NewsService news;
 
     @Scheduled(identity = "forget-invited-addresses", every = "24h", delayed = "5m")
     Uni<Void> forgetAddresses() {
@@ -42,5 +48,15 @@ public class InvitationJobs {
     @Scheduled(identity = "tell-rewards", every = "1m", delayed = "1m", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     Uni<Void> tellRewards() {
         return rewards.tell().replaceWithVoid();
+    }
+
+    @Scheduled(identity = "tell-news", every = "1m", delayed = "30s", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
+    Uni<Void> tellNews() {
+        return news.tell().replaceWithVoid();
+    }
+
+    @Scheduled(identity = "forget-news", every = "24h", delayed = "7m")
+    Uni<Void> forgetNews() {
+        return news.forget().replaceWithVoid();
     }
 }
