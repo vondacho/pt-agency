@@ -40,6 +40,17 @@ refund), except for who was marked `ATTENDED`; `SubscriptionCredited` says `byBu
 pta-customer lets use their pass a little longer. Nobody moves up from the waiting list. Mark who came before removing a
 session that took place: the others are given theirs back. See
 [the scenarios](src/test/resources/features/planning/cancel-a-session.feature).
+`POST /sessions/{id}/cancellation` does the same with `{"word": "…"}`, a word to the clients: 300 characters, no links
+(`WordInvalid`).
+
+## Telling the clients
+
+`ClientNews` says what a client is to be told by e-mail, which pta-customer writes: a session **cancelled**, **moved** (its
+day, time, venue or room; `word` in `PUT /sessions/{id}`), a **seat** from the waiting list, or a session **confirmed** once
+enough people booked. One message per client, action and kind, whatever the number of sessions, saved with the change; it
+holds all there is to say, a cancelled session being no more. Not told: who did it themselves, who came already, anyone of
+a session which has started, and other changes (title, note, instructor, seats). See
+[the scenarios](src/test/resources/features/booking/clients-are-told.feature).
 
 ## Tests
 

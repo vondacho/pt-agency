@@ -156,6 +156,22 @@ operations:
       def bootcamp = mockRequest.getRequest().getRequestURI().endsWith("1")
       store.put("cancelled", bootcamp ? "bootcamp" : "series", 3600)
       return bootcamp ? "Tonight's Bootcamp" : "Next week's HIIT and the later ones"
+  # moving changes nothing in the planning here
+  'PUT /sessions/{id}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def word = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).word
+      return word != null && word.contains("www.") ? "It does not move with a link" : "Next week's HIIT moves to seven"
+  'POST /sessions/{id}/cancellation':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def word = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent() ?: "{}").word
+      if (word != null && word.contains("www.")) return "A word with a link"
+      def bootcamp = (mockRequest.getRequest().getRequestURI() =~ "sessions/([^/]+)/")[0][1].endsWith("1")
+      store.put("cancelled", bootcamp ? "bootcamp" : "series", 3600)
+      return bootcamp ? "Tonight's Bootcamp, with a word" : "Next week's HIIT and the later ones, without a word"
   # any slot is held for whom pays for it, until it is given up
   'POST /appointments/{id}/confirm':
     delay: 0
@@ -223,7 +239,7 @@ operations:
         case "03": store.put("team", "Lucia is there too", 3600); return "Lucia starts at Fabien's too"
         case "08": store.put("team", "Tom has an account", 3600); return "Tom gets an account"
         // back to the beginning
-        default: store.delete("team"); return "Léa coaches for Fabien already"
+        default: store.delete("team"); store.delete("cancelled"); return "Léa coaches for Fabien already"
       }
   'GET /instructors/{id}/departure':
     delay: 0

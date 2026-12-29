@@ -44,6 +44,7 @@ the business it serves. It stores no data.
   for each invited friend who booked theirs, and for each subscription or pass on sale, the free months or sessions once a
   new client uses the one they offered (empty: nothing). The staff see who got what, and for whom.
 - **Sessions**: the agenda as customers see it (month, week, day) and the week as a list, with seats and instructors; schedule, change or cancel a session, see who is booked or waiting.
+  Clients are told by e-mail when a session is cancelled or moves, with a word from the staff if they like; who has no e-mail address is named, to be called.
   A new session can **repeat** (weekdays, every so many weeks, a number of times or until a day; at most 104): the
   form shows the days (`webui/src/app/sessions/repeat.ts`), those without a session are unticked, and the rest are
   scheduled as a series. A session of a series is changed or cancelled alone, or with the following ones, which then

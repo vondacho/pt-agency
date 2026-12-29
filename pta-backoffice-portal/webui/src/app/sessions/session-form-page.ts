@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
@@ -11,7 +11,8 @@ import { BookingRow, Following, SessionInput, SessionsService } from './sessions
 /**
  * A session to schedule or change: its article (on creation), title, day and time, location, seats, instructor,
  * venue and note, repeated on other days if asked (a series, see repeat.ts); and, for an existing session, who is booked, pre-booked or waiting. A session can be cancelled.
- * A session of a series is changed or cancelled alone, or with the following ones.
+ * A session of a series is changed or cancelled alone, or with the following ones. Cancelling it, or moving it once
+ * booked, first asks for a word to the clients, who are told by e-mail.
  */
 @Component({
   selector: 'pta-session-form-page',
@@ -73,6 +74,20 @@ export class SessionFormPage {
   protected readonly following = signal<Following[]>([]);
   protected readonly withFollowing = signal(false);
 
+  /** the session as it was loaded or last saved: when and where */
+  private readonly planned = signal({ day: '', start: '', stop: '', location: '', venueId: '' });
+  /** what the dialog asks about, while it is open */
+  protected readonly telling = signal<'cancel' | 'move' | null>(null);
+  protected readonly word = signal('');
+  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('tell');
+  /** how many bookings it is about, waiting ones too */
+  protected readonly concerned = computed(() =>
+    this.bookings().length + (this.withFollowing() ? this.following().reduce((sum, f) => sum + f.booked, 0) : 0));
+  protected readonly toCall = computed(() => this.bookings().filter(b => b.unreachable).map(b => b.participantName || b.participantId).join(', '));
+  /** nobody is told of a session which has started */
+  protected readonly started = signal(false);
+  protected readonly told = computed(() => this.concerned() > 0 && (!this.started() || this.withFollowing()));
+
   protected day = day;
   protected moment = moment;
   protected readonly t = t;
@@ -120,11 +135,49 @@ export class SessionFormPage {
       this.form.controls.articleId.disable();
       this.bookings.set(view.bookings);
       this.following.set(view.following ?? []);
+      this.planned.set(this.whenAndWhere());
     } catch (e) {
       this.error.set(problemDetail(e));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private whenAndWhere() {
+    const { day, start, stop, location, venueId } = this.form.getRawValue();
+    return { day, start, stop, location: location.trim(), venueId };
+  }
+
+  private moves(): boolean {
+    const was = this.planned();
+    const is = this.whenAndWhere();
+    return (Object.keys(was) as (keyof typeof was)[]).some(k => was[k] !== is[k]);
+  }
+
+  protected ask(what: 'cancel' | 'move') {
+    this.error.set('');
+    this.saved.set('');
+    this.word.set('');
+    this.started.set(new Date(`${this.planned().day}T${this.planned().start}`) <= new Date());
+    this.telling.set(what);
+    this.dialog()?.nativeElement.showModal();
+  }
+
+  protected close() {
+    this.dialog()?.nativeElement.close();
+  }
+
+  /** The dialog is closed, whatever closed it. */
+  protected closed() {
+    this.telling.set(null);
+    // said in it, about its word
+    this.error.set('');
+  }
+
+  protected async confirmed() {
+    const word = this.word().trim() || null;
+    if (this.telling() === 'move') await this.change(word);
+    else await this.cancel(word);
   }
 
   protected async save() {
@@ -134,11 +187,6 @@ export class SessionFormPage {
       this.error.set(t('session.required'));
       return;
     }
-    const input: SessionInput = {
-      articleId: this.isNew() ? v.articleId : undefined, title: v.title, day: v.day, start: seconds(v.start), stop: seconds(v.stop),
-      location: v.location.trim() || null, minSeats: v.minSeats, maxSeats: v.maxSeats, instructorId: v.instructorId || null,
-      venueId: v.venueId || null, note: v.note || null,
-    };
     if (this.isNew() && this.repeats()) {
       const days = this.chosen();
       if (!days.length || this.dates().length > MAX_SESSIONS) {
@@ -146,14 +194,33 @@ export class SessionFormPage {
         return;
       }
       await this.run(async () => {
-        const sessions = await this.service.saveSeries(input, days);
+        const sessions = await this.service.saveSeries(this.input(), days);
         if (sessions) await this.router.navigate(['/sessions', sessions[0].id]);
       });
       return;
     }
+    if (!this.isNew() && this.concerned() > 0 && this.moves()) {
+      this.ask('move');
+      return;
+    }
+    await this.change(null);
+  }
+
+  private input(): SessionInput {
+    const v = this.form.getRawValue();
+    return {
+      articleId: this.isNew() ? v.articleId : undefined, title: v.title, day: v.day, start: seconds(v.start), stop: seconds(v.stop),
+      location: v.location.trim() || null, minSeats: v.minSeats, maxSeats: v.maxSeats, instructorId: v.instructorId || null,
+      venueId: v.venueId || null, note: v.note || null,
+    };
+  }
+
+  private async change(word: string | null) {
     await this.run(async () => {
-      const session = await this.service.save(this.id(), input, this.withFollowing());
+      const session = await this.service.save(this.id(), word ? { ...this.input(), word } : this.input(), this.withFollowing());
+      this.close();
       if (!session) return;
+      this.planned.set(this.whenAndWhere());
       this.saved.set(t('session.saved', { title: session.title, day: day(session.day) }));
       if (this.isNew()) await this.router.navigate(['/sessions', session.id]);
       // a higher maximum gives seats to the waiting list: show who got one
@@ -165,14 +232,10 @@ export class SessionFormPage {
     });
   }
 
-  protected async cancel() {
-    const together = this.withFollowing();
-    const booked = this.bookings().length + (together ? this.following().reduce((sum, f) => sum + f.booked, 0) : 0);
-    const warning = booked > 0 ? ` ${tp('session.tellThem', booked)}` : '';
-    const question = together ? tp('repeat.confirmCancel', this.following().length + 1) : t('session.confirmCancel');
-    if (!confirm(`${question}${warning}`)) return;
+  private async cancel(word: string | null) {
     await this.run(async () => {
-      await this.service.remove(this.id()!, together);
+      await this.service.cancel(this.id()!, this.withFollowing(), word);
+      this.close();
       await this.router.navigate(['/sessions'], { queryParams: this.service.lastView() });
     });
   }

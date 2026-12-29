@@ -96,13 +96,77 @@ describe('SessionFormPage', () => {
     expect(http.expectOne(r => r.method === 'PUT').request.params.get('following')).toBe('true');
   });
 
-  it('says how many sessions and bookings go when cancelling the following ones', async () => {
-    const { click } = await open('s1', view);
-    const question = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  // jsdom knows the element, not how it opens
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event('close')); };
+  });
+  const booked = {
+    ...view, following: [], bookings: [
+      { participantId: 'c1', participantName: 'Alice Martin', status: 'DONE' }, { participantId: 'c2', participantName: 'Nora Fischer', status: 'WAITING', position: 1, unreachable: true }],
+  };
+
+  it('says how many sessions and bookings go when cancelling the following ones, and sends the word', async () => {
+    const { page, set, click } = await open('s1', view);
     await click('[name=scope][value=following]');
-    await click('button.is-danger');
-    expect(question.mock.calls[0][0]).toContain('these 3 sessions');
-    expect(question.mock.calls[0][0]).toContain('3');
-    expect(http.expectOne(r => r.method === 'DELETE').request.params.get('following')).toBe('true');
+    await click('form button.is-danger');
+    const question = page.querySelector('dialog')!;
+    expect(question.open).toBe(true);
+    expect(question.textContent).toContain('these 3 sessions');
+    expect(question.textContent).toContain('3 bookings');
+    await set('dialog textarea', ' Sorry! ');
+    await click('dialog button.is-danger');
+    const { request } = http.expectOne(r => r.url === '/api/sessions/s1/cancellation');
+    expect(request.params.get('following')).toBe('true');
+    expect(request.body).toEqual({ word: 'Sorry!' });
+  });
+
+  it('asks nothing of clients when nobody booked, and cancels nothing until told so', async () => {
+    const { page, click } = await open('s1', { ...view, following: [] });
+    await click('form button.is-danger');
+    expect(page.querySelector('dialog textarea')).toBeNull();
+    await click('dialog .actions button:last-child');
+    expect(page.querySelector('dialog')!.open).toBe(false);
+    http.expectNone(r => r.method === 'POST');
+  });
+
+  it('tells the clients of a session which moves, naming who is to be called', async () => {
+    const { page, set, click, show } = await open('s1', booked);
+    await set('[formControlName=start]', '17:00');
+    await click('form button[type=submit]');
+    const question = page.querySelector('dialog')!;
+    expect(question.open).toBe(true);
+    expect(question.textContent).toContain('2 bookings.');
+    expect(question.textContent).toContain('No e-mail address: Nora Fischer.');
+    http.expectNone(r => r.method === 'PUT');
+    await set('dialog textarea', 'See www.example.com');
+    await click('dialog button.is-primary');
+    http.expectOne(r => r.method === 'PUT').flush({ code: 'WordInvalid' }, { status: 400, statusText: 'Bad Request' });
+    await show();
+    // still open, to correct it
+    expect(question.open).toBe(true);
+    expect(question.querySelector('[role=alert]')!.textContent).toContain('holds a link');
+    await set('dialog textarea', 'See you');
+    await click('dialog button.is-primary');
+    const saved = http.expectOne(r => r.method === 'PUT');
+    expect(saved.request.body).toMatchObject({ start: '17:00:00', word: 'See you' });
+    saved.flush(booked.session);
+    await show();
+    expect(question.open).toBe(false);
+  });
+
+  it('asks nothing for a change the clients need not know', async () => {
+    const { page, set, click } = await open('s1', booked);
+    await set('[formControlName=note]', 'Bring a towel');
+    await click('form button[type=submit]');
+    expect(page.querySelector('dialog')!.open).toBe(false);
+    expect(http.expectOne(r => r.method === 'PUT').request.body.word).toBeUndefined();
+  });
+
+  it('tells nobody of a session which has started', async () => {
+    const { page, click } = await open('s1', { ...booked, session: { ...booked.session, day: '2026-01-06' } });
+    await click('form button.is-danger');
+    expect(page.querySelector('dialog')!.textContent).toContain('nobody is told');
+    expect(page.querySelector('dialog textarea')).toBeNull();
   });
 });

@@ -35,7 +35,7 @@ describe('the sessions', () => {
       { session: { id: SESSION }, participant: { id: CAROL }, status: 'WAITING', bookedAt: '2026-11-01T09:00:00Z' }] });
     bo.stub.on('GET', '/customers', { json: [
       { id: { id: ALICE }, firstName: { content: 'Alice' }, lastName: { content: 'Martin' } },
-      { id: { id: BOB }, firstName: { content: 'Bob' }, lastName: { content: 'Keller' } },
+      { id: { id: BOB }, firstName: { content: 'Bob' }, lastName: { content: 'Keller' }, email: { address: 'bob@example.ch' } },
       { id: { id: CAROL }, firstName: { content: 'Carol' }, lastName: { content: 'Weiss' } }] });
     const res = await request(bo.app).get(`/api/sessions/${SESSION}`).set('Cookie', dana);
     expect(res.status).toBe(200);
@@ -45,6 +45,8 @@ describe('the sessions', () => {
     expect(res.body.bookings.map((b: any) => b.participantName)).toEqual(['Alice Martin', 'Carol Weiss', 'Bob Keller']);
     expect(res.body.bookings.map((b: any) => b.status)).toEqual(['DONE', 'WAITING', 'WAITING']);
     expect(res.body.bookings.map((b: any) => b.position)).toEqual([undefined, 1, 2]);
+    // no e-mail address: to be called
+    expect(res.body.bookings.map((b: any) => b.unreachable)).toEqual([true, true, undefined]);
   });
 
   it('are checked, then scheduled', async () => {
@@ -86,11 +88,25 @@ describe('the sessions', () => {
     expect((await send('post', '/api/sessions/series').send({ ...body, venueId: null, days })).status).toBe(400);
 
     bo.stub.on('PUT', `/sessions/${SESSION}`, { json: session(day) });
-    bo.stub.on('DELETE', `/sessions/${SESSION}`, { status: 204 });
+    bo.stub.on('POST', `/sessions/${SESSION}/cancellation`, { status: 204 });
     expect((await send('put', `/api/sessions/${SESSION}?following=true`).send({ ...body, day })).status).toBe(200);
     expect(bo.stub.received('PUT', `/sessions/${SESSION}`)[0].query.get('following')).toBe('true');
-    await request(bo.app).delete(`/api/sessions/${SESSION}?following=true`).set('Cookie', dana).set('X-PTA-Request', '1');
-    expect(bo.stub.received('DELETE', `/sessions/${SESSION}`)[0].query.get('following')).toBe('true');
+    expect(bo.stub.received('PUT', `/sessions/${SESSION}`)[0].body.word).toBeUndefined();
+    expect((await send('post', `/api/sessions/${SESSION}/cancellation?following=true`).send({ word: ' Sorry! ' })).status).toBe(204);
+    const cancelled = bo.stub.received('POST', `/sessions/${SESSION}/cancellation`)[0];
+    expect([cancelled.query.get('following'), cancelled.body.word]).toEqual(['true', 'Sorry!']);
+  });
+
+  it('say what is wrong with a word to the clients', async () => {
+    const refused = { status: 400, json: { status: 400, code: 'WordInvalid', detail: 'The word to the clients is not valid: no links.' } };
+    bo.stub.on('POST', `/sessions/${SESSION}/cancellation`, refused);
+    bo.stub.on('PUT', `/sessions/${SESSION}`, refused);
+    const word = 'See www.example.com';
+    for (const res of [await send('post', `/api/sessions/${SESSION}/cancellation`).send({ word }),
+      await send('put', `/api/sessions/${SESSION}`).send({ title: 'HIIT', day: '2026-12-01', start: '18:00', stop: '19:00', location: 'Studio B', word })]) {
+      expect([res.status, res.body.code]).toEqual([400, 'WordInvalid']);
+    }
+    expect(bo.stub.received('PUT', `/sessions/${SESSION}`)[0].body.word).toBe(word);
   });
 
   it('are proposed instructors, rated by staff only', async () => {

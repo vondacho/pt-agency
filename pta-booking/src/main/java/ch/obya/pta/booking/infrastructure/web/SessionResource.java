@@ -173,13 +173,14 @@ public class SessionResource {
 
     /**
      * A session to schedule or the new values of a session; {@code articleId} is only read on creation.
+     * {@code word}: a few words to the clients whose session moves, read on a change only.
      * Without {@code location}, it is the venue's name. Without {@code minSeats} and {@code maxSeats} the session is unlimited.
      */
     public record SessionInput(UUID articleId, String title, LocalDate day, java.time.LocalTime start, java.time.LocalTime stop,
-                               String location, Integer minSeats, Integer maxSeats, UUID instructorId, UUID venueId, String note) {
+                               String location, Integer minSeats, Integer maxSeats, UUID instructorId, UUID venueId, String note, String word) {
 
         SessionInput on(LocalDate day) {
-            return new SessionInput(articleId, title, day, start, stop, location, minSeats, maxSeats, instructorId, venueId, note);
+            return new SessionInput(articleId, title, day, start, stop, location, minSeats, maxSeats, instructorId, venueId, note, word);
         }
 
         Session.TimeSlot slot() {
@@ -268,13 +269,16 @@ public class SessionResource {
     @PUT
     @Path("{id}")
     @Consumes("application/json")
+    @APIResponseSchema(value = SessionDto.class, responseCode = "200", responseDescription = "Changed")
+    @APIResponse(responseCode = "400", description = "WordInvalid: the word to the clients is too long, or holds a link",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<SessionDto> update(SessionId id, @RestQuery boolean following, @RestQuery boolean refuseBusy, SessionInput input) {
         if (input == null) {
             return Uni.createFrom().failure(HttpProblem.badRequest("the session's values are required"));
         }
-        return plan(input).flatMap(p -> following ? bookingService.modifyFollowing(id, p, refuseBusy)
+        return plan(input).flatMap(p -> following ? bookingService.modifyFollowing(id, p, refuseBusy, input.word())
                         : bookingService.modify(id, m -> m.rename(p.title()).reschedule(p.slot()).relocate(p.location()).resize(p.quota())
-                                .assign(p.instructor()).host(p.venue()).annotate(p.note()), refuseBusy))
+                                .assign(p.instructor()).host(p.venue()).annotate(p.note()), refuseBusy, input.word()))
                 .map(SessionDto::from);
     }
 
@@ -302,6 +306,23 @@ public class SessionResource {
     @Path("{id}")
     public Uni<Void> remove(SessionId id, @RestQuery boolean following) {
         return following ? bookingService.removeFollowing(id) : bookingService.remove(id);
+    }
+
+    /** @param word to the clients, in the e-mail telling them: at most 300 characters, no links; null: none */
+    public record CancellationInput(String word) {
+    }
+
+    /** As the removal above, with a word to the clients: in the body, addresses being logged. */
+    @ResponseStatus(204)
+    @POST
+    @Path("{id}/cancellation")
+    @Consumes("application/json")
+    @APIResponse(responseCode = "204", description = "Cancelled: the clients are told by e-mail")
+    @APIResponse(responseCode = "400", description = "WordInvalid: too long, or with a link",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    public Uni<Void> cancelSession(SessionId id, @RestQuery boolean following, CancellationInput input) {
+        var word = input == null ? null : input.word();
+        return following ? bookingService.removeFollowing(id, word) : bookingService.remove(id, word);
     }
 
     @ResponseStatus(201)

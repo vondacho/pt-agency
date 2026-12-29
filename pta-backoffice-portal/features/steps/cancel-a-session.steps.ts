@@ -1,7 +1,10 @@
 import { Given, Then, When } from '@cucumber/cucumber';
-import { contain, Ensure, includes, not } from '@serenity-js/assertions';
-import { actorCalled, actorInTheSpotlight } from '@serenity-js/core';
-import { CancelTheSession, LookAtThePlanning, OpenTheSession, TheSessionsPlanned, TheWarning } from './planning.ts';
+import { contain, Ensure, equals, includes, isPresent, not } from '@serenity-js/assertions';
+import { actorCalled, actorInTheSpotlight, Wait } from '@serenity-js/core';
+import { By, PageElement, Text } from '@serenity-js/web';
+import {
+  CancelTheSession, ChangeTheSession, LookAtThePlanning, OpenTheSession, TheDialog, TheNotice, TheRefusal, TheSessionsPlanned, whatWasSaid,
+} from './planning.ts';
 
 /** This week's, or next week's, session of that name. */
 const weeks = (when: string) => (when === 'next week' ? 1 : 0);
@@ -10,14 +13,27 @@ Given(/^(Dana) is looking at (tonight|next week)'s ([^,]+), .*booked$/, (person:
   actorCalled(person).attemptsTo(OpenTheSession.called(session, weeks(when))));
 
 When('she cancels it', () => actorInTheSpotlight().attemptsTo(CancelTheSession.sayingYes()));
-When('she cancels it with the later ones', () => actorInTheSpotlight().attemptsTo(CancelTheSession.withTheLaterOnes()));
+When('she cancels it with the later ones, with the word {string}', (word: string) => actorInTheSpotlight().attemptsTo(CancelTheSession.withTheLaterOnes(word)));
 When('she starts cancelling it, then changes her mind', () => actorInTheSpotlight().attemptsTo(CancelTheSession.sayingNo()));
 
-Then('she was told that the {int} bookings are given back, and that she must tell the clients herself', (bookings: number) =>
+const GivenBack = (bookings: number) => Ensure.that(whatWasSaid(), includes(`${bookings} bookings: what they cost is given back`));
+const ToldByEmail = () => Ensure.that(whatWasSaid(), includes('The clients are told by e-mail'));
+Then('she was told that the {int} bookings are given back', (bookings: number) => actorInTheSpotlight().attemptsTo(GivenBack(bookings)));
+Then('she was told that the {int} bookings are given back, and that the clients are told by e-mail', (bookings: number) =>
   actorInTheSpotlight().attemptsTo(
-    Ensure.that(TheWarning(), includes(`${bookings} bookings: what they cost is given back`)),
-    Ensure.that(TheWarning(), includes('not told automatically: contact them')),
-  ));
+    Wait.until(Text.of(PageElement.located(By.css('main h1')).describedAs('the title of the page')), equals('Sessions')),
+    GivenBack(bookings), ToldByEmail()));
+Then('she was told that the clients are told by e-mail', () => actorInTheSpotlight().attemptsTo(ToldByEmail()));
+Then('she reads that the word holds a link', () => actorInTheSpotlight().attemptsTo(Wait.until(TheRefusal(), includes('holds a link'))));
+
+// moving one
+When('she moves it to 19:00, with the word {string}', (word: string) => actorInTheSpotlight().attemptsTo(ChangeTheSession.toTheHour('19:00', '20:00', word)));
+When('she changes its note only', () => actorInTheSpotlight().attemptsTo(ChangeTheSession.note('Bring a towel')));
+Then('the session is saved', () => actorInTheSpotlight().attemptsTo(Wait.until(TheNotice(), includes('is saved'))));
+Then('the session is saved, without a question', () => actorInTheSpotlight().attemptsTo(
+  Wait.until(TheNotice(), includes('is saved')),
+  Ensure.that(TheDialog(), not(isPresent())),
+));
 
 Then(/^tonight's (.+) is no longer in the planning$/, (session: string) => actorInTheSpotlight().attemptsTo(
   LookAtThePlanning.ofTheWeek(0),

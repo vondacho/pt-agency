@@ -815,6 +815,65 @@ operations:
           X-PTA-Tenant: fabien-gerard
       response:
         status: '204'
+  'PUT /sessions/{id}':
+    Next week's HIIT moves to seven:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '19:00:00', stop: '20:00:00', location: Studio B, minSeats: 1, maxSeats: 5, instructorId: 60000000-0000-0000-0000-000000000002, word: See you an hour earlier! }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '19:00:00', stop: '20:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, series: e5000000-0000-0000-0000-000000000001 }
+    It does not move with a link:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '19:00:00', stop: '20:00:00', location: Studio B, minSeats: 1, maxSeats: 5, instructorId: 60000000-0000-0000-0000-000000000002, word: All on www.example.com }
+      response:
+        status: '400'
+        mediaType: application/problem+json
+        body: { status: 400, code: WordInvalid }
+  'POST /sessions/{id}/cancellation':
+    Tonight's Bootcamp, with a word:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { word: 'Léa is ill, sorry!' }
+      response:
+        status: '204'
+    Next week's HIIT and the later ones, without a word:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000004
+          following: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: {}
+      response:
+        status: '204'
+    A word with a link:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { word: 'All on www.example.com' }
+      response:
+        status: '400'
+        mediaType: application/problem+json
+        body: { status: 400, code: WordInvalid }
   'POST /appointments/{id}/confirm':
     The slot held for Bob is booked:
       request:

@@ -3,7 +3,7 @@
   <a class="button" routerLink="/sessions" [queryParams]="service.lastView()">{{ t('session.back') }}</a>
 </div>
 
-@if (error()) {
+@if (error() && !telling()) {
   <p class="message" role="alert">{{ error() }}</p>
 }
 @if (saved()) {
@@ -101,12 +101,33 @@
     <div class="actions">
       <button type="submit" class="button is-primary" [disabled]="busy()">{{ !isNew() ? t('common.save') : repeats() && chosen().length <= max ? tp('repeat.schedule', chosen().length) : t('session.schedule') }}</button>
       @if (!isNew()) {
-        <button type="button" class="button is-danger" [disabled]="busy()" (click)="cancel()">{{ t(withFollowing() ? 'repeat.cancelFollowing' : 'session.cancel') }}</button>
+        <button type="button" class="button is-danger" [disabled]="busy()" (click)="ask('cancel')">{{ t(withFollowing() ? 'repeat.cancelFollowing' : 'session.cancel') }}</button>
       }
     </div>
   </form>
 
   @if (!isNew()) {
+    <dialog #tell class="ask" aria-labelledby="tell-title" (close)="closed()">
+      <h2 id="tell-title">{{ telling() === 'move' ? t('session.confirmMove') : withFollowing() ? tp('repeat.confirmCancel', following().length + 1) : t('session.confirmCancel') }}</h2>
+      @if (concerned() > 0) {
+        <p>
+          {{ tp(telling() === 'cancel' ? 'session.givenBack' : 'session.concerned', concerned()) }}
+          {{ told() ? t('session.told') : t('session.notTold') }}
+        </p>
+        @if (told()) {
+          @if (toCall()) { <p class="message">{{ t('session.toCall', { names: toCall() }) }}</p> }
+          <label class="field"><span>{{ t('session.word') }}</span>
+            <textarea name="word" maxlength="300" [value]="word()" (input)="word.set($any($event.target).value)"></textarea>
+            <small class="muted">{{ t('session.wordNote') }}</small></label>
+        }
+      }
+      @if (error()) { <p class="message" role="alert">{{ error() }}</p> }
+      <div class="actions">
+        <button type="button" [class]="telling() === 'move' ? 'button is-primary' : 'button is-danger'" [disabled]="busy()" (click)="confirmed()">{{ t(telling() === 'move' ? 'common.save' : 'session.yesCancel') }}</button>
+        <button type="button" class="button" [disabled]="busy()" (click)="close()">{{ t(telling() === 'move' ? 'session.changeMore' : 'session.keep') }}</button>
+      </div>
+    </dialog>
+
     <h2>{{ t('session.bookings') }}</h2>
     <p class="muted">{{ t('session.bookingsNote') }}</p>
     @if (bookings().length === 0) {

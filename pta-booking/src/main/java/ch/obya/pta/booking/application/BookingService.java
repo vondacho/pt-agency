@@ -43,6 +43,8 @@ public class BookingService {
 
     private final CustomerProfile clientProfile;
 
+    private final ClientsTold clientsTold;
+
     /**
      * Books a seat for the participant, or puts them on the waiting list when the session is full.
      * Requires an active subscription of the participant which gives access to the session's article.
@@ -96,18 +98,16 @@ public class BookingService {
 
     /** With {@code refuseBusy}, a new time or instructor is refused when the instructor leads another session then. */
     public Uni<Session> modify(SessionId id, java.util.function.Consumer<Session.Modifier> changes, boolean refuseBusy) {
-        return findOne(id)
-                .call(session -> {
-                    var before = Map.of(session.id(), session.plan());
-                    var modifier = session.modify();
-                    changes.accept(modifier);
-                    modifier.done();
-                    return refuseBusy ? instructorsFree(List.of(session), before) : Uni.createFrom().voidItem();
-                })
-                // the change itself, then what it did to the bookings (e.g. waiting participants given a seat)
-                .call(session -> sessionRepository.save(session, java.util.stream.Stream.concat(
-                        java.util.stream.Stream.<Event>of(new ch.obya.pta.booking.domain.event.SessionModified(session.id())),
-                        session.domainEvents().stream()).toList()));
+        return modify(id, changes, refuseBusy, null);
+    }
+
+    /** With {@code word}, a few words of the business to the clients whose session moves (null: none). */
+    public Uni<Session> modify(SessionId id, java.util.function.Consumer<Session.Modifier> changes, boolean refuseBusy, String word) {
+        return findOne(id).flatMap(session -> change(List.of(session), s -> {
+            var modifier = s.modify();
+            changes.accept(modifier);
+            modifier.done();
+        }, refuseBusy, word)).map(List::getFirst);
     }
 
     /** How many sessions a series may have: twice a week for a year. */
@@ -146,10 +146,15 @@ public class BookingService {
      * maximum. The session changed.
      */
     public Uni<Session> modifyFollowing(SessionId id, Session.Plan plan, boolean refuseBusy) {
+        return modifyFollowing(id, plan, refuseBusy, null);
+    }
+
+    /** With {@code word}, a few words of the business to the clients whose sessions move (null: none). */
+    public Uni<Session> modifyFollowing(SessionId id, Session.Plan plan, boolean refuseBusy, String word) {
         return following(id)
                 .flatMap(sessions -> {
                     var before = sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().plan();
-                    return change(sessions, s -> s.follow(before, plan), refuseBusy);
+                    return change(sessions, s -> s.follow(before, plan), refuseBusy, word);
                 })
                 .map(sessions -> sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow());
     }
@@ -165,21 +170,27 @@ public class BookingService {
                 .flatMap(sessions -> {
                     var previous = sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().state().instructor();
                     var alike = sessions.stream().filter(s -> Objects.equals(s.state().instructor(), previous)).toList();
-                    return change(alike, s -> s.modify().assign(instructor).done(), refuseBusy);
+                    return change(alike, s -> s.modify().assign(instructor).done(), refuseBusy, null);
                 });
     }
 
-    /** Changes the sessions and saves them together. */
-    private Uni<List<Session>> change(List<Session> sessions, java.util.function.Consumer<Session> changes, boolean refuseBusy) {
-        return Uni.createFrom().item(sessions)
+    /** Changes the sessions and saves them together, with what is to be told to their clients. */
+    private Uni<List<Session>> change(List<Session> sessions, java.util.function.Consumer<Session> changes, boolean refuseBusy, String word) {
+        return Uni.createFrom().deferred(() -> {
+            var said = ClientsTold.checked(word);
+            var were = ClientsTold.before(sessions);
+            return Uni.createFrom().item(sessions)
                 .call(all -> {
                     var before = all.stream().collect(java.util.stream.Collectors.toMap(Session::id, Session::plan));
                     all.forEach(changes);
                     return refuseBusy ? instructorsFree(all, before) : Uni.createFrom().voidItem();
                 })
-                .call(all -> sessionRepository.saveAll(all, all.stream().flatMap(s -> java.util.stream.Stream.concat(
-                        java.util.stream.Stream.<Event>of(new ch.obya.pta.booking.domain.event.SessionModified(s.id())),
-                        s.domainEvents().stream())).toList()));
+                // the change itself, then what it did to the bookings (e.g. waiting participants given a seat)
+                .call(all -> clientsTold.changed(were, all, null, said).flatMap(news -> sessionRepository.saveAll(all, with(news,
+                        all.stream().flatMap(s -> java.util.stream.Stream.concat(
+                                java.util.stream.Stream.<Event>of(new ch.obya.pta.booking.domain.event.SessionModified(s.id())),
+                                s.domainEvents().stream()))))));
+        });
     }
 
     /**
@@ -225,12 +236,17 @@ public class BookingService {
     /** They stay planned, with nobody to lead them: how many. */
     public Uni<Integer> leaveWithoutInstructor(InstructorId instructor) {
         return comingOf(instructor).flatMap(all -> all.isEmpty() ? Uni.createFrom().item(0)
-                : change(all, s -> s.modify().assign(null).done(), false).map(List::size));
+                : change(all, s -> s.modify().assign(null).done(), false, null).map(List::size));
     }
 
     /** Cancels a session and the later ones of its series: see {@link #remove}. */
     public Uni<Void> removeFollowing(SessionId id) {
-        return removeAll(() -> following(id));
+        return removeFollowing(id, null);
+    }
+
+    /** With {@code word}, a few words of the business to the clients (null: none). */
+    public Uni<Void> removeFollowing(SessionId id, String word) {
+        return removeAll(() -> following(id), word);
     }
 
     /** Tells whether the participant came to the session (null: not told), once it has started. */
@@ -251,18 +267,33 @@ public class BookingService {
      * but to those who came (see {@link Session#cancelAll}).
      */
     public Uni<Void> remove(SessionId session) {
-        return removeAll(() -> findOne(session).map(List::of));
+        return remove(session, null);
+    }
+
+    /** With {@code word}, a few words of the business to the clients (null: none). */
+    public Uni<Void> remove(SessionId session, String word) {
+        return removeAll(() -> findOne(session).map(List::of), word);
     }
 
     /** How many times sessions booked or changed while they are being cancelled are read again. */
     private static final int REMOVAL_RETRIES = 3;
 
-    private Uni<Void> removeAll(java.util.function.Supplier<Uni<List<Session>>> found) {
-        return Uni.createFrom().deferred(found::get)
-                .invoke(sessions -> sessions.forEach(Session::cancelAll))
-                .call(sessions -> sessionRepository.removeAll(sessions, sessions.stream().flatMap(BookingService::removed).toList()))
-                .onFailure(BookingService::changedMeanwhile).retry().atMost(REMOVAL_RETRIES)
+    private Uni<Void> removeAll(java.util.function.Supplier<Uni<List<Session>>> found, String word) {
+        return Uni.createFrom().item(() -> java.util.Optional.ofNullable(ClientsTold.checked(word)))
+                .flatMap(said -> Uni.createFrom().deferred(found::get)
+                        .call(sessions -> {
+                            var were = ClientsTold.before(sessions);
+                            sessions.forEach(Session::cancelAll);
+                            return clientsTold.cancelled(were, sessions, said.orElse(null))
+                                    .flatMap(news -> sessionRepository.removeAll(sessions, with(news, sessions.stream().flatMap(BookingService::removed))));
+                        })
+                        .onFailure(BookingService::changedMeanwhile).retry().atMost(REMOVAL_RETRIES))
                 .replaceWithVoid();
+    }
+
+    /** What happened, then what the clients are to be told of it: saved together. */
+    private static List<Event> with(List<? extends Event> news, java.util.stream.Stream<? extends Event> happened) {
+        return java.util.stream.Stream.<Event>concat(happened, news.stream()).toList();
     }
 
     /** What happened to the session's bookings, then to the session, removed. */
@@ -348,16 +379,26 @@ public class BookingService {
     }
 
     private Uni<Booking> makeBooking(Session session, ParticipantId participant, SubscriptionId subscriptionId) {
-        return Uni.createFrom()
-                .item(() -> session.book(participant, subscriptionId))
-                .call(() -> sessionRepository.save(session, session.domainEvents()));
+        return Uni.createFrom().deferred(() -> {
+            var were = ClientsTold.before(List.of(session));
+            var booking = session.book(participant, subscriptionId);
+            // theirs may confirm the others
+            return clientsTold.changed(were, List.of(session), participant, null)
+                    .flatMap(news -> sessionRepository.save(session, with(news, session.domainEvents().stream())))
+                    .replaceWith(booking);
+        });
     }
 
     private Uni<Void> cancelBooking(Session session, ParticipantId participant, Integer cancellationHours) {
-        return Uni.createFrom().voidItem()
-                .invoke(() -> session.cancel(participant, LocalDateTime.now(), cancellationHours))
-                .call(() -> session.isAppointment() && session.bookings().isEmpty()
-                        ? sessionRepository.removeAll(List.of(session), removed(session).toList())
-                        : sessionRepository.save(session, session.domainEvents()));
+        return Uni.createFrom().deferred(() -> {
+            var were = ClientsTold.before(List.of(session));
+            session.cancel(participant, LocalDateTime.now(), cancellationHours);
+            if (session.isAppointment() && session.bookings().isEmpty()) {
+                return sessionRepository.removeAll(List.of(session), removed(session).toList());
+            }
+            // their seat may go to someone waiting
+            return clientsTold.changed(were, List.of(session), participant, null)
+                    .flatMap(news -> sessionRepository.save(session, with(news, session.domainEvents().stream())));
+        });
     }
 }

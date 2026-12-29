@@ -87,6 +87,13 @@ public class World {
         }
     }
 
+    /** Plans one class with these values, beside its article and title. */
+    void plan(Map<String, Object> values) {
+        var session = new HashMap<String, Object>(Map.of("articleId", BOOTCAMP, "title", "Bootcamp"));
+        session.putAll(values);
+        sessions = new ArrayList<>(List.of(business().body(session).post("/sessions").then().statusCode(201).extract().<String>path("id")));
+    }
+
     Response book(String person, String session) {
         return business().post("/sessions/{id}/bookings/{person}", session, id(person));
     }
@@ -95,6 +102,12 @@ public class World {
     List<BookingEventMessage> announced(String type, String person) {
         return connector.<BookingEventMessage>outgoing("booking-events").sent().stream().map(m -> m.getPayload())
                 .filter(m -> m.type().equals(type) && id(person).equals(String.valueOf(m.participant()))).toList();
+    }
+
+    /** Everything of this type announced, whoever it is about. */
+    List<BookingEventMessage> announced(String type) {
+        return connector.<BookingEventMessage>outgoing("booking-events").sent().stream().map(m -> m.getPayload())
+                .filter(m -> m.type().equals(type)).toList();
     }
 
     /** Only what is announced from now on counts. */

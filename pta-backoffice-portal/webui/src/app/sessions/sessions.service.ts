@@ -34,6 +34,8 @@ export interface BookingRow {
   bookedAt?: string;
   /** On the waiting list: 1 is the next to get a seat. */
   position?: number;
+  /** no e-mail address: they are to be called */
+  unreachable?: boolean;
 }
 
 export interface SessionView {
@@ -68,6 +70,8 @@ export interface SessionInput {
   instructorId?: string | null;
   venueId?: string | null;
   note?: string | null;
+  /** to the clients, in the e-mail telling them that it moves */
+  word?: string | null;
 }
 
 /** An instructor free for a session, as the priority policy orders them. */
@@ -133,7 +137,8 @@ export class SessionsService {
       : this.http.post<Session>('/api/sessions', input, { params: { evenIfBusy } })));
   }
 
-  remove(id: string, following = false): Promise<void> {
-    return firstValueFrom(this.http.delete<void>(`/api/sessions/${id}`, { params: { following } }));
+  /** {@code word}: to the clients, in the e-mail telling them. */
+  cancel(id: string, following: boolean, word: string | null): Promise<void> {
+    return firstValueFrom(this.http.post<void>(`/api/sessions/${id}/cancellation`, { word }, { params: { following } }));
   }
 }
