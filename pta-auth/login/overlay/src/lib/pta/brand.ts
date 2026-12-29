@@ -40,6 +40,7 @@ export interface Brand {
 
 interface Tenant {
   id: string;
+  hosts?: { host: string; portal: Portal }[];
   name?: string;
   brand?: { languages?: string[] };
 }
@@ -85,6 +86,16 @@ export async function brandFiles(business: string): Promise<Map<string, string>>
     if (found) files.set(file, found);
   }
   return files;
+}
+
+/** Where a business's portal answers, from its first host; none: it has none. */
+export async function portalAddress(business: string, portal: Portal): Promise<string | undefined> {
+  const tenant = await tenantGet<Tenant>(`/tenants/${encodeURIComponent(business)}`);
+  const host = tenant?.hosts?.find((h) => h.portal === portal)?.host;
+  if (!host) return undefined;
+  // in development, http and the portal's port
+  const port = Array.from(portalPorts()).find(([, p]) => p === portal)?.[0];
+  return port ? `http://${host}:${port}/` : `https://${host}/`;
 }
 
 function platform(portal?: Portal): Brand {

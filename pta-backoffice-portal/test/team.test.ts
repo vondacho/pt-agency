@@ -89,6 +89,14 @@ describe('the team', () => {
     expect(listed).toMatchObject({ name: 'Nina Keller', coach: true, waiting: true, unfinished: true });
   });
 
+  it.each([[['coach'], 'WORKSPACE'], [['staff'], 'BACKOFFICE'], [['coach', 'staff'], 'BACKOFFICE']])(
+    'invites %j to the portal where they work: %s', async (roles, portal) => {
+      expect((await call('post', '', { ...NEW, roles })).status).toBe(201);
+      expect(accounts.of('nina@example.ch').leadsTo).toBe(`fabien-gerard ${portal}`);
+      expect((await call('post', `/${NINA}/invitation`)).status).toBe(204);
+      expect(accounts.of('nina@example.ch')).toMatchObject({ invited: 2, leadsTo: `fabien-gerard ${portal}` });
+    });
+
   it('says that the e-mail did not leave: they are in the team all the same', async () => {
     bo.stub.on('POST', '/team-welcomes', { status: 502, json: { code: 'EmailNotSent' } });
     const res = await call('post', '', { ...NEW, address: 'lucia@example.ch' });

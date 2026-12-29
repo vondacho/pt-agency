@@ -12,15 +12,16 @@ replaces it.
 | File | What it does |
 |---|---|
 | `src/lib/pta/brand.ts` | Which business signs in: the auth request's redirect URI (a portal's `/login`) gives the host, and pta-tenant (`/tenants/by-host/{host}?portal=…`) gives the business. The result is cached for a minute. The platform's own pages are used for the console and when no business is found. |
-| `src/proxy.ts` | Zitadel's proxy, plus the page's `requestId` passed to the layout in `x-pta-request-id` |
+| `src/proxy.ts` | Zitadel's proxy, plus the page's `requestId` passed to the layout in `x-pta-request-id`, and an invitation's portal kept (below) |
 | `src/app/(login)/layout.tsx` | The frame: header (banner, logo or initials, name, portal), panel, footer (© and the business's languages) |
 | `src/app/brand/[slug]/[file]/route.ts` | A business's `logo`, `banner` and `theme.css`, from pta-tenant, served from the pages' own origin (their CSP allows nothing else) |
 | `src/app/(login)/loginname/page.tsx`, `src/components/pta-signin-form.tsx` | E-mail and password on one page (Zitadel asks for the login name first). It uses Zitadel's own `sendPassword` and `resetPassword` actions, so no new server action is published. |
+| `src/app/(login)/signedin/page.tsx`, `src/lib/pta/invitation.ts` | Someone invited to work for a business opens its back office, or its coach workspace, from the page that says they are signed in. The invitation's link names the business and the portal, `src/proxy.ts` keeps them in a cookie for an hour, and pta-tenant gives the address: a link leads to no other site. |
 | `src/components/dynamic-theme.tsx`, `theme-wrapper.tsx` | The page in our panel, without Zitadel's branding |
 | `src/styles/pta.css` | The tokens and frame of the portals, with Zitadel's colour variables mapped onto them; a business's `theme.css` sets its own |
 | `src/i18n/request.ts` | Our wording (`pta-locales/<lang>.json`) over Zitadel's, including its hosted texts |
 
-The other pages (sign-up, e-mail code, new password, invitations) are Zitadel's own, in our frame and colours.
+The other pages (sign-up, e-mail code, new password, the start of an invitation) are Zitadel's own, in our frame and colours.
 
 Light or dark follows the system's preference. Zitadel drops unknown parameters, so the portals' `pta_mode` can't
 reach these pages.

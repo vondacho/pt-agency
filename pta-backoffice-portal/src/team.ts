@@ -100,7 +100,7 @@ export function teamRoutes(
   async function tell(req: Request, user: ZitadelUser, roles: readonly Role[]): Promise<boolean> {
     try {
       if (isPending(user)) {
-        await team().invite(user.userId);
+        await team().invite(user.userId, tenantOf(req), portalOf(roles));
       } else {
         await customer.post('/team-welcomes', inBusiness(req, {
           body: { address: user.human?.email?.email, roles: roles.map((role) => role.toUpperCase()) },
@@ -249,14 +249,19 @@ export function teamRoutes(
 
   /** The invitation once more, to who has not accepted yet; the link of before no longer works. */
   api.post('/team/:id/invitation', async (req, res) => {
-    const { account, roles } = await member(req);
+    const { account, slug, roles } = await member(req);
     if (roles.length === 0) throw refused('NotFinished');
     if ((await business(req).catch(unavailable))?.tenant.demo) throw refused('DemoBusiness');
     const [user] = await team().users([account]).catch(unavailable);
     if (!isPending(user)) throw refused('NotWaiting');
-    await team().invite(account).catch(unavailable);
+    await team().invite(account, slug, portalOf(roles)).catch(unavailable);
     res.status(204).end();
   });
+}
+
+/** Where they work first: a coach who is nothing else has no back office. */
+function portalOf(roles: readonly string[]): 'BACKOFFICE' | 'WORKSPACE' {
+  return roles.some((role) => role !== 'coach') ? 'BACKOFFICE' : 'WORKSPACE';
 }
 
 function rolesAsked(value: unknown): Role[] {

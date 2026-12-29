@@ -5,7 +5,7 @@ Feature: A studio opens
 
   Scenario: Studio Nord
     Given Olga has registered Studio Nord, and made Sofia its owner
-    When Sofia chooses her password from the e-mail she got
+    When Sofia chooses her password from the e-mail she got, and opens her back office from there
     And she adds Marco to her team, a venue and a class, and plans it for next week with him
     Then a visitor finds the class on Studio Nord's site
     But not on Fabien Gérard's

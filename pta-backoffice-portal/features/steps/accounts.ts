@@ -16,6 +16,8 @@ interface Account {
   confirmed: boolean;
   roles: string[];
   invited: number;
+  /** the portal the last invitation leads to: its business, its name */
+  leadsTo?: string;
 }
 
 const account = (end: string, address: string, first: string, last: string, roles: string[], confirmed = true): Account =>
@@ -100,8 +102,10 @@ export class Accounts implements People {
     return this.everyone.some((a) => a.id === userId && a.password);
   }
 
-  async invite(userId: string): Promise<void> {
-    this.everyone.find((a) => a.id === userId)!.invited++;
+  async invite(userId: string, business: string, portal: string): Promise<void> {
+    const invited = this.everyone.find((a) => a.id === userId)!;
+    invited.invited++;
+    invited.leadsTo = `${business} ${portal}`;
   }
 
   async nameIn(business: string, userId: string): Promise<string | undefined> {

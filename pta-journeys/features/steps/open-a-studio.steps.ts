@@ -37,10 +37,12 @@ Given('Olga has registered Studio Nord, and made Sofia its owner', () => {
   );
 });
 
-When('Sofia chooses her password from the e-mail she got', async () => {
+When('Sofia chooses her password from the e-mail she got, and opens her back office from there', async () => {
   const sofia = personCalled('Sofia');
   const link = await readInTheMail(sofia.email, /(http:\/\/localhost:8180\/ui\/v2\/login\/verify\?[^\s"'<>]+)/);
-  await actorCalled('Sofia').attemptsTo(Navigate.to(link), ChooseAPassword.as(sofia));
+  await actorCalled('Sofia').attemptsTo(Navigate.to(link), ChooseAPassword.as(sofia),
+    Click.on(Part('a[data-invited-to=BACKOFFICE]', 'the way to her back office')),
+    Wait.until(Text.of(Part('header', 'the header')), includes('Sofia Brandt')));
 });
 
 const Field = (name: string) => Part(`main form [formcontrolname="${name}"]`, `the ${name}`);
@@ -51,7 +53,6 @@ const AddMarco = () => {
   const marco = personCalled('Marco');
   const New = (name: string) => Part(`[data-add] input[name=${name}]`, `the ${name}`);
   return Task.where('#actor adds Marco to the team, as a coach',
-    // signed in since she chose her password
     Navigate.to(backOffice(NORD, '/team')),
     Wait.until(New('address'), isPresent()),
     Enter.theValue(marco.firstName).into(New('firstName')),

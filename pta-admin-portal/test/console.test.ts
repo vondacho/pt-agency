@@ -223,7 +223,7 @@ describe('the console', () => {
       email: { email: 'nina@example.ch', returnCode: {} },
     });
     expect(stub.received('POST', '/v2/users/u7/invite_code')[0].body).toEqual({ sendCode: { applicationName: 'PT Agency',
-      urlTemplate: `${stub.url}/ui/v2/login/verify?code={{.Code}}&userId={{.UserID}}&organization={{.OrgID}}&invite=true` } });
+      urlTemplate: `${stub.url}/ui/v2/login/verify?code={{.Code}}&userId={{.UserID}}&organization={{.OrgID}}&invite=true&business=fabien-gerard&portal=BACKOFFICE` } });
     expect(stub.received('POST', '/management/v1/users/u7/grants')[0].body).toEqual({ projectId: 'p1', roleKeys: ['fabien-gerard:owner'] });
 
     // again, once the mail leaves; and while it does not
