@@ -7,7 +7,7 @@ relays its API calls (`/api/**`) to pta-booking, pta-customer and pta-training. 
 - **Agenda**: the coach's day, the days before and after, **across every business they coach for**: the classes and
   appointments they lead, in their order (each with its business when the day spans several), with their seats (or an appointment's format and video room), and who comes (booked, paid with a pass
   and to confirm, or waiting), with their phone, e-mail and the business's notes about them. A session at a venue tells its address, how to get in, and
-  leads to it on a map (the venue's own link, else OpenStreetMap's site at its position).
+  shows it on a [map](../README.md#maps) when asked for, with the venue's own link to a map if it has one.
 
 - **Equipment**: a session's page says what its class needs for those who booked; the coach reports what was damaged or
   missing, for the business's staff to settle.

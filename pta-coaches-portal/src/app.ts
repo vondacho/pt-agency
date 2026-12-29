@@ -63,6 +63,11 @@ export function createApp(config: Config) {
   });
   api.use(requireRequestHeader);
 
+  /** What maps are drawn with; without tiles, there is none. */
+  api.get('/map', (_req, res) => {
+    res.json(config.map);
+  });
+
   agendaRoutes(api, coach, booking, customers, signIn);
   trainingRoutes(api, coach, training, customers);
   invitationRoutes(api, signIn, customers);

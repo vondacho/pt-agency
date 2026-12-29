@@ -74,7 +74,8 @@ export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response)
   async function venuesOf(business: string): Promise<Map<string, Json>> {
     const venues = await booking.get<Json[]>('/venues', { tenant: business }).catch(() => []);
     return new Map(venues.map((v) => [v.id, {
-      name: v.name, address: v.address ?? null, accessNotes: v.accessNotes ?? null, mapUrl: v.mapUrl ?? null, position: v.position ?? null }]));
+      name: v.name, address: v.address ?? null, accessNotes: v.accessNotes ?? null, mapUrl: v.mapUrl ?? null, position: v.position ?? null,
+      country: v.country ?? null }]));
   }
 
   async function withParticipants(business: CoachBusiness, s: Json, venues: Map<string, Json>): Promise<Json> {

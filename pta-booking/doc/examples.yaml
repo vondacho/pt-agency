@@ -796,7 +796,7 @@ operations:
         status: '200'
         mediaType: application/json
         body:
-          - { id: 70000000-0000-0000-0000-000000000001, name: PT Agency studio, address: 'Rue du Lac 12, 1003 Lausanne', accessNotes: 'Ground floor, entrance on the courtyard. Studio A on the left, Studio B at the end of the corridor. Changing rooms and showers on site.', mapUrl: 'https://www.openstreetmap.org/search?query=Rue%20du%20Lac%2012%2C%201003%20Lausanne' }
+          - { id: 70000000-0000-0000-0000-000000000001, name: PT Agency studio, address: 'Rue du Lac 12, 1003 Lausanne', accessNotes: 'Ground floor, entrance on the courtyard. Studio A on the left, Studio B at the end of the corridor. Changing rooms and showers on site.', mapUrl: 'https://www.openstreetmap.org/search?query=Rue%20du%20Lac%2012%2C%201003%20Lausanne', position: { latitude: 46.5172, longitude: 6.6291 }, country: CH }
   'DELETE /sessions/{id}':
     Tonight's Bootcamp:
       request:

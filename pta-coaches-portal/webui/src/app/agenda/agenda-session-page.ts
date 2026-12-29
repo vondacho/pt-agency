@@ -3,7 +3,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { day, problemDetail, time } from '../api';
 import { t } from '../i18n/i18n';
-import { bookingStatus, mapLink, seats, where } from './agenda-format';
+import { bookingStatus, seats, where } from './agenda-format';
+import { MapToggle } from '../map/map-toggle';
+import type { Pin } from '../map/venue-map';
 import { SortHeader, Sorting } from '../sort';
 import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.service';
 import { SessionEquipmentPanel } from './session-equipment';
@@ -14,7 +16,7 @@ import { SessionEquipmentPanel } from './session-equipment';
  */
 @Component({
   selector: 'pta-agenda-session-page',
-  imports: [RouterLink, SessionEquipmentPanel, SortHeader],
+  imports: [MapToggle, RouterLink, SessionEquipmentPanel, SortHeader],
   templateUrl: './agenda-session-page.html',
 })
 export class AgendaSessionPage {
@@ -33,6 +35,11 @@ export class AgendaSessionPage {
     if (!this.agenda.hasValue()) return null;
     return this.agenda.value().sessions.find(s => s.id === this.id && (!this.business || !s.business || s.business.id === this.business)) ?? null;
   });
+  /** The venue on the map, when it is placed. */
+  protected readonly pins = computed((): Pin[] => {
+    const venue = this.session()?.venue;
+    return venue?.position ? [{ id: 'venue', name: venue.name, ...venue.position }] : [];
+  });
   protected readonly sorting = new Sorting<Participant>('participants', {
     participant: (p) => p.name, booking: (p) => p.status, contact: (p) => p.email || p.phone, notes: (p) => p.notes,
   });
@@ -50,7 +57,6 @@ export class AgendaSessionPage {
   protected time = time;
   protected readonly seats = seats;
   protected readonly where = where;
-  protected readonly mapLink = mapLink;
   protected readonly status = bookingStatus;
 
   /** Whether the participant came: what the coach just told, else what was recorded. */

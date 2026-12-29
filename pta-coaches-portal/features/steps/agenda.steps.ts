@@ -3,7 +3,7 @@ import { contain, Ensure, equals, includes, isPresent, not } from '@serenity-js/
 import { actorCalled, Duration, Task, Wait } from '@serenity-js/core';
 import { Attribute, By, Click, Enter, Navigate, PageElement, PageElements, Select, Text } from '@serenity-js/web';
 import { opensTheWorkspaceOf } from './setup.ts';
-import { Button, inDays, Link, Part, TheNotice, ThePage, TheRefusal, they, TheTitle } from './workspace.ts';
+import { Button, inDays, Part, TheNotice, ThePage, TheRefusal, they, TheTitle } from './workspace.ts';
 
 /** The sessions of pta-booking's examples that coaches open, and the day they take place. */
 const SESSIONS = {
@@ -100,10 +100,18 @@ Then("he reads that Hugo's pass is to be confirmed, and that the minimum of {int
   Ensure.that(Text.of(Of('Hugo', 'td .badge', 'the booking')), equals('Pass, to confirm')),
   Ensure.that(ThePage(), includes(`Minimum ${minimum} not reached`)),
 ));
-Then('he reads the address and how to get in, with a link to the map', () => they(
+Then('he reads the address and how to get in', () => they(
   Ensure.that(Text.of(Part('address.venue', 'the venue')), includes('Rue du Lac 12, 1003 Lausanne')),
   Ensure.that(Text.of(Part('address.venue', 'the venue')), includes('Ground floor, entrance on the courtyard.')),
-  Ensure.that(Attribute.called('href').of(Link('Open map')), includes('openstreetmap.org')),
+));
+Then('he can show the venue on the map', () => they(
+  // nothing is asked of the map server before
+  Ensure.that(Part('pta-venue-map', 'the map'), not(isPresent())),
+  Click.on(Button('Show the map')),
+  Wait.until(Part('.pta-map-pin[title="PT Agency studio"]', 'the venue on the map'), isPresent()),
+  Wait.until(Part('img.leaflet-tile-loaded', "the map's picture"), isPresent()),
+  Click.on(Button('Hide the map')),
+  Wait.until(Part('pta-venue-map', 'the map'), not(isPresent())),
 ));
 Then('the {int} participants are still there, without their names', (count: number) => they(
   Ensure.that(Participants().count(), equals(count)),

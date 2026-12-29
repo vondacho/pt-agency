@@ -128,6 +128,12 @@ export const en = {
     thanks: "Thank you: the staff will see to it.",
     needNumber: "Enter a whole number.",
   },
+  map: {
+    label: 'Map',
+    failed: 'The map cannot be shown at the moment.',
+    show: 'Show the map',
+    hide: 'Hide the map',
+  },
   agenda: {
     title: 'Agenda',
     today: 'Today',

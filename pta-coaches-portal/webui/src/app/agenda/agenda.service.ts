@@ -30,6 +30,8 @@ export interface Venue {
   /** the business's own link to a map */
   mapUrl?: string | null;
   position?: { latitude: number; longitude: number } | null;
+  /** ISO code: a map covers some countries only */
+  country?: string | null;
 }
 
 export interface AgendaSession {
