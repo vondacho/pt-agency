@@ -32,8 +32,8 @@ import ch.obya.pta.customer.domain.vo.SubscriptionId;
  * a cancelled one gives it back (SubscriptionCredited), the pass lasting a little longer when the business cancelled.
  * Applied once per session, however often a message comes, and in the order things happened, not the messages'.
  * The first one of an invited friend may bring a reward to who invited them.
- * A failure of our own (database) is retried at once, then the message is given again later by JetStream (up to the
- * consumer's max-deliver; then its advisory lands in the stream PTA_DEAD). A message that can never be applied is
+ * A failure of our own (database) is retried at once, then the message is given again later by JetStream, until it is
+ * applied ({@link Redelivery}). A message that can never be applied is
  * logged with its id and acknowledged: it stays in the stream PTA_BOOKING, not given again. Each is applied in the
  * business it names.
  */
@@ -64,9 +64,6 @@ public class BookingEventsConsumer {
     @Inject
     Tenants tenants;
 
-    /** How long JetStream waits before giving a failed message again. */
-    static final Duration REDELIVERY = Duration.ofSeconds(30);
-
     /** The business of a message sent before messages named theirs. */
     @ConfigProperty(name = "pta.tenant.legacy")
     String legacy;
@@ -79,7 +76,7 @@ public class BookingEventsConsumer {
                 LOG.errorf("booking event %s set aside: %s", message.getPayload().getString("id"), failure.getMessage());
                 return Uni.createFrom().completionStage(message.ack());
             }
-            return Uni.createFrom().completionStage(message.nack(failure, Metadata.of(NotAcknowledgeMetadata.of(REDELIVERY))));
+            return Uni.createFrom().completionStage(message.nack(failure, Metadata.of(NotAcknowledgeMetadata.of(Redelivery.after(message)))));
         });
     }
 

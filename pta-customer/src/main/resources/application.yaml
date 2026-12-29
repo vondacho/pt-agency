@@ -78,8 +78,8 @@ quarkus:
           max-age: 14d
           duplicate-window: 2m
           no-ack: false
-        # JetStream's advisory naming a message given up on (delivered max-deliver times): kept 30 days, to look at
-        # and replay (docs/adr/0009)
+        # JetStream's advisory naming a message given up on: none is any more, but those before 2026-12-29, kept 30 days
+        # to look at and replay (docs/architecture/0009)
         dead:
           name: PTA_DEAD
           subjects: $JS.EVENT.ADVISORY.CONSUMER.MAX_DELIVERIES.PTA_BOOKING.*
@@ -95,7 +95,6 @@ quarkus:
           durable: true
           filter-subjects: pta.booking.SubscriptionCharged,pta.booking.SubscriptionCredited
           acknowledge-wait: 60s
-          max-deliver: 5
 pta:
   tenant:
     # the messages that name no business are its own
@@ -111,8 +110,8 @@ pta:
     back-office: https://{host}
 
 # pta-booking's events: the sessions paid with a pass (SubscriptionCharged) and given back (SubscriptionCredited),
-# through the durable consumer pta-customer on the stream PTA_BOOKING. A message that failed is given again later, up
-# to 5 times; one that can never be applied (no session left, unknown customer or pass) is logged and not given again.
+# through the durable consumer pta-customer on the stream PTA_BOOKING. A message that failed is given again later,
+# until it is applied (no max-deliver; Redelivery); one that can never be applied (no session left, unknown customer or pass) is logged and not given again.
 mp:
   # every call names its business: the X-PTA-Tenant header (pta-common)
   openapi:

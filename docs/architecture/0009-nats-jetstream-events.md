@@ -31,11 +31,17 @@ JetStream persistence gives what the events need. Its Quarkus extension (Quarkiv
   window, the consumers' idempotence holds.
 - Each consumer is a **durable pull consumer** with a filter: `pta-customer` on `pta.booking.SubscriptionCharged` and
   `pta.booking.SubscriptionCredited`, `pta-invoicing` on `pta.booking.PaidBookingCancelled`; `acknowledge-wait` 60 s,
-  **`max-deliver` 5**. The consumers keep their idempotence and their retries at once.
-- **Failures.** A failure that may pass (a database, Stripe) is nacked with a delay of 30 s: JetStream gives the message
-  again, up to 5 times. One a retry cannot solve (no session left, unknown customer, pass or order) is logged with the
+  no `max-deliver`. The consumers keep their idempotence and their retries at once.
+- **Failures.** A failure that may pass (a database, Stripe) is nacked with a delay: JetStream gives the message
+  again. One a retry cannot solve (no session left, unknown customer, pass or order) is logged with the
   event's id and acknowledged (the extension cannot terminate a message); it stays in `PTA_BOOKING` for its 14 days.
-  A message given up on after 5 deliveries is named by JetStream's advisory
+- **Never given up** (changed 2026-12-29, pta-customer 0.25.0 and pta-invoicing 0.20.0). `max-deliver` was 5: after some
+  160 seconds of a database or Stripe away, a credit or a refund was lost. A message is now given again until it is applied,
+  as long as the stream keeps it: after 30 s, 1, 5 and 15 minutes, then every hour. A refund does not wait for the message:
+  it is saved with the order, and asked of Stripe by the retries of the orders. The extension declares a consumer when there
+  is none and never changes it: each service lifts the limit of its own when it starts (`Redelivery`), its place in the
+  stream kept.
+- What was given up on before that is named by JetStream's advisory
   `$JS.EVENT.ADVISORY.CONSUMER.MAX_DELIVERIES.PTA_BOOKING.<consumer>`, kept 30 days in the stream **`PTA_DEAD`**: its
   stream sequence leads to the message (`nats stream get PTA_BOOKING <seq>`), to replay once the cause is fixed.
 - The stream is **declared by the three services alike** (the first one up creates it; the same settings); `PTA_DEAD` by

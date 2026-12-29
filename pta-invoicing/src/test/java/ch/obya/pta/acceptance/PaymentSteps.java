@@ -130,6 +130,31 @@ public class PaymentSteps {
         assertThat(world.status(world.placed(0))).isEqualTo("PAID");
     }
 
+    @Given("Stripe does not answer")
+    public void stripe_is_down() {
+        MicrocksResource.answersTooLate(MicrocksResource.STRIPE, "POST /v1/refunds");
+    }
+
+    @When("its cancellation is announced")
+    public void cancellation_is_announced() {
+        world.cancelled(world.placed(0));
+    }
+
+    @Then("the business reads that his payment is being refunded")
+    public void is_being_refunded() {
+        // what it pays with stays on the list, and is not given any more
+        world.aMinuteLater();
+        assertThat(ReceivedSteps.payments(world.shop())).filteredOn(p -> world.placed(0).equals(p.get("id"))).singleElement()
+                .satisfies(p -> assertThat(p).containsEntry("refunding", true).containsEntry("status", "PAID"));
+    }
+
+    @Then("his payment is refunded, once, when Stripe answers again")
+    public void refunded_when_stripe_answers_again() {
+        stripe_answers_again();
+        world.aMinuteLater();
+        refunded(world.placed(0));
+    }
+
     @When("Stripe answers again")
     public void stripe_answers_again() {
         MicrocksResource.answersAgain(MicrocksResource.STRIPE);

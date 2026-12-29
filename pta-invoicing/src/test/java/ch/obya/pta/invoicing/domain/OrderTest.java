@@ -135,4 +135,38 @@ class OrderTest {
         assertThat(Order.accountAsCustomer("42")).isEqualTo(Order.accountAsCustomer("42"))
                 .isNotEqualTo(Order.accountAsCustomer("43")).isNotEqualTo(Order.businessAsCustomer("42"));
     }
+
+    @Test
+    void cancelled_in_time_it_is_to_be_refunded_until_it_is() {
+        var order = Order.forAppointment(UUID.randomUUID(), UUID.randomUUID(), "Personal training", 7000, "CHF", LocalDate.now(),
+                UUID.randomUUID(), "GYM");
+        assertThatThrownBy(() -> order.cancelled("cancelled")).isInstanceOf(ch.obya.pta.common.domain.util.Problem.Exception.class);
+        order.paid();
+        order.activated();
+        assertThat(order.awaitsRefund()).isFalse();
+
+        order.cancelled("cancelled");
+        assertThat(order.awaitsRefund()).isTrue();
+        assertThat(order.awaitsActivation()).isFalse();
+        order.refundFailed();
+        order.cancelled("announced again");
+        assertThat(order.attempts()).isEqualTo(1);
+        assertThat(order.lastError()).isEqualTo("cancelled");
+
+        order.refunded();
+        order.cancelled("announced again");
+        assertThat(order.status()).isEqualTo(Order.Status.REFUNDED);
+    }
+
+    @Test
+    void one_left_to_the_agency_is_refunded_too_once_cancelled() {
+        var order = Order.forAppointment(UUID.randomUUID(), UUID.randomUUID(), "Personal training", 7000, "CHF", LocalDate.now(),
+                UUID.randomUUID(), "GYM");
+        order.paid();
+        order.waiting(false, true);
+
+        order.cancelled("cancelled");
+
+        assertThat(order.awaitsRefund()).isTrue();
+    }
 }

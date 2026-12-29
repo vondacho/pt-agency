@@ -3,6 +3,7 @@ package ch.obya.pta.acceptance;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,13 +12,18 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
+import java.util.stream.StreamSupport;
 
 import jakarta.inject.Inject;
 
+import org.eclipse.microprofile.config.ConfigProvider;
 import org.eclipse.microprofile.reactive.messaging.Message;
+import org.eclipse.microprofile.reactive.messaging.Metadata;
 import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 
 import io.quarkiverse.cucumber.ScenarioScope;
+import io.quarkiverse.reactive.messaging.nats.jetstream.client.message.MessageMetadata;
+import io.quarkiverse.reactive.messaging.nats.jetstream.client.message.NotAcknowledgeMetadata;
 import io.quarkus.mailer.MockMailbox;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
@@ -208,6 +214,59 @@ public class World {
     /** Another class than the one spoken of until now. */
     void anotherClass() {
         session = UUID.randomUUID().toString();
+    }
+
+    /**
+     * The message as JetStream gives it, for the {@code time}-th time. Null once pta-customer has dealt with it; else how long
+     * it asks to wait before it is given again.
+     */
+    Duration give(JsonObject event, int time) {
+        var again = new CompletableFuture<Duration>();
+        var message = Message.of(event, Metadata.of(new Delivery(time)), acknowledged -> {
+            again.complete(null);
+            return CompletableFuture.completedFuture(null);
+        }, (failure, asked) -> {
+            again.complete(StreamSupport.stream(asked.spliterator(), false).filter(NotAcknowledgeMetadata.class::isInstance)
+                    .findFirst().flatMap(m -> ((NotAcknowledgeMetadata) m).withDelay()).orElse(Duration.ZERO));
+            return CompletableFuture.completedFuture(null);
+        });
+        connector.<Message<JsonObject>>incoming("booking-events").deliver(message);
+        return again.orTimeout(20, TimeUnit.SECONDS).join();
+    }
+
+    /** What JetStream says of a message it gives. */
+    private record Delivery(int deliveredCount) implements MessageMetadata {
+
+        @Override
+        public String stream() {
+            return "PTA_BOOKING";
+        }
+
+        @Override
+        public String consumer() {
+            return "pta-customer";
+        }
+
+        @Override
+        public long streamSequence() {
+            return 1;
+        }
+
+        @Override
+        public long consumerSequence() {
+            return deliveredCount;
+        }
+
+        @Override
+        public ZonedDateTime timestamp() {
+            return ZonedDateTime.now();
+        }
+    }
+
+    /** How many times JetStream gives a message, as pta-customer asks. */
+    static int deliveries() {
+        return ConfigProvider.getConfig().getOptionalValue("quarkus.messaging.nats.consumers.customer.max-deliver", Integer.class)
+                .filter(most -> most > 0).orElse(Integer.MAX_VALUE);
     }
 
     /** Sends the message; done once pta-customer has dealt with it. */

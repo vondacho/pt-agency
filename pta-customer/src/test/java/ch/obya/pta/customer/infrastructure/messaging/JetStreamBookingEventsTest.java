@@ -12,6 +12,7 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import io.nats.client.api.ConsumerConfiguration;
 import io.quarkiverse.reactive.messaging.nats.jetstream.client.Client;
 import io.quarkiverse.reactive.messaging.nats.jetstream.client.message.Message;
 import io.quarkiverse.reactive.messaging.nats.jetstream.client.message.Metadata;
@@ -88,6 +89,31 @@ class JetStreamBookingEventsTest {
         creditsBecome(pass, 1);
         Thread.sleep(500);
         assertThat(creditsOf(pass)).isEqualTo(1);
+    }
+
+    @Inject
+    Redelivery redelivery;
+
+    /** Created before 2026-12-29, to give a message 5 times. */
+    @Test
+    void a_consumer_that_gave_up_no_longer_does_and_goes_on_where_it_stood() throws Exception {
+        var consumers = client.nativeConnection().jetStreamManagement();
+        var before = consumers.getConsumerInfo("PTA_BOOKING", "pta-customer");
+        assertThat(before.getConsumerConfiguration().getMaxDeliver()).isEqualTo(-1);
+        consumers.addOrUpdateConsumer("PTA_BOOKING",
+                ConsumerConfiguration.builder(before.getConsumerConfiguration()).maxDeliver(5).build());
+        assertThat(consumers.getConsumerInfo("PTA_BOOKING", "pta-customer").getConsumerConfiguration().getMaxDeliver()).isEqualTo(5);
+
+        redelivery.unlimited();
+
+        var after = consumers.getConsumerInfo("PTA_BOOKING", "pta-customer");
+        assertThat(after.getConsumerConfiguration().getMaxDeliver()).isEqualTo(-1);
+        assertThat(after.getConsumerConfiguration().getFilterSubjects())
+                .containsExactlyInAnyOrder("pta.booking.SubscriptionCharged", "pta.booking.SubscriptionCredited");
+        assertThat(after.getDelivered().getStreamSequence()).isGreaterThanOrEqualTo(before.getDelivered().getStreamSequence());
+
+        // and it listens
+        a_session_sent_twice_by_pta_booking_is_charged_once();
     }
 
     /** As pta-booking does: subject pta.booking.<type>, Nats-Msg-Id the event's id. */

@@ -46,7 +46,7 @@ public class ReceivedSteps {
         received = payments(Tenancy.as(Tenancy.LUCIA));
     }
 
-    private static List<Map<String, Object>> payments(RequestSpecification business) {
+    static List<Map<String, Object>> payments(RequestSpecification business) {
         return business.get("/payments").then().statusCode(200).extract().jsonPath().getList("$");
     }
 

@@ -23,7 +23,8 @@ import static ch.obya.pta.common.domain.util.CommonProblem.ifThrow;
  * <p>
  * PENDING (checkout open) → PAID → ACTIVATED (the subscription exists in pta-customer, or the appointment is booked);
  * PENDING → EXPIRED (checkout abandoned) or FAILED (payment refused); PAID or ACTIVATED → REFUNDED (what was paid cannot be
- * given, or was paid twice, or the session was cancelled in time, or the gift was not used).
+ * given, or was paid twice, or the gift was not used); ACTIVATED → PAID, to be refunded (the session was cancelled in time)
+ * → REFUNDED.
  * A PAID order is never given up: it is activated again later, less and less often, or refunded once it is known that it
  * never will be ({@code refunding}), as long as it takes. Those given up before that rule are set aside, for the agency.
  */
@@ -325,6 +326,17 @@ public class Order {
         attempts = 0;
         attemptedAt = null;
         lastError = reason;
+    }
+
+    /** What was given was cancelled in time: the payment is to be given back, as {@link #toRefund} says. Idempotent. */
+    public void cancelled(String reason) {
+        if (status == Status.REFUNDED) return;
+        ifThrow(() -> status != Status.PAID && status != Status.ACTIVATED,
+                InvoicingProblem.IllegalTransition.toException(id, status, "cancelled"));
+        // paid, and no longer given
+        status = Status.PAID;
+        setAside = false;
+        toRefund(reason);
     }
 
     /** The payment could not be given back yet. */

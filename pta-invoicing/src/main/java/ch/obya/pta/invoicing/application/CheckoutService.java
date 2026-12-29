@@ -394,6 +394,22 @@ public class CheckoutService {
     }
 
     /**
+     * The session the order paid for was cancelled in time: its payment is given back, now or as soon as the payment
+     * provider answers ({@link #retryActivations}). Fails only when that could not be saved. Idempotent.
+     */
+    public Uni<Order> sessionCancelled(UUID orderId) {
+        return Uni.createFrom().deferred(() -> orders.findOne(orderId)
+                        .onItem().ifNull().failWith(InvoicingProblem.NoOrder.toException(orderId))
+                        .call(order -> {
+                            if (order.status() == Order.Status.REFUNDED) return Uni.createFrom().voidItem();
+                            order.cancelled("the session was cancelled in time");
+                            return orders.save(order);
+                        }))
+                .onFailure(CheckoutService::conflict).retry().atMost(CONFLICT_RETRIES)
+                .flatMap(order -> order.awaitsRefund() ? giveBack(order) : Uni.createFrom().item(order));
+    }
+
+    /**
      * Handles a notification of the payment provider. Notifications about unknown checkouts (e.g. of other
      * applications on the same account) are ignored.
      */
