@@ -41,7 +41,7 @@ public record Tenant(String id, String name, Status status, String currency, Lis
     public record Host(String host, Portal portal) {
         public Host {
             host = Tenant.host(host);
-            if (host == null || !HOST.matcher(host).matches()) throw invalid("host %s is not a host name", host);
+            if (host == null || !HOST.matcher(host).matches()) throw refused("HostInvalid", "host %s is not a host name", host);
             if (portal == null) throw invalid("host %s names no portal", host);
         }
     }
@@ -80,7 +80,7 @@ public record Tenant(String id, String name, Status status, String currency, Lis
         if (name == null || name.isBlank()) throw invalid("tenant %s has no name", id);
         status = status == null ? Status.ACTIVE : status;
         currency = currency == null ? "CHF" : currency.toUpperCase(Locale.ROOT);
-        if (!CURRENCY.matcher(currency).matches()) throw invalid("currency %s is not an ISO code", currency);
+        if (!CURRENCY.matcher(currency).matches()) throw refused("CurrencyInvalid", "currency %s is not an ISO code", currency);
         hosts = hosts == null ? List.of() : List.copyOf(new java.util.LinkedHashSet<>(full(hosts, "hosts")));
         offerings = offerings == null ? Set.of() : Set.copyOf(full(offerings, "offerings"));
         brand = brand == null ? new Brand(null, null, null, null, null, null, null, null) : brand;
@@ -101,7 +101,7 @@ public record Tenant(String id, String name, Status status, String currency, Lis
 
     /** What is checked of a business to save, on top of what any has: one stored before these rules stays readable. */
     public Tenant checked() {
-        for (var h : hosts) if (!PARTS.matcher(h.host()).matches()) throw invalid("host %s is not a host name", h.host());
+        for (var h : hosts) if (!PARTS.matcher(h.host()).matches()) throw refused("HostInvalid", "host %s is not a host name", h.host());
         brand.links().forEach((label, url) -> {
             if (!LINK.matcher(url).matches()) throw invalid("the link %s is not a web address (https://…): %s", label, url);
         });
@@ -130,6 +130,10 @@ public record Tenant(String id, String name, Status status, String currency, Lis
             if (v == null) throw invalid("%s has an empty value: %s", what, key);
         });
         return values;
+    }
+
+    private static Refused refused(String code, String format, Object... args) {
+        return new Refused(code, format.formatted(args));
     }
 
     private static IllegalArgumentException invalid(String format, Object... args) {

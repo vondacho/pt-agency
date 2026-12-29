@@ -76,3 +76,8 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       return mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez" ? "Lucia is not paid online yet" : "Fabien is paid online"
+  'GET /platform/fees':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return mockRequest.getRequest().getParameter("from") == "2026-10-01" ? "What the platform kept of October" : "Nobody paid in September"

@@ -5,12 +5,14 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import jakarta.inject.Inject;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.testcontainers.Testcontainers;
@@ -26,6 +28,8 @@ import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+
+import ch.obya.pta.tenant.application.TenantStore;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -61,17 +65,41 @@ class ContractTest {
         MICROCKS.stop();
     }
 
-    /** A demo business is registered by the platform's operator, not read at start. */
-    @BeforeEach
-    void demo() {
-        RestAssured.given().contentType("application/json").body("{\"name\":\"Demo Studio\",\"currency\":\"CHF\",\"demo\":true}")
-                .put(service.toString().replaceAll("/$", "") + "/tenants/demo-studio").then().statusCode(org.hamcrest.Matchers.oneOf(200, 201));
+    @Inject
+    TenantStore store;
+
+    /**
+     * Everything as before the examples: a demo business, which the platform's operator registers. Then, on both sides,
+     * what came before this one.
+     */
+    private void before(String operation, String example) {
+        example(service.toString().replaceAll("/$", ""), "PUT /tenants/{id}", "Demo Studio is open");
+        for (var id : List.of("studio-nord", "studio-sud")) store.remove(id).await().atMost(Duration.ofSeconds(10));
+        for (var file : List.of("Fabien's logo goes", "Fabien's colours go")) both("DELETE /tenants/{id}/assets/{name}", file);
+        if (example.equals("Olga saves Studio Sud again")) both("PUT /tenants/{id}", "Olga registers Studio Sud");
+        if (example.startsWith("Studio ") && example.endsWith(" was registered")) both("PUT /tenants/{id}", "Olga registers " + example.replace(" was registered", ""));
+        var files = operation.equals("GET /tenants/{id}/assets") || operation.startsWith("DELETE");
+        if (files && example.contains("logo")) both("PUT /tenants/{id}/assets/{name}", "Fabien gets a logo");
+        if (files && example.contains("colours")) both("PUT /tenants/{id}/assets/{name}", "Fabien gets colours");
+    }
+
+    private void both(String operation, String example) {
+        example(MICROCKS.getRestMockEndpoint(API, VERSION), operation, example);
+        example(service.toString().replaceAll("/$", ""), operation, example);
+    }
+
+    private static void example(String base, String operation, String example) {
+        call(base, operation, operations().get(operation).get(example));
     }
 
     /** Microcks sends each example's request to the service and checks its answer against the contract. */
     @TestFactory
     Stream<DynamicTest> answers_follow_the_contract() {
         return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
+            before(operation, "all");
+            // read or removed: they are there
+            if (operation.equals("GET /tenants/{id}")) for (var name : List.of("Olga registers Studio Nord", "Olga registers Studio Sud")) both("PUT /tenants/{id}", name);
+            if (operation.startsWith("DELETE")) for (var name : List.of("Fabien gets a logo", "Fabien gets colours")) both("PUT /tenants/{id}/assets/{name}", name);
             Testcontainers.exposeHostPorts(service.getPort());
             var result = MICROCKS.testEndpoint(new TestRequest.Builder()
                     .serviceId(API + ":" + VERSION)
@@ -88,9 +116,11 @@ class ContractTest {
     Stream<DynamicTest> examples_are_what_the_service_answers() {
         return operations().entrySet().stream().flatMap(operation -> operation.getValue().entrySet().stream()
                 .map(example -> DynamicTest.dynamicTest(example.getKey(), () -> {
+                    before(operation.getKey(), example.getKey());
                     var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
                     var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
-                    assertThat(real.statusCode()).isEqualTo(mock.statusCode());
+                    assertThat(real.statusCode()).as(real.asString()).isEqualTo(mock.statusCode());
+                    if (mock.asString().isEmpty()) return;
                     var said = JSON.readTree(mock.asString());
                     var answered = JSON.readTree(real.asString());
                     assertThat(holds(answered, said)).as("answered %s, the example says %s", answered, said).isTrue();
@@ -105,7 +135,11 @@ class ContractTest {
             if (path.contains("{" + p.getKey() + "}")) path = path.replace("{" + p.getKey() + "}", p.getValue());
             else query.put(p.getKey(), p.getValue());
         }
-        return RestAssured.given().headers(example.headers()).queryParams(query).request(method, base + path);
+        var request = RestAssured.given().headers(example.headers()).queryParams(query);
+        // a file's bytes as they are, anything else as JSON
+        if (example.body() instanceof String text) request.body(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        else if (example.body() != null) request.body(JSON.writeValueAsString(example.body()));
+        return request.request(method, base + path);
     }
 
     /** Whether {@code answer} has every value of {@code example}: an example may leave some out; in a list, in any order. */
@@ -117,7 +151,7 @@ class ContractTest {
         return example.isNumber() ? answer.isNumber() && answer.doubleValue() == example.doubleValue() : answer.equals(example);
     }
 
-    private record Example(Map<String, String> parameters, Map<String, String> headers) {
+    private record Example(Map<String, String> parameters, Map<String, String> headers, Object body) {
     }
 
     @SuppressWarnings("unchecked")
@@ -129,7 +163,8 @@ class ContractTest {
                 var read = new java.util.LinkedHashMap<String, Example>();
                 examples.forEach((name, example) -> {
                     var request = (Map<String, Map<String, String>>) example.get("request");
-                    read.put(name, new Example(request.getOrDefault("parameters", Map.of()), request.getOrDefault("headers", Map.of())));
+                    read.put(name, new Example(request.getOrDefault("parameters", Map.of()), request.getOrDefault("headers", Map.of()),
+                            ((Map<String, Object>) example.get("request")).get("body")));
                 });
                 all.put(operation, read);
             });

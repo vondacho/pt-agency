@@ -78,6 +78,8 @@ public class AddressSteps {
     public void she_is_told_which() {
         assertThat(world.answer().statusCode()).isEqualTo(409);
         assertThat(world.answer().<String>path("detail")).contains(world.address("www")).doesNotContain(world.address("free"));
+        assertThat(world.answer().<String>path("code")).isEqualTo("HostTaken");
+        assertThat(world.answer().<String>path("values.hosts")).isEqualTo(world.address("www") + " (WWW)");
     }
 
     @When("two businesses ask for the same address at the same moment")

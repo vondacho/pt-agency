@@ -19,8 +19,8 @@ export interface Summary {
   currency?: string | null;
   offerings: string[];
   hosts: Host[];
-  /** its roles exist at the sign-in */
-  signIn: boolean;
+  /** its roles exist at the sign-in; absent: the sign-in service does not say */
+  signIn?: boolean;
   /** the languages its portals speak (none: all), and the default one */
   languages?: string[];
   defaultLanguage?: string | null;
@@ -36,8 +36,9 @@ export interface Person {
   pending: boolean;
 }
 
+/** A business and who works for it; absent: the sign-in service does not say. */
 export interface Business extends Summary {
-  people: Person[];
+  people?: Person[];
 }
 
 export interface BusinessInput {
@@ -82,16 +83,17 @@ export function brandFileName(fileName: string): string | null {
   return STANDARD_BRAND_FILE.test(name) ? name : null;
 }
 
-export interface PersonInput {
+export interface OwnerInput {
   email: string;
   firstName?: string;
   lastName?: string;
-  roles: Role[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class BusinessesService {
   private readonly http = inject(HttpClient);
+  /** What to say of a business just registered, on its own page. */
+  registered: { ready: boolean; name: string } | null = null;
 
   all(): Promise<Summary[]> {
     return firstValueFrom(this.http.get<Summary[]>('/api/businesses'));
@@ -99,6 +101,11 @@ export class BusinessesService {
 
   one(id: string): Promise<Business> {
     return firstValueFrom(this.http.get<Business>(`/api/businesses/${id}`));
+  }
+
+  /** A new business: refused when another has its slug. */
+  register(id: string, input: BusinessInput): Promise<Business> {
+    return firstValueFrom(this.http.post<Business>('/api/businesses', { id, ...input }));
   }
 
   save(id: string, input: BusinessInput): Promise<Business> {
@@ -119,7 +126,16 @@ export class BusinessesService {
     return firstValueFrom(this.http.delete<void>(`/api/businesses/${id}/files/${name}`));
   }
 
-  person(id: string, input: PersonInput): Promise<Business> {
-    return firstValueFrom(this.http.put<Business>(`/api/businesses/${id}/people`, input));
+  /** told: false when the invitation did not leave, absent when they had an account already. */
+  addOwner(id: string, input: OwnerInput): Promise<{ business: Business; told?: boolean }> {
+    return firstValueFrom(this.http.post<{ business: Business; told?: boolean }>(`/api/businesses/${id}/owners`, input));
+  }
+
+  removeOwner(id: string, person: string): Promise<Business> {
+    return firstValueFrom(this.http.delete<Business>(`/api/businesses/${id}/owners/${person}`));
+  }
+
+  inviteAgain(id: string, person: string): Promise<void> {
+    return firstValueFrom(this.http.post<void>(`/api/businesses/${id}/owners/${person}/invitation`, {}));
   }
 }

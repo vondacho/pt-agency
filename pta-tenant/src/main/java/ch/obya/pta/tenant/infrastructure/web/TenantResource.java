@@ -13,6 +13,9 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.RestPath;
@@ -72,9 +75,12 @@ public class TenantResource {
     @Path("{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @APIResponseSchema(value = Tenant.class, responseCode = "200", responseDescription = "Changed")
-    @APIResponse(responseCode = "201", description = "Registered")
-    @APIResponse(responseCode = "409", description = "A host is another business's, or a demo business would become a real one or the reverse")
-    @APIResponse(responseCode = "412", description = "Changed since the version sent: read it again")
+    @APIResponse(responseCode = "201", description = "Registered",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = Tenant.class)))
+    @APIResponse(responseCode = "409", description = "A host is another business's, or a demo business would become a real one or the reverse",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "412", description = "Changed since the version sent: read it again",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Response> save(@RestPath String id, ObjectNode input) throws JacksonException {
         if (input == null) throw new IllegalArgumentException("the tenant is required");
         if (input.hasNonNull("id") && !input.get("id").asText().equals(id)) throw new IllegalArgumentException("a tenant's id cannot change");

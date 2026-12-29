@@ -1,5 +1,10 @@
-import { type Grant, isPending, isStatus, log, problem, relayDetail, seg, Service } from '@pta/portal-kit';
+import { type Grant, isPending, isStatus, log, seg, Service, type ZitadelUser } from '@pta/portal-kit';
+import { refused, relayed } from './refusals.ts';
 import type { ZitadelAdmin } from './zitadel.ts';
+
+/** The identity provider, as far as the console needs it: the businesses' roles, the portals' apps, the accounts. */
+export type SignInService = Pick<ZitadelAdmin, 'roles' | 'addRoles' | 'apps' | 'updateApp' | 'grants' | 'grantOf' | 'grant' | 'users'
+  | 'userByEmail' | 'createUser' | 'hasPassword' | 'invite'>;
 
 /** The roles a business gives: the project roles {@code <slug>:<role>}. */
 export const ROLES = ['owner', 'staff', 'coach'];
@@ -16,8 +21,6 @@ const FILE_TYPES: Record<string, string> = {
   svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', ico: 'image/x-icon',
   css: 'text/css; charset=utf-8', json: 'application/json',
 };
-const TENANT_UNAVAILABLE = 'The registry of businesses is temporarily unavailable.';
-const SIGN_IN_UNAVAILABLE = 'The sign-in service is temporarily unavailable.';
 
 /** A file of a business's brand (logo, banners, favicon, theme.css, messages.json); a picture's size when known. */
 export interface BrandFile {
@@ -33,7 +36,10 @@ export interface Host {
   portal: string;
 }
 
-/** A business in the list: whether its sign-in (its roles) exists, the languages its portals speak. */
+/**
+ * A business in the list: whether its sign-in (its roles) exists, null when the sign-in service does not say; the
+ * languages its portals speak.
+ */
 export interface Summary {
   id: string;
   name: string;
@@ -41,7 +47,7 @@ export interface Summary {
   currency: string | null;
   offerings: string[];
   hosts: Host[];
-  signIn: boolean;
+  signIn: boolean | null;
   languages: string[];
   defaultLanguage: string | null;
 }
@@ -67,12 +73,13 @@ export interface Input {
   defaultLanguage?: string;
 }
 
-/** @param roles the person's roles in the business; none: they no longer work for it */
-export interface PersonInput {
+/** A business with who works for it; null when the sign-in service does not say. */
+export type Details = Summary & { people: Person[] | null };
+
+export interface OwnerInput {
   email?: string;
   firstName?: string;
   lastName?: string;
-  roles?: string[];
 }
 
 type Json = Record<string, any>;
@@ -85,43 +92,66 @@ type Json = Record<string, any>;
 export class Businesses {
   constructor(
     private readonly tenants: Service,
-    private readonly zitadel: ZitadelAdmin,
+    private readonly zitadel: SignInService,
     /** the address a portal of the business is reached at, from its host */
     private readonly originOf: (host: string, portal: string) => string,
   ) {}
 
   async all(): Promise<Summary[]> {
-    const list = await this.tenants.get<Json[]>('/tenants').catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+    const list = await this.tenants.get<Json[]>('/tenants').catch(relayed('RegistryUnavailable'));
     const roles = await this.roleKeys();
-    return list.map((t) => summary(t, hasRoles(roles, String(t.id))))
+    return list.map((t) => summary(t, roles && hasRoles(roles, String(t.id))))
       .sort((a, b) => compare(a.name.toLowerCase(), b.name.toLowerCase()));
   }
 
-  async one(id: string): Promise<Summary & { people: Person[] }> {
-    const tenant = await this.tenants.get<Json>(`/tenants/${seg(id)}`).catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+  async one(id: string): Promise<Details> {
+    const tenant = await this.tenants.get<Json>(`/tenants/${seg(id)}`).catch(relayed('RegistryUnavailable'));
+    return this.details(id, tenant);
+  }
+
+  private async details(id: string, tenant: Json): Promise<Details> {
     const roles = await this.roleKeys();
-    const people = roles.some((r) => r.startsWith(`${id}:`)) ? await this.people(id) : [];
-    return { ...summary(tenant, hasRoles(roles, id)), people };
+    const people = roles && await this.people(id).catch((failure) => {
+      log.warn(`who works for ${id} could not be read: ${String(failure)}`);
+      return null;
+    });
+    return { ...summary(tenant, roles && hasRoles(roles, id)), people };
+  }
+
+  /** Registers a new business: its slug is nobody's yet, and is its for good. */
+  async register(id: string, input: Input | undefined): Promise<Details> {
+    return this.save(id, input, true);
   }
 
   /**
-   * Registers the business (or changes it) in pta-tenant, keeping what the console does not edit, then makes sure its
-   * sign-in exists: its roles, and its hosts among those its portals' apps come back to.
+   * Changes the business in pta-tenant, keeping what the console does not edit, then makes sure its sign-in exists: its
+   * roles, and its hosts among those its portals' apps come back to. When that part does not work the business is saved
+   * all the same, its {@code signIn} not true: saving it again finishes.
    */
-  async save(id: string, input: Input | undefined) {
-    if (!input || typeof input.name !== 'string' || !input.name.trim()) throw problem(400, 'The business needs a name.');
+  async save(id: string, input: Input | undefined, isNew = false): Promise<Details> {
+    if (!input || typeof input.name !== 'string' || !input.name.trim()) throw refused('NameMissing');
     if (input.languages != null) {
       const unknown = input.languages.filter((l) => !LANGUAGES.includes(l));
       if (input.languages.length === 0 || unknown.length > 0) {
-        throw problem(400, `The portals speak some of [${LANGUAGES.join(', ')}].`);
+        throw refused('LanguagesInvalid');
       }
       if (input.defaultLanguage != null && !input.languages.includes(input.defaultLanguage)) {
-        throw problem(400, "The default language must be one of the business's.");
+        throw refused('LanguagesInvalid');
       }
     }
-    const saved = await this.write(id, input).catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
-    await this.signIn(id, saved);
-    return this.one(id);
+    const saved = await (isNew ? this.create(id, input) : this.write(id, input)).catch(relayed('RegistryUnavailable'));
+    const ready = await this.signIn(id, saved).then(() => true, () => false);
+    const details = await this.details(id, saved);
+    return ready ? details : { ...details, signIn: false };
+  }
+
+  /** Written only if there is none of this slug at that moment (version 0): never over another business. */
+  private async create(id: string, input: Input): Promise<Json> {
+    try {
+      return await this.tenants.put<Json>(`/tenants/${seg(id)}`, { body: { ...edited({ id }, input), version: 0 } });
+    } catch (failure) {
+      throw isStatus(failure, 412) ? refused('SlugTaken') : failure;
+    }
   }
 
   /**
@@ -129,24 +159,7 @@ export class Businesses {
    * changed since it was read (pta-tenant's 412): what its owner words meanwhile is kept.
    */
   private async write(id: string, input: Input, left = 2): Promise<Json> {
-    let existing: Json;
-    try {
-      existing = await this.tenants.get<Json>(`/tenants/${seg(id)}`);
-    } catch (failure) {
-      if (!isStatus(failure, 404)) throw relayDetail(failure, TENANT_UNAVAILABLE);
-      existing = { id };
-    }
-    const tenant: Json = structuredClone(existing);
-    tenant.name = input.name!.trim();
-    if (input.status != null) tenant.status = input.status;
-    if (input.currency != null) tenant.currency = input.currency.trim().toUpperCase();
-    if (input.offerings != null) tenant.offerings = input.offerings;
-    if (input.hosts != null) tenant.hosts = input.hosts.filter((h) => h.host != null && h.host.trim() !== '');
-    if (input.languages != null) {
-      const brand = tenant.brand && typeof tenant.brand === 'object' && !Array.isArray(tenant.brand) ? tenant.brand : (tenant.brand = {});
-      brand.languages = input.languages;
-      brand.defaultLanguage = input.defaultLanguage ?? input.languages[0];
-    }
+    const tenant = edited(await this.tenants.get<Json>(`/tenants/${seg(id)}`), input);
     try {
       return await this.tenants.put<Json>(`/tenants/${seg(id)}`, { body: tenant });
     } catch (failure) {
@@ -158,59 +171,93 @@ export class Businesses {
   /** The files of the business's brand, by name. */
   async files(id: string): Promise<BrandFile[]> {
     const files = await this.tenants.get<BrandFile[]>(`/tenants/${seg(id)}/assets`)
-      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+      .catch(relayed('RegistryUnavailable'));
     return files.sort((a, b) => compare(a.name, b.name));
   }
 
   /** A file of the business's brand, its bytes and type. */
   async file(id: string, name: string) {
     return this.tenants.bytes(`/tenants/${seg(id)}/assets/${seg(fileName(name))}`)
-      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+      .catch(relayed('RegistryUnavailable', 'FileUnknown'));
   }
 
   /** Adds or replaces a file of the business's brand; its type follows from its name. */
   async saveFile(id: string, name: string, data: Buffer | undefined): Promise<BrandFile> {
     const type = FILE_TYPES[fileName(name).split('.').pop()!];
-    if (!data || !Buffer.isBuffer(data) || data.length === 0) throw problem(400, 'The file is empty.');
-    if (data.length > MAX_FILE) throw problem(413, 'A brand file is 10 MB at most.');
+    if (!data || !Buffer.isBuffer(data) || data.length === 0) throw refused('FileEmpty');
+    if (data.length > MAX_FILE) throw refused('FileTooLarge');
     return this.tenants.put<BrandFile>(`/tenants/${seg(id)}/assets/${seg(name)}`, { bytes: { contentType: type, data } })
-      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+      .catch(relayed('RegistryUnavailable'));
   }
 
   /** Removes a file of the business's brand. */
   async removeFile(id: string, name: string): Promise<void> {
     await this.tenants.delete(`/tenants/${seg(id)}/assets/${seg(fileName(name))}`)
-      .catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+      .catch(relayed('RegistryUnavailable', 'FileUnknown'));
   }
 
   /**
-   * Gives the person the roles in the business (none: removes them from it). Someone the platform does not know gets
-   * an account, and an e-mail to choose their password; who signs in already keeps their account.
+   * Makes someone an owner of the business; what else they are, here and elsewhere, stays. Coaches and staff are the
+   * owners' to add, in their back office. Someone the platform does not know gets an account, and an e-mail to choose
+   * their password; who signs in already keeps their account, and is not written to.
+   *
+   * {@code told}: false when the invitation did not leave (they are an owner all the same), null when there was none to send.
    */
-  async person(id: string, input: PersonInput | undefined) {
-    if (!input || typeof input.email !== 'string' || !EMAIL.test(input.email.trim())) {
-      throw problem(400, 'An e-mail address is required.');
-    }
-    const roles = input.roles ?? [];
-    const unknown = roles.filter((r) => !ROLES.includes(r));
-    if (unknown.length > 0) {
-      throw problem(400, `Unknown roles [${unknown.join(', ')}]: a business gives [${ROLES.join(', ')}].`);
-    }
-    const email = input.email.trim().toLowerCase();
-    const tenant = await this.tenants.get<Json>(`/tenants/${seg(id)}`).catch((f) => { throw relayDetail(f, TENANT_UNAVAILABLE); });
+  async addOwner(id: string, input: OwnerInput | undefined): Promise<{ business: Details; told: boolean | null }> {
+    const email = typeof input?.email === 'string' ? input.email.trim().toLowerCase() : '';
+    if (!EMAIL.test(email)) throw refused('InvalidAddress');
+    const tenant = await this.tenants.get<Json>(`/tenants/${seg(id)}`).catch(relayed('RegistryUnavailable'));
     await this.signIn(id, tenant);
-    try {
-      const found = await this.zitadel.userByEmail(email);
-      const user = found ? found.userId : roles.length === 0 ? undefined : await invite(this.zitadel, email, input);
-      if (user) {
-        const grant = await this.zitadel.grantOf(user);
-        const elsewhere = (grant?.roleKeys ?? []).filter((k) => !k.startsWith(`${id}:`));
-        await this.zitadel.grant(user, grant, [...elsewhere, ...roles.map((r) => `${id}:${r}`)]);
-      }
-    } catch (failure) {
-      throw relayDetail(failure, SIGN_IN_UNAVAILABLE);
-    }
+    const told = await this.makeOwner(id, email, input!, tenant.brand?.defaultLanguage).catch(relayed('SignInUnavailable'));
+    return { business: await this.details(id, tenant), told };
+  }
+
+  private async makeOwner(id: string, email: string, input: OwnerInput, language: string | undefined): Promise<boolean | null> {
+    const found = await this.zitadel.userByEmail(email);
+    const pending = !found || isPending(found);
+    // somebody registered it and never proved it is theirs: they may not be who the operator means
+    if (found && pending && await this.zitadel.hasPassword(found.userId)) throw refused('AccountUnconfirmed');
+    const user = found?.userId ?? await this.account(email, input, language);
+    const grant = await this.zitadel.grantOf(user);
+    if (grant?.roleKeys?.includes(`${id}:owner`)) throw refused('AlreadyOwner');
+    await this.zitadel.grant(user, grant, [...(grant?.roleKeys ?? []), `${id}:owner`]);
+    if (!pending) return null;
+    return this.zitadel.invite(user).then(() => true, (failure) => {
+      log.warn(`an owner's invitation did not leave: ${String(failure)}`);
+      return false;
+    });
+  }
+
+  /** A new account. Zitadel needs both names: the address's local part stands for one not given. */
+  private async account(email: string, input: OwnerInput, language: string | undefined): Promise<string> {
+    const local = email.substring(0, email.indexOf('@'));
+    const created = await this.zitadel.createUser(email, blankToNull(input.firstName) ?? local, blankToNull(input.lastName) ?? local, language);
+    log.info(`account ${created} created`);
+    return created;
+  }
+
+  /** They no longer own the business; what else they are, here and elsewhere, stays. It keeps one owner at least. */
+  async removeOwner(id: string, user: string): Promise<Details> {
+    const { grant, owners } = await this.owner(id, user);
+    if (owners === 1) throw refused('LastOwner');
+    await this.zitadel.grant(user, grant, (grant.roleKeys ?? []).filter((key) => key !== `${id}:owner`)).catch(relayed('SignInUnavailable'));
     return this.one(id);
+  }
+
+  /** The invitation once more, to an owner who has not accepted yet; the link of before no longer works. */
+  async inviteOwner(id: string, user: string): Promise<void> {
+    await this.owner(id, user);
+    const [account]: ZitadelUser[] = await this.zitadel.users([user]).catch(relayed('SignInUnavailable'));
+    if (!isPending(account)) throw refused('NotWaiting');
+    await this.zitadel.invite(user).catch(relayed('InvitationNotSent'));
+  }
+
+  /** The owner's grant, and how many owners there are. */
+  private async owner(id: string, user: string): Promise<{ grant: Grant; owners: number }> {
+    const owners = (await this.zitadel.grants().catch(relayed('SignInUnavailable'))).filter((g) => g.roleKeys?.includes(`${id}:owner`));
+    const grant = owners.find((g) => g.userId === user);
+    if (!grant) throw refused('NotAnOwner');
+    return { grant, owners: owners.length };
   }
 
   /**
@@ -238,56 +285,52 @@ export class Businesses {
         log.info(`${name} comes back to ${origins.join(', ')} (business ${id})`);
       }
     } catch (failure) {
-      throw relayDetail(failure, SIGN_IN_UNAVAILABLE);
+      return relayed('SignInUnavailable')(failure);
     }
   }
 
   private async people(id: string): Promise<Person[]> {
-    try {
-      const prefix = `${id}:`;
-      const grants = (await this.zitadel.grants())
-        .map((g): [Grant, string[]] => [g, (g.roleKeys ?? []).filter((k) => k.startsWith(prefix)).map((k) => k.substring(prefix.length))])
-        .filter(([, roles]) => roles.length > 0);
-      const users = new Map((await this.zitadel.users(grants.map(([g]) => g.userId))).map((u) => [u.userId, u]));
-      return grants.map(([g, roles]) => {
-        const u = users.get(g.userId);
-        return {
-          id: g.userId,
-          email: u?.human?.email?.email ?? u?.username ?? null,
-          firstName: u?.human?.profile?.givenName ?? null,
-          lastName: u?.human?.profile?.familyName ?? null,
-          roles: ROLES.filter((r) => roles.includes(r)),
-          pending: isPending(u),
-        };
-      }).sort((a, b) => compare(a.email ?? '', b.email ?? ''));
-    } catch (failure) {
-      throw relayDetail(failure, SIGN_IN_UNAVAILABLE);
-    }
+    const prefix = `${id}:`;
+    const grants = (await this.zitadel.grants())
+      .map((g): [Grant, string[]] => [g, (g.roleKeys ?? []).filter((k) => k.startsWith(prefix)).map((k) => k.substring(prefix.length))])
+      .filter(([, roles]) => roles.length > 0);
+    const users = new Map((await this.zitadel.users(grants.map(([g]) => g.userId))).map((u) => [u.userId, u]));
+    return grants.map(([g, roles]) => {
+      const u = users.get(g.userId);
+      return {
+        id: g.userId,
+        email: u?.human?.email?.email ?? u?.username ?? null,
+        firstName: u?.human?.profile?.givenName ?? null,
+        lastName: u?.human?.profile?.familyName ?? null,
+        roles: ROLES.filter((r) => roles.includes(r)),
+        pending: isPending(u),
+      };
+    }).sort((a, b) => compare(a.email ?? '', b.email ?? ''));
   }
 
-  private async roleKeys(): Promise<string[]> {
-    try {
-      return await this.zitadel.roles();
-    } catch (failure) {
-      throw relayDetail(failure, SIGN_IN_UNAVAILABLE);
-    }
+  /** The project's roles; null when the sign-in service does not answer: the businesses are shown without. */
+  private async roleKeys(): Promise<string[] | null> {
+    return this.zitadel.roles().catch((failure) => {
+      log.warn(`the businesses' roles could not be read: ${String(failure)}`);
+      return null;
+    });
   }
 }
 
-/**
- * A new account for the e-mail address, and its invitation (to check the address and choose a password). Zitadel
- * needs both names: the address's local part stands for one not given.
- */
-async function invite(zitadel: ZitadelAdmin, email: string, input: PersonInput): Promise<string> {
-  const local = email.substring(0, email.indexOf('@'));
-  const created = await zitadel.createUser(email, blankToNull(input.firstName) ?? local, blankToNull(input.lastName) ?? local);
-  try {
-    await zitadel.invite(created);
-  } catch (failure) {
-    log.warn(`no invitation e-mail to ${email}: ${String(failure)}`);
+/** The business with what the operator sets, the rest as it is. */
+function edited(existing: Json, input: Input): Json {
+  const tenant: Json = structuredClone(existing);
+  tenant.name = input.name!.trim();
+  if (input.status != null) tenant.status = input.status;
+  if (input.currency != null) tenant.currency = input.currency.trim().toUpperCase();
+  if (input.offerings != null) tenant.offerings = input.offerings;
+  if (input.hosts != null) tenant.hosts = input.hosts.filter((h) => h.host != null && h.host.trim() !== '');
+  if (input.languages != null) {
+    const brand = tenant.brand && typeof tenant.brand === 'object' && !Array.isArray(tenant.brand) ? tenant.brand : (tenant.brand = {});
+    brand.languages = input.languages;
+    brand.defaultLanguage = input.defaultLanguage ?? input.languages[0];
   }
-  log.info(`account ${created} created for ${email}`);
-  return created;
+  return tenant;
 }
 
 /** Whether the business's roles all exist. */
@@ -309,7 +352,7 @@ function union(have: string[] | undefined, want: string[]): string[] {
   return [...new Set([...(have ?? []), ...want])];
 }
 
-function summary(t: Json, signIn: boolean): Summary {
+function summary(t: Json, signIn: boolean | null): Summary {
   return {
     id: String(t.id),
     name: String(t.name ?? ''),
@@ -326,7 +369,7 @@ function summary(t: Json, signIn: boolean): Summary {
 
 function fileName(name: string): string {
   if (!FILE.test(name)) {
-    throw problem(400, 'A brand file is named in lower case, e.g. logo.svg, banner-1.jpg, favicon.png, theme.css, messages.json.');
+    throw refused('FileNameInvalid');
   }
   return name;
 }

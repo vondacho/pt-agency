@@ -54,46 +54,85 @@ describe('BusinessPage', () => {
     input(page, 'Host', 'studio-nord.ch');
     fixture.detectChanges();
     (page.querySelector('button[type="submit"]') as HTMLButtonElement).click();
-    const put = http.expectOne('/api/businesses/studio-nord');
-    expect(put.request.method).toBe('PUT');
-    expect(put.request.body).toEqual({ name: 'Studio Nord', status: 'ACTIVE', currency: 'CHF', offerings: ['GROUP_CLASSES'],
+    const put = http.expectOne('/api/businesses');
+    expect(put.request.method).toBe('POST');
+    expect(put.request.body).toEqual({ id: 'studio-nord', name: 'Studio Nord', status: 'ACTIVE', currency: 'CHF', offerings: ['GROUP_CLASSES'],
       hosts: [{ host: 'studio-nord.ch', portal: 'WWW' }], languages: ['fr', 'en'], defaultLanguage: 'fr' });
     put.flush({ ...lucia, id: 'studio-nord', name: 'Studio Nord', people: [] });
     await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith(['/businesses', 'studio-nord']);
   });
 
-  it('gives someone roles in the business, and takes them back', async () => {
+  async function open(business: Business, files: 'none' | 'unread' = 'none') {
     const fixture = TestBed.createComponent(BusinessPage);
     fixture.componentRef.setInput('id', 'lucia-nunez');
     fixture.detectChanges();
-    http.expectOne('/api/businesses/lucia-nunez').flush(lucia);
-    http.expectOne('/api/businesses/lucia-nunez/files').flush([]);
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
-    const boxes = [...page.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]')];
-    expect(boxes.map(b => b.checked)).toEqual([true, false, true]);
+    http.expectOne('/api/businesses/lucia-nunez').flush(business);
+    const get = http.expectOne('/api/businesses/lucia-nunez/files');
+    if (files === 'none') get.flush([]);
+    else get.flush({ code: 'RegistryUnavailable' }, { status: 502, statusText: 'Bad Gateway' });
+    const settle = async () => {
+      // the answers' handlers first
+      await new Promise(done => setTimeout(done));
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    await settle();
+    return { page: fixture.nativeElement as HTMLElement, settle };
+  }
+  const press = (page: HTMLElement, text: string) =>
+    [...page.querySelectorAll('button')].filter(b => b.textContent?.trim() === text).at(-1)!.click();
 
+  it('adds an owner, and keeps what is typed of the business', async () => {
+    const { page, settle } = await open(lucia);
+    input(page, 'Name', 'Lucia & Co');
     input(page, 'E-mail', 'nina@example.ch');
     input(page, 'First name (if new)', 'Nina');
-    check(page, 'staff');
-    fixture.detectChanges();
-    [...page.querySelectorAll('button')].find(b => b.textContent === 'Add')!.click();
-    const add = http.expectOne('/api/businesses/lucia-nunez/people');
-    expect(add.request.body).toEqual({ email: 'nina@example.ch', firstName: 'Nina', lastName: '', roles: ['staff'] });
-    add.flush(lucia);
-    await fixture.whenStable();
-    fixture.detectChanges();
+    press(page, 'Add an owner');
+    const add = http.expectOne('/api/businesses/lucia-nunez/owners');
+    expect(add.request.body).toEqual({ email: 'nina@example.ch', firstName: 'Nina', lastName: '' });
+    const nina = { id: 'u7', email: 'nina@example.ch', firstName: 'Nina', roles: ['owner' as const], pending: true };
+    add.flush({ business: { ...lucia, people: [...lucia.people!, nina] }, told: false });
+    await settle();
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('the e-mail did not leave');
+    expect(page.querySelector('[data-people]')?.textContent).toContain('Invited');
+    expect(page.querySelector<HTMLInputElement>('input[name="name"]')!.value).toBe('Lucia & Co');
 
-    boxes[2].checked = false;
-    boxes[2].dispatchEvent(new Event('change'));
-    const take = http.expectOne('/api/businesses/lucia-nunez/people');
-    expect(take.request.body).toEqual({ email: 'lucia@example.ch', roles: ['owner'] });
-    take.flush(lucia);
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(page.querySelector('[role="status"]')?.textContent).toContain('lucia@example.ch: owner');
+    press(page, 'Send the invitation again');
+    http.expectOne('/api/businesses/lucia-nunez/owners/u7/invitation').flush(null);
+    await settle();
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('sent to nina@example.ch again');
+  });
+
+  it('asks before an owner is removed, and never removes the last one', async () => {
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { page, settle } = await open(lucia);
+    press(page, 'Remove');
+    await settle();
+    expect(ask).not.toHaveBeenCalled();
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('keeps one owner at least');
+    ask.mockRestore();
+  });
+
+  it('asks before a business is suspended', async () => {
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { page, settle } = await open(lucia);
+    input(page, 'Status', 'SUSPENDED');
+    page.querySelector<HTMLButtonElement>('[data-business] button[type="submit"]')!.click();
+    await settle();
+    expect(ask).toHaveBeenCalledOnce();
+    http.expectNone('/api/businesses/lucia-nunez');
+    ask.mockRestore();
+  });
+
+  it('says when the files, or who works there, cannot be read', async () => {
+    const { page, settle } = await open({ ...lucia, signIn: undefined, people: undefined }, 'unread');
+    expect(page.querySelector('.empty')).toBeNull();
+    expect(page.querySelector('[data-people-unread]')).not.toBeNull();
+    page.querySelector<HTMLButtonElement>('[data-files-unread] button')!.click();
+    http.expectOne('/api/businesses/lucia-nunez/files').flush([]);
+    await settle();
+    expect(page.textContent).toContain('No brand file yet');
   });
 
   it('shows the brand files, uploads one under the name the portals look for, and removes one at the second click', async () => {

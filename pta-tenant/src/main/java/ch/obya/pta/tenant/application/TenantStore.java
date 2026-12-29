@@ -46,8 +46,20 @@ public interface TenantStore {
     }
 
     class HostTaken extends RuntimeException {
+        private final List<String> hosts;
+
         public HostTaken(String message) {
+            this(message, List.of());
+        }
+
+        public HostTaken(String message, List<String> hosts) {
             super(message);
+            this.hosts = hosts;
+        }
+
+        /** Which ones, with their portal; none: not known. */
+        public List<String> hosts() {
+            return hosts;
         }
     }
 }

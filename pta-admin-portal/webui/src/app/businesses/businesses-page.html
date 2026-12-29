@@ -4,7 +4,7 @@
 </div>
 
 @if (error(); as message) {
-  <p class="message" role="alert">{{ message }}</p>
+  <p class="message" role="alert">{{ message }} <button type="button" class="button" (click)="load()">{{ t('common.retry') }}</button></p>
 } @else if (businesses(); as list) {
   @if (list.length === 0) {
     <p class="empty">{{ t('businesses.none') }}</p>
@@ -23,12 +23,12 @@
         @for (b of rows(); track b.id) {
           <tr>
             <td><a [routerLink]="['/businesses', b.id]">{{ b.name }}</a></td>
-            <td><span class="badge" [class.is-ok]="b.status === 'ACTIVE'" [class.is-caution]="b.status !== 'ACTIVE'">{{ t(b.status === 'ACTIVE' ? 'businesses.active' : 'businesses.suspended') }}</span></td>
-            <td>{{ b.currency }}</td>
-            <td>{{ offer(b) }}</td>
-            <td>{{ langs(b) }}</td>
-            <td>{{ hosts(b) }}</td>
-            <td>@if (b.signIn) { {{ t('businesses.ready') }} } @else { <span class="badge is-caution">{{ t('businesses.missing') }}</span> }</td>
+            <td [attr.data-label]="t('businesses.status')"><span class="badge" [class.is-ok]="b.status === 'ACTIVE'" [class.is-caution]="b.status !== 'ACTIVE'">{{ t(b.status === 'ACTIVE' ? 'businesses.active' : 'businesses.suspended') }}</span></td>
+            <td [attr.data-label]="t('businesses.currency')">{{ b.currency }}</td>
+            <td [attr.data-label]="t('businesses.offer')">{{ offer(b) }}</td>
+            <td [attr.data-label]="t('businesses.languages')">{{ langs(b) }}</td>
+            <td [attr.data-label]="t('businesses.hosts')">{{ hosts(b) }}</td>
+            <td [attr.data-label]="t('businesses.signIn')">@if (b.signIn) { {{ t('businesses.ready') }} } @else if (b.signIn === undefined) { <span class="muted">{{ t('businesses.unknown') }}</span> } @else { <span class="badge is-caution">{{ t('businesses.missing') }}</span> }</td>
           </tr>
         }
       </tbody>

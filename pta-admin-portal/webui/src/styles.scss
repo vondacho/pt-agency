@@ -512,3 +512,60 @@ table.list th[aria-sort='descending'] button.sort::after {
 table.list th.num button.sort {
   flex-direction: row-reverse;
 }
+
+.row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* a file's field is as wide as its words otherwise */
+.field,
+.field input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+form + table.list,
+form + .empty,
+form + .message {
+  margin-top: 1rem;
+}
+
+/* on a phone: a row's cells one under the other, each with its header's words, none past the edge */
+@media (max-width: 719px) {
+  table.list,
+  table.list tbody,
+  table.list tr,
+  table.list td {
+    display: block;
+  }
+
+  table.list thead {
+    display: none;
+  }
+
+  table.list tr {
+    padding-block: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.list tr:last-child {
+    border-bottom: none;
+  }
+
+  table.list td {
+    padding-block: 0.25rem;
+    border: none;
+    overflow-wrap: anywhere;
+
+    &:empty {
+      display: none;
+    }
+
+    &[data-label]::before {
+      content: attr(data-label) ': ';
+      color: var(--text-secondary);
+    }
+  }
+}

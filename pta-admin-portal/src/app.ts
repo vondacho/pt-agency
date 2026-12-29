@@ -6,15 +6,15 @@ import {
   portalApp,
   problem,
   problems,
-  relayDetail,
   requireRequestHeader,
   Service,
   SignIn,
   spa,
   ZitadelApi,
 } from '@pta/portal-kit';
-import { Businesses, MAX_FILE } from './businesses.ts';
+import { Businesses, MAX_FILE, type SignInService } from './businesses.ts';
 import { type Config, originOf } from './config.ts';
+import { refused, relayed } from './refusals.ts';
 import { ZitadelAdmin } from './zitadel.ts';
 
 /** The platform's operator: the platform role every API call but {@code /api/me} requires. */
@@ -24,8 +24,10 @@ const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 /**
  * The operator's console: everything behind sign-in; the API for the platform's operator only. Its businesses are
  * pta-tenant's registrations and their roles at Zitadel; its fees pta-invoicing's.
+ *
+ * @param played the identity provider, for the scenarios; none: Zitadel
  */
-export function createApp(config: Config) {
+export function createApp(config: Config, played?: SignInService) {
   const app = portalApp(config.behindProxy);
   const signIn = new SignIn({
     issuer: config.oidcUrl,
@@ -36,7 +38,7 @@ export function createApp(config: Config) {
   });
   const tenants = new Service('pta-tenant', config.tenantUrl, 7000);
   const invoicing = new Service('pta-invoicing', config.invoicingUrl, 12_000);
-  const zitadel = new ZitadelAdmin(new ZitadelApi(config.oidcUrl, config.zitadel.clientId, config.zitadel.clientSecret),
+  const zitadel = played ?? new ZitadelAdmin(new ZitadelApi(config.oidcUrl, config.zitadel.clientId, config.zitadel.clientSecret),
     config.zitadel.projectId);
   const businesses = new Businesses(tenants, zitadel, (host, portal) => originOf(config.portalOrigin, host, portal));
 
@@ -69,13 +71,24 @@ export function createApp(config: Config) {
   api.get('/businesses/:id', async (req, res) => {
     res.json(await businesses.one(slug(req.params.id)));
   });
-  /** Registers a new business (its slug, for good) or changes one; its sign-in follows. */
+  /** Registers a new business: its slug, for good, is nobody else's; its sign-in follows. */
+  api.post('/businesses', async (req, res) => {
+    res.status(201).json(await businesses.register(slug(String(req.body?.id ?? '')), req.body));
+  });
+  /** Changes a business; its sign-in follows. */
   api.put('/businesses/:id', async (req, res) => {
     res.json(await businesses.save(slug(req.params.id), req.body));
   });
-  /** Gives someone roles in the business (owner, staff, coach); none: they no longer work for it. */
-  api.put('/businesses/:id/people', async (req, res) => {
-    res.json(await businesses.person(slug(req.params.id), req.body));
+  /** Its owners are the operator's to name; its coaches and staff the owners', in their back office. */
+  api.post('/businesses/:id/owners', async (req, res) => {
+    res.status(201).json(await businesses.addOwner(slug(req.params.id), req.body));
+  });
+  api.delete('/businesses/:id/owners/:user', async (req, res) => {
+    res.json(await businesses.removeOwner(slug(req.params.id), req.params.user));
+  });
+  api.post('/businesses/:id/owners/:user/invitation', async (req, res) => {
+    await businesses.inviteOwner(slug(req.params.id), req.params.user);
+    res.status(204).end();
   });
 
   /** The files of a business's brand: its portals serve them at /brand/{name} (logo, banners, favicon, colours, wording). */
@@ -105,8 +118,9 @@ export function createApp(config: Config) {
   api.get('/fees', async (req, res) => {
     const from = optionalDate(req.query.from);
     const to = optionalDate(req.query.to);
+    if (from && to && to < from) throw refused('PeriodInvalid');
     const fees = await invoicing.get('/platform/fees', { query: { from, to } })
-      .catch((f) => { throw relayDetail(f, 'The payments are temporarily unavailable.'); });
+      .catch(relayed('PaymentsUnavailable'));
     const names = new Map<string, string>();
     try {
       for (const t of await tenants.get<{ id: string; name: string }[]>('/tenants')) {
@@ -140,6 +154,6 @@ export function createApp(config: Config) {
 }
 
 function slug(id: string): string {
-  if (!SLUG.test(id)) throw problem(400, "A business's id is its slug: lower-case letters, digits and dashes.");
+  if (!SLUG.test(id)) throw refused('SlugInvalid');
   return id;
 }

@@ -11,20 +11,20 @@
 }
 
 @if (isNew() || business()) {
-  <form class="panel" (submit)="$event.preventDefault(); save()">
+  <form class="panel" data-business (submit)="$event.preventDefault(); save()">
     <div class="form">
       <label class="field"><span>{{ t('business.slug') }}</span>
-        <input [value]="draft().slug" (input)="set({ slug: $any($event.target).value })" [disabled]="!isNew()"
+        <input name="slug" [value]="draft().slug" (input)="set({ slug: $any($event.target).value })" [disabled]="!isNew()"
                pattern="[a-z0-9][a-z0-9-]*[a-z0-9]" [placeholder]="t('business.slugPlaceholder')" required>
       </label>
       <label class="field"><span>{{ t('business.name') }}</span>
-        <input [value]="draft().name" (input)="set({ name: $any($event.target).value })" required>
+        <input name="name" [value]="draft().name" (input)="set({ name: $any($event.target).value })" required>
       </label>
       <label class="field"><span>{{ t('businesses.currency') }}</span>
         <input [value]="draft().currency" (input)="set({ currency: $any($event.target).value })" maxlength="3" required>
       </label>
       <label class="field"><span>{{ t('businesses.status') }}</span>
-        <select (change)="set({ status: $any($event.target).value })">
+        <select name="status" (change)="set({ status: $any($event.target).value })">
           <option value="ACTIVE" [selected]="draft().status === 'ACTIVE'">{{ t('businesses.active') }}</option>
           <option value="SUSPENDED" [selected]="draft().status === 'SUSPENDED'">{{ t('business.suspendedClosed') }}</option>
         </select>
@@ -54,7 +54,7 @@
     @for (h of draft().hosts; track $index; let i = $index) {
       <div class="host-row">
         <label class="field"><span>{{ t('business.host') }}</span>
-          <input [value]="h.host" (input)="setHost(i, { host: $any($event.target).value })" [placeholder]="t('business.hostPlaceholder')">
+          <input name="host" [value]="h.host" (input)="setHost(i, { host: $any($event.target).value })" [placeholder]="t('business.hostPlaceholder')">
         </label>
         <label class="field"><span>{{ t('business.portal') }}</span>
           <select (change)="setHost(i, { portal: $any($event.target).value })">
@@ -69,7 +69,7 @@
     <div class="actions">
       <button type="submit" class="button is-primary" [disabled]="busy()">{{ isNew() ? t('business.register') : t('common.save') }}</button>
       @if (business(); as b) {
-        @if (!b.signIn) { <span class="badge is-caution">{{ t('business.signInMissing') }}</span> }
+        @if (b.signIn === false) { <span class="badge is-caution">{{ t('business.signInMissing') }}</span> }
       }
     </div>
   </form>
@@ -78,7 +78,10 @@
     <section class="panel">
       <h2>{{ t('brand.title') }}</h2>
       <p class="muted">{{ t('brand.intro') }}</p>
-      @if (files().length === 0) {
+      @if (filesUnread(); as message) {
+        <p class="message" role="alert" data-files-unread>{{ message }}
+          <button type="button" class="button" (click)="loadFiles(b.id)">{{ t('common.retry') }}</button></p>
+      } @else if (files().length === 0) {
         <p class="empty">{{ t('brand.none') }}</p>
       } @else {
         <table class="list brand-files">
@@ -147,52 +150,62 @@
 
     <section class="panel">
       <h2>{{ t('business.people') }}</h2>
-      @if (b.people.length === 0) {
-        <p class="empty">{{ t('business.nobody') }}</p>
+      @if (!b.people) {
+        <p class="message" role="alert" data-people-unread>{{ t('refusals.SignInUnavailable') }}
+          <button type="button" class="button" (click)="load(b.id)">{{ t('common.retry') }}</button></p>
       } @else {
-        <table class="list">
-          <thead><tr><th ptaSort="person" [sorting]="peopleSorting">{{ t('business.person') }}</th>@for (r of roles; track r) { <th [ptaSort]="r" [sorting]="peopleSorting">{{ label('roles', r) }}</th> }</tr></thead>
-          <tbody>
-            @for (p of people(); track p.id) {
-              <tr>
-                <td>{{ name(p) }} <span class="muted">{{ p.email }}</span>
-                  @if (p.pending) { <span class="badge is-caution">{{ t('business.invited') }}</span> }</td>
-                @for (r of roles; track r) {
-                  <td><input type="checkbox" [checked]="p.roles.includes(r)" [disabled]="busy()"
-                             [attr.aria-label]="t('business.roleOf', { role: label('roles', r), email: p.email ?? '' })"
-                             (change)="toggleRole(p, r, $any($event.target).checked)"></td>
-                }
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
+        <p class="muted">{{ t('business.peopleNote') }}</p>
+        @if (b.people.length === 0) {
+          <p class="empty">{{ t('business.nobody') }}</p>
+        } @else {
+          <table class="list" data-people>
+            <thead><tr><th ptaSort="person" [sorting]="peopleSorting">{{ t('business.person') }}</th><th ptaSort="roles" [sorting]="peopleSorting">{{ t('business.roles') }}</th><th></th></tr></thead>
+            <tbody>
+              @for (p of people(); track p.id) {
+                <tr>
+                  <td><strong>{{ name(p) }}</strong><div class="muted">{{ p.email }}</div></td>
+                  <td><div class="row-buttons">
+                    @for (r of p.roles; track r) { <span class="badge" [class.is-ok]="r === 'owner'">{{ label('roles', r) }}</span> }
+                    @if (p.pending) { <span class="badge is-caution">{{ t('business.invited') }}</span> }
+                  </div></td>
+                  <td>
+                    @if (p.roles.includes('owner')) {
+                      <div class="row-buttons">
+                        @if (p.pending) {
+                          <button type="button" class="button" [disabled]="busy()" (click)="inviteAgain(p)">{{ t('business.inviteAgain') }}</button>
+                        }
+                        <button type="button" class="button" [disabled]="busy()" (click)="removeOwner(p)"
+                                [attr.aria-label]="t('business.removeOwner', { email: p.email ?? '' })">{{ t('common.remove') }}</button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
 
-      <h3>{{ t('business.addSomeone') }}</h3>
-      <form class="form" (submit)="$event.preventDefault(); addPerson()">
-        <label class="field"><span>{{ t('business.email') }}</span>
-          <input type="email" [value]="person().email" (input)="setPerson({ email: $any($event.target).value })" required>
-        </label>
-        <label class="field"><span>{{ t('business.firstName') }}</span>
-          <input [value]="person().firstName" (input)="setPerson({ firstName: $any($event.target).value })">
-        </label>
-        <label class="field"><span>{{ t('business.lastName') }}</span>
-          <input [value]="person().lastName" (input)="setPerson({ lastName: $any($event.target).value })">
-        </label>
-        <fieldset class="field">
-          <legend>{{ t('business.roles') }}</legend>
-          @for (r of roles; track r) {
-            <label class="field inline"><input type="checkbox" [checked]="person().roles.includes(r)"
-                   (change)="toggleNewRole(r, $any($event.target).checked)" [attr.data-role]="r">{{ label('roles', r) }}</label>
-          }
-        </fieldset>
-        <div class="actions wide">
-          <button type="submit" class="button is-primary" [disabled]="busy() || person().roles.length === 0">{{ t('common.add') }}</button>
-          <span class="muted">{{ t('business.inviteNote') }}</span>
-        </div>
-      </form>
+        <h3>{{ t('business.addOwner') }}</h3>
+        <form class="form" data-add-owner (submit)="$event.preventDefault(); addOwner()">
+          <label class="field"><span>{{ t('business.email') }}</span>
+            <input type="email" name="email" [value]="owner().email" (input)="setOwner({ email: $any($event.target).value })" required>
+          </label>
+          <label class="field"><span>{{ t('business.firstName') }}</span>
+            <input name="firstName" [value]="owner().firstName" (input)="setOwner({ firstName: $any($event.target).value })">
+          </label>
+          <label class="field"><span>{{ t('business.lastName') }}</span>
+            <input name="lastName" [value]="owner().lastName" (input)="setOwner({ lastName: $any($event.target).value })">
+          </label>
+          <div class="actions wide">
+            <button type="submit" class="button is-primary" [disabled]="busy()">{{ t('business.addOwner') }}</button>
+            <span class="muted">{{ t('business.inviteNote') }}</span>
+          </div>
+        </form>
+      }
     </section>
   }
-} @else if (!error()) {
+} @else if (unread(); as message) {
+  <p class="message" role="alert">{{ message }} <button type="button" class="button" (click)="load(id()!)">{{ t('common.retry') }}</button></p>
+} @else {
   <p class="muted">{{ t('common.loading') }}</p>
 }

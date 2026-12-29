@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { problemDetail } from '../api';
 import { Key, LANG_NAMES, t, tp } from '../i18n/i18n';
 import {
-  BRAND_FILE, BRAND_FILES, BrandFile, brandFileName, Business, BusinessesService, BusinessInput, Host, LANGUAGES, OFFERINGS, Person, Portal, Role, ROLES,
+  BRAND_FILE, BRAND_FILES, BrandFile, brandFileName, Business, BusinessesService, BusinessInput, Host, LANGUAGES, OFFERINGS, Person, Portal, ROLES,
 } from './businesses.service';
 import { SortHeader, Sorting } from '../sort';
 
@@ -43,8 +43,8 @@ async function collect(entry: FileSystemEntry, into: File[]): Promise<void> {
 
 /**
  * A business: registering it (its slug, for good) or changing its name, status, currency, offer and the hosts of its
- * portals; its brand files (logo, banners, favicon, colours, wording); then the people working for it and their roles
- * (owner, staff, coach). Its sign-in follows.
+ * portals; its brand files (logo, banners, favicon, colours, wording); then who works for it, and its owners to add and
+ * remove (its coaches and staff are the owners' to manage). Its sign-in follows.
  */
 @Component({
   selector: 'pta-business-page',
@@ -63,10 +63,11 @@ export class BusinessPage {
   protected readonly draft = signal<BusinessInput & { slug: string }>({
     slug: '', name: '', status: 'ACTIVE', currency: 'CHF', offerings: [], hosts: [], languages: [...LANGUAGES], defaultLanguage: 'en',
   });
-  protected readonly person = signal<{ email: string; firstName: string; lastName: string; roles: Role[] }>({
-    email: '', firstName: '', lastName: '', roles: [],
-  });
+  protected readonly owner = signal({ email: '', firstName: '', lastName: '' });
   protected readonly files = signal<BrandFile[]>([]);
+  /** why the business, resp. its files, could not be read */
+  protected readonly unread = signal<string | null>(null);
+  protected readonly filesUnread = signal<string | null>(null);
   protected readonly upload = signal<{ name: string; file: File | null }>({ name: '', file: null });
   /** the file whose removal waits for a second click */
   protected readonly removing = signal<string | null>(null);
@@ -90,7 +91,7 @@ export class BusinessPage {
   protected readonly sortedFiles = computed(() => this.fileSorting.sort(this.files()));
   protected readonly peopleSorting = new Sorting<Person>('people', {
     person: (p) => [p.lastName, p.firstName].filter(Boolean).join(' ') || p.email,
-    ...Object.fromEntries(ROLES.map((r) => [r, (p: Person) => !p.roles.includes(r)])),
+    roles: (p) => ROLES.findIndex((r) => p.roles.includes(r)),
   }, { column: 'person' });
   protected readonly people = computed(() => this.peopleSorting.sort(this.business()?.people ?? []));
 
@@ -109,9 +110,28 @@ export class BusinessPage {
     effect(() => {
       const id = this.id();
       if (!id) return;
-      this.service.one(id).then(b => this.show(b)).catch(e => this.error.set(problemDetail(e)));
-      this.service.files(id).then(f => this.files.set(f)).catch(e => this.error.set(problemDetail(e)));
+      void this.load(id);
+      void this.loadFiles(id);
     });
+    const registered = this.service.registered;
+    this.service.registered = null;
+    if (registered) this.tellSaved(registered.name, registered.ready);
+  }
+
+  protected async load(id: string) {
+    this.unread.set(null);
+    await this.service.one(id).then(b => this.show(b)).catch(e => this.unread.set(problemDetail(e)));
+  }
+
+  protected async loadFiles(id: string) {
+    this.filesUnread.set(null);
+    await this.service.files(id).then(f => this.files.set(f)).catch(e => this.filesUnread.set(problemDetail(e)));
+  }
+
+  /** Saved; when its sign-in did not follow, what to do about it. */
+  private tellSaved(name: string, ready: boolean) {
+    if (ready) this.done.set(t('business.saved', { name }));
+    else this.error.set(t('business.savedNotReady', { name }));
   }
 
   private show(b: Business) {
@@ -144,41 +164,59 @@ export class BusinessPage {
   }
 
   protected async save() {
-    const { slug, ...input } = this.draft();
+    const { slug, ...draft } = this.draft();
+    const input = { ...draft, hosts: draft.hosts.filter(h => h.host.trim()) };
+    const before = this.business();
+    if (before?.status === 'ACTIVE' && input.status === 'SUSPENDED' && !confirm(t('business.confirmSuspend', { name: before.name }))) return;
     await this.run(async () => {
-      const saved = await this.service.save(slug.trim(), { ...input, hosts: input.hosts.filter(h => h.host.trim()) });
+      if (this.isNew()) {
+        const made = await this.service.register(slug.trim(), input);
+        // its own page says so
+        this.service.registered = { name: made.name, ready: made.signIn === true };
+        await this.router.navigate(['/businesses', made.id]);
+        return '';
+      }
+      const saved = await this.service.save(slug.trim(), input);
       this.show(saved);
-      if (this.isNew()) await this.router.navigate(['/businesses', saved.id]);
-      return t('business.saved', { name: saved.name });
+      this.tellSaved(saved.name, saved.signIn === true);
+      return this.done() ?? '';
     });
   }
 
-  protected setPerson(changes: Partial<{ email: string; firstName: string; lastName: string; roles: Role[] }>) {
-    this.person.update(p => ({ ...p, ...changes }));
+  protected setOwner(changes: Partial<{ email: string; firstName: string; lastName: string }>) {
+    this.owner.update(o => ({ ...o, ...changes }));
   }
 
-  protected toggleNewRole(role: Role, on: boolean) {
-    const roles = this.person().roles.filter(r => r !== role);
-    this.setPerson({ roles: on ? [...roles, role] : roles });
-  }
-
-  protected async addPerson() {
-    const p = this.person();
+  /** What is typed in the business's form stays: only who works for it is shown anew. */
+  protected async addOwner() {
+    const { email, ...name } = this.owner();
     await this.run(async () => {
-      this.show(await this.service.person(this.business()!.id, p));
-      this.person.set({ email: '', firstName: '', lastName: '', roles: [] });
-      return t('business.worksNow', { email: p.email });
+      const { business, told } = await this.service.addOwner(this.business()!.id, { email: email.trim(), ...name });
+      this.business.set(business);
+      this.owner.set({ email: '', firstName: '', lastName: '' });
+      if (told === false) this.error.set(t('business.ownerNotTold', { email }));
+      return told === false ? '' : t(told ? 'business.ownerInvited' : 'business.ownerKnown', { email });
     });
   }
 
-  /** Gives or takes a role from someone; without any role left, they no longer work for the business. */
-  protected async toggleRole(person: Person, role: Role, on: boolean) {
-    const roles = on ? [...person.roles, role] : person.roles.filter(r => r !== role);
+  protected async inviteAgain(person: Person) {
     await this.run(async () => {
-      this.show(await this.service.person(this.business()!.id, { email: person.email!, roles }));
-      return roles.length
-        ? t('business.hasRoles', { email: person.email!, roles: roles.map(r => this.label('roles', r)).join(', ') })
-        : t('business.leftBusiness', { email: person.email! });
+      await this.service.inviteAgain(this.business()!.id, person.id);
+      return t('business.invitedAgain', { email: person.email ?? '' });
+    });
+  }
+
+  protected async removeOwner(person: Person) {
+    const b = this.business()!;
+    if (b.people!.filter(p => p.roles.includes('owner')).length === 1) {
+      this.done.set(null);
+      this.error.set(t('refusals.LastOwner'));
+      return;
+    }
+    if (!confirm(t('business.confirmRemoveOwner', { email: person.email ?? '', name: b.name }))) return;
+    await this.run(async () => {
+      this.business.set(await this.service.removeOwner(b.id, person.id));
+      return t('business.ownerRemoved', { email: person.email ?? '' });
     });
   }
 
@@ -319,7 +357,7 @@ export class BusinessPage {
     this.error.set(null);
     this.done.set(null);
     try {
-      this.done.set(await work());
+      this.done.set(await work() || null);
     } catch (e) {
       this.error.set(problemDetail(e));
     } finally {
