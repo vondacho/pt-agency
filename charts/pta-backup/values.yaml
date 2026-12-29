@@ -1,0 +1,17 @@
+# Nothing secret here: everything the job needs to know but the database's address is in the Secret existingSecret
+# (deploy/secrets/pta-backup.example.env).
+image:
+  repository: ghcr.io/vondacho/pt-agency/pta-backup
+  tag: ""
+  pullPolicy: IfNotPresent
+existingSecret: pta-backup
+
+# UTC; not on the hour, when others start
+schedule: "17 */6 * * *"
+
+env: {}
+
+# the dumps and the PostgreSQL which proves them are in a temporary folder: about four times the databases' size
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { memory: 768Mi }

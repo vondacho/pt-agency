@@ -1,0 +1,54 @@
+name: ci-backup
+
+on:
+  push:
+    paths:
+      - 'pta-backup/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/actions/container-image/**'
+      - '.github/workflows/ci-backup.yml'
+    tags:
+      - 'v*.*.*-pta-backup'
+    branches:
+      - 'main'
+  workflow_dispatch:
+
+env:
+  MODULE_NAME: pta-backup
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+
+    steps:
+    - name: Checkout latest code
+      uses: actions/checkout@v4
+
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: '.nvmrc'
+        cache: 'npm'
+
+    - name: Install
+      run: npm ci
+
+    - name: Test, and play the scenarios
+      run: |
+        npm test -w ${{ env.MODULE_NAME }}
+        npm run test:acceptance -w ${{ env.MODULE_NAME }}
+
+    - name: Build
+      run: npm run build -w ${{ env.MODULE_NAME }}
+
+    - name: Image (built on every run; published from main and from the module's version tags)
+      uses: ./.github/actions/container-image
+      with:
+        module: ${{ env.MODULE_NAME }}

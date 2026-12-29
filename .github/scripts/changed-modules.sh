@@ -3,7 +3,7 @@
 set -euo pipefail
 
 services=(pta-common pta-storage pta-booking pta-customer pta-invoicing pta-shopping pta-tenant pta-training)
-node=(pta-portal-kit pta-admin-portal pta-backoffice-portal pta-coaches-portal pta-customers-portal pta-journeys)
+node=(pta-portal-kit pta-backup pta-admin-portal pta-backoffice-portal pta-coaches-portal pta-customers-portal pta-journeys)
 
 files=$(cat)
 changed() { grep -qE "^($1)" <<<"$files"; }
@@ -23,7 +23,7 @@ if changed 'pta-((invoicing|tenant)/doc|acceptance)/'; then files+=$'\npta-admin
 if changed 'pta-((booking|customer|invoicing|shopping|tenant)/doc|acceptance)/'; then files+=$'\npta-backoffice-portal/'; fi
 if changed 'pta-((booking|customer|invoicing|shopping|training)/doc|acceptance)/'; then files+=$'\npta-customers-portal/'; fi
 if changed 'pta-((booking|customer|invoicing|shopping|tenant|training)/doc|acceptance)/'; then files+=$'\npta-coaches-portal/'; fi
-if changed 'pta-acceptance/'; then files+=$'\npta-journeys/'; fi
+if changed 'pta-acceptance/'; then files+=$'\npta-journeys/\npta-backup/'; fi
 
 matrix() {
   local all=$1 list=() module

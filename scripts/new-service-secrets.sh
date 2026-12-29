@@ -7,11 +7,12 @@
 #   scripts/new-service-secrets.sh [folder]      default .env/secrets in the repository; a folder git does not
 #                                                ignore is refused
 #
-# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services,
+# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services, pta-backup.env and pta-backup.sql,
 # pta-<portal>-zitadel.env for the four portals, pta-schemas.sql. A file there already is kept. Then:
 #   1. run pta-schemas.sql in the database pta, as its owner (phpPgAdmin or psql);
 #   2. fill in the Stripe keys of pta-invoicing.env (test mode: sk_test_..., whsec_...);
 #      and PTA_SMTP_PASSWORD of pta-customer.env (the platform's mailbox, as given to Zitadel's setup);
+#      and the store and the public key of pta-backup.env (deploy/PLAYBOOK.md, section 8);
 #   3. create each Secret: kubectl -n pta create secret generic <name> --from-env-file=<folder>/<name>.env
 set -euo pipefail
 
@@ -57,6 +58,14 @@ for module in tenant shopping training customer booking invoicing; do
   fi
   echo "made $file"
 done
+# the backups' user reads everything, in every database of the server, and changes nothing
+file="$dir/pta-backup.env"
+if [[ -f "$file" ]]; then echo "kept $file"; else
+  password=$(secret)
+  sed "s/^PTA_BACKUP_DB_PASSWORD=$/&$password/" "$root/deploy/secrets/pta-backup.example.env" > "$file"
+  printf "create role backup login password '%s';\ngrant pg_read_all_data to backup;\n" "$password" > "$dir/pta-backup.sql"
+  echo "made $file and $dir/pta-backup.sql"
+fi
 # the portals: their Zitadel app's client id and secret (from the file Zitadel's setup wrote), a new session secret
 setups=("$dir"/zitadel-*.env)
 setup=${setups[0]}

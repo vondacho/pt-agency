@@ -1,0 +1,4 @@
+# Only what the image needs: the program in one file (npm run build first).
+*
+!dist/backup.mjs
+!dist/backup.mjs.map

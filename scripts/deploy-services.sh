@@ -6,8 +6,9 @@
 #   scripts/deploy-services.sh [module ...]
 #
 # [module ...]  nats, pta-tenant, pta-shopping, pta-training, pta-customer, pta-booking, pta-invoicing,
-#               pta-customers-portal, pta-backoffice-portal, pta-coaches-portal, pta-admin-portal; default all, in that
-#               order (NATS first: the services that publish or consume connect at start; the portals last)
+#               pta-customers-portal, pta-backoffice-portal, pta-coaches-portal, pta-admin-portal, pta-backup (a job,
+#               charts/pta-backup); default all, in that order (NATS first: the services that publish or consume
+#               connect at start; the portals last)
 #
 # Environment (besides KUBECONFIG, PTA_NAMESPACE, PTA_INSTANCE, PTA_INSTANCE_ENV: see scripts/k8s-lib.sh):
 #   PTA_IMAGE_TAG  one image tag for every service; default each one's last successful ci-<x> run on main
@@ -25,7 +26,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/scripts/k8s-lib.sh"
 all=(nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing
-  pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal)
+  pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-backup)
 nats_chart_version=2.15.3
 
 load_instance
@@ -54,6 +55,13 @@ for module in "${modules[@]}"; do
     continue
   fi
   tag=${PTA_IMAGE_TAG:-$(ci_tag "ci-${module#pta-}.yml")}
+  if [[ $module == pta-backup ]]; then
+    echo "--- pta-backup ($tag)"
+    check_secret pta-backup "$root/deploy/secrets/pta-backup.example.env"
+    helm upgrade --install pta-backup "$root/charts/pta-backup" --namespace "$namespace" -f "$values/pta-backup.yaml" --set image.tag="$tag"
+    kubectl -n "$namespace" get cronjob pta-backup
+    continue
+  fi
   if [[ $module != *-portal && ${PTA_IMAGE_VARIANT:-native} == native && $tag != *-native ]]; then
     tag=$tag-native
   fi

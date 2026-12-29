@@ -72,7 +72,7 @@ PTA_IMAGE_VARIANT=jvm scripts/deploy-services.sh pta-booking       # the JVM ima
 ```
 
 Modules: `nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing pta-customers-portal
-pta-backoffice-portal pta-coaches-portal pta-admin-portal`. The script checks the Secret's keys and waits until the
+pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-backup`. The script checks the Secret's keys and waits until the
 pods are ready; a service migrates its schema at its start.
 
 Zitadel and its sign-in pages: section 12.
@@ -226,24 +226,80 @@ kubectl exec -it pgtools -- psql -h $PTA_POSTGRESQL_HOST -U <admin> -d pta
 kubectl exec -it pgtools -- psql -h $PTA_POSTGRESQL_HOST -U <admin> -d pta -c '\dn'   # the services' schemas
 ```
 
-A backup, to this machine (databases: `pta` and `zitadel`) 🔎:
+### Backups
+
+The job `pta-backup` ([why so](../docs/architecture/0016-backups.md)) runs at 00:17, 06:17, 12:17 and 18:17 UTC. It reads `pta`
+and `zitadel`, restores each into an empty PostgreSQL of its own to prove it, encrypts it, and locks it in the S3 store: the
+first of each day for 30 days, the others for 7. 🔎
 
 ```sh
-db=pta; f=$db-$(date +%Y%m%d-%H%M).dump
-kubectl exec -it pgtools -- pg_dump -h $PTA_POSTGRESQL_HOST -U <admin> -Fc -f /tmp/$f $db
-kubectl exec pgtools -- pg_restore --list /tmp/$f | head            # it can be read
-kubectl cp pgtools:/tmp/$f ~/$f && ls -lh ~/$f
+kubectl get cronjob pta-backup -o 'custom-columns=LAST:.status.lastSuccessfulTime,SCHEDULE:.spec.schedule'   # under 6 hours ago
+kubectl get jobs -l app.kubernetes.io/name=pta-backup
+kubectl logs -l app.kubernetes.io/name=pta-backup --tail=20       # "restored, … rows", "kept as …"; or "FAILED", and why
+scripts/restore-backup.sh list                                    # what is in the store
 ```
 
-Restoring into a database of its own first, to look at it ✏️:
+One more, now ✏️ (before an upgrade, or a risky change):
 
 ```sh
-kubectl cp ~/<file> pgtools:/tmp/restore.dump
-kubectl exec -it pgtools -- createdb -h $PTA_POSTGRESQL_HOST -U <admin> pta_restored
-kubectl exec -it pgtools -- pg_restore -h $PTA_POSTGRESQL_HOST -U <admin> -d pta_restored /tmp/restore.dump
+j=backup-$(date +%H%M%S); kubectl create job --from=cronjob/pta-backup $j && kubectl wait --for=condition=complete --timeout=30m job/$j
+kubectl logs job/$j
 ```
 
-Over the live database ⚠️: stop the services first (section 4), and only after a fresh backup.
+**The key.** The cluster only has its public half: it writes backups it cannot read. The private half
+(`AGE-SECRET-KEY-…`) is in the password manager **and** on paper or a USB stick, elsewhere. Lost, no backup can be read again,
+by anybody. A new key (`age-keygen`) serves the backups made from then on: keep the former one 30 days more.
+`.env/secrets` is kept beside it: without its `masterkey`, Zitadel's backup is of no use.
+
+**Once, the first time** ✏️:
+
+1. A bucket **with Object Lock**, which can only be chosen when it is made, and an access to it.
+2. The key, on this machine (`brew install age`). Copy the line `AGE-SECRET-KEY-…` to both places, then delete the file:
+   ```sh
+   umask 077; age-keygen -o ~/pta-backup-key.txt        # shows the public key, age1…
+   ```
+3. `scripts/new-service-secrets.sh` makes `.env/secrets/pta-backup.env` and `pta-backup.sql` (it keeps the files there
+   already). Fill in the first: the store, its access, the public key.
+4. `scripts/check-backup-store.sh`: six `ok`. With one `WRONG`, stop there: this store does not protect the backups.
+5. The user `backup`, which reads everything and changes nothing, then the Secret:
+   ```sh
+   kubectl cp .env/secrets/pta-backup.sql pgtools:/tmp/backup.sql
+   kubectl exec -it pgtools -- psql -h $PTA_POSTGRESQL_HOST -U <admin> -d pta -v ON_ERROR_STOP=1 -f /tmp/backup.sql
+   kubectl exec pgtools -- rm /tmp/backup.sql
+   kubectl create secret generic pta-backup --from-env-file=.env/secrets/pta-backup.env
+   ```
+6. After `scripts/deploy-services.sh pta-backup`, one now (above), and its restore (below).
+
+### Restoring
+
+First beside the live database, which nothing here touches ✏️. The pod `pgtools` must be there (top of this section):
+
+```sh
+export PTA_POSTGRESQL_ADMIN=<admin>
+f=$(scripts/restore-backup.sh fetch pta)                          # the last one, or a name of the list; asks for the key
+scripts/restore-backup.sh load "$f" pta_restored                  # asks twice for the administrator's password
+kubectl exec -it pgtools -- psql -h $PTA_POSTGRESQL_HOST -U $PTA_POSTGRESQL_ADMIN -d pta_restored \
+  -c 'select count(*) as sessions, max(updated_at) as last_change from booking.session'
+rm "$f"                                                           # it holds everything about everyone
+```
+
+**Every three months**, this much, for both databases, then `drop database pta_restored`: a backup never restored is a hope.
+
+In place of the live one ⚠️, when it is lost or wrong. What happened since the backup is gone:
+
+```sh
+for m in pta-booking pta-customer pta-invoicing pta-shopping pta-tenant pta-training; do kubectl scale deploy/$m --replicas=0; done
+kubectl exec -it pgtools -- psql -h $PTA_POSTGRESQL_HOST -U $PTA_POSTGRESQL_ADMIN -d postgres \
+  -c 'alter database pta rename to pta_before' -c 'alter database pta_restored rename to pta'      # nothing is thrown away yet
+for m in pta-booking pta-customer pta-invoicing pta-shopping pta-tenant pta-training; do kubectl scale deploy/$m --replicas=1; done
+```
+
+For `zitadel`, the same with `deploy/pta-zitadel` and `deploy/pta-zitadel-login`. On a new server, first create the roles:
+`.env/secrets/pta-schemas.sql` without its `create schema` lines, and Zitadel's role; then load as `pta` and `zitadel`.
+
+Then look for what the platform no longer knows: the payments Stripe took since the backup (Dashboard → Payments, from
+its time on; a payment without its order in the back office's Payments is given back in Stripe), and tell the clients
+who booked since. Once all is well, `drop database pta_before`.
 
 ```sh
 kubectl delete pod pgtools                      # when done
@@ -393,6 +449,8 @@ demo/demo.sh remove <slug ...|all>   # ⚠️ content, accounts and the business
 ## Routine
 
 - **After each deployment**: section 1, then sign in once on the site concerned.
-- **Every week**: section 1, no message `unacked` for long (section 6), a backup of each database (section 8).
+- **Every week**: section 1, no message `unacked` for long (section 6), the last backup under 6 hours old (section 8).
 - **Every month**: the certificates' dates, `helm list`, GitHub's Dependabot alerts.
-- **Before any upgrade of Zitadel or PostgreSQL**: a backup of its database.
+- **Every three months**: a backup restored beside the live database, with the key (section 8).
+- **Before any upgrade of Zitadel or PostgreSQL**: one more backup, now (section 8). A new major version of PostgreSQL on the
+  server: first in `pta-backup/Dockerfile`, whose tools must be as recent.
