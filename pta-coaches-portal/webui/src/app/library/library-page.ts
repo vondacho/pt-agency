@@ -1,8 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { problemDetail } from '../api';
 import { Key, lang, t } from '../i18n/i18n';
+import { ExerciseReading } from './exercise-reading';
 import {
   Exercise, ExerciseInput, ExerciseLang, inLang, Level, LibraryService, pictureUrl, Search, Visibility, Vocabulary,
 } from './library.service';
@@ -20,7 +22,7 @@ type Tag = 'muscles' | 'patterns' | 'equipment' | 'goals' | 'contraindications';
  */
 @Component({
   selector: 'pta-library-page',
-  imports: [RouterLink],
+  imports: [ExerciseReading, NgTemplateOutlet, RouterLink],
   templateUrl: './library-page.html',
 })
 export class LibraryPage {
@@ -35,7 +37,14 @@ export class LibraryPage {
   protected readonly vocabulary = signal<Vocabulary | null>(null);
   protected readonly exercises = signal<Exercise[] | null>(null);
   protected readonly search = signal<Search>({ q: '', level: '', equipment: [], muscle: '', goal: '', visibility: '' });
-  protected readonly loadError = signal<string | null>(null);
+  /** Why the words exercises are described with, or the exercises, cannot be read: the rest of the page stays. */
+  protected readonly wordsError = signal<string | null>(null);
+  protected readonly listError = signal<string | null>(null);
+  /** The searches made: only the last one's answer counts. */
+  private searches = 0;
+
+  /** Another business's exercise, read in full. */
+  protected readonly reading = signal<Exercise | null>(null);
 
   /** The exercise being written: a new one (no id) or one of the library. */
   protected readonly editing = signal<(ExerciseInput & { id?: string; pictures?: Exercise['pictures'] }) | null>(null);
@@ -53,29 +62,48 @@ export class LibraryPage {
   });
 
   constructor() {
-    this.service.vocabulary()
-      .then(v => {
-        this.vocabulary.set(v);
-        const mine = lang() as ExerciseLang;
-        if (v.languages.includes(mine)) this.writing.set(mine);
-      })
-      .catch(e => this.loadError.set(problemDetail(e)));
+    this.loadWords();
     this.load();
   }
 
+  private loadWords() {
+    this.service.vocabulary()
+      .then(v => {
+        this.vocabulary.set(v);
+        this.wordsError.set(null);
+        const mine = lang() as ExerciseLang;
+        if (v.languages.includes(mine)) this.writing.set(mine);
+      })
+      .catch(e => this.wordsError.set(problemDetail(e)));
+  }
+
   protected load() {
+    const search = ++this.searches;
     this.service.find(this.search())
-      .then(list => this.exercises.set(list))
-      .catch(e => this.loadError.set(problemDetail(e)));
+      .then(list => {
+        if (search !== this.searches) return;
+        this.exercises.set(list);
+        this.listError.set(null);
+      })
+      .catch(e => {
+        if (search === this.searches) this.listError.set(problemDetail(e));
+      });
+  }
+
+  protected tryAgain() {
+    if (!this.vocabulary()) this.loadWords();
+    if (this.listError()) this.load();
   }
 
   /** Stops using another business's exercise: it leaves the library, theirs stays. */
   protected async stopUsing(x: Exercise) {
+    this.error.set(null);
     try {
       await this.service.remove(x.id);
+      this.reading.set(null);
       this.load();
     } catch (e) {
-      this.loadError.set(problemDetail(e));
+      this.error.set(problemDetail(e));
     }
   }
 
@@ -92,6 +120,13 @@ export class LibraryPage {
   protected clear() {
     this.search.set({ q: '', level: '', equipment: [], muscle: '', goal: '', visibility: '' });
     this.load();
+  }
+
+  /** Opens one: the library's own to change it, another business's to read it. */
+  protected open(x: Exercise) {
+    this.error.set(null);
+    if (x.owner) this.reading.set(x);
+    else this.edit(x);
   }
 
   // the words of the vocabulary, in the portal's language
@@ -211,6 +246,7 @@ export class LibraryPage {
   protected async removePicture(name: string) {
     const e = this.editing();
     if (!e?.id) return;
+    this.error.set(null);
     try {
       await this.service.removePicture(e.id, name);
       this.change(x => (x.pictures = (x.pictures ?? []).filter(p => p.name !== name)));

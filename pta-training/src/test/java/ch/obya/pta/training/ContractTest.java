@@ -36,17 +36,23 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import io.smallrye.mutiny.Uni;
+import io.vertx.mutiny.sqlclient.Pool;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
+import ch.obya.pta.training.application.AdoptionRepository;
 import ch.obya.pta.training.application.AnamnesisRepository;
+import ch.obya.pta.training.application.ExerciseRepository;
 import ch.obya.pta.training.application.PackRepository;
 import ch.obya.pta.training.application.ProgramRepository;
+import ch.obya.pta.training.domain.Adoption;
 import ch.obya.pta.training.domain.Anamnesis;
+import ch.obya.pta.training.domain.Exercise;
 import ch.obya.pta.training.domain.Pack;
+import ch.obya.pta.training.domain.Picture;
 import ch.obya.pta.training.domain.Program;
 import ch.obya.pta.training.domain.Vocabulary;
 
@@ -188,6 +194,91 @@ class ContractTest {
         in_fabiens(() -> programs.eraseOf(HUGO));
     }
 
+    @Inject
+    ExerciseRepository exercises;
+    @Inject
+    AdoptionRepository adoptions;
+    @Inject
+    Pool pool;
+
+    private static final String EXERCISE = "70000000-0000-0000-0000-0000000000";
+    private static final UUID PLANK = UUID.fromString(EXERCISE + "05");
+    private static final UUID SALSA = UUID.fromString(EXERCISE + "11");
+    private static final UUID CUMBIA = UUID.fromString(EXERCISE + "12");
+    private static final UUID WALL_SIT = UUID.fromString(EXERCISE + "51");
+    private static final UUID COPY = UUID.fromString(EXERCISE + "61");
+
+    private Exercise plank;
+    private Exercise salsa;
+    private Exercise cumbia;
+
+    /** Lucia's salsa step has pictures and her cumbia is shared; then what the example tells of Fabien's library, on both sides. */
+    private void library_as_told(String example) {
+        library_as_before();
+        if (salsa == null) {
+            plank = tenants.run(TenantId.of("fabien-gerard"), () -> exercises.findOne(PLANK)).await().atMost(Duration.ofSeconds(10));
+            salsa = tenants.run(TenantId.of("lucia-nunez"), () -> exercises.findOne(SALSA)).await().atMost(Duration.ofSeconds(10));
+            cumbia = tenants.run(TenantId.of("lucia-nunez"), () -> exercises.findOne(CUMBIA)).await().atMost(Duration.ofSeconds(10));
+        }
+        var pictured = salsa.withPictures(List.of(new Picture("salsa-1.webp", "image/webp", 2048), new Picture("salsa-2.webp", "image/webp", 2048)));
+        in_lucias(() -> exercises.save(pictured));
+        if (!example.contains("cumbia")) in_lucias(() -> exercises.save(seen(CUMBIA, cumbia, Vocabulary.Visibility.SHARED, List.of())));
+        var at = Instant.parse("2026-12-01T10:00:00Z");
+        in_fabiens(() -> exercises.save(new Exercise(WALL_SIT, Map.of("en", "Wall sit", "fr", "La chaise"), Map.of(),
+                Map.of("en", "Back flat against the wall\nThighs level with the floor\nBreathe and hold"), null, Vocabulary.Level.BEGINNER,
+                Set.of(Vocabulary.Muscle.QUADRICEPS), Set.of(Vocabulary.Pattern.ISOMETRIC), Set.of(), Set.of(Vocabulary.Goal.ENDURANCE),
+                Set.of(Vocabulary.Contraindication.KNEE), Vocabulary.Visibility.PRIVATE, "c0000000-0000-0000-0000-000000000002",
+                List.of(new Picture("wall-sit-1.webp", "image/webp", 2048)), at)));
+        var played = MICROCKS.getRestMockEndpoint(API, VERSION);
+        call(played, "DELETE /exercises/{id}", example("DELETE /exercises/{id}", "Marco removes the wall sit"));
+        switch (example) {
+            case "The library has what Marco wrote" -> call(played, "POST /exercises", example("POST /exercises", "Marco writes the wall sit"));
+            case "The library uses Lucia's salsa step", "The salsa step is used already", "The library stops using Lucia's salsa step", "DELETE /exercises/{id}" -> {
+                in_fabiens(() -> adoptions.add(new Adoption(SALSA, "lucia-nunez", Adoption.Kind.USE, SALSA, at)));
+                call(played, "POST /marketplace/{id}/use", example("POST /marketplace/{id}/use", "Marco uses Lucia's salsa step"));
+            }
+            case "The library has a copy of Lucia's salsa step", "The salsa step is copied already" -> {
+                in_fabiens(() -> exercises.save(seen(COPY, pictured, Vocabulary.Visibility.PRIVATE, pictured.pictures())));
+                in_fabiens(() -> adoptions.add(new Adoption(COPY, "lucia-nunez", Adoption.Kind.COPY, SALSA, at)));
+                call(played, "POST /marketplace/{id}/copy", example("POST /marketplace/{id}/copy", "Marco copies Lucia's salsa step"));
+            }
+            case "The library has the exercise it bought" -> {
+                for (var base : List.of(played, service.toString().replaceAll("/$", ""))) {
+                    RestAssured.given().header("X-PTA-Tenant", "fabien-gerard").contentType("application/json")
+                            .body("{\"pack\":\"73000000-0000-0000-0000-000000000011\",\"order\":\"0d000000-0000-0000-0000-000000000003\"}")
+                            .post(base + "/licences").then().statusCode(200);
+                }
+            }
+            case "Lucia shares the cumbia no more" -> call(played, "POST /marketplace/{id}/use", example("POST /marketplace/{id}/use", "The cumbia is no longer shared"));
+            default -> { }
+        }
+    }
+
+    private static Exercise seen(UUID id, Exercise x, Vocabulary.Visibility visibility, List<Picture> pictures) {
+        return new Exercise(id, x.name(), x.description(), x.instructions(), x.videoUrl(), x.level(), x.muscles(), x.patterns(), x.equipment(), x.goals(),
+                x.contraindications(), visibility, id.equals(COPY) ? "c0000000-0000-0000-0000-000000000002" : x.author(), pictures, x.updatedAt());
+    }
+
+    /** As it was seeded: neither the next example nor the other tests see what these told. */
+    @AfterEach
+    void library_as_before() {
+        if (salsa == null) return;
+        in_lucias(() -> exercises.save(salsa));
+        in_lucias(() -> exercises.save(cumbia));
+        in_fabiens(() -> exercises.save(plank));
+        in_fabiens(() -> adoptions.removeUse(SALSA));
+        var all = tenants.run(TenantId.of("fabien-gerard"), () -> exercises.find(ExerciseRepository.Search.all())).await().atMost(Duration.ofSeconds(10));
+        for (var one : all) {
+            if (List.of("Wall sit", "Salsa basic step").contains(one.nameIn("en"))) in_fabiens(() -> exercises.remove(one.id()).flatMap(x -> adoptions.forget(one.id())));
+        }
+        // a pack is bought for good
+        pool.query("DELETE FROM training.licence WHERE tenant_id = 'fabien-gerard'").execute().await().atMost(Duration.ofSeconds(10));
+    }
+
+    private static Example example(String operation, String name) {
+        return operations().get(operation).get(name);
+    }
+
     private static Anamnesis profile(UUID client, int version, Vocabulary.Goal goal, Vocabulary.Level level, int weekly, int minutes,
                                      Set<Vocabulary.Equipment> equipment, String notes, Anamnesis.Review review) {
         var at = Instant.parse("2026-12-01T18:00:00Z");
@@ -210,6 +301,7 @@ class ContractTest {
         return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
             profiles_as_told();
             programmes_as_told();
+            library_as_told(operation.startsWith("POST /marketplace") ? "The cumbia is no longer shared" : operation);
             Testcontainers.exposeHostPorts(service.getPort());
             var result = MICROCKS.testEndpoint(new TestRequest.Builder()
                     .serviceId(API + ":" + VERSION)
@@ -239,6 +331,7 @@ class ContractTest {
                     sold();
                     profiles_as_told();
                     programmes_as_told();
+                    library_as_told(example.getKey());
                     then_by_example(example.getKey());
                     var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
                     var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
@@ -249,6 +342,10 @@ class ContractTest {
                     if (List.of("Julien sends new answers", "Julien's new answers wait for his coach").contains(example.getKey())) ((ObjectNode) said).remove("submittedAt");
                     if (said.path("review").has("at") && said.get("customer").asString().equals(JULIEN.toString())) ((ObjectNode) said.get("review")).remove("at");
                     if (said.has("updatedAt")) ((ObjectNode) said).remove("updatedAt");
+                    if (example.getKey().equals("Marco adds a picture of the wall sit")) ((ObjectNode) said).remove("name");
+                    if (Set.of("POST /exercises", "POST /marketplace/{id}/copy").contains(operation.getKey())) ((ObjectNode) said).remove("id");
+                    // only the names of the pictures are told here: there is no file to copy
+                    if (example.getKey().equals("Marco copies Lucia's salsa step")) ((ObjectNode) said).remove("pictures");
                     if (operation.getKey().startsWith("POST /programs") && said.has("id")) ((ObjectNode) said).remove("id");
                     if (example.getKey().equals("Bob sends his answers")) assertThat(((ObjectNode) said).remove("submittedAt")).isNotNull();
                     if (example.getKey().equals("Hugo bought Strength basics")) assertThat(((ObjectNode) said.get(0)).remove("at")).isNotNull();
@@ -279,7 +376,8 @@ class ContractTest {
             else query.put(p.getKey(), p.getValue());
         }
         var request = RestAssured.given().headers(example.headers()).queryParams(query);
-        if (example.body() != null) request.contentType("application/json").body(JSON.writeValueAsString(example.body()));
+        if (example.body() instanceof String picture) request.body(picture.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        else if (example.body() != null) request.contentType("application/json").body(JSON.writeValueAsString(example.body()));
         return request.request(method, base + path);
     }
 

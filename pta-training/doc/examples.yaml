@@ -74,7 +74,7 @@ operations:
       response:
         status: '200'
         mediaType: application/json
-        body: { levels: [BEGINNER, INTERMEDIATE, ADVANCED], goals: [STRENGTH, HYPERTROPHY, ENDURANCE, CARDIO, MOBILITY, BALANCE, REHAB, WEIGHT_LOSS, COORDINATION], equipment: [NONE, MAT, DUMBBELLS, KETTLEBELL, BARBELL, BANDS, TRX, BENCH, PULL_UP_BAR, BOX, BALL, MACHINE], contraindications: [KNEE, LOWER_BACK, SHOULDER, NECK, HIP, ANKLE, WRIST, PREGNANCY, HYPERTENSION, HEART, OSTEOPOROSIS], questions: [HEART_OR_BLOOD_PRESSURE, CHEST_PAIN, DIZZINESS, CHRONIC_CONDITION, MEDICATION, BONE_OR_JOINT, SUPERVISED_ONLY] }
+        body: { levels: [BEGINNER, INTERMEDIATE, ADVANCED], muscles: [CHEST, BACK, SHOULDERS, ARMS, CORE, GLUTES, QUADRICEPS, HAMSTRINGS, CALVES, FULL_BODY], patterns: [SQUAT, HINGE, LUNGE, PUSH, PULL, CARRY, ROTATION, LOCOMOTION, ISOMETRIC, DANCE], visibilities: [PRIVATE, SHARED, FOR_SALE], languages: [fr, en, de, es, pt], goals: [STRENGTH, HYPERTROPHY, ENDURANCE, CARDIO, MOBILITY, BALANCE, REHAB, WEIGHT_LOSS, COORDINATION], equipment: [NONE, MAT, DUMBBELLS, KETTLEBELL, BARBELL, BANDS, TRX, BENCH, PULL_UP_BAR, BOX, BALL, MACHINE], contraindications: [KNEE, LOWER_BACK, SHOULDER, NECK, HIP, ANKLE, WRIST, PREGNANCY, HYPERTENSION, HEART, OSTEOPOROSIS], questions: [HEART_OR_BLOOD_PRESSURE, CHEST_PAIN, DIZZINESS, CHRONIC_CONDITION, MEDICATION, BONE_OR_JOINT, SUPERVISED_ONLY] }
   'GET /customers/{customer}/anamnesis':
     Alice's profile was reviewed, for sessions of 40 minutes:
       request:
@@ -375,12 +375,244 @@ operations:
         status: '200'
         mediaType: application/json
         body:
-          - { id: 70000000-0000-0000-0000-000000000003, name: { en: "Push-up", fr: "Pompe" }, description: { en: "The classic: body in a line, chest to the floor." }, level: BEGINNER, patterns: [PUSH], equipment: [NONE], contraindications: [WRIST, SHOULDER], pictures: [] }
-          - { id: 70000000-0000-0000-0000-000000000001, name: { en: "Goblet squat", fr: "Squat goblet" }, description: { en: "Squat holding a dumbbell against the chest." }, level: BEGINNER, patterns: [SQUAT], equipment: [DUMBBELLS], contraindications: [KNEE], pictures: [] }
-          - { id: 70000000-0000-0000-0000-000000000002, name: { en: "Romanian deadlift", fr: "Soulevé de terre roumain" }, description: { en: "Hip hinge with a barbell, knees softly bent." }, level: INTERMEDIATE, patterns: [HINGE], equipment: [BARBELL], contraindications: [LOWER_BACK], pictures: [] }
-          - { id: 70000000-0000-0000-0000-000000000004, name: { en: "Pull-up", fr: "Traction" }, description: { en: "Pull the body up to the bar, chin over it." }, level: ADVANCED, patterns: [PULL], equipment: [PULL_UP_BAR], contraindications: [SHOULDER], pictures: [] }
-          - { id: 70000000-0000-0000-0000-000000000005, name: { en: "Plank", fr: "Gainage" }, description: { en: "Hold the body in a line on the forearms." }, level: BEGINNER, patterns: [ISOMETRIC], equipment: [MAT], contraindications: [PREGNANCY], pictures: [] }
-          - { id: 70000000-0000-0000-0000-000000000006, name: { en: "Farmer's carry", fr: "Marche du fermier" }, description: { en: "Walk tall with a heavy weight in each hand." }, level: INTERMEDIATE, patterns: [CARRY], equipment: [DUMBBELLS], contraindications: [LOWER_BACK, HYPERTENSION], pictures: [] }
+          - {"id": "70000000-0000-0000-0000-000000000003", "name": {"en": "Push-up", "fr": "Pompe"}, "description": {"en": "The classic: body in a line, chest to the floor."}, "instructions": {"en": "Hands under the shoulders\nBody in a straight line\nLower the chest to the floor\nPush back up"}, "level": "BEGINNER", "muscles": ["CHEST", "ARMS", "CORE"], "patterns": ["PUSH"], "equipment": ["NONE"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["WRIST", "SHOULDER"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000001", "name": {"en": "Goblet squat", "fr": "Squat goblet"}, "description": {"en": "Squat holding a dumbbell against the chest."}, "instructions": {"en": "Feet shoulder-width apart\nHold the weight against the chest, elbows down\nSit back and down, chest up\nPush through the heels to stand"}, "videoUrl": "https://www.youtube.com/watch?v=MeIiIdhvXT4", "level": "BEGINNER", "muscles": ["QUADRICEPS", "GLUTES", "CORE"], "patterns": ["SQUAT"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "HYPERTROPHY"], "contraindications": ["KNEE"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000002", "name": {"en": "Romanian deadlift", "fr": "Soulevé de terre roumain"}, "description": {"en": "Hip hinge with a barbell, knees softly bent."}, "instructions": {"en": "Hold the bar at hip height\nPush the hips back, bar close to the legs\nStop when the back would round\nDrive the hips forward to stand"}, "level": "INTERMEDIATE", "muscles": ["HAMSTRINGS", "GLUTES", "BACK"], "patterns": ["HINGE"], "equipment": ["BARBELL"], "goals": ["STRENGTH"], "contraindications": ["LOWER_BACK"], "visibility": "FOR_SALE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000004", "name": {"en": "Pull-up", "fr": "Traction"}, "description": {"en": "Pull the body up to the bar, chin over it."}, "instructions": {"en": "Hang with straight arms, hands shoulder-width\nPull the chest to the bar\nLower slowly"}, "level": "ADVANCED", "muscles": ["BACK", "ARMS"], "patterns": ["PULL"], "equipment": ["PULL_UP_BAR"], "goals": ["STRENGTH"], "contraindications": ["SHOULDER"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000005", "name": {"en": "Plank", "fr": "Gainage"}, "description": {"en": "Hold the body in a line on the forearms."}, "instructions": {"en": "Forearms under the shoulders\nBody in a straight line, glutes tight\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["CORE"], "patterns": ["ISOMETRIC"], "equipment": ["MAT"], "goals": ["STRENGTH", "BALANCE"], "contraindications": ["PREGNANCY"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000006", "name": {"en": "Farmer's carry", "fr": "Marche du fermier"}, "description": {"en": "Walk tall with a heavy weight in each hand."}, "instructions": {"en": "Pick up the weights with a flat back\nWalk with short steps, shoulders down\nPut them down with a flat back"}, "level": "INTERMEDIATE", "muscles": ["FULL_BODY", "CORE"], "patterns": ["CARRY"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["LOWER_BACK", "HYPERTENSION"], "visibility": "FOR_SALE", "pictures": []}
+    What needs a mat:
+      request:
+        parameters:
+          equipment: MAT
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - {"id": "70000000-0000-0000-0000-000000000005", "name": {"en": "Plank", "fr": "Gainage"}, "description": {"en": "Hold the body in a line on the forearms."}, "instructions": {"en": "Forearms under the shoulders\nBody in a straight line, glutes tight\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["CORE"], "patterns": ["ISOMETRIC"], "equipment": ["MAT"], "goals": ["STRENGTH", "BALANCE"], "contraindications": ["PREGNANCY"], "visibility": "PRIVATE", "pictures": []}
+    Nothing is called zumba:
+      request:
+        parameters:
+          q: zumba
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+    The library has what Marco wrote:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - {"id": "70000000-0000-0000-0000-000000000003", "name": {"en": "Push-up", "fr": "Pompe"}, "description": {"en": "The classic: body in a line, chest to the floor."}, "instructions": {"en": "Hands under the shoulders\nBody in a straight line\nLower the chest to the floor\nPush back up"}, "level": "BEGINNER", "muscles": ["CHEST", "ARMS", "CORE"], "patterns": ["PUSH"], "equipment": ["NONE"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["WRIST", "SHOULDER"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000001", "name": {"en": "Goblet squat", "fr": "Squat goblet"}, "description": {"en": "Squat holding a dumbbell against the chest."}, "instructions": {"en": "Feet shoulder-width apart\nHold the weight against the chest, elbows down\nSit back and down, chest up\nPush through the heels to stand"}, "videoUrl": "https://www.youtube.com/watch?v=MeIiIdhvXT4", "level": "BEGINNER", "muscles": ["QUADRICEPS", "GLUTES", "CORE"], "patterns": ["SQUAT"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "HYPERTROPHY"], "contraindications": ["KNEE"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000002", "name": {"en": "Romanian deadlift", "fr": "Soulevé de terre roumain"}, "description": {"en": "Hip hinge with a barbell, knees softly bent."}, "instructions": {"en": "Hold the bar at hip height\nPush the hips back, bar close to the legs\nStop when the back would round\nDrive the hips forward to stand"}, "level": "INTERMEDIATE", "muscles": ["HAMSTRINGS", "GLUTES", "BACK"], "patterns": ["HINGE"], "equipment": ["BARBELL"], "goals": ["STRENGTH"], "contraindications": ["LOWER_BACK"], "visibility": "FOR_SALE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000004", "name": {"en": "Pull-up", "fr": "Traction"}, "description": {"en": "Pull the body up to the bar, chin over it."}, "instructions": {"en": "Hang with straight arms, hands shoulder-width\nPull the chest to the bar\nLower slowly"}, "level": "ADVANCED", "muscles": ["BACK", "ARMS"], "patterns": ["PULL"], "equipment": ["PULL_UP_BAR"], "goals": ["STRENGTH"], "contraindications": ["SHOULDER"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000005", "name": {"en": "Plank", "fr": "Gainage"}, "description": {"en": "Hold the body in a line on the forearms."}, "instructions": {"en": "Forearms under the shoulders\nBody in a straight line, glutes tight\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["CORE"], "patterns": ["ISOMETRIC"], "equipment": ["MAT"], "goals": ["STRENGTH", "BALANCE"], "contraindications": ["PREGNANCY"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000006", "name": {"en": "Farmer's carry", "fr": "Marche du fermier"}, "description": {"en": "Walk tall with a heavy weight in each hand."}, "instructions": {"en": "Pick up the weights with a flat back\nWalk with short steps, shoulders down\nPut them down with a flat back"}, "level": "INTERMEDIATE", "muscles": ["FULL_BODY", "CORE"], "patterns": ["CARRY"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["LOWER_BACK", "HYPERTENSION"], "visibility": "FOR_SALE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000051", "name": {"en": "Wall sit", "fr": "La chaise"}, "description": {}, "instructions": {"en": "Back flat against the wall\nThighs level with the floor\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["QUADRICEPS"], "patterns": ["ISOMETRIC"], "equipment": ["NONE"], "goals": ["ENDURANCE"], "contraindications": ["KNEE"], "visibility": "PRIVATE", "pictures": [{"name": "wall-sit-1.webp", "contentType": "image/webp", "size": 2048}], "author": "c0000000-0000-0000-0000-000000000002"}
+    The library uses Lucia's salsa step:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - {"id": "70000000-0000-0000-0000-000000000003", "name": {"en": "Push-up", "fr": "Pompe"}, "description": {"en": "The classic: body in a line, chest to the floor."}, "instructions": {"en": "Hands under the shoulders\nBody in a straight line\nLower the chest to the floor\nPush back up"}, "level": "BEGINNER", "muscles": ["CHEST", "ARMS", "CORE"], "patterns": ["PUSH"], "equipment": ["NONE"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["WRIST", "SHOULDER"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000001", "name": {"en": "Goblet squat", "fr": "Squat goblet"}, "description": {"en": "Squat holding a dumbbell against the chest."}, "instructions": {"en": "Feet shoulder-width apart\nHold the weight against the chest, elbows down\nSit back and down, chest up\nPush through the heels to stand"}, "videoUrl": "https://www.youtube.com/watch?v=MeIiIdhvXT4", "level": "BEGINNER", "muscles": ["QUADRICEPS", "GLUTES", "CORE"], "patterns": ["SQUAT"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "HYPERTROPHY"], "contraindications": ["KNEE"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000002", "name": {"en": "Romanian deadlift", "fr": "Soulevé de terre roumain"}, "description": {"en": "Hip hinge with a barbell, knees softly bent."}, "instructions": {"en": "Hold the bar at hip height\nPush the hips back, bar close to the legs\nStop when the back would round\nDrive the hips forward to stand"}, "level": "INTERMEDIATE", "muscles": ["HAMSTRINGS", "GLUTES", "BACK"], "patterns": ["HINGE"], "equipment": ["BARBELL"], "goals": ["STRENGTH"], "contraindications": ["LOWER_BACK"], "visibility": "FOR_SALE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000004", "name": {"en": "Pull-up", "fr": "Traction"}, "description": {"en": "Pull the body up to the bar, chin over it."}, "instructions": {"en": "Hang with straight arms, hands shoulder-width\nPull the chest to the bar\nLower slowly"}, "level": "ADVANCED", "muscles": ["BACK", "ARMS"], "patterns": ["PULL"], "equipment": ["PULL_UP_BAR"], "goals": ["STRENGTH"], "contraindications": ["SHOULDER"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000005", "name": {"en": "Plank", "fr": "Gainage"}, "description": {"en": "Hold the body in a line on the forearms."}, "instructions": {"en": "Forearms under the shoulders\nBody in a straight line, glutes tight\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["CORE"], "patterns": ["ISOMETRIC"], "equipment": ["MAT"], "goals": ["STRENGTH", "BALANCE"], "contraindications": ["PREGNANCY"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000006", "name": {"en": "Farmer's carry", "fr": "Marche du fermier"}, "description": {"en": "Walk tall with a heavy weight in each hand."}, "instructions": {"en": "Pick up the weights with a flat back\nWalk with short steps, shoulders down\nPut them down with a flat back"}, "level": "INTERMEDIATE", "muscles": ["FULL_BODY", "CORE"], "patterns": ["CARRY"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["LOWER_BACK", "HYPERTENSION"], "visibility": "FOR_SALE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000011", "name": {"en": "Salsa basic step", "fr": "Pas de base salsa"}, "description": {"en": "The salsa basic, forward and back, to the beat."}, "instructions": {"en": "Step forward with the left foot on 1\nShift weight on 2 and 3\nStep back with the right on 5, shift on 6 and 7"}, "videoUrl": "https://vimeo.com/76979871", "level": "BEGINNER", "muscles": ["FULL_BODY"], "patterns": ["DANCE"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION"], "contraindications": [], "visibility": "SHARED", "pictures": [{"name": "salsa-1.webp", "contentType": "image/webp", "size": 2048}, {"name": "salsa-2.webp", "contentType": "image/webp", "size": 2048}], "owner": "lucia-nunez", "licensed": false}
+    The library has the exercise it bought:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - {"id": "70000000-0000-0000-0000-000000000003", "name": {"en": "Push-up", "fr": "Pompe"}, "description": {"en": "The classic: body in a line, chest to the floor."}, "instructions": {"en": "Hands under the shoulders\nBody in a straight line\nLower the chest to the floor\nPush back up"}, "level": "BEGINNER", "muscles": ["CHEST", "ARMS", "CORE"], "patterns": ["PUSH"], "equipment": ["NONE"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["WRIST", "SHOULDER"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000001", "name": {"en": "Goblet squat", "fr": "Squat goblet"}, "description": {"en": "Squat holding a dumbbell against the chest."}, "instructions": {"en": "Feet shoulder-width apart\nHold the weight against the chest, elbows down\nSit back and down, chest up\nPush through the heels to stand"}, "videoUrl": "https://www.youtube.com/watch?v=MeIiIdhvXT4", "level": "BEGINNER", "muscles": ["QUADRICEPS", "GLUTES", "CORE"], "patterns": ["SQUAT"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "HYPERTROPHY"], "contraindications": ["KNEE"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000002", "name": {"en": "Romanian deadlift", "fr": "Soulevé de terre roumain"}, "description": {"en": "Hip hinge with a barbell, knees softly bent."}, "instructions": {"en": "Hold the bar at hip height\nPush the hips back, bar close to the legs\nStop when the back would round\nDrive the hips forward to stand"}, "level": "INTERMEDIATE", "muscles": ["HAMSTRINGS", "GLUTES", "BACK"], "patterns": ["HINGE"], "equipment": ["BARBELL"], "goals": ["STRENGTH"], "contraindications": ["LOWER_BACK"], "visibility": "FOR_SALE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000004", "name": {"en": "Pull-up", "fr": "Traction"}, "description": {"en": "Pull the body up to the bar, chin over it."}, "instructions": {"en": "Hang with straight arms, hands shoulder-width\nPull the chest to the bar\nLower slowly"}, "level": "ADVANCED", "muscles": ["BACK", "ARMS"], "patterns": ["PULL"], "equipment": ["PULL_UP_BAR"], "goals": ["STRENGTH"], "contraindications": ["SHOULDER"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000005", "name": {"en": "Plank", "fr": "Gainage"}, "description": {"en": "Hold the body in a line on the forearms."}, "instructions": {"en": "Forearms under the shoulders\nBody in a straight line, glutes tight\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["CORE"], "patterns": ["ISOMETRIC"], "equipment": ["MAT"], "goals": ["STRENGTH", "BALANCE"], "contraindications": ["PREGNANCY"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000006", "name": {"en": "Farmer's carry", "fr": "Marche du fermier"}, "description": {"en": "Walk tall with a heavy weight in each hand."}, "instructions": {"en": "Pick up the weights with a flat back\nWalk with short steps, shoulders down\nPut them down with a flat back"}, "level": "INTERMEDIATE", "muscles": ["FULL_BODY", "CORE"], "patterns": ["CARRY"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["LOWER_BACK", "HYPERTENSION"], "visibility": "FOR_SALE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000013", "name": {"en": "Reggaeton squat jump", "fr": "Squat sauté reggaeton"}, "description": {"en": "A squat into a jump, on the beat."}, "instructions": {"en": "Squat on 1 and 2\nJump on 3\nLand softly on 4"}, "level": "INTERMEDIATE", "muscles": ["QUADRICEPS", "GLUTES", "CALVES"], "patterns": ["SQUAT", "DANCE"], "equipment": ["NONE"], "goals": ["CARDIO", "WEIGHT_LOSS"], "contraindications": ["KNEE", "ANKLE", "PREGNANCY", "HEART"], "visibility": "FOR_SALE", "pictures": [], "owner": "lucia-nunez", "licensed": true}
+    The library has a copy of Lucia's salsa step:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - {"id": "70000000-0000-0000-0000-000000000003", "name": {"en": "Push-up", "fr": "Pompe"}, "description": {"en": "The classic: body in a line, chest to the floor."}, "instructions": {"en": "Hands under the shoulders\nBody in a straight line\nLower the chest to the floor\nPush back up"}, "level": "BEGINNER", "muscles": ["CHEST", "ARMS", "CORE"], "patterns": ["PUSH"], "equipment": ["NONE"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["WRIST", "SHOULDER"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000001", "name": {"en": "Goblet squat", "fr": "Squat goblet"}, "description": {"en": "Squat holding a dumbbell against the chest."}, "instructions": {"en": "Feet shoulder-width apart\nHold the weight against the chest, elbows down\nSit back and down, chest up\nPush through the heels to stand"}, "videoUrl": "https://www.youtube.com/watch?v=MeIiIdhvXT4", "level": "BEGINNER", "muscles": ["QUADRICEPS", "GLUTES", "CORE"], "patterns": ["SQUAT"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "HYPERTROPHY"], "contraindications": ["KNEE"], "visibility": "SHARED", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000002", "name": {"en": "Romanian deadlift", "fr": "Soulevé de terre roumain"}, "description": {"en": "Hip hinge with a barbell, knees softly bent."}, "instructions": {"en": "Hold the bar at hip height\nPush the hips back, bar close to the legs\nStop when the back would round\nDrive the hips forward to stand"}, "level": "INTERMEDIATE", "muscles": ["HAMSTRINGS", "GLUTES", "BACK"], "patterns": ["HINGE"], "equipment": ["BARBELL"], "goals": ["STRENGTH"], "contraindications": ["LOWER_BACK"], "visibility": "FOR_SALE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000004", "name": {"en": "Pull-up", "fr": "Traction"}, "description": {"en": "Pull the body up to the bar, chin over it."}, "instructions": {"en": "Hang with straight arms, hands shoulder-width\nPull the chest to the bar\nLower slowly"}, "level": "ADVANCED", "muscles": ["BACK", "ARMS"], "patterns": ["PULL"], "equipment": ["PULL_UP_BAR"], "goals": ["STRENGTH"], "contraindications": ["SHOULDER"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000005", "name": {"en": "Plank", "fr": "Gainage"}, "description": {"en": "Hold the body in a line on the forearms."}, "instructions": {"en": "Forearms under the shoulders\nBody in a straight line, glutes tight\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["CORE"], "patterns": ["ISOMETRIC"], "equipment": ["MAT"], "goals": ["STRENGTH", "BALANCE"], "contraindications": ["PREGNANCY"], "visibility": "PRIVATE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000006", "name": {"en": "Farmer's carry", "fr": "Marche du fermier"}, "description": {"en": "Walk tall with a heavy weight in each hand."}, "instructions": {"en": "Pick up the weights with a flat back\nWalk with short steps, shoulders down\nPut them down with a flat back"}, "level": "INTERMEDIATE", "muscles": ["FULL_BODY", "CORE"], "patterns": ["CARRY"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["LOWER_BACK", "HYPERTENSION"], "visibility": "FOR_SALE", "pictures": []}
+          - {"id": "70000000-0000-0000-0000-000000000061", "name": {"en": "Salsa basic step", "fr": "Pas de base salsa"}, "description": {"en": "The salsa basic, forward and back, to the beat."}, "instructions": {"en": "Step forward with the left foot on 1\nShift weight on 2 and 3\nStep back with the right on 5, shift on 6 and 7"}, "videoUrl": "https://vimeo.com/76979871", "level": "BEGINNER", "muscles": ["FULL_BODY"], "patterns": ["DANCE"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION"], "contraindications": [], "visibility": "PRIVATE", "pictures": [{"name": "salsa-1.webp", "contentType": "image/webp", "size": 2048}, {"name": "salsa-2.webp", "contentType": "image/webp", "size": 2048}], "copiedFrom": "lucia-nunez", "author": "c0000000-0000-0000-0000-000000000002"}
+  'POST /exercises':
+    Marco writes the wall sit:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: {"name": {"en": "Wall sit", "fr": "La chaise"}, "description": {}, "instructions": {"en": "Back flat against the wall\nThighs level with the floor\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["QUADRICEPS"], "patterns": ["ISOMETRIC"], "equipment": ["NONE"], "goals": ["ENDURANCE"], "contraindications": ["KNEE"], "visibility": "PRIVATE", "author": "c0000000-0000-0000-0000-000000000002"}
+      response:
+        status: '201'
+        mediaType: application/json
+        body: {"id": "70000000-0000-0000-0000-000000000051", "name": {"en": "Wall sit", "fr": "La chaise"}, "description": {}, "instructions": {"en": "Back flat against the wall\nThighs level with the floor\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["QUADRICEPS"], "patterns": ["ISOMETRIC"], "equipment": ["NONE"], "goals": ["ENDURANCE"], "contraindications": ["KNEE"], "visibility": "PRIVATE", "pictures": [], "author": "c0000000-0000-0000-0000-000000000002"}
+  'PUT /exercises/{id}':
+    Marco shares the plank:
+      request:
+        parameters:
+          id: 70000000-0000-0000-0000-000000000005
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: {"name": {"en": "Plank", "fr": "Gainage"}, "description": {"en": "Hold the body in a line on the forearms."}, "instructions": {"en": "Forearms under the shoulders\nBody in a straight line, glutes tight\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["CORE"], "patterns": ["ISOMETRIC"], "equipment": ["MAT"], "goals": ["STRENGTH", "BALANCE"], "contraindications": ["PREGNANCY"], "visibility": "SHARED"}
+      response:
+        status: '200'
+        mediaType: application/json
+        body: {"id": "70000000-0000-0000-0000-000000000005", "name": {"en": "Plank", "fr": "Gainage"}, "description": {"en": "Hold the body in a line on the forearms."}, "instructions": {"en": "Forearms under the shoulders\nBody in a straight line, glutes tight\nBreathe and hold"}, "level": "BEGINNER", "muscles": ["CORE"], "patterns": ["ISOMETRIC"], "equipment": ["MAT"], "goals": ["STRENGTH", "BALANCE"], "contraindications": ["PREGNANCY"], "visibility": "SHARED", "pictures": []}
+    An exercise of a pack on offer stays for sale:
+      request:
+        parameters:
+          id: 70000000-0000-0000-0000-000000000006
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: {"name": {"en": "Farmer's carry", "fr": "Marche du fermier"}, "description": {"en": "Walk tall with a heavy weight in each hand."}, "instructions": {"en": "Pick up the weights with a flat back\nWalk with short steps, shoulders down\nPut them down with a flat back"}, "level": "INTERMEDIATE", "muscles": ["FULL_BODY", "CORE"], "patterns": ["CARRY"], "equipment": ["DUMBBELLS"], "goals": ["STRENGTH", "ENDURANCE"], "contraindications": ["LOWER_BACK", "HYPERTENSION"], "visibility": "PRIVATE"}
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: {"status": 409, "code": "ExerciseOnOffer", "detail": "A pack on offer holds this exercise: take it out of the pack, or withdraw the pack, first."}
+  'DELETE /exercises/{id}':
+    Marco removes the wall sit:
+      request:
+        parameters:
+          id: 70000000-0000-0000-0000-000000000051
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
+    The library stops using Lucia's salsa step:
+      request:
+        parameters:
+          id: 70000000-0000-0000-0000-000000000011
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
+  # a picture's first bytes tell what it is: these are a WebP's
+  'POST /exercises/{id}/pictures':
+    Marco adds a picture of the wall sit:
+      request:
+        parameters:
+          id: 70000000-0000-0000-0000-000000000051
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: image/webp
+        body: RIFF0000WEBPVP8 wall sit
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { name: wall-sit-2.webp, contentType: image/webp, size: 24 }
+  'DELETE /exercises/{id}/pictures/{name}':
+    Marco removes the picture of the wall sit:
+      request:
+        parameters:
+          id: 70000000-0000-0000-0000-000000000051
+          name: wall-sit-1.webp
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
+  'GET /marketplace':
+    What Lucia shares:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - {"id": "70000000-0000-0000-0000-000000000011", "name": {"en": "Salsa basic step", "fr": "Pas de base salsa"}, "description": {"en": "The salsa basic, forward and back, to the beat."}, "instructions": {"en": "Step forward with the left foot on 1\nShift weight on 2 and 3\nStep back with the right on 5, shift on 6 and 7"}, "videoUrl": "https://vimeo.com/76979871", "level": "BEGINNER", "muscles": ["FULL_BODY"], "patterns": ["DANCE"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION"], "contraindications": [], "visibility": "SHARED", "pictures": [{"name": "salsa-1.webp", "contentType": "image/webp", "size": 2048}, {"name": "salsa-2.webp", "contentType": "image/webp", "size": 2048}], "owner": "lucia-nunez", "used": false, "copied": false}
+          - {"id": "70000000-0000-0000-0000-000000000012", "name": {"en": "Cumbia march", "fr": "Marche cumbia"}, "description": {"en": "A marching step with the cumbia's arm swing."}, "instructions": {"en": "March in place\nSwing the arms in opposition\nAdd a turn every eight counts"}, "level": "BEGINNER", "muscles": ["FULL_BODY", "CALVES"], "patterns": ["DANCE", "LOCOMOTION"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION", "WEIGHT_LOSS"], "contraindications": ["ANKLE"], "visibility": "SHARED", "pictures": [], "owner": "lucia-nunez", "used": false, "copied": false}
+    The salsa step is used already:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - {"id": "70000000-0000-0000-0000-000000000011", "name": {"en": "Salsa basic step", "fr": "Pas de base salsa"}, "description": {"en": "The salsa basic, forward and back, to the beat."}, "instructions": {"en": "Step forward with the left foot on 1\nShift weight on 2 and 3\nStep back with the right on 5, shift on 6 and 7"}, "videoUrl": "https://vimeo.com/76979871", "level": "BEGINNER", "muscles": ["FULL_BODY"], "patterns": ["DANCE"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION"], "contraindications": [], "visibility": "SHARED", "pictures": [{"name": "salsa-1.webp", "contentType": "image/webp", "size": 2048}, {"name": "salsa-2.webp", "contentType": "image/webp", "size": 2048}], "owner": "lucia-nunez", "used": true, "copied": false}
+          - {"id": "70000000-0000-0000-0000-000000000012", "name": {"en": "Cumbia march", "fr": "Marche cumbia"}, "description": {"en": "A marching step with the cumbia's arm swing."}, "instructions": {"en": "March in place\nSwing the arms in opposition\nAdd a turn every eight counts"}, "level": "BEGINNER", "muscles": ["FULL_BODY", "CALVES"], "patterns": ["DANCE", "LOCOMOTION"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION", "WEIGHT_LOSS"], "contraindications": ["ANKLE"], "visibility": "SHARED", "pictures": [], "owner": "lucia-nunez", "used": false, "copied": false}
+    The salsa step is copied already:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - {"id": "70000000-0000-0000-0000-000000000011", "name": {"en": "Salsa basic step", "fr": "Pas de base salsa"}, "description": {"en": "The salsa basic, forward and back, to the beat."}, "instructions": {"en": "Step forward with the left foot on 1\nShift weight on 2 and 3\nStep back with the right on 5, shift on 6 and 7"}, "videoUrl": "https://vimeo.com/76979871", "level": "BEGINNER", "muscles": ["FULL_BODY"], "patterns": ["DANCE"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION"], "contraindications": [], "visibility": "SHARED", "pictures": [{"name": "salsa-1.webp", "contentType": "image/webp", "size": 2048}, {"name": "salsa-2.webp", "contentType": "image/webp", "size": 2048}], "owner": "lucia-nunez", "used": false, "copied": true}
+          - {"id": "70000000-0000-0000-0000-000000000012", "name": {"en": "Cumbia march", "fr": "Marche cumbia"}, "description": {"en": "A marching step with the cumbia's arm swing."}, "instructions": {"en": "March in place\nSwing the arms in opposition\nAdd a turn every eight counts"}, "level": "BEGINNER", "muscles": ["FULL_BODY", "CALVES"], "patterns": ["DANCE", "LOCOMOTION"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION", "WEIGHT_LOSS"], "contraindications": ["ANKLE"], "visibility": "SHARED", "pictures": [], "owner": "lucia-nunez", "used": false, "copied": false}
+    Lucia shares the cumbia no more:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - {"id": "70000000-0000-0000-0000-000000000011", "name": {"en": "Salsa basic step", "fr": "Pas de base salsa"}, "description": {"en": "The salsa basic, forward and back, to the beat."}, "instructions": {"en": "Step forward with the left foot on 1\nShift weight on 2 and 3\nStep back with the right on 5, shift on 6 and 7"}, "videoUrl": "https://vimeo.com/76979871", "level": "BEGINNER", "muscles": ["FULL_BODY"], "patterns": ["DANCE"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION"], "contraindications": [], "visibility": "SHARED", "pictures": [{"name": "salsa-1.webp", "contentType": "image/webp", "size": 2048}, {"name": "salsa-2.webp", "contentType": "image/webp", "size": 2048}], "owner": "lucia-nunez", "used": false, "copied": false}
+  'POST /marketplace/{id}/use':
+    Marco uses Lucia's salsa step:
+      request:
+        parameters:
+          id: 70000000-0000-0000-0000-000000000011
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: {"id": "70000000-0000-0000-0000-000000000011", "name": {"en": "Salsa basic step", "fr": "Pas de base salsa"}, "description": {"en": "The salsa basic, forward and back, to the beat."}, "instructions": {"en": "Step forward with the left foot on 1\nShift weight on 2 and 3\nStep back with the right on 5, shift on 6 and 7"}, "videoUrl": "https://vimeo.com/76979871", "level": "BEGINNER", "muscles": ["FULL_BODY"], "patterns": ["DANCE"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION"], "contraindications": [], "visibility": "SHARED", "pictures": [{"name": "salsa-1.webp", "contentType": "image/webp", "size": 2048}, {"name": "salsa-2.webp", "contentType": "image/webp", "size": 2048}], "owner": "lucia-nunez", "licensed": false}
+    The cumbia is no longer shared:
+      request:
+        parameters:
+          id: 70000000-0000-0000-0000-000000000012
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '404'
+        mediaType: application/problem+json
+        body: { status: 404 }
+  'POST /marketplace/{id}/copy':
+    Marco copies Lucia's salsa step:
+      request:
+        parameters:
+          id: 70000000-0000-0000-0000-000000000011
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { author: c0000000-0000-0000-0000-000000000002 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: {"id": "70000000-0000-0000-0000-000000000061", "name": {"en": "Salsa basic step", "fr": "Pas de base salsa"}, "description": {"en": "The salsa basic, forward and back, to the beat."}, "instructions": {"en": "Step forward with the left foot on 1\nShift weight on 2 and 3\nStep back with the right on 5, shift on 6 and 7"}, "videoUrl": "https://vimeo.com/76979871", "level": "BEGINNER", "muscles": ["FULL_BODY"], "patterns": ["DANCE"], "equipment": ["NONE"], "goals": ["CARDIO", "COORDINATION"], "contraindications": [], "visibility": "PRIVATE", "pictures": [{"name": "salsa-1.webp", "contentType": "image/webp", "size": 2048}, {"name": "salsa-2.webp", "contentType": "image/webp", "size": 2048}], "copiedFrom": "lucia-nunez", "author": "c0000000-0000-0000-0000-000000000002"}
   'GET /programs':
     Alice's programmes:
       request:

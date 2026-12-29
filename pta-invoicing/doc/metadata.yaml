@@ -33,14 +33,22 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       def asked = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
-      def url = { java.net.URLEncoder.encode(it.replace("{order}", "0d000000-0000-0000-0000-000000000007"), "UTF-8") }
+      def coach = asked.giver == "c0000000-0000-0000-0000-000000000002"
+      def order = coach ? "0d000000-0000-0000-0000-00000000000b" : "0d000000-0000-0000-0000-000000000007"
+      def url = { java.net.URLEncoder.encode(it.replace("{order}", order), "UTF-8") }
       requestContext.page = "http://payment.test/pay?success=" + url(asked.successUrl) + "&cancel=" + url(asked.cancelUrl)
       requestContext.gift = asked.gift
+      if (coach) {
+        // not paid yet, again
+        store.delete("marcoPaid")
+        return "Marco goes to pay for the card he offers"
+      }
       return "Alice goes to pay for the card she offers"
   'GET /orders/gifts':
     delay: 0
     dispatcher: GROOVY
-    dispatcherRules: return "Julien paid for a gift"
+    dispatcherRules: |
+      return store.get("marcoPaid") == null ? "Julien and Marco paid for a gift" : "Marco paid for another"
   'GET /orders/{id}':
     delay: 0
     dispatcher: GROOVY
@@ -50,6 +58,9 @@ operations:
         case "1": return "Bob's group card is paid and his"
         case "2": return "The monthly pass could not be given to Bob"
         case "7": return "Alice's gift is paid and on its way"
+        case "b":
+          store.put("marcoPaid", "yes", 3600)
+          return "Marco's gift is paid and on its way"
         default: return "Bob's training is paid and booked"
       }
   'GET /customers/{id}/orders':
@@ -60,3 +71,8 @@ operations:
       requestContext.start = store.get("start") ?: java.time.LocalDate.now().toString()
       if (customer == "20000000-0000-0000-0000-00000000000c") return "Hugo bought the video course"
       return store.get("paid:" + customer) == null ? "Carla never paid online" : "Bob paid for a card, a pass and a training"
+  'GET /checkouts/availability':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez" ? "Lucia is not paid online yet" : "Fabien is paid online"

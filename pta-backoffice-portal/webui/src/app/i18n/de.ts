@@ -281,6 +281,7 @@ export const de: Messages = {
     newLink: "Neuen Link senden",
     againTerms: "Korrigieren Sie die Adresse, falls nötig. Der alte Link funktioniert dann nicht mehr. Noch möglich: {n}.",
     noPayment: "Dieser Betrieb nimmt noch keine Online-Zahlungen an: Nur der Inhaber kann Karten und Abos verschenken, kostenlos.",
+    paymentUnavailable: "Die Online-Zahlung ist vorübergehend nicht verfügbar: Sobald sie es wieder ist, können Sie ein Geschenk machen.",
     payTerms: "Sie bezahlen online den Preis des Shops, danach wird der Link verschickt. Er funktioniert ein einziges Mal, während eines Jahres; wer ihn benutzt, ob bereits Kunde oder neu, hat die Karte oder das Abo ab diesem Tag. Solange er nicht benutzt ist, kann der Inhaber das Geschenk stornieren und erstatten.",
     pay: "Bezahlen",
     payIt: "{price} bezahlen und schenken",

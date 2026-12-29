@@ -87,6 +87,14 @@ describe('the marketplace', () => {
     expect((await get('/api/library/exercises')).body.map((e: any) => e.ownerName)).toEqual(['Fabien Gérard', undefined]);
   });
 
+  it('says when an exercise is no longer shared', async () => {
+    for (const how of ['use', 'copy']) {
+      ws.stub.on('POST', `/marketplace/${PUSH_UP}/${how}`, { status: 404, json: { detail: `No shared exercise ${PUSH_UP}` } });
+      const { status, body } = await post(`/api/marketplace/${PUSH_UP}/${how}`);
+      expect([status, body.code, body.detail]).toEqual([404, 'ExerciseNotShared', 'This exercise is no longer shared.']);
+    }
+  });
+
   it('is for coaches', async () => {
     expect((await get('/api/marketplace', dana)).status).toBe(403);
   });

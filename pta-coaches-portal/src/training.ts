@@ -2,6 +2,7 @@ import express, { type Request, type Response, type Router } from 'express';
 import { isStatus, list, problem, relayDetail, type Service, tenantOf, text, uuid } from '@pta/portal-kit';
 import { customerName } from './agenda.ts';
 import type { Coach } from './coach.ts';
+import { relayCoded } from './refusals.ts';
 
 type Json = Record<string, any>;
 const PICTURE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -43,6 +44,11 @@ export function trainingRoutes(api: Router, coachOf: (req: Request, res: Respons
   const relayWith = (unavailable: string) => (f: unknown): never => { throw relayDetail(f, unavailable); };
   const library = relayWith('The library is temporarily unavailable.');
   const marketplace = relayWith('The marketplace is temporarily unavailable.');
+  /** One of another business's, which it may have withdrawn since the list was read. */
+  const shared = (f: unknown): never => {
+    if (isStatus(f, 404)) throw problem(404, 'This exercise is no longer shared.', 'ExerciseNotShared');
+    throw relayCoded(f, 'The marketplace is temporarily unavailable.');
+  };
   const programmes = relayWith('Programmes are temporarily unavailable.');
   const profiles = relayWith('Training profiles are temporarily unavailable.');
   const pictures = express.raw({ type: PICTURE_TYPES, limit: '6mb' });
@@ -112,13 +118,13 @@ export function trainingRoutes(api: Router, coachOf: (req: Request, res: Respons
   });
   api.post('/marketplace/:id/use', async (req, res) => {
     const id = uuid(req.params.id);
-    res.json(await namedOne(coachOf(req, res), await training.post(`/marketplace/${id}/use`, { tenant: tenantOf(req) }).catch(marketplace)));
+    res.json(await namedOne(coachOf(req, res), await training.post(`/marketplace/${id}/use`, { tenant: tenantOf(req) }).catch(shared)));
   });
   api.post('/marketplace/:id/copy', async (req, res) => {
     const id = uuid(req.params.id);
     const coach = coachOf(req, res);
     const copy = await training.post(`/marketplace/${id}/copy`, { tenant: tenantOf(req), body: { author: await coach.account() } })
-      .catch(marketplace);
+      .catch(shared);
     res.status(201).json(await namedOne(coach, copy));
   });
   api.get('/marketplace/:id/pictures/:name', async (req, res) => {

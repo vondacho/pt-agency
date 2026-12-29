@@ -281,6 +281,7 @@ export const fr: Messages = {
     newLink: "Envoyer un nouveau lien",
     againTerms: "Corrigez l’adresse si nécessaire. L’ancien lien ne fonctionnera plus. Encore possible : {n}.",
     noPayment: "Cette entreprise n’accepte pas encore le paiement en ligne : seul le propriétaire peut offrir des cartes et des abonnements, gratuitement.",
+    paymentUnavailable: "Le paiement en ligne est momentanément indisponible : vous pourrez offrir un cadeau dès son retour.",
     payTerms: "Vous payez en ligne le prix de la boutique, puis le lien part. Il fonctionne une seule fois, pendant un an ; qui l’utilise, déjà client ou non, reçoit la carte ou l’abonnement à partir de ce jour. Tant qu’il n’a pas servi, le propriétaire peut l’annuler et le rembourser.",
     pay: "Payer",
     payIt: "Payer {price} et offrir",

@@ -7,7 +7,7 @@
 @if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
 
 @if (invitations.error()) {
-  <p class="message" role="alert">{{ t('invitations.unavailable') }}</p>
+  <p class="message" role="alert">{{ t('invitations.unavailable') }} <button type="button" class="button" (click)="invitations.reload()">{{ t('common.tryAgain') }}</button></p>
 } @else if (mine(); as m) {
   @switch (m.obstacle) {
     @case ('DEMO') { <p class="message">{{ t('invitations.demo') }}</p> }

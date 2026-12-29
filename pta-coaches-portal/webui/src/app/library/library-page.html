@@ -8,9 +8,9 @@
   }
 </div>
 
-@if (loadError(); as message) {
-  <p class="message" role="alert">{{ message }}</p>
-} @else if (editing(); as e) {
+<ng-template #again><button type="button" class="button" (click)="tryAgain()">{{ t('common.tryAgain') }}</button></ng-template>
+
+@if (editing(); as e) {
   <!-- writing an exercise -->
   <form class="panel exercise-editor" (submit)="$event.preventDefault(); save()">
     <h2>{{ e.id ? inLang(e.name, lang()) || t('library.untitled') : t('library.new') }}</h2>
@@ -67,6 +67,8 @@
           </fieldset>
         }
       </div>
+    } @else if (wordsError(); as message) {
+      <p class="message" role="alert">{{ message }} <ng-container [ngTemplateOutlet]="again" /></p>
     }
 
     <section class="pictures">
@@ -108,8 +110,14 @@
       }
     </div>
   </form>
+} @else if (reading(); as x) {
+  @if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
+  <pta-exercise-reading [exercise]="x" [pictureUrl]="pictureUrl" [backTo]="t('library.back')" (closed)="reading.set(null); error.set(null)">
+    @if (!x.licensed) { <button type="button" class="button" (click)="stopUsing(x)">{{ t('marketplace.stopUsing') }}</button> }
+  </pta-exercise-reading>
 } @else {
   <!-- searching the library -->
+  @if (error(); as message) { <p class="message" role="alert">{{ message }}</p> }
   @if (vocabulary(); as v) {
     <form class="panel library-search" role="search" (submit)="$event.preventDefault(); load()">
       <div class="form">
@@ -156,14 +164,19 @@
     </form>
   }
 
-  @if (exercises(); as list) {
+  @if (listError() ?? wordsError(); as message) {
+    <p class="message" role="alert">{{ message }} <ng-container [ngTemplateOutlet]="again" /></p>
+  }
+  @if (listError()) {
+    <!-- told above -->
+  } @else if (exercises(); as list) {
     @if (list.length === 0) {
       <p class="empty">{{ filtered() ? t('library.noneFound') : t('library.none') }}</p>
     } @else {
       <ul class="exercise-list">
         @for (x of list; track x.id) {
           <li class="panel exercise-card" [class.is-used]="x.owner">
-            <button type="button" class="exercise-open" (click)="x.owner ? null : edit(x)" [disabled]="!!x.owner">
+            <button type="button" class="exercise-open" (click)="open(x)">
               @if (x.pictures.length) {
                 <img [src]="pictureUrl(x, x.pictures[0])" alt="" loading="lazy">
               } @else {

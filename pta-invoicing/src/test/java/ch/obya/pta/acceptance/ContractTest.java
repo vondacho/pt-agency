@@ -31,6 +31,7 @@ import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import io.vertx.mutiny.sqlclient.Pool;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -101,10 +102,28 @@ class ContractTest {
                 .flatMap(there -> there == null ? orders.save(order) : orders.save(there))).await().atMost(Duration.ofSeconds(10));
     }
 
+    @Inject
+    Pool pool;
+
+    /** Marco paid for a card, and perhaps for another: until then, it can be paid. */
+    private void marco(boolean paidAnother) {
+        var payer = Order.accountAsCustomer("c0000000-0000-0000-0000-000000000002");
+        pool.query("DELETE FROM invoicing.orders WHERE data->>'customerId' = '" + payer + "'").execute().await().atMost(Duration.ofSeconds(10));
+        for (var n : paidAnother ? List.of("b", "c") : List.of("c")) {
+            var id = UUID.fromString("0d000000-0000-0000-0000-00000000000" + n);
+            var now = Instant.now();
+            var order = new Order(id, payer, UUID.fromString(World.CARD), "10-session group card", 22000, "chf", LocalDate.now(), now, Order.Status.ACTIVATED,
+                    "cs_" + id, null, now, now, 0, null);
+            order.gift(UUID.fromString("0e000000-0000-0000-0000-00000000000" + n), null);
+            tenants.run(TenantId.of(Tenancy.FABIEN), () -> orders.save(order)).await().atMost(Duration.ofSeconds(10));
+        }
+    }
+
     /** Microcks sends each example's request to the service and checks its answer against the contract. */
     @TestFactory
     Stream<DynamicTest> answers_follow_the_contract() {
         return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
+            marco(operation.startsWith("GET"));
             Testcontainers.exposeHostPorts(service.getPort());
             var result = MICROCKS.testEndpoint(new TestRequest.Builder()
                     .serviceId(API + ":" + VERSION)
@@ -121,6 +140,10 @@ class ContractTest {
     Stream<DynamicTest> examples_are_what_the_service_answers() {
         return operations().entrySet().stream().flatMap(operation -> operation.getValue().entrySet().stream()
                 .map(example -> DynamicTest.dynamicTest(example.getKey(), () -> {
+                    marco(operation.getKey().startsWith("GET"));
+                    // other tests connect Lucia to the payment provider
+                    if (example.getKey().equals("Lucia is not paid online yet")) pool.query("DELETE FROM invoicing.merchant WHERE tenant_id = 'lucia-nunez'").execute().await().atMost(Duration.ofSeconds(10));
+                    if (example.getKey().equals("Marco paid for another")) call(played(), "GET /orders/{id}", operations().get("GET /orders/{id}").get("Marco's gift is paid and on its way"));
                     if (example.getKey().equals("Bob paid for a card, a pass and a training")) call(played(), "POST /checkouts",
                             operations().get("POST /checkouts").get("Bob goes to pay for the group card"));
                     var mock = call(played(), operation.getKey(), example.getValue());

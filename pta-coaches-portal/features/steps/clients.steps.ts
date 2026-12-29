@@ -71,7 +71,7 @@ Then('he is told that her programmes cannot be read, not that she has none', () 
   Ensure.that(Text.of(Programmes()), not(includes('No programme for this client yet'))),
 ));
 const triesAgain = () => Click.on(Button('Try again'));
-When(/^(?:they can be read|it answers) again, and he tries again$/, async () => {
+When(/^(?:(?:they|it) can be read|they answer|it answers) again, and he tries again$/, async () => {
   await answered();
   await they(triesAgain());
 });

@@ -322,6 +322,16 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: '{{gift}}', giver: { kind: CUSTOMER, id: 20000000-0000-0000-0000-00000000000a }, item: { article: 50000000-0000-0000-0000-000000000004 }, state: USED, payment: '{{payment}}' }
+    Marco's gift is to be paid:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: '{{gift}}', giver: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, item: { article: 50000000-0000-0000-0000-000000000004 }, state: UNPAID }
   'PUT /gifts/{id}/payment/{payment}':
     Alice's gift is paid and leaves:
       request:
@@ -463,6 +473,14 @@ operations:
         status: '200'
         mediaType: application/json
         body: { sessions: [10000000-0000-0000-0000-000000000002, 10000000-0000-0000-0000-000000000003], clientsMayInvite: true, perClientPerYear: 5 }
+    Lucia chose no session to offer yet:
+      request:
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { sessions: [], obstacle: NO_SESSION }
   'GET /invitations/left/{customer}':
     Alice may invite five people:
       request:
@@ -538,6 +556,63 @@ operations:
         mediaType: application/json
         body:
           - { inviter: { kind: CUSTOMER, id: 20000000-0000-0000-0000-00000000000b, name: Bob }, language: en, sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: USED }
+    Marco invited Julien, who registered:
+      request:
+        parameters:
+          inviter: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0a000000-0000-0000-0000-000000000021, inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: USED, customer: 20000000-0000-0000-0000-000000000002, customerName: Julien Favre, passGiven: true }
+    Pia has not answered Marco yet:
+      request:
+        parameters:
+          inviter: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0a000000-0000-0000-0000-000000000021, inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: USED, customer: 20000000-0000-0000-0000-000000000002, customerName: Julien Favre, passGiven: true }
+          - { id: 0a000000-0000-0000-0000-000000000022, address: '{{address}}', inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: '{{language}}', sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: SENT, passGiven: false }
+    Marco's invitation of Pia is cancelled:
+      request:
+        parameters:
+          inviter: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0a000000-0000-0000-0000-000000000021, inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: USED, customer: 20000000-0000-0000-0000-000000000002, customerName: Julien Favre, passGiven: true }
+          - { id: 0a000000-0000-0000-0000-000000000022, address: '{{address}}', inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: '{{language}}', sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: CANCELLED, passGiven: false }
+    Léa invited five people:
+      request:
+        parameters:
+          inviter: c0000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0a000000-0000-0000-0000-000000000031, address: nina@example.ch, inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000001, name: Léa }, language: en, sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: SENT, passGiven: false }
+          - { inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000001, name: Léa }, language: en, sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: USED }
+    Léa invited nobody to Lucia's:
+      request:
+        parameters:
+          inviter: c0000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
   'POST /invitations':
     Alice invites Pia:
       request:
@@ -559,12 +634,51 @@ operations:
         status: '409'
         mediaType: application/problem+json
         body: { status: 409, code: AddressNotInvitable }
+    Marco invites Pia:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { address: pia@example.ch, language: de, inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco } }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 0a000000-0000-0000-0000-000000000022, address: '{{address}}', inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: '{{language}}', sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: SENT, passGiven: false }
+    Léa sends Nina another link:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { address: nina@example.ch, language: en, inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000001, name: Léa } }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 0a000000-0000-0000-0000-000000000031, address: nina@example.ch, inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000001, name: Léa }, language: en, sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',30d)}}", state: SENT, passGiven: false }
+    Julien is a client already:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { address: julien@example.ch, language: en, inviter: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco } }
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: AlreadyClient, detail: This address belongs to a client already. }
   'DELETE /invitations/{id}':
     Alice cancels her invitation:
       request:
         parameters:
           id: 0a000000-0000-0000-0000-000000000001
           inviter: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
+    Marco cancels Pia's invitation:
+      request:
+        parameters:
+          id: 0a000000-0000-0000-0000-000000000022
+          inviter: c0000000-0000-0000-0000-000000000002
         headers:
           X-PTA-Tenant: fabien-gerard
       response:
@@ -665,6 +779,51 @@ operations:
         mediaType: application/json
         body:
           - { id: 0e000000-0000-0000-0000-000000000008, address: '{{address}}', giver: { kind: CUSTOMER, id: 20000000-0000-0000-0000-000000000002, name: Julien }, language: en, item: { article: 50000000-0000-0000-0000-000000000004, name: 10-session group card, duration: P1Y, sessions: 10 }, createdAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',300d)}}", state: SENT, mailed: true, resends: 3, payment: 0d000000-0000-0000-0000-000000000008 }
+    Marco's card is on its way:
+      request:
+        parameters:
+          giver: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0e000000-0000-0000-0000-00000000000c, address: '{{address}}', giver: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, item: { article: 50000000-0000-0000-0000-000000000004, name: 10-session group card, duration: P1Y, sessions: 10 }, createdAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',300d)}}", state: SENT, mailed: true, resends: 3, payment: 0d000000-0000-0000-0000-00000000000c }
+    Marco's other card waits to be paid:
+      request:
+        parameters:
+          giver: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0e000000-0000-0000-0000-00000000000c, address: '{{address}}', giver: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, item: { article: 50000000-0000-0000-0000-000000000004, name: 10-session group card, duration: P1Y, sessions: 10 }, createdAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',300d)}}", state: SENT, mailed: true, resends: 3, payment: 0d000000-0000-0000-0000-00000000000c }
+          - { id: 0e000000-0000-0000-0000-00000000000b, address: '{{other}}', giver: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, item: { article: 50000000-0000-0000-0000-000000000004, name: 10-session group card, duration: P1Y, sessions: 10 }, createdAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", state: UNPAID, resends: 4, mailed: false }
+    Marco's other card is offered no more:
+      request:
+        parameters:
+          giver: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0e000000-0000-0000-0000-00000000000c, address: '{{address}}', giver: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, item: { article: 50000000-0000-0000-0000-000000000004, name: 10-session group card, duration: P1Y, sessions: 10 }, createdAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',300d)}}", state: SENT, mailed: true, resends: 3, payment: 0d000000-0000-0000-0000-00000000000c }
+          - { id: 0e000000-0000-0000-0000-00000000000b, address: '{{other}}', giver: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, item: { article: 50000000-0000-0000-0000-000000000004, name: 10-session group card, duration: P1Y, sessions: 10 }, createdAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", state: CANCELLED, mailed: false }
+    Léa offered nothing at Lucia's:
+      request:
+        parameters:
+          giver: c0000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
   'POST /gifts':
     Alice offers a card:
       request:
@@ -686,6 +845,16 @@ operations:
         status: '400'
         mediaType: application/problem+json
         body: { status: 400, code: GiftMessageInvalid }
+    Marco offers a card:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { address: elena@example.ch, language: en, message: Happy birthday!, article: 50000000-0000-0000-0000-000000000004, giver: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco } }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 0e000000-0000-0000-0000-00000000000b, address: '{{other}}', giver: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, item: { article: 50000000-0000-0000-0000-000000000004, name: 10-session group card, duration: P1Y, sessions: 10 }, createdAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", state: UNPAID, mailed: false }
   'POST /gifts/{id}/resend':
     Julien sends another link:
       request:
@@ -700,6 +869,19 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: 0e000000-0000-0000-0000-000000000008, address: '{{address}}', state: SENT, mailed: true, resends: 2, payment: 0d000000-0000-0000-0000-000000000008 }
+    Marco sends another link:
+      request:
+        parameters:
+          id: 0e000000-0000-0000-0000-00000000000c
+          giver: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { address: elena.rossi@example.ch }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 0e000000-0000-0000-0000-00000000000c, address: '{{address}}', giver: { kind: COACH, id: c0000000-0000-0000-0000-000000000002, name: Marco }, language: en, item: { article: 50000000-0000-0000-0000-000000000004, name: 10-session group card, duration: P1Y, sessions: 10 }, createdAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", sentAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}", expiresAt: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z',300d)}}", state: SENT, mailed: true, resends: 2, payment: 0d000000-0000-0000-0000-00000000000c }
   'POST /gifts/lookup':
     Alice offers a card, with a message:
       request:
@@ -797,3 +979,65 @@ operations:
         status: '409'
         mediaType: application/problem+json
         body: { status: 409, code: FreePassAlreadyHeld }
+  'GET /invitations/left':
+    Marco may invite four more:
+      request:
+        parameters:
+          kind: COACH
+          inviter: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { left: 4 }
+    Marco may invite three more:
+      request:
+        parameters:
+          kind: COACH
+          inviter: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { left: 3 }
+    Léa has no invitation left:
+      request:
+        parameters:
+          kind: COACH
+          inviter: c0000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { left: 0 }
+    Nobody may invite to Lucia's yet:
+      request:
+        parameters:
+          kind: COACH
+          inviter: c0000000-0000-0000-0000-000000000001
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { left: 0 }
+  'GET /gifts/availability':
+    Gifts are possible:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { }
+    Gifts are possible at Lucia's:
+      request:
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { }

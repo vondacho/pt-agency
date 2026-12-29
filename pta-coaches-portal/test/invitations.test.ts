@@ -47,7 +47,7 @@ describe('invitations', () => {
   it('say why they are refused', async () => {
     ws.stub.on('POST', '/invitations', { status: 409, json: { code: 'AlreadyClient', detail: 'This address belongs to a client already.' } });
     const known = await post({ address: 'alice@example.ch' });
-    expect([known.status, known.body.detail]).toEqual([409, 'This address belongs to a client already.']);
+    expect([known.status, known.body.detail, known.body.code]).toEqual([409, 'This address belongs to a client already.', 'AlreadyClient']);
     ws.stub.on('POST', '/invitations', { status: 400, json: { detail: 'should match ^(...)$' } });
     expect((await post({ address: 'nobody' })).body.detail).toBe('This is not a valid e-mail address.');
     expect((await post({})).status).toBe(400);

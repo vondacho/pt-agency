@@ -20,6 +20,22 @@ operations:
         status: '200'
         mediaType: application/json
         body: { available: true }
+    Fabien is paid online:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { available: true }
+    Lucia is not paid online yet:
+      request:
+        headers:
+          X-PTA-Tenant: lucia-nunez
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { available: false }
   'POST /checkouts':
     Bob goes to pay for the group card:
       request:
@@ -97,6 +113,17 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: 0d000000-0000-0000-0000-000000000007, customer: 20000000-0000-0000-0000-00000000000a, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-000000000005, refunding: false }
+    Marco's gift is paid and on its way:
+      request:
+        parameters:
+          id: 0d000000-0000-0000-0000-00000000000b
+          account: c0000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-00000000000b, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000b, refunding: false }
   'GET /customers/{id}/orders':
     Bob paid for a card, a pass and a training:
       request:
@@ -143,8 +170,18 @@ operations:
         status: '201'
         mediaType: application/json
         body: { id: 0d000000-0000-0000-0000-000000000007, customer: 20000000-0000-0000-0000-00000000000a, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: PENDING, gift: '{{gift}}', checkoutUrl: '{{page}}' }
+    Marco goes to pay for the card he offers:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { gift: 0e000000-0000-0000-0000-00000000000b, giver: c0000000-0000-0000-0000-000000000002, successUrl: 'http://coach.test/gifts?order={order}', cancelUrl: 'http://coach.test/gifts?cancelled=1' }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 0d000000-0000-0000-0000-00000000000b, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: PENDING, gift: 0e000000-0000-0000-0000-00000000000b, checkoutUrl: '{{page}}' }
   'GET /orders/gifts':
-    Julien paid for a gift:
+    Julien and Marco paid for a gift:
       request:
         headers:
           X-PTA-Tenant: fabien-gerard
@@ -153,3 +190,15 @@ operations:
         mediaType: application/json
         body:
           - { id: 0d000000-0000-0000-0000-000000000008, customer: 20000000-0000-0000-0000-000000000002, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-000000000008, refunding: false }
+          - { id: 0d000000-0000-0000-0000-00000000000c, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000c, refunding: false }
+    Marco paid for another:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0d000000-0000-0000-0000-000000000008, customer: 20000000-0000-0000-0000-000000000002, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-000000000008, refunding: false }
+          - { id: 0d000000-0000-0000-0000-00000000000c, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000c, refunding: false }
+          - { id: 0d000000-0000-0000-0000-00000000000b, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000b, refunding: false }

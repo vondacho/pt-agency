@@ -281,6 +281,7 @@ export const pt: Messages = {
     newLink: "Enviar uma nova ligação",
     againTerms: "Corrija o endereço, se necessário. A ligação anterior deixará de funcionar. Ainda possível: {n}.",
     noPayment: "Esta empresa ainda não aceita pagamentos online: só o proprietário pode oferecer passes e assinaturas, gratuitamente.",
+    paymentUnavailable: "O pagamento online está temporariamente indisponível: poderá oferecer um presente assim que voltar.",
     payTerms: "Paga online o preço da loja e depois a ligação segue. Funciona uma única vez, durante um ano; quem a usar, já cliente ou não, tem o passe ou a assinatura a partir desse dia. Enquanto não for usada, o proprietário pode cancelar e reembolsar.",
     pay: "Pagar",
     payIt: "Pagar {price} e oferecer",

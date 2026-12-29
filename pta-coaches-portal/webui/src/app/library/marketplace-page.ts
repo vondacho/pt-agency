@@ -1,8 +1,11 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { problemDetail } from '../api';
 import { Key, lang, t } from '../i18n/i18n';
+import { ExerciseReading } from './exercise-reading';
 import { inLang, LibraryService, Offer, Search, sharedPictureUrl, Vocabulary } from './library.service';
 
 /**
@@ -11,7 +14,7 @@ import { inLang, LibraryService, Offer, Search, sharedPictureUrl, Vocabulary } f
  */
 @Component({
   selector: 'pta-marketplace-page',
-  imports: [RouterLink],
+  imports: [ExerciseReading, NgTemplateOutlet, RouterLink],
   templateUrl: './marketplace-page.html',
 })
 export class MarketplacePage {
@@ -24,6 +27,14 @@ export class MarketplacePage {
   protected readonly vocabulary = signal<Vocabulary | null>(null);
   protected readonly offers = signal<Offer[] | null>(null);
   protected readonly search = signal<Search>({ q: '', level: '', muscle: '', goal: '' });
+  /** Why the words exercises are described with, or the offers, cannot be read. */
+  protected readonly wordsError = signal<string | null>(null);
+  protected readonly listError = signal<string | null>(null);
+  /** The searches made: only the last one's answer counts. */
+  private searches = 0;
+  /** The offer read in full, as the list last told it: none once it is no longer shared. */
+  protected readonly readingId = signal<string | null>(null);
+  protected readonly reading = computed(() => this.offers()?.find(o => o.id === this.readingId()));
   protected readonly error = signal<string | null>(null);
   /** What was just done, said once. */
   protected readonly done = signal<string | null>(null);
@@ -34,14 +45,41 @@ export class MarketplacePage {
   });
 
   constructor() {
-    this.service.vocabulary().then(v => this.vocabulary.set(v)).catch(() => undefined);
+    this.loadWords();
     this.load();
   }
 
+  private loadWords() {
+    this.service.vocabulary()
+      .then(v => {
+        this.vocabulary.set(v);
+        this.wordsError.set(null);
+      })
+      .catch(e => this.wordsError.set(problemDetail(e)));
+  }
+
   protected load() {
+    const search = ++this.searches;
     this.service.marketplace(this.search())
-      .then(list => this.offers.set(list))
-      .catch(e => this.error.set(problemDetail(e)));
+      .then(list => {
+        if (search !== this.searches) return;
+        this.offers.set(list);
+        this.listError.set(null);
+      })
+      .catch(e => {
+        if (search === this.searches) this.listError.set(problemDetail(e));
+      });
+  }
+
+  protected tryAgain() {
+    if (!this.vocabulary()) this.loadWords();
+    if (this.listError()) this.load();
+  }
+
+  protected open(id: string | null) {
+    this.error.set(null);
+    this.done.set(null);
+    this.readingId.set(id);
   }
 
   protected filter(changes: Partial<Search>) {
@@ -71,6 +109,8 @@ export class MarketplacePage {
       this.load();
     } catch (e) {
       this.error.set(problemDetail(e));
+      // no longer shared: it leaves the list
+      if (e instanceof HttpErrorResponse && e.status === 404) this.load();
     } finally {
       this.busy.set(null);
     }

@@ -94,6 +94,10 @@ public class ExerciseResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @ResponseStatus(201)
+    @APIResponse(responseCode = "201", description = "Created",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Exercise.class)))
+    @APIResponse(responseCode = "400", description = "Not possible, e.g. without a name",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Exercise> create(ExerciseInput input) {
         if (input == null) throw new BadRequestException("The exercise is required.");
         return library.create(input.toDraft(), input.author());
@@ -126,6 +130,10 @@ public class ExerciseResource {
     @POST
     @Path("/{id}/pictures")
     @Consumes({"image/jpeg", "image/png", "image/webp"})
+    @APIResponse(responseCode = "201", description = "Added",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Picture.class)))
+    @APIResponse(responseCode = "400", description = "Not such a picture, or one too many",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Response> addPicture(@RestPath UUID id, @HeaderParam("Content-Type") String contentType, byte[] bytes) {
         return library.addPicture(id, contentType, bytes).map(p -> Response
                 .created(URI.create("/exercises/%s/pictures/%s".formatted(id, p.name()))).entity(p).build());

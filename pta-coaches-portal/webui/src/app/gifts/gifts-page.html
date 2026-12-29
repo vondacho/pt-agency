@@ -8,16 +8,19 @@
 @if (payment(); as said) { <p class="message" [class.is-ok]="said === 'gifts.paid'" role="status" data-payment>{{ t(said) }}</p> }
 
 @if (gifts.error()) {
-  <p class="message" role="alert">{{ t('gifts.unavailable') }}</p>
+  <p class="message" role="alert">{{ t('gifts.unavailable') }} <button type="button" class="button" (click)="gifts.reload()">{{ t('common.tryAgain') }}</button></p>
 } @else if (mine(); as m) {
   @switch (m.obstacle) {
     @case ('DEMO') { <p class="message">{{ t('invitations.demo') }}</p> }
     @case ('NO_SITE') { <p class="message">{{ t('invitations.noSite') }}</p> }
     @case ('NO_PAYMENT') { <p class="message">{{ t('gifts.noPayment') }}</p> }
+    @case ('PAYMENT_UNAVAILABLE') { <p class="message" role="alert">{{ t('gifts.paymentUnavailable') }} <button type="button" class="button" (click)="gifts.reload()">{{ t('common.tryAgain') }}</button></p> }
     @default {
       <section class="panel" data-offer>
         <h2>{{ t('gifts.offer') }}</h2>
-        @if (m.articles.length === 0) {
+        @if (!m.articles) {
+          <p class="message" role="alert">{{ t('gifts.shopUnavailable') }} <button type="button" class="button" (click)="gifts.reload()">{{ t('common.tryAgain') }}</button></p>
+        } @else if (m.articles.length === 0) {
           <p>{{ t('gifts.nothing') }}</p>
         } @else {
           <form class="form" (submit)="$event.preventDefault(); offer()">

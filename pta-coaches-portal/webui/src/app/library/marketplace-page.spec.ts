@@ -61,4 +61,42 @@ describe('MarketplacePage', () => {
     await settle(fixture);
     expect(page.querySelector('.offer')?.textContent).toContain('Your library holds a copy of it.');
   });
+
+  it('shows the last search’s offers, whichever answers last', async () => {
+    const fixture = TestBed.createComponent(MarketplacePage);
+    fixture.detectChanges();
+    http.expectOne('/api/library/vocabulary').flush(vocabulary);
+    http.expectOne('/api/marketplace').flush([pushUp]);
+    await settle(fixture);
+    const page = fixture.nativeElement as HTMLElement;
+    const field = page.querySelector<HTMLInputElement>('[name=q]')!;
+    for (const value of ['sal', 'salsa']) {
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+    }
+    const [first, last] = http.match(r => r.url === '/api/marketplace');
+    last.flush([{ ...pushUp, name: { en: 'Salsa' } }]);
+    first.flush(null, { status: 502, statusText: 'Bad Gateway' });
+    await settle(fixture);
+    expect([...page.querySelectorAll('.exercise-name')].map(n => n.textContent)).toEqual(['Salsa']);
+    expect(page.querySelector('[role=alert]')).toBeNull();
+  });
+
+  it('closes the exercise being read once it is no longer shared', async () => {
+    const fixture = TestBed.createComponent(MarketplacePage);
+    fixture.detectChanges();
+    http.expectOne('/api/library/vocabulary').flush(vocabulary);
+    http.expectOne('/api/marketplace').flush([pushUp]);
+    await settle(fixture);
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLButtonElement>('.exercise-open')!.click();
+    await settle(fixture);
+    [...page.querySelectorAll<HTMLButtonElement>('.exercise-reading button')].find(b => b.textContent?.includes('Use it as it is'))!.click();
+    http.expectOne('/api/marketplace/p1/use').flush({ code: 'ExerciseNotShared', detail: 'x' }, { status: 404, statusText: 'Not Found' });
+    await settle(fixture);
+    http.expectOne('/api/marketplace').flush([]);
+    await settle(fixture);
+    expect(page.querySelector('.exercise-reading')).toBeNull();
+    expect(page.querySelector('[role=alert]')?.textContent).toBe('This exercise is no longer shared.');
+  });
 });
