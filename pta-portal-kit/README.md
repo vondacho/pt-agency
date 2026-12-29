@@ -13,12 +13,14 @@ source: each portal's build bundles it.
 - **Sign-in** (`SignIn`, openid-client): the OpenID Connect code flow with PKCE as a confidential client, at `/login`
   (back to a local path only) and `/logout` (the identity provider's session ended too). The session is an HttpOnly,
   SameSite=Lax cookie, sealed (AES-GCM) with `PTA_SESSION_SECRET` (else the client secret): no token reaches the
-  browser; it is refreshed with the refresh token when the access token expires. The identity provider is Zitadel: the
+  browser; it is refreshed with the refresh token when the access token expires (once for the requests which come
+  together: a refresh token is good for one use). The identity provider is Zitadel: the
   portal asks for the profile, a refresh token (`offline_access`) and the account's metadata; the project roles come
   with the tokens. The sign-in pages are those of the business whose host the portal comes back to (`redirect_uri`);
   `ui_locales` is passed on (Zitadel drops other parameters, e.g. the site's `pta_mode`).
 - **Zitadel's API** (`ZitadelApi`): calls as a machine user of the platform's organization (client credentials, the
-  token kept until it expires); `metadataValue` and `metadataText` write and read the base64 of metadata.
+  token kept until it expires); `metadataValue` and `metadataText` write and read the base64 of metadata. `ZitadelPeople`: accounts, their
+  roles in the project and their invitations, for the console and the back office.
 - **The business of the request** (`TenantResolver`, `businessOfRequest`): the one of `PTA_TENANT`, else the one
   pta-tenant registers for the host and the portal (cached a minute per host); an unknown host answers 404, a suspended
   business 503 (`BusinessSuspended`). `businessPortal()` puts it together with the sign-in.

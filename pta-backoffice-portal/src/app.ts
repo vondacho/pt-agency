@@ -1,7 +1,7 @@
 import express from 'express';
 import {
   apiEnd, brandFiles, businessPortal, displayName, languagesOf, problems, requireRequestHeader, requireRole, rolesHere,
-  spa, tenantOf,
+  spa, tenantOf, ZitadelApi, ZitadelPeople,
 } from '@pta/portal-kit';
 import { BrandEditor, brandRoutes } from './brand.ts';
 import type { Config } from './config.ts';
@@ -16,21 +16,24 @@ import { Services } from './services.ts';
 import { sessionRoutes } from './sessions.ts';
 import { shopRoutes } from './shop.ts';
 import { equipmentRoutes } from './equipment.ts';
+import { type People, teamRoutes } from './team.ts';
 import { venueRoutes } from './venues.ts';
 
 /** The role every API call but {@code /api/me} requires. */
 export const STAFF = 'staff';
-/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace, its brand, free passes, free gifts and their refunds, what invitations offer, clients' rewards. */
+/** The business's owner: its money and settings (e.g. where its customers' payments go), its marketplace, its brand, free passes, free gifts and their refunds, its team, what invitations offer, clients' rewards. */
 export const OWNER = 'owner';
 
 /**
  * The business's back office, for its staff: everything behind sign-in; the API for the business's staff only (its
  * owner's for its payments' setup, its marketplace, its brand and giving free passes). The business is the host's, as pta-tenant registers it.
  */
-export function createApp(config: Config) {
+export function createApp(config: Config, played?: People) {
   const portal = businessPortal(config, 'BACKOFFICE', true);
   const { app, signIn } = portal;
   const services = new Services(config);
+  const people = played ?? (config.team
+    && new ZitadelPeople(new ZitadelApi(config.oidcUrl, config.team.clientId, config.team.clientSecret), config.team.projectId));
 
   app.get('/brand/:file', brandFiles(portal.resolver));
 
@@ -69,6 +72,8 @@ export function createApp(config: Config) {
   equipmentRoutes(api, services, signIn, requireRole(signIn, OWNER));
   mapRoutes(api, config.map, new Geocoder(config.geocoderUrl));
   moneyRoutes(api, services, signIn, config.publicUrl);
+  teamRoutes(api, services, requireRole(signIn, OWNER), people, (req) => portal.business(req),
+    { all: config.languages, first: config.defaultLanguage });
   brandRoutes(api, new BrandEditor(services, () => portal.resolver.forget()));
 
   apiEnd(api);

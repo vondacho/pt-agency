@@ -61,8 +61,35 @@ public class PgRegistry implements InstructorRepository, VenueRepository, SeedWr
 
     @Override
     public Uni<List<Instructor>> findAll() {
+        return members().map(l -> l.stream().map(Member::instructor).toList());
+    }
+
+    @Override
+    public Uni<List<Instructor>> findEveryone() {
         return instructors.list(business(), Where.all(), "data->>'name'")
                 .map(l -> l.stream().map(InstructorDocument::toDomain).toList());
+    }
+
+    @Override
+    public Uni<List<Member>> members() {
+        return instructors.list(business(), Where.all(), "data->>'name'")
+                .map(l -> l.stream().map(d -> new Member(d.toDomain(), d.account)).filter(m -> !m.instructor().left()).toList());
+    }
+
+    @Override
+    public Uni<Instructor> findFormer(String account) {
+        return instructors.list(business(), Where.of("data->>'formerAccount' = ?", account), null)
+                .map(l -> l.stream().map(InstructorDocument::toDomain).filter(Instructor::left).findFirst().orElse(null));
+    }
+
+    @Override
+    public Uni<Boolean> leave(InstructorId id) {
+        return instructors.update(business(), id.id().toString(), d -> {
+            if (d.account != null) d.formerAccount = d.account;
+            d.account = null;
+            d.left = true;
+            return d;
+        }).map(java.util.Objects::nonNull);
     }
 
     @Override

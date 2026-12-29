@@ -208,3 +208,34 @@ operations:
       def written = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
       if (written.week.any { it.from >= it.to }) return "Hours do not end before they start"
       return written.daysOff ? "Léa takes a week off, then a day" : "Léa adds an hour online on Mondays"
+  # who started, or left, is remembered until the back office reads anew
+  'GET /instructors/accounts':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return store.get("team") ?: "Léa, Marco, Sofia, and Tom who has no account"
+  'POST /instructors':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      switch (new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).account[-2..-1]) {
+        case "09": store.put("team", "Nina is there too", 3600); return "Nina starts"
+        case "03": store.put("team", "Lucia is there too", 3600); return "Lucia starts at Fabien's too"
+        case "08": store.put("team", "Tom has an account", 3600); return "Tom gets an account"
+        // back to the beginning
+        default: store.delete("team"); return "Léa coaches for Fabien already"
+      }
+  'GET /instructors/{id}/departure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Sofia leads two sessions to come"
+  'POST /instructors/{id}/departure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      store.put("team", "Sofia has left", 3600)
+      return "Sofia leaves two sessions to someone else"
+  'GET /ratings':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Marco leads the Bootcamp well"

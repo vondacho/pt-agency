@@ -1041,3 +1041,11 @@ operations:
         status: '200'
         mediaType: application/json
         body: { }
+  'POST /team-welcomes':
+    Lucia now coaches for Fabien too:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+        body: { address: lucia@example.ch, roles: [COACH] }
+      response:
+        status: '204'

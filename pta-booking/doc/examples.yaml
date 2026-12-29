@@ -656,6 +656,137 @@ operations:
         mediaType: application/json
         body:
           - { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+  'GET /ratings':
+    Marco leads the Bootcamp well:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { instructor: 60000000-0000-0000-0000-000000000002, scores: { 10000000-0000-0000-0000-000000000003: 4 } }
+  'GET /instructors/accounts':
+    Léa, Marco, Sofia, and Tom who has no account:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 60000000-0000-0000-0000-000000000001, name: Léa Dubois, account: c0000000-0000-0000-0000-000000000001 }
+          - { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi, account: c0000000-0000-0000-0000-000000000002 }
+          - { id: 60000000-0000-0000-0000-000000000008, name: Sofia Weber, account: c0000000-0000-0000-0000-000000000007 }
+          - { id: 60000000-0000-0000-0000-000000000009, name: Tom Frei }
+    Nina is there too:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 60000000-0000-0000-0000-000000000001, name: Léa Dubois, account: c0000000-0000-0000-0000-000000000001 }
+          - { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi, account: c0000000-0000-0000-0000-000000000002 }
+          - { id: 60000000-0000-0000-0000-000000000008, name: Sofia Weber, account: c0000000-0000-0000-0000-000000000007 }
+          - { id: 60000000-0000-0000-0000-000000000009, name: Tom Frei }
+          - { id: d27e96ee-e846-31f9-9a7b-1bd8b5301692, name: Nina Keller, account: c0000000-0000-0000-0000-000000000009 }
+    Lucia is there too:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 60000000-0000-0000-0000-000000000001, name: Léa Dubois, account: c0000000-0000-0000-0000-000000000001 }
+          - { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi, account: c0000000-0000-0000-0000-000000000002 }
+          - { id: 60000000-0000-0000-0000-000000000008, name: Sofia Weber, account: c0000000-0000-0000-0000-000000000007 }
+          - { id: 60000000-0000-0000-0000-000000000009, name: Tom Frei }
+          - { id: 7dd9eec4-25be-346a-a25c-6f4093554756, name: Lucia Núñez, account: c0000000-0000-0000-0000-000000000003 }
+    Tom has an account:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 60000000-0000-0000-0000-000000000001, name: Léa Dubois, account: c0000000-0000-0000-0000-000000000001 }
+          - { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi, account: c0000000-0000-0000-0000-000000000002 }
+          - { id: 60000000-0000-0000-0000-000000000008, name: Sofia Weber, account: c0000000-0000-0000-0000-000000000007 }
+          - { id: 60000000-0000-0000-0000-000000000009, name: Tom Frei, account: c0000000-0000-0000-0000-000000000008 }
+    Sofia has left:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 60000000-0000-0000-0000-000000000001, name: Léa Dubois, account: c0000000-0000-0000-0000-000000000001 }
+          - { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi, account: c0000000-0000-0000-0000-000000000002 }
+          - { id: 60000000-0000-0000-0000-000000000009, name: Tom Frei }
+  'POST /instructors':
+    Nina starts:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+        body: { name: Nina Keller, account: c0000000-0000-0000-0000-000000000009 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: d27e96ee-e846-31f9-9a7b-1bd8b5301692, name: Nina Keller }
+    Lucia starts at Fabien's too:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+        body: { name: Lucia Núñez, account: c0000000-0000-0000-0000-000000000003 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 7dd9eec4-25be-346a-a25c-6f4093554756, name: Lucia Núñez }
+    Tom gets an account:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+        body: { name: Tom Frei, account: c0000000-0000-0000-0000-000000000008, instructor: 60000000-0000-0000-0000-000000000009 }
+      response:
+        status: '201'
+        mediaType: application/json
+        body: { id: 60000000-0000-0000-0000-000000000009, name: Tom Frei }
+    Léa coaches for Fabien already:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+        body: { name: Léa Dubois, account: c0000000-0000-0000-0000-000000000001 }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: 60000000-0000-0000-0000-000000000001, name: Léa Dubois }
+  'GET /instructors/{id}/departure':
+    Sofia leads two sessions to come:
+      request:
+        parameters:
+          id: 60000000-0000-0000-0000-000000000008
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { sessions: 2 }
+  'POST /instructors/{id}/departure':
+    Sofia leaves two sessions to someone else:
+      request:
+        parameters:
+          id: 60000000-0000-0000-0000-000000000008
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { sessions: 2 }
   'GET /venues':
     The studio:
       request:

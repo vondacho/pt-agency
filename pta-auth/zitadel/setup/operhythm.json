@@ -17,6 +17,7 @@
   ],
   "machines": [
     { "key": "REGISTRATION", "name": "pta-registration", "orgRoles": ["ORG_USER_MANAGER"] },
+    { "key": "TEAM", "name": "pta-team", "orgRoles": ["ORG_USER_MANAGER"] },
     { "key": "CONSOLE_SA", "name": "pta-console-sa", "orgRoles": ["ORG_OWNER"] }
   ]
 }

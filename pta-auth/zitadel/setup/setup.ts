@@ -223,6 +223,17 @@ async function loginPolicy(z: Zitadel): Promise<void> {
   await z.update('PUT', '/admin/v1/policies/login', wanted);
 }
 
+/** How long the portals trust the roles they were told: someone taken off a team loses its portals within that time. */
+const ACCESS = '900s';
+
+async function tokens(z: Zitadel): Promise<void> {
+  const { accessTokenLifetime, idTokenLifetime, refreshTokenIdleExpiration, refreshTokenExpiration } =
+    (await z.get('/admin/v1/settings/oidc')).settings;
+  if (accessTokenLifetime === ACCESS) return;
+  await z.update('PUT', '/admin/v1/settings/oidc',
+    { accessTokenLifetime: ACCESS, idTokenLifetime, refreshTokenIdleExpiration, refreshTokenExpiration });
+}
+
 async function languages(z: Zitadel, instance: Instance): Promise<void> {
   await z.update('PUT', '/admin/v1/restrictions', { allowedLanguages: { list: instance.languages } });
   await z.update('PUT', `/admin/v1/languages/default/${seg(instance.defaultLanguage)}`);
@@ -275,6 +286,7 @@ export async function setup(z: Zitadel, instance: Instance, envFile: string): Pr
   const out: string[] = ['# written by pta-auth/zitadel/setup/setup.ts: client ids and secrets, keep it private', `PTA_OIDC_URL=${z.url}`];
 
   await loginPolicy(z);
+  await tokens(z);
   await languages(z, instance);
   if (instance.smtp) await smtp(z, instance.smtp);
 

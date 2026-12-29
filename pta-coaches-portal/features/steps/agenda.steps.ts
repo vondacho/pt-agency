@@ -57,6 +57,11 @@ Then('she sees {string} of Fabien Gérard, then {string} of Lucia Núñez', (fir
     Ensure.that(cell(i + 1, 'td:nth-child(3)'), equals(business)),
   ]),
 ));
+Then("she sees {string} only, and nothing of Lucia Núñez's business", (session: string) => they(
+  Ensure.that(Rows().count(), equals(1)),
+  Ensure.that(cell(1, 'td a'), equals(session)),
+  Ensure.that(ThePage(), not(includes('Lucia'))),
+));
 Then('he is told that his agenda is unavailable, not that he has no session', () => they(
   Wait.until(TheRefusal(), equals('Your agenda is temporarily unavailable.')),
   Ensure.that(ThePage(), not(includes('No session'))),

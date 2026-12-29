@@ -64,6 +64,11 @@ public class PgAvailabilityRepository implements AvailabilityRepository {
                 .replaceWith(availability);
     }
 
+    @Override
+    public Uni<Void> remove(InstructorId instructor) {
+        return availabilities.delete(business(), instructor.id().toString()).replaceWithVoid();
+    }
+
     private String business() {
         return tenant.current().value();
     }

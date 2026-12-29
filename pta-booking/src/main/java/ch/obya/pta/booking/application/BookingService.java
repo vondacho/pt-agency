@@ -226,6 +226,19 @@ public class BookingService {
                 .replaceWithVoid();
     }
 
+    /** The sessions the instructor leads which have not started, in chronological order. */
+    public Uni<List<Session>> comingOf(InstructorId instructor) {
+        var now = java.time.LocalDateTime.now();
+        return sessionRepository.findInAgendaOf(instructor, now.toLocalDate(), now.toLocalDate().plusYears(20))
+                .map(all -> all.stream().filter(s -> s.startsAt().isAfter(now)).sorted(java.util.Comparator.comparing(Session::startsAt)).toList());
+    }
+
+    /** They stay planned, with nobody to lead them: how many. */
+    public Uni<Integer> leaveWithoutInstructor(InstructorId instructor) {
+        return comingOf(instructor).flatMap(all -> all.isEmpty() ? Uni.createFrom().item(0)
+                : change(all, s -> s.modify().assign(null).done(), false).map(List::size));
+    }
+
     /** Cancels a session and the later ones of its series: see {@link #remove}. */
     public Uni<Void> removeFollowing(SessionId id) {
         return removeAll(() -> following(id));

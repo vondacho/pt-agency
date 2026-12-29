@@ -9,6 +9,11 @@ Feature: Who may use the workspace
     When Lucia opens the workspace of Fabien Gérard
     Then she is told that she is a coach, but not one of Fabien Gérard, and can sign out
 
+  Scenario: A coach who left another business
+    Given Lucia Núñez took away Léa's role as a coach, though her instructor still names her
+    When Léa looks at her agenda
+    Then she sees "Mobility & stretching" only, and nothing of Lucia Núñez's business
+
   Scenario: The workspace does not answer
     Given where coaches coach cannot be read
     When Marco opens his agenda

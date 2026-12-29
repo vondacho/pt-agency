@@ -1,0 +1,13 @@
+{texts.welcome}
+
+{texts.how}
+
+{#for link in links}
+{link.label}:
+{link.url}
+
+{/for}
+{business}
+
+--
+{texts.why}

@@ -45,7 +45,7 @@ business's own (`brand.languages` and `brand.defaultLanguage` in pta-tenant, set
 One account signs in to the whole platform, on the business's sign-in pages; a coach of a business has its role `<slug>:coach` (see
 [pta-auth](../pta-auth/README.md)), and the workspace of a business lets in its coaches
 only. In each business, an instructor of pta-booking names the coach's account (`GET /instructors?account=<sub>`, the
-token's subject). The agenda asks each business the coach coaches for (pta-booking's `/platform/instructors?account=`: every business whose instructor names their account) about their sessions
+token's subject). The agenda asks each business the coach coaches for (pta-booking's `/platform/instructors?account=`: every business whose instructor names their account, and which gives them the role: either may end) about their sessions
 and their participants, naming the business on each call; telling who came names the session's business
 (`PUT /api/agenda/sessions/{id}/participants/{participant}/attendance?business=<slug>`), which must be one of theirs.
 The agenda shows a day or a week as the back office's sessions, a table grouped by day, or a month as a calendar

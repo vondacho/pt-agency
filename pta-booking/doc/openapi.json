@@ -139,6 +139,15 @@
           }
         }
       },
+      "DepartureDto" : {
+        "type" : "object",
+        "properties" : {
+          "sessions" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "Engagement" : {
         "type" : "object",
         "properties" : {
@@ -150,6 +159,20 @@
           },
           "name" : {
             "type" : "string"
+          }
+        }
+      },
+      "EngagementInput" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "account" : {
+            "type" : "string"
+          },
+          "instructor" : {
+            "$ref" : "#/components/schemas/UUID"
           }
         }
       },
@@ -454,6 +477,20 @@
           },
           "by" : {
             "$ref" : "#/components/schemas/ByDto"
+          }
+        }
+      },
+      "MemberDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "account" : {
+            "type" : "string"
           }
         }
       },
@@ -2292,6 +2329,99 @@
         },
         "summary" : "Instructors",
         "tags" : [ "Registry Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EngagementInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "They work here already",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstructorDto"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "They start",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstructorDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstructorDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Engage",
+        "tags" : [ "Registry Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
+      }
+    },
+    "/instructors/accounts" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MemberDto"
+                  }
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MemberDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Accounts",
+        "tags" : [ "Registry Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
       }
     },
     "/instructors/{id}" : {
@@ -2498,6 +2628,84 @@
         },
         "summary" : "Availability",
         "tags" : [ "Appointment Resource" ]
+      }
+    },
+    "/instructors/{id}/departure" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DepartureDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DepartureDto"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Leave",
+        "tags" : [ "Registry Resource" ]
+      },
+      "get" : {
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DepartureDto"
+                }
+              },
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DepartureDto"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Departure",
+        "tags" : [ "Registry Resource" ]
       }
     },
     "/instructors/{id}/ratings" : {

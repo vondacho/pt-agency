@@ -87,7 +87,8 @@ export class FakeIdp {
     }
     if (form.get('grant_type') === 'refresh_token') {
       const token = form.get('refresh_token') ?? '';
-      if (!this.refreshTokens.has(token)) return { error: 'invalid_grant', error_description: 'Session not active' };
+      // good for one use, as Zitadel's
+      if (!this.refreshTokens.delete(token)) return { error: 'invalid_grant', error_description: 'Session not active' };
       return this.tokens(this.claims);
     }
     return { error: 'unsupported_grant_type' };

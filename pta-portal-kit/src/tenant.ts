@@ -26,6 +26,8 @@ export interface Tenant {
   id: string;
   name: string;
   status?: string | null;
+  /** a demonstration one: it writes to nobody */
+  demo?: boolean | null;
   currency?: string | null;
   offerings?: string[] | null;
   brand?: Brand | null;

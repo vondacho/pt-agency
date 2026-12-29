@@ -66,3 +66,4 @@ export { BRAND_TYPES, brandFiles, requireRole, rolesHere } from './access.ts';
 export { type MapSettings, mapSettings, type PortalConfig, portalConfig, type PortalDefaults, testConfig } from './config.ts';
 export { type BusinessPortal, businessPortal } from './business-portal.ts';
 export { metadataText, metadataValue, ZitadelApi } from './zitadel.ts';
+export { type Grant, isPending, ZitadelPeople, type ZitadelUser } from './people.ts';

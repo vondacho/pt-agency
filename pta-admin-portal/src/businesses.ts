@@ -1,5 +1,5 @@
-import { isStatus, log, problem, relayDetail, seg, Service } from '@pta/portal-kit';
-import type { Grant, ZitadelAdmin } from './zitadel.ts';
+import { type Grant, isPending, isStatus, log, problem, relayDetail, seg, Service } from '@pta/portal-kit';
+import type { ZitadelAdmin } from './zitadel.ts';
 
 /** The roles a business gives: the project roles {@code <slug>:<role>}. */
 export const ROLES = ['owner', 'staff', 'coach'];
@@ -257,8 +257,7 @@ export class Businesses {
           firstName: u?.human?.profile?.givenName ?? null,
           lastName: u?.human?.profile?.familyName ?? null,
           roles: ROLES.filter((r) => roles.includes(r)),
-          // Zitadel leaves isVerified out when false
-          pending: u?.state === 'USER_STATE_INITIAL' || (u?.human !== undefined && u.human.email?.isVerified !== true),
+          pending: isPending(u),
         };
       }).sort((a, b) => compare(a.email ?? '', b.email ?? ''));
     } catch (failure) {

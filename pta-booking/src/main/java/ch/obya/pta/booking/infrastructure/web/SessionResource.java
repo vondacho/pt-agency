@@ -155,7 +155,7 @@ public class SessionResource {
     }
 
     private Uni<Map<InstructorId, String>> instructorNames() {
-        return instructors.findAll()
+        return instructors.findEveryone()
                 .map(list -> list.stream().collect(java.util.stream.Collectors.toMap(Instructor::id, Instructor::name)));
     }
 
@@ -292,7 +292,7 @@ public class SessionResource {
     public Uni<List<SessionDto>> assign(SessionId id, @RestQuery boolean following, @RestQuery boolean refuseBusy, AssignmentInput input) {
         var instructor = input == null || input.instructorId() == null ? null : new InstructorId(input.instructorId());
         Uni<Instructor> known = instructor == null ? Uni.createFrom().nullItem()
-                : instructors.findOne(instructor).onItem().ifNull().failWith(() -> HttpProblem.badRequest("the instructor does not exist"));
+                : instructors.findOne(instructor).map(i -> i == null || i.left() ? null : i).onItem().ifNull().failWith(() -> HttpProblem.badRequest("the instructor does not exist"));
         return known.flatMap(i -> bookingService.assign(id, instructor, following, refuseBusy)
                 .map(sessions -> sessions.stream().map(s -> SessionDto.from(s, null, i == null ? null : i.name())).toList()));
     }

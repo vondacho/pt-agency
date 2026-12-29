@@ -309,6 +309,17 @@ describe('sign-in', () => {
     expect(String(ended.headers['set-cookie'])).toMatch(/pta_session=;/);
   });
 
+  it('refreshes once for a page asking for several things at a time', async () => {
+    idp.expiresIn = 5;
+    const { jar } = await signedIn();
+    const before = idp.tokenRequests.length;
+    const asked = await Promise.all([1, 2, 3].map(() => request(app).get('/me').set('Cookie', header(jar))));
+    expect(asked.map((a) => a.body.sub)).toEqual(['u-1', 'u-1', 'u-1']);
+    // and for one which was on its way with the cookie of before
+    expect((await request(app).get('/me').set('Cookie', header(jar))).body.sub).toBe('u-1');
+    expect(idp.tokenRequests.length - before).toBe(1);
+  });
+
   it('signs out at the provider, back home', async () => {
     const { jar } = await signedIn();
     const out = await request(app).get('/logout').set('Cookie', header(jar));

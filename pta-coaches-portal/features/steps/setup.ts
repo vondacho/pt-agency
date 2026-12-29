@@ -26,6 +26,10 @@ const elsewhere = new Map<string, string>();
 /** Their browser opens this business's workspace, not Fabien Gérard's: to say before they do anything. */
 export const opensTheWorkspaceOf = (person: string, business: string) => elsewhere.set(person, business);
 
+/** The owner of this business took their role away, whatever pta-booking still says. */
+const left = new Map<string, string>();
+Given("Lucia Núñez took away Léa's role as a coach, though her instructor still names her", () => { left.set('Léa', LUCIA); });
+
 BeforeAll(async () => {
   services = await ServicesPlayed.start('pta-booking', 'pta-customer', 'pta-training', 'pta-tenant', 'pta-shopping', 'pta-invoicing');
   portal = await Portal.open((address) => {
@@ -51,7 +55,7 @@ BeforeAll(async () => {
         const { account, coaches } = PEOPLE[person];
         const cookie = signIn.sessionCookie({
           sub: account, preferred_username: person, name: person, given_name: person,
-          ...rolesClaim(Object.fromEntries(coaches.map((business) => [business, ['coach']]))),
+          ...rolesClaim(Object.fromEntries(coaches.filter((business) => left.get(person) !== business).map((business) => [business, ['coach']]))),
         });
         workspaces.set(cookie, elsewhere.get(person) ?? FABIEN);
         return cookie;
@@ -125,6 +129,7 @@ After(async () => {
   portal.forget();
   workspaces.clear();
   elsewhere.clear();
+  left.clear();
   await answered();
   // the library as it was: the examples remember what was added to it
   if (libraryChanged) await meanwhile('Training API', 'DELETE', '/exercises/70000000-0000-0000-0000-000000000051');

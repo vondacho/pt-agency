@@ -21,8 +21,12 @@ public class MongoInstructorEntity extends ReactivePanacheMongoEntityBase {
     public String bio;
     /** the coach's account on the platform (the identity provider's subject), the same in every business they work for */
     public String account;
+    /** set once they no longer work for the business */
+    public Boolean left;
+    /** the account they had when they left: they are found again when they come back */
+    public String formerAccount;
 
     Instructor toDomain() {
-        return new Instructor(new InstructorId(UUID.fromString(id)), name, bio);
+        return new Instructor(new InstructorId(UUID.fromString(id)), name, bio, Boolean.TRUE.equals(left));
     }
 }

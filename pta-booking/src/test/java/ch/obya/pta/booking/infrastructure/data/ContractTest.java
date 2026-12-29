@@ -46,8 +46,10 @@ import ch.obya.pta.booking.domain.aggregate.Availability;
 import ch.obya.pta.booking.domain.aggregate.Session;
 import ch.obya.pta.booking.domain.entity.Booking;
 import ch.obya.pta.booking.domain.repository.AvailabilityRepository;
+import ch.obya.pta.booking.domain.repository.InstructorRepository;
 import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.vo.Format;
+import ch.obya.pta.booking.domain.vo.Instructor;
 import ch.obya.pta.booking.domain.vo.InstructorId;
 import ch.obya.pta.booking.domain.vo.OpeningHours;
 import ch.obya.pta.booking.domain.vo.SessionId;
@@ -83,6 +85,8 @@ class ContractTest {
     Tenants tenants;
     @Inject
     AvailabilityRepository availabilities;
+    @Inject
+    InstructorRepository instructors;
 
     @BeforeAll
     static void start() throws Exception {
@@ -176,6 +180,16 @@ class ContractTest {
         seeds.sessions(sessions).await().indefinitely();
         hours();
         freeAfternoon();
+        team();
+    }
+
+    /** Léa, Marco, Sofia, and Tom who has no account; whoever else an example engaged is gone. */
+    private void team() {
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> instructors.members()
+                .flatMap(all -> Multi.createFrom().iterable(all).filter(m -> !List.of(DevSeed.LEA, DevSeed.MARCO).contains(m.instructor().id().id().toString()))
+                        .onItem().transformToUniAndConcatenate(m -> instructors.remove(m.instructor().id())).collect().last())
+                .flatMap(x -> instructors.save(new Instructor(new InstructorId(UUID.fromString(SOFIA)), "Sofia Weber", null), "c0000000-0000-0000-0000-000000000007"))
+                .flatMap(x -> instructors.save(new Instructor(new InstructorId(UUID.fromString(TOM)), "Tom Frei", null), null))).await().indefinitely();
     }
 
     /** What the coaches lead: Marco yesterday, tomorrow and the day after; Léa today, for Fabien and for Lucia. */
@@ -192,7 +206,11 @@ class ContractTest {
         var zumba = booked(session(16, DevSeed.ZUMBA_GOLD, "Zumba Gold", today, "10:00", "11:00", "Salle de danse", 15), DevSeed.LUCIA_STUDIO);
         zumba.instructorId = DevSeed.LUCIA_LEA;
         zumba.tenantId = DevSeed.LUCIA;
-        return List.of(yesterday, tomorrow, online, bootcamp, lea, zumba);
+        // what Sofia has to leave to someone else, far enough not to be in the others' way
+        var one = booked(session(17, DevSeed.MOBILITY, "Mobility & stretching", today.plusDays(24), "18:00", "19:00", "Studio A", 12), DevSeed.STUDIO);
+        var two = booked(session(18, DevSeed.MOBILITY, "Mobility & stretching", today.plusDays(31), "18:00", "19:00", "Studio A", 12), DevSeed.STUDIO);
+        one.instructorId = two.instructorId = SOFIA;
+        return List.of(yesterday, tomorrow, online, bootcamp, lea, zumba, one, two);
     }
 
     /** The last one waits for a seat. */
@@ -216,10 +234,14 @@ class ContractTest {
     @AfterEach
     void unplan() {
         hours();
+        team();
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> instructors.remove(new InstructorId(UUID.fromString(TOM)))
+                .flatMap(x -> instructors.remove(new InstructorId(UUID.fromString(SOFIA))))).await().indefinitely();
+        new Step("PUT", "/instructors/" + DevSeed.MARCO + "/ratings", "{\"scores\":{}}").ask(real());
         // no hours, and no home visits either
         marco(List.of(), Set.of("nowhere"));
         tenants.run(TenantId.of(DevSeed.LUCIA), () -> repository.remove(new SessionId(UUID.fromString(id(16))))).await().indefinitely();
-        tenants.run(TenantId.of(DevSeed.FABIEN), () -> Multi.createFrom().range(1, 16)
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> Multi.createFrom().range(1, 19)
                 .onItem().transformToUniAndConcatenate(n -> repository.remove(new SessionId(UUID.fromString(id(n))))).collect().last())
                 .await().indefinitely();
         freeAfternoon();
@@ -261,9 +283,21 @@ class ContractTest {
             case "Four o'clock is taken" -> List.of(new Step("POST", "/appointments/holds", training(16, BOB)));
             // Microcks finds it taken when Alice asks for it, whoever took it
             case "Five o'clock is taken" -> List.of(new Step("POST", "/appointments", training(17, NORA)), new Step("POST", "/appointments", training(17, ALICE)));
+            case "Marco leads the Bootcamp well" -> List.of(new Step("PUT", "/instructors/" + DevSeed.MARCO + "/ratings",
+                    JSON.writeValueAsString(Map.of("scores", Map.of(DevSeed.BOOTCAMP, 4)))));
+            case "Nina is there too" -> List.of(new Step("POST", "/instructors", engaged("Nina Keller", "09", null)));
+            case "Lucia is there too" -> List.of(new Step("POST", "/instructors", engaged("Lucia Núñez", "03", null)));
+            case "Tom has an account" -> List.of(new Step("POST", "/instructors", engaged("Tom Frei", "08", TOM)));
+            case "Sofia has left" -> List.of(new Step("POST", "/instructors/" + SOFIA + "/departure", null));
             case "Somebody took five o'clock meanwhile" -> List.of(new Step("POST", "/appointments", training(17, NORA)));
             default -> List.of();
         };
+    }
+
+    private static String engaged(String name, String account, String instructor) {
+        var input = new HashMap<>(Map.of("name", name, "account", "c0000000-0000-0000-0000-0000000000" + account));
+        if (instructor != null) input.put("instructor", instructor);
+        return JSON.writeValueAsString(input);
     }
 
     private static String seat(int session, String participant) {
@@ -276,6 +310,7 @@ class ContractTest {
 
     /** Microcks remembers what the clients did: the next example starts anew, as pta-booking does with its plan. */
     private static void forgetInMicrocks() {
+        new Step("POST", "/instructors", engaged("Léa Dubois", "01", null)).ask(played());
         for (var participant : List.of(ALICE, HUGO, NORA)) new Step("DELETE", seat(8, participant), null).ask(played());
         new Step("DELETE", "/appointments/" + id(99) + "/hold?participant=" + BOB, null).ask(played());
     }
@@ -306,6 +341,8 @@ class ContractTest {
                 .delete(MICROCKS.getRestMockEndpoint(API, VERSION) + "/appointments/" + slot + "/hold").then().statusCode(204);
     }
 
+    private static final String TOM = "60000000-0000-0000-0000-000000000009";
+    private static final String SOFIA = "60000000-0000-0000-0000-000000000008";
     private static final String ALICE = "20000000-0000-0000-0000-00000000000a";
     private static final String BOB = "20000000-0000-0000-0000-00000000000b";
     private static final String CARLA = "20000000-0000-0000-0000-00000000000d";

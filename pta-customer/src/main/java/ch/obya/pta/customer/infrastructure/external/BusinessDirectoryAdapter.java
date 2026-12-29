@@ -46,11 +46,14 @@ public class BusinessDirectoryAdapter implements BusinessDirectory {
         }
 
         Business toBusiness() {
-            var host = hosts == null ? null : hosts.stream().filter(h -> "WWW".equals(h.portal())).map(HostView::host).findFirst().orElse(null);
             var languages = brand == null || brand.languages() == null ? List.of("en") : brand.languages();
             var first = brand == null || brand.defaultLanguage() == null ? languages.getFirst() : brand.defaultLanguage();
             var email = brand == null || brand.contact() == null ? null : brand.contact().email();
-            return new Business(name, host, languages, first, email, demo);
+            return new Business(name, hostOf("WWW"), languages, first, email, demo, hostOf("WORKSPACE"), hostOf("BACKOFFICE"));
+        }
+
+        private String hostOf(String portal) {
+            return hosts == null ? null : hosts.stream().filter(h -> portal.equals(h.portal())).map(HostView::host).findFirst().orElse(null);
         }
     }
 

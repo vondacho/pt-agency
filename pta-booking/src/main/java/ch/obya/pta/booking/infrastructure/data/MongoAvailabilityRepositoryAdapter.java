@@ -40,6 +40,11 @@ public class MongoAvailabilityRepositoryAdapter implements AvailabilityRepositor
     }
 
     @Override
+    public Uni<Void> remove(InstructorId instructor) {
+        return MongoAvailabilityEntity.delete(tenant.byId(instructor.id().toString())).replaceWithVoid();
+    }
+
+    @Override
     public Uni<Availability> save(Availability availability) {
         var document = new MongoAvailabilityEntity().set(availability);
         document.tenantId = tenant.id();

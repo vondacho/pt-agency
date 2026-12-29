@@ -6,16 +6,22 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Response;
 
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.RestPath;
 
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.booking.application.EquipmentService;
+import ch.obya.pta.booking.application.TeamService;
 import ch.obya.pta.booking.domain.repository.InstructorRepository;
 import ch.obya.pta.booking.domain.repository.RatingRepository;
 import ch.obya.pta.booking.domain.repository.VenueRepository;
@@ -46,6 +52,9 @@ public class RegistryResource {
     @Inject
     EquipmentService equipment;
 
+    @Inject
+    TeamService team;
+
     @GET
     @Path("instructors")
     public Uni<java.util.List<SessionDetailsDto.InstructorDto>> instructors(@org.jboss.resteasy.reactive.RestQuery String account) {
@@ -63,6 +72,58 @@ public class RegistryResource {
     public Uni<java.util.List<SessionDetailsDto.VenueDto>> venues() {
         return venues.findAllVenues().map(l -> l.stream().map(SessionDetailsDto.VenueDto::from)
                 .sorted(java.util.Comparator.comparing(SessionDetailsDto.VenueDto::name)).toList());
+    }
+
+    /** @param account the coach's platform account; none: they cannot sign in for this business yet */
+    public record MemberDto(UUID id, String name, String account) {
+    }
+
+    /** The instructors with their platform account: for the owner's back office only. */
+    @GET
+    @Path("instructors/accounts")
+    public Uni<java.util.List<MemberDto>> accounts() {
+        return instructors.members().map(l -> l.stream().map(m -> new MemberDto(m.instructor().id().id(), m.instructor().name(), m.account())).toList());
+    }
+
+    /** @param instructor who they are here already, without an account; none: someone new, or coming back */
+    public record EngagementInput(String name, String account, UUID instructor) {
+    }
+
+    /** The platform account starts coaching for the business (201); 200 when it does already, and nothing changes. */
+    @POST
+    @Path("instructors")
+    @Consumes("application/json")
+    @APIResponseSchema(value = SessionDetailsDto.InstructorDto.class, responseCode = "201", responseDescription = "They start")
+    @APIResponse(responseCode = "200", description = "They work here already",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = SessionDetailsDto.InstructorDto.class)))
+    public Uni<Response> engage(EngagementInput input) {
+        if (input == null || input.name() == null || input.name().isBlank() || input.account() == null || input.account().isBlank()) {
+            return Uni.createFrom().failure(ch.obya.pta.common.infrastructure.web.HttpProblem.badRequest("name and account are required"));
+        }
+        return team.engage(input.name().strip(), input.account().strip(), input.instructor() == null ? null : new InstructorId(input.instructor()))
+                .map(e -> Response.status(e.started() ? 201 : 200).entity(SessionDetailsDto.InstructorDto.from(e.instructor())).build());
+    }
+
+    /** @param sessions how many sessions to come have, or would have, nobody to lead them */
+    public record DepartureDto(int sessions) {
+    }
+
+    /** What the instructor's departure would leave. */
+    @GET
+    @Path("instructors/{id}/departure")
+    public Uni<DepartureDto> departure(@RestPath UUID id) {
+        return team.comingOf(new InstructorId(id)).map(DepartureDto::new);
+    }
+
+    /**
+     * The instructor no longer works for the business. Their sessions to come stay planned without an instructor;
+     * those of the past keep their name.
+     */
+    @POST
+    @Path("instructors/{id}/departure")
+    @APIResponseSchema(value = DepartureDto.class, responseCode = "200")
+    public Uni<DepartureDto> leave(@RestPath UUID id) {
+        return team.leave(new InstructorId(id)).map(DepartureDto::new);
     }
 
     @GET
