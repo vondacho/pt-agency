@@ -50,6 +50,12 @@ describe('signing up', () => {
       .toBe(`Basic ${Buffer.from('pta-registration:test-only').toString('base64')}`);
   });
 
+  it('does not blame their details when the identity provider refuses the site', async () => {
+    s.stub.on('POST', METADATA, { status: 400, json: {} });
+    const refused = await signUp(erin);
+    expect([refused.status, refused.body.detail]).toEqual([502, 'Signing up is temporarily unavailable. Please try again later.']);
+  });
+
   it('links a participant the desk knows by their e-mail, not creating it again', async () => {
     s.stub.on('GET', '/customers', { json: [{ id: { id: KNOWN } }] });
     const done = await signUp(erin);

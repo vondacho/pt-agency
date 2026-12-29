@@ -1,6 +1,6 @@
 import express, { type Request, type Response } from 'express';
 import {
-  apiEnd, bodyDate, bodyText, businessPortal, log, problem, problems, relay, spa, tenantOf, today,
+  apiEnd, bodyDate, bodyText, businessPortal, log, problem, problems, relay, ServiceError, spa, tenantOf, today,
 } from '@pta/portal-kit';
 import { ZitadelAccounts } from './accounts.ts';
 import { Brand } from './brand.ts';
@@ -115,7 +115,9 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
       log.info(`account ${account} linked to participant ${linked.participant} (${linked.known ? 'known' : 'new'})`);
       res.status(201).json({ ...linked, invitation: outcome, gift: gifted });
     } catch (failure) {
-      throw relayed(failure, (status) => (status === 400 ? 'CheckDetails' : null), 'Signing up is temporarily unavailable. Please try again later.');
+      // only pta-customer judges the details: Zitadel refusing the site is no mistake of theirs
+      const ours = failure instanceof ServiceError && failure.service === 'zitadel';
+      throw relayed(ours ? new Error(String(failure)) : failure, (status) => (status === 400 ? 'CheckDetails' : null), 'Signing up is temporarily unavailable. Please try again later.');
     }
   });
 
