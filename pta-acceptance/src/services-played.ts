@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
@@ -24,7 +25,9 @@ export class ServicesPlayed {
       .withWaitStrategy(Wait.forHttp('/api/health', 8080))
       .start());
     for (const folder of folders) {
-      await played.load(folder, 'openapi.yaml', true);
+      // a service writes its contract in both: Microcks does not read the YAML of all of them
+      const json = existsSync(fileURLToPath(new URL(`${folder}/openapi.json`, REPOSITORY)));
+      await played.load(folder, json ? 'openapi.json' : 'openapi.yaml', true);
       await played.load(folder, 'examples.yaml', false);
       await played.load(folder, 'metadata.yaml', false).catch((failure) => {
         if ((failure as NodeJS.ErrnoException).code !== 'ENOENT') throw failure;
