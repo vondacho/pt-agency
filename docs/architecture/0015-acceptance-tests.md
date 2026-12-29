@@ -24,11 +24,16 @@ services by answers written by hand, which nothing compared with what those serv
 - **On the portals, Cucumber with Serenity/JS (Screenplay) and Playwright** (`pta-<portal>/features`): the portal's own
   server and pages, someone signed in already, the services played by the same Microcks files, on a computer's and a
   phone's screen. What portals share is in `pta-acceptance`. Paying is done on a page of ours, played at the address the
-  examples give: Stripe's own page belongs to the full journeys.
+  examples give.
 - **What a person does shows afterwards**: Microcks remembers a cancellation, a purchase or a payment, as told in the
   service's `metadata.yaml`.
 - **Stripe is played too**, from the part of its public contract we call (`pta-invoicing/src/test/resources/stripe`),
   written by hand: nothing checks it against Stripe, unlike our own services'. Its test mode remains the last check.
+- **A few full journeys** (`pta-journeys`) check that the parts work together: sign-in, e-mails, events, one portal
+  showing what was done in another. They go through the portals, on the whole platform as `scripts/dev-all.sh` starts it;
+  nothing is played but Stripe. Each night and on demand (`journeys.yml`), not on pull requests: they are slow, and a
+  module's own scenarios already say what it does.
+- **Stripe's own page is in no test**: Stripe protects it against being driven by one. The journeys pay on ours.
 - **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
 - **Technical tests read the same examples**: in pta-booking and pta-customer, Microcks answers all the tests. What no
   seeded data holds is made up in the tests' own `src/test/resources/microcks`, never in a service's examples. A service
@@ -43,4 +48,5 @@ services by answers written by hand, which nothing compared with what those serv
 - `target/cucumber/<module>.html` is documentation that is true: it says what was just checked. A pull request keeps it
   among its artifacts.
 - Tests need Docker for one more image, `microcks/microcks-uber`, and some 20 seconds more per module.
+- What breaks between two modules is seen the next morning, not on the pull request.
 - A change to a service's `doc` runs the tests of those who call it too.

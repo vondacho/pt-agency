@@ -8,7 +8,8 @@
     "pta-admin-portal",
     "pta-backoffice-portal",
     "pta-coaches-portal",
-    "pta-customers-portal"
+    "pta-customers-portal",
+    "pta-journeys"
   ],
   "engines": {
     "node": ">=24"

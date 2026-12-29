@@ -164,6 +164,8 @@ async function machine(z: Zitadel, m: Instance['machines'][number], known: Map<s
   if (!user) {
     const made = await z.post('/management/v1/users/machine', { userName: m.name, name: m.name, accessTokenType: 'ACCESS_TOKEN_TYPE_JWT' });
     user = { userId: made.userId };
+    // its client id is its name, alike in every Zitadel: a secret known by it is another Zitadel's
+    known.delete(m.name);
   }
   const membership = { userId: user.userId, roles: m.orgRoles };
   await z.ensure('/management/v1/orgs/me/members', membership);

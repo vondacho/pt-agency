@@ -116,9 +116,9 @@ jobs:
       - name: Test the server
         run: npm test -w "$MODULE"
 
-      # pta-portal-kit has no web UI
+      # pta-portal-kit has no web UI; pta-journeys either, and it runs each night (journeys.yml): here, it compiles
       - name: Test and build the web UI
-        if: matrix.module != 'pta-portal-kit'
+        if: matrix.module != 'pta-portal-kit' && matrix.module != 'pta-journeys'
         run: |
           npm --prefix "$MODULE/webui" ci
           npm run test:webui -w "$MODULE"
@@ -126,7 +126,7 @@ jobs:
 
       # the portals that have some, in a browser
       - name: Run the scenarios
-        if: hashFiles(format('{0}/features/**/*.feature', matrix.module)) != ''
+        if: matrix.module != 'pta-journeys' && hashFiles(format('{0}/features/**/*.feature', matrix.module)) != ''
         run: |
           npx playwright-core install --with-deps chromium-headless-shell
           npm run test:acceptance -w "$MODULE"

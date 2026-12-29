@@ -1,0 +1,10 @@
+# On Linux, added to compose-devservices.yml by scripts/dev-all.sh: Docker does not name the machine host.docker.internal
+# there by itself, as it does on a Mac.
+services:
+  zitadel:
+    extra_hosts: ["host.docker.internal:host-gateway"]
+  zitadel-login:
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    # IPv4: a machine may have no IPv6 (its image listens on ::)
+    environment:
+      HOSTNAME: "0.0.0.0"

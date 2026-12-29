@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
@@ -14,14 +15,21 @@ export class ServicesPlayed {
   private constructor(private readonly container: StartedTestContainer) {}
 
   static async start(...modules: string[]): Promise<ServicesPlayed> {
+    return ServicesPlayed.startFrom(...modules.map((module) => `${module}/doc`));
+  }
+
+  /** The same, from the repository's folders holding a contract, its examples and what chooses them. */
+  static async startFrom(...folders: string[]): Promise<ServicesPlayed> {
     const played = new ServicesPlayed(await new GenericContainer(IMAGE)
       .withExposedPorts(8080)
       .withWaitStrategy(Wait.forHttp('/api/health', 8080))
       .start());
-    for (const module of modules) {
-      await played.load(module, 'openapi.json', true);
-      await played.load(module, 'examples.yaml', false);
-      await played.load(module, 'metadata.yaml', false).catch((failure) => {
+    for (const folder of folders) {
+      // a service writes its contract in both: Microcks does not read the YAML of all of them
+      const json = existsSync(fileURLToPath(new URL(`${folder}/openapi.json`, REPOSITORY)));
+      await played.load(folder, json ? 'openapi.json' : 'openapi.yaml', true);
+      await played.load(folder, 'examples.yaml', false);
+      await played.load(folder, 'metadata.yaml', false).catch((failure) => {
         if ((failure as NodeJS.ErrnoException).code !== 'ENOENT') throw failure;
       });
     }
@@ -59,7 +67,7 @@ operations:
 
   /** The module answers as its own metadata says again. */
   async inOrder(module: string): Promise<void> {
-    await this.load(module, 'metadata.yaml', false);
+    await this.load(`${module}/doc`, 'metadata.yaml', false);
   }
 
   async stop(): Promise<void> {
@@ -70,8 +78,8 @@ operations:
     return `http://${this.container.getHost()}:${this.container.getMappedPort(8080)}`;
   }
 
-  private async load(module: string, file: string, main: boolean): Promise<void> {
-    await this.upload(file, await readFile(fileURLToPath(new URL(`${module}/doc/${file}`, REPOSITORY)), 'utf8'), main);
+  private async load(folder: string, file: string, main: boolean): Promise<void> {
+    await this.upload(file, await readFile(fileURLToPath(new URL(`${folder}/${file}`, REPOSITORY)), 'utf8'), main);
   }
 
   private async upload(file: string, content: string, main: boolean): Promise<void> {

@@ -17,6 +17,9 @@
 # Needs Docker with Compose v2 (Dev Services) and Node 24 (see .nvmrc; e.g. nvm use). With Rancher Desktop, if /var/run/docker.sock is not available:
 #   DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
 #
+# PTA_PORTALS_BUILT=true: the portals serve their pages built once, without the Angular dev servers (4 GB less; no live
+# reload). For pta-journeys.
+#
 # Every business's site, on one pta-customers-portal: http://<slug>.localhost:8081 (e.g. lucia-nunez;
 # http://localhost:8081 is the first one's, fabien-gerard), each with its brand from pta-tenant; its back office
 # likewise on :8085, its coach workspace on :8087.
@@ -51,6 +54,12 @@ start_portal() {
   local portal=$1 app=$2
   local id_var="PTA_${app}_CLIENT_ID" secret_var="PTA_${app}_CLIENT_SECRET"
   echo "Starting $portal, log: $portal/dev.log"
+  if [ "${PTA_PORTALS_BUILT:-}" = true ]; then
+    (cd "$root/$portal" && PTA_OIDC_CLIENT_ID="${!id_var}" PTA_OIDC_SECRET="${!secret_var}" NODE_ENV=development \
+      exec node --import tsx src/main.ts > "$root/$portal/dev.log" 2>&1) &
+    pids+=($!)
+    return
+  fi
   (cd "$root" && PTA_OIDC_CLIENT_ID="${!id_var}" PTA_OIDC_SECRET="${!secret_var}" \
     exec npm run dev -w "$portal" > "$root/$portal/dev.log" 2>&1) &
   pids+=($!)
@@ -76,6 +85,25 @@ fi
 if [ ! -d "$root/node_modules" ]; then
   echo "Installing the portals' packages..."
   (cd "$root" && npm ci)
+fi
+
+if [ "${PTA_PORTALS_BUILT:-}" = true ]; then
+  for portal in pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal; do
+    echo "Building $portal's pages, log: $portal/dev.log"
+    (cd "$root" && { [ -d "$portal/webui/node_modules" ] || npm --prefix "$portal/webui" ci; } \
+      && npm run build:webui -w "$portal") > "$root/$portal/dev.log" 2>&1 || { echo "$portal was not built" >&2; exit 1; }
+  done
+fi
+
+# on Linux: the containers reach the machine by a name given to them, and only what listens beyond localhost (the sign-in
+# pages read the brands from pta-tenant)
+tenant_options=()
+if [ "$(uname)" = Linux ]; then
+  # one file: Quarkus refuses two which speak of the same service
+  mkdir -p "$root/pta-auth/target"
+  docker compose -f "$root/compose-devservices.yml" -f "$root/compose-linux.yml" config > "$root/pta-auth/target/compose-devservices.yml"
+  export QUARKUS_COMPOSE_DEVSERVICES_FILES="$root/pta-auth/target/compose-devservices.yml"
+  tenant_options=(-Dquarkus.http.host=0.0.0.0)
 fi
 
 # GreenMail: Zitadel (in its container) sends the sign-up and password e-mails to host.docker.internal:3025
@@ -107,7 +135,7 @@ wait_for pta-customer http://localhost:8082/customers/20000000-0000-0000-0000-00
 start pta-shopping 5007
 start pta-booking 5005
 start pta-invoicing 5010
-start pta-tenant 5011
+start pta-tenant 5011 ${tenant_options[@]+"${tenant_options[@]}"}
 start pta-training 5014
 
 # readiness probed on seeded records (health endpoints live on the management ports)
