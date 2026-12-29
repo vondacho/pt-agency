@@ -46,7 +46,7 @@ deployed in the namespace `pta` with `chart/values-operhythm.yaml`.
    and choose a new password, which Zitadel asks for at the first sign-in.
 
    On the first install the setup job writes the setup account's token to the Secret `pta-setup-sa-pat`. The
-   `pta-login` image comes from the tag `v4.22.1-pta-login` (CI, `.github/workflows/ci-auth.yml`).
+   `pta-login` image is the one named in `chart/values.yaml`, published from main (CI, `.github/workflows/ci-auth.yml`).
 5. **Set up:** run this from a machine that reaches `https://auth.operhythm.online`. `PTA_SMTP_PASSWORD` is the
    `no-reply@operhythm.online` mailbox's password.
    ```sh
