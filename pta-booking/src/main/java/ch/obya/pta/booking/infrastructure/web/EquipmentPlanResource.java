@@ -16,6 +16,9 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
 import org.jboss.resteasy.reactive.ResponseStatus;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
 
@@ -149,6 +152,8 @@ public class EquipmentPlanResource {
     @Path("equipment-reports")
     @Consumes("application/json")
     @ResponseStatus(201)
+    @APIResponse(responseCode = "201", description = "Reported",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ReportDto.class)))
     public Uni<ReportDto> report(ReportInput input) {
         if (input == null || input.equipment() == null || input.session() == null || input.quantity() == null || input.by() == null) {
             throw HttpProblem.badRequest("the equipment, the session, the number and who says it are required");

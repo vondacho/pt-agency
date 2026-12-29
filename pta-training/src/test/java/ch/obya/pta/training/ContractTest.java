@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,8 +44,10 @@ import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.training.application.AnamnesisRepository;
 import ch.obya.pta.training.application.PackRepository;
+import ch.obya.pta.training.application.ProgramRepository;
 import ch.obya.pta.training.domain.Anamnesis;
 import ch.obya.pta.training.domain.Pack;
+import ch.obya.pta.training.domain.Program;
 import ch.obya.pta.training.domain.Vocabulary;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -108,21 +111,81 @@ class ContractTest {
     private static final UUID ALICE = UUID.fromString(CLIENT + "0a");
     private static final UUID BOB = UUID.fromString(CLIENT + "0b");
     private static final UUID CARLA = UUID.fromString(CLIENT + "0d");
+    private static final UUID HUGO = UUID.fromString(CLIENT + "0c");
     private static final UUID JULIEN = UUID.fromString(CLIENT + "02");
 
-    /** Alice's profile, reviewed, and Julien's, which waits; Bob and Carla have none. */
+    /** Alice's profile, reviewed; Hugo's and Julien's, which wait; Bob and Carla have none. */
     private void profiles_as_told() {
         no_profiles();
         in_fabiens(() -> profiles.add(profile(ALICE, 1, Vocabulary.Goal.STRENGTH, Vocabulary.Level.INTERMEDIATE, 3, 60, Set.of(Vocabulary.Equipment.MAT), "I sit all day.", null)));
         in_fabiens(() -> profiles.add(profile(ALICE, 2, Vocabulary.Goal.STRENGTH, Vocabulary.Level.INTERMEDIATE, 3, 40, Set.of(Vocabulary.Equipment.MAT), "I sit all day.",
                 new Anamnesis.Review("fabien", Instant.parse("2026-12-03T09:00:00Z"), "Weak lower back: start slowly."))));
         in_fabiens(() -> profiles.add(profile(JULIEN, 1, Vocabulary.Goal.CARDIO, Vocabulary.Level.BEGINNER, 2, 60, Set.of(), null, null)));
+        var at = Instant.parse("2026-11-30T18:00:00Z");
+        var health = Stream.of(Anamnesis.Question.values()).collect(java.util.stream.Collectors.toMap(q -> q, q -> q == Anamnesis.Question.BONE_OR_JOINT));
+        in_fabiens(() -> profiles.add(new Anamnesis(HUGO, 1, Set.of(Vocabulary.Goal.STRENGTH), Vocabulary.Level.BEGINNER, 2, 45,
+                Set.of(Vocabulary.Equipment.DUMBBELLS), Set.of(Vocabulary.Contraindication.KNEE), "My left knee hurts on the stairs.", health, null, null,
+                new Anamnesis.Consent(at, Anamnesis.CONSENT_TEXT), at, null)));
+    }
+
+    /** Julien's profile once reviewed, or once he sent new answers: on both sides, as the examples ask it. */
+    private void then_by_example(String example) {
+        if (example.equals("Julien's profile was reviewed")) both("POST /customers/{customer}/anamnesis/review", "Marco reviews Julien's profile");
+        if (example.equals("Julien's new answers wait for his coach")) {
+            // not erased any more: Microcks remembers it was
+            call(MICROCKS.getRestMockEndpoint(API, VERSION), "POST /customers/{customer}/anamnesis/review",
+                    operations().get("POST /customers/{customer}/anamnesis/review").get("Marco reviews Julien's profile"));
+            both("PUT /customers/{customer}/anamnesis", "Julien sends new answers");
+        }
+    }
+
+    private void both(String operation, String example) {
+        for (var base : List.of(MICROCKS.getRestMockEndpoint(API, VERSION), service.toString().replaceAll("/$", ""))) {
+            call(base, operation, operations().get(operation).get(example)).then().statusCode(200);
+        }
     }
 
     /** The other tests have their own. */
     @AfterEach
     void no_profiles() {
-        for (var client : List.of(ALICE, BOB, CARLA, JULIEN)) in_fabiens(() -> profiles.erase(client));
+        for (var client : List.of(ALICE, BOB, CARLA, JULIEN, HUGO)) in_fabiens(() -> profiles.erase(client));
+    }
+
+    @Inject
+    ProgramRepository programs;
+
+    private static final UUID STRONG_BACK = UUID.fromString("72000000-0000-0000-0000-000000000001");
+    private static final UUID FIRST_STEPS = UUID.fromString("72000000-0000-0000-0000-000000000021");
+    private static final UUID BOBS = UUID.fromString("72000000-0000-0000-0000-000000000022");
+
+    private Program strongBack;
+
+    /** Alice's programme is seeded; the template and Bob's copy of it are for these tests only. */
+    @BeforeEach
+    void programmes() {
+        if (strongBack == null) strongBack = tenants.run(TenantId.of("fabien-gerard"), () -> programs.findOne(STRONG_BACK)).await().atMost(Duration.ofSeconds(10));
+        programmes_as_told();
+    }
+
+    private void programmes_as_told() {
+        in_fabiens(() -> programs.save(strongBack));
+        in_fabiens(() -> programs.eraseOf(BOB));
+        in_fabiens(() -> programs.eraseOf(HUGO));
+        var push = UUID.fromString("70000000-0000-0000-0000-000000000003");
+        var plank = UUID.fromString("70000000-0000-0000-0000-000000000005");
+        var session = new Program.Session("A", null, List.of(new Program.Block(push, 3, 8, null, null, null, 60, null), new Program.Block(plank, 3, null, 20, null, null, 60, null)));
+        var at = Instant.parse("2026-12-01T10:00:00Z");
+        in_fabiens(() -> programs.save(new Program(FIRST_STEPS, null, "First steps, 4 weeks", null, 4, null, Program.Status.DRAFT, List.of(session), "fabien", at)));
+        in_fabiens(() -> programs.save(new Program(BOBS, BOB, "First steps, 4 weeks", null, 4, LocalDate.now(), Program.Status.DRAFT, List.of(session),
+                "c0000000-0000-0000-0000-000000000002", at)));
+    }
+
+    @AfterEach
+    void no_programmes() {
+        in_fabiens(() -> programs.save(strongBack));
+        in_fabiens(() -> programs.remove(FIRST_STEPS));
+        in_fabiens(() -> programs.eraseOf(BOB));
+        in_fabiens(() -> programs.eraseOf(HUGO));
     }
 
     private static Anamnesis profile(UUID client, int version, Vocabulary.Goal goal, Vocabulary.Level level, int weekly, int minutes,
@@ -146,6 +209,7 @@ class ContractTest {
     Stream<DynamicTest> answers_follow_the_contract() {
         return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
             profiles_as_told();
+            programmes_as_told();
             Testcontainers.exposeHostPorts(service.getPort());
             var result = MICROCKS.testEndpoint(new TestRequest.Builder()
                     .serviceId(API + ":" + VERSION)
@@ -160,17 +224,32 @@ class ContractTest {
     /** The service's own answer holds all that the example says. */
     @TestFactory
     Stream<DynamicTest> examples_are_what_the_service_answers() {
+        return Stream.concat(examples(true), examples(false));
+    }
+
+    /** Told once Julien's profile was reviewed, or sent again: after the examples it waits in. */
+    private static final Set<String> LAST = Set.of("Julien's profile was reviewed", "Julien's new answers wait for his coach");
+
+    private Stream<DynamicTest> examples(boolean asFirst) {
         return operations().entrySet().stream().flatMap(operation -> operation.getValue().entrySet().stream()
+                .filter(example -> !LAST.contains(example.getKey()) == asFirst)
                 .map(example -> DynamicTest.dynamicTest(example.getKey(), () -> {
                     granted(MICROCKS.getRestMockEndpoint(API, VERSION));
                     granted(service.toString().replaceAll("/$", ""));
                     sold();
                     profiles_as_told();
+                    programmes_as_told();
+                    then_by_example(example.getKey());
                     var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation.getKey(), example.getValue());
                     var real = call(service.toString().replaceAll("/$", ""), operation.getKey(), example.getValue());
-                    assertThat(real.statusCode()).isEqualTo(mock.statusCode());
+                    assertThat(real.statusCode()).as("answered %s, played %s", real.asString(), mock.asString()).isEqualTo(mock.statusCode());
                     var said = JSON.readTree(mock.asString());
                     var answered = JSON.readTree(real.asString());
+                    // told now: when, and the new programme's own id
+                    if (List.of("Julien sends new answers", "Julien's new answers wait for his coach").contains(example.getKey())) ((ObjectNode) said).remove("submittedAt");
+                    if (said.path("review").has("at") && said.get("customer").asString().equals(JULIEN.toString())) ((ObjectNode) said.get("review")).remove("at");
+                    if (said.has("updatedAt")) ((ObjectNode) said).remove("updatedAt");
+                    if (operation.getKey().startsWith("POST /programs") && said.has("id")) ((ObjectNode) said).remove("id");
                     if (example.getKey().equals("Bob sends his answers")) assertThat(((ObjectNode) said).remove("submittedAt")).isNotNull();
                     if (example.getKey().equals("Hugo bought Strength basics")) assertThat(((ObjectNode) said.get(0)).remove("at")).isNotNull();
                     assertThat(holds(answered, said)).as("answered %s, the example says %s", answered, said).isTrue();

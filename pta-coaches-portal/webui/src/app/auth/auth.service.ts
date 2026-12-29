@@ -5,6 +5,8 @@ export interface Me {
   name: string;
   /** has the coach role */
   coach: boolean;
+  /** not a coach here, but of another business */
+  coachElsewhere?: boolean;
   /** the business whose workspace this is */
   business?: { id: string; name: string; offerings?: string[] | null };
   /** the coach as an instructor of this business; absent when they do not coach for it */
@@ -24,6 +26,8 @@ export class AuthService {
 
   readonly me = computed(() => (this.meResource.hasValue() ? this.meResource.value() : null));
   readonly loaded = computed(() => !this.meResource.isLoading());
+  /** who is signed in could not be read: not to be taken for someone without access */
+  readonly unavailable = computed(() => this.meResource.error() !== undefined);
   readonly coach = computed(() => this.me()?.coach === true);
   /** the signed-in coach in this business, if they coach for it */
   readonly instructor = computed(() => (this.coach() ? this.me()?.instructor ?? null : null));
@@ -43,4 +47,9 @@ export class AuthService {
       .map((word) => word[0].toUpperCase())
       .join(''),
   );
+
+  /** Asks again who is signed in. */
+  tryAgain(): void {
+    this.meResource.reload();
+  }
 }

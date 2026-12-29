@@ -48,3 +48,38 @@ operations:
           id: nobody
       response:
         status: '404'
+  'GET /tenants/by-host/{host}':
+    Fabien's workspace:
+      request:
+        parameters:
+          host: fabien-gerard.localhost
+          portal: WORKSPACE
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: fabien-gerard, name: Fabien Gérard, status: ACTIVE, currency: CHF, offerings: [APPOINTMENTS, GROUP_CLASSES, PASSES], brand: { defaultLanguage: fr, languages: [fr, en, de] }, demo: false }
+    Lucia's workspace:
+      request:
+        parameters:
+          host: lucia-nunez.localhost
+          portal: WORKSPACE
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: lucia-nunez, name: Lucia Núñez, status: ACTIVE, currency: CHF, offerings: [GROUP_CLASSES, PASSES], brand: { defaultLanguage: fr, languages: [fr, en, es] }, demo: false }
+    Nobody's address:
+      request:
+        parameters:
+          host: nobody.localhost
+          portal: WORKSPACE
+      response:
+        status: '404'
+  'GET /tenants/{id}/assets':
+    Fabien has no pictures yet:
+      request:
+        parameters:
+          id: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []

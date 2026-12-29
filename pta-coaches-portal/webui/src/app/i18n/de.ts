@@ -18,6 +18,7 @@ export const de: Messages = {
     remove: 'Entfernen',
     from: 'Von',
     to: 'Bis',
+    tryAgain: "Erneut versuchen",
   },
   app: {
     sub: 'Coach-Bereich',
@@ -27,6 +28,8 @@ export const de: Messages = {
     notCoachOf: 'Ihr Konto ist das eines Coachs, aber nicht von {business}. Öffnen Sie den Bereich eines Unternehmens, für das Sie coachen, oder bitten Sie {business}, Sie als Coach hinzuzufügen.',
     noAccessTitle: 'Kein Zugang zum Coach-Bereich',
     noAccess: 'Ihr Konto ist nicht das eines Coachs. Wenn Sie Zugang haben sollten, fragen Sie das Unternehmen, für das Sie coachen.',
+    unavailableTitle: "Der Coach-Bereich ist vorübergehend nicht verfügbar",
+    unavailable: "Ihr Zugang konnte nicht geprüft werden. Bitte versuchen Sie es gleich noch einmal.",
   },
   nav: {
     agenda: 'Agenda',
@@ -439,6 +442,9 @@ export const de: Messages = {
     removeConfirm: "Dieses Programm endgültig löschen?",
     remove: "Programm löschen",
     noneForClient: "Noch kein Programm für diese Person.",
+    unreadable: "Die Programme können zurzeit nicht gelesen werden.",
+    profileUnreadable: "Das Trainingsprofil dieser Person kann zurzeit nicht gelesen werden: Die Übungen sind nicht mit ihrer Gesundheit, ihrem Niveau und ihrer Ausrüstung abgeglichen.",
+    noProfile: "Diese Person hat kein Trainingsprofil: Die Übungen sind nicht mit ihrer Gesundheit, ihrem Niveau und ihrer Ausrüstung abgeglichen.",
     newForClient: "Neues Programm",
     fromTemplate: "Aus einer Vorlage",
     status: {

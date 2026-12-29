@@ -33,9 +33,18 @@ public class ProgrammeSteps {
     private String template;
 
     private String create(String customer) {
+        return create(customer, "DRAFT");
+    }
+
+    @When("Lea writes a programme for Camille and assigns it at once")
+    public void writes_and_assigns() {
+        programme = create(world.camille(), "ASSIGNED");
+    }
+
+    private String create(String customer, String status) {
         salsa = write(world.lucia(), "Salsa", "PRIVATE");
         plank = write(world.lucia(), "Plank", "PRIVATE");
-        return as(world.lucia()).body(programme(customer, "DRAFT", salsa, plank)).post("/programs").then().statusCode(201).extract().path("id");
+        return as(world.lucia()).body(programme(customer, status, salsa, plank)).post("/programs").then().statusCode(201).extract().path("id");
     }
 
     private Response change(String status) {

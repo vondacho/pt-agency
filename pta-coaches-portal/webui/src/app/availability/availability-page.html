@@ -73,7 +73,7 @@
         </label>
         <label class="field"><span>{{ t('availability.step') }}</span>
           <select (change)="setNumber('stepMinutes', $any($event.target).value)">
-            @for (s of steps; track s) { <option [value]="s" [selected]="s === a.stepMinutes">{{ t('availability.minutes', { n: s }) }}</option> }
+            @for (s of steps(); track s) { <option [value]="s" [selected]="s === a.stepMinutes">{{ t('availability.minutes', { n: s }) }}</option> }
           </select>
         </label>
         <label class="field"><span>{{ t('availability.homeAreas') }} <span class="muted">{{ t('availability.homeAreasAll') }}</span></span>

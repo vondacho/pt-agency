@@ -16,3 +16,16 @@ operations:
         case "demo-studio": return "The demo studio is for visitors"
         default: return "There is no such business"
       }
+  'GET /tenants/by-host/{host}':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      switch ((mockRequest.getRequest().getRequestURI() =~ "by-host/([^/?]+)")[0][1]) {
+        case "fabien-gerard.localhost": return "Fabien's workspace"
+        case "lucia-nunez.localhost": return "Lucia's workspace"
+        default: return "Nobody's address"
+      }
+  'GET /tenants/{id}/assets':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Fabien has no pictures yet"

@@ -1029,6 +1029,12 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/FittingView"
+        "404":
+          description: The client has no profile to compare it with
+          content:
+            application/problem+json:
+              schema:
+                type: object
       summary: Fittings
       tags:
       - Anamnesis Resource
@@ -1828,14 +1834,18 @@ paths:
               $ref: "#/components/schemas/ProgramInput"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Program"
         "400":
-          description: Bad Request
+          description: "Not possible, e.g. assigned without an exercise"
+          content:
+            application/problem+json:
+              schema:
+                type: object
       summary: Create
       tags:
       - Program Resource
@@ -1946,8 +1956,8 @@ paths:
               $ref: "#/components/schemas/CopyInput1"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Copied
           content:
             application/json:
               schema:

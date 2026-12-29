@@ -35,6 +35,9 @@ operations:
       requestContext.customer = customer
       def kept = store.get("profile:" + customer)
       if (kept == "erased") return "Bob has no profile yet"
+      if (kept == "reviewed") return "Julien's profile was reviewed"
+      if (kept == "sent again") return "Julien's new answers wait for his coach"
+      if (customer == "20000000-0000-0000-0000-00000000000c") return "Hugo should see a doctor first"
       if (customer == "20000000-0000-0000-0000-00000000000a") return "Alice's profile was reviewed, for sessions of 40 minutes"
       return kept == "sent" || customer == "20000000-0000-0000-0000-000000000002" ? "Julien's profile waits for his coach" : "Bob has no profile yet"
   'PUT /customers/{customer}/anamnesis':
@@ -45,6 +48,10 @@ operations:
       requestContext.customer = customer
       def weekly = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).sessionsPerWeek
       if (weekly != null && (weekly < 1 || weekly > 14)) return "Nobody trains twenty times a week"
+      if (customer == "20000000-0000-0000-0000-000000000002" && store.get("profile:" + customer) != "erased") {
+        store.put("profile:" + customer, "sent again", 3600)
+        return "Julien sends new answers"
+      }
       store.put("profile:" + customer, "sent", 3600)
       return "Bob sends his answers"
   'DELETE /customers/{customer}/anamnesis':
@@ -66,3 +73,50 @@ operations:
     dispatcherRules: |
       def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
       return customer == "20000000-0000-0000-0000-00000000000c" ? "Hugo bought Strength basics" : "Carla bought none"
+  # refused when the client sent new answers since the coach read theirs
+  'POST /customers/{customer}/anamnesis/review':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      def first = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).read.submittedAt.startsWith("2026-12-01")
+      if (first == (store.get("profile:" + customer) == "sent again")) return "The profile changed since Marco read it"
+      store.put("profile:" + customer, "reviewed", 3600)
+      return "Marco reviews Julien's profile"
+  'GET /customers/{customer}/anamnesis/history':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      switch ((mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1][-2..-1]) {
+        case "0a": return "Alice's was sent, then reviewed"
+        case "0c": return "Hugo's was sent"
+        case "02": return "Julien's was sent"
+        default: return "Bob sent none"
+      }
+  'GET /customers/{customer}/exercises':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      switch ((mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1][-2..-1]) {
+        case "0a": return "How the library fits Alice"
+        case "0c": return "How the library fits Hugo"
+        case "02": return "How the library fits Julien"
+        default: return "Nothing to compare the library with"
+      }
+  'GET /programs':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def query = mockRequest.getRequest().getQueryString() ?: ""
+      if (query.contains("templates=true")) return "Fabien's templates"
+      return query.contains("20000000-0000-0000-0000-00000000000a") ? "Alice's programmes" : "Hugo has none yet"
+  'GET /programs/{id}':
+    delay: 0
+    dispatcher: URI_PARTS
+    dispatcherRules: id
+  'POST /programs':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def written = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent())
+      return written.sessions.any { it.blocks } ? "Marco writes a programme for Hugo and assigns it" : "A programme to follow has exercises"

@@ -38,6 +38,8 @@ export class ProgramPage {
   protected readonly draft = signal<ProgramInput | null>(null);
   protected readonly clientName = signal<string | null>(null);
   protected readonly choices = signal<Choice[]>([]);
+  /** Why the exercises are not checked against the client's profile: to be told, it is about their health. */
+  protected readonly unchecked = signal<'unreadable' | 'none' | null>(null);
   protected readonly loadError = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly saved = signal(false);
@@ -69,19 +71,21 @@ export class ProgramPage {
   private open(program: ProgramInput, customer: string | null) {
     this.draft.set(structuredClone({ customer: program.customer ?? null, title: program.title, notes: program.notes ?? null,
       weeks: program.weeks, start: program.start ?? null, status: program.status, sessions: program.sessions }));
-    if (customer) {
-      // the library as it fits the client: suitable first
-      this.profiles.profile(customer)
-        .then(p => {
-          this.clientName.set(p.name ?? null);
-          if (p.fittings.length) this.choices.set(p.fittings.map(f => ({ exercise: f.exercise, fit: f })));
-          else return this.plainLibrary();
-          return undefined;
-        })
-        .catch(() => this.plainLibrary());
-    } else {
-      this.plainLibrary();
+    if (customer) this.match(customer);
+    else this.plainLibrary();
+  }
+
+  /** The library as it fits the client: suitable first. Asked again, what the coach wrote stays. */
+  protected async match(customer: string) {
+    try {
+      const p = await this.profiles.profile(customer);
+      this.clientName.set(p.name ?? null);
+      this.unchecked.set(p.anamnesis ? null : 'none');
+      if (p.fittings.length) return this.choices.set(p.fittings.map(f => ({ exercise: f.exercise, fit: f })));
+    } catch {
+      this.unchecked.set('unreadable');
     }
+    if (!this.choices().length) await this.plainLibrary();
   }
 
   private plainLibrary() {

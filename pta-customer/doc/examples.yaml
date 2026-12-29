@@ -172,7 +172,51 @@ operations:
         mediaType: application/json
         body:
           id: { id: 20000000-0000-0000-0000-00000000000a }
+          firstName: { content: Alice }
+          lastName: { content: Martin }
           email: { address: alice@example.ch }
+          phone: { number: '+41 79 123 45 67' }
+          notes: 'Weak lower back: core work before any lifting.'
+    Who Bob is:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000b
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: { id: 20000000-0000-0000-0000-00000000000b }, firstName: { content: Bob }, lastName: { content: Keller }, email: { address: bob@example.ch }, phone: { number: '+41 79 765 43 21' } }
+    Who Hugo is:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000c
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: { id: 20000000-0000-0000-0000-00000000000c }, firstName: { content: Hugo }, lastName: { content: Weber }, phone: { number: '+41 79 100 00 12' } }
+    Who Carla is:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000d
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: { id: 20000000-0000-0000-0000-00000000000d }, firstName: { content: Carla }, lastName: { content: Bianchi }, phone: { number: '+41 79 100 00 13' } }
+    Who Julien is:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-000000000002
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: { id: 20000000-0000-0000-0000-000000000002 }, firstName: { content: Julien }, lastName: { content: Favre }, email: { address: julien@example.ch }, phone: { number: '+41 79 100 00 02' } }
   'GET /customers/{id}/purchases/eligibility':
     Alice may buy the monthly pass:
       request:

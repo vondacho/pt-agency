@@ -27,7 +27,14 @@ operations:
   'GET /customers/{id}':
     delay: 0
     dispatcher: GROOVY
-    dispatcherRules: return "Alice's address"
+    dispatcherRules: |
+      switch (mockRequest.getRequest().getRequestURI()[-2..-1]) {
+        case "0b": return "Who Bob is"
+        case "0c": return "Who Hugo is"
+        case "0d": return "Who Carla is"
+        case "02": return "Who Julien is"
+        default: return "Alice's address"
+      }
   'GET /customers/{id}/purchases/eligibility':
     delay: 0
     dispatcher: GROOVY

@@ -41,13 +41,15 @@ export function createApp(config: Config) {
     const isCoach = await me.coachesHere();
     let instructor = null;
     const businesses = [];
+    // a coach, but of other businesses only; not told when it cannot be read
+    const coachElsewhere = !isCoach && (await me.businesses().catch(() => [])).length > 0;
     if (isCoach) {
       for (const b of await me.businesses()) businesses.push(await me.business(b));
       const found = await me.instructor();
       instructor = found ? { id: found.id, name: found.name } : null;
     }
     res.json({
-      name: displayName(user), coach: isCoach, business, instructor, businesses,
+      name: displayName(user), coach: isCoach, coachElsewhere, business, instructor, businesses,
       languages: languages.languages, defaultLanguage: languages.defaultLanguage,
     });
   });

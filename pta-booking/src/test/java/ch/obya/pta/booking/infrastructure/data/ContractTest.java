@@ -4,14 +4,17 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -39,11 +42,14 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
+import ch.obya.pta.booking.domain.aggregate.Availability;
 import ch.obya.pta.booking.domain.aggregate.Session;
 import ch.obya.pta.booking.domain.entity.Booking;
+import ch.obya.pta.booking.domain.repository.AvailabilityRepository;
 import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.vo.Format;
 import ch.obya.pta.booking.domain.vo.InstructorId;
+import ch.obya.pta.booking.domain.vo.OpeningHours;
 import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.booking.infrastructure.data.postgresql.SessionDocument;
 import ch.obya.pta.common.tenant.TenantId;
@@ -75,6 +81,8 @@ class ContractTest {
     SessionRepository repository;
     @Inject
     Tenants tenants;
+    @Inject
+    AvailabilityRepository availabilities;
 
     @BeforeAll
     static void start() throws Exception {
@@ -122,7 +130,7 @@ class ContractTest {
                     var mock = call(played(), operation.getKey(), example.getValue());
                     var real = call(real(), operation.getKey(), example.getValue());
                     forgetInMicrocks();
-                    assertThat(real.statusCode()).isEqualTo(mock.statusCode());
+                    assertThat(real.statusCode()).as("%s: answered %s, played %s", example.getKey(), real.asString(), mock.asString()).isEqualTo(mock.statusCode());
                     if (mock.statusCode() == 204) return;
                     var said = JSON.readTree(mock.asString());
                     var answered = JSON.readTree(real.asString());
@@ -133,6 +141,9 @@ class ContractTest {
                             ((ObjectNode) said).remove(own);
                         }
                     }
+                    // its own id
+                    if (operation.getKey().equals("POST /equipment-reports")) assertThat(((ObjectNode) said).remove("id")).isNotNull();
+                    if (example.getKey().equals("Marco leads nothing that day")) assertThat(answered).isEmpty();
                     assertThat(holds(answered, said)).as("answered %s, the example says %s", answered, said).isTrue();
                     // what it leaves out because it was cancelled is not there either
                     assertThat(real.asString()).doesNotContain(cancelled);
@@ -160,15 +171,55 @@ class ContractTest {
         var soon = LocalDateTime.now().plusHours(6);
         sessions.add(booked(DevSeed.session(id(10), DevSeed.HIIT, "Small group HIIT", soon.toLocalDate(), "%02d:00".formatted(soon.getHour()),
                 "%02d:45".formatted(soon.getHour()), 45, "Studio B", 1, 5), DevSeed.STUDIO, JULIEN));
+        coached(today).forEach(sessions::add);
         sessions.subList(2, 5).forEach(s -> s.seriesId = "e5000000-0000-0000-0000-000000000001");
         seeds.sessions(sessions).await().indefinitely();
+        hours();
         freeAfternoon();
+    }
+
+    /** What the coaches lead: Marco yesterday, tomorrow and the day after; Léa today, for Fabien and for Lucia. */
+    private static List<SessionDocument> coached(LocalDate today) {
+        var yesterday = waiting(booked(session(11, DevSeed.HIIT, "Small group HIIT", today.minusDays(1), "18:00", "19:00", "Studio B", 2), DevSeed.STUDIO, ALICE, BOB, CARLA));
+        var tomorrow = waiting(booked(session(12, DevSeed.MOBILITY, "Mobility & stretching", today.plusDays(1), "18:00", "19:00", "Studio A", 2), DevSeed.STUDIO, ALICE, BOB, CARLA));
+        var online = booked(session(13, DevSeed.PERSONAL, "Personal training", today.plusDays(1), "08:00", "09:00", "Online", 1), null, CARLA);
+        online.format = Format.REMOTE;
+        online.people = 1;
+        var bootcamp = booked(DevSeed.session(id(14), DevSeed.BOOTCAMP, "Bootcamp", today.plusDays(2), "12:15", "13:00", 45, "City park", 3, 20), DevSeed.PARC, HUGO);
+        bootcamp.bookings.getFirst().status = Booking.Status.PREBOOKED;
+        var lea = booked(session(15, DevSeed.MOBILITY, "Mobility & stretching", today, "09:00", "10:00", "Studio A", 12), DevSeed.STUDIO);
+        lea.instructorId = DevSeed.LEA;
+        var zumba = booked(session(16, DevSeed.ZUMBA_GOLD, "Zumba Gold", today, "10:00", "11:00", "Salle de danse", 15), DevSeed.LUCIA_STUDIO);
+        zumba.instructorId = DevSeed.LUCIA_LEA;
+        zumba.tenantId = DevSeed.LUCIA;
+        return List.of(yesterday, tomorrow, online, bootcamp, lea, zumba);
+    }
+
+    /** The last one waits for a seat. */
+    private static SessionDocument waiting(SessionDocument session) {
+        session.bookings.getLast().status = Booking.Status.WAITING;
+        return session;
+    }
+
+    /** Marco takes appointments for these tests only; Léa's are as before. */
+    private void hours() {
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> availabilities.save(DevSeed.availability())).await().indefinitely();
+        marco(List.of(new OpeningHours(DayOfWeek.TUESDAY, LocalTime.of(9, 0), LocalTime.of(12, 0), null)), Set.of());
+    }
+
+    private void marco(List<OpeningHours> week, Set<String> homeAreas) {
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> availabilities.save(new Availability(new InstructorId(UUID.fromString(DevSeed.MARCO)), week,
+                List.of(), Duration.ZERO, Duration.ZERO, Duration.ofMinutes(20), homeAreas))).await().indefinitely();
     }
 
     /** The other tests count the sessions of the same business. */
     @AfterEach
     void unplan() {
-        tenants.run(TenantId.of(DevSeed.FABIEN), () -> Multi.createFrom().range(1, 11)
+        hours();
+        // no hours, and no home visits either
+        marco(List.of(), Set.of("nowhere"));
+        tenants.run(TenantId.of(DevSeed.LUCIA), () -> repository.remove(new SessionId(UUID.fromString(id(16))))).await().indefinitely();
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> Multi.createFrom().range(1, 16)
                 .onItem().transformToUniAndConcatenate(n -> repository.remove(new SessionId(UUID.fromString(id(n))))).collect().last())
                 .await().indefinitely();
         freeAfternoon();
@@ -257,6 +308,7 @@ class ContractTest {
 
     private static final String ALICE = "20000000-0000-0000-0000-00000000000a";
     private static final String BOB = "20000000-0000-0000-0000-00000000000b";
+    private static final String CARLA = "20000000-0000-0000-0000-00000000000d";
     private static final String HUGO = "20000000-0000-0000-0000-00000000000c";
     private static final String JULIEN = "20000000-0000-0000-0000-000000000002";
     private static final String NORA = "20000000-0000-0000-0000-000000000001";
@@ -297,7 +349,7 @@ class ContractTest {
 
     /** The examples, the days they ask for written out: Microcks fills in {@code {{now(…)}}} in answers only. */
     private static String examples() throws IOException {
-        return Pattern.compile("(?m)^( +(?:from|to): )'\\{\\{now\\(yyyy-MM-dd(?:,(\\d+)([dH]))?\\)}}'$").matcher(Files.readString(EXAMPLES))
+        return Pattern.compile("(?m)^( +(?:from|to): )'\\{\\{now\\(yyyy-MM-dd(?:,(-?\\d+)([dH]))?\\)}}'$").matcher(Files.readString(EXAMPLES))
                 .replaceAll(day -> {
                     var in = day.group(2) == null ? 0 : Long.parseLong(day.group(2));
                     return day.group(1) + "'" + ("H".equals(day.group(3)) ? LocalDateTime.now().plusHours(in).toLocalDate() : LocalDate.now().plusDays(in)) + "'";

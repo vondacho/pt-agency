@@ -21,6 +21,7 @@ if changed 'pta-(shopping|tenant)/doc/'; then files+=$'\npta-customer/'; fi
 if changed 'pta-(booking|customer|shopping|tenant|training)/doc/'; then files+=$'\npta-invoicing/'; fi
 if changed 'pta-((booking|customer|shopping)/doc|acceptance)/'; then files+=$'\npta-backoffice-portal/'; fi
 if changed 'pta-((booking|customer|invoicing|shopping|training)/doc|acceptance)/'; then files+=$'\npta-customers-portal/'; fi
+if changed 'pta-((booking|customer|tenant|training)/doc|acceptance)/'; then files+=$'\npta-coaches-portal/'; fi
 
 matrix() {
   local all=$1 list=() module

@@ -1,8 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { moment, problemDetail } from '../api';
+import { AuthService } from '../auth/auth.service';
 import { Key, lang, t } from '../i18n/i18n';
 import { inLang, Level, LibraryService, Vocabulary } from '../library/library.service';
 import { Program, ProgramsService } from '../programs/programs.service';
@@ -38,10 +39,15 @@ export class ProfilePage {
   protected readonly draft = signal<Review | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly status = signal<'idle' | 'saving' | 'saved' | 'changed' | { error: string }>('idle');
-  /** The client's programmes and the templates: in the request's business only (none named). */
+  /** The client is of the business whose workspace this is: named (from the agenda) or not. */
+  private readonly auth = inject(AuthService);
+  protected readonly here = computed(() => !this.business || this.business === this.auth.me()?.business?.id);
+  /** The client's programmes and the templates: in the workspace's own business only. */
   protected readonly programs = signal<Program[] | null>(null);
   protected readonly templates = signal<Program[]>([]);
-  protected readonly here = !this.business;
+  protected readonly programsUnreadable = signal(false);
+  /** why no programme was started from a template */
+  protected readonly copyError = signal<string | null>(null);
 
   /** The health questions answered yes. */
   protected readonly yeses = computed(() =>
@@ -57,24 +63,33 @@ export class ProfilePage {
         this.show(p);
       })
       .catch(e => this.error.set(problemDetail(e)));
-    if (this.here) {
-      Promise.all([this.programsService.list({ customer: this.customer }), this.programsService.list({ templates: true })])
-        .then(([mine, templates]) => {
-          this.programs.set(mine);
-          this.templates.set(templates);
-        })
-        .catch(() => this.programs.set([]));
+    effect(() => {
+      if (this.here()) this.readPrograms();
+    });
+  }
+
+  protected async readPrograms() {
+    this.programsUnreadable.set(false);
+    try {
+      const [mine, templates] = await Promise.all([this.programsService.list({ customer: this.customer }), this.programsService.list({ templates: true })]);
+      this.programs.set(mine);
+      this.templates.set(templates);
+    } catch {
+      this.programsUnreadable.set(true);
     }
   }
 
   /** A draft for the client, from a template. */
-  protected async fromTemplate(id: string) {
-    if (!id) return;
+  protected async fromTemplate(choice: HTMLSelectElement) {
+    if (!choice.value) return;
+    this.copyError.set(null);
     try {
-      const copy = await this.programsService.copy(id, this.customer);
+      const copy = await this.programsService.copy(choice.value, this.customer);
       await this.router.navigate(['/programs', copy.id]);
     } catch (e) {
-      this.status.set({ error: problemDetail(e) });
+      this.copyError.set(problemDetail(e));
+      // the same one can be chosen again
+      choice.value = '';
     }
   }
 

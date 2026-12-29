@@ -53,7 +53,7 @@ The agenda shows a day or a week as the back office's sessions, a table grouped 
 opens its view); the browser keeps the view the coach chose last. A session opens its page (`/agenda/<day>/<id>`):
 who comes, how to reach them and, once it has started, who came (read from `GET /api/agenda?day=`).
 A coach sees their own sessions and the participants booked in them only; one who does not coach for the business of
-the host is told so. The availability is the host's business's.
+the host is told so, and so is everyone when it cannot be read (never taken for a refusal). The availability is the host's business's.
 
 ## Business
 
@@ -100,7 +100,8 @@ builder: a title, weeks, start and notes for the client; sessions, each a list o
 for a client, matched against their profile (suitable first; the others with why: their conditions, above their level,
 other equipment) — with sets of reps or seconds, load, tempo, rest and notes, in the order the coach sets. Assigned,
 the client sees it on the site; back to draft, they no longer do. A client's profile lists their programmes and starts
-one, new or from a template. The coach who creates one is its author.
+one, new or from a template, for a client of the workspace's own business. The coach who creates one is its author. When
+the client's profile cannot be read, or there is none, the builder says that the exercises are not checked against it.
 
 ## Run locally
 
@@ -116,6 +117,19 @@ npm run build -w pta-coaches-portal   # webui/dist and dist/server.mjs, one bund
 
 The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
 [pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
+
+## Scenarios
+
+`features/` tells what coaches do every day (their agenda, who comes and who came, equipment, their availability, clients'
+profiles and programmes), and runs in a browser against this portal, with the services played by Microcks
+([why](../docs/architecture/0015-acceptance-tests.md)). The library, the marketplace, invitations and gifts are not told
+yet. With Docker started, from the repository's root:
+
+```
+npx playwright-core install chromium-headless-shell          # once
+npm run build:webui -w pta-coaches-portal                    # after each change of the pages
+npm run test:acceptance -w pta-coaches-portal                # reports in target/cucumber
+```
 
 ## Image
 

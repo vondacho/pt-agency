@@ -109,6 +109,10 @@ public class AppointmentResource {
     /** Defines when the instructor takes appointments (replaces the previous availability). */
     @PUT
     @Path("instructors/{id}/availability")
+    @APIResponse(responseCode = "200", description = "OK",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AvailabilityDto.class)))
+    @APIResponse(responseCode = "400", description = "AvailabilityInvalid, e.g. hours ending before they start",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<AvailabilityDto> define(@RestPath UUID id, AvailabilityDto input) {
         if (input == null) throw new BadRequestException("availability is required");
         return service.define(input.toDomain(new InstructorId(id))).map(AvailabilityDto::from);
