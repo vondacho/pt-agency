@@ -26,7 +26,6 @@ import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.booking.domain.vo.Subscription;
 import ch.obya.pta.booking.domain.vo.SubscriptionId;
 import ch.obya.pta.common.domain.vo.Validity;
-import ch.obya.pta.common.application.EventPublisher;
 import ch.obya.pta.common.domain.event.Event;
 import ch.obya.pta.common.domain.util.CommonProblem;
 
@@ -37,8 +36,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class BookingServiceTest {
 
-    @Mock
-    EventPublisher eventPublisher;
     @Mock
     ArticleStore articleStore;
     @Mock
@@ -233,7 +230,6 @@ public class BookingServiceTest {
         when(sessionRepository.findOne(session.id())).thenReturn(Uni.createFrom().item(session));
         when(clientProfile.validSubscriptionsOf(any(), any())).thenReturn(Multi.createFrom().items(subscription));
         when(articleStore.eligibleSubscriptionsFor(any())).thenReturn(Multi.createFrom().items(subscription.articleId()));
-        when(eventPublisher.publish(anyCollection())).thenReturn(Uni.createFrom().voidItem());
 
         var result = bookingService.book(session.id(), participant);
 
@@ -241,10 +237,9 @@ public class BookingServiceTest {
         assertThat(booking.id()).isEqualTo(new BookingId(session.id(), participant));
         assertThat(booking.status()).isEqualTo(Booking.Status.DONE);
 
-        verify(sessionRepository, times(1)).save(persistedSessionCaptor.capture());
+        verify(sessionRepository, times(1)).save(persistedSessionCaptor.capture(), eventCaptor.capture());
         assertThat(persistedSessionCaptor.getValue().id()).isEqualTo(session.id());
 
-        verify(eventPublisher, times(1)).publish(eventCaptor.capture());
         assertThat(eventCaptor.getValue())
                 .usingRecursiveFieldByFieldElementComparatorIgnoringFields("timestamp")
                 .containsExactlyInAnyOrder(
@@ -264,7 +259,6 @@ public class BookingServiceTest {
         when(sessionRepository.findOne(session.id())).thenReturn(Uni.createFrom().item(session));
         when(clientProfile.validSubscriptionsOf(any(), any())).thenReturn(Multi.createFrom().items(subscription));
         when(articleStore.eligibleSubscriptionsFor(any())).thenReturn(Multi.createFrom().items(subscription.articleId()));
-        when(eventPublisher.publish(anyCollection())).thenReturn(Uni.createFrom().voidItem());
 
         var result = bookingService.book(session.id(), participant);
 
@@ -272,10 +266,9 @@ public class BookingServiceTest {
         assertThat(booking.id()).isEqualTo(new BookingId(session.id(), participant));
         assertThat(booking.status()).isEqualTo(Booking.Status.WAITING);
 
-        verify(sessionRepository, times(1)).save(persistedSessionCaptor.capture());
+        verify(sessionRepository, times(1)).save(persistedSessionCaptor.capture(), eventCaptor.capture());
         assertThat(persistedSessionCaptor.getValue().id()).isEqualTo(session.id());
 
-        verify(eventPublisher, times(1)).publish(eventCaptor.capture());
         assertThat(eventCaptor.getValue())
                 .usingRecursiveFieldByFieldElementComparatorIgnoringFields("timestamp")
                 .containsExactly(new ParticipantWaitlisted(session.id(), participant));
@@ -291,7 +284,6 @@ public class BookingServiceTest {
 
         when(sessionRepository.findOne(session.id())).thenReturn(Uni.createFrom().item(session));
         when(articleStore.cancellationHoursOf(session.articleId())).thenReturn(Uni.createFrom().nullItem());
-        when(eventPublisher.publish(anyCollection())).thenReturn(Uni.createFrom().voidItem());
 
         var result = bookingService.cancel(session.id(), participant);
 
@@ -299,10 +291,9 @@ public class BookingServiceTest {
                 .awaitItem()
                 .assertCompleted();
 
-        verify(sessionRepository, times(1)).save(persistedSessionCaptor.capture());
+        verify(sessionRepository, times(1)).save(persistedSessionCaptor.capture(), eventCaptor.capture());
         assertThat(persistedSessionCaptor.getValue().id()).isEqualTo(session.id());
 
-        verify(eventPublisher, times(1)).publish(eventCaptor.capture());
         assertThat(eventCaptor.getValue())
                 .usingRecursiveFieldByFieldElementComparatorIgnoringFields("timestamp")
                 .containsExactlyInAnyOrder(
@@ -326,5 +317,6 @@ public class BookingServiceTest {
                 .awaitFailure();
         assertThat(session.findBooking(participant)).isPresent();
         verify(sessionRepository, times(0)).save(any(Session.class));
+        verify(sessionRepository, times(0)).save(any(Session.class), any());
     }
 }

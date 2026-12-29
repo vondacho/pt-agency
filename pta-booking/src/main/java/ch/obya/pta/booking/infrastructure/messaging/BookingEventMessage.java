@@ -1,6 +1,9 @@
 package ch.obya.pta.booking.infrastructure.messaging;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import ch.obya.pta.booking.domain.event.BookingCancelled;
@@ -40,6 +43,11 @@ public record BookingEventMessage(UUID id, String type, Instant occurredAt, UUID
     /** This message, in {@code tenant}'s business. */
     public BookingEventMessage in(String tenant) {
         return new BookingEventMessage(id, type, occurredAt, session, participant, subscription, payment, tenant, byBusiness);
+    }
+
+    /** The messages of what happened in {@code tenant}'s business, in that order; none for an event not published. */
+    public static List<BookingEventMessage> of(Collection<Event> events, String tenant) {
+        return events.stream().map(BookingEventMessage::of).filter(Objects::nonNull).map(m -> m.in(tenant)).toList();
     }
 
     /** The message of a domain event; null for an event not published. */

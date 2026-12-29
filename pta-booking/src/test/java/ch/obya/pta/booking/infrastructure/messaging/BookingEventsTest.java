@@ -55,6 +55,15 @@ class BookingEventsTest {
     @Inject
     Outbox outbox;
 
+    @Inject
+    io.vertx.mutiny.sqlclient.Pool pool;
+
+    @Inject
+    ch.obya.pta.booking.domain.repository.SessionRepository sessions;
+
+    @Inject
+    ch.obya.pta.common.tenant.Tenants tenants;
+
     @InjectMock
     CustomerProfile customerProfile;
 
@@ -130,6 +139,74 @@ class BookingEventsTest {
         assertThat(sink.sent()).filteredOn(m -> m.getPayload().id().equals(kept.id()))
                 .extracting(m -> m.getPayload().tenant()).containsExactly("lucia-nunez");
         assertThat(outbox.kept().await().indefinitely()).extracting(BookingEventMessage::id).doesNotContain(kept.id());
+    }
+
+    @Test
+    void what_was_sent_does_not_stay_in_the_outbox() {
+        var held = held(33);
+        assertThat(sink.sent()).extracting(m -> m.getPayload().type()).contains("SessionCreated");
+        assertThat(outbox.kept().await().indefinitely()).extracting(BookingEventMessage::session).doesNotContain(UUID.fromString(held));
+    }
+
+    @Test
+    void what_is_a_moment_old_is_left_to_whoever_saved_it() {
+        var kept = message();
+        outbox.keep(kept).await().indefinitely();
+
+        assertThat(outbox.kept(Duration.ofSeconds(10)).await().indefinitely()).extracting(BookingEventMessage::id).doesNotContain(kept.id());
+        assertThat(outbox.kept().await().indefinitely()).extracting(BookingEventMessage::id).contains(kept.id());
+        outbox.sent(kept.id()).await().indefinitely();
+    }
+
+    @Test
+    void a_message_that_cannot_be_read_does_not_hold_back_the_others() {
+        pool.query("insert into booking.outbox (id, kept_at, message) values ('unreadable', now() - interval '1 day', '{\"id\": \"?\"}')")
+                .execute().await().indefinitely();
+        var kept = message();
+        outbox.keep(kept).await().indefinitely();
+
+        relay.flush().await().indefinitely();
+
+        assertThat(sink.sent()).extracting(m -> m.getPayload().id()).contains(kept.id());
+        assertThat(pool.query("delete from booking.outbox where id = 'unreadable'").execute().await().indefinitely().rowCount()).isEqualTo(1);
+    }
+
+    /** The cleanup read the hold, then its client paid: their session stays. */
+    @Test
+    void a_hold_paid_meanwhile_is_not_removed() {
+        var held = held(34);
+        var id = new ch.obya.pta.booking.domain.vo.SessionId(UUID.fromString(held));
+        var read = in(() -> sessions.findOne(id));
+        as(FABIEN).contentType("application/json").body("{\"participant\":\"%s\",\"payment\":\"order-10\"}"
+                        .formatted(read.appointment().heldFor().id()))
+                .when().post("/appointments/{id}/confirm", held).then().statusCode(200);
+        sink.clear();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> in(() -> sessions.removeAll(java.util.List.of(read),
+                java.util.List.of(new ch.obya.pta.booking.domain.event.SessionRemoved(id))))).hasMessageContaining("changed");
+
+        assertThat(in(() -> sessions.findOne(id)).bookings()).hasSize(1);
+        relay.flush().await().indefinitely();
+        assertThat(sink.sent()).isEmpty();
+    }
+
+    private <T> T in(java.util.function.Supplier<Uni<T>> work) {
+        return tenants.run(ch.obya.pta.common.tenant.TenantId.of(FABIEN), work).await().indefinitely();
+    }
+
+    private static BookingEventMessage message() {
+        return new BookingEventMessage(UUID.randomUUID(), "SubscriptionCredited", Instant.now(), UUID.randomUUID(),
+                UUID.randomUUID(), UUID.randomUUID()).in(FABIEN);
+    }
+
+    /** A slot held for a client who pays online. */
+    private static String held(int weeks) {
+        var day = LocalDate.now().plusWeeks(weeks).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
+        return as(FABIEN).contentType("application/json")
+                .body("""
+                        {"article":"%s","format":"REMOTE","start":"%sT18:00:00","participant":"%s"}"""
+                        .formatted(PERSONAL_TRAINING.id(), day, UUID.randomUUID()))
+                .when().post("/appointments/holds").then().statusCode(201).extract().path("id");
     }
 
     @Test

@@ -23,6 +23,12 @@ JetStream persistence gives what the events need. Its Quarkus extension (Quarkiv
 - pta-booking publishes through its channel `booking-events` on the `quarkus-jetstream` connector, the subject and
   message id set per message (`PublishHeaders`); a publish completes once JetStream stored the message
   (`no-ack=false`), else the event goes to the outbox, as before.
+- **The outbox comes first** (changed 2026-12-29, pta-booking 0.26.0). An event was sent after its session was saved, and
+  went to the outbox only when the sending failed: pta-booking stopping in between lost it. Now a session's change and its
+  events are saved in **one transaction** (`SessionRepository.save`, `saveAll` and `removeAll` with the events), both or
+  neither; the events are then sent at once, and leave the outbox once JetStream stored them. Every 30 seconds the relay
+  sends what is left, but for what is under 10 seconds old. An event may be sent twice, never none: past the duplicate
+  window, the consumers' idempotence holds.
 - Each consumer is a **durable pull consumer** with a filter: `pta-customer` on `pta.booking.SubscriptionCharged` and
   `pta.booking.SubscriptionCredited`, `pta-invoicing` on `pta.booking.PaidBookingCancelled`; `acknowledge-wait` 60 s,
   **`max-deliver` 5**. The consumers keep their idempotence and their retries at once.
