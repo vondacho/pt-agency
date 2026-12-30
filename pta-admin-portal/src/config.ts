@@ -15,7 +15,7 @@ export interface Config extends PortalConfig {
 export function config(): Config {
   const production = process.env.NODE_ENV === 'production';
   return {
-    ...portalConfig({ devPort: 8088, devManagementPort: 9008 }),
+    ...portalConfig({ name: 'pta-admin-portal', devPort: 8088, devManagementPort: 9008 }),
     invoicingUrl: env('PTA_INVOICING_URL', 'http://localhost:8084')!,
     portalOrigin: env('PTA_PORTAL_ORIGIN', production ? 'https://{host}' : 'http://{host}:{port}')!,
     // in development, what scripts/dev-all.sh got from the Zitadel setup

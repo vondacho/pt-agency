@@ -43,7 +43,7 @@ npx tsx demo/demo.ts list
 content alone. It refuses a slug that a real business has. `reset` is the way to start a demo over: the planning
 starts again from tomorrow, and changes made in the back office are undone.
 
-On the **dev stack** (`scripts/dev-all.sh` running), the defaults reach the services. Zitadel needs its setup PAT:
+On the **dev stack** (`PTA_CALLERS=off scripts/dev-all.sh` running: its services then ask nobody for a key), the defaults reach the services. Zitadel needs its setup PAT:
 
 ```sh
 ZITADEL_URL=http://localhost:8180 ZITADEL_TOKEN_FILE=pta-auth/target/zitadel-bootstrap/setup.pat \
@@ -53,7 +53,8 @@ ZITADEL_URL=http://localhost:8180 ZITADEL_TOKEN_FILE=pta-auth/target/zitadel-boo
 The business is then at `http://demo-gym.localhost:8081` (site), `:8085` (back office) and `:8087` (coaches).
 
 On the **cluster**, `demo/demo.sh <command> …`. It opens port-forwards to pta-tenant, pta-booking, pta-shopping and
-pta-customer, and reads the setup account's PAT from the Secret `pta-setup-sa-pat` into a temporary file. Each business is at
+pta-customer, reads the setup account's PAT from the Secret `pta-setup-sa-pat` into a temporary file, and the back
+office's key for the services from `pta-backoffice-portal-zitadel`. Each business is at
 `<slug>.operhythm.online` (site), `<slug>.office.operhythm.online` and `<slug>.coach.operhythm.online`, unless its file
 names another label (`"hosts": {"coach": "instructor"}`: the ski school's workspace, and `practicer` the massage
 practice's). The DNS records
@@ -63,6 +64,7 @@ and the portals' extra hosts come first, also for a business added to these file
 Environment of `demo.ts`:
 - `PTA_TENANT_URL`, `PTA_BOOKING_URL`, `PTA_SHOPPING_URL`, `PTA_CUSTOMER_URL`.
 - `ZITADEL_URL`, and `ZITADEL_TOKEN` or `ZITADEL_TOKEN_FILE`.
+- `PTA_CALLER_KEY`: the back office's key, when the services ask who calls.
 - `DEMO_DOMAIN`: unset for the dev stack.
 
 No e-mail is sent: the accounts are made with verified `@<slug>.example.com` addresses.

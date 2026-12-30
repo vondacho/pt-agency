@@ -27,7 +27,8 @@ source: each portal's build bundles it.
 - **Roles** (`businessRoles`, `rolesHere`, `requireRole`): owner, staff, coach of the business served, from the project
   roles `<slug>:<role>` of the claim `urn:zitadel:iam:org:project:roles` (owner implies staff); a role in another
   business counts for nothing. A role without a colon is the platform's (`operator`): the user's `roles`.
-- **Relays** (`Service`): calls to the services with the business (`X-PTA-Tenant`), timeouts, JSON or bytes; their
+- **Relays** (`Service`): calls to the services with the business (`X-PTA-Tenant`), who calls and its key (`callsAs`, `PTA_CALLER_KEY`; never to Zitadel),
+  timeouts, JSON or bytes; their
   refusals become problem documents for the SPA (`relay`, `relayDetail`, `problems`), an unreachable service a 502.
 - **Requests**: path and query readers (`uuid`, `optionalDate`, `text`, `list`, `flag`: a malformed one is a 404, as
   JAX-RS did) and body readers (`bodyDate`, `bodyTime`, `bodyUuid`, `bodyNumber`, `bodyText`, `bodyTexts`: a 400);

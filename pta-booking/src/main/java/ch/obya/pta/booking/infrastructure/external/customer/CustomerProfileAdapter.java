@@ -9,6 +9,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.WebApplicationException;
 
+import org.eclipse.microprofile.rest.client.annotation.RegisterProvider;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.resteasy.reactive.RestPath;
@@ -17,6 +18,7 @@ import org.jboss.resteasy.reactive.RestQuery;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.caller.CallerSignature;
 import ch.obya.pta.booking.application.CustomerProfile;
 import ch.obya.pta.booking.domain.util.BookingProblem;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
@@ -49,6 +51,7 @@ public class CustomerProfileAdapter implements CustomerProfile {
     @Path("/customers")
     @org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "customer")
+    @RegisterProvider(CallerSignature.class)
     public interface CustomerRestClient {
         @GET
         @Path("/{id}/subscriptions")

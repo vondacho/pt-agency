@@ -281,8 +281,9 @@ Registered in the console (`https://$PTA_CONSOLE_HOST`). Brand texts, from an in
 
 ```sh
 kubectl port-forward svc/pta-tenant 18086:8080 &
+export PTA_CALLER_KEY=$(sed -n 's/^PTA_CALLER_KEY=//p' .env/secrets/pta-admin-portal-zitadel.env)   # as the console
 scripts/push-brand.py <instance folder> http://localhost:18086 --keep-languages --dry-run   # then without --dry-run
-kill %1
+kill %1; unset PTA_CALLER_KEY
 ```
 
 **A business's own address** for one of its portals (e.g. `lucia-nunez.move.operhythm.online`, or a domain of
@@ -389,6 +390,56 @@ demo/demo.sh list                    # 🔎
 demo/demo.sh reset <slug ...|all>    # back to their files, the planning from today: after a demo, or every few weeks
 demo/demo.sh remove <slug ...|all>   # ⚠️ content, accounts and the business are gone
 ```
+
+## 15. Who may call whom
+
+A service answers only the callers it knows ([ADR 0018](../docs/architecture/0018-known-callers.md)); each caller's key is
+in its Secret, the services' main key in theirs. Who is allowed: `pta.callers.…` in each service's
+`application.properties`.
+
+| Caller | Asks |
+|---|---|
+| customers' portal, back office, coaches' portal | every service; only the back office changes its business, never reads the health answers |
+| console | pta-tenant (registers the businesses), the fees of pta-invoicing |
+| sign-in pages (`pta-login`) | pta-tenant, the brands |
+| pta-booking | pta-customer, pta-shopping |
+| pta-customer | pta-shopping, pta-tenant |
+| pta-invoicing | the five others |
+| Stripe | `/webhooks/stripe` of pta-invoicing, without a key: with its own signature |
+
+**The first time** ✏️. The keys before the images, as the deployment checks that they are there:
+
+```sh
+scripts/new-service-secrets.sh                  # adds the keys the files lack; shows none
+kubectl create secret generic pta-login --from-env-file=.env/secrets/pta-login.env
+for m in pta-{tenant,shopping,training,customer,booking,invoicing} pta-{customers,backoffice,coaches,admin}-portal-zitadel; do
+  # this key only: the others stay as they are in the cluster
+  kubectl patch secret $m -p "$(sed -nE 's/^(PTA_CALLERS?_KEY)=(.*)$/{"stringData":{"\1":"\2"}}/p' .env/secrets/$m.env)"
+done
+
+scripts/deploy-services.sh pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing
+scripts/deploy-services.sh pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal
+```
+
+Then the sign-in pages, with the image that knows its key (section 12). The services still answer everybody
+(`PTA_CALLERS: tell` in `jcloud/services.yaml`), and say who should not be 🔎:
+
+```sh
+for m in tenant shopping training customer booking invoicing; do
+  kubectl logs deploy/pta-$m --since=24h | grep 'PTA_CALLERS=tell' | sed "s/^/$m: /"; done | tail -20
+```
+
+Nothing for a day, signing in and paying included: `PTA_CALLERS: refuse`, and deploy the six again. **Somebody is refused
+who should not be**: back to answering, at once, until the cause is found ✏️:
+
+```sh
+for m in tenant shopping training customer booking invoicing; do kubectl set env deploy/pta-$m PTA_CALLERS=tell; done
+```
+
+**Another main key** (a service's Secret was seen): `rm .env/secrets/pta-callers.env`, remove the lines
+`PTA_CALLERS_KEY=` and `PTA_CALLER_KEY=` of the other files; then `tell`, the steps above (`kubectl delete secret pta-login`
+first), `refuse`. One portal's key
+cannot be changed alone: it is worked out from the main one.
 
 ## Routine
 

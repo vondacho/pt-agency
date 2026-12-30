@@ -42,6 +42,9 @@ done
 
 umask 077
 kubectl get secret pta-setup-sa-pat -o 'jsonpath={.data.pat}' | base64 -d > "$work/setup.pat"
+# the back office's key for the services (deploy/PLAYBOOK.md, section 15)
+PTA_CALLER_KEY="$(kubectl get secret pta-backoffice-portal-zitadel -o 'jsonpath={.data.PTA_CALLER_KEY}' | base64 -d)"
+export PTA_CALLER_KEY
 
 cd "$root"
 # a shell without the user's profile (nvm's node) has no npx

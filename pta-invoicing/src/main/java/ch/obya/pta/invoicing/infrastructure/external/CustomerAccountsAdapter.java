@@ -9,6 +9,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 
+import org.eclipse.microprofile.rest.client.annotation.RegisterProvider;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.resteasy.reactive.RestPath;
@@ -16,6 +17,7 @@ import org.jboss.resteasy.reactive.RestQuery;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.caller.CallerSignature;
 import ch.obya.pta.invoicing.application.CustomerAccounts;
 import ch.obya.pta.invoicing.domain.InvoicingProblem;
 
@@ -39,6 +41,7 @@ public class CustomerAccountsAdapter implements CustomerAccounts {
     @Path("/customers/{id}")
     @org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "customer")
+    @RegisterProvider(CallerSignature.class)
     public interface CustomerClient {
         @GET
         Uni<Customer> customer(@RestPath UUID id);

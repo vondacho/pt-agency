@@ -48,6 +48,12 @@ interface Tenant {
 const platformName = () => process.env.PTA_PLATFORM_NAME || "Operhythm";
 const tenantUrl = () => (process.env.PTA_TENANT_URL || "http://localhost:8086").replace(/\/+$/, "");
 
+/** Who asks pta-tenant, and the key that proves it (pta-common, CallerKeys); none in development. */
+export function callerHeaders(): Record<string, string> {
+  const key = process.env.PTA_CALLER_KEY?.trim();
+  return key ? { "X-PTA-Caller": "pta-login", "X-PTA-Caller-Key": key } : {};
+}
+
 /** "8081=WWW,8085=BACKOFFICE": in development a host serves several portals, one per port */
 function portalPorts(): Map<string, Portal> {
   const ports = new Map<string, Portal>();
@@ -70,7 +76,7 @@ export function initialsOf(name: string): string {
 }
 
 async function tenantGet<T>(path: string): Promise<T | undefined> {
-  const response = await fetch(tenantUrl() + path, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(4000) });
+  const response = await fetch(tenantUrl() + path, { headers: { Accept: "application/json", ...callerHeaders() }, signal: AbortSignal.timeout(4000) });
   if (response.status === 404) return undefined;
   if (!response.ok) throw new Error(`pta-tenant answered ${response.status} for ${path}`);
   return (await response.json()) as T;
