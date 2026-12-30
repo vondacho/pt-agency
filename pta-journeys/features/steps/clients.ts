@@ -1,5 +1,5 @@
 import { equals, includes, isPresent } from '@serenity-js/assertions';
-import { actorCalled, Task, Wait } from '@serenity-js/core';
+import { type Activity, actorCalled, Task, Wait } from '@serenity-js/core';
 import { Click, Enter, Navigate, Select, Text } from '@serenity-js/web';
 import { CODE } from '../../src/mailbox.ts';
 import { newcomer } from '../../src/people.ts';
@@ -68,25 +68,32 @@ export const PayAndComeBack = () => Task.where('#actor pays',
   Wait.until(Text.of(Part('main h1', 'the title of the page')), includes("it's paid")),
   Show.now('Paid', Part('main', 'the page')));
 
-/** The 10-session group card, among pta-shopping's development articles. */
-const CARD = 'article[data-article="50000000-0000-0000-0000-000000000004"]';
-export const BuyTheGroupCard = () => Task.where('#actor buys the 10-session group card, from today',
+/** Cards of pta-shopping's development articles. */
+const buy = (card: string, name: string) => Task.where(`#actor buys the ${name}, from today`,
   Navigate.to(site(FABIEN, '/shop')),
-  Click.on(PartSaying(`${CARD} button`, 'Buy online')),
-  Enter.theValue(inDays(0)).into(Part(`${CARD} input[type=date]`, 'the first day')),
-  Show.the(Part(CARD, 'the card'), 'Choosing the card'),
-  Click.on(PartSaying(`${CARD} button`, 'Continue to secure payment')),
+  Click.on(PartSaying(`${card} button`, 'Buy online')),
+  Enter.theValue(inDays(0)).into(Part(`${card} input[type=date]`, 'the first day')),
+  Show.the(Part(card, 'the card'), 'Choosing the card'),
+  Click.on(PartSaying(`${card} button`, 'Continue to secure payment')),
   PayAndComeBack());
+export const BuyTheGroupCard = () => buy('article[data-article="50000000-0000-0000-0000-000000000004"]', '10-session group card');
+export const BuyTheTrainingCard = () => buy('article[data-article="50000000-0000-0000-0000-000000000002"]', 'card of 10 personal trainings');
 
-/** Next week's Tuesday: Léa works on weekdays. */
-const nextTuesday = () => inDays(9 - (new Date().getDay() || 7));
+/** Next week's Tuesday, or a day after it: Léa works on weekdays. */
+export const nextTuesday = (later = 0) => inDays(9 - (new Date().getDay() || 7) + later);
+const TheTraining = () => Part('button.choice[data-service="10000000-0000-0000-0000-000000000001"]', 'the personal training');
+
+/** A personal training at that place, and next week's free times. */
+export const AskForATraining = (where: 'HOME' | 'REMOTE' | 'GYM', ...more: Activity[]) => Task.where(`#actor asks for a personal training: ${where}`,
+  Navigate.to(site(FABIEN, '/book')),
+  Click.on(TheTraining()),
+  Click.on(Part(`button.choice[data-format="${where}"]`, 'the place')),
+  ...more,
+  Click.on(Part('nav.weeks button:last-child', 'next week')));
 
 /** The first of Léa's free slots of that day, by video. */
 export const PayForATraining = () => Task.where('#actor pays for a personal training, in a free slot',
-  Navigate.to(site(FABIEN, '/book')),
-  Click.on(Part('button.choice[data-service="10000000-0000-0000-0000-000000000001"]', 'the personal training')),
-  Click.on(Part('button.choice[data-format="REMOTE"]', 'remote')),
-  Click.on(Part('nav.weeks button:last-child', 'next week')),
+  AskForATraining('REMOTE'),
   Click.on(Part(`button.time:first-child[data-start^="${nextTuesday()}"]`, "Tuesday's first free slot")),
   Show.now('Choosing a time'),
   Click.on(Part('button.pay', 'the button to pay')),
