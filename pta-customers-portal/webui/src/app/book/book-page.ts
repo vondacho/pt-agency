@@ -7,7 +7,7 @@ import { titleOf, translated } from '../i18n/translated';
 import { price } from '../me/my-space.model';
 import { MyBookings, MyProfile } from '../me/my-space.service';
 import { problemDetail, refusalCode } from '../sessions/booking-actions.service';
-import { addDays, longDay, startOfWeek, today } from '../sessions/calendar';
+import { addDays, dayAndMonth, longDay, startOfWeek, today } from '../sessions/calendar';
 import { Session, shortTime } from '../sessions/session.model';
 import { ThemeService } from '../theme/theme.service';
 import { CatalogueService } from '../shop/catalogue.service';
@@ -146,6 +146,11 @@ export class BookPage {
   protected week(delta: number) {
     this.weekStart.set(addDays(this.weekStart(), 7 * delta));
     this.slot.set(null);
+  }
+
+  /** The week's Monday, in words. */
+  protected weekName(): string {
+    return dayAndMonth(this.weekStart());
   }
 
   protected time(slot: Slot): string {

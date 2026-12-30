@@ -27,6 +27,10 @@ Feature: A coach's day
     When Léa looks at her agenda
     Then she sees "Mobility & stretching" of Fabien Gérard, then "Zumba Gold" of Lucia Núñez
 
+  Scenario: A training by video
+    When Marco opens tomorrow's online training
+    Then he reads once that it is online
+
   Scenario: The agenda cannot be read
     Given the sessions cannot be read
     When Marco opens his agenda
