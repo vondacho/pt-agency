@@ -62,7 +62,7 @@ public class ClosureService {
     @Inject
     TenantContext tenant;
 
-    /** How long who closes the account waits for the others. */
+    /** How long who closes the account, or thinks of it, waits for the others. */
     private static final Duration PATIENCE = Duration.ofSeconds(4);
 
     /** How long their name and contact details are kept once the account is closed. */
@@ -86,6 +86,7 @@ public class ClosureService {
                 ? Uni.createFrom().item(situation(client, client.closure().bookingTold() ? client.closure().cancelled() : null, 0))
                 : invitations.openOf(id).flatMap(sent -> bookings.toCome(id)
                         .map(all -> all.stream().map(b -> lost(b, client)).toList())
+                        .ifNoItem().after(PATIENCE).fail()
                         .onFailure().recoverWithItem(f -> {
                             LOG.warnf("What closing the account of %s cancels is not known: %s", id.id(), f.getMessage());
                             return null;

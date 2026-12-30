@@ -39,6 +39,23 @@ describe('CustomerPage', () => {
     expect([...page.querySelectorAll('td.num')].map(td => td.textContent?.trim())).toEqual(['3 / 10', '–']);
   });
 
+  it('closes the account once the owner has read what it changes', async () => {
+    const { fixture, page } = await render(true);
+    const show = async () => { await settle(); fixture.detectChanges(); };
+    button(page, 'Close the account…')!.click();
+    // the planning does not say
+    http.expectOne('/api/customers/c1/closure').flush({ subscriptions: 1, keptUntil: '2028-12-30' });
+    await show();
+    expect(page.querySelector('[data-account]')!.textContent).toContain('cannot be read for now');
+    button(page, 'Yes, close the account')!.click();
+    http.expectOne({ method: 'POST', url: '/api/customers/c1/closure' }).flush({ subscriptions: 1, keptUntil: '2028-12-30' });
+    await show();
+    http.expectOne('/api/customers/c1').flush({ ...alice, closed: { by: 'OWNER', at: '2026-12-30T10:00:00Z' } });
+    await show();
+    expect(button(page, 'Offer a free session')).toBeUndefined();
+    expect(button(page, 'Open the account again')).toBeDefined();
+  });
+
   it('offers a free session to the owner only', async () => {
     const { page } = await render(false);
     expect(button(page, 'Offer a free session')).toBeUndefined();

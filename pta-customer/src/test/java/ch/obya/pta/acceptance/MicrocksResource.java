@@ -109,6 +109,11 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
 
     /** From now on pta-booking says nothing of anyone's bookings (503), until {@link #planningAnswers}. */
     public static void planningOutOfOrder() {
+        planningOutOfOrder(0);
+    }
+
+    /** The same, after {@code milliseconds}. */
+    public static void planningOutOfOrder(int milliseconds) {
         var api = "Booking API";
         for (var operation : new String[]{"GET /participants/{id}/closure", "POST /participants/{id}/closure"}) {
             var name = operation.substring(0, operation.indexOf(' ')).toLowerCase();
@@ -136,10 +141,10 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
                       version: 1.0.0
                     operations:
                       '%2$s':
-                        delay: 0
+                        delay: %3$d
                         dispatcher: GROOVY
                         dispatcherRules: return "Out of order"
-                    """.formatted(api, operation));
+                    """.formatted(api, operation, milliseconds));
         }
     }
 

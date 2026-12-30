@@ -110,10 +110,25 @@ business's name, answers to its contact address, in the language chosen among it
 development they go to GreenMail: http://localhost:8090. See
 [0011](../docs/architecture/0011-invitations-and-emails.md).
 
+## Closing an account
+
+`GET /customers/{id}/closure` says what closing the account changes, `POST` closes it (`{"by": "CLIENT"}` or `OWNER`),
+`DELETE …?by=` opens it again; what the owner closed, only the owner opens (`ClosedByBusiness`). A closed account buys,
+asks, invites and offers nothing (409 `AccountClosed`), and is told by `closing` in `GET /customers/{id}`.
+
+- Closing cancels the requests waiting and the invitations sent whose link works, then asks pta-booking to cancel the
+  sessions to come (`PTA_BOOKING_URL`) and pta-training to erase the training profile (`PTA_TRAINING_URL`): at once, 4
+  seconds at most, then each minute (`settle-closures`) until both answered (`settled`).
+- Once pta-booking answered, one e-mail tells the client what was cancelled, what is kept and until when, and how to come
+  back.
+- The name and contact details are kept two years (`pta.closure.kept`). See
+  [0019](../docs/architecture/0019-closed-accounts.md) and
+  [the scenarios](src/test/resources/features/accounts/close-an-account.feature).
+
 ## Tests
 
 `AcceptanceTest` runs the scenarios of `src/test/resources/features` through the API and pta-booking's events, and writes
-`target/cucumber/pta-customer.html`. pta-shopping and pta-tenant are played by Microcks, from their `doc`
+`target/cucumber/pta-customer.html`. pta-shopping, pta-tenant, pta-booking and pta-training are played by Microcks, from their `doc`
 ([why](../docs/architecture/0015-acceptance-tests.md)). Passes and trials, free passes, gifts, invitations and what they
 bring, and news of sessions are told there. One scenario only:
 `mvn test -Dtest=AcceptanceTest -Dcucumber.filter.name='.*used them all'`.

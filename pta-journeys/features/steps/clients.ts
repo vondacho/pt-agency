@@ -12,6 +12,8 @@ import { reads, Show } from './show.ts';
 export const NEXT_BOOTCAMP = { id: '00000000-0000-0000-0000-000000000007', days: 6 };
 /** The one that is cancelled: no other journey books it. */
 export const NEXT_HIIT = { id: '00000000-0000-0000-0000-000000000008', days: 8 };
+/** The one with a single seat, for who leaves and comes back: no other journey books it. */
+export const LAST_BOOTCAMP = { id: '00000000-0000-0000-0000-000000000010', days: 13 };
 
 const Field = (name: string) => Part(`form [formcontrolname="${name}"]`, `the ${name}`);
 

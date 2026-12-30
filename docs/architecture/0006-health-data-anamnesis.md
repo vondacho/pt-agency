@@ -23,13 +23,13 @@ them, and erased on request.
   stays known. The client's screening answers stay theirs; a coach completes the rest.
 - **A doctor first.** A yes to a health question is shown to the client (ask a doctor before training harder) and
   flagged to the coach. The platform gives no medical advice.
-- **Erasure.** The client erases their profile, every version, from the site: their consent withdrawn.
+- **Erasure.** The client erases their profile, every version, from the site: their consent withdrawn. Closing their
+  account erases it too, whoever closes it ([0019](0019-closed-accounts.md)).
 
 ## Consequences
 
-- Removing a customer in pta-customer does not erase their anamnesis yet: pta-customer's events are not published.
-  Until they are (`CustomerRemoved` on the broker, consumed by pta-training), the business erases it through
-  pta-training's `DELETE /customers/{id}/anamnesis`.
+- pta-customer has the profile erased when an account is closed, and asks again until pta-training answered; it can read
+  none. Removing a customer without closing their account (`DELETE /customers/{id}`, which no portal does) erases nothing.
 - Backups and logs must not hold anamneses longer than the business keeps them; the database's encryption at rest is
   expected in production (PostgreSQL since [0007](0007-postgresql-documents.md)).
 - The exercises' contraindications and the anamnesis's conditions share one vocabulary, so the library is flagged for

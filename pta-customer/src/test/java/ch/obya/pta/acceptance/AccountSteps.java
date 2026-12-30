@@ -78,6 +78,11 @@ public class AccountSteps {
         MicrocksResource.planningOutOfOrder();
     }
 
+    @Given("pta-booking keeps everyone waiting")
+    public void slow_planning() {
+        MicrocksResource.planningOutOfOrder(9000);
+    }
+
     @Given("no e-mail can be sent")
     public void no_mail() {
         ClosureMailServer.refuses = true;
@@ -120,7 +125,7 @@ public class AccountSteps {
 
     @When("she wants to close her account")
     public void wants_to_close() {
-        world.answered(world.business().get("/customers/{id}/closure", world.client()));
+        timed(() -> world.answered(world.business().get("/customers/{id}/closure", world.client())));
         world.answer().then().statusCode(200);
     }
 
@@ -135,7 +140,21 @@ public class AccountSteps {
     }
 
     private void close(String by) {
-        world.answered(world.business().body(Map.of("by", by)).post("/customers/{id}/closure", world.client()));
+        timed(() -> world.answered(world.business().body(Map.of("by", by)).post("/customers/{id}/closure", world.client())));
+    }
+
+    private Duration took;
+
+    private void timed(Runnable asks) {
+        var asked = System.nanoTime();
+        asks.run();
+        took = Duration.ofNanos(System.nanoTime() - asked);
+    }
+
+    /** Less than the portals wait for: 7 seconds. */
+    @Then("she did not wait more than 6 seconds")
+    public void was_quick() {
+        assertThat(took).isLessThan(Duration.ofSeconds(6));
     }
 
     @When("she opens it again")

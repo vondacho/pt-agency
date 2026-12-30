@@ -9,7 +9,7 @@
     <relativePath>../pta-quarkus-parent/pom.xml</relativePath>
   </parent>
   <artifactId>pta-booking</artifactId>
-  <version>0.27.0</version>
+  <version>0.28.0</version>
   <packaging>jar</packaging>
   <properties>
     <!-- MongoDB adapters (Mongo*.java), kept for later: compiled with the Maven profile mongodb only -->

@@ -27,7 +27,21 @@ Feature: Closing an account
       When she wants to close her account
       Then she reads that her pass is of no use any more, and that her sessions are not known
 
+    Scenario: The planning keeps her waiting
+      Given Alice has 6 sessions left on her pass
+      And pta-booking keeps everyone waiting
+      When she wants to close her account
+      Then she reads that her pass is of no use any more, and that her sessions are not known
+      And she did not wait more than 6 seconds
+
   Rule: Closed at once, the rest as soon as possible
+
+    Scenario: The planning keeps her waiting while she closes it
+      Given Alice has 6 sessions left on her pass
+      And pta-booking keeps everyone waiting
+      When she closes her account
+      Then it is closed
+      And she did not wait more than 6 seconds
 
     Scenario: Alice closes her account
       Given Alice has 6 sessions left on her pass
