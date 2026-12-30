@@ -5,7 +5,8 @@
   "description": "What the portals' scenarios share: the services played by Microcks, the browser, and what the people of the scenarios can do.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./protected-pages": "./src/protected-pages.ts"
   },
   "bin": {
     "pta-acceptance": "bin/acceptance.mjs"

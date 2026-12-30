@@ -37,6 +37,9 @@ source: each portal's build bundles it.
   same for every portal: whoever offers is the person signed in, and only the owner's are free.
 - **The SPA** (`spa`): the Angular build with its client-side routes (the content-named files cached for good), or, in
   development, the Angular dev server behind the portal (`PTA_DEV_SERVER`, websockets included, for live reload).
+- **What a page may do** (`pagePolicy`): the headers of every answer. A page runs its own scripts only, shows its own
+  pictures and the map server's (`PTA_MAP_TILES_URL`), and is never shown inside another site; any other answer runs
+  nothing. A page that needs something from another address needs it added there: its scenarios fail otherwise.
 - **Brand files** (`brandFiles`): `/brand/logo`, `/brand/banner`, `/brand/theme.css`… of the business, from pta-tenant.
 - **Maps** (`mapSettings`): the map server (`PTA_MAP_TILES_URL`, swisstopo's by default), its attribution and the countries it covers, for the SPA.
 - **Running** (`serve`, `portalConfig`): the settings from the environment (development defaults; required ones in

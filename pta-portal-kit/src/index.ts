@@ -49,6 +49,7 @@ export {
   optionalDate,
   optionalUuid,
   plusDays,
+  pagePolicy,
   portalApp,
   REQUEST_HEADER,
   required,
