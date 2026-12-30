@@ -7,8 +7,10 @@
 #
 # [module ...]  nats, pta-tenant, pta-shopping, pta-training, pta-customer, pta-booking, pta-invoicing,
 #               pta-customers-portal, pta-backoffice-portal, pta-coaches-portal, pta-admin-portal, pta-backup (a job,
-#               charts/pta-backup); default all, in that order (NATS first: the services that publish or consume
-#               connect at start; the portals last)
+#               charts/pta-backup), pta-watch; default all, in that order (NATS first: the services that publish or
+#               consume connect at start).
+#               network: who may reach whom (deploy/<instance>/network.yaml), only when named, from a machine whose
+#               kubeconfig sees the whole cluster; then scripts/check-network.sh
 #
 # Environment (besides KUBECONFIG, PTA_NAMESPACE, PTA_INSTANCE, PTA_INSTANCE_ENV: see scripts/k8s-lib.sh):
 #   PTA_IMAGE_TAG  one image tag for every service; default each one's last successful ci-<x> run on main
@@ -26,14 +28,14 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/scripts/k8s-lib.sh"
 all=(nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing
-  pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-backup)
+  pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-backup pta-watch)
 nats_chart_version=2.15.3
 
 load_instance
 modules=("$@")
 [[ ${#modules[@]} -gt 0 ]] || modules=("${all[@]}")
 for module in "${modules[@]}"; do
-  [[ " ${all[*]} " == *" $module "* ]] || { echo "unknown module $module (one of: ${all[*]})" >&2; exit 1; }
+  [[ " ${all[*]} network " == *" $module "* ]] || { echo "unknown module $module (one of: ${all[*]} network)" >&2; exit 1; }
 done
 
 values=$(mktemp -d)
@@ -43,6 +45,14 @@ for file in "$instance"/*.yaml; do render "$file" >"$values/${file##*/}"; done
 k8s_init
 
 for module in "${modules[@]}"; do
+  if [[ $module == network ]]; then
+    echo "--- network"
+    PTA_INGRESS_FROM=$(ingress_from)
+    export PTA_INGRESS_FROM
+    render "$instance/network.yaml" | kubectl -n "$namespace" apply -f -
+    echo "Now scripts/check-network.sh; to take the rules away: kubectl -n $namespace delete networkpolicy -l app.kubernetes.io/part-of=pta"
+    continue
+  fi
   if [[ $module == nats ]]; then
     echo "--- pta-nats (nats/nats $nats_chart_version)"
     check_secret pta-nats "$root/deploy/secrets/pta-nats.example.env"
@@ -60,6 +70,13 @@ for module in "${modules[@]}"; do
     check_secret pta-backup "$root/deploy/secrets/pta-backup.example.env"
     helm upgrade --install pta-backup "$root/charts/pta-backup" --namespace "$namespace" -f "$values/pta-backup.yaml" --set image.tag="$tag"
     kubectl -n "$namespace" get cronjob pta-backup
+    continue
+  fi
+  if [[ $module == pta-watch ]]; then
+    echo "--- pta-watch ($tag)"
+    check_secret pta-watch "$root/deploy/secrets/pta-watch.example.env"
+    helm upgrade --install pta-watch "$root/charts/pta-service" --namespace "$namespace" -f "$values/pta-watch.yaml" \
+      --set image.tag="$tag" --wait --timeout 5m
     continue
   fi
   if [[ $module != *-portal && ${PTA_IMAGE_VARIANT:-native} == native && $tag != *-native ]]; then

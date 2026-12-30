@@ -8,6 +8,7 @@
 #                                                ignore is refused
 #
 # In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services, pta-backup.env and pta-backup.sql,
+# pta-watch.env and pta-watch.sql,
 # pta-<portal>-zitadel.env for the four portals, pta-login.env for the sign-in pages, pta-callers.env (the services' main
 # key; for this script only, no Secret), pta-schemas.sql. A file there already is kept; it gets the keys of the callers it
 # lacks. Then:
@@ -15,6 +16,7 @@
 #   2. fill in the Stripe keys of pta-invoicing.env (test mode: sk_test_..., whsec_...);
 #      and PTA_SMTP_PASSWORD of pta-customer.env (the platform's mailbox, as given to Zitadel's setup);
 #      and the store and the public key of pta-backup.env (deploy/PLAYBOOK.md, section 8);
+#      and the mailbox's password and your address of pta-watch.env (deploy/PLAYBOOK.md, section 14);
 #   3. create each Secret: kubectl -n pta create secret generic <name> --from-env-file=<folder>/<name>.env
 set -euo pipefail
 
@@ -67,6 +69,15 @@ if [[ -f "$file" ]]; then echo "kept $file"; else
   sed "s/^PTA_BACKUP_DB_PASSWORD=$/&$password/" "$root/deploy/secrets/pta-backup.example.env" > "$file"
   printf "create role backup login password '%s';\ngrant pg_read_all_data to backup;\n" "$password" > "$dir/pta-backup.sql"
   echo "made $file and $dir/pta-backup.sql"
+fi
+# the watcher's user reads two tables; the name its notifications are sent to is as good as a password
+file="$dir/pta-watch.env"
+if [[ -f "$file" ]]; then echo "kept $file"; else
+  password=$(secret)
+  sed "s/^PTA_WATCH_DB_PASSWORD=$/&$password/; s/^PTA_NTFY_TOPIC=$/&operhythm-$(openssl rand -hex 16)/" \
+    "$root/deploy/secrets/pta-watch.example.env" > "$file"
+  sed "s/:password/$password/" "$root/scripts/watch-user.sql" > "$dir/pta-watch.sql"
+  echo "made $file and $dir/pta-watch.sql"
 fi
 # the portals: their Zitadel app's client id and secret (from the file Zitadel's setup wrote), a new session secret
 setups=("$dir"/zitadel-*.env)

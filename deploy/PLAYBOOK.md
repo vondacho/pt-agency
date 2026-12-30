@@ -72,7 +72,7 @@ PTA_IMAGE_VARIANT=jvm scripts/deploy-services.sh pta-booking       # the JVM ima
 ```
 
 Modules: `nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing pta-customers-portal
-pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-backup`. The script checks the Secret's keys and waits until the
+pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-backup pta-watch`. The script checks the Secret's keys and waits until the
 pods are ready; a service migrates its schema at its start.
 
 Zitadel and its sign-in pages: section 12.
@@ -449,6 +449,59 @@ demo/demo.sh reset <slug ...|all>    # back to their files, the planning from to
 demo/demo.sh remove <slug ...|all>   # ⚠️ content, accounts and the business are gone
 ```
 
+## 14. An alert came
+
+`pta-watch` looks at the platform every minute, from inside the cluster; GitHub looks at the sites from the outside, about
+every 15 minutes (Actions → watch). Told once when something lasts, each day it still does, and when it is over.
+[Why so](../docs/architecture/0017-alerts.md).
+
+| The alert | What it means | What to do |
+|---|---|---|
+| **… is not ready** (5 minutes) | None of its pods answers: that part of the platform is down | Section 5; if it came with a deployment, section 3. All at once: the node (section 10) or the database |
+| **… keeps restarting** (3 in an hour) | It starts, then stops: often its memory, a setting or the database | `kubectl logs deploy/<module> --previous`, `kubectl describe pod` ("OOMKilled": memory) |
+| **no backup has succeeded for 7 hours** | The last good one is getting old; those made stay | `kubectl logs -l app.kubernetes.io/name=pta-backup --tail=20` says why; then one now (section 8) |
+| **the backups' job is gone** (5 minutes) | It was uninstalled: no more backups are made | `scripts/deploy-services.sh pta-backup` |
+| **events wait for …, or cannot be applied** (30 minutes) | A credit, a pass or a refund is late, not lost | Section 6: the logs of that service say which, and why |
+| **pta-booking cannot send its events** (10 minutes) | NATS does not take them; they are kept in the database | Section 6: `kubectl logs pta-nats-0 -c nats --tail=20`. They leave by themselves after |
+| **a payment to be given back is not** (1 day) | Stripe refuses a refund, each hour | Back office → Payments, then Stripe's Dashboard: often the business's balance is too low |
+| **the mailbox refuses the platform's sign-in** (30 minutes) | **No e-mail leaves, sign-in codes included** | Sign in to the mailbox yourself. Its password changed: in the Secrets `pta-customer`, `pta-watch` and Zitadel (section 7) |
+| **… does not answer the watcher** (5 minutes) | It cannot look there: what depends on it is not watched | Section 1. Everything else works: `kubectl logs deploy/pta-watch` |
+| **<site> does not answer** (from the outside) | Nobody can reach it, whatever the cluster thinks | All of them: the nodes (section 10), the Jelastic dashboard, the DNS. One: sections 5 and 9 |
+| **…/pta-watch/alive does not answer as it should** | The watcher no longer looks, or can tell nobody | `kubectl logs deploy/pta-watch --tail=20`, then restart it |
+| **the certificate of … ends on …** | It was not renewed: the browsers will refuse the site that day | Section 9 |
+
+The two about the backups only come with `PTA_WATCH_BACKUPS: "true"` in `deploy/jcloud/pta-watch.yaml`: to be set once
+`pta-backup` is in service.
+
+**It is planned** (a service stopped on purpose, an upgrade): silence the topic for an hour in the ntfy app. The alerts still come by e-mail.
+
+It does not watch the database servers' disk and memory, which are outside the cluster: set that in Jelastic's dashboard (the
+PostgreSQL node → Load Alerts: disk and memory over 80 %).
+
+**Once, the first time** ✏️:
+
+1. `scripts/new-service-secrets.sh` makes `.env/secrets/pta-watch.env` and `pta-watch.sql` (it keeps the files there already).
+   Fill in the mailbox's password and your e-mail address.
+2. The app ntfy on the phone: subscribe to the name `PTA_NTFY_TOPIC` has in that file. Let it through "do not disturb" if you want
+   to be woken. Whoever knows that name reads the alerts and can send false ones: it is a password.
+3. The user `watch`, which reads two tables and changes nothing, then the Secret:
+   ```sh
+   kubectl cp .env/secrets/pta-watch.sql pgtools:/tmp/watch.sql
+   kubectl exec -it pgtools -- psql -h $PTA_POSTGRESQL_HOST -U <admin> -d pta -v ON_ERROR_STOP=1 -f /tmp/watch.sql
+   kubectl exec pgtools -- rm /tmp/watch.sql
+   kubectl create secret generic pta-watch --from-env-file=.env/secrets/pta-watch.env
+   ```
+4. GitHub, for the check from the outside:
+   ```sh
+   sed -n 's/^PTA_NTFY_TOPIC=//p' .env/secrets/pta-watch.env | tr -d '\n' | gh secret set PTA_NTFY_TOPIC
+   gh variable set PTA_WATCH_ADDRESSES --body "https://$PTA_AUTH_HOST/.well-known/openid-configuration https://$PTA_WWW_HOST/ https://$PTA_OFFICE_HOST/ https://$PTA_COACH_HOST/ https://$PTA_CONSOLE_HOST/ https://$JCLOUD_HOST/pta-watch/alive"
+   ```
+5. After `scripts/deploy-services.sh pta-watch`: `kubectl exec deploy/pta-watch -- node dist/watch.mjs test`, and Actions → watch →
+   Run workflow.
+
+GitHub e-mails its own failed runs too, every 15 minutes while it lasts: Settings → Notifications → Actions turns that off. It
+stops scheduled workflows after 60 days without a commit, and writes before: "Enable workflow" on its page.
+
 ## 15. Who may call whom
 
 A service answers only the callers it knows ([ADR 0018](../docs/architecture/0018-known-callers.md)); each caller's key is
@@ -479,8 +532,8 @@ scripts/deploy-services.sh pta-tenant pta-shopping pta-training pta-customer pta
 scripts/deploy-services.sh pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal
 ```
 
-Then the sign-in pages, with the image that knows its key (section 12). The services still answer everybody
-(`PTA_CALLERS: tell` in `jcloud/services.yaml`), and say who should not be 🔎:
+Then the sign-in pages, with the image that knows its key (section 12). With `PTA_CALLERS: tell` in
+`jcloud/services.yaml`, the services answer everybody meanwhile, and say who should not be 🔎:
 
 ```sh
 for m in tenant shopping training customer booking invoicing; do
@@ -499,11 +552,67 @@ for m in tenant shopping training customer booking invoicing; do kubectl set env
 first), `refuse`. One portal's key
 cannot be changed alone: it is worked out from the main one.
 
+## 16. The network, and what is open to the outside
+
+Which pod may reach which: [`jcloud/network.yaml`](jcloud/network.yaml), one file to read. Everybody else is stopped before
+the service hears anything. The portals and Zitadel are public and have no rule.
+
+**Applying it** ✏️, from this machine: it finds where Stripe's notifications come from, ingress-nginx, which GitHub's
+deployer may not see:
+
+```sh
+scripts/check-network.sh                        # before: "stranger -> …: open, not closed" everywhere, the rest ok
+scripts/deploy-services.sh network
+scripts/check-network.sh                        # after: "Everything is as it should be."
+```
+
+Then in Stripe's Dashboard, the webhook endpoint: resend a notification, which must be delivered (200).
+
+- **The stranger still finds everything open**: this cluster accepts such rules without enforcing them. That depends on its
+  network plugin (`kubectl -n kube-system get pods`: Calico, Cilium and Weave enforce them, Flannel alone does not). They do
+  no harm there, and the callers' keys still protect the services (section 15).
+- **Stripe's line is WRONG, or a notification fails**: `kubectl delete networkpolicy pta-invoicing`, at once; the others
+  stay. After ingress-nginx moves to another node, apply `network` again: its addresses change.
+- **Anything else is stopped that should not be**: `kubectl delete networkpolicy -l app.kubernetes.io/part-of=pta` takes all
+  the rules away, at once; nothing restarts.
+- `kubectl port-forward` still works, as it comes from the node.
+
+A new caller of a service goes in two places: `network.yaml`, and `pta.callers.allowed` of that service.
+
+**The dashboards** 🔎. Jelastic installed them, and none of these rules covers them. In a private window, open
+`https://$JCLOUD_HOST` followed by `/grafana`, `/jaeger`, `/prometheus`, `/kubernetes-dashboard`. Each must ask for a
+password or a token before it shows anything; Jaeger and Prometheus have none of their own. From here:
+
+```sh
+for d in grafana/ jaeger/ jaeger/api/services prometheus/api/v1/targets kubernetes-dashboard/; do
+  curl -s -o /dev/null -m 10 -L -w "$d %{http_code}\n" "https://$JCLOUD_HOST/$d"; done
+kubectl get ingress -A                          # which Ingress serves which path
+```
+
+`jaeger/api/services` or `prometheus/api/v1/targets` answering 200 is open to anybody: traces may name clients' ids, and
+Prometheus everything that runs. A password in front, on its Ingress ✏️:
+
+```sh
+ns=<its namespace>; ingress=<its name>
+htpasswd -c auth operator                       # asks for the password; keep it in the password manager
+kubectl -n $ns create secret generic dashboards-password --from-file=auth && rm auth
+kubectl -n $ns annotate ingress $ingress nginx.ingress.kubernetes.io/auth-type=basic \
+  nginx.ingress.kubernetes.io/auth-secret=dashboards-password nginx.ingress.kubernetes.io/auth-realm=Operhythm
+curl -s -o /dev/null -w '%{http_code}\n' "https://$JCLOUD_HOST/jaeger/api/services"      # 401
+```
+
+Undo: the same `annotate` with `auth-type-`, `auth-secret-` and `auth-realm-`, each name whole. Not on an Ingress that also serves
+`/kubernetes-dashboard`: its token and this password use the same header. An update of the add-on by Jelastic may take
+the annotations away: look again after one.
+
 ## Routine
 
 - **After each deployment**: section 1, then sign in once on the site concerned.
-- **Every week**: section 1, no message `unacked` for long (section 6), the last backup under 6 hours old (section 8).
-- **Every month**: the certificates' dates, `helm list`, GitHub's Dependabot alerts.
+- **Every week**: the last backup under 6 hours old (section 8).
+- **Every Monday morning**: the watcher's e-mail came (section 14). It did not: that is the alert.
+- **Every month, once**: `kubectl exec deploy/pta-watch -- node dist/watch.mjs test`: the e-mail and the phone.
+- **Every month**: `scripts/check-network.sh`, the dashboards' `curl` of section 16, the certificates' dates, `helm list`,
+  GitHub's Dependabot alerts.
 - **Every three months**: a backup restored beside the live database, with the key (section 8).
 - **Before any upgrade of Zitadel or PostgreSQL**: one more backup, now (section 8). A new major version of PostgreSQL on the
   server: first in `pta-backup/Dockerfile`, whose tools must be as recent.

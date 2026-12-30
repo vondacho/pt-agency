@@ -29,6 +29,9 @@ spec:
         runAsUser: {{ . }}
         runAsGroup: {{ . }}
         {{- end }}
+      {{- if .Values.kubernetes.rules }}
+      serviceAccountName: {{ include "pta-service.name" . }}
+      {{- end }}
       containers:
         - name: {{ include "pta-service.module" . }}
           image: {{ include "pta-service.image" . }}
