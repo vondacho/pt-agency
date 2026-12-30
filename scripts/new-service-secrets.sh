@@ -7,11 +7,12 @@
 #   scripts/new-service-secrets.sh [folder]      default .env/secrets in the repository; a folder git does not
 #                                                ignore is refused
 #
-# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services,
+# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services, pta-watch.env and pta-watch.sql,
 # pta-<portal>-zitadel.env for the four portals, pta-schemas.sql. A file there already is kept. Then:
 #   1. run pta-schemas.sql in the database pta, as its owner (phpPgAdmin or psql);
 #   2. fill in the Stripe keys of pta-invoicing.env (test mode: sk_test_..., whsec_...);
 #      and PTA_SMTP_PASSWORD of pta-customer.env (the platform's mailbox, as given to Zitadel's setup);
+#      and the mailbox's password and your address of pta-watch.env (deploy/PLAYBOOK.md, section 14);
 #   3. create each Secret: kubectl -n pta create secret generic <name> --from-env-file=<folder>/<name>.env
 set -euo pipefail
 
@@ -57,6 +58,15 @@ for module in tenant shopping training customer booking invoicing; do
   fi
   echo "made $file"
 done
+# the watcher's user reads two tables; the name its notifications are sent to is as good as a password
+file="$dir/pta-watch.env"
+if [[ -f "$file" ]]; then echo "kept $file"; else
+  password=$(secret)
+  sed "s/^PTA_WATCH_DB_PASSWORD=$/&$password/; s/^PTA_NTFY_TOPIC=$/&operhythm-$(openssl rand -hex 16)/" \
+    "$root/deploy/secrets/pta-watch.example.env" > "$file"
+  sed "s/:password/$password/" "$root/scripts/watch-user.sql" > "$dir/pta-watch.sql"
+  echo "made $file and $dir/pta-watch.sql"
+fi
 # the portals: their Zitadel app's client id and secret (from the file Zitadel's setup wrote), a new session secret
 setups=("$dir"/zitadel-*.env)
 setup=${setups[0]}

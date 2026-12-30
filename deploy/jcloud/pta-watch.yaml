@@ -1,0 +1,38 @@
+# pta-watch: looks at the platform every minute, and tells its operator when something fails (PLAYBOOK.md, section 14)
+module: pta-watch
+existingSecret: pta-watch
+env:
+  # what must have a pod that is ready: a release, or one of its components
+  PTA_WATCH_SERVICES: >-
+    pta-nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing pta-customers-portal
+    pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-zitadel/start pta-zitadel/login
+  # its messages' hours; the weekly e-mail leaves on Monday, 7:00 UTC
+  PTA_WATCH_TIME_ZONE: Europe/Zurich
+  PTA_WATCH_NATS_URL: http://pta-nats-headless:8222
+  PTA_POSTGRESQL_HOST: ${PTA_POSTGRESQL_HOST}
+  # the platform's mailbox, as in pta-customer.yaml
+  PTA_SMTP_HOST: mail.infomaniak.com
+  PTA_SMTP_PORT: "587"
+  PTA_SMTP_USER: no-reply@operhythm.online
+  PTA_SMTP_FROM: no-reply@operhythm.online
+  # Kubernetes' API has the cluster's own certificate
+  NODE_EXTRA_CA_CERTS: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+# reads the pods; no Secret, and it changes nothing
+kubernetes:
+  rules:
+    - apiGroups: [""]
+      resources: [pods]
+      verbs: [get, list]
+# one page, a yes or a no, for the check from the outside (.github/workflows/watch.yml)
+ingress:
+  enabled: true
+  host: ${JCLOUD_HOST}
+  prefix: /pta-watch
+  paths: [/alive]
+runAsUser: 1000
+resources:
+  requests:
+    cpu: 20m
+    memory: 96Mi
+  limits:
+    memory: 192Mi

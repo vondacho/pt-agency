@@ -46,6 +46,7 @@ account: in each, pta-booking's instructor names their account (the token's subj
 | pta-booking | Sessions and bookings, source of truth | 8080 |
 | pta-customer | Participants and their subscriptions | 8082 |
 | pta-shopping | Articles: sessions, passes and what they give access to | 8083 |
+| pta-watch | Tells the operator, by e-mail and on their phone, when something fails ([README](pta-watch/README.md)) | – |
 | pta-journeys | A few full journeys through the portals, on the whole platform ([README](pta-journeys/README.md)) | – |
 | pta-storage | The services' storage in PostgreSQL (a library): each aggregate a JSONB document in its service's schema | – |
 | pta-training | Each business's exercise library (pictures, linked videos, what they train and need, contraindications) and its clients' training profiles (anamneses, health data) | 8089 |

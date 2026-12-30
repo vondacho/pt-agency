@@ -21,3 +21,4 @@ record.
 | [0013](0013-rewards.md) | Rewards for clients who bring new clients | Accepted |
 | [0014](0014-equipment.md) | The business's equipment, counted by kind | Accepted |
 | [0015](0015-acceptance-tests.md) | Behaviour specified by scenarios, run as acceptance tests | Accepted |
+| [0017](0017-alerts.md) | Alerts: a watcher of our own inside, a check from the outside | Accepted |

@@ -72,7 +72,7 @@ PTA_IMAGE_VARIANT=jvm scripts/deploy-services.sh pta-booking       # the JVM ima
 ```
 
 Modules: `nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing pta-customers-portal
-pta-backoffice-portal pta-coaches-portal pta-admin-portal`. The script checks the Secret's keys and waits until the
+pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-watch`. The script checks the Secret's keys and waits until the
 pods are ready; a service migrates its schema at its start.
 
 Zitadel and its sign-in pages: section 12.
@@ -390,9 +390,59 @@ demo/demo.sh reset <slug ...|all>    # back to their files, the planning from to
 demo/demo.sh remove <slug ...|all>   # ⚠️ content, accounts and the business are gone
 ```
 
+## 14. An alert came
+
+`pta-watch` looks at the platform every minute, from inside the cluster; GitHub looks at the sites from the outside, about
+every 15 minutes (Actions → watch). Told once when something lasts, each day it still does, and when it is over.
+[Why so](../docs/architecture/0017-alerts.md).
+
+| The alert | What it means | What to do |
+|---|---|---|
+| **… is not ready** (5 minutes) | None of its pods answers: that part of the platform is down | Section 5; if it came with a deployment, section 3. All at once: the node (section 10) or the database |
+| **… keeps restarting** (3 in an hour) | It starts, then stops: often its memory, a setting or the database | `kubectl logs deploy/<module> --previous`, `kubectl describe pod` ("OOMKilled": memory) |
+| **events wait for …, or cannot be applied** (30 minutes) | A credit, a pass or a refund is late, not lost | Section 6: the logs of that service say which, and why |
+| **pta-booking cannot send its events** (10 minutes) | NATS does not take them; they are kept in the database | Section 6: `kubectl logs pta-nats-0 -c nats --tail=20`. They leave by themselves after |
+| **a payment to be given back is not** (1 day) | Stripe refuses a refund, each hour | Back office → Payments, then Stripe's Dashboard: often the business's balance is too low |
+| **the mailbox refuses the platform's sign-in** (30 minutes) | **No e-mail leaves, sign-in codes included** | Sign in to the mailbox yourself. Its password changed: in the Secrets `pta-customer`, `pta-watch` and Zitadel (section 7) |
+| **… does not answer the watcher** (5 minutes) | It cannot look there: what depends on it is not watched | Section 1. Everything else works: `kubectl logs deploy/pta-watch` |
+| **<site> does not answer** (from the outside) | Nobody can reach it, whatever the cluster thinks | All of them: the nodes (section 10), the Jelastic dashboard, the DNS. One: sections 5 and 9 |
+| **…/pta-watch/alive does not answer as it should** | The watcher no longer looks, or can tell nobody | `kubectl logs deploy/pta-watch --tail=20`, then restart it |
+| **the certificate of … ends on …** | It was not renewed: the browsers will refuse the site that day | Section 9 |
+
+**It is planned** (a service stopped on purpose, an upgrade): silence the topic for an hour in the ntfy app. The alerts still come by e-mail.
+
+It does not watch the database servers' disk and memory, which are outside the cluster: set that in Jelastic's dashboard (the
+PostgreSQL node → Load Alerts: disk and memory over 80 %).
+
+**Once, the first time** ✏️:
+
+1. `scripts/new-service-secrets.sh` makes `.env/secrets/pta-watch.env` and `pta-watch.sql` (it keeps the files there already).
+   Fill in the mailbox's password and your e-mail address.
+2. The app ntfy on the phone: subscribe to the name `PTA_NTFY_TOPIC` has in that file. Let it through "do not disturb" if you want
+   to be woken. Whoever knows that name reads the alerts and can send false ones: it is a password.
+3. The user `watch`, which reads two tables and changes nothing, then the Secret:
+   ```sh
+   kubectl cp .env/secrets/pta-watch.sql pgtools:/tmp/watch.sql
+   kubectl exec -it pgtools -- psql -h $PTA_POSTGRESQL_HOST -U <admin> -d pta -v ON_ERROR_STOP=1 -f /tmp/watch.sql
+   kubectl exec pgtools -- rm /tmp/watch.sql
+   kubectl create secret generic pta-watch --from-env-file=.env/secrets/pta-watch.env
+   ```
+4. GitHub, for the check from the outside:
+   ```sh
+   sed -n 's/^PTA_NTFY_TOPIC=//p' .env/secrets/pta-watch.env | tr -d '\n' | gh secret set PTA_NTFY_TOPIC
+   gh variable set PTA_WATCH_ADDRESSES --body "https://$PTA_AUTH_HOST/.well-known/openid-configuration https://$PTA_WWW_HOST/ https://$PTA_OFFICE_HOST/ https://$PTA_COACH_HOST/ https://$PTA_CONSOLE_HOST/ https://$JCLOUD_HOST/pta-watch/alive"
+   ```
+5. After `scripts/deploy-services.sh pta-watch`: `kubectl exec deploy/pta-watch -- node dist/watch.mjs test`, and Actions → watch →
+   Run workflow.
+
+GitHub e-mails its own failed runs too, every 15 minutes while it lasts: Settings → Notifications → Actions turns that off. It
+stops scheduled workflows after 60 days without a commit, and writes before: "Enable workflow" on its page.
+
 ## Routine
 
 - **After each deployment**: section 1, then sign in once on the site concerned.
-- **Every week**: section 1, no message `unacked` for long (section 6), a backup of each database (section 8).
+- **Every week**: a backup of each database (section 8).
+- **Every Monday morning**: the watcher's e-mail came (section 14). It did not: that is the alert.
+- **Every month, once**: `kubectl exec deploy/pta-watch -- node dist/watch.mjs test`: the e-mail and the phone.
 - **Every month**: the certificates' dates, `helm list`, GitHub's Dependabot alerts.
 - **Before any upgrade of Zitadel or PostgreSQL**: a backup of its database.
