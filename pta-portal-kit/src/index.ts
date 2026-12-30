@@ -9,7 +9,7 @@ export {
   ServiceError,
   ServiceUnavailable,
 } from './problems.ts';
-export { type Bytes, type CallOptions, queryString, seg, Service, TENANT_HEADER } from './services.ts';
+export { type Bytes, type CallOptions, callsAs, queryString, seg, Service, TENANT_HEADER } from './services.ts';
 export {
   asset,
   type Asset,
@@ -49,6 +49,7 @@ export {
   optionalDate,
   optionalUuid,
   plusDays,
+  pagePolicy,
   portalApp,
   REQUEST_HEADER,
   required,

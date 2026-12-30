@@ -5,6 +5,8 @@ import { createServer } from 'node:http';
 import { type Actor, type Cast, configure, Duration, TakeNotes } from '@serenity-js/core';
 import { BrowseTheWebWithPlaywright } from '@serenity-js/playwright';
 import { type Browser, chromium } from 'playwright-core';
+import { listening } from './refusals.ts';
+import { ELSEWHERE_HOST, elsewhere, MAP_HOST, mapTile } from './other-sites.ts';
 import { PAYMENT_HOST, paymentPage } from './payment-page.ts';
 
 /** A portal's server, and the session cookie (name=value) of each person of the scenarios; none: a visitor. */
@@ -21,7 +23,7 @@ const DEVICES = {
 
 /**
  * A portal's own server and pages, with a browser for each person of the scenarios, who is signed in already, or a
- * visitor. Browsers reach nothing but the portal and the payment page played with it.
+ * visitor. Browsers reach nothing but the portal, and the payment page, map server and other site played with it.
  */
 export class Portal implements Cast {
   private readonly languages = new Map<string, string>();
@@ -38,12 +40,21 @@ export class Portal implements Cast {
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const { port } = server.address() as AddressInfo;
     const { app, signedIn } = build(`http://localhost:${port}`);
-    server.on('request', (req, res) => (req.headers.host === PAYMENT_HOST ? paymentPage(req, res) : app(req, res)));
+    server.on('request', (req, res) => {
+      switch (req.headers.host) {
+        case PAYMENT_HOST: return paymentPage(req, res);
+        case MAP_HOST: return mapTile(req, res);
+        case ELSEWHERE_HOST: return elsewhere(req, res);
+        default: return app(req, res);
+      }
+    });
     // PTA_CHROMIUM: a browser already there, instead of the one `npx playwright-core install chromium` gets
-    const portal = new Portal(server, await chromium.launch({
+    const played = [PAYMENT_HOST, MAP_HOST, ELSEWHERE_HOST].map((host) => `MAP ${host}:80 127.0.0.1:${port}`).join(', ');
+    const browser = await chromium.launch({
       executablePath: process.env.PTA_CHROMIUM || undefined,
-      args: ['--no-proxy-server', `--host-resolver-rules=MAP ${PAYMENT_HOST}:80 127.0.0.1:${port}, MAP * ~NOTFOUND, EXCLUDE localhost`],
-    }), signedIn);
+      args: ['--no-proxy-server', `--host-resolver-rules=${played}, MAP * ~NOTFOUND, EXCLUDE localhost`],
+    });
+    const portal = new Portal(server, listening(browser), signedIn);
     configure({ actors: portal, crew: [], interactionTimeout: Duration.ofSeconds(10) });
     return portal;
   }

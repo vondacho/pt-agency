@@ -279,6 +279,16 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "No business's portal there",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "OK",
             "content" : {
@@ -393,7 +403,14 @@
         } ],
         "responses" : {
           "404" : {
-            "description" : "No such business"
+            "description" : "No such business",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
           },
           "200" : {
             "description" : "OK",

@@ -1,12 +1,12 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import { Ensure, equals, includes, isPresent, not } from '@serenity-js/assertions';
 import { actorCalled, actorInTheSpotlight, type Activity, Wait } from '@serenity-js/core';
-import { By, Navigate, PageElement, PageElements, Text } from '@serenity-js/web';
+import { By, ExecuteScript, LastScriptExecution, Navigate, PageElement, PageElements, Text } from '@serenity-js/web';
 import {
   BookTheSession, BookTheSlot, CancelTheBooking, ChooseTheTraining, IDS, LookAtThePlanning, LookAtTheSession, OnThePaymentPage,
   TheirBooking, TheSlot, WhatCanBeDone, WhatPaysForIt,
 } from './planning.ts';
-import { Notice, Refusal, ThePage, TheRefusal, TheTitle } from './site.ts';
+import { inDays, Notice, Refusal, ThePage, TheRefusal, TheTitle } from './site.ts';
 
 const they = (...activities: Activity[]) => actorInTheSpotlight().attemptsTo(...activities);
 /** The session the scenario is about. */
@@ -99,4 +99,24 @@ Then('he is told that nothing was charged and that the slot is free again', () =
 Then(/^he can choose the slot at ([\d:]+) again$/, (hour: string) => they(
   ChooseTheTraining.remote(1),
   Ensure.that(TheSlot(hour), isPresent()),
+));
+
+Then('she reads which week it is, as "Week of 4 January"', () => {
+  const monday = new Date(`${inDays(0)}T12:00:00Z`);
+  monday.setUTCDate(monday.getUTCDate() + 8 - (monday.getUTCDay() || 7));
+  const inWords = `${monday.getUTCDate()} ${monday.toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })}`;
+  return they(Ensure.that(Text.of(PageElement.located(By.css('nav.weeks .week')).describedAs('the week')), equals(`Week of ${inWords}`)));
+});
+
+When(/^(\w+) asks for a training at home$/, (person: string) => actorCalled(person).attemptsTo(
+  ChooseTheTraining.onTheSite(),
+  ChooseTheTraining.atHome(),
+));
+Then('she sees the street, the postcode and the town, each in its own place', () => they(
+  Ensure.that(PageElements.located(By.css('.fields input')).describedAs('the fields').count(), equals(3)),
+  ExecuteScript.sync(`
+    const boxes = [...document.querySelectorAll('.fields input')].map((field) => field.getBoundingClientRect());
+    const over = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => over(a, b))).length;`),
+  Ensure.that(LastScriptExecution.result<number>().describedAs('fields over another one'), equals(0)),
 ));

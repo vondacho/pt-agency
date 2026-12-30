@@ -22,3 +22,4 @@ record.
 | [0014](0014-equipment.md) | The business's equipment, counted by kind | Accepted |
 | [0015](0015-acceptance-tests.md) | Behaviour specified by scenarios, run as acceptance tests | Accepted |
 | [0016](0016-backups.md) | Backups: proven by a restore, encrypted for one key, locked in a store | Accepted |
+| [0018](0018-known-callers.md) | The services answer the callers they know | Accepted |

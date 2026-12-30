@@ -11,12 +11,14 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.WebApplicationException;
 
+import org.eclipse.microprofile.rest.client.annotation.RegisterProvider;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.resteasy.reactive.RestPath;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.caller.CallerSignature;
 import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.invoicing.application.CustomerAccounts;
 import ch.obya.pta.invoicing.application.Licences;
@@ -34,6 +36,7 @@ public class TrainingLicencesAdapter implements Licences {
 
     @Path("/")
     @RegisterRestClient(configKey = "training")
+    @RegisterProvider(CallerSignature.class)
     public interface TrainingClient {
         @GET
         @Path("/platform/packs/{id}")

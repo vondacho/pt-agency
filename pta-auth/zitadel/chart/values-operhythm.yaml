@@ -40,6 +40,13 @@ zitadel:
         value: "true"
       - name: PTA_TENANT_URL
         value: http://pta-tenant:8080
+      # its key for pta-tenant (deploy/secrets/pta-login.example.env); optional: without it, the pages have no brand
+      - name: PTA_CALLER_KEY
+        valueFrom:
+          secretKeyRef:
+            name: pta-login
+            key: PTA_CALLER_KEY
+            optional: true
       - name: PTA_CONSOLE_ORIGINS
         value: https://console.operhythm.online
       - name: PTA_PLATFORM_NAME

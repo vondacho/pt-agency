@@ -36,7 +36,6 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  height: 4rem;
 }
 
 .brand {
@@ -420,6 +419,17 @@
   &[aria-pressed='true'] {
     background: #ffffff;
     color: var(--header-bg, #1d2350);
+  }
+}
+
+/* An owner's nine pages, the business's name and the controls do not fit one line of a laptop's screen: the menu has its
+   own, under the others. */
+@media (min-width: 1024px) and (max-width: 1899px) {
+  .site-header .main-nav {
+    order: 3;
+    width: 100%;
+    /* the first page's name under the logo */
+    margin-left: -0.8rem;
   }
 }
 

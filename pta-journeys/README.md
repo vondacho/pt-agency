@@ -12,6 +12,8 @@ of ours to pay on. What Stripe itself answers is checked apart, by
 They run each night and on demand (`.github/workflows/journeys.yml`), on a computer's screen; phones are checked portal by
 portal.
 
+A journey also fails when a page tried what its own policy refuses.
+
 ## Run them here
 
 They need what `scripts/dev-all.sh` needs (Java, Maven, Node 24, Docker with Compose v2), some 10 GB of memory, and its
@@ -30,8 +32,9 @@ PTA_JOURNEYS_RUNNING=true npm run journeys -w pta-journeys -- --name "Nina's fir
 ```
 
 New people get a new address each time, and a studio that opens a new slug. What the others did stays, as on any
-platform: after some runs, Alice has no invitation left this year, and once its class is cancelled "A class is
-cancelled, paid with a card" cannot be played again; start the platform again.
+platform: after some runs, Alice has no invitation left this year, and "A class is cancelled, paid with a card"
+cannot be played again, its class is gone, nor "Emma trains at home, online and at the gym", her times are taken; start
+the platform again.
 
 ## The presentation
 
