@@ -8,6 +8,9 @@ env:
   PTA_NATS_URL: nats://pta-nats:4222
   PTA_NATS_USERNAME: pta
   PTA_SHOPPING_URL: http://pta-shopping:8080
+  # their part when a client's account is closed
+  PTA_BOOKING_URL: http://pta-booking:8080
+  PTA_TRAINING_URL: http://pta-training:8080
   # Invitations: the business they are for (its name, site and contact), sent from the platform's mailbox, the one
   # Zitadel sends from (pta-auth/zitadel/setup/operhythm.json); its password is PTA_SMTP_PASSWORD in the Secret
   PTA_TENANT_URL: http://pta-tenant:8080

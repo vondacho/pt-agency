@@ -17,7 +17,7 @@ public class ProblemExceptionMapper {
         var status = switch (problem.code()) {
             case "NoOrder", "EntityNotFound", "UnknownPack", "UnknownGift" -> 404;
             case "UnknownArticle", "NotForSale", "StartDateInvalid", "AmountInvalid", "PackNotOffered", "NotForBusinesses" -> 422;
-            case "AlreadyHeld", "TrialForNewcomers", "IllegalTransition", "ConcurrentModification", "OwnAccount", "PackHeld", "DemoBusiness", "SoldOut", "AlreadyBought", "BusinessHolds", "NothingToCollect",
+            case "AccountClosed", "AlreadyHeld", "TrialForNewcomers", "IllegalTransition", "ConcurrentModification", "OwnAccount", "PackHeld", "DemoBusiness", "SoldOut", "AlreadyBought", "BusinessHolds", "NothingToCollect",
                  "GiftNotPayable", "GiftNotRefundable" -> 409;
             case "PaymentUnavailable", "PaymentsNotConnected" -> 503;
             case "ServiceUnavailable" -> 502;

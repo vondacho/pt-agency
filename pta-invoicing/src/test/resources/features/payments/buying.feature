@@ -30,6 +30,17 @@ Feature: What can be bought
       When she wants to buy it again
       Then it is refused, as it is hers already
 
+    Scenario Outline: A closed account
+      Given Emma's account is closed
+      When she goes to pay for <what>
+      Then it is refused, as her account is closed
+
+      Examples:
+        | what                  |
+        | the group card        |
+        | the video course      |
+        | a personal training   |
+
   Rule: A demo business takes no payment
 
     Scenario: A visitor tries its shop

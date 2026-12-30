@@ -153,8 +153,12 @@ public class World {
 
     /** The client opens the checkout of a session in the slot held for them. */
     void goToPayTheSession() {
-        opened(tryToPay("/checkouts/appointments", Map.of("customer", client, "article", PERSONAL_TRAINING, "format", "REMOTE",
-                "session", slot, "day", LocalDate.now().plusDays(7).toString())));
+        opened(tryToPayTheSession());
+    }
+
+    Response tryToPayTheSession() {
+        return tryToPay("/checkouts/appointments", Map.of("customer", client, "article", PERSONAL_TRAINING, "format", "REMOTE",
+                "session", slot, "day", LocalDate.now().plusDays(7).toString()));
     }
 
     private Response tryToPay(String checkout, Map<String, String> what) {

@@ -1,5 +1,6 @@
 package ch.obya.pta.invoicing.infrastructure.external;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,7 +30,11 @@ public class CustomerAccountsAdapter implements CustomerAccounts {
     public record Eligibility(boolean possible, LocalDate heldUntil, String reason) {
     }
 
-    public record Customer(Email email) {
+    /** @param closing present when their account is closed */
+    public record Customer(Email email, Closing closing) {
+    }
+
+    public record Closing(Instant at) {
     }
 
     public record Email(String address) {
@@ -63,6 +68,16 @@ public class CustomerAccountsAdapter implements CustomerAccounts {
         return client.eligibility(customer, article, from)
                 .map(e -> new CustomerAccounts.Eligibility(e.possible(), e.heldUntil(), "TRIAL_TAKEN".equals(e.reason())))
                 .onFailure().transform(f -> InvoicingProblem.ServiceUnavailable.toException("pta-customer", f.getMessage()).get());
+    }
+
+    @Override
+    public Uni<Void> open(UUID customer) {
+        return client.customer(customer)
+                .onFailure().recoverWithNull()
+                .invoke(c -> {
+                    if (c != null && c.closing() != null) throw InvoicingProblem.AccountClosed.toException().get();
+                })
+                .replaceWithVoid();
     }
 
     @Override
