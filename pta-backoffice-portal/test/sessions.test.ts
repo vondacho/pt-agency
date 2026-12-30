@@ -49,6 +49,17 @@ describe('the sessions', () => {
     expect(res.body.bookings.map((b: any) => b.unreachable)).toEqual([true, true, undefined]);
   });
 
+  // pta-booking tells of a client's appointment only to whoever asks for them all
+  it('are shown when they are a client\'s appointment too', async () => {
+    bo.stub.on('GET', `/sessions/${SESSION}/details`, { json: { session: { ...session(plusDays(today(), 1)), title: 'Personal training' }, articleId: HIIT } },
+      { appointments: 'true' });
+    bo.stub.on('GET', `/sessions/${SESSION}/bookings`, { json: [] });
+    bo.stub.on('GET', '/customers', { json: [] });
+    const res = await request(bo.app).get(`/api/sessions/${SESSION}`).set('Cookie', dana);
+    expect(res.status).toBe(200);
+    expect(res.body.session.title).toBe('Personal training');
+  });
+
   it('are checked, then scheduled', async () => {
     const day = plusDays(today(), 10);
     bo.stub.on('POST', '/sessions', { status: 201, json: session(day) });
