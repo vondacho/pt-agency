@@ -7,7 +7,7 @@ import { LRUCache } from "lru-cache";
 import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 import { REQUEST_ID_HEADER } from "./request-id";
 
-/** PT Agency: whose sign-in pages these are, from the host the sign-in goes back to (the auth request's redirect URI). */
+/** Operhythm: whose sign-in pages these are, from the host the sign-in goes back to (the auth request's redirect URI). */
 
 const logger = createLogger("pta-brand");
 
@@ -45,7 +45,7 @@ interface Tenant {
   brand?: { languages?: string[] };
 }
 
-const platformName = () => process.env.PTA_PLATFORM_NAME || "PT Agency";
+const platformName = () => process.env.PTA_PLATFORM_NAME || "Operhythm";
 const tenantUrl = () => (process.env.PTA_TENANT_URL || "http://localhost:8086").replace(/\/+$/, "");
 
 /** "8081=WWW,8085=BACKOFFICE": in development a host serves several portals, one per port */

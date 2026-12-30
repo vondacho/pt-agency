@@ -107,7 +107,7 @@ export class ZitadelPeople {
   async invite(userId: string, business: string, portal: 'BACKOFFICE' | 'WORKSPACE'): Promise<void> {
     const urlTemplate = `${this.api.url.replace(/\/+$/, '')}/ui/v2/login/verify?code={{.Code}}&userId={{.UserID}}`
       + `&organization={{.OrgID}}&invite=true&business=${seg(business)}&portal=${portal}`;
-    await this.api.post(`/v2/users/${seg(userId)}/invite_code`, { sendCode: { applicationName: 'PT Agency', urlTemplate } });
+    await this.api.post(`/v2/users/${seg(userId)}/invite_code`, { sendCode: { applicationName: 'Operhythm', urlTemplate } });
   }
 
   /** The name the business gave the person; none: it gave none. */

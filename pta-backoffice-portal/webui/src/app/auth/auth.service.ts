@@ -26,7 +26,7 @@ export class AuthService {
   readonly staff = computed(() => this.me()?.staff === true);
   readonly owner = computed(() => this.me()?.owner === true);
   /** the business's name, until known the platform's */
-  readonly business = computed(() => this.me()?.business?.name ?? 'PT Agency');
+  readonly business = computed(() => this.me()?.business?.name ?? 'Operhythm');
   /** the business's currency (ISO), CHF until known */
   readonly currency = computed(() => this.me()?.business?.currency ?? 'CHF');
   /** its initials, for the logo */

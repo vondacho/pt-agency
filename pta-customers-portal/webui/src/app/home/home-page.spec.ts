@@ -93,7 +93,7 @@ describe('HomePage', () => {
 
   it('welcomes visitors with a way to sign in, the sessions and the shop', async () => {
     const page = (await render({ authenticated: false, linked: false })).nativeElement as HTMLElement;
-    expect(page.querySelector('h1')?.textContent).toBe('Train with PT Agency');
+    expect(page.querySelector('h1')?.textContent).toBe('Train with Operhythm');
     expect([...page.querySelectorAll('.links a')].map(a => a.textContent?.trim())).toEqual(['Sign in', 'See the sessions', 'Subscriptions and passes']);
   });
 

@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title", { user: "" }) };
 }
 
-/** PT Agency: Zitadel's page, with the way to the portal for someone who comes from an invitation to work there. */
+/** Operhythm: Zitadel's page, with the way to the portal for someone who comes from an invitation to work there. */
 export default async function Page(props: { searchParams: Promise<any> }) {
   const searchParams = await props.searchParams;
 

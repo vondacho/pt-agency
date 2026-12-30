@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
     requestHeaders.set("x-zitadel-i18n-organization", organization);
   }
 
-  // PT Agency: the sign-in's requestId for the layout, which draws the business's brand from it (see lib/pta/brand.ts)
+  // Operhythm: the sign-in's requestId for the layout, which draws the business's brand from it (see lib/pta/brand.ts)
   const requestId = request.nextUrl.searchParams.get("requestId");
   requestHeaders.delete(REQUEST_ID_HEADER);
   if (requestId) {
@@ -77,7 +77,7 @@ export async function proxy(request: NextRequest) {
       request: { headers: requestHeaders },
       headers: responseHeaders,
     });
-    // PT Agency: an invitation's link names the portal it is for, until its password is chosen (see lib/pta/invitation.ts)
+    // Operhythm: an invitation's link names the portal it is for, until its password is chosen (see lib/pta/invitation.ts)
     if (request.nextUrl.pathname === "/verify" && request.nextUrl.searchParams.get("invite") === "true") {
       const invitation = invitationOf(request.nextUrl.searchParams);
       const path = request.nextUrl.basePath || "/";

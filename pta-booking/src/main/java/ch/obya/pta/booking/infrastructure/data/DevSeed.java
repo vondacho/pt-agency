@@ -183,7 +183,7 @@ public class DevSeed {
 
     static List<VenueDocument> venues() {
         return Stream.of(
-                venue(STUDIO, "PT Agency studio", "Rue du Lac 12, 1003 Lausanne",
+                venue(STUDIO, "Operhythm studio", "Rue du Lac 12, 1003 Lausanne",
                         "Ground floor, entrance on the courtyard. Studio A on the left, Studio B at the end of the corridor. Changing rooms and showers on site.",
                         "https://www.openstreetmap.org/search?query=Rue%20du%20Lac%2012%2C%201003%20Lausanne", 46.5172, 6.6291),
                 venue(PARC, "Parc de Milan", "Avenue de Milan, 1007 Lausanne",

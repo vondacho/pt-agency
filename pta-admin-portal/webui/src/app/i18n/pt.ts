@@ -22,7 +22,7 @@ export const pt: Messages = {
   app: {
     name: 'Consola de administração',
     home: 'Consola de administração, início',
-    title: 'Consola de administração · PT Agency',
+    title: 'Consola de administração · Operhythm',
     noAccessTitle: 'Sem acesso à consola',
     noAccess: 'A consola é do operador da plataforma. A sua conta não é a dele.',
   },

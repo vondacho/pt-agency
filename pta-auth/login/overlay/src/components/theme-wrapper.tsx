@@ -9,7 +9,7 @@ type Props = {
 };
 
 /**
- * PT Agency: the pages take neither Zitadel's colours nor its fonts nor a forced light or dark mode: the colours are the
+ * Operhythm: the pages take neither Zitadel's colours nor its fonts nor a forced light or dark mode: the colours are the
  * business's (its theme.css over styles/pta.css), the mode the system's.
  */
 export const ThemeWrapper = ({ children }: Props) => {

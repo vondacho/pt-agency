@@ -108,7 +108,7 @@ export function brandSettings(environment: NodeJS.ProcessEnv = process.env): Bra
     return found;
   };
   return {
-    name: get('PTA_BRAND_NAME', 'PT Agency')!,
+    name: get('PTA_BRAND_NAME', 'Operhythm')!,
     tagline: byKey('PTA_BRAND_TAGLINE_', true),
     subline: byKey('PTA_BRAND_SUBLINE_', true),
     currency: get('PTA_BRAND_CURRENCY', 'CHF')!,
@@ -117,7 +117,7 @@ export function brandSettings(environment: NodeJS.ProcessEnv = process.env): Bra
     defaultLanguage: get('PTA_BRAND_DEFAULT_LANGUAGE', 'en')!,
     languages: csv(get('PTA_BRAND_LANGUAGES', 'fr,en,es,pt,de')),
     contact: {
-      place: get('PTA_BRAND_CONTACT_PLACE', 'PT Agency studio'),
+      place: get('PTA_BRAND_CONTACT_PLACE', 'Operhythm studio'),
       // a variable writes its line breaks \n
       address: get('PTA_BRAND_CONTACT_ADDRESS', 'Rue du Lac 12\n1003 Lausanne')?.replaceAll('\\n', '\n'),
       email: get('PTA_BRAND_CONTACT_EMAIL'),
