@@ -10,6 +10,8 @@
       <a class="action" routerLink="/shop">{{ t('common.passes') }}</a>
     </div>
   </section>
+} @else if (me().closed) {
+  <pta-closed-account />
 } @else if (!me().linked) {
   <section class="welcome" aria-labelledby="welcome-title">
     <h1 id="welcome-title">{{ t('home.welcome', { name: me().name ?? '' }) }}</h1>

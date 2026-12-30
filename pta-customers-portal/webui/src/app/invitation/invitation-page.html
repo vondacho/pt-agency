@@ -16,7 +16,7 @@
       </div>
     } @else {
       <h1 id="invitation-title">{{ t('invitation.invites', { name: o.inviter ?? brand().name, brand: brand().name }) }}</h1>
-      @if (me().linked) {
+      @if (me().linked || me().closed) {
         <p>{{ t('invitation.already') }}</p>
         <div class="links"><a class="action is-primary" routerLink="/">{{ t('home.mySpace') }}</a></div>
       } @else {

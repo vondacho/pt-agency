@@ -1,0 +1,74 @@
+<section class="page" aria-labelledby="close-title">
+  <header class="page-header">
+    <a class="back" routerLink="/me/profile">{{ t('titles.profile') }}</a>
+    <h1 id="close-title">{{ t('account.title') }}</h1>
+  </header>
+
+  @if (!loaded()) {
+    <div class="skeleton" aria-busy="true"></div>
+  } @else if (!me().authenticated) {
+    <p class="notice">{{ t('profile.pleaseBefore') }} <a [href]="themes.signInUrl()">{{ t('profile.signIn') }}</a>{{ t('profile.pleaseAfter') }}</p>
+  } @else if (me().closed) {
+    <p class="notice">{{ t('account.isClosed') }} <a routerLink="/">{{ t('account.open') }}</a></p>
+  } @else if (!me().linked) {
+    <p class="notice">{{ t('profile.notComplete') }} <a routerLink="/me/complete">{{ t('common.completeProfile') }}</a>.</p>
+  } @else if (resource.error()) {
+    <p class="notice is-error" role="alert">{{ t('account.failed') }} <button type="button" class="link" (click)="resource.reload()">{{ t('common.tryAgain') }}</button></p>
+  } @else if (closure(); as c) {
+    <p>{{ t('account.intro') }}</p>
+
+    <section class="panel" data-lost="sessions" aria-labelledby="sessions-title">
+      <h2 id="sessions-title">{{ t('account.sessions') }}</h2>
+      @if (c.sessions == null) {
+        <p>{{ t('account.unknownSessions') }}</p>
+      } @else if (!c.sessions.length) {
+        <p>{{ t('account.noSessions') }}</p>
+      } @else {
+        <ul>
+          @for (s of c.sessions; track $index) {
+            <li>
+              <span class="title">{{ titleOf(s) }}</span>
+              <span class="meta">{{ when(s) }}</span>
+              <span class="given" [class.is-lost]="s.given === 'TOO_LATE'">{{ t($any('account.' + s.given)) }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (c.subscriptions.length) {
+      <section class="panel" data-lost="passes" aria-labelledby="passes-title">
+        <h2 id="passes-title">{{ t('account.passes') }}</h2>
+        <ul>
+          @for (s of c.subscriptions; track $index) {
+            <li>
+              <span class="title">{{ translated(s.name, s.names) }}</span>
+              <span class="meta">{{ s.to ? t('home.until', { date: shortDate(s.to) }) : t('home.noEnd') }}@if (s.sessions != null) { · {{ tp('home.sessions', s.sessions) }} }</span>
+            </li>
+          }
+        </ul>
+        <p class="note">{{ t('account.passesNote') }}</p>
+      </section>
+    }
+
+    <section class="panel" data-lost="rest" aria-labelledby="rest-title">
+      <h2 id="rest-title">{{ t('account.rest') }}</h2>
+      <ul class="facts">
+        <li>{{ t('account.training') }}</li>
+        <li>{{ t('account.programs') }}</li>
+        @if (c.invitations) { <li>{{ tp('account.invitations', c.invitations) }}</li> }
+        <li>{{ t('account.gifts') }}</li>
+        <li>{{ t('account.kept', { date: shortDate(c.keptUntil) }) }}</li>
+        <li>{{ t('account.back') }}</li>
+      </ul>
+    </section>
+
+    @if (error(); as message) { <p class="problem" role="alert">{{ message }}</p> }
+    <p class="buttons">
+      <button type="button" class="action is-danger" [disabled]="closing()" (click)="close()">{{ t(closing() ? 'account.closing' : 'account.confirm') }}</button>
+      <a class="action" routerLink="/me/profile">{{ t('account.keep') }}</a>
+    </p>
+  } @else {
+    <div class="skeleton" aria-busy="true"></div>
+  }
+</section>

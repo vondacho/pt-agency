@@ -24,7 +24,7 @@
       @if (me().linked) {
         <div class="links"><button type="button" class="action is-primary" [disabled]="busy()" (click)="take()">{{ t('gift.accept') }}</button></div>
       } @else if (me().authenticated) {
-        <div class="links"><a class="action is-primary" routerLink="/me/complete">{{ t('common.completeProfile') }}</a></div>
+        <div class="links"><a class="action is-primary" [routerLink]="me().closed ? '/' : '/me/complete'">{{ t(me().closed ? 'account.open' : 'common.completeProfile') }}</a></div>
       } @else {
         <p>{{ t('gift.how') }}</p>
         <div class="links"><a class="action is-primary" [href]="themes.signInUrl()">{{ t('gift.start') }}</a></div>

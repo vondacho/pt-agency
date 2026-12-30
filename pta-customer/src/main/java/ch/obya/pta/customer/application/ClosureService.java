@@ -1,5 +1,6 @@
 package ch.obya.pta.customer.application;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
@@ -18,6 +19,7 @@ import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.common.domain.util.Problem;
+import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.domain.aggregate.Customer;
@@ -57,6 +59,11 @@ public class ClosureService {
     ClosureMail mail;
     @Inject
     Tenants tenants;
+    @Inject
+    TenantContext tenant;
+
+    /** How long who closes the account waits for the others. */
+    private static final Duration PATIENCE = Duration.ofSeconds(4);
 
     /** How long their name and contact details are kept once the account is closed. */
     @ConfigProperty(name = "pta.closure.kept")
@@ -109,8 +116,18 @@ public class ClosureService {
     public Uni<Situation> close(CustomerId id, Closure.By by) {
         return customerService.findOne(id)
                 .flatMap(x -> customers.change(id, c -> c.close(by, now())))
-                .flatMap(x -> settle(id))
+                .flatMap(x -> settledSoon(id))
                 .flatMap(x -> situation(id));
+    }
+
+    /** Who closes waits for a few seconds at most: the rest goes on without them. */
+    private Uni<Void> settledSoon(CustomerId id) {
+        var business = tenant.current();
+        var settling = tenants.run(business, () -> settle(id)).subscribeAsCompletionStage();
+        // one of its own: giving up waiting stops nothing
+        return Uni.createFrom().completionStage(() -> settling.thenApply(x -> x))
+                .ifNoItem().after(PATIENCE).recoverWithItem(false)
+                .replaceWithVoid();
     }
 
     /** What the owner closed, only the owner opens again. */

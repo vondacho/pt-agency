@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { ClosedAccount } from '../account/closed-account';
 import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
 import { titleOf, translated } from '../i18n/translated';
@@ -27,7 +28,7 @@ const NEXT_BOOKINGS = 5;
  */
 @Component({
   selector: 'pta-home-page',
-  imports: [GiftNotice, InvitationNotice, InvitePanel, MyGifts, MyRewards, RouterLink, SessionActions],
+  imports: [ClosedAccount, GiftNotice, InvitationNotice, InvitePanel, MyGifts, MyRewards, RouterLink, SessionActions],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })

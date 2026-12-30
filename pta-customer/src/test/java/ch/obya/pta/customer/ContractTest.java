@@ -164,7 +164,8 @@ class ContractTest {
         var here = MICROCKS.getRestMockEndpoint(API, VERSION) + "/customers/" + ALICE + "/closure";
         microcks.delete(here + "?by=OWNER").then().statusCode(204);
         change(ALICE, null);
-        var by = example.equals("Alice closed her account") ? "CLIENT" : example.equals("The business closed Alice's account") ? "OWNER" : null;
+        var by = List.of("Alice closed her account", "Who Alice is, who closed her account").contains(example) ? "CLIENT"
+                : List.of("The business closed Alice's account", "Who Alice is, whose account the business closed").contains(example) ? "OWNER" : null;
         if (by == null) return;
         for (var at : List.of(here, service + "customers/" + ALICE + "/closure")) {
             RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).contentType("application/json").body(Map.of("by", by)).post(at).then().statusCode(200);
@@ -457,7 +458,7 @@ class ContractTest {
     private static void forget(JsonNode said, JsonNode answered, boolean made) {
         for (var one : said.isArray() ? said.valueStream().toList() : List.of(said)) {
             if (!(one instanceof ObjectNode object)) continue;
-            for (var moment : List.of("sentAt", "createdAt", "expiresAt", "earnedAt", "chooseBefore", "at")) {
+            for (var moment : List.of("sentAt", "createdAt", "expiresAt", "earnedAt", "chooseBefore", "at", "keptUntil")) {
                 if (object.remove(moment) != null && !said.isArray()) assertThat(answered.get(moment)).as(moment).isNotNull();
             }
             if (made && object.remove("id") != null) assertThat(answered.get("id")).isNotNull();

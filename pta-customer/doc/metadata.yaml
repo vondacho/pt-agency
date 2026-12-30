@@ -64,7 +64,12 @@ operations:
         case "0d": return "Who Carla is"
         case "02": return "Who Julien is"
         case "0f": return "Who Emma is, whose account is closed"
-        default: return "Alice's address"
+        default:
+          switch (store.get("closed:" + mockRequest.getRequest().getRequestURI().tokenize("/").last())) {
+            case "CLIENT": return "Who Alice is, who closed her account"
+            case "OWNER": return "Who Alice is, whose account the business closed"
+            default: return "Alice's address"
+          }
       }
   'PUT /customers/{id}/language':
     delay: 0

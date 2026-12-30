@@ -15,6 +15,11 @@ export class AuthService {
 
   /** Anonymous until known, and when /api/me fails: the page stays usable for browsing. */
   readonly me = computed(() => (this.meResource.hasValue() ? this.meResource.value() : ANONYMOUS));
+  /** Asks again: their account was just closed, or opened again. */
+  reload(): void {
+    this.meResource.reload();
+  }
+
   readonly loaded = computed(() => !this.meResource.isLoading());
   /** offered the business's trial: anonymous, or never its customer */
   readonly newcomer = computed(() => this.me().newcomer !== false);
