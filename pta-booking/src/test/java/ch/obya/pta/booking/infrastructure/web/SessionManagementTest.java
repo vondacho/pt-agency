@@ -56,7 +56,7 @@ class SessionManagementTest {
 
         as(FABIEN).when().get("/sessions/{id}/details", id)
                 .then().statusCode(200)
-                .body("instructor.name", equalTo("Marco Rossi"), "venue.name", equalTo("PT Agency studio"), "note", equalTo("Bring a mat"));
+                .body("instructor.name", equalTo("Marco Rossi"), "venue.name", equalTo("Operhythm studio"), "note", equalTo("Bring a mat"));
 
         var changed = session(day.plusDays(1), null, null);
         changed.put("title", "Mobility (evening)");
@@ -107,7 +107,7 @@ class SessionManagementTest {
         as(FABIEN).when().get("/instructors").then().statusCode(200)
                 .body("name", hasItems("Léa Dubois", "Marco Rossi"), "[0].id", notNullValue());
         as(FABIEN).when().get("/venues").then().statusCode(200)
-                .body("name", hasItems("Parc de Milan", "PT Agency studio"));
+                .body("name", hasItems("Parc de Milan", "Operhythm studio"));
     }
 
     @Test

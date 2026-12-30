@@ -78,7 +78,7 @@ class SessionSeriesTest {
         var first = LocalDate.now().plusDays(200);
         var ids = weekly(first, 3);
         as(FABIEN).when().get("/sessions/{id}/details", ids.get(1)).then().statusCode(200)
-                .body("session.location", equalTo("PT Agency studio"), "instructor.name", equalTo("Marco Rossi"));
+                .body("session.location", equalTo("Operhythm studio"), "instructor.name", equalTo("Marco Rossi"));
         following(ids.get(0)).body("id", equalTo(ids));
         following(ids.get(1)).body("id", equalTo(ids.subList(1, 3)));
         as(LUCIA).when().get("/sessions/{id}/following", ids.get(0)).then().statusCode(404);

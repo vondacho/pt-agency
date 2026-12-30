@@ -28,7 +28,7 @@ const send = (method: 'post' | 'put', path: string) => request(bo.app)[method](p
 describe('the sessions', () => {
   it('come with their form values and their bookings named', async () => {
     bo.stub.on('GET', `/sessions/${SESSION}/details`, { json: { session: session(plusDays(today(), 1)), articleId: HIIT,
-      instructor: { id: MARCO, name: 'Marco Rossi' }, venue: { id: STUDIO, name: 'PT Agency studio' }, note: 'Core strength' } });
+      instructor: { id: MARCO, name: 'Marco Rossi' }, venue: { id: STUDIO, name: 'Operhythm studio' }, note: 'Core strength' } });
     bo.stub.on('GET', `/sessions/${SESSION}/bookings`, { json: [
       { session: { id: SESSION }, participant: { id: BOB }, status: 'WAITING', bookedAt: '2026-11-02T08:00:00Z' },
       { session: { id: SESSION }, participant: { id: ALICE }, status: 'DONE', bookedAt: '2026-11-01T08:00:00Z' },
