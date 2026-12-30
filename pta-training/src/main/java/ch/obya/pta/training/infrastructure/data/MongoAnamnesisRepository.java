@@ -1,6 +1,7 @@
 package ch.obya.pta.training.infrastructure.data;
 
 import io.quarkus.arc.profile.IfBuildProfile;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -60,6 +61,11 @@ public class MongoAnamnesisRepository implements AnamnesisRepository {
                 .flatMap(former -> anamnesis.version() == 1 || former.getMatchedCount() > 0 ? Uni.createFrom().item(anamnesis)
                         // a next version of none: erased meanwhile, nothing of it comes back
                         : MongoAnamnesisEntity.mongoCollection().deleteOne(tenant.byId(document.id)).flatMap(n -> Uni.createFrom().failure(new VersionTaken(anamnesis))));
+    }
+
+    @Override
+    public Uni<Long> eraseSentBefore(UUID customer, Instant before) {
+        return MongoAnamnesisEntity.delete(tenant.filter(Filters.and(Filters.eq("customer", customer.toString()), Filters.lt("submittedAt", before))));
     }
 
     @Override

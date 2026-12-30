@@ -175,6 +175,10 @@ class ContractTest {
         var soon = LocalDateTime.now().plusHours(6);
         sessions.add(booked(DevSeed.session(id(10), DevSeed.HIIT, "Small group HIIT", soon.toLocalDate(), "%02d:00".formatted(soon.getHour()),
                 "%02d:45".formatted(soon.getHour()), 45, "Studio B", 1, 5), DevSeed.STUDIO, JULIEN));
+        // Emil's two, one too late to give up
+        sessions.add(booked(DevSeed.session(id(19), DevSeed.HIIT, "Small group HIIT", soon.toLocalDate(), "%02d:00".formatted(soon.getHour()),
+                "%02d:45".formatted(soon.getHour()), 45, "Studio B", 1, 5), DevSeed.STUDIO, EMIL));
+        sessions.add(booked(session(20, DevSeed.HIIT, "Small group HIIT", today.plusDays(60), "20:00", "21:00", "Studio B", 5), DevSeed.STUDIO, EMIL));
         coached(today).forEach(sessions::add);
         sessions.subList(2, 5).forEach(s -> s.seriesId = "e5000000-0000-0000-0000-000000000001");
         seeds.sessions(sessions).await().indefinitely();
@@ -241,7 +245,7 @@ class ContractTest {
         // no hours, and no home visits either
         marco(List.of(), Set.of("nowhere"));
         tenants.run(TenantId.of(DevSeed.LUCIA), () -> repository.remove(new SessionId(UUID.fromString(id(16))))).await().indefinitely();
-        tenants.run(TenantId.of(DevSeed.FABIEN), () -> Multi.createFrom().range(1, 19)
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> Multi.createFrom().range(1, 21)
                 .onItem().transformToUniAndConcatenate(n -> repository.remove(new SessionId(UUID.fromString(id(n))))).collect().last())
                 .await().indefinitely();
         freeAfternoon();
@@ -348,6 +352,7 @@ class ContractTest {
     private static final String CARLA = "20000000-0000-0000-0000-00000000000d";
     private static final String HUGO = "20000000-0000-0000-0000-00000000000c";
     private static final String JULIEN = "20000000-0000-0000-0000-000000000002";
+    private static final String EMIL = "20000000-0000-0000-0000-000000000010";
     private static final String NORA = "20000000-0000-0000-0000-000000000001";
 
     private static String id(int number) {

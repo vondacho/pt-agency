@@ -29,6 +29,17 @@ Feature: A client's training profile
     When Camille sends her profile twice at the same time
     Then both are accepted, and one profile is to review
 
+  Scenario: Erased with her account
+    Given Camille has sent her profile
+    When Camille closes her account
+    Then none of its versions is left
+
+  Scenario: Told late, once she is back
+    Given Camille has closed her account, then opened it again
+    And Camille has sent her profile
+    When pta-training is told only now of the closing
+    Then her new profile is kept
+
   Scenario: Erased
     When Camille erases her profile
     Then none of its versions is left

@@ -75,6 +75,17 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+    Emma's account is closed:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000f
+          at: '{{now(yyyy-MM-dd)}}'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: AccountClosed }
     Nobody knows this client:
       request:
         parameters:

@@ -20,6 +20,7 @@ operations:
         case "20000000-0000-0000-0000-00000000000c": return "Hugo was offered one session"
         case "20000000-0000-0000-0000-00000000000d": return "Carla's group card is used up"
         case "20000000-0000-0000-0000-000000000002": return "Julien has an unlimited pass"
+        case "20000000-0000-0000-0000-00000000000f": return "Emma's account is closed"
         case "20000000-0000-0000-0000-00000000000e": return store.get("free:" + customer) == null ? "Mila has nothing yet" : "Mila has the free session she chose"
         default: return "Nobody knows this client"
       }

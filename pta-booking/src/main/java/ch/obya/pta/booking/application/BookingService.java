@@ -390,9 +390,20 @@ public class BookingService {
     }
 
     private Uni<Void> cancelBooking(Session session, ParticipantId participant, Integer cancellationHours) {
+        return leaving(session, participant, () -> session.cancel(participant, LocalDateTime.now(), cancellationHours));
+    }
+
+    /** The participant's account is closed: their seat is free, even after the deadline (see {@link Session#leave}). */
+    Uni<Session.Return> leave(Session session, ParticipantId participant, Integer cancellationHours) {
+        var given = new java.util.concurrent.atomic.AtomicReference<Session.Return>();
+        return leaving(session, participant, () -> given.set(session.leave(participant, LocalDateTime.now(), cancellationHours)))
+                .map(x -> given.get());
+    }
+
+    private Uni<Void> leaving(Session session, ParticipantId participant, Runnable change) {
         return Uni.createFrom().deferred(() -> {
             var were = ClientsTold.before(List.of(session));
-            session.cancel(participant, LocalDateTime.now(), cancellationHours);
+            change.run();
             if (session.isAppointment() && session.bookings().isEmpty()) {
                 return sessionRepository.removeAll(List.of(session), removed(session).toList());
             }

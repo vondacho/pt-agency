@@ -258,6 +258,35 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         }
     }
 
+    /** What leaving gives back to the participant: their session on their pass, their payment, nothing as nothing was charged, or nothing as it is too late. */
+    public enum Return {
+        PASS, PAYMENT, NOT_CHARGED, TOO_LATE
+    }
+
+    /** What {@link #leave} would give back now for the booking. */
+    public Return returnOf(Booking booking, LocalDateTime now, Integer cancellationHours) {
+        if (booking.status() != Booking.Status.DONE) return Return.NOT_CHARGED;
+        if (cancellableUntil(cancellationHours).map(deadline -> !now.isBefore(deadline)).orElse(false)) return Return.TOO_LATE;
+        return booking.payment() != null ? Return.PAYMENT : Return.PASS;
+    }
+
+    /**
+     * Takes the participant out of the session, their account being closed: as {@link #cancel} until the course's
+     * deadline. After it, their seat is free all the same, but nothing is given back; nor is anyone seated from the
+     * waiting list, who could no longer cancel themselves.
+     */
+    public Return leave(ParticipantId participant, LocalDateTime now, Integer cancellationHours) {
+        var booking = findBooking(participant).orElseThrow(BookingProblem.NoBooking.toException(this.id, participant));
+        var given = returnOf(booking, now, cancellationHours);
+        if (given == Return.TOO_LATE) {
+            state.bookings.removeIf(b -> b.id().equals(booking.id()));
+            andEvent(new BookingCancelled(this.id, participant));
+        } else {
+            cancel(participant, now, cancellationHours);
+        }
+        return given;
+    }
+
     /**
      * Cancels every booking, the business cancelling the session: whatever the course's deadline, and without seating
      * anyone from the waiting list. Whoever came keeps their booking: they had their session.

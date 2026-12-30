@@ -1,5 +1,6 @@
 package ch.obya.pta.acceptance;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,7 @@ public class ProfileSteps {
 
     private JsonPath sent;
     private String jump;
+    private Instant closed;
 
     private Response send(String client, Map<String, Object> more) {
         return send(world.lucia(), client, more);
@@ -160,6 +162,33 @@ public class ProfileSteps {
     @Then("both are accepted, and one profile is to review")
     public void one_to_review() {
         assertThat(read(world.lucia(), "/anamneses/to-review").getList("customer")).hasSize(TIMES);
+    }
+
+    @When("Camille closes her account")
+    public void closes_her_account() {
+        told(Instant.now());
+    }
+
+    @Given("Camille has closed her account, then opened it again")
+    public void closed_then_opened() {
+        has_sent();
+        closed = Instant.now();
+    }
+
+    @When("pta-training is told only now of the closing")
+    public void told_late() {
+        told(closed);
+    }
+
+    @Then("her new profile is kept")
+    public void the_new_one_is_kept() {
+        assertThat(profile().getString("submittedAt")).isEqualTo(sent.getString("submittedAt"));
+        assertThat(read(world.lucia(), PROFILE + "/history", world.camille()).getList("")).hasSize(1);
+    }
+
+    /** By pta-customer. */
+    private void told(Instant before) {
+        as(world.lucia()).body(Map.of("before", before.toString())).post("/customers/{id}/closure", world.camille()).then().statusCode(204);
     }
 
     @When("Camille erases her profile")

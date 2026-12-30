@@ -1,12 +1,16 @@
 package ch.obya.pta.booking.infrastructure.web;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
@@ -16,6 +20,8 @@ import org.jboss.resteasy.reactive.RestQuery;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.booking.application.BookingService;
+import ch.obya.pta.booking.application.ClosureService;
+import ch.obya.pta.booking.domain.aggregate.Session;
 import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
 
@@ -30,6 +36,8 @@ public class ParticipantResource {
     SessionRepository sessionRepository;
     @Inject
     BookingService bookingService;
+    @Inject
+    ClosureService closures;
 
     /**
      * Sessions from {@code from} (default today) where the participant is booked, pre-booked or on the waiting list,
@@ -41,6 +49,43 @@ public class ParticipantResource {
         var participant = new ParticipantId(id);
         return sessionRepository.findBookedBy(participant, Optional.ofNullable(from).orElseGet(LocalDate::now))
                 .map(sessions -> sessions.stream().map(s -> SessionDto.from(s, participant)).toList());
+    }
+
+    /**
+     * A booking to come that closing the account cancels.
+     *
+     * @param given what comes back: PASS (the session, on their pass), PAYMENT (refunded), NOT_CHARGED (they waited, or it
+     *              was not confirmed yet), TOO_LATE (nothing: the course's deadline is over)
+     */
+    public record LostBooking(UUID session, String title, LocalDateTime start, LocalDateTime stop, Session.Return given) {
+        static LostBooking from(ClosureService.Lost lost) {
+            var slot = lost.session().state().slot();
+            return new LostBooking(lost.session().id().id(), lost.session().state().title(), lost.session().startsAt(),
+                    LocalDateTime.of(slot.dow(), slot.stop()), lost.given());
+        }
+    }
+
+    /** @param before what they booked since stays; default: now */
+    public record ClosureInput(Instant before) {
+    }
+
+    /** What closing the participant's account now would cancel, in chronological order. */
+    @GET
+    @Path("/{id}/closure")
+    public Uni<List<LostBooking>> wouldLose(@RestPath UUID id) {
+        return closures.wouldLose(new ParticipantId(id)).map(all -> all.stream().map(LostBooking::from).toList());
+    }
+
+    /**
+     * The participant's account is closed (pta-customer): cancels their bookings to come, and answers them. Asked again,
+     * it finds nothing more to cancel.
+     */
+    @POST
+    @Path("/{id}/closure")
+    @Consumes("application/json")
+    public Uni<List<LostBooking>> close(@RestPath UUID id, ClosureInput input) {
+        return closures.close(new ParticipantId(id), input == null || input.before() == null ? Instant.now() : input.before())
+                .map(all -> all.stream().map(LostBooking::from).toList());
     }
 
     /** The ids of the subscriptions paying for the participant's bookings to come, confirmed or not. */
