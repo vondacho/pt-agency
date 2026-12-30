@@ -19,8 +19,9 @@ had to look. The cluster has Prometheus and Grafana, but what matters most is no
 - **What cannot be looked at counts as wrong**, and what was wrong there is not declared over.
 - **A second check from the outside**, on GitHub: the sites, their certificates, and the watcher's page `/alive`, which says no
   when it has not looked, or can tell nobody, for 10 minutes.
-- **It may do very little:** read the pods of its namespace, and three columns of two tables.
-- **What not every platform has is an extension**: a check of its own, which the core does not know.
+- **It may do very little:** read pods and cronjobs of its namespace, and three columns of two tables.
+- **What not every platform has is an extension**: a check of its own, which the core does not know. The backups'
+  job (`pta-backup`) is one: `PTA_WATCH_EXTENSIONS=backups`. Once chosen, their job missing is an alert too.
 
 ## Consequences
 

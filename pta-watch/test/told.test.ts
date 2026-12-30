@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { triedFor } from '../src/checks.ts';
+import { extensions } from '../src/extensions/index.ts';
 import { settings } from '../src/settings.ts';
 import { type Finding, Told } from '../src/told.ts';
 import { lasted, Watcher } from '../src/watcher.ts';
@@ -87,4 +88,9 @@ it('watches an extension like the rest: told of, silent when it does not answer,
   now = at(5 * 24 * 60);
   await watch.look();
   expect(mailed.at(-1)!.text).toContain('The oven was lit on Wednesday 6 January at 10:00.');
+});
+
+it('refuses an extension it does not know', () => {
+  expect(extensions(undefined, {} as never)).toEqual([]);
+  expect(() => extensions('backup', {} as never)).toThrow('backup is not one of backups');
 });

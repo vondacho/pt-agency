@@ -26,6 +26,8 @@ function time(said: string): number {
 const wrongs: Record<string, [() => unknown, string]> = {
   'a service or a portal is not ready': [() => p.ready.set('pta-invoicing', false), 'pta-invoicing is not ready'],
   'every service and portal is not ready': [() => SERVICES.forEach((s) => p.ready.set(s, false)), 'is not ready'],
+  'no backup has succeeded': [() => { p.backupsSucceed = false; p.lastBackup = p.now; }, 'no backup has succeeded'],
+  'the backups\' job is not there': [() => { p.lastBackup = undefined; }, 'the backups\' job is gone'],
   'events wait, or cannot be applied': [() => { p.waiting = 1; }, 'events wait for pta-customer'],
   'pta-booking cannot send its events': [() => p.eventWaits(), 'pta-booking cannot send its events'],
   'a payment to be given back is not': [() => p.refundWaits(1), 'a payment to be given back is not'],
@@ -198,3 +200,24 @@ Then('the operator gets one e-mail: since when it watched, and what was wrong me
   assert.match(p.mails[0].text, /Watched since Wed.* 6 January/);
   assert.match(p.mails[0].text, /pta-booking is not ready.*10 minutes/is);
 });
+
+Given('the backups are watched too', () => { p.watched = 'backups'; p.restartWatcher(); return p.pass(2 * MINUTE); });
+Given('the backups are not watched', () => { p.watched = ''; p.restartWatcher(); });
+Given('the operator was told that no backup had succeeded', async () => {
+  p.backupsSucceed = false;
+  await p.pass(7 * HOUR, 20 * MINUTE);
+  assert.equal(p.notes.length, 1);
+  assert.match(p.notes[0].message, /no backup has succeeded/i);
+});
+When('a backup succeeds', async () => { p.lastBackup = p.now; await p.pass(2 * MINUTE); });
+Then('they are told that the backups succeed again', () => {
+  assert.equal(p.notes.length, 2);
+  assert.match(p.notes[1].message, /over: no backup has succeeded/i);
+});
+Then('the weekly e-mail also says how many backups were made, and when the last one was', () => {
+  assert.equal(p.mails.length, 1);
+  // from Wednesday at 15:00 to Monday at 3:00, every six hours
+  assert.match(p.mails[0].text, /19 backups succeeded/);
+  assert.match(p.mails[0].text, /the last one on Mon.* 11 January/i);
+});
+When('no backup succeeds for 2 days', async () => { p.backupsSucceed = false; await p.pass(2 * DAY, HOUR); });

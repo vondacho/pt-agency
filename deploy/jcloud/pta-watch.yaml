@@ -6,6 +6,8 @@ env:
   PTA_WATCH_SERVICES: >-
     pta-nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing pta-customers-portal
     pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-zitadel/start pta-zitadel/login
+  # what this platform has besides: "backups", once pta-backup is deployed and made one (its job missing is an alert)
+  PTA_WATCH_EXTENSIONS: ""
   # its messages' hours; the weekly e-mail leaves on Monday, 7:00 UTC
   PTA_WATCH_TIME_ZONE: Europe/Zurich
   PTA_WATCH_NATS_URL: http://pta-nats-headless:8222
@@ -17,11 +19,14 @@ env:
   PTA_SMTP_FROM: no-reply@operhythm.online
   # Kubernetes' API has the cluster's own certificate
   NODE_EXTRA_CA_CERTS: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-# reads the pods; no Secret, and it changes nothing
+# reads the pods and the backups' job; no Secret, and it changes nothing
 kubernetes:
   rules:
     - apiGroups: [""]
       resources: [pods]
+      verbs: [get, list]
+    - apiGroups: [batch]
+      resources: [cronjobs]
       verbs: [get, list]
 # one page, a yes or a no, for the check from the outside (.github/workflows/watch.yml)
 ingress:

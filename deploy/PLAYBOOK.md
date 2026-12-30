@@ -400,6 +400,8 @@ every 15 minutes (Actions → watch). Told once when something lasts, each day i
 |---|---|---|
 | **… is not ready** (5 minutes) | None of its pods answers: that part of the platform is down | Section 5; if it came with a deployment, section 3. All at once: the node (section 10) or the database |
 | **… keeps restarting** (3 in an hour) | It starts, then stops: often its memory, a setting or the database | `kubectl logs deploy/<module> --previous`, `kubectl describe pod` ("OOMKilled": memory) |
+| **no backup has succeeded for 7 hours** | The last good one is getting old; those made stay | `kubectl logs -l app.kubernetes.io/name=pta-backup --tail=20` says why; then one now (section 8) |
+| **the backups' job is gone** (5 minutes) | It was uninstalled: no more backups are made | `scripts/deploy-services.sh pta-backup` |
 | **events wait for …, or cannot be applied** (30 minutes) | A credit, a pass or a refund is late, not lost | Section 6: the logs of that service say which, and why |
 | **pta-booking cannot send its events** (10 minutes) | NATS does not take them; they are kept in the database | Section 6: `kubectl logs pta-nats-0 -c nats --tail=20`. They leave by themselves after |
 | **a payment to be given back is not** (1 day) | Stripe refuses a refund, each hour | Back office → Payments, then Stripe's Dashboard: often the business's balance is too low |
@@ -408,6 +410,9 @@ every 15 minutes (Actions → watch). Told once when something lasts, each day i
 | **<site> does not answer** (from the outside) | Nobody can reach it, whatever the cluster thinks | All of them: the nodes (section 10), the Jelastic dashboard, the DNS. One: sections 5 and 9 |
 | **…/pta-watch/alive does not answer as it should** | The watcher no longer looks, or can tell nobody | `kubectl logs deploy/pta-watch --tail=20`, then restart it |
 | **the certificate of … ends on …** | It was not renewed: the browsers will refuse the site that day | Section 9 |
+
+The two about the backups only come with `PTA_WATCH_EXTENSIONS: backups` in `deploy/jcloud/pta-watch.yaml`: to be set once
+`pta-backup` is in service.
 
 **It is planned** (a service stopped on purpose, an upgrade): silence the topic for an hour in the ntfy app. The alerts still come by e-mail.
 

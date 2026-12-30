@@ -7,6 +7,7 @@ import pg from 'pg';
 import { SMTPServer } from 'smtp-server';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
 import { parse } from 'yaml';
+import { extensions } from '../../src/extensions/index.ts';
 import { settings } from '../../src/settings.ts';
 import { watcher, type Watcher } from '../../src/watcher.ts';
 
@@ -29,6 +30,10 @@ export class Platform {
   ready!: Map<string, boolean>;
   restarts = 0;
   replaced = false;
+  /** the backups' job, when the platform has it: undefined, it is gone */
+  lastBackup?: number;
+  backupsSucceed = true;
+  watched = '';
   waiting = 0;
   down = new Set<string>();
   /** requests a site refuses before it answers */
@@ -39,7 +44,7 @@ export class Platform {
 
   async start(): Promise<void> {
     const played: Record<string, (path: string, body: string) => [number, unknown]> = {
-      cluster: () => this.cluster(),
+      cluster: (path) => this.cluster(path),
       nats: () => [200, { account_details: [{ stream_detail: [{ name: 'PTA_BOOKING', consumer_detail: [
         { name: 'pta-customer', num_pending: 0, num_ack_pending: this.waiting }, { name: 'pta-invoicing', num_pending: 0, num_ack_pending: 0 }] }] }] }],
       ntfy: (path, body) => this.ntfy(path, body),
@@ -98,7 +103,8 @@ export class Platform {
   /** All is well, on a Wednesday. */
   async reset(): Promise<void> {
     this.now = Date.parse('2027-01-06T10:00:00Z');
-    Object.assign(this, { ready: new Map(SERVICES.map((s) => [s, true])), restarts: 0, replaced: false, waiting: 0,
+    this.lastBackup = this.now - 60 * MINUTE;
+    Object.assign(this, { backupsSucceed: true, watched: '', ready: new Map(SERVICES.map((s) => [s, true])), restarts: 0, replaced: false, waiting: 0,
       down: new Set(), stumbles: 0, notes: [], mails: [], signIns: 0 });
     await this.sql.query('truncate booking.outbox, invoicing.orders');
     this.restartWatcher();
@@ -106,7 +112,8 @@ export class Platform {
   }
 
   restartWatcher(): void {
-    this.watcher = watcher(settings(this.env()), () => new Date(this.now));
+    const set = settings(this.env());
+    this.watcher = watcher(set, () => new Date(this.now), undefined, extensions(this.watched, set));
   }
 
   env(): Record<string, string> {
@@ -125,6 +132,7 @@ export class Platform {
   async pass(time: number, step = MINUTE): Promise<void> {
     for (const end = this.now + time; this.now < end;) {
       this.now += step;
+      while (this.lastBackup && this.backupsSucceed && this.now - this.lastBackup >= 6 * 60 * MINUTE) this.lastBackup += 6 * 60 * MINUTE;
       await this.watcher.look();
     }
   }
@@ -146,8 +154,11 @@ export class Platform {
       .then((r) => ({ code: 0, said: r.stdout + r.stderr }), (e) => ({ code: e.code, said: e.stdout + e.stderr }));
   }
 
-  private cluster(): [number, unknown] {
+  private cluster(path: string): [number, unknown] {
     const day = new Date(this.now - 86_400_000).toISOString();
+    if (path.endsWith('/cronjobs/pta-backup')) {
+      return this.lastBackup ? [200, { metadata: { creationTimestamp: day }, status: { lastSuccessfulTime: new Date(this.lastBackup).toISOString() } }] : [404, {}];
+    }
     const pod = (service: string, name: string, ready: boolean) => {
       const [instance, component] = service.split('/');
       return { metadata: { name, creationTimestamp: day, labels: { 'app.kubernetes.io/instance': instance, 'app.kubernetes.io/component': component } },
