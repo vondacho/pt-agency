@@ -2,13 +2,14 @@ import type { Request, RequestHandler, Response, Router } from 'express';
 import {
   bodyText, bodyUuid, claim, displayName, isStatus, problem, relayDetail, rolesHere, type SignIn, uuid,
 } from '@pta/portal-kit';
+import type { FormerClients } from './former.ts';
 import { articleNames, inBusiness, type Json, type Services } from './services.ts';
 
 const UNAVAILABLE = 'The invitations are temporarily unavailable.';
 const relay = (f: unknown) => { throw relayDetail(f, UNAVAILABLE); };
 
 /** The invitations of new clients by e-mail: the staff's; what they offer is the owner's to decide. */
-export function invitationRoutes(api: Router, services: Services, signIn: SignIn, ownerOnly: RequestHandler): void {
+export function invitationRoutes(api: Router, services: Services, signIn: SignIn, ownerOnly: RequestHandler, former: FormerClients): void {
   const customers = services.customer;
 
   /** Who invites is who is signed in: their first name goes into the e-mail. */
@@ -22,10 +23,12 @@ export function invitationRoutes(api: Router, services: Services, signIn: SignIn
   api.get('/invitations', async (req, res) => {
     const sent = await customers.get<Json[]>('/invitations', inBusiness(req)).catch(relay);
     const names = sent.some((i) => i.session) ? await articleNames(services, req) : new Map<string, string>();
+    const gone = sent.some((i) => i.customer) ? await former.ids(req, res).catch(relay) as Set<string> : new Set<string>();
     res.json(sent.map((i) => ({
-      id: i.id, address: i.address ?? null, inviter: i.inviter?.name ?? null, inviterKind: i.inviter?.kind ?? null,
+      id: i.id, address: gone.has(i.customer) ? null : i.address ?? null, inviter: i.inviter?.name ?? null, inviterKind: i.inviter?.kind ?? null,
       language: i.language, sentAt: i.sentAt, expiresAt: i.expiresAt, state: i.state,
-      customer: i.customerName ? { id: i.customer, name: i.customerName } : null, session: names.get(i.session) ?? null,
+      customer: gone.has(i.customer) ? { id: i.customer, name: null, former: true } : i.customerName ? { id: i.customer, name: i.customerName } : null,
+      session: names.get(i.session) ?? null,
     })));
   });
 

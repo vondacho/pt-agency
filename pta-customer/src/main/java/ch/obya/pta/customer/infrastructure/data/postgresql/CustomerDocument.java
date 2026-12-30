@@ -2,6 +2,7 @@ package ch.obya.pta.customer.infrastructure.data.postgresql;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -47,6 +48,8 @@ public class CustomerDocument {
     public String language;
     public List<SubscriptionDocument> subscriptions = new ArrayList<>();
     public List<RequestDocument> requests = new ArrayList<>();
+    /** null while the account was never closed, and in what was stored before it could be */
+    public ClosureDocument closure;
 
     /** A subscription of the customer to an article (pass, subscription) of pta-shopping. */
     public static class SubscriptionDocument {
@@ -76,6 +79,62 @@ public class CustomerDocument {
         public String subscriptionId;
         /** pta-invoicing's order, when bought online */
         public String payment;
+    }
+
+    /** An account closed, and possibly opened again since. */
+    public static class ClosureDocument {
+        public Instant at;
+        public Closure.By by;
+        public Instant reopenedAt;
+        public List<LostDocument> cancelled = new ArrayList<>();
+        public boolean bookingTold;
+        public boolean trainingTold;
+        public boolean mailed;
+        public Instant triedAt;
+        /** all of them: what is looked for each minute */
+        public boolean settled;
+
+        static ClosureDocument of(Closure c) {
+            if (c == null) return null;
+            var document = new ClosureDocument();
+            document.at = c.at();
+            document.by = c.by();
+            document.reopenedAt = c.reopenedAt();
+            document.cancelled = c.cancelled().stream().map(LostDocument::of).collect(Collectors.toCollection(ArrayList::new));
+            document.bookingTold = c.bookingTold();
+            document.trainingTold = c.trainingTold();
+            document.mailed = c.mailed();
+            document.triedAt = c.triedAt();
+            document.settled = c.settled();
+            return document;
+        }
+
+        Closure toDomain() {
+            return new Closure(at, by, reopenedAt, cancelled.stream().map(LostDocument::toDomain).toList(), bookingTold, trainingTold, mailed, triedAt);
+        }
+    }
+
+    /** A session cancelled with the account. */
+    public static class LostDocument {
+        public String articleId;
+        public String title;
+        public LocalDateTime start;
+        public LocalDateTime stop;
+        public Closure.Given given;
+
+        static LostDocument of(Closure.Lost l) {
+            var document = new LostDocument();
+            document.articleId = l.article() == null ? null : l.article().toString();
+            document.title = l.title();
+            document.start = l.start();
+            document.stop = l.stop();
+            document.given = l.given();
+            return document;
+        }
+
+        Closure.Lost toDomain() {
+            return new Closure.Lost(articleId == null ? null : UUID.fromString(articleId), title, start, stop, given);
+        }
     }
 
     /** An attribute's value as stored. */
@@ -120,6 +179,7 @@ public class CustomerDocument {
                         r.status,
                         r.subscriptionId == null ? null : new SubscriptionId(UUID.fromString(r.subscriptionId)),
                         r.payment)));
+        if (closure != null) customer.restore(closure.toDomain());
         if (language != null) customer.modify().speak(language).done();
         // Rehydration is not a creation: drop the CustomerCreated event raised by the constructor.
         customer.domainEvents();
@@ -155,6 +215,7 @@ public class CustomerDocument {
             document.payment = r.payment();
             return document;
         }).collect(Collectors.toCollection(ArrayList::new));
+        closure = ClosureDocument.of(customer.closure());
         return this;
     }
 

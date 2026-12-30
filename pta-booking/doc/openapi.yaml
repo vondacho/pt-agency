@@ -81,6 +81,11 @@ components:
         sessions:
           type: integer
           format: int32
+    ClosureInput:
+      type: object
+      properties:
+        before:
+          $ref: "#/components/schemas/Instant"
     Confirmation:
       type: object
       properties:
@@ -345,6 +350,23 @@ components:
       externalDocs:
         description: As defined by 'partial-time' in RFC3339
         url: https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6
+    LostBooking:
+      type: object
+      properties:
+        session:
+          $ref: "#/components/schemas/UUID"
+        article:
+          $ref: "#/components/schemas/UUID"
+        subscription:
+          $ref: "#/components/schemas/UUID"
+        title:
+          type: string
+        start:
+          $ref: "#/components/schemas/LocalDateTime"
+        stop:
+          $ref: "#/components/schemas/LocalDateTime"
+        given:
+          $ref: "#/components/schemas/Return"
     MaintenanceInput:
       type: object
       properties:
@@ -566,6 +588,13 @@ components:
           type: string
         by:
           $ref: "#/components/schemas/ByDto"
+    Return:
+      type: string
+      enum:
+      - PASS
+      - PAYMENT
+      - NOT_CHARGED
+      - TOO_LATE
     Role:
       type: string
       enum:
@@ -1973,6 +2002,77 @@ paths:
                 items:
                   $ref: "#/components/schemas/SessionDto"
       summary: Bookings
+      tags:
+      - Participant Resource
+  /participants/{id}/closure:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. fabien-gerard"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LostBooking"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LostBooking"
+      summary: Would Lose
+      tags:
+      - Participant Resource
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/UUID"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. fabien-gerard"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClosureInput"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LostBooking"
+            application/problem+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LostBooking"
+        "400":
+          description: Bad Request
+      summary: Close
       tags:
       - Participant Resource
   /participants/{id}/reserved-subscriptions:

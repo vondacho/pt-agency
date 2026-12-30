@@ -31,7 +31,9 @@ the business it serves. It stores no data.
 - **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription
   starts on the chosen day) or turn down. Below, the products clients and other businesses paid online and **to hand over**, until marked as such.
   The menu shows how many of both are waiting.
-- **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.
+- **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests. The owner
+  closes a customer's account, told first what it changes, and opens it again; closed accounts are listed apart, for them
+  only. To the staff, who closed their account is a "Former client", wherever their name stood (`src/former.ts`).
 - **Invitations** (from the customers' page): invite someone by e-mail to become a client, with a free session; who was
   invited, by whom, and who registered; send again (the former link then stops working) or cancel. The owner chooses the
   sessions offered; until then, nobody can invite. They also decide whether clients invite too, and how many people a client, a coach

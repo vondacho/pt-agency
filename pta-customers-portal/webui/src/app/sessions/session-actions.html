@@ -9,7 +9,7 @@
       <a class="action is-link" [href]="themes.signInUrl()">{{ t('booking.signInToBook') }}</a>
     }
     @case ('not-linked') {
-      <a class="action is-link" routerLink="/me/complete">{{ t('booking.completeToBook') }}</a>
+      <a class="action is-link" [routerLink]="me().closed ? '/' : '/me/complete'">{{ t(me().closed ? 'account.open' : 'booking.completeToBook') }}</a>
     }
     @default {
       @let a = action();

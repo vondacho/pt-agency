@@ -26,7 +26,7 @@ public class PlanningSteps {
     @Inject
     World world;
 
-    @ParameterType("Alice|Bob|Nora")
+    @ParameterType("Alice|Bob|Nora|Emma")
     public String person(String name) {
         return name;
     }

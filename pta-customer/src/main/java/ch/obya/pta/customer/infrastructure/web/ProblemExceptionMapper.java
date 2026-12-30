@@ -18,7 +18,7 @@ public class ProblemExceptionMapper {
     public Response map(Problem.Exception problem) {
         var status = switch (problem.code()) {
             case "EntityNotFound", "NoCustomer", "InvitationUnknown", "GiftUnknown", "RewardUnknown" -> 404;
-            case "AlreadyExisting", "RequestAlreadyPending", "SubscriptionOverlapsExisting", "RequestOfOtherArticle",
+            case "AccountClosed", "ClosedByBusiness", "AlreadyExisting", "RequestAlreadyPending", "SubscriptionOverlapsExisting", "RequestOfOtherArticle",
                  "SubscriptionWithoutCredit", "TrialForNewcomers", "FreePassAlreadyHeld",
                  "InvitationsUnavailable", "InvitationNotOpen", "InvitationForNewClients", "InvitationAlreadySent",
                  "AlreadyClient", "AddressNotInvitable",

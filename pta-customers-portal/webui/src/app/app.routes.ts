@@ -26,6 +26,7 @@ export const routes: Routes = [
   { path: 'shop', component: ShopPage, title: 'titles.shop' },
   { path: 'shop/payment', component: PaymentPage, title: 'titles.payment' },
   { path: 'me/profile', component: ProfilePage, title: 'titles.profile' },
+  { path: 'me/close', loadComponent: () => import('./account/close-account-page').then(m => m.CloseAccountPage), title: 'titles.close' },
   { path: 'me/complete', component: CompleteProfilePage, title: 'titles.complete' },
   { path: 'me/training', loadComponent: () => import('./training/training-profile-page').then(m => m.TrainingProfilePage), title: 'titles.training' },
   { path: 'me/programs', loadComponent: () => import('./training/program-page').then(m => m.ProgramPage), title: 'titles.programs' },

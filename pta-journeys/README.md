@@ -33,8 +33,8 @@ PTA_JOURNEYS_RUNNING=true npm run journeys -w pta-journeys -- --name "Nina's fir
 
 New people get a new address each time, and a studio that opens a new slug. What the others did stays, as on any
 platform: after some runs, Alice has no invitation left this year, and "A class is cancelled, paid with a card"
-cannot be played again, its class is gone, nor "Emma trains at home, online and at the gym", her times are taken; start
-the platform again.
+cannot be played again, its class is gone, nor "Emma trains at home, online and at the gym", her times are taken,
+nor "Clara closes her account", her class has a single seat; start the platform again.
 
 ## The presentation
 

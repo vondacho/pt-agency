@@ -83,7 +83,7 @@
                     <a class="action is-link" [href]="themes.signInUrl()">{{ t('shop.signInToRequest') }}</a>
                   }
                   @case ('not-linked') {
-                    <a class="action is-link" routerLink="/me/complete">{{ t('shop.completeToRequest') }}</a>
+                    <a class="action is-link" [routerLink]="me().closed ? '/' : '/me/complete'">{{ t(me().closed ? 'account.open' : 'shop.completeToRequest') }}</a>
                   }
                   @case ('owned') {
                     <span class="state is-owned">{{ o.until ? t('shop.youHaveItUntil', { date: shortDate(o.until) }) : t('shop.youHaveIt') }}</span>

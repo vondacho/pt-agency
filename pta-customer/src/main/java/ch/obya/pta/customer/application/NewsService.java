@@ -94,8 +94,7 @@ public class NewsService {
     private Uni<Boolean> send(News n, Customer client, BusinessDirectory.Business business) {
         var address = client == null || client.state().emailAddress() == null ? null : client.state().emailAddress().address();
         if (address == null || business.demo() || business.host() == null) return Uni.createFrom().item(false);
-        var spoken = client.state().language();
-        var language = spoken != null && business.languages().contains(spoken) ? spoken : business.defaultLanguage();
+        var language = business.languageOf(client.state().language());
         return Multi.createFrom().iterable(n.sessions())
                 .onItem().transformToUniAndConcatenate(s -> item(n.kind(), s, client, language))
                 .collect().asList()
@@ -105,9 +104,7 @@ public class NewsService {
 
     private Uni<NewsMail.Item> item(News.Kind kind, News.Session s, Customer client, String language) {
         return article(s).map(article -> {
-            // a title of the session's own is no article's name: it stays as written
-            var title = article.name() != null && article.name().strip().equalsIgnoreCase(s.title().strip())
-                    ? article.names().getOrDefault(language, s.title()) : s.title();
+            var title = article.title(s.title(), language);
             var until = kind == News.Kind.CANCELLED || s.status() != News.Status.BOOKED || article.cancellationHours() == null ? null
                     : s.start().minusHours(article.cancellationHours());
             return new NewsMail.Item(title, s.now(), s.before(), s.status(), given(kind, s, client), until);

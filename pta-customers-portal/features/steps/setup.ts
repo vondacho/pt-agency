@@ -17,6 +17,7 @@ export const accounts = new Accounts({
   Bob: { client: `${CLIENT}0b`, lastName: 'Keller', email: 'bob@example.ch' },
   Hugo: { client: `${CLIENT}0c`, lastName: 'Weber', email: 'hugo@example.ch' },
   Carla: { client: `${CLIENT}0d`, lastName: 'Bianchi', email: 'carla@example.ch' },
+  Emma: { client: `${CLIENT}0f`, lastName: 'Rossi', email: 'emma@example.ch' },
   Julien: { client: `${CLIENT}02`, lastName: 'Favre', email: 'julien@example.ch' },
   Mila: { lastName: 'Novak', email: 'mila@example.ch' },
   Nora: { lastName: 'Fischer', email: 'nora@example.ch' },
@@ -66,6 +67,7 @@ const ASKED = {
   payments: ['pta-invoicing', 'Invoicing API', 'GET /customers/{id}/orders'],
   packs: ['pta-training', 'Training API', 'GET /customers/{customer}/packs'],
   rewards: ['pta-customer', 'Customer API', 'GET /rewards'],
+  closure: ['pta-customer', 'Customer API', 'GET /customers/{id}/closure'],
   invitations: ['pta-customer', 'Customer API', 'POST /invitations/acceptance'],
 } as const;
 const outOfOrder = new Set<string>();
@@ -84,7 +86,19 @@ export async function answered(): Promise<void> {
 Given('the payments cannot be read', () => noAnswer('payments'));
 Given('the packs of exercises cannot be read', () => noAnswer('packs'));
 Given('the rewards cannot be read', () => noAnswer('rewards'));
+Given('what closing an account changes cannot be read', () => noAnswer('closure'));
 Given('invitations cannot be used for now', () => noAnswer('invitations'));
+
+/** pta-customer remembers whose account was closed: Alice's is open in the other scenarios. */
+const aliceAt = () => `${services.url('Customer API')}/customers/${CLIENT}0a/closure`;
+Given('Alice closed her account', async () => {
+  const closed = await fetch(aliceAt(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PTA-Tenant': 'fabien-gerard' }, body: '{"by":"CLIENT"}' });
+  if (!closed.ok) throw new Error(`Alice's account could not be closed: ${closed.status}`);
+  actorCalled('Alice');
+});
+After({ tags: '@closing' }, async () => {
+  await fetch(`${aliceAt()}?by=OWNER`, { method: 'DELETE', headers: { 'X-PTA-Tenant': 'fabien-gerard' } });
+});
 
 After(async () => {
   portal.forget();

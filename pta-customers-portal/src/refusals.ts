@@ -8,6 +8,9 @@ export const REFUSALS = {
   // signing up
   NotLinked: 'Your account is not linked to a participant yet. Please contact the agency.',
   AlreadyLinked: 'Your account is already linked to a participant.',
+  // an account closed
+  AccountClosed: 'Your account here is closed. Open it again first.',
+  ClosedByBusiness: 'The business closed your account: only the business can open it again.',
   NoEmail: 'Your account has no e-mail address.',
   EmailNotConfirmed: 'Please confirm your e-mail address first: follow the link we sent you.',
   NoName: 'Your account has no first and last name.',

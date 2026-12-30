@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="{texts.language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{texts.subject}</title>
+</head>
+<body style="margin:0;padding:24px 12px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+  <div style="max-width:520px;margin:0 auto;padding:28px;background:#ffffff;border-radius:8px;font-size:16px;line-height:1.5">
+    <p style="margin:0 0 20px;font-size:20px;font-weight:bold">{business}</p>
+    <p style="margin:0 0 16px">{texts.what}</p>
+    {#if texts.cancelled}<p style="margin:0 0 12px">{texts.cancelled}</p>{/if}
+    {#for s in texts.sessions}
+    <div style="margin:0 0 16px">
+      <p style="margin:0;font-size:18px;font-weight:bold">{s.title}</p>
+      <p style="margin:0;font-weight:bold">{s.when}</p>
+      {#if s.note}<p style="margin:4px 0 0">{s.note}</p>{/if}
+    </div>
+    {/for}
+    {#for k in texts.kept}
+    <p style="margin:0 0 12px">{k}</p>
+    {/for}
+    <p style="margin:12px 0 24px">{texts.back}</p>
+    {#if texts.see}
+    <p style="margin:0 0 24px"><a href="{link}" style="display:inline-block;padding:12px 22px;background:#1f2937;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:bold">{texts.see}</a></p>
+    {/if}
+    <p style="margin:0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280">{texts.why}</p>
+  </div>
+</body>
+</html>

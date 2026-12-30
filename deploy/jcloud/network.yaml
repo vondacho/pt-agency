@@ -70,6 +70,8 @@ spec:
     - ports: [{ port: 8080 }]
       from:
         - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customer }
+        - podSelector:
             matchLabels: { app.kubernetes.io/name: pta-customers-portal }
         - podSelector:
             matchLabels: { app.kubernetes.io/name: pta-backoffice-portal }
@@ -113,6 +115,8 @@ spec:
   ingress:
     - ports: [{ port: 8080 }]
       from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customer }
         - podSelector:
             matchLabels: { app.kubernetes.io/name: pta-customers-portal }
         - podSelector:

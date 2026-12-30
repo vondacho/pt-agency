@@ -163,7 +163,7 @@
           @if (!me().authenticated) {
             <a class="action is-primary" [href]="themes.signInUrl()">{{ t('appointment.signIn') }}</a>
           } @else if (!me().linked) {
-            <a class="action is-primary" routerLink="/me/complete">{{ t('appointment.complete') }}</a>
+            <a class="action is-primary" [routerLink]="me().closed ? '/' : '/me/complete'">{{ t(me().closed ? 'account.open' : 'appointment.complete') }}</a>
           } @else {
             <div class="buttons">
               <button type="button" class="action is-primary" [disabled]="pending() || paying()" (click)="book()">

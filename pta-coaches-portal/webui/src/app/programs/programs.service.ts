@@ -41,6 +41,8 @@ export interface Program extends ProgramInput {
   updatedAt: string;
   /** the client's name, in lists */
   customerName?: string | null;
+  /** their account is closed: no name any more */
+  former?: boolean;
 }
 
 /** A programme with the exercises it names, as the library has them now. */

@@ -26,11 +26,20 @@ describe('rewards', () => {
       { id: 'r1', ...base, source: 'INVITATION', kind: 'SESSION', amount: 1, state: 'GIVEN', article: ZUMBA, friendName: 'Gina Guest', sessions: [] },
       { id: 'r2', ...base, source: 'GIFT', kind: 'MONTHS', amount: 1, state: 'GIVEN', article: YEARLY, articleName: 'Yearly' }] });
     bo.stub.on('GET', '/articles', { json: [{ id: { id: ZUMBA }, name: { content: 'Zumba' } }] });
+    bo.stub.on('GET', '/customers', { json: [{ id: { id: CLIENT } }, { id: { id: FRIEND } }] });
     const { body } = await get(dana, '/api/rewards');
     expect(body[0]).toMatchObject({ kind: 'SESSION', article: 'Zumba', client: { id: CLIENT, name: 'Alice Martin' }, friend: { id: FRIEND, name: 'Gina Guest' } });
     expect(body[1]).toMatchObject({ kind: 'MONTHS', article: 'Yearly' });
     expect(body[1].friend).toBeUndefined();
     expect(bo.stub.received('GET', '/rewards')[0].headers['x-pta-tenant']).toBe('fabien-gerard');
+  });
+
+  it('no longer tell the staff who closed their account', async () => {
+    bo.stub.on('GET', '/rewards', { json: [{ id: 'r1', client: CLIENT, clientName: 'Alice Martin', friend: FRIEND, friendName: 'Gina Guest', kind: 'MONTHS' }] });
+    bo.stub.on('GET', '/customers', { json: [{ id: { id: CLIENT }, closing: { by: 'CLIENT' } }, { id: { id: FRIEND } }] });
+    expect((await get(dana, '/api/rewards')).body[0]).toMatchObject({ client: { id: CLIENT, former: true }, friend: { name: 'Gina Guest' } });
+    expect(JSON.stringify((await get(dana, '/api/rewards')).body)).not.toContain('Alice');
+    expect((await get(bo.as('fabien', { 'fabien-gerard': ['staff', 'owner'] }), '/api/rewards')).body[0].client.name).toBe('Alice Martin');
   });
 
   it('are nobody else’s', async () => {

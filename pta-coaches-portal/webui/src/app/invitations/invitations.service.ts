@@ -12,6 +12,8 @@ export interface Invitation {
   state: 'SENT' | 'USED' | 'CANCELLED' | 'EXPIRED';
   /** who registered with it */
   customer?: string | null;
+  /** who registered closed their account since: no name any more */
+  former?: boolean;
 }
 
 export interface MyInvitations {

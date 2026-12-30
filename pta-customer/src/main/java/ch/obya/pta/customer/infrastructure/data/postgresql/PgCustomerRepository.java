@@ -79,6 +79,12 @@ public class PgCustomerRepository implements CustomerRepository {
         return customers.count(business(), Where.of("lower(data->>'email') = lower(?)", address)).map(n -> n > 0);
     }
 
+    @Override
+    public Uni<List<Closing>> closuresToSettle() {
+        return customers.acrossBusinesses(Where.of("data->'closure'->>'settled' = 'false'"), "(data->'closure'->>'at')::timestamptz, id")
+                .map(l -> l.stream().map(o -> new Closing(o.tenant(), new CustomerId(java.util.UUID.fromString(o.document().data().id)))).toList());
+    }
+
     /** Creates or updates a customer together with its subscriptions, which are not part of {@link Customer.State}. */
     @Override
     public Uni<CustomerId> save(Entity<Customer, CustomerId, Customer.State> entity) {

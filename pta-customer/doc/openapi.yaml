@@ -1,5 +1,4 @@
 ---
-openapi: 3.1.0
 components:
   schemas:
     Acceptance:
@@ -40,6 +39,11 @@ components:
       properties:
         date:
           $ref: "#/components/schemas/LocalDate"
+    By:
+      type: string
+      enum:
+      - CLIENT
+      - OWNER
     Choice:
       type: object
       properties:
@@ -47,6 +51,42 @@ components:
           $ref: "#/components/schemas/UUID"
         session:
           $ref: "#/components/schemas/UUID"
+    Closing:
+      type: object
+      properties:
+        at:
+          $ref: "#/components/schemas/Instant"
+        by:
+          $ref: "#/components/schemas/By"
+    ClosureDto:
+      type: object
+      properties:
+        closed:
+          type: boolean
+        at:
+          $ref: "#/components/schemas/Instant"
+        by:
+          $ref: "#/components/schemas/By"
+        settled:
+          type: boolean
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lost"
+        subscriptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubscriptionDto"
+        invitations:
+          type: integer
+          format: int32
+        keptUntil:
+          $ref: "#/components/schemas/LocalDate"
+    ClosureInput:
+      type: object
+      properties:
+        by:
+          $ref: "#/components/schemas/By"
     CustomerDto:
       type: object
       properties:
@@ -72,6 +112,8 @@ components:
           $ref: "#/components/schemas/PhoneNumber"
         notes:
           type: string
+        closing:
+          $ref: "#/components/schemas/Closing"
     CustomerId:
       type: object
       properties:
@@ -149,6 +191,14 @@ components:
           $ref: "#/components/schemas/UUID"
         customerName:
           type: string
+    Given:
+      type: string
+      enum:
+      - PASS
+      - PAYMENT
+      - NOT_CHARGED
+      - INCLUDED
+      - TOO_LATE
     Instant:
       type: string
       format: date-time
@@ -229,6 +279,25 @@ components:
       format: date
       examples:
       - 2022-03-10
+    LocalDateTime:
+      type: string
+      format: local-date-time
+      description: "The business's local time, without an offset"
+      examples:
+      - 2026-03-10T12:15:00
+    Lost:
+      type: object
+      properties:
+        article:
+          $ref: "#/components/schemas/UUID"
+        title:
+          type: string
+        start:
+          $ref: "#/components/schemas/LocalDateTime"
+        stop:
+          $ref: "#/components/schemas/LocalDateTime"
+        given:
+          $ref: "#/components/schemas/Given"
     Name:
       type: object
       properties:
@@ -507,6 +576,7 @@ components:
           uniqueItems: true
           items:
             $ref: "#/components/schemas/Role"
+openapi: 3.1.0
 paths:
   /customers:
     get:
@@ -726,6 +796,105 @@ paths:
       summary: Get
       tags:
       - Customer Resource
+  /customers/{id}/closure:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/CustomerId"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. fabien-gerard"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClosureDto"
+        "404":
+          description: No such client
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      summary: Situation
+      tags:
+      - Closure Resource
+    delete:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/CustomerId"
+      - name: by
+        in: query
+        schema:
+          $ref: "#/components/schemas/By"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. fabien-gerard"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      responses:
+        "204":
+          description: Open
+        "409":
+          description: "The owner closed it: only the owner opens it again"
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      summary: Reopen
+      tags:
+      - Closure Resource
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/CustomerId"
+      - name: X-PTA-Tenant
+        in: header
+        required: true
+        description: "The business the call acts for: its slug, e.g. fabien-gerard"
+        schema:
+          type: string
+          pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClosureInput"
+        required: true
+      responses:
+        "200":
+          description: Closed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClosureDto"
+        "404":
+          description: No such client
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        "400":
+          description: Bad Request
+      summary: Close
+      tags:
+      - Closure Resource
   /customers/{id}/connection:
     patch:
       parameters:
@@ -1203,6 +1372,12 @@ paths:
                   $ref: "#/components/schemas/SubscriptionDto"
         "404":
           description: No such client
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        "409":
+          description: "On a day: their account is closed"
           content:
             application/problem+json:
               schema:

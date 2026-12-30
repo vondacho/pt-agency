@@ -1,0 +1,36 @@
+@closing
+Feature: Closing a client's account
+
+  A client asks at the desk to leave, or the business does not want them back: the owner closes their account. What it
+  changes for them is said first.
+
+  Rule: Only the owner closes a client's account
+
+    Scenario: Fabien closes Alice's account
+      Given Fabien is looking at Alice, one of his clients
+      When he closes her account
+      Then he was told that 2 sessions are cancelled, one of them too late to be given back
+      And Alice is no longer among the clients
+      And she is among the closed accounts
+
+    Scenario: He changes his mind
+      Given Fabien is looking at Alice, one of his clients
+      When he starts closing her account, then keeps it open
+      Then Alice is still among the clients
+
+    Scenario: Dana is of the staff
+      When Dana looks at Alice, one of the clients
+      Then she cannot close her account
+
+  Rule: What the owner closed, the owner opens again
+
+    Scenario: Emma comes back to the desk
+      Given Fabien is looking at Emma, whose account he closed
+      When he opens her account again
+      Then he is told that it is open again
+
+  Rule: Who a former client was is the owner's to know
+
+    Scenario: Dana finds a former client
+      When Dana looks at Emma, whose account Fabien closed
+      Then she reads "Former client", and neither her name nor her e-mail address

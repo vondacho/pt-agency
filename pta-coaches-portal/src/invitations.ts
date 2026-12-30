@@ -2,6 +2,7 @@ import type { Request, Response, Router } from 'express';
 import {
   bodyText, claim, displayName, isStatus, problem, type Service, type SignIn, tenantOf, uuid,
 } from '@pta/portal-kit';
+import { isFormer } from './agenda.ts';
 import { relayCoded } from './refusals.ts';
 
 type Json = Record<string, any>;
@@ -23,11 +24,14 @@ export function invitationRoutes(api: Router, signIn: SignIn, customers: Service
       // not known: the page does without, the limit is the service's to keep
       customers.get<Json>('/invitations/left', { tenant, query: { kind: 'COACH', inviter } }).catch(() => ({})),
     ]).catch(relay) as [Json, Json[], Json];
+    // who registered then closed their account is nobody any more to a coach
+    const former = new Set((await Promise.all(sent.filter((i) => i.customer).map((i) => customers.get<Json>(`/customers/${i.customer}`, { tenant })
+      .then((c) => (isFormer(c) ? i.id : null), () => null)))).filter((id) => id != null));
     res.json({
       obstacle: settings.obstacle ?? null, left: left.left,
       sent: sent.map((i) => ({
-        id: i.id, address: i.address ?? null, language: i.language, sentAt: i.sentAt, expiresAt: i.expiresAt, state: i.state,
-        customer: i.customerName ?? null,
+        id: i.id, address: former.has(i.id) ? null : i.address ?? null, language: i.language, sentAt: i.sentAt, expiresAt: i.expiresAt, state: i.state,
+        customer: former.has(i.id) ? null : i.customerName ?? null, ...(former.has(i.id) ? { former: true } : {}),
       })),
     });
   });

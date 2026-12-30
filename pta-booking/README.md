@@ -43,6 +43,14 @@ session that took place: the others are given theirs back. See
 `POST /sessions/{id}/cancellation` does the same with `{"word": "…"}`, a word to the clients: 300 characters, no links
 (`WordInvalid`).
 
+## Closing an account
+
+`GET /participants/{id}/closure`: the sessions to come a client has booked, and what cancelling each gives back (`given`:
+`PASS`, `PAYMENT`, `NOT_CHARGED`, `TOO_LATE`). `POST` with `{"before": "…"}`, the time the account was closed, cancels those
+booked until then, and the slots held but not paid. In time, the first in line gets the seat; too late, the seat is free and
+nothing is given back. pta-customer's to call only. Who closed their account books nothing (409 `AccountClosed`). See
+[the scenarios](src/test/resources/features/booking/close-an-account.feature).
+
 ## Telling the clients
 
 `ClientNews` says what a client is to be told by e-mail, which pta-customer writes: a session **cancelled**, **moved** (its

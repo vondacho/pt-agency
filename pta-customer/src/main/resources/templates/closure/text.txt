@@ -1,0 +1,29 @@
+{texts.what}
+
+{#if texts.cancelled}
+{texts.cancelled}
+{#for s in texts.sessions}
+
+{s.title}
+{s.when}
+{#if s.note}
+{s.note}
+{/if}
+{/for}
+
+{/if}
+{#for k in texts.kept}
+{k}
+{/for}
+
+{texts.back}
+
+{#if texts.see}
+{texts.see}:
+{link}
+
+{/if}
+{business}
+
+--
+{texts.why}

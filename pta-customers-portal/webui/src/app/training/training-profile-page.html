@@ -9,6 +9,8 @@
     <div class="skeleton" aria-busy="true"></div>
   } @else if (!me().authenticated) {
     <p class="notice">{{ t('profile.pleaseBefore') }} <a [href]="themes.signInUrl()">{{ t('profile.signIn') }}</a>{{ t('training.pleaseAfter') }}</p>
+  } @else if (me().closed) {
+    <p class="notice">{{ t('account.isClosed') }} <a routerLink="/">{{ t('account.open') }}</a></p>
   } @else if (!me().linked) {
     <p class="notice">{{ t('profile.notComplete') }} <a routerLink="/me/complete">{{ t('common.completeProfile') }}</a>.</p>
   } @else if (loadError(); as message) {

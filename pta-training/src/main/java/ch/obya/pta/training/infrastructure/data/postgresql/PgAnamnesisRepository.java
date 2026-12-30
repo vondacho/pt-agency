@@ -1,5 +1,8 @@
 package ch.obya.pta.training.infrastructure.data.postgresql;
 
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -78,6 +81,12 @@ public class PgAnamnesisRepository implements AnamnesisRepository {
                                 .execute(Tuple.of(d.id, business, data))))
                 .onFailure(f -> f instanceof PgException e && UNIQUE_VIOLATION.equals(e.getSqlState())).transform(f -> new VersionTaken(anamnesis))
                 .replaceWith(anamnesis);
+    }
+
+    @Override
+    public Uni<Long> eraseSentBefore(UUID customer, Instant before) {
+        return tables.anamneses().deleteWhere(tables.business(),
+                of(customer).and(Where.of("(data->>'submittedAt')::timestamptz < ?", OffsetDateTime.ofInstant(before, ZoneOffset.UTC))));
     }
 
     @Override

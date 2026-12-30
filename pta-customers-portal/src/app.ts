@@ -4,6 +4,7 @@ import {
 } from '@pta/portal-kit';
 import { ZitadelAccounts } from './accounts.ts';
 import { Brand } from './brand.ts';
+import { closedBy, closureRoutes, openAccountsOnly } from './closure.ts';
 import type { Config } from './config.ts';
 import { acceptGift, giftRoutes } from './gifts.ts';
 import { rewardRoutes } from './rewards.ts';
@@ -44,6 +45,8 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
   const api = express.Router();
   api.use(express.json({ limit: '1mb' }));
 
+  api.use(openAccountsOnly(services, participantOf));
+
   /** The brand of the site's business, for the SPA: read once, before it starts. */
   api.get('/brand', async (req, res) => {
     res.json(brand.document(await portal.business(req)));
@@ -56,7 +59,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
 
   /**
    * Who is signed in, for the SPA; anonymous visitors get {@code authenticated: false}. {@code newcomer}: never a
-   * customer of the business, so offered its trial (anonymous or not linked: true).
+   * customer of the business, so offered its trial (anonymous or not linked: true). {@code closed}: by whom their account was.
    */
   api.get('/me', async (req, res) => {
     const participant = await participantOf(req, res);
@@ -64,8 +67,12 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
     const id = participant.id();
     if (!id) return void res.json({ authenticated: true, name: participant.displayName(), linked: false, newcomer: true });
     // pta-customer not answering: offered anyway, its rule refuses the trial to who has been a customer
-    const newcomer = await services.customer.get<Json>(`/customers/${id}/purchases/newcomer`, services.of(req))
-      .then((n) => n.newcomer === true, () => true);
+    const [newcomer, closed] = await Promise.all([
+      services.customer.get<Json>(`/customers/${id}/purchases/newcomer`, services.of(req)).then((n) => n.newcomer === true, () => true),
+      closedBy(services, req, id),
+    ]);
+    // a closed account is nobody's here until it is opened again: no space, no booking, no shop
+    if (closed) return void res.json({ authenticated: true, name: participant.displayName(), linked: false, closed, newcomer: false });
     res.json({ authenticated: true, name: participant.displayName(), linked: true, newcomer });
   });
 
@@ -131,6 +138,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
     res.status(204).end();
   });
 
+  closureRoutes(api, services, participantOf);
   invitationRoutes(api, services, participantOf);
   giftRoutes(api, services, participantOf, config.publicUrl);
   rewardRoutes(api, services, participantOf);

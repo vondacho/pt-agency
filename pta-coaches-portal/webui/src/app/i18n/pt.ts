@@ -153,6 +153,7 @@ export const pt: Messages = {
     came: 'Veio?',
     contact: 'Contacto',
     notes: 'Notas',
+    former: "Antigo cliente",
     unknown: 'Participante desconhecido',
     didCome: '{name} veio?',
     theParticipant: 'o participante',

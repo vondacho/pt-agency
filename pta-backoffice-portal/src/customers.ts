@@ -1,5 +1,6 @@
 import type { RequestHandler, Router } from 'express';
 import { bodyUuid, optionalDate, problem, relayDetail, text, today, uuid } from '@pta/portal-kit';
+import type { FormerClients } from './former.ts';
 import { articleNames, compare, inBusiness, type Json, type Services } from './services.ts';
 
 const CUSTOMERS_UNAVAILABLE = 'The customers are temporarily unavailable.';
@@ -37,20 +38,28 @@ function address(a: Json | null | undefined): Json | null {
   return a == null ? null : { streetNo: a.streetNo, zip: a.zip, city: a.city, region: a.region, country: a.country };
 }
 
+/** {@code sessions}: how many are cancelled, {@code late} of them too late to be given back; absent when pta-booking does not say. */
+const closure = (c: Json) => ({
+  sessions: c.sessions?.length, late: c.sessions?.filter((s: Json) => s.given === 'TOO_LATE').length,
+  subscriptions: (c.subscriptions ?? []).length, keptUntil: c.keptUntil,
+});
+
 /** The customers (a searchable list, each with its subscriptions and requests) and the requests waiting at the desk. */
-export function customerRoutes(api: Router, services: Services, ownerOnly: RequestHandler): void {
+export function customerRoutes(api: Router, services: Services, ownerOnly: RequestHandler, former: FormerClients): void {
   const customers = services.customer;
   const relayCustomers = (f: unknown) => { throw relayDetail(f, CUSTOMERS_UNAVAILABLE); };
   const relayRequests = (f: unknown) => { throw relayDetail(f, REQUESTS_UNAVAILABLE); };
 
   /**
    * Customers by last and first name. {@code q} keeps those whose name, e-mail or phone contains it (ignoring case);
-   * the business's customers are few enough to be filtered here.
+   * the business's customers are few enough to be filtered here. {@code closed=true}: those who closed their account
+   * instead, for the owner.
    */
-  api.get('/customers', async (req, res) => {
+  api.get('/customers', (req, res, next) => (req.query.closed === 'true' ? ownerOnly(req, res, next) : next()), async (req, res) => {
     const needle = (text(req.query.q) ?? '').trim().toLowerCase();
     const all = await customers.get<Json[]>('/customers', inBusiness(req)).catch(relayCustomers);
-    res.json(all.map(customerRow).filter((c) => !needle || matches(c, needle))
+    const closed = req.query.closed === 'true';
+    res.json(all.filter((c) => (c.closing != null) === closed).map(customerRow).filter((c) => !needle || matches(c, needle))
       .sort((a, b) => compare(lower(a.lastName), lower(b.lastName)) || compare(lower(a.firstName), lower(b.firstName))));
   });
 
@@ -58,6 +67,8 @@ export function customerRoutes(api: Router, services: Services, ownerOnly: Reque
     const id = uuid(req.params.id);
     const day = today();
     const c = await customers.get<Json>(`/customers/${id}`, inBusiness(req)).catch(relayCustomers);
+    // who they were is the owner's to know
+    if (await former.hidden(req, res, c)) return void res.json({ id, former: true, subscriptions: [], requests: [] });
     const subscriptions = await customers.get<Json[]>(`/customers/${id}/subscriptions`, inBusiness(req)).catch(relayCustomers);
     const requests = await customers.get<Json[]>(`/customers/${id}/subscription-requests`, inBusiness(req)).catch(relayCustomers);
     const names = await articleNames(services, req);
@@ -90,6 +101,7 @@ export function customerRoutes(api: Router, services: Services, ownerOnly: Reque
       delivery: address(c.delivery),
       billing: address(c.billing),
       notes: c.notes ?? null,
+      closed: c.closing ? { by: c.closing.by, at: c.closing.at ?? null } : null,
       subscriptions: subscriptionRows,
       requests: requests.map((r) => ({
         id: r.id, articleId: r.articleId, articleName: names.get(r.articleId) ?? null, requestedAt: r.requestedAt, status: r.status,
@@ -104,6 +116,20 @@ export function customerRoutes(api: Router, services: Services, ownerOnly: Reque
     if (articleId == null) throw problem(400, 'Please choose a session.');
     const pass = await customers.post<Json>(`/customers/${id}/free-passes`, inBusiness(req, { body: { articleId } })).catch(relayCustomers);
     res.status(201).json({ id: pass.id?.id ?? null, articleId, from: pass.validity?.from ?? null, to: pass.validity?.to ?? null });
+  });
+
+  /** What closing the customer's account changes, before it is done; the owner's to do, and to undo whoever closed it. */
+  api.get('/customers/:id/closure', ownerOnly, async (req, res) => {
+    const c = await customers.get<Json>(`/customers/${uuid(req.params.id)}/closure`, inBusiness(req)).catch(relayCustomers);
+    res.json(closure(c));
+  });
+  api.post('/customers/:id/closure', ownerOnly, async (req, res) => {
+    const c = await customers.post<Json>(`/customers/${uuid(req.params.id)}/closure`, inBusiness(req, { body: { by: 'OWNER' } })).catch(relayCustomers);
+    res.json(closure(c));
+  });
+  api.delete('/customers/:id/closure', ownerOnly, async (req, res) => {
+    await customers.delete(`/customers/${uuid(req.params.id)}/closure`, inBusiness(req, { query: { by: 'OWNER' } })).catch(relayCustomers);
+    res.status(204).end();
   });
 
   /** The pending requests (a subscription or pass paid at the desk), oldest first. */

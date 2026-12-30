@@ -75,6 +75,17 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+    Emma's account is closed:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000f
+          at: '2030-01-07'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: AccountClosed }
     Nobody knows this client:
       request:
         parameters:
@@ -129,7 +140,7 @@ operations:
         body:
           - { id: { id: 40000000-0000-0000-0000-00000000000e }, articleId: { id: 10000000-0000-0000-0000-000000000003 }, validity: { from: '{{now(yyyy-MM-dd)}}' }, quota: { min: 0, max: 1 }, credits: 1, offered: true }
   'GET /customers':
-    Alice and Nora are clients:
+    Alice and Nora are clients, Emma was:
       request:
         headers:
           X-PTA-Tenant: fabien-gerard
@@ -138,6 +149,17 @@ operations:
         mediaType: application/json
         body:
           - { id: { id: 20000000-0000-0000-0000-00000000000a }, firstName: { content: Alice }, lastName: { content: Martin } }
+          - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer } }
+          - { id: { id: 20000000-0000-0000-0000-00000000000f }, firstName: { content: Emma }, lastName: { content: Rossi }, email: { address: emma@example.ch }, closing: { by: OWNER } }
+    Alice was a client too:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 20000000-0000-0000-0000-00000000000a }, firstName: { content: Alice }, lastName: { content: Martin }, closing: { by: CLIENT } }
           - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer } }
     Nobody has Mila's e-mail:
       request:
@@ -160,6 +182,151 @@ operations:
         mediaType: application/json
         body:
           - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer }, email: { address: nora@example.ch } }
+  'GET /customers/{id}/closure':
+    What Alice would lose:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          closed: false
+          settled: false
+          keptUntil: '{{now(yyyy-MM-dd,730d)}}'
+          sessions:
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd'T'HH,6H)}}:00:00", stop: "{{now(yyyy-MM-dd'T'HH,6H)}}:45:00", given: TOO_LATE }
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd,60d)}}T20:00:00", stop: "{{now(yyyy-MM-dd,60d)}}T21:00:00", given: PASS }
+          subscriptions:
+            - articleId: { id: 50000000-0000-0000-0000-000000000001 }
+              validity: { to: '{{now(yyyy-MM-dd,335d)}}' }
+              credits: 0
+    Alice closed her account:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          closed: true
+          by: CLIENT
+          at: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}"
+          settled: true
+          keptUntil: '{{now(yyyy-MM-dd,730d)}}'
+          sessions:
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd'T'HH,6H)}}:00:00", stop: "{{now(yyyy-MM-dd'T'HH,6H)}}:45:00", given: TOO_LATE }
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd,60d)}}T20:00:00", stop: "{{now(yyyy-MM-dd,60d)}}T21:00:00", given: PASS }
+          subscriptions:
+            - articleId: { id: 50000000-0000-0000-0000-000000000001 }
+              validity: { to: '{{now(yyyy-MM-dd,335d)}}' }
+              credits: 0
+    The business closed Alice's account:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          closed: true
+          by: OWNER
+          at: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}"
+          settled: true
+          keptUntil: '{{now(yyyy-MM-dd,730d)}}'
+          sessions:
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd'T'HH,6H)}}:00:00", stop: "{{now(yyyy-MM-dd'T'HH,6H)}}:45:00", given: TOO_LATE }
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd,60d)}}T20:00:00", stop: "{{now(yyyy-MM-dd,60d)}}T21:00:00", given: PASS }
+          subscriptions:
+            - articleId: { id: 50000000-0000-0000-0000-000000000001 }
+              validity: { to: '{{now(yyyy-MM-dd,335d)}}' }
+              credits: 0
+    The business closed Emma's account:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000f
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { closed: true, by: OWNER, at: '2026-11-02T09:00:00Z', keptUntil: '2028-11-02', settled: true, sessions: [], subscriptions: [], invitations: 0 }
+  'POST /customers/{id}/closure':
+    Alice closes her account:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { by: CLIENT }
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          closed: true
+          by: CLIENT
+          at: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}"
+          settled: true
+          keptUntil: '{{now(yyyy-MM-dd,730d)}}'
+          sessions:
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd'T'HH,6H)}}:00:00", stop: "{{now(yyyy-MM-dd'T'HH,6H)}}:45:00", given: TOO_LATE }
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd,60d)}}T20:00:00", stop: "{{now(yyyy-MM-dd,60d)}}T21:00:00", given: PASS }
+          subscriptions:
+            - articleId: { id: 50000000-0000-0000-0000-000000000001 }
+              validity: { to: '{{now(yyyy-MM-dd,335d)}}' }
+              credits: 0
+    The business closes Alice's account:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { by: OWNER }
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          closed: true
+          by: OWNER
+          at: "{{now(yyyy-MM-dd'T'HH:mm:ss'Z')}}"
+          settled: true
+          keptUntil: '{{now(yyyy-MM-dd,730d)}}'
+          sessions:
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd'T'HH,6H)}}:00:00", stop: "{{now(yyyy-MM-dd'T'HH,6H)}}:45:00", given: TOO_LATE }
+            - { article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd,60d)}}T20:00:00", stop: "{{now(yyyy-MM-dd,60d)}}T21:00:00", given: PASS }
+          subscriptions:
+            - articleId: { id: 50000000-0000-0000-0000-000000000001 }
+              validity: { to: '{{now(yyyy-MM-dd,335d)}}' }
+              credits: 0
+  'DELETE /customers/{id}/closure':
+    Alice opens her account again:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          by: CLIENT
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
+    Only the business opens Emma's again:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000f
+          by: CLIENT
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: ClosedByBusiness }
   'GET /customers/{id}':
     Alice's address:
       request:
@@ -187,6 +354,48 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: { id: 20000000-0000-0000-0000-00000000000b }, firstName: { content: Bob }, lastName: { content: Keller }, email: { address: bob@example.ch }, phone: { number: '+41 79 765 43 21' } }
+    Who Alice is, who closed her account:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 20000000-0000-0000-0000-00000000000a }
+          firstName: { content: Alice }
+          lastName: { content: Martin }
+          email: { address: alice@example.ch }
+          phone: { number: '+41 79 123 45 67' }
+          closing: { by: CLIENT }
+    Who Alice is, whose account the business closed:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          id: { id: 20000000-0000-0000-0000-00000000000a }
+          firstName: { content: Alice }
+          lastName: { content: Martin }
+          email: { address: alice@example.ch }
+          phone: { number: '+41 79 123 45 67' }
+          closing: { by: OWNER }
+    Who Emma is, whose account is closed:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000f
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: { id: 20000000-0000-0000-0000-00000000000f }, firstName: { content: Emma }, lastName: { content: Rossi }, email: { address: emma@example.ch }, phone: { number: '+41 79 100 00 15' }, closing: { by: OWNER, at: '2026-11-02T09:00:00Z' } }
     Who Hugo is:
       request:
         parameters:

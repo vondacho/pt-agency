@@ -19,6 +19,7 @@ import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 import ch.obya.pta.common.caller.CallerSignature;
+import ch.obya.pta.common.domain.util.Problem;
 import ch.obya.pta.booking.application.CustomerProfile;
 import ch.obya.pta.booking.domain.util.BookingProblem;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
@@ -34,18 +35,22 @@ public class CustomerProfileAdapter implements CustomerProfile {
     CustomerRestClient client;
 
     /**
-     * An unknown participant holds no subscription. Any other failure (pta-customer down, server error)
+     * An unknown participant holds no subscription; one whose account is closed books nothing. Any other failure (pta-customer down, server error)
      * is reported as {@link BookingProblem#ServiceUnavailable}: it must not be mistaken for "no subscription".
      */
     @Override
     public Multi<Subscription> validSubscriptionsOf(ParticipantId participant, LocalDate validAt) {
         return client.validSubscriptionsOf(participant.id(), validAt)
-                .onFailure(f -> f instanceof WebApplicationException wae && wae.getResponse().getStatus() == 404)
-                .recoverWithItem(List.of())
-                .onFailure().transform(f -> BookingProblem.ServiceUnavailable.toException("pta-customer", f.getMessage()).get())
+                .onFailure(f -> answered(f, 404)).recoverWithItem(List.of())
+                .onFailure(f -> answered(f, 409)).transform(f -> BookingProblem.AccountClosed.toException(participant.id()).get())
+                .onFailure(f -> !(f instanceof Problem.Exception)).transform(f -> BookingProblem.ServiceUnavailable.toException("pta-customer", f.getMessage()).get())
                 .onItem().transformToMulti(list -> Multi.createFrom().iterable(list))
                 .map(dto -> new Subscription(dto.id(), dto.articleId(), dto.validity(),
                         dto.quota() == null || dto.quota().max() == null ? null : dto.credits(), dto.offered()));
+    }
+
+    private static boolean answered(Throwable f, int status) {
+        return f instanceof WebApplicationException wae && wae.getResponse().getStatus() == status;
     }
 
     @Path("/customers")

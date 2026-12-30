@@ -8,6 +8,8 @@
     <div class="skeleton" aria-busy="true"></div>
   } @else if (!me().authenticated) {
     <p class="notice">{{ t('complete.pleaseBefore') }} <a [href]="themes.signInUrl()">{{ t('complete.signIn') }}</a>{{ t('complete.pleaseAfter') }}</p>
+  } @else if (me().closed) {
+    <p class="notice">{{ t('account.isClosed') }} <a routerLink="/">{{ t('account.open') }}</a></p>
   } @else if (me().linked) {
     <p class="notice">{{ t('complete.done') }} <a routerLink="/sessions">{{ t('common.seeSessions') }}</a> {{ t('complete.or') }} <a routerLink="/shop">{{ t('complete.theShop') }}</a>.</p>
   } @else {

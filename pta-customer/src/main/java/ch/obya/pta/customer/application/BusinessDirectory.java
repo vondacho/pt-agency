@@ -20,6 +20,11 @@ public interface BusinessDirectory {
         public Business(String name, String host, List<String> languages, String defaultLanguage, String email, boolean demo) {
             this(name, host, languages, defaultLanguage, email, demo, null, null);
         }
+
+        /** The language a client last used on the site; its first one when not known, or no longer offered. */
+        public String languageOf(String spoken) {
+            return spoken != null && languages.contains(spoken) ? spoken : defaultLanguage;
+        }
     }
 
     /** The current business; fails with {@code CustomerProblem.ServiceUnavailable}. */

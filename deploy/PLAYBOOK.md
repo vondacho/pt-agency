@@ -456,7 +456,7 @@ in its Secret, the services' main key in theirs. Who is allowed: `pta.callers.â€
 | console | pta-tenant (registers the businesses), the fees of pta-invoicing |
 | sign-in pages (`pta-login`) | pta-tenant, the brands |
 | pta-booking | pta-customer, pta-shopping |
-| pta-customer | pta-shopping, pta-tenant |
+| pta-customer | pta-shopping, pta-tenant; when an account is closed, pta-booking and pta-training, for that only |
 | pta-invoicing | the five others |
 | Stripe | `/webhooks/stripe` of pta-invoicing, without a key: with its own signature |
 

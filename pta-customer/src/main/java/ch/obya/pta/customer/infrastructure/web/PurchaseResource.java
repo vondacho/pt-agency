@@ -40,7 +40,7 @@ public class PurchaseResource {
      * @param possible   false when the subscription would overlap one the customer holds for the same article, or the
      *                   article is a trial and the customer no newcomer
      * @param heldUntil  the last day of that overlapped subscription
-     * @param reason     OVERLAP or TRIAL_TAKEN when not possible
+     * @param reason     OVERLAP, TRIAL_TAKEN or ACCOUNT_CLOSED when not possible
      */
     public record Eligibility(boolean possible, LocalDate heldUntil, String reason) {
     }

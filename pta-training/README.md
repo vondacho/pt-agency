@@ -28,6 +28,9 @@ data is required the first time (its date and wording kept). Each submission is 
 review is another version, completing it (the screening and consent stay the client's) with their notes. A review of a
 profile the client changed meanwhile is refused: the coach reads the new one first.
 
+When the client's account is closed, pta-customer has the profile erased, every version of before then
+(`POST /customers/{id}/closure` with `{"before": "…"}`): all it may ask here ([0019](../docs/architecture/0019-closed-accounts.md)).
+
 ## Sharing
 
 A business shares an exercise by making it `SHARED`: every other business finds it in the marketplace, and either

@@ -45,6 +45,8 @@ export interface Me {
   linked: boolean;
   /** Never a customer of the business: offered its trial (anonymous: true). */
   newcomer?: boolean;
+  /** By whom their account here was closed: nothing can be done with it (not linked) until it is opened again. */
+  closed?: 'CLIENT' | 'OWNER';
 }
 
 export type BookingAction =

@@ -54,8 +54,21 @@ function toItem(offer: Json, sessions: Json[]): Json {
   return { ...base, duration, sessions: included, opens: opened, openNames, trial: has(offer, 'TRIAL') };
 }
 
-interface Named { name: string; names?: Texts }
-const UNNAMED: Named = { name: 'Subscription' };
+export interface Named { name: string; names?: Texts }
+export const UNNAMED: Named = { name: 'Subscription' };
+
+/** Names of every subscription and pass, and of the sessions free passes are for, including those no longer on sale. */
+export async function articleNames(services: Services, req: Request): Promise<Map<string, Named>> {
+  try {
+    const articles = await services.shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SUBSCRIPTION', 'PASS', 'SESSION'], onSale: false } }));
+    const names = new Map<string, Named>();
+    for (const a of articles) if (!names.has(a.id.id)) names.set(a.id.id, { name: a.name?.content, names: namesOf(a) });
+    return names;
+  } catch {
+    // names are a nicety: subscriptions still show without them
+    return new Map();
+  }
+}
 
 function payment(o: Json): Json {
   return {
@@ -160,18 +173,6 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     res.json(await translated(services, req, bookings));
   });
 
-  /** Names of every subscription and pass, and of the sessions free passes are for, including those no longer on sale. */
-  async function articleNames(req: Request): Promise<Map<string, Named>> {
-    try {
-      const articles = await shopping.get<Json[]>('/articles', services.of(req, { query: { tag: ['SUBSCRIPTION', 'PASS', 'SESSION'], onSale: false } }));
-      const names = new Map<string, Named>();
-      for (const a of articles) if (!names.has(a.id.id)) names.set(a.id.id, { name: a.name?.content, names: namesOf(a) });
-      return names;
-    } catch {
-      // names are a nicety: subscriptions still show without them
-      return new Map();
-    }
-  }
   const toRequest = (r: Json, names: Map<string, Named>) => ({
     id: r.id, articleId: r.articleId, ...(names.get(r.articleId) ?? UNNAMED), requestedAt: r.requestedAt, status: r.status,
   });
@@ -182,7 +183,7 @@ export function shopRoutes(api: Router, services: Services, participantOf: (req:
     const day = today();
     const soon = plusDays(day, EXPIRY_WARNING_DAYS);
     const unavailable = (f: unknown) => { throw relay(f, () => null, 'Your subscriptions are temporarily unavailable.'); };
-    const names = await articleNames(req);
+    const names = await articleNames(services, req);
     const subscriptions = await customer.get<Json[]>(`/customers/${id}/subscriptions`, services.of(req)).catch(unavailable);
     const requests = await customer.get<Json[]>(`/customers/${id}/subscription-requests`, services.of(req)).catch(unavailable);
     const reserved = subscriptions.some((s) => s.offered && s.credits) ? await reservedBy(services, req, id) : new Set<string>();

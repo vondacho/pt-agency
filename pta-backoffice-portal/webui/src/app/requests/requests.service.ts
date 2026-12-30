@@ -19,6 +19,8 @@ export interface ToHandOver {
   /** absent for another business */
   customerId?: string | null;
   customerName?: string | null;
+  /** their account is closed: who they were is the owner's to know */
+  former?: boolean;
   email?: string | null;
   articleName: string;
   /** in the currency's minor unit */

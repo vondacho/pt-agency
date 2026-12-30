@@ -43,6 +43,11 @@ public interface ArticleCatalogue {
      */
     record SessionTerms(String name, Map<String, String> names, Integer cancellationHours) {
         public static final SessionTerms UNKNOWN = new SessionTerms(null, Map.of(), null);
+
+        /** A session's title in the language, when it is the article's name; one of the session's own stays as written. */
+        public String title(String title, String language) {
+            return name != null && name.strip().equalsIgnoreCase(title.strip()) ? names.getOrDefault(language, title) : title;
+        }
     }
 
     /** Fails like {@link #termsOf}. */

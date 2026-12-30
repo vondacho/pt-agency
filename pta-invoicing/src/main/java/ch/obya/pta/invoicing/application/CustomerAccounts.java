@@ -20,6 +20,12 @@ public interface CustomerAccounts {
 
     Uni<Eligibility> eligibility(UUID customer, UUID article, LocalDate from);
 
+    /**
+     * Fails with {@code InvoicingProblem.AccountClosed} when the customer's account is closed: nothing is sold to them.
+     * Lets them pay when pta-customer does not say.
+     */
+    Uni<Void> open(UUID customer);
+
     /** The customer's email address, if known. */
     Uni<Optional<String>> email(UUID customer);
 

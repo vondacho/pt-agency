@@ -20,6 +20,11 @@ Feature: Who comes to a session
     Then he reads the address and how to get in
     And he can show the venue on the map
 
+  Scenario: A client who left since
+    Given Alice closed her account
+    When Marco opens yesterday's Small group HIIT
+    Then he reads that a former client came, and not that it was Alice
+
   Scenario: The clients cannot be read
     Given the clients cannot be read
     When Marco opens tomorrow's Mobility & stretching

@@ -129,7 +129,23 @@ public class AnamnesisResource {
                 input.notes()), input.coach(), input.reviewNotes(), input.read()).map(AnamnesisView::of);
     }
 
-    /** Erases every version (consent withdrawn, or the client leaves the business). */
+    /** @param before what the client sent since stays; default: now */
+    public record ClosureInput(Instant before) {
+    }
+
+    /**
+     * The client's account was closed (pta-customer, which may not read what it erases): erases every version sent until
+     * then. Asked again, it finds nothing more.
+     */
+    @POST
+    @Path("/customers/{customer}/closure")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @ResponseStatus(204)
+    public Uni<Void> close(@RestPath UUID customer, ClosureInput input) {
+        return service.close(customer, input == null || input.before() == null ? Instant.now() : input.before());
+    }
+
+    /** Erases every version (consent withdrawn). */
     @DELETE
     @Path("/customers/{customer}/anamnesis")
     @ResponseStatus(204)
