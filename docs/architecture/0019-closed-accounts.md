@@ -33,6 +33,16 @@ what the client may want back (a pass still valid), and what others hold (a gift
 - A seat given up too late to be given back is free, and nobody moves up from the waiting list, as for any late
   cancellation.
 - What was bought to open online is out of reach while the account is closed.
-- **The name is not erased yet**: this comes next, two years after the closing; no account can be due before.
-- Stripe keeps its own record of the payments, with the e-mail address, and the backups theirs for their time.
+- **Two years later (`pta.closure.kept`), who they were is erased**, each day, unless the account was opened again:
+  - in pta-customer, at once: name, birth date, contact details, addresses, notes, language; then their name on the gifts and
+    invitations they sent, and the words of the gifts they sent and received;
+  - in pta-booking, where they live and the notes of their personal trainings; in pta-training, their programmes
+    (`POST …/erasure`, pta-customer's only). Who does not answer is asked again the next day.
+
+  Their id stays on what they bought and booked, so that the figures do not change: the owner too reads "Former client". There
+  is no way back (`AccountErased`): who signs in later signs up as anyone new, and the new client replaces the old one on
+  their sign-in account.
+- What the platform does not erase: their sign-in account, theirs and good for other businesses; the payments as Stripe
+  keeps them, with the e-mail address; the backups, for their time; the keyed hash of an address once invited, which says
+  no name ([0011](0011-invitations-and-emails.md)).
 - Someone may ask to be erased earlier: it is their right, and still done by hand.

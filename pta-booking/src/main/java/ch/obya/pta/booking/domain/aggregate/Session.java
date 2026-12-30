@@ -372,6 +372,18 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         return state.bookings.stream().filter(it -> it.id().equals(this.id, participant)).findFirst();
     }
 
+    /** Where an appointment was, once its client is to be forgotten and it was at their home. */
+    private static final Location SOMEONES_HOME = new Location("–");
+
+    /** Of an appointment: where its client lives, and what was noted, are no longer known; whether that changes it. */
+    public boolean anonymous() {
+        if (appointment == null) return false;
+        var place = appointment.format() == ch.obya.pta.booking.domain.vo.Format.HOME ? SOMEONES_HOME : state.location();
+        if (state.note() == null && place.equals(state.location())) return false;
+        state = state.toBuilder().location(place).note(null).build();
+        return true;
+    }
+
     public Session.Modifier modify() {
         return this.new Modifier();
     }

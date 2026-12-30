@@ -230,8 +230,8 @@ console pta-admin-portal.
 | `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www, backoffice, workspace | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
 | `PTA_TENANT_IMPORT_DIR` | tenant | see [pta-tenant/README.md](pta-tenant/README.md) |
 | `PTA_TENANT_LEGACY` | customer, invoicing (and the MongoDB builds) | the business of the messages that name none, and of the MongoDB data stored before tenants (default `unnamed-business`) |
-| `PTA_TRAINING_URL` | www, customer | base URL of pta-training (participants' training profiles; pta-customer: to have them erased when an account is closed) |
-| `PTA_BOOKING_URL` | customer | base URL of pta-booking (the sessions cancelled when an account is closed) |
+| `PTA_TRAINING_URL` | www, customer | base URL of pta-training (participants' training profiles; pta-customer: to have them erased when an account is closed, and the programmes two years later) |
+| `PTA_BOOKING_URL` | customer | base URL of pta-booking (the sessions cancelled when an account is closed; two years later, where the client lived) |
 | `PTA_INVOICING_URL`, `PTA_WWW_PUBLIC_URL` | www | base URL of pta-invoicing; pta-customers-portal's public URL, where Stripe sends participants back |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_WEBHOOK_SECRET`, `PTA_PAYMENT_FEE_PERCENT`, `PTA_PAYMENT_OWN_ACCOUNT_BUSINESS` | invoicing | online payment, each business on its own Stripe account (Stripe Connect), in its currency (pta-tenant's), see [pta-invoicing/README.md](pta-invoicing/README.md) |
 | `PTA_MAP_TILES_URL`, `PTA_MAP_ATTRIBUTION`, `PTA_MAP_COUNTRIES` | www, coach, backoffice | the map server's tiles (`https://…/{z}/{x}/{y}.png`), who made the map (HTML) and the countries it covers (`CH,LI`; `none`: no map); default swisstopo's. See [Maps](#maps) |

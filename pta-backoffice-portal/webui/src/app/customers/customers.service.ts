@@ -9,6 +9,8 @@ export interface CustomerRow {
   email?: string;
   phone?: string;
   city?: string;
+  /** who they were is erased, long after they left: no name any more */
+  former?: boolean;
 }
 
 export interface Address {
@@ -59,7 +61,7 @@ export interface CustomerDetail {
   requests: RequestRow[];
   /** the account is closed; absent while it is open */
   closed?: { by: 'CLIENT' | 'OWNER'; at?: string };
-  /** their account is closed, and who they were is the owner's to know */
+  /** their account is closed, and who they were is the owner's to know; with {@code closed}: not even theirs any more, being erased */
   former?: boolean;
 }
 

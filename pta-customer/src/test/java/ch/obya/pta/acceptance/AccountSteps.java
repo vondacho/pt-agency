@@ -184,8 +184,7 @@ public class AccountSteps {
     }
 
     private void a_minute_later() {
-        change(c -> new Closure(c.at(), c.by(), c.reopenedAt(), c.cancelled(), c.bookingTold(), c.trainingTold(), c.mailed(),
-                c.triedAt().minus(Duration.ofMinutes(1))));
+        change(c -> c.toBuilder().triedAt(c.triedAt().minus(Duration.ofMinutes(1))).build());
         service.settle().await().atMost(Duration.ofSeconds(30));
     }
 

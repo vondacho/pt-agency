@@ -34,3 +34,12 @@ Feature: Closing a client's account
     Scenario: Dana finds a former client
       When Dana looks at Emma, whose account Fabien closed
       Then she reads "Former client", and neither her name nor her e-mail address
+
+  Rule: Two years later, who they were is nobody's to know
+
+    Scenario: Fabien looks at who left long ago
+      When Fabien looks at the closed accounts
+      Then he finds a "Former client" among them
+      When he looks at the former client
+      Then he reads that who they were is erased, and still the card they had, 7 of its 10 sessions used
+      And he cannot open the account again

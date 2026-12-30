@@ -106,6 +106,17 @@ describe('the customers', () => {
       expect((await as(owner(), 'get', `/customers/${ALICE}`)).body).toMatchObject({ firstName: 'Alice', closed: { by: 'CLIENT' } });
     });
 
+    it('are nobody any more to the owner either, once erased', async () => {
+      const gone = { id: { id: ALICE }, closing: { by: 'CLIENT', at: '2024-06-30T10:00:00Z', erased: true } };
+      const nora = { ...customer(BOB, 'Nora', 'Fischer', 'nora@example.ch', 'Bern'), closing: { by: 'OWNER' } };
+      bo.stub.on('GET', '/customers', { json: [gone, nora] });
+      bo.stub.on('GET', `/customers/${ALICE}`, { json: gone });
+      expect((await as(owner(), 'get', '/customers?closed=true')).body.map((c: any) => [c.firstName, c.former])).toEqual([['Nora', undefined], [undefined, true]]);
+      expect((await as(owner(), 'get', '/customers?closed=true&q=alice')).body).toEqual([]);
+      expect((await as(owner(), 'get', `/customers/${ALICE}`)).body).toMatchObject({ id: ALICE, former: true, closed: { by: 'CLIENT' }, subscriptions: [] });
+      expect((await get(`/api/customers/${ALICE}`)).body).toEqual({ id: ALICE, former: true, subscriptions: [], requests: [] });
+    });
+
     it('had it closed, or opened again, by the owner only', async () => {
       const told = { closed: false, sessions: [{ given: 'PASS' }, { given: 'TOO_LATE' }], subscriptions: [{}], keptUntil: '2028-12-30' };
       bo.stub.on('GET', closure, { json: told });

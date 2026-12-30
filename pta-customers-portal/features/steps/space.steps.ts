@@ -3,6 +3,7 @@ import { Ensure, equals, includes, isPresent, not } from '@serenity-js/assertion
 import { actorCalled, actorInTheSpotlight, type Activity, Question, Wait } from '@serenity-js/core';
 import { By, Click, Enter, Navigate, PageElement, PageElements, Selected, Text, Value } from '@serenity-js/web';
 import { accounts } from './setup.ts';
+import { SignIn } from './signing-up.steps.ts';
 import { Button, Link, ThePage, TheRefusal, TheTitle } from './site.ts';
 
 const they = (...activities: Activity[]) => actorInTheSpotlight().attemptsTo(...activities);
@@ -154,6 +155,13 @@ Then('she is offered to open it again, where she would buy a pass', () => they(
 When('she opens it again', () => they(Navigate.to('/'), Wait.until(Button('Open my account again'), isPresent()), Click.on(Button('Open my account again'))));
 Then('she finds My space again', () => they(Wait.until(TheTitle(), equals('My space'))));
 Given("the business closed Emma's account", () => { /* in pta-customer's examples */ });
+// in pta-customer's examples
+Given('Emil closed his account three years ago', () => accounts.signOut('Emil'));
+When(/^(Emil) signs in$/, (person: string) => actorCalled(person).attemptsTo(Navigate.to('/login'), SignIn.as(person)));
+Then('he is welcomed as someone new, and nothing says that he had an account', () => they(
+  Wait.until(TheTitle(), equals('Welcome, Emil')),
+  Ensure.that(ThePage(), not(includes('closed'))),
+));
 When(/^(Emma) opens the site$/, (person: string) => actorCalled(person).attemptsTo(Navigate.to('/')));
 Then('she reads that only the business can open it again', () => they(
   Wait.until(TheTitle(), equals('Your account here is closed')),

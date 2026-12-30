@@ -145,6 +145,18 @@ public class AnamnesisResource {
         return service.close(customer, input == null || input.before() == null ? Instant.now() : input.before());
     }
 
+    /**
+     * The client closed their account long ago (pta-customer, which may not read what it erases): erases their programmes,
+     * and their training profile if there still is one. Asked again, it finds nothing more.
+     */
+    @POST
+    @Path("/customers/{customer}/erasure")
+    @ResponseStatus(204)
+    @APIResponse(responseCode = "204", description = "Forgotten")
+    public Uni<Void> forget(@RestPath UUID customer) {
+        return service.forget(customer);
+    }
+
     /** Erases every version (consent withdrawn). */
     @DELETE
     @Path("/customers/{customer}/anamnesis")

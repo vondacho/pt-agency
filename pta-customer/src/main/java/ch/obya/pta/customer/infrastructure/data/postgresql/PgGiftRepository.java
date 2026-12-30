@@ -69,6 +69,11 @@ public class PgGiftRepository implements GiftRepository {
     }
 
     @Override
+    public Uni<List<Gift>> usedBy(UUID customer) {
+        return gifts.list(business(), Where.of("data->>'usedBy' = ?", customer.toString()), LATEST_FIRST);
+    }
+
+    @Override
     public Uni<Long> countSentSince(Instant from) {
         return gifts.count(business(), Where.of("(data->>'sentAt')::timestamptz >= ?", at(from)));
     }

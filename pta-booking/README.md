@@ -51,6 +51,9 @@ booked until then, and the slots held but not paid. In time, the first in line g
 nothing is given back. pta-customer's to call only. Who closed their account books nothing (409 `AccountClosed`). See
 [the scenarios](src/test/resources/features/booking/close-an-account.feature).
 
+Two years later, `POST /participants/{id}/erasure` erases where the client lives and the notes of their personal trainings; the
+sessions stay ([the scenarios](src/test/resources/features/booking/erase-a-former-client.feature)).
+
 ## Telling the clients
 
 `ClientNews` says what a client is to be told by e-mail, which pta-customer writes: a session **cancelled**, **moved** (its

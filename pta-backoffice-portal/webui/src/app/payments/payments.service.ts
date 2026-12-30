@@ -21,6 +21,8 @@ export interface Payment {
   /** a client who has a page: neither another business, nor someone of the team */
   customerId?: string | null;
   payer?: string | null;
+  /** they left long ago: nobody knows any more who they were */
+  former?: boolean;
   /** a gift paid by a coach or the staff */
   team: boolean;
   articleName: string;

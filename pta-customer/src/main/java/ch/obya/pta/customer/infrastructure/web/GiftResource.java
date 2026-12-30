@@ -60,10 +60,9 @@ public class GiftResource {
 
         static GiftDto from(GiftService.Followed f) {
             var g = f.gift();
-            var person = f.customer() == null ? null : f.customer().state().person();
             return new GiftDto(g.id(), g.address(), g.giver(), g.language(), g.item(), g.createdAt(), g.sentAt(), g.expiresAt(),
                     g.state(Instant.now()).name(), g.mailed(), Math.max(0, Gift.MOST_SENDS - g.sends()), g.payment(), g.usedBy(),
-                    person == null ? null : person.firstName().content() + " " + person.lastName().content());
+                    f.customer() == null ? null : f.customer().fullName());
         }
     }
 

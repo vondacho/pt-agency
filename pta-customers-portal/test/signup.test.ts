@@ -88,6 +88,15 @@ describe('signing up', () => {
     expect(linked()).toHaveLength(0);
   });
 
+  it('signs up anew who was forgotten since they left, the old link replaced', async () => {
+    const back = s.as(ACCOUNT, { email: 'erin@example.test', email_verified: true, given_name: 'Erin', family_name: 'Novak', ...linkedTo({ 'fabien-gerard': ALICE }) });
+    s.stub.on('GET', `/customers/${ALICE}`, { json: { closing: { by: 'CLIENT' } } });
+    expect((await signUp(back)).status).toBe(409);
+    s.stub.on('GET', `/customers/${ALICE}`, { json: { closing: { by: 'CLIENT', erased: true } } });
+    expect((await signUp(back)).body).toEqual({ participant: NEW, known: false });
+    expect(linked()).toEqual([NEW]);
+  });
+
   it('refuses an incomplete profile or a missing header', async () => {
     expect((await signUp(erin, { birth: '1992-03-04', gender: 'FEMALE' })).status).toBe(400);
     const future = await signUp(erin, { ...PROFILE, birth: '2999-01-01' });

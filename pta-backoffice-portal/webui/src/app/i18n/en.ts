@@ -372,6 +372,7 @@ export const en = {
   customer: {
     former: "Former client",
     formerNote: "This client closed their account. Only the owner can see who they were.",
+    erasedNote: "This client closed their account over two years ago: who they were is erased for good. What they bought still counts in your figures.",
     closed: "Account closed",
     account: "Account",
     close: "Close the account…",

@@ -111,6 +111,11 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       return mockRequest.getRequest().getRequestURI().contains("-000000000007/") ? "Paul leaves, he had booked nothing" : "Emil leaves, his two sessions are cancelled"
+  'POST /participants/{id}/erasure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return "Emil is forgotten"
   'GET /participants/{id}/reserved-subscriptions':
     delay: 0
     dispatcher: GROOVY

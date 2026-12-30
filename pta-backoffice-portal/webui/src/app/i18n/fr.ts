@@ -373,6 +373,7 @@ export const fr: Messages = {
   customer: {
     former: "Ancien client",
     formerNote: "Ce client a fermé son compte. Seul le propriétaire voit de qui il s’agissait.",
+    erasedNote: "Ce client a fermé son compte il y a plus de deux ans : son identité est effacée définitivement. Ses achats comptent toujours dans vos chiffres.",
     closed: "Compte fermé",
     account: "Compte",
     close: "Fermer le compte…",

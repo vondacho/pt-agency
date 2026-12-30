@@ -97,7 +97,7 @@
               @else if (i.address) { {{ i.address }} }
               @else { <span class="muted">{{ t('invitations.forgotten') }}</span> }
             </td>
-            <td>{{ i.inviter }} <span class="muted">{{ t(kinds[i.inviterKind]) }}</span></td>
+            <td>{{ inviter(i) }} <span class="muted">{{ t(kinds[i.inviterKind]) }}</span></td>
             <td>{{ moment(i.sentAt) }}</td>
             <td>
               @switch (i.state) {

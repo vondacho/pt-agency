@@ -121,9 +121,11 @@ asks, invites and offers nothing (409 `AccountClosed`), and is told by `closing`
   seconds at most, then each minute (`settle-closures`) until both answered (`settled`).
 - Once pta-booking answered, one e-mail tells the client what was cancelled, what is kept and until when, and how to come
   back.
-- The name and contact details are kept two years (`pta.closure.kept`). See
+- The name and contact details are kept two years (`pta.closure.kept`), then erased each day (`forget-former-clients`), here,
+  on what the client offered, in pta-booking and in pta-training. `closing` then says `erased`, there is no name any more, and
+  the account neither changes nor opens again (409 `AccountErased`); the passes stay. See
   [0019](../docs/architecture/0019-closed-accounts.md) and
-  [the scenarios](src/test/resources/features/accounts/close-an-account.feature).
+  [the scenarios](src/test/resources/features/accounts).
 
 ## Tests
 

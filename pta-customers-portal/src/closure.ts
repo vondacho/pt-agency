@@ -8,20 +8,27 @@ import { articleNames, UNNAMED } from './shop.ts';
 type Json = Record<string, any>;
 type ParticipantOf = (req: Request, res: Response) => Promise<Participant>;
 
-/** By whom the participant's account here was closed; undefined while it is open, and when pta-customer does not say. */
-export async function closedBy(services: Services, req: Request, participant: string): Promise<'CLIENT' | 'OWNER' | undefined> {
-  return services.customer.get<Json>(`/customers/${participant}`, services.of(req)).then((c) => c.closing?.by, () => undefined);
+/** How the participant's account here was closed. {@code erased}: long ago, nobody knows any more whose it was. */
+export interface Closing { by: 'CLIENT' | 'OWNER'; erased?: true }
+
+/** Undefined while the account is open. */
+export async function closingOf(services: Services, req: Request, participant: string): Promise<Closing | undefined> {
+  return (await services.customer.get<Json>(`/customers/${participant}`, services.of(req))).closing;
 }
 
 /** What a closed account may still do: open again, sign up for nothing, look at what a link offers. */
 const STILL_POSSIBLE = /^\/(me\/(participant|session\/refresh|closure)|(gifts|invitations)\/lookup)$/;
 
-/** A closed account changes nothing: the health answers erased with it, for one, are not to be sent again. */
+/**
+ * A closed account changes nothing: the health answers erased with it, for one, are not to be sent again. Whose it was
+ * long ago is a client no more.
+ */
 export function openAccountsOnly(services: Services, participantOf: ParticipantOf) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (req.method === 'GET' || req.method === 'HEAD' || STILL_POSSIBLE.test(req.path)) return next();
     const id = (await participantOf(req, res)).id();
-    if (id && await closedBy(services, req, id)) throw refused(409, 'AccountClosed');
+    const closing = id ? await closingOf(services, req, id).catch(() => undefined) : undefined;
+    if (closing) throw closing.erased ? refused(403, 'NotLinked') : refused(409, 'AccountClosed');
     next();
   };
 }

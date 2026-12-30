@@ -22,12 +22,12 @@ describe('CustomerPage', () => {
   });
   afterEach(() => http.verify());
 
-  async function render(owner: boolean) {
+  async function render(owner: boolean, client: object = alice) {
     const fixture = TestBed.createComponent(CustomerPage);
     fixture.componentRef.setInput('id', 'c1');
     fixture.detectChanges();
     http.expectOne('/api/me').flush({ name: 'x', staff: true, owner });
-    http.expectOne('/api/customers/c1').flush(alice);
+    http.expectOne('/api/customers/c1').flush(client);
     await settle();
     fixture.detectChanges();
     return { fixture, page: fixture.nativeElement as HTMLElement };
@@ -54,6 +54,15 @@ describe('CustomerPage', () => {
     await show();
     expect(button(page, 'Offer a free session')).toBeUndefined();
     expect(button(page, 'Open the account again')).toBeDefined();
+  });
+
+  it('shows what a forgotten client bought, and nothing to open again', async () => {
+    const { page } = await render(true, { ...alice, firstName: undefined, lastName: undefined, former: true, closed: { by: 'CLIENT', at: '2024-06-30T10:00:00Z' } });
+    expect(page.querySelector('h1')!.textContent!.trim()).toBe('Former client');
+    expect(page.querySelectorAll('td.num')).toHaveLength(2);
+    expect(page.textContent).toContain('erased for good');
+    expect(button(page, 'Open the account again')).toBeUndefined();
+    expect(page.textContent).not.toContain('undefined');
   });
 
   it('offers a free session to the owner only', async () => {

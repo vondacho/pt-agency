@@ -40,6 +40,11 @@ public class ClientBookingsAdapter implements ClientBookings {
         return client.close(id.id(), new Closing(before)).onFailure().transform(ClientBookingsAdapter::unavailable);
     }
 
+    @Override
+    public Uni<Void> forget(CustomerId id) {
+        return client.forget(id.id()).onFailure().transform(ClientBookingsAdapter::unavailable);
+    }
+
     private static Throwable unavailable(Throwable f) {
         return CustomerProblem.ServiceUnavailable.toException("pta-booking", f.getMessage()).get();
     }
@@ -47,15 +52,21 @@ public class ClientBookingsAdapter implements ClientBookings {
     public record Closing(Instant before) {
     }
 
-    @Path("/participants/{id}/closure")
+    @Path("/participants/{id}")
     @RegisterClientHeaders(TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "booking")
     @RegisterProvider(CallerSignature.class)
     public interface BookingClient {
         @GET
+        @Path("/closure")
         Uni<List<Booking>> wouldLose(@RestPath UUID id);
 
         @POST
+        @Path("/closure")
         Uni<List<Booking>> close(@RestPath UUID id, Closing closing);
+
+        @POST
+        @Path("/erasure")
+        Uni<Void> forget(@RestPath UUID id);
     }
 }

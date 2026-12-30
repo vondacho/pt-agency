@@ -436,8 +436,10 @@ PostgreSQL node → Load Alerts: disk and memory over 80 %).
 4. GitHub, for the check from the outside:
    ```sh
    sed -n 's/^PTA_NTFY_TOPIC=//p' .env/secrets/pta-watch.env | tr -d '\n' | gh secret set PTA_NTFY_TOPIC
-   gh variable set PTA_WATCH_ADDRESSES --body "https://$PTA_AUTH_HOST/.well-known/openid-configuration https://$PTA_WWW_HOST/ https://$PTA_OFFICE_HOST/ https://$PTA_COACH_HOST/ https://$PTA_CONSOLE_HOST/ https://$JCLOUD_HOST/pta-watch/alive"
+   gh variable set PTA_WATCH_ADDRESSES --body "https://$PTA_AUTH_HOST/.well-known/openid-configuration https://<site of a business>/ https://<its back office>/ https://<its coaches' portal>/ https://$PTA_CONSOLE_HOST/ https://$JCLOUD_HOST/pta-watch/alive"
    ```
+   The three in the middle are those of one of the businesses, as in the console. `$PTA_WWW_HOST` and the like belong to none
+   and answer 404: the check would always fail.
 5. After `scripts/deploy-services.sh pta-watch`: `kubectl exec deploy/pta-watch -- node dist/watch.mjs test`, and Actions → watch →
    Run workflow.
 
@@ -456,7 +458,7 @@ in its Secret, the services' main key in theirs. Who is allowed: `pta.callers.�
 | console | pta-tenant (registers the businesses), the fees of pta-invoicing |
 | sign-in pages (`pta-login`) | pta-tenant, the brands |
 | pta-booking | pta-customer, pta-shopping |
-| pta-customer | pta-shopping, pta-tenant; when an account is closed, pta-booking and pta-training, for that only |
+| pta-customer | pta-shopping, pta-tenant; when an account is closed, and two years later, pta-booking and pta-training, for that only |
 | pta-invoicing | the five others |
 | Stripe | `/webhooks/stripe` of pta-invoicing, without a key: with its own signature |
 

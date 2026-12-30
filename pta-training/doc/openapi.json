@@ -1426,6 +1426,34 @@
         "tags" : [ "Anamnesis Resource" ]
       }
     },
+    "/customers/{customer}/erasure" : {
+      "post" : {
+        "parameters" : [ {
+          "name" : "customer",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/UUID"
+          }
+        }, {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Forgotten"
+          }
+        },
+        "summary" : "Forget",
+        "tags" : [ "Anamnesis Resource" ]
+      }
+    },
     "/customers/{customer}/exercises" : {
       "get" : {
         "parameters" : [ {

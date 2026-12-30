@@ -373,6 +373,7 @@ export const es: Messages = {
   customer: {
     former: "Antiguo cliente",
     formerNote: "Este cliente cerró su cuenta. Solo el propietario ve quién era.",
+    erasedNote: "Este cliente cerró su cuenta hace más de dos años: su identidad se ha borrado definitivamente. Sus compras siguen contando en tus cifras.",
     closed: "Cuenta cerrada",
     account: "Cuenta",
     close: "Cerrar la cuenta…",

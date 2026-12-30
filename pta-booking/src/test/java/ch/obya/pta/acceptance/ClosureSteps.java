@@ -1,20 +1,32 @@
 package ch.obya.pta.acceptance;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.DayOfWeek;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 import jakarta.inject.Inject;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+
+import ch.obya.pta.booking.Tenancy;
+import ch.obya.pta.booking.domain.aggregate.Session;
+import ch.obya.pta.booking.domain.repository.SessionRepository;
+import ch.obya.pta.booking.domain.vo.SessionId;
+import ch.obya.pta.common.tenant.TenantId;
+import ch.obya.pta.common.tenant.Tenants;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
@@ -28,6 +40,10 @@ public class ClosureSteps {
     World world;
     @Inject
     PlanningSteps planning;
+    @Inject
+    SessionRepository sessions;
+    @Inject
+    Tenants tenants;
 
     /** the client the scenario speaks of, and what pta-booking answered */
     private String client = "Alice";
@@ -136,6 +152,76 @@ public class ClosureSteps {
     @Then("the booking is refused: her account is closed")
     public void is_refused() {
         world.answer().then().statusCode(409).body("code", equalTo("AccountClosed"));
+    }
+
+    // --- long after
+
+    /** As the client books it on the site, then pays; 41 weeks ahead, where no other scenario books. */
+    @Given("{person} has had a personal training at her home, Rue du Lac 3")
+    @Given("{person} has had a personal training at his home, Rue du Lac 3")
+    public void has_trained_at_home(String person) {
+        client = person;
+        var training = new HashMap<>(training(person));
+        training.putAll(Map.of("format", "HOME", "address", "Rue du Lac 3", "postcode", "1003", "start", MONDAY.plusWeeks(41) + "T18:00:00"));
+        world.speakOf(world.business().body(training).post("/appointments/holds").then().statusCode(201).extract().<String>path("id"));
+        world.business().body(Map.of("participant", World.id(person), "payment", "home-" + world.session()))
+                .post("/appointments/{id}/confirm", world.session()).then().statusCode(200).body("location", equalTo("Rue du Lac 3, 1003"));
+    }
+
+    @Given("the business noted {string} on it")
+    public void noted(String note) {
+        change(session -> session.modify().annotate(note).done());
+        world.business().queryParam("appointments", true).get("/sessions/{id}/details", world.session()).then().statusCode(200).body("note", equalTo(note));
+    }
+
+    @When("pta-booking is told that {person} is to be forgotten")
+    public void to_be_forgotten(String person) {
+        world.listen();
+        world.business().post("/participants/{id}/erasure", World.id(person)).then().statusCode(204);
+    }
+
+    @Then("the session still counts, with {person} in it")
+    public void still_counts(String person) {
+        assertThat(planning.statusOf(person, world.session())).isEqualTo("DONE");
+    }
+
+    @Then("nothing says where she lived")
+    public void not_where() {
+        assertThat(stored()).doesNotContain("Rue du Lac");
+        world.business().get("/sessions/{id}", world.session()).then().statusCode(200).body("format", equalTo("HOME"));
+        // nobody is told of it: neither the client nor the coach
+        assertThat(world.announced("ClientNews")).isEmpty();
+    }
+
+    @Then("nothing says where she lived, nor what was noted")
+    public void nor_what() {
+        not_where();
+        assertThat(stored()).doesNotContain("Martin");
+    }
+
+    @Then("the class still says where it is")
+    public void still_where() {
+        world.business().get("/sessions/{id}", world.session()).then().statusCode(200).body("location", equalTo("City park"));
+    }
+
+    @Then("the session still says where Bob lives")
+    public void still_where_bob_lives() {
+        world.business().get("/sessions/{id}", world.session()).then().statusCode(200).body("location", equalTo("Rue du Lac 3, 1003"));
+    }
+
+    /** The slot is for the next scenario to book. */
+    @After("@closed-accounts")
+    public void free_again() {
+        List.of("Alice", "Bob").forEach(person -> world.business().body(Map.of()).post("/participants/{id}/closure", World.id(person)));
+    }
+
+    private String stored() {
+        return world.business().queryParam("appointments", true).get("/sessions/{id}/details", world.session()).then().statusCode(200).extract().asString();
+    }
+
+    private void change(Consumer<Session> change) {
+        tenants.run(TenantId.of(Tenancy.FABIEN), () -> sessions.findOne(new SessionId(UUID.fromString(world.session())))
+                .invoke(change).flatMap(session -> sessions.save(session, List.of()))).await().atMost(Duration.ofSeconds(10));
     }
 
     private void told(Instant before) {

@@ -66,6 +66,13 @@ public class MongoCustomerRepositoryAdapter implements CustomerRepository {
     }
 
     @Override
+    public Uni<List<Closing>> closuresToForget(java.time.Instant before) {
+        return MongoCustomerEntity.<MongoCustomerEntity>find(Filters.and(Filters.lt("closure.at", before),
+                        Filters.eq("closure.reopenedAt", null), Filters.ne("closure.forgotten", true))).list()
+                .map(l -> l.stream().map(e -> new Closing(e.tenantId, new CustomerId(java.util.UUID.fromString(e.id)))).toList());
+    }
+
+    @Override
     public Uni<Boolean> knows(String address) {
         var same = Filters.regex("email", "^" + java.util.regex.Pattern.quote(address) + "$", "i");
         return MongoCustomerEntity.count(tenant.filter(same)).map(n -> n > 0);

@@ -1,6 +1,6 @@
 import type { Router } from 'express';
 import { relayDetail, uuid } from '@pta/portal-kit';
-import type { FormerClients } from './former.ts';
+import { type FormerClients, isNobody } from './former.ts';
 import { inBusiness, type Json, named, type Services } from './services.ts';
 
 /** A gift paid by a coach or the staff: pta-invoicing derives its payer's id from their account (a UUID made from a name, version 3). */
@@ -22,7 +22,7 @@ export function orderRoutes(api: Router, services: Services, former: FormerClien
     const owner = await former.isOwner(req, res);
     res.json(orders.map((o) => {
       const known = byId.get(o.customer);
-      const gone = known?.closing != null && !owner;
+      const gone = isNobody(known, owner);
       const c = gone ? undefined : known;
       return {
         ...(gone ? { former: true } : {}),
@@ -46,6 +46,7 @@ export function orderRoutes(api: Router, services: Services, former: FormerClien
         id: o.id, paidAt: o.paidAt,
         // a client who has a page; another business, a coach and the staff have none
         customerId: c ? o.customer : null,
+        ...(isNobody(c, true) ? { former: true } : {}),
         payer: o.buyer != null ? o.buyerName : (c && `${c.firstName?.content ?? ''} ${c.lastName?.content ?? ''}`.trim()) || null,
         team: o.gift != null && paidWithAccount(o.customer),
         articleName: o.articleName, amount: o.amount, currency: o.currency,

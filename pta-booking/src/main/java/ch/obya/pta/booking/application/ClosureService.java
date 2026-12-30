@@ -1,6 +1,7 @@
 package ch.obya.pta.booking.application;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -87,6 +88,28 @@ public class ClosureService {
                     var booking = session == null ? null : session.findBooking(participant).filter(b -> b.bookedAt().isBefore(before)).orElse(null);
                     if (booking == null) return Uni.createFrom().<Lost>nullItem();
                     return bookings.leave(session, participant, cancellationHours).map(given -> new Lost(session, booking.subscription(), given));
+                })
+                .onFailure(BookingService::changedMeanwhile).retry().atMost(RETRIES);
+    }
+
+    /**
+     * Erases what tells who the participant was, their account being closed for long (pta-customer says so): where they
+     * live, and what was noted on their appointments. The sessions stay, and nobody is told. Asked again, nothing changes.
+     */
+    public Uni<Void> forget(ParticipantId participant) {
+        return sessions.findBookedBy(participant, LocalDate.EPOCH)
+                .flatMap(all -> Multi.createFrom().iterable(all)
+                        .filter(s -> s.appointment() != null)
+                        .onItem().transformToUniAndConcatenate(s -> anonymous(s.id()))
+                        .collect().asList())
+                .replaceWithVoid();
+    }
+
+    private Uni<Void> anonymous(SessionId id) {
+        return Uni.createFrom().deferred(() -> sessions.findOne(id))
+                .flatMap(session -> {
+                    if (session == null || !session.anonymous()) return Uni.createFrom().voidItem();
+                    return sessions.save(session, List.of());
                 })
                 .onFailure(BookingService::changedMeanwhile).retry().atMost(RETRIES);
     }
