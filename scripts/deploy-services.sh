@@ -7,7 +7,9 @@
 #
 # [module ...]  nats, pta-tenant, pta-shopping, pta-training, pta-customer, pta-booking, pta-invoicing,
 #               pta-customers-portal, pta-backoffice-portal, pta-coaches-portal, pta-admin-portal; default all, in that
-#               order (NATS first: the services that publish or consume connect at start; the portals last)
+#               order (NATS first: the services that publish or consume connect at start; the portals last).
+#               network: who may reach whom (deploy/<instance>/network.yaml), only when named, from a machine whose
+#               kubeconfig sees the whole cluster; then scripts/check-network.sh
 #
 # Environment (besides KUBECONFIG, PTA_NAMESPACE, PTA_INSTANCE, PTA_INSTANCE_ENV: see scripts/k8s-lib.sh):
 #   PTA_IMAGE_TAG  one image tag for every service; default each one's last successful ci-<x> run on main
@@ -32,7 +34,7 @@ load_instance
 modules=("$@")
 [[ ${#modules[@]} -gt 0 ]] || modules=("${all[@]}")
 for module in "${modules[@]}"; do
-  [[ " ${all[*]} " == *" $module "* ]] || { echo "unknown module $module (one of: ${all[*]})" >&2; exit 1; }
+  [[ " ${all[*]} network " == *" $module "* ]] || { echo "unknown module $module (one of: ${all[*]} network)" >&2; exit 1; }
 done
 
 values=$(mktemp -d)
@@ -42,6 +44,14 @@ for file in "$instance"/*.yaml; do render "$file" >"$values/${file##*/}"; done
 k8s_init
 
 for module in "${modules[@]}"; do
+  if [[ $module == network ]]; then
+    echo "--- network"
+    PTA_INGRESS_FROM=$(ingress_from)
+    export PTA_INGRESS_FROM
+    render "$instance/network.yaml" | kubectl -n "$namespace" apply -f -
+    echo "Now scripts/check-network.sh; to take the rules away: kubectl -n $namespace delete networkpolicy -l app.kubernetes.io/part-of=pta"
+    continue
+  fi
   if [[ $module == nats ]]; then
     echo "--- pta-nats (nats/nats $nats_chart_version)"
     check_secret pta-nats "$root/deploy/secrets/pta-nats.example.env"
