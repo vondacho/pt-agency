@@ -8,6 +8,7 @@ import {
   languagesOf,
   mapSettings,
   Memberships,
+  pagePolicy,
   platformRoles,
   portalApp,
   problem,
@@ -335,6 +336,31 @@ describe('sign-in', () => {
     const cookie = signIn.sessionCookie({ sub: 'u-2', name: 'Bob' }, ['staff']);
     const me = await request(app).get('/me').set('Cookie', cookie);
     expect(me.body).toMatchObject({ sub: 'u-2', roles: ['staff'] });
+  });
+});
+
+describe("a page's policy", () => {
+  it('runs the scripts written in the page as built, and no other', () => {
+    const policy = pagePolicy('<head><script>dark()</script></head><script src="main.js" type="module"></script>');
+    // echo -n 'dark()' | openssl dgst -sha256 -binary | base64
+    expect(policy).toContain("script-src 'self' 'sha256-fNefTR34fI4AKL70MFDWngBjZzPD/E9oLjTl18ee/nA=';");
+    expect(policy).toContain("frame-ancestors 'none'");
+  });
+
+  it('shows the pictures of the map server, wherever it is', () => {
+    expect(pagePolicy('', 'https://tiles.example/{z}/{x}/{y}.png?key=k')).toContain("img-src 'self' data: blob: https://tiles.example;");
+    expect(pagePolicy('', 'https://{s}.tiles.example/{z}/{x}/{y}.png')).toContain('blob: https://*.tiles.example;');
+    expect(pagePolicy('', '')).toContain("img-src 'self' data: blob:;");
+  });
+
+  it('is not for the other answers, which run nothing', async () => {
+    const app = portalApp(false);
+    app.get('/drawing', (_req, res) => void res.type('image/svg+xml').send('<svg/>'));
+    app.get('/stricter', (_req, res) => void res.set('Content-Security-Policy', 'sandbox').end());
+    const { headers } = await request(app).get('/drawing');
+    expect(headers['content-security-policy']).toMatch(/^default-src 'none';.*frame-ancestors 'none'$/);
+    expect([headers['x-content-type-options'], headers['x-frame-options']]).toEqual(['nosniff', 'DENY']);
+    expect((await request(app).get('/stricter')).headers['content-security-policy']).toBe('sandbox');
   });
 });
 

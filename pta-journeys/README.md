@@ -12,6 +12,8 @@ of ours to pay on. What Stripe itself answers is checked apart, by
 They run each night and on demand (`.github/workflows/journeys.yml`), on a computer's screen; phones are checked portal by
 portal.
 
+A journey also fails when a page tried what its own policy refuses.
+
 ## Run them here
 
 They need what `scripts/dev-all.sh` needs (Java, Maven, Node 24, Docker with Compose v2), some 10 GB of memory, and its
