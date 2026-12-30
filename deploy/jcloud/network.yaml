@@ -1,0 +1,172 @@
+# Who may reach each service and NATS inside the cluster; everybody else is stopped by the network, whatever they say.
+#   scripts/deploy-services.sh network                                    applies it, never with the other modules
+#   scripts/check-network.sh                                              says whether the cluster really stops a stranger
+#   kubectl -n pta delete networkpolicy -l app.kubernetes.io/part-of=pta  takes it away, at once
+# A pod no rule names is open: the portals and Zitadel, which are public. The health checks (port 9000) are the node's
+# own, which always passes. The callers are also those of pta.callers.allowed in each service: keep both alike.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pta-tenant
+  labels: { app.kubernetes.io/part-of: pta }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: pta-tenant }
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{ port: 8080 }]
+      from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customers-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-backoffice-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-coaches-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-admin-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customer }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-invoicing }
+        # the sign-in pages, for the businesses' brands
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: pta-zitadel, app.kubernetes.io/component: login }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pta-shopping
+  labels: { app.kubernetes.io/part-of: pta }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: pta-shopping }
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{ port: 8080 }]
+      from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customers-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-backoffice-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-coaches-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-booking }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customer }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-invoicing }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pta-training
+  labels: { app.kubernetes.io/part-of: pta }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: pta-training }
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{ port: 8080 }]
+      from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customers-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-backoffice-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-coaches-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-invoicing }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pta-customer
+  labels: { app.kubernetes.io/part-of: pta }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: pta-customer }
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{ port: 8080 }]
+      from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customers-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-backoffice-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-coaches-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-booking }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-invoicing }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pta-booking
+  labels: { app.kubernetes.io/part-of: pta }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: pta-booking }
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{ port: 8080 }]
+      from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customers-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-backoffice-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-coaches-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-invoicing }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pta-invoicing
+  labels: { app.kubernetes.io/part-of: pta }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: pta-invoicing }
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{ port: 8080 }]
+      from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customers-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-backoffice-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-coaches-portal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-admin-portal }
+    # Stripe's notifications come through ingress-nginx, which deploy-services.sh finds: its namespace, or its addresses
+    # when it runs on its node's own network
+    - ports: [{ port: 8080 }]
+      from: [{ podSelector: { matchLabels: { app.kubernetes.io/name: ingress-nginx } } }${PTA_INGRESS_FROM:-}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pta-nats
+  labels: { app.kubernetes.io/part-of: pta }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: nats, app.kubernetes.io/instance: pta-nats }
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{ port: 4222 }]
+      from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-booking }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-customer }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-invoicing }
+    # what waits to be delivered, for the alerts
+    - ports: [{ port: 8222 }]
+      from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-watch }

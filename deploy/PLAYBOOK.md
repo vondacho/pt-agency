@@ -474,8 +474,8 @@ scripts/deploy-services.sh pta-tenant pta-shopping pta-training pta-customer pta
 scripts/deploy-services.sh pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal
 ```
 
-Then the sign-in pages, with the image that knows its key (section 12). The services still answer everybody
-(`PTA_CALLERS: tell` in `jcloud/services.yaml`), and say who should not be 🔎:
+Then the sign-in pages, with the image that knows its key (section 12). With `PTA_CALLERS: tell` in
+`jcloud/services.yaml`, the services answer everybody meanwhile, and say who should not be 🔎:
 
 ```sh
 for m in tenant shopping training customer booking invoicing; do
@@ -494,11 +494,65 @@ for m in tenant shopping training customer booking invoicing; do kubectl set env
 first), `refuse`. One portal's key
 cannot be changed alone: it is worked out from the main one.
 
+## 16. The network, and what is open to the outside
+
+Which pod may reach which: [`jcloud/network.yaml`](jcloud/network.yaml), one file to read. Everybody else is stopped before
+the service hears anything. The portals and Zitadel are public and have no rule.
+
+**Applying it** ✏️, from this machine: it finds where Stripe's notifications come from, ingress-nginx, which GitHub's
+deployer may not see:
+
+```sh
+scripts/check-network.sh                        # before: "stranger -> …: open, not closed" everywhere, the rest ok
+scripts/deploy-services.sh network
+scripts/check-network.sh                        # after: "Everything is as it should be."
+```
+
+Then in Stripe's Dashboard, the webhook endpoint: resend a notification, which must be delivered (200).
+
+- **The stranger still finds everything open**: this cluster accepts such rules without enforcing them. That depends on its
+  network plugin (`kubectl -n kube-system get pods`: Calico, Cilium and Weave enforce them, Flannel alone does not). They do
+  no harm there, and the callers' keys still protect the services (section 15).
+- **Stripe's line is WRONG, or a notification fails**: `kubectl delete networkpolicy pta-invoicing`, at once; the others
+  stay. After ingress-nginx moves to another node, apply `network` again: its addresses change.
+- **Anything else is stopped that should not be**: `kubectl delete networkpolicy -l app.kubernetes.io/part-of=pta` takes all
+  the rules away, at once; nothing restarts.
+- `kubectl port-forward` still works, as it comes from the node.
+
+A new caller of a service goes in two places: `network.yaml`, and `pta.callers.allowed` of that service.
+
+**The dashboards** 🔎. Jelastic installed them, and none of these rules covers them. In a private window, open
+`https://$JCLOUD_HOST` followed by `/grafana`, `/jaeger`, `/prometheus`, `/kubernetes-dashboard`. Each must ask for a
+password or a token before it shows anything; Jaeger and Prometheus have none of their own. From here:
+
+```sh
+for d in grafana/ jaeger/ jaeger/api/services prometheus/api/v1/targets kubernetes-dashboard/; do
+  curl -s -o /dev/null -m 10 -L -w "$d %{http_code}\n" "https://$JCLOUD_HOST/$d"; done
+kubectl get ingress -A                          # which Ingress serves which path
+```
+
+`jaeger/api/services` or `prometheus/api/v1/targets` answering 200 is open to anybody: traces may name clients' ids, and
+Prometheus everything that runs. A password in front, on its Ingress ✏️:
+
+```sh
+ns=<its namespace>; ingress=<its name>
+htpasswd -c auth operator                       # asks for the password; keep it in the password manager
+kubectl -n $ns create secret generic dashboards-password --from-file=auth && rm auth
+kubectl -n $ns annotate ingress $ingress nginx.ingress.kubernetes.io/auth-type=basic \
+  nginx.ingress.kubernetes.io/auth-secret=dashboards-password nginx.ingress.kubernetes.io/auth-realm=Operhythm
+curl -s -o /dev/null -w '%{http_code}\n' "https://$JCLOUD_HOST/jaeger/api/services"      # 401
+```
+
+Undo: the same `annotate` with `auth-type-`, `auth-secret-` and `auth-realm-`, each name whole. Not on an Ingress that also serves
+`/kubernetes-dashboard`: its token and this password use the same header. An update of the add-on by Jelastic may take
+the annotations away: look again after one.
+
 ## Routine
 
 - **After each deployment**: section 1, then sign in once on the site concerned.
 - **Every week**: a backup of each database (section 8).
 - **Every Monday morning**: the watcher's e-mail came (section 14). It did not: that is the alert.
 - **Every month, once**: `kubectl exec deploy/pta-watch -- node dist/watch.mjs test`: the e-mail and the phone.
-- **Every month**: the certificates' dates, `helm list`, GitHub's Dependabot alerts.
+- **Every month**: `scripts/check-network.sh`, the dashboards' `curl` of section 16, the certificates' dates, `helm list`,
+  GitHub's Dependabot alerts.
 - **Before any upgrade of Zitadel or PostgreSQL**: a backup of its database.
