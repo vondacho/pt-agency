@@ -20,6 +20,9 @@ export function customerName(c: Json): string {
   return [c.firstName, c.lastName].filter((p) => p != null).map((p) => p.content).join(' ');
 }
 
+/** Who closed their account is nobody any more to a coach: {@code former} in place of their name. */
+export const isFormer = (c: Json) => c.closing != null;
+
 /** The Monday of the week of {@code date}. */
 export function mondayOf(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
@@ -63,6 +66,7 @@ export function agendaRoutes(api: Router, coachOf: (req: Request, res: Response)
     const id = b.participant?.id;
     try {
       const c = await customers.get<Json>(`/customers/${id}`, { tenant: business });
+      if (isFormer(c)) return { id, name: null, former: true, status: b.status, attendance: b.attendance ?? null, email: null, phone: null, notes: null };
       return { id, name: customerName(c), status: b.status, attendance: b.attendance ?? null,
         email: c.email?.address ?? null, phone: c.phone?.number ?? null, notes: c.notes ?? null };
     } catch {

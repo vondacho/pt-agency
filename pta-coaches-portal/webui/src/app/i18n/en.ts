@@ -152,6 +152,7 @@ export const en = {
     came: 'Came?',
     contact: 'Contact',
     notes: 'Notes',
+    former: "Former client",
     unknown: 'Unknown participant',
     didCome: 'Did {name} come?',
     theParticipant: 'the participant',

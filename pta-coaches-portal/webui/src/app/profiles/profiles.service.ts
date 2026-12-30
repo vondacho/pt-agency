@@ -38,6 +38,8 @@ export interface ClientProfile {
   customer: string;
   business: string;
   name?: string | null;
+  /** their account is closed: no name any more */
+  former?: boolean;
   email?: string | null;
   phone?: string | null;
   /** absent: the client has not filled it in */
@@ -49,6 +51,8 @@ export interface ClientProfile {
 export interface ToReview {
   customer: string;
   name?: string | null;
+  /** their account is closed: no name any more */
+  former?: boolean;
   submittedAt: string;
   doctorFirst: boolean;
 }

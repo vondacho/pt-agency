@@ -17,8 +17,8 @@ export interface Reward {
   from?: string | null;
   to?: string | null;
   /** none when they are no longer a client */
-  client?: { id: string; name: string } | null;
-  friend?: { id: string; name: string } | null;
+  client?: { id: string; name?: string; former?: boolean } | null;
+  friend?: { id: string; name?: string; former?: boolean } | null;
 }
 
 export interface RewardSettings {

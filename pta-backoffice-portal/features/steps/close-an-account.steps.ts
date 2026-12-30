@@ -1,0 +1,50 @@
+import { Given, Then, When } from '@cucumber/cucumber';
+import { contain, Ensure, equals, includes, isPresent, not } from '@serenity-js/assertions';
+import { type Activity, actorCalled, actorInTheSpotlight, Interaction, Task, Wait } from '@serenity-js/core';
+import { By, Click, Navigate, PageElement, PageElements, Text } from '@serenity-js/web';
+
+const CLIENTS: Record<string, string> = { Alice: '20000000-0000-0000-0000-00000000000a', Emma: '20000000-0000-0000-0000-00000000000f' };
+const Title = () => PageElement.located(By.css('main h1')).describedAs('the title of the page');
+const Button = (name: string) => PageElement.located(By.cssContainingText('[data-account] button', name)).describedAs(`the button "${name}"`);
+const TheAccount = () => Text.of(PageElement.located(By.css('[data-account]')).describedAs('what the page says of the account'));
+const ThePage = () => Text.of(PageElement.located(By.css('main')).describedAs('the page'));
+const TheNotice = () => Text.of(PageElement.located(By.css('.message[role=status]')).describedAs('what the page says'));
+const TheClients = () => Text.ofAll(PageElements.located(By.css('table.list tbody tr td:first-child a')).describedAs('the clients listed'));
+const they = (...activities: Activity[]) => actorInTheSpotlight().attemptsTo(...activities);
+
+const LookAt = (client: string) => Task.where(`#actor looks at ${client}`,
+  Navigate.to(`/customers/${CLIENTS[client]}`),
+  Wait.until(Title(), isPresent()));
+const LookAtTheClients = () => Task.where('#actor looks at the clients',
+  Navigate.to('/customers'),
+  Wait.until(TheClients(), contain('Fischer Nora')));
+
+/** What they were told before saying yes: the question is gone by then. */
+let said = '';
+const StartClosing = () => Task.where('#actor starts closing the account',
+  Click.on(Button('Close the account…')),
+  Wait.until(Button('Yes, close the account'), isPresent()),
+  Interaction.where('#actor reads what it changes', async (actor) => { said = await actor.answer(TheAccount()); }));
+
+Given(/^(Fabien) is looking at (Alice|Emma),/, (person: string, client: string) => actorCalled(person).attemptsTo(LookAt(client)));
+When(/^(Dana) looks at (Alice|Emma),/, (person: string, client: string) => actorCalled(person).attemptsTo(LookAt(client)));
+When('he closes her account', () => they(
+  StartClosing(), Click.on(Button('Yes, close the account')), Wait.until(TheNotice(), equals('The account is closed.'))));
+When('he starts closing her account, then keeps it open', () => they(StartClosing(), Click.on(Button('Keep it open'))));
+When('he opens her account again', () => they(Click.on(Button('Open the account again'))));
+
+Then('he was told that 2 sessions are cancelled, one of them too late to be given back', () => they(
+  Ensure.that(said, includes('2 coming sessions are cancelled. 1 is too late to be given back.'))));
+Then('Alice is no longer among the clients', () => they(LookAtTheClients(), Ensure.that(TheClients(), not(contain('Martin Alice')))));
+Then('Alice is still among the clients', () => they(LookAtTheClients(), Ensure.that(TheClients(), contain('Martin Alice'))));
+Then('she is among the closed accounts', () => they(
+  Click.on(PageElement.located(By.css('input[name=closed]')).describedAs('"Closed accounts"')),
+  Wait.until(TheClients(), contain('Martin Alice'))));
+Then('she cannot close her account', () => they(
+  Wait.until(Text.of(Title()), includes('Alice')),
+  Ensure.that(PageElement.located(By.css('[data-account]')).describedAs('what is done with the account'), not(isPresent()))));
+Then('he is told that it is open again', () => they(Wait.until(TheNotice(), equals('The account is open again.'))));
+Then('she reads {string}, and neither her name nor her e-mail address', (former: string) => they(
+  Wait.until(Text.of(Title()), equals(former)),
+  Ensure.that(ThePage(), not(includes('Rossi'))),
+  Ensure.that(ThePage(), not(includes('emma@example.ch')))));

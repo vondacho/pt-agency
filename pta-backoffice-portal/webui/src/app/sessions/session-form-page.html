@@ -138,7 +138,7 @@
         <tbody>
           @for (b of sortedBookings(); track b.participantId) {
             <tr>
-              <td><a [routerLink]="['/customers', b.participantId]">{{ b.participantName || b.participantId }}</a></td>
+              <td><a [routerLink]="['/customers', b.participantId]">{{ b.former ? t('customer.former') : b.participantName || b.participantId }}</a></td>
               <td>
                 <span class="badge" [class.is-ok]="b.status === 'DONE'" [class.is-caution]="b.status === 'WAITING'">{{ statusLabel(b.status) }}@if (b.position) { #{{ b.position }}}</span>
               </td>

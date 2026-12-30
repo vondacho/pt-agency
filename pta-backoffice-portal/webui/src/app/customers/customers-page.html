@@ -4,6 +4,9 @@
     <span>{{ t('customers.search') }}</span>
     <input type="search" [placeholder]="t('customers.searchPlaceholder')" (input)="search($any($event.target).value)">
   </label>
+  @if (auth.owner()) {
+    <label class="inline"><input type="checkbox" name="closed" [checked]="closed()" (change)="closed.set($any($event.target).checked)"> {{ t('customers.closed') }}</label>
+  }
   <a class="button" routerLink="/invitations">{{ t('invitations.title') }}</a>
   <a class="button" routerLink="/gifts">{{ t('gifts.title') }}</a>
   <a class="button" routerLink="/rewards">{{ t('rewards.title') }}</a>
@@ -14,7 +17,7 @@
 } @else if (customers.isLoading() && !customers.hasValue()) {
   <p class="muted">{{ t('common.loading') }}</p>
 } @else if (customers.hasValue() && customers.value().length === 0) {
-  <p class="empty">{{ q() ? t('customers.noMatch', { q: q() }) : t('customers.none') }}</p>
+  <p class="empty">{{ q() ? t('customers.noMatch', { q: q() }) : t(closed() ? 'customers.noneClosed' : 'customers.none') }}</p>
 } @else if (customers.hasValue()) {
   <p class="muted">{{ tp('customers.count', customers.value().length) }}</p>
   <table class="list">

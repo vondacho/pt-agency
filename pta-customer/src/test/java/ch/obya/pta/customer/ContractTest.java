@@ -164,7 +164,7 @@ class ContractTest {
         var here = MICROCKS.getRestMockEndpoint(API, VERSION) + "/customers/" + ALICE + "/closure";
         microcks.delete(here + "?by=OWNER").then().statusCode(204);
         change(ALICE, null);
-        var by = List.of("Alice closed her account", "Who Alice is, who closed her account").contains(example) ? "CLIENT"
+        var by = List.of("Alice closed her account", "Who Alice is, who closed her account", "Alice was a client too").contains(example) ? "CLIENT"
                 : List.of("The business closed Alice's account", "Who Alice is, whose account the business closed").contains(example) ? "OWNER" : null;
         if (by == null) return;
         for (var at : List.of(here, service + "customers/" + ALICE + "/closure")) {

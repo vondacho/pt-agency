@@ -113,6 +113,12 @@ describe('the programmes', () => {
     expect(ws.stub.received('GET', '/programs')[0].headers['x-pta-tenant']).toBe('lucia-nunez');
   });
 
+  it('are listed without the name of who closed their account', async () => {
+    ws.stub.on('GET', '/programs', { json: [{ id: 'p1', customer: CAMILLE, title: 'Dance without pain' }] });
+    ws.stub.on('GET', `/customers/${CAMILLE}`, { json: { firstName: { content: 'Camille' }, lastName: { content: 'Roux' }, closing: { by: 'OWNER' } } });
+    expect((await get('/api/programs')).body).toEqual([{ id: 'p1', customer: CAMILLE, title: 'Dance without pain', former: true }]);
+  });
+
   it('are created and copied as the coach', async () => {
     ws.stub.on('POST', '/programs', { status: 201, json: { id: 'p2' } });
     expect((await post('/api/programs').send({ title: 'X', author: 'other' })).status).toBe(201);

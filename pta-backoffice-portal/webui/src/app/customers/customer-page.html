@@ -3,12 +3,26 @@
   <a class="button" routerLink="/customers">{{ t('customer.back') }}</a>
 } @else if (!customer.hasValue()) {
   <p class="muted">{{ t('common.loading') }}</p>
+} @else if (customer.value().former) {
+  <div class="page-head">
+    <h1>{{ t('customer.former') }}</h1>
+    <a class="button" routerLink="/customers">{{ t('customer.back') }}</a>
+  </div>
+  <p class="empty">{{ t('customer.formerNote') }}</p>
 } @else {
   @let c = customer.value();
   <div class="page-head">
     <h1>{{ c.salutation }} {{ c.firstName }} {{ c.lastName }}</h1>
+    @if (c.closed) { <span class="badge is-caution">{{ t('customer.closed') }}</span> }
     <a class="button" routerLink="/customers">{{ t('customer.back') }}</a>
   </div>
+
+  @if (error()) {
+    <p class="message" role="alert">{{ error() }}</p>
+  }
+  @if (done()) {
+    <p class="message is-ok" role="status">{{ done() }}</p>
+  }
 
   <section class="panel">
     <dl class="facts">
@@ -23,16 +37,10 @@
 
   <div class="page-head">
     <h2>{{ t('customer.subscriptions') }}</h2>
-    @if (auth.owner() && !choices()) {
+    @if (auth.owner() && !c.closed && !choices()) {
       <button type="button" class="button" [disabled]="busy()" (click)="openOffer()">{{ t('customer.offerSession') }}</button>
     }
   </div>
-  @if (error()) {
-    <p class="message" role="alert">{{ error() }}</p>
-  }
-  @if (done()) {
-    <p class="message is-ok" role="status">{{ done() }}</p>
-  }
   @if (choices(); as sessions) {
     <form class="panel" (submit)="$event.preventDefault(); offer()">
       @if (sessions.length) {
@@ -95,5 +103,34 @@
         }
       </tbody>
     </table>
+  }
+
+  @if (auth.owner()) {
+    <h2>{{ t('customer.account') }}</h2>
+    <section class="panel" data-account>
+      @if (c.closed; as closed) {
+        <p>{{ t(closed.by === 'OWNER' ? 'customer.closedByYou' : 'customer.closedByThem', { date: moment(closed.at) }) }} {{ t('customer.closedNote') }}</p>
+        <div class="row-actions"><button type="button" class="button" [disabled]="busy()" (click)="reopen()">{{ t('customer.reopen') }}</button></div>
+      } @else if (closing(); as what) {
+        <ul>
+          @if (what.sessions == null) {
+            <li>{{ t('customer.closeUnknown') }}</li>
+          } @else {
+            <li>{{ tp('customer.closeSessions', what.sessions) }} @if (what.late) { {{ tp('customer.closeLate', what.late) }} }</li>
+          }
+          <li>{{ tp('customer.closePasses', what.subscriptions) }}</li>
+          <li>{{ t('customer.closeHealth') }}</li>
+          <li>{{ t('customer.closeKept', { date: day(what.keptUntil) }) }}</li>
+          <li>{{ t('customer.closeTold') }}</li>
+        </ul>
+        <div class="row-actions">
+          <button type="button" class="button is-primary" [disabled]="busy()" (click)="close()">{{ t('customer.closeYes') }}</button>
+          <button type="button" class="button" [disabled]="busy()" (click)="closing.set(null)">{{ t('customer.closeNo') }}</button>
+        </div>
+      } @else {
+        <p class="muted">{{ t('customer.closeLead') }}</p>
+        <div class="row-actions"><button type="button" class="button" [disabled]="busy()" (click)="askToClose()">{{ t('customer.close') }}</button></div>
+      }
+    </section>
   }
 }

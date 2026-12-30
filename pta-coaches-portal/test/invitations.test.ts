@@ -35,6 +35,14 @@ describe('invitations', () => {
     expect(ws.stub.received('GET', '/invitations')[0].query.getAll('inviter')).toEqual([LEA]);
   });
 
+  it('no longer tell who registered, then closed their account', async () => {
+    ws.stub.on('GET', '/invitation-settings', { json: {} });
+    ws.stub.on('GET', '/invitations', { json: [{ id: ID, address: 'gina@example.test', state: 'USED', customer: 'c', customerName: 'Gina Guest' }] });
+    ws.stub.on('GET', '/customers/c', { json: { closing: { by: 'CLIENT' } } });
+    const { sent } = (await request(ws.app).get('/api/invitations').set('Cookie', lea)).body;
+    expect(sent).toEqual([{ id: ID, state: 'USED', former: true }]);
+  });
+
   it('are cancelled by who sent them', async () => {
     ws.stub.on('DELETE', `/invitations/${ID}`, { status: 204 });
     const cancel = (id: string) => request(ws.app).delete(`/api/invitations/${id}`).set('Cookie', lea).set('X-PTA-Request', '1');

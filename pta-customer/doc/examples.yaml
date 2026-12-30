@@ -140,7 +140,7 @@ operations:
         body:
           - { id: { id: 40000000-0000-0000-0000-00000000000e }, articleId: { id: 10000000-0000-0000-0000-000000000003 }, validity: { from: '{{now(yyyy-MM-dd)}}' }, quota: { min: 0, max: 1 }, credits: 1, offered: true }
   'GET /customers':
-    Alice and Nora are clients:
+    Alice and Nora are clients, Emma was:
       request:
         headers:
           X-PTA-Tenant: fabien-gerard
@@ -149,6 +149,17 @@ operations:
         mediaType: application/json
         body:
           - { id: { id: 20000000-0000-0000-0000-00000000000a }, firstName: { content: Alice }, lastName: { content: Martin } }
+          - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer } }
+          - { id: { id: 20000000-0000-0000-0000-00000000000f }, firstName: { content: Emma }, lastName: { content: Rossi }, email: { address: emma@example.ch }, closing: { by: OWNER } }
+    Alice was a client too:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: { id: 20000000-0000-0000-0000-00000000000a }, firstName: { content: Alice }, lastName: { content: Martin }, closing: { by: CLIENT } }
           - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer } }
     Nobody has Mila's e-mail:
       request:

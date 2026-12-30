@@ -1,6 +1,6 @@
 import express, { type Request, type Response, type Router } from 'express';
 import { isStatus, list, problem, relayDetail, type Service, tenantOf, text, uuid } from '@pta/portal-kit';
-import { customerName } from './agenda.ts';
+import { customerName, isFormer } from './agenda.ts';
 import type { Coach } from './coach.ts';
 import { relayCoded } from './refusals.ts';
 
@@ -145,15 +145,13 @@ export function trainingRoutes(api: Router, coachOf: (req: Request, res: Respons
     const ids = [...new Set(found.map((p) => p.customer).filter((c) => c != null).map(String))];
     const names = new Map(await Promise.all(ids.map(async (id) => {
       try {
-        return [id, customerName(await customers.get(`/customers/${encodeURIComponent(id)}`, { tenant: here })).trim()] as const;
+        const c = await customers.get<Json>(`/customers/${encodeURIComponent(id)}`, { tenant: here });
+        return [id, isFormer(c) ? { former: true } : { customerName: customerName(c).trim() || undefined }] as const;
       } catch {
-        return [id, ''] as const;
+        return [id, {}] as const;
       }
     })));
-    res.json(found.map((p) => {
-      const name = p.customer == null ? undefined : names.get(String(p.customer));
-      return name ? { ...p, customerName: name } : p;
-    }));
+    res.json(found.map((p) => (p.customer == null ? p : { ...p, ...names.get(String(p.customer)) })));
   });
   api.get('/programs/:id', async (req, res) => {
     const id = uuid(req.params.id);
@@ -190,11 +188,12 @@ export function trainingRoutes(api: Router, coachOf: (req: Request, res: Respons
     if (!(await coach.coaches(asked))) throw problem(404, 'Not a client of a business you coach for.');
     return asked;
   }
-  const nameOf = async (business: string, id: string) => {
+  const nameOf = async (business: string, id: string): Promise<{ name: string | null; former?: true }> => {
     try {
-      return customerName(await customers.get(`/customers/${id}`, { tenant: business })).trim() || null;
+      const c = await customers.get<Json>(`/customers/${id}`, { tenant: business });
+      return isFormer(c) ? { name: null, former: true } : { name: customerName(c).trim() || null };
     } catch {
-      return null;
+      return { name: null };
     }
   };
 
@@ -204,7 +203,7 @@ export function trainingRoutes(api: Router, coachOf: (req: Request, res: Respons
     const found = await training.get<Json[]>('/anamneses/to-review', { tenant: here }).catch(profiles);
     res.json(await Promise.all(found.map(async (a) => {
       const id = uuid(a.customer);
-      return { customer: id, name: await nameOf(here, id), submittedAt: a.submittedAt, doctorFirst: a.doctorFirst };
+      return { customer: id, ...await nameOf(here, id), submittedAt: a.submittedAt, doctorFirst: a.doctorFirst };
     })));
   });
   /** A client's profile: who they are, their current version (none: absent), its history and how the library fits them. */
@@ -218,7 +217,9 @@ export function trainingRoutes(api: Router, coachOf: (req: Request, res: Respons
       training.get<Json[]>(`/customers/${customer}/exercises`, { tenant: b }).catch((f) => (isStatus(f, 404) ? [] : Promise.reject(f))),
     ]).catch(profiles);
     const view: Json = { customer, business: b };
-    if (c != null) {
+    if (c != null && isFormer(c)) {
+      view.former = true;
+    } else if (c != null) {
       view.name = customerName(c).trim() || null;
       if (c.email != null) view.email = c.email.address;
       if (c.phone != null) view.phone = c.phone.number;

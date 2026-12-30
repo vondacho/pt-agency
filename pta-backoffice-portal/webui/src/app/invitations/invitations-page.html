@@ -93,7 +93,7 @@
         @for (i of rows(); track i.id) {
           <tr [attr.data-invitation]="i.id">
             <td>
-              @if (i.customer; as c) { <a [routerLink]="['/customers', c.id]">{{ c.name }}</a> }
+              @if (i.customer; as c) { <a [routerLink]="['/customers', c.id]">{{ c.former ? t('customer.former') : c.name }}</a> }
               @else if (i.address) { {{ i.address }} }
               @else { <span class="muted">{{ t('invitations.forgotten') }}</span> }
             </td>

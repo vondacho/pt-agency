@@ -186,3 +186,8 @@ Then('he is told that the workspace is unavailable, not that he has no access', 
 Then('he reads once that it is online', () => they(
   Ensure.that(Text.of(Part('.where', 'when and where')).as((text) => text.split('Online').length - 1), equals(1)),
 ));
+
+Then('he reads that a former client came, and not that it was Alice', () => they(
+  Wait.until(ThePage(), includes('Former client')),
+  Ensure.that(ThePage(), not(includes('Alice'))),
+));

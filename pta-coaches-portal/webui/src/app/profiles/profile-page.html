@@ -4,7 +4,7 @@
   <p class="message" role="alert">{{ message }}</p>
 } @else if (profile(); as p) {
   <div class="page-head">
-    <h1>{{ p.name || t('agenda.unknown') }}</h1>
+    <h1>{{ p.name || t(p.former ? 'agenda.former' : 'agenda.unknown') }}</h1>
     @if (p.anamnesis; as a) {
       <span class="badge" [class.is-ok]="a.reviewed" [class.is-caution]="!a.reviewed">
         {{ a.reviewed ? t('profiles.reviewedOn', { date: moment(a.review?.at) }) : t('profiles.toReview') }}

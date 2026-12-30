@@ -20,7 +20,7 @@ operations:
         case "20000000-0000-0000-0000-00000000000c": return "Hugo was offered one session"
         case "20000000-0000-0000-0000-00000000000d": return "Carla's group card is used up"
         case "20000000-0000-0000-0000-000000000002": return "Julien has an unlimited pass"
-        case "20000000-0000-0000-0000-00000000000f": return "Emma's account is closed"
+        case "20000000-0000-0000-0000-00000000000f": return (mockRequest.getRequest().getQueryString() ?: "").contains("at=") ? "Emma's account is closed" : "Bob has none"
         case "20000000-0000-0000-0000-00000000000e": return store.get("free:" + customer) == null ? "Mila has nothing yet" : "Mila has the free session she chose"
         default: return "Nobody knows this client"
       }
@@ -174,7 +174,8 @@ operations:
     dispatcherRules: |
       def query = java.net.URLDecoder.decode(mockRequest.getRequest().getQueryString() ?: "", "UTF-8")
       if (query.contains("email=eq:nora@")) return "Nora is known by her e-mail"
-      return query.contains("email=") ? "Nobody has Mila's e-mail" : "Alice and Nora are clients"
+      if (query.contains("email=")) return "Nobody has Mila's e-mail"
+      return store.get("closed:20000000-0000-0000-0000-00000000000a") ? "Alice was a client too" : "Alice and Nora are clients, Emma was"
   'POST /customers':
     delay: 0
     dispatcher: GROOVY
