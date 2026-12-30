@@ -37,7 +37,7 @@ export class AuthService {
     return !offerings || offerings.includes('APPOINTMENTS');
   });
   /** the business's name, until known the platform's */
-  readonly business = computed(() => this.me()?.business?.name ?? 'PT Agency');
+  readonly business = computed(() => this.me()?.business?.name ?? 'Operhythm');
   /** its initials, for the logo */
   readonly initials = computed(() =>
     this.business()

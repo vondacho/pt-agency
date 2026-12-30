@@ -126,7 +126,7 @@ describe('App', () => {
       ['Terms of use', '/terms'],
       ['Privacy policy', '/privacy'],
     ]);
-    expect(page.querySelector('footer .copyright')?.textContent).toContain(`© ${new Date().getFullYear()} PT Agency`);
+    expect(page.querySelector('footer .copyright')?.textContent).toContain(`© ${new Date().getFullYear()} Operhythm`);
   });
 
   it('switches between daylight and night mode from the header', async () => {

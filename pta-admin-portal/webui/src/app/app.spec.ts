@@ -51,6 +51,6 @@ describe('App', () => {
     await new Promise(r => setTimeout(r));
     TestBed.tick();
     expect(document.documentElement.lang).toBe('pt');
-    expect(document.title).toBe('Consola de administração · PT Agency');
+    expect(document.title).toBe('Consola de administração · Operhythm');
   });
 });

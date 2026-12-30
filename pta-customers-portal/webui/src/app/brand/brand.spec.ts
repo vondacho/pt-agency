@@ -29,9 +29,9 @@ describe('brand', () => {
 
   it('keeps the built-in brand when the server cannot tell', async () => {
     const down = (async () => { throw new TypeError('offline'); }) as unknown as typeof fetch;
-    expect((await loadBrand(down)).name).toBe('PT Agency');
+    expect((await loadBrand(down)).name).toBe('Operhythm');
     const error = (async () => new Response('', { status: 503 })) as unknown as typeof fetch;
-    expect((await loadBrand(error)).name).toBe('PT Agency');
+    expect((await loadBrand(error)).name).toBe('Operhythm');
   });
 
   it('shows initials when there is no logo', () => {

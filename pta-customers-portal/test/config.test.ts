@@ -24,8 +24,8 @@ describe("a site's brand settings", () => {
   });
 
   it('are the built-in ones without any', () => {
-    expect(brandSettings({})).toMatchObject({ name: 'PT Agency', currency: 'CHF', languages: ['fr', 'en', 'es', 'pt', 'de'],
-      contact: { place: 'PT Agency studio', address: 'Rue du Lac 12\n1003 Lausanne' } });
+    expect(brandSettings({})).toMatchObject({ name: 'Operhythm', currency: 'CHF', languages: ['fr', 'en', 'es', 'pt', 'de'],
+      contact: { place: 'Operhythm studio', address: 'Rue du Lac 12\n1003 Lausanne' } });
   });
 
   it('read Java properties', () => {

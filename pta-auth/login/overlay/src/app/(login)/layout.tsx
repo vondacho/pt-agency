@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * PT Agency: the frame of the sign-in pages, as on the business's portals: its header (banner, logo or initials, name,
+ * Operhythm: the frame of the sign-in pages, as on the business's portals: its header (banner, logo or initials, name,
  * the portal), the page's panel, a footer with its languages. The business is the one whose portal the sign-in goes
  * back to; else the platform's.
  */
