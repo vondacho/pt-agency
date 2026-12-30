@@ -77,6 +77,9 @@ scripts/render-instance.sh deploy/jcloud/issuers.yaml | kubectl -n pta apply -f 
 scripts/render-instance.sh deploy/jcloud/cluster-name-tls.yaml | kubectl -n pta apply -f -
 ```
 
+**The network**: which pod may reach which service, and NATS, is in `jcloud/network.yaml`; it is applied apart, by
+`scripts/deploy-services.sh network`, and checked by `scripts/check-network.sh` (PLAYBOOK.md, section 16).
+
 **Capacity**: two worker nodes of 4 GiB at least.
 
 A business registered in the console has no brand texts: `scripts/push-brand.py instances/<slug> <pta-tenant URL>

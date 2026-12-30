@@ -77,3 +77,24 @@ check_secret() {
   missing=$(grep -o '^[A-Z_]*=' "$example" | tr -d = | while read -r key; do grep -qx "$key" <<<"$keys" || echo "$key"; done)
   [[ -z "$missing" ]] || { echo "the Secret $secret lacks: $(echo $missing)" >&2; exit 1; }
 }
+
+# Where ingress-nginx's calls come from, to add to a NetworkPolicy's list: its namespace or, when it runs on its node's own
+# network, every address of that node (which one a pod sees depends on the cluster's network).
+ingress_from() {
+  local pods ns pod host address found=""
+  pods=$(kubectl get pods -A -o go-template='{{range .items}}{{$p := .}}{{range .spec.containers}}{{$p.metadata.namespace}} {{$p.metadata.name}} {{if $p.spec.hostNetwork}}host{{else}}own{{end}} {{$p.status.phase}} {{.image}}{{"\n"}}{{end}}{{end}}') || {
+    echo "this kubeconfig does not see the whole cluster, so not its ingress: use the cluster's own" >&2; exit 1; }
+  while read -r ns pod host; do
+    [[ -n "$ns" ]] || continue
+    if [[ $host == own ]]; then
+      found+=", { namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: $ns } } }"
+      continue
+    fi
+    for address in $(kubectl -n "$ns" exec "$pod" </dev/null -- cat /proc/net/fib_trie \
+        | awk '/\|--/ {a = $2} /host LOCAL/ && a !~ /^127\./ {print a}' | sort -u); do
+      found+=", { ipBlock: { cidr: $address/32 } }"
+    done
+  done < <(awk '$4 == "Running" && $5 ~ /ingress-nginx\/controller|nginx-ingress/ {print $1, $2, $3}' <<<"$pods" | sort -u)
+  [[ -n "$found" ]] || { echo "ingress-nginx is not found: Stripe's notifications would be stopped; nothing changed" >&2; exit 1; }
+  echo "$found"
+}
