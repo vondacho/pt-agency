@@ -1,0 +1,40 @@
+# The platform seen from the outside: its sites answer, their certificates last, and its own watcher (pta-watch) is
+# alive. When the whole cluster is down, only this can say so. It needs no access to it (deploy/PLAYBOOK.md, section 14).
+name: watch
+
+on:
+  schedule:
+    # every 15 minutes; not on the hour, when GitHub is busiest
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            pta-watch/src
+            .nvmrc
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Look
+        env:
+          PTA_WATCH_ADDRESSES: ${{ vars.PTA_WATCH_ADDRESSES }}
+          PTA_NTFY_TOPIC: ${{ secrets.PTA_NTFY_TOPIC }}
+        run: node pta-watch/src/outside.ts

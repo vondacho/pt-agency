@@ -47,6 +47,11 @@ ingress:
 # number; empty: the image's own (the Quarkus images' 185)
 runAsUser: ""
 
+# what it may ask Kubernetes' API, in its namespace: the rules of a Role, for a ServiceAccount of its own; none: nothing is
+# made (pta-watch reads the pods)
+kubernetes:
+  rules: []
+
 replicas: 1
 
 resources:

@@ -6,8 +6,8 @@
 #   scripts/deploy-services.sh [module ...]
 #
 # [module ...]  nats, pta-tenant, pta-shopping, pta-training, pta-customer, pta-booking, pta-invoicing,
-#               pta-customers-portal, pta-backoffice-portal, pta-coaches-portal, pta-admin-portal; default all, in that
-#               order (NATS first: the services that publish or consume connect at start; the portals last).
+#               pta-customers-portal, pta-backoffice-portal, pta-coaches-portal, pta-admin-portal, pta-watch;
+#               default all, in that order (NATS first: the services that publish or consume connect at start).
 #               network: who may reach whom (deploy/<instance>/network.yaml), only when named, from a machine whose
 #               kubeconfig sees the whole cluster; then scripts/check-network.sh
 #
@@ -27,7 +27,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/scripts/k8s-lib.sh"
 all=(nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing
-  pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal)
+  pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-watch)
 nats_chart_version=2.15.3
 
 load_instance
@@ -64,6 +64,13 @@ for module in "${modules[@]}"; do
     continue
   fi
   tag=${PTA_IMAGE_TAG:-$(ci_tag "ci-${module#pta-}.yml")}
+  if [[ $module == pta-watch ]]; then
+    echo "--- pta-watch ($tag)"
+    check_secret pta-watch "$root/deploy/secrets/pta-watch.example.env"
+    helm upgrade --install pta-watch "$root/charts/pta-service" --namespace "$namespace" -f "$values/pta-watch.yaml" \
+      --set image.tag="$tag" --wait --timeout 5m
+    continue
+  fi
   if [[ $module != *-portal && ${PTA_IMAGE_VARIANT:-native} == native && $tag != *-native ]]; then
     tag=$tag-native
   fi

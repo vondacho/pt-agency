@@ -105,14 +105,14 @@ is registered in the console with the hosts `PTA_WWW_HOST` (customers), `PTA_OFF
    **The mailbox** invitations are sent from: its password, as given to Zitadel's setup, as `PTA_SMTP_PASSWORD` in
    `pta-customer.env`.
 4. **The Secrets**: for each of `pta-nats`, `pta-login`, `pta-tenant`, `pta-shopping`, `pta-training`, `pta-customer`,
-   `pta-booking`, `pta-invoicing` and the four `pta-*-portal-zitadel`:
+   `pta-booking`, `pta-invoicing`, `pta-watch` ([PLAYBOOK.md](PLAYBOOK.md), section 14) and the four `pta-*-portal-zitadel`:
    `kubectl -n pta create secret generic <name> --from-env-file=.env/secrets/<name>.env`.
    Their keys are listed in `secrets/<release>.example.env`.
 
 ## Deploying
 
 ```shell
-scripts/deploy-services.sh                    # NATS, the six services, then the four portals, in order
+scripts/deploy-services.sh                    # NATS, the six services, the four portals, then the watcher, in order
 scripts/deploy-services.sh pta-booking        # one of them
 PTA_IMAGE_TAG=sha-1234567 scripts/deploy-services.sh pta-booking
 ```

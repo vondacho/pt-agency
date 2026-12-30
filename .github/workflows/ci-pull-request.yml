@@ -116,19 +116,20 @@ jobs:
       - name: Test the server
         run: npm test -w "$MODULE"
 
-      # pta-portal-kit has no web UI; pta-journeys either, whose journeys are played each night (journeys.yml)
+      # pta-portal-kit and pta-watch have no web UI; pta-journeys either, whose journeys are played each night (journeys.yml)
       - name: Test and build the web UI
-        if: matrix.module != 'pta-portal-kit' && matrix.module != 'pta-journeys'
+        if: ${{ !contains(fromJSON('["pta-portal-kit", "pta-watch", "pta-journeys"]'), matrix.module) }}
         run: |
           npm --prefix "$MODULE/webui" ci
           npm run test:webui -w "$MODULE"
           npm run build -w "$MODULE"
 
-      # the portals that have some, in a browser; for pta-journeys, those of its presentation, not the journeys
+      # those that have some: the portals' in a browser, pta-watch's without; for pta-journeys, those of its presentation,
+      # not the journeys
       - name: Run the scenarios
         if: hashFiles(format('{0}/features/**/*.feature', matrix.module)) != ''
         run: |
-          npx playwright-core install --with-deps chromium-headless-shell
+          if [ "$MODULE" != pta-watch ]; then npx playwright-core install --with-deps chromium-headless-shell; fi
           npm run test:acceptance -w "$MODULE"
 
       - name: Keep the scenarios' report

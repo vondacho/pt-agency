@@ -1,0 +1,33 @@
+{{- if .Values.kubernetes.rules }}
+# What this one may ask Kubernetes' API, in its namespace: an identity of its own, instead of the namespace's default
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "pta-service.name" . }}
+  labels:
+    {{- include "pta-service.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "pta-service.name" . }}
+  labels:
+    {{- include "pta-service.labels" . | nindent 4 }}
+rules:
+  {{- toYaml .Values.kubernetes.rules | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "pta-service.name" . }}
+  labels:
+    {{- include "pta-service.labels" . | nindent 4 }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "pta-service.name" . }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "pta-service.name" . }}
+{{- end }}
