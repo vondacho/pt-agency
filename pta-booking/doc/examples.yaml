@@ -1103,8 +1103,8 @@ operations:
         status: '200'
         mediaType: application/json
         body:
-          - { session: ec000000-0000-0000-0000-000000000019, title: Small group HIIT, start: "{{now(yyyy-MM-dd'T'HH,6H)}}:00:00", stop: "{{now(yyyy-MM-dd'T'HH,6H)}}:45:00", given: TOO_LATE }
-          - { session: ec000000-0000-0000-0000-000000000020, title: Small group HIIT, start: "{{now(yyyy-MM-dd,60d)}}T20:00:00", stop: "{{now(yyyy-MM-dd,60d)}}T21:00:00", given: PASS }
+          - { session: ec000000-0000-0000-0000-000000000019, article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd'T'HH,6H)}}:00:00", stop: "{{now(yyyy-MM-dd'T'HH,6H)}}:45:00", given: TOO_LATE }
+          - { session: ec000000-0000-0000-0000-000000000020, article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd,60d)}}T20:00:00", stop: "{{now(yyyy-MM-dd,60d)}}T21:00:00", given: PASS }
     Paul would lose nothing:
       request:
         parameters:
@@ -1128,8 +1128,8 @@ operations:
         status: '200'
         mediaType: application/json
         body:
-          - { session: ec000000-0000-0000-0000-000000000019, title: Small group HIIT, start: "{{now(yyyy-MM-dd'T'HH,6H)}}:00:00", stop: "{{now(yyyy-MM-dd'T'HH,6H)}}:45:00", given: TOO_LATE }
-          - { session: ec000000-0000-0000-0000-000000000020, title: Small group HIIT, start: "{{now(yyyy-MM-dd,60d)}}T20:00:00", stop: "{{now(yyyy-MM-dd,60d)}}T21:00:00", given: PASS }
+          - { session: ec000000-0000-0000-0000-000000000019, article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd'T'HH,6H)}}:00:00", stop: "{{now(yyyy-MM-dd'T'HH,6H)}}:45:00", given: TOO_LATE }
+          - { session: ec000000-0000-0000-0000-000000000020, article: 10000000-0000-0000-0000-000000000002, title: Small group HIIT, start: "{{now(yyyy-MM-dd,60d)}}T20:00:00", stop: "{{now(yyyy-MM-dd,60d)}}T21:00:00", given: PASS }
     Paul leaves, he had booked nothing:
       request:
         parameters:

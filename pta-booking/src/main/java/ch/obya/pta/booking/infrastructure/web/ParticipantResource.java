@@ -54,13 +54,16 @@ public class ParticipantResource {
     /**
      * A booking to come that closing the account cancels.
      *
-     * @param given what comes back: PASS (the session, on their pass), PAYMENT (refunded), NOT_CHARGED (they waited, or it
-     *              was not confirmed yet), TOO_LATE (nothing: the course's deadline is over)
+     * @param article      the session's, whose name may be its title
+     * @param subscription what paid, or was to pay, for it; absent when paid online
+     * @param given        what comes back: PASS (the session, on their pass), PAYMENT (refunded), NOT_CHARGED (they waited, or it
+     *                     was not confirmed yet), TOO_LATE (nothing: the course's deadline is over)
      */
-    public record LostBooking(UUID session, String title, LocalDateTime start, LocalDateTime stop, Session.Return given) {
+    public record LostBooking(UUID session, UUID article, UUID subscription, String title, LocalDateTime start, LocalDateTime stop, Session.Return given) {
         static LostBooking from(ClosureService.Lost lost) {
             var slot = lost.session().state().slot();
-            return new LostBooking(lost.session().id().id(), lost.session().state().title(), lost.session().startsAt(),
+            return new LostBooking(lost.session().id().id(), lost.session().articleId().id(),
+                    lost.subscription() == null ? null : lost.subscription().id(), lost.session().state().title(), lost.session().startsAt(),
                     LocalDateTime.of(slot.dow(), slot.stop()), lost.given());
         }
     }

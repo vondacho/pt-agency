@@ -204,7 +204,7 @@ public class RewardService {
                 })
                 .flatMap(reward -> customers.findOne(new CustomerId(reward.client()))
                         .flatMap(client -> directory.current().flatMap(business -> {
-                            var address = client == null || client.state().emailAddress() == null ? null : client.state().emailAddress().address();
+                            var address = client == null || client.closed() || client.state().emailAddress() == null ? null : client.state().emailAddress().address();
                             return address == null || business.demo() || business.host() == null ? Uni.createFrom().voidItem()
                                     : mail.send(reward, address, business);
                         })))
@@ -217,8 +217,9 @@ public class RewardService {
         return offered.isEmpty() ? reward.sessions() : offered;
     }
 
+    /** Null when they are no longer a client, or closed their account: nothing is earned meanwhile. */
     private Uni<Customer> known(Inviter client) {
-        return customers.findOne(new CustomerId(UUID.fromString(client.id())));
+        return customers.findOne(new CustomerId(UUID.fromString(client.id()))).map(c -> c == null || c.closed() ? null : c);
     }
 
     private static boolean unlimited(ArticleCatalogue.Terms terms) {

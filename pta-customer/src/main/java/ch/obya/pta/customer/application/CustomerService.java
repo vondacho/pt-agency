@@ -106,7 +106,7 @@ public class CustomerService {
 
     public Uni<Void> remove(CustomerId customerId, Boolean force) {
         return findOne(customerId)
-                .flatMap(c -> (force ? repository.remove(customerId) : repository.change(customerId, Customer::close)).replaceWith(c))
+                .flatMap(c -> (force ? repository.remove(customerId) : repository.change(customerId, found -> found.close(Closure.By.OWNER, Instant.now()))).replaceWith(c))
                 .flatMap(c -> eventPublisher.publish(force ? Set.of(new CustomerRemoved(customerId)) : c.domainEvents()));
     }
 
@@ -185,11 +185,13 @@ public class CustomerService {
 
     /**
      * Whether the customer can buy the article from {@code from}, checked before taking a payment: not when it would
-     * overlap a subscription they hold ({@code heldUntil} its last day), nor a trial for who is no newcomer.
+     * overlap a subscription they hold ({@code heldUntil} its last day), nor a trial for who is no newcomer, nor when
+     * their account is closed.
      */
     public Uni<PurchaseCheck> checkPurchase(CustomerId customerId, ArticleId article, LocalDate from) {
         var start = from != null ? from : LocalDate.now();
         return catalogue.termsOf(article).flatMap(terms -> findOne(customerId).map(c -> {
+            if (c.closed()) return new PurchaseCheck(false, null, PurchaseCheck.ACCOUNT_CLOSED);
             if (terms.trial() && !c.newcomer(article)) return new PurchaseCheck(false, null, PurchaseCheck.TRIAL_TAKEN);
             var candidate = new Subscription(new Validity(start, start.plus(terms.duration()).minusDays(1)),
                     terms.quota(), terms.credits(), article);
@@ -199,10 +201,11 @@ public class CustomerService {
         }));
     }
 
-    /** @param reason {@value #OVERLAP} or {@value #TRIAL_TAKEN} when not possible */
+    /** @param reason {@value #OVERLAP}, {@value #TRIAL_TAKEN} or {@value #ACCOUNT_CLOSED} when not possible */
     public record PurchaseCheck(boolean possible, LocalDate heldUntil, String reason) {
         public static final String OVERLAP = "OVERLAP";
         public static final String TRIAL_TAKEN = "TRIAL_TAKEN";
+        public static final String ACCOUNT_CLOSED = "ACCOUNT_CLOSED";
     }
 
     /** Whether the customer has never been a customer of the business (may take its trial). */

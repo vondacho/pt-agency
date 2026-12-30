@@ -56,6 +56,15 @@ quarkus:
       url: ${PTA_TENANT_URL:http://localhost:8086}
       connect-timeout: 2000
       read-timeout: 5000
+    # pta-booking and pta-training: their part when a client's account is closed, asked each minute until it is done
+    booking:
+      url: ${PTA_BOOKING_URL:http://localhost:8080}
+      connect-timeout: 2000
+      read-timeout: 10000
+    training:
+      url: ${PTA_TRAINING_URL:http://localhost:8089}
+      connect-timeout: 2000
+      read-timeout: 5000
   # Invitations, from the platform's mailbox (production: application-prod.yaml)
   mailer:
     from: ${PTA_SMTP_FROM:no-reply@localhost}
@@ -112,6 +121,9 @@ pta:
     site: https://{host}
     # the key of the hashes that tell an address invited before; another one forgets who was
     hash-key: development-only
+  closure:
+    # how long the name and contact details of a client are kept once their account is closed
+    kept: P2Y
   team:
     # a business's coach workspace and back office, {host} its hosts in pta-tenant (others: PTA_TEAM_WORKSPACE, PTA_TEAM_BACK_OFFICE)
     workspace: https://{host}
@@ -123,6 +135,11 @@ pta:
 mp:
   # every call names its business: the X-PTA-Tenant header (pta-common)
   openapi:
+    schema:
+      java:
+        time:
+          # a session's times are the business's own, without an offset (not RFC 3339's date-time)
+          LocalDateTime: '{"name":"LocalDateTime","type":"string","format":"local-date-time","description":"The business''s local time, without an offset","examples":["2026-03-10T12:15:00"]}'
     filter: ch.obya.pta.common.tenant.TenantOpenApiFilter
   messaging:
     incoming:

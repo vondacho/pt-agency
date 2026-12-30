@@ -183,6 +183,7 @@ public class GiftService {
     public Uni<Gift> accept(String token, CustomerId customer) {
         return byToken(token).flatMap(found -> found.usedBy(customer.id()) && found.given() ? Uni.createFrom().item(found)
                 : customerService.findOne(customer)
+                        .invoke(Customer::open)
                         .flatMap(c -> gifts.change(found.id(), g -> g.use(customer.id(), c.newcomer(), now())))
                         .flatMap(taken -> customerService.receive(customer, taken).flatMap(x -> rewards.used(taken)))
                         .flatMap(x -> gifts.change(found.id(), Gift::markGiven)));
@@ -235,7 +236,7 @@ public class GiftService {
     /** A client by the first name the business knows. */
     private Uni<Inviter> named(Inviter by) {
         return !by.customer() ? Uni.createFrom().item(by)
-                : customerService.findOne(new CustomerId(UUID.fromString(by.id())))
+                : customerService.findOne(new CustomerId(UUID.fromString(by.id()))).invoke(Customer::open)
                         .map(c -> new Inviter(by.kind(), by.id(), c.state().person().firstName().content()));
     }
 

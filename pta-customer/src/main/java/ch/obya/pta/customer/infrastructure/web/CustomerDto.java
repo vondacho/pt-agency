@@ -16,7 +16,12 @@ public record CustomerDto(
         PhysicalAddress billing,
         EmailAddress email,
         PhoneNumber phone,
-        String notes) {
+        String notes,
+        Closing closing) {
+
+    /** Their account is closed; absent while it is open, and of no effect when written. */
+    public record Closing(java.time.Instant at, ch.obya.pta.customer.domain.vo.Closure.By by) {
+    }
 
     public static CustomerDto from(Customer customer) {
         var state = customer.state();
@@ -31,6 +36,7 @@ public record CustomerDto(
                 .billing(state.billingAddress())
                 .email(state.emailAddress())
                 .phone(state.phoneNumber())
-                .notes(state.notes()).build();
+                .notes(state.notes())
+                .closing(customer.closed() ? new Closing(customer.closure().at(), customer.closure().by()) : null).build();
     }
 }

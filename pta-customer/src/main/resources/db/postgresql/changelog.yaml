@@ -99,3 +99,11 @@ databaseChangeLog:
                 updated_at timestamptz not null
               );
               create index news_open on news (id) where data->>'open' = 'true';
+  - changeSet:
+      id: 1.5.0-closure
+      author: pt-agency
+      comment: The accounts closed of which another service, or the client, is still to be told.
+      changes:
+        - sql:
+            sql: >
+              create index customer_closure_open on customer (id) where data->'closure'->>'settled' = 'false';

@@ -24,6 +24,35 @@ operations:
         case "20000000-0000-0000-0000-00000000000e": return store.get("free:" + customer) == null ? "Mila has nothing yet" : "Mila has the free session she chose"
         default: return "Nobody knows this client"
       }
+  # whoever closes their account: it is closed until opened again, by whom it was closed. Emma's was by the business
+  'GET /customers/{id}/closure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      if (customer.endsWith("-00000000000f")) return "The business closed Emma's account"
+      switch (store.get("closed:" + customer)) {
+        case "CLIENT": return "Alice closed her account"
+        case "OWNER": return "The business closed Alice's account"
+        default: return "What Alice would lose"
+      }
+  'POST /customers/{id}/closure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      def by = mockRequest.getRequestContent().contains("OWNER") ? "OWNER" : "CLIENT"
+      store.put("closed:" + customer, by, 3600)
+      return by == "OWNER" ? "The business closes Alice's account" : "Alice closes her account"
+  'DELETE /customers/{id}/closure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      def byBusiness = customer.endsWith("-00000000000f") || store.get("closed:" + customer) == "OWNER"
+      if (byBusiness && !(mockRequest.getRequest().getQueryString() ?: "").contains("OWNER")) return "Only the business opens Emma's again"
+      store.delete("closed:" + customer)
+      return "Alice opens her account again"
   # whoever buys: their purchases follow Alice's; once they bought something, they are a client
   'GET /customers/{id}':
     delay: 0
@@ -34,6 +63,7 @@ operations:
         case "0c": return "Who Hugo is"
         case "0d": return "Who Carla is"
         case "02": return "Who Julien is"
+        case "0f": return "Who Emma is, whose account is closed"
         default: return "Alice's address"
       }
   'PUT /customers/{id}/language':

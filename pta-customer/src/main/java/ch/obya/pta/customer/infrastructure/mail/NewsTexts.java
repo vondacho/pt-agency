@@ -106,13 +106,7 @@ public record NewsTexts(String language, String subject, String what, List<Item>
             "Ver O meu espaço", "Recebe este e-mail porque se inscreveu em %s.");
 
     static NewsTexts of(NewsMail.Letter letter, String business, LocalDateTime now) {
-        var w = switch (letter.language()) {
-            case "fr" -> FR;
-            case "de" -> DE;
-            case "es" -> ES;
-            case "pt" -> PT;
-            default -> EN;
-        };
+        var w = words(letter.language());
         var first = letter.sessions().getFirst();
         var many = letter.sessions().size() > 1;
         var count = letter.sessions().size();
@@ -139,6 +133,26 @@ public record NewsTexts(String language, String subject, String what, List<Item>
         }).toList();
         return new NewsTexts(w.locale.getLanguage(), subject, what.formatted(business), items, common,
                 letter.word() == null ? null : new Word(w.word.formatted(business), letter.word()), w.see, w.why.formatted(business));
+    }
+
+    private static Words words(String language) {
+        return switch (language) {
+            case "fr" -> FR;
+            case "de" -> DE;
+            case "es" -> ES;
+            case "pt" -> PT;
+            default -> EN;
+        };
+    }
+
+    /** A day in full, as the language writes it. */
+    static String day(String language, LocalDateTime at) {
+        return day(words(language), at);
+    }
+
+    /** A day in full, from when until when. */
+    static String when(String language, LocalDateTime start, LocalDateTime stop) {
+        return when(words(language), new News.Moment(start, stop, null, null));
     }
 
     private static String note(Words w, News.Kind kind, NewsMail.Item s, LocalDateTime now) {

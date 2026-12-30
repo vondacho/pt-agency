@@ -27,6 +27,7 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
 
     private final Set<Subscription> subscriptions = new HashSet<>();
     private final List<SubscriptionRequest> requests = new ArrayList<>();
+    private Closure closure;
 
     @lombok.Builder(builderClassName = "Builder", toBuilder = true, access = AccessLevel.PRIVATE)
     public record State(
@@ -71,8 +72,51 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
         return state.toBuilder().build();
     }
 
-    public Customer close() {
+    /** Null when their account was never closed. */
+    public Closure closure() {
+        return closure;
+    }
+
+    public boolean closed() {
+        return closure != null && closure.closed();
+    }
+
+    /**
+     * Closes the account: what they asked for and did not pay is not waited for any more; their subscriptions stay, of no
+     * use until it is opened again. Closed already: nothing changes.
+     */
+    public Customer close(Closure.By by, java.time.Instant now) {
+        if (closed()) return this;
+        closure = Closure.of(by, now);
+        requests.replaceAll(r -> r.isPending() ? r.cancelled() : r);
+        andEvent(new CustomerModified(id));
         return this;
+    }
+
+    /** Opens it again; what the owner closed, only the owner does. Open already: nothing changes. */
+    public Customer reopen(Closure.By by, java.time.Instant now) {
+        if (!closed()) return this;
+        ifThrow(() -> closure.by() == Closure.By.OWNER && by != Closure.By.OWNER, CustomerProblem.ClosedByBusiness.toException());
+        closure = closure.reopened(now);
+        andEvent(new CustomerModified(id));
+        return this;
+    }
+
+    /** Takes note of what became of the closing of {@code at}; nothing when the account was closed again since. */
+    public Customer settling(java.time.Instant at, java.util.function.UnaryOperator<Closure> change) {
+        if (closure != null && closure.at().equals(at)) closure = change.apply(closure);
+        return this;
+    }
+
+    /** A closed account takes nothing new. */
+    public Customer open() {
+        ifThrow(this::closed, CustomerProblem.AccountClosed.toException());
+        return this;
+    }
+
+    /** Restores the closing as stored, for rehydration only. */
+    public void restore(Closure closure) {
+        this.closure = closure;
     }
 
     @Override
@@ -116,6 +160,7 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
     public Subscription offer(SubscriptionId id, ArticleId session, LocalDate from, boolean reward) {
         var already = held(id);
         if (already.isPresent()) return already.get();
+        open();
         ifThrow(() -> subscriptions.stream().anyMatch(s -> s.offered() && s.articleId().equals(session)
                         && s.state().credits() > 0 && s.state().validity().includes(from)),
                 CustomerProblem.FreePassAlreadyHeld.toException());
@@ -131,6 +176,7 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
     public Subscription reward(SubscriptionId id, Gift.Item item, LocalDate day) {
         var already = held(id);
         if (already.isPresent()) return already.get();
+        open();
         var earned = item.reward(id, day);
         for (var held = overlapping(earned); held.isPresent() && held.get().state().validity().to() != null; held = overlapping(earned)) {
             earned = item.reward(id, held.get().state().validity().to().plusDays(1));
@@ -151,6 +197,7 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
      * Requests a subscription to the article; one pending request per article at most.
      */
     public SubscriptionRequest request(ArticleId articleId) {
+        open();
         requests.stream()
                 .filter(r -> r.isPending() && r.articleId().equals(articleId))
                 .findFirst()
@@ -173,6 +220,7 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
      * and it must not overlap an existing subscription to the same article.
      */
     public SubscriptionRequest confirm(SubscriptionRequestId id, Subscription subscription) {
+        open();
         var request = pendingRequest(id);
         ifThrow(() -> !request.articleId().equals(subscription.articleId()),
                 CustomerProblem.RequestOfOtherArticle.toException(id.id(), request.articleId().id(), subscription.articleId().id()));
@@ -192,7 +240,8 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
     /**
      * Records a subscription bought online with the given payment: the customer's pending request for the article,
      * if any, is confirmed with it; otherwise a confirmed request is added. Buying again with the same payment
-     * changes nothing (payment notifications may come more than once).
+     * changes nothing (payment notifications may come more than once). Recorded even if the account was closed while they
+     * paid: they find it when they come back.
      */
     public SubscriptionRequest purchase(Subscription subscription, String payment) {
         ifNullThrow(payment, CommonProblem.AttributeNotNull.toException("payment"));

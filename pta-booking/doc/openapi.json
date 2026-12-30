@@ -485,6 +485,12 @@
           "session" : {
             "$ref" : "#/components/schemas/UUID"
           },
+          "article" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
+          "subscription" : {
+            "$ref" : "#/components/schemas/UUID"
+          },
           "title" : {
             "type" : "string"
           },

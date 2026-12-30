@@ -8,6 +8,7 @@ import org.jboss.logging.Logger;
 import io.quarkus.scheduler.Scheduled;
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.customer.application.ClosureService;
 import ch.obya.pta.customer.application.GiftService;
 import ch.obya.pta.customer.application.InvitationService;
 import ch.obya.pta.customer.application.NewsService;
@@ -15,7 +16,7 @@ import ch.obya.pta.customer.application.RewardService;
 
 /**
  * Forgets, each day, the addresses of the invitations and gifts whose link no longer works; tells clients their rewards, and the news
- * of their sessions.
+ * of their sessions; and asks again who has a part in closing an account.
  */
 @ApplicationScoped
 public class InvitationJobs {
@@ -30,6 +31,8 @@ public class InvitationJobs {
     RewardService rewards;
     @Inject
     NewsService news;
+    @Inject
+    ClosureService closures;
 
     @Scheduled(identity = "forget-invited-addresses", every = "24h", delayed = "5m")
     Uni<Void> forgetAddresses() {
@@ -53,6 +56,12 @@ public class InvitationJobs {
     @Scheduled(identity = "tell-news", every = "1m", delayed = "30s", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     Uni<Void> tellNews() {
         return news.tell().replaceWithVoid();
+    }
+
+    /** Who did not answer when a client's account was closed is asked again. */
+    @Scheduled(identity = "settle-closures", every = "1m", delayed = "45s", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
+    Uni<Void> settleClosures() {
+        return closures.settle().replaceWithVoid();
     }
 
     @Scheduled(identity = "forget-news", every = "24h", delayed = "7m")

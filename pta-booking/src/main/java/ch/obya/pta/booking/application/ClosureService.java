@@ -15,6 +15,7 @@ import ch.obya.pta.booking.domain.event.SessionRemoved;
 import ch.obya.pta.booking.domain.repository.SessionRepository;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
 import ch.obya.pta.booking.domain.vo.SessionId;
+import ch.obya.pta.booking.domain.vo.SubscriptionId;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -34,8 +35,8 @@ public class ClosureService {
 
     private final BookingService bookings;
 
-    /** A booking to come, and what cancelling it gives back. */
-    public record Lost(Session session, Session.Return given) {
+    /** A booking to come, and what cancelling it gives back; {@code subscription}: what paid, or was to pay, for it, if any. */
+    public record Lost(Session session, SubscriptionId subscription, Session.Return given) {
     }
 
     private record ToLeave(Session session, Booking booking, Integer cancellationHours) {
@@ -45,7 +46,7 @@ public class ClosureService {
     public Uni<List<Lost>> wouldLose(ParticipantId participant) {
         var now = LocalDateTime.now();
         return toLeave(participant, Instant.now()).map(all -> all.stream()
-                .map(l -> new Lost(l.session(), l.session().returnOf(l.booking(), now, l.cancellationHours()))).toList());
+                .map(l -> new Lost(l.session(), l.booking().subscription(), l.session().returnOf(l.booking(), now, l.cancellationHours()))).toList());
     }
 
     /**
@@ -82,9 +83,11 @@ public class ClosureService {
     /** Read again: it may have changed since, e.g. another client whose account is closed at the same time. Empty: gone meanwhile. */
     private Uni<Lost> leave(SessionId id, ParticipantId participant, Instant before, Integer cancellationHours) {
         return Uni.createFrom().deferred(() -> sessions.findOne(id))
-                .flatMap(session -> session == null || session.findBooking(participant).filter(b -> b.bookedAt().isBefore(before)).isEmpty()
-                        ? Uni.createFrom().<Lost>nullItem()
-                        : bookings.leave(session, participant, cancellationHours).map(given -> new Lost(session, given)))
+                .flatMap(session -> {
+                    var booking = session == null ? null : session.findBooking(participant).filter(b -> b.bookedAt().isBefore(before)).orElse(null);
+                    if (booking == null) return Uni.createFrom().<Lost>nullItem();
+                    return bookings.leave(session, participant, cancellationHours).map(given -> new Lost(session, booking.subscription(), given));
+                })
                 .onFailure(BookingService::changedMeanwhile).retry().atMost(RETRIES);
     }
 

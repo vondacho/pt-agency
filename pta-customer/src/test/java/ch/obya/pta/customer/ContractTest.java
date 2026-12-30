@@ -49,6 +49,7 @@ import ch.obya.pta.customer.domain.aggregate.Invitation;
 import ch.obya.pta.customer.domain.entity.SubscriptionRequest;
 import ch.obya.pta.customer.domain.repository.CustomerRepository;
 import ch.obya.pta.customer.domain.repository.GiftRepository;
+import ch.obya.pta.customer.domain.vo.Closure;
 import ch.obya.pta.customer.domain.vo.CustomerId;
 import ch.obya.pta.customer.domain.vo.RewardSettings;
 import ch.obya.pta.customer.domain.vo.InvitationSettings;
@@ -142,12 +143,41 @@ class ContractTest {
         save(client(CARLA, "Ms", "Carla", "Bianchi", Person.Gender.FEMALE, "+41791000013"), card);
     }
 
+    /** Emma, whose account the business closed; Alice's, open again. */
+    @BeforeEach
+    void emma_and_alice() {
+        save(client(EMMA, "Ms", "Emma", "Rossi", Person.Gender.FEMALE, "+41791000015"));
+        change(EMMA, new Closure(Instant.parse("2026-11-02T09:00:00Z"), Closure.By.OWNER, null, List.of(), true, true, true, null));
+        change(ALICE, null);
+    }
+
+    private void change(String client, Closure closure) {
+        in(() -> customers.change(new CustomerId(UUID.fromString(client)), c -> {
+            c.restore(closure);
+            return c;
+        }));
+    }
+
+    /** Whether Alice's account is closed, as the example says; here, then in Microcks. */
+    private void alice(String example) {
+        var microcks = RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).contentType("application/json");
+        var here = MICROCKS.getRestMockEndpoint(API, VERSION) + "/customers/" + ALICE + "/closure";
+        microcks.delete(here + "?by=OWNER").then().statusCode(204);
+        change(ALICE, null);
+        var by = example.equals("Alice closed her account") ? "CLIENT" : example.equals("The business closed Alice's account") ? "OWNER" : null;
+        if (by == null) return;
+        for (var at : List.of(here, service + "customers/" + ALICE + "/closure")) {
+            RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).contentType("application/json").body(Map.of("by", by)).post(at).then().statusCode(200);
+        }
+    }
+
     @Inject
     InvitationRepository invitations;
     @Inject
     RewardRepository rewards;
 
     private static final String ALICE = "20000000-0000-0000-0000-00000000000a";
+    private static final String EMMA = "20000000-0000-0000-0000-00000000000f";
     private static final String JULIEN = "20000000-0000-0000-0000-000000000002";
     private static final String MILA = "20000000-0000-0000-0000-00000000000e";
     private static final UUID HIIT = UUID.fromString("10000000-0000-0000-0000-000000000002");
@@ -361,7 +391,8 @@ class ContractTest {
     /** The other tests count the seeded clients only. */
     @AfterEach
     void without_them() {
-        for (var client : List.of(HUGO, CARLA)) {
+        change(ALICE, null);
+        for (var client : List.of(HUGO, CARLA, EMMA)) {
             tenants.run(TenantId.of(Tenancy.FABIEN), () -> customers.remove(new CustomerId(UUID.fromString(client)))).await().atMost(Duration.ofSeconds(10));
         }
     }
@@ -380,6 +411,7 @@ class ContractTest {
     Stream<DynamicTest> answers_follow_the_contract() {
         return operations().keySet().stream().map(operation -> DynamicTest.dynamicTest(operation, () -> {
             bob(operation.startsWith("DELETE"));
+            emma_and_alice();
             amongFriends(first(operation), false);
             Testcontainers.exposeHostPorts(service.getPort());
             var result = MICROCKS.testEndpoint(new TestRequest.Builder()
@@ -403,6 +435,7 @@ class ContractTest {
                     var example = one.getValue();
                     return DynamicTest.dynamicTest(example.getKey(), () -> {
                     asTold(example.getKey());
+                    alice(example.getKey());
                     amongFriends(example.getKey(), true);
                     var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation, example.getValue());
                     var real = call(service.toString().replaceAll("/$", ""), operation, example.getValue());
@@ -424,7 +457,7 @@ class ContractTest {
     private static void forget(JsonNode said, JsonNode answered, boolean made) {
         for (var one : said.isArray() ? said.valueStream().toList() : List.of(said)) {
             if (!(one instanceof ObjectNode object)) continue;
-            for (var moment : List.of("sentAt", "createdAt", "expiresAt", "earnedAt", "chooseBefore")) {
+            for (var moment : List.of("sentAt", "createdAt", "expiresAt", "earnedAt", "chooseBefore", "at")) {
                 if (object.remove(moment) != null && !said.isArray()) assertThat(answered.get(moment)).as(moment).isNotNull();
             }
             if (made && object.remove("id") != null) assertThat(answered.get("id")).isNotNull();
