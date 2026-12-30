@@ -86,6 +86,9 @@
 
   input,
   select {
+    /* never wider than its column, nor over the next one */
+    width: 100%;
+    min-width: 0;
     padding: 0.55rem 0.7rem;
     border: 1px solid var(--border);
     border-radius: 0.5rem;

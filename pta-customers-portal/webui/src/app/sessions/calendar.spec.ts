@@ -1,4 +1,4 @@
-import { addDays, addMonths, dayHeading, daysBetween, isIsoDate, longDay, minutesOf, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, startOfMonth, startOfWeek, today, weekDays } from './calendar';
+import { addDays, addMonths, dayAndMonth, dayHeading, daysBetween, isIsoDate, longDay, minutesOf, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, startOfMonth, startOfWeek, today, weekDays } from './calendar';
 
 describe('calendar', () => {
   it('formats today as a local ISO date, whatever the time of day', () => {
@@ -56,6 +56,8 @@ describe('weeks', () => {
   it('name days briefly or fully', () => {
     expect(shortDay('2026-11-26', 'en-GB')).toEqual({ weekday: 'Thu', day: '26' });
     expect(longDay('2026-11-26', 'en-GB')).toBe('Thursday 26 November');
+    expect(dayAndMonth('2027-01-04', 'en-GB')).toBe('4 January');
+    expect(dayAndMonth('2027-01-04', 'de')).toBe('4. Januar');
   });
 });
 

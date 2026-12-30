@@ -1,5 +1,6 @@
 import { After, AfterAll, BeforeAll, setDefaultTimeout } from '@cucumber/cucumber';
 import { Portal, ServicesPlayed } from '@pta/acceptance';
+import '@pta/acceptance/protected-pages';
 import { testConfig } from '@pta/portal-kit';
 import { rolesClaim } from '@pta/portal-kit/testing';
 import { createApp } from '../../src/app.ts';

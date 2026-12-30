@@ -41,8 +41,6 @@ quarkus:
     info-title: Customer API
     info-version: 1.0.0
     store-schema-directory: ./doc
-  swagger-ui:
-    always-include: true
   jackson:
     serialization-inclusion: non-null
     # Jackson 3 (Quarkus 4) refuses a missing primitive (a boolean left out by a portal); Jackson 2 took its default
@@ -103,6 +101,9 @@ quarkus:
           filter-subjects: pta.booking.ClientNews
           acknowledge-wait: 60s
 pta:
+  # who may call (pta-common, ch.obya.pta.common.caller): every caller proves who it is
+  callers:
+    allowed: pta-customers-portal,pta-backoffice-portal,pta-coaches-portal,pta-booking,pta-invoicing
   tenant:
     # the messages that name no business are its own
     legacy: ${PTA_TENANT_LEGACY:unnamed-business}

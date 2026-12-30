@@ -182,3 +182,7 @@ Then('he is told that the workspace is unavailable, not that he has no access', 
   Wait.until(ThePage(), includes('temporarily unavailable')),
   Ensure.that(ThePage(), not(includes('No access'))),
 ));
+
+Then('he reads once that it is online', () => they(
+  Ensure.that(Text.of(Part('.where', 'when and where')).as((text) => text.split('Online').length - 1), equals(1)),
+));

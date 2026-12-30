@@ -131,7 +131,7 @@ export function brandSettings(environment: NodeJS.ProcessEnv = process.env): Bra
 }
 
 export function config(): Config {
-  const base = portalConfig({ devPort: 8081, devManagementPort: 9001 });
+  const base = portalConfig({ name: 'pta-customers-portal', devPort: 8081, devManagementPort: 9001 });
   return {
     ...base,
     bookingUrl: env('PTA_BOOKING_URL', 'http://localhost:8080')!,

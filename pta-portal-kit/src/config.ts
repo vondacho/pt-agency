@@ -1,4 +1,5 @@
 import { csv, env, required } from './portal.ts';
+import { callsAs } from './services.ts';
 
 /** What every portal is set with, from the environment; in development, the dev stack's. */
 export interface PortalConfig {
@@ -43,6 +44,8 @@ export function mapSettings(): MapSettings {
 }
 
 export interface PortalDefaults {
+  /** its name, as the services know it */
+  name: string;
   /** the port in development (8080 in production) */
   devPort: number;
   /** the health checks' port in development (9000 in production) */
@@ -51,6 +54,7 @@ export interface PortalDefaults {
 
 export function portalConfig(defaults: PortalDefaults): PortalConfig {
   const production = process.env.NODE_ENV === 'production';
+  callsAs(defaults.name, required('PTA_CALLER_KEY', ''));
   return {
     port: Number(env('PORT', production ? '8080' : String(defaults.devPort))),
     managementPort: Number(env('PTA_MANAGEMENT_PORT', production ? '9000' : String(defaults.devManagementPort))),

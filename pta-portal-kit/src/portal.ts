@@ -1,4 +1,5 @@
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { join, resolve } from 'node:path';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
@@ -11,9 +12,39 @@ import { problem, problems } from './problems.ts';
 export const REQUEST_HEADER = 'X-PTA-Request';
 
 
+/** What an answer that is no page may do: nothing but show itself. */
+const NO_PAGE = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+/**
+ * What a page may do ({@code index}): run the portal's own scripts and those written in it, as they were built; show the
+ * portal's own pictures and the map server's ({@code tiles}); talk to the portal. Styles may be written in the page:
+ * Angular adds the components' as it shows them.
+ */
+export function pagePolicy(index: string, tiles?: string): string {
+  const scripts = [...index.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map(([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`);
+  // the map server's address may leave its first name to Leaflet: https://{s}.tiles.example
+  const map = tiles?.match(/^https?:\/\/[^/]+/)?.[0].replace(/\{s\}/, '*');
+  return Object.entries({
+    'default-src': ["'none'"],
+    'script-src': ["'self'", ...scripts],
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'img-src': ["'self'", 'data:', 'blob:', ...(map ? [map] : [])],
+    'media-src': ["'self'"],
+    'font-src': ["'self'"],
+    'connect-src': ["'self'"],
+    'manifest-src': ["'self'"],
+    'base-uri': ["'self'"],
+    'form-action': ["'self'"],
+    'frame-ancestors': ["'none'"],
+  }).map(([what, from]) => `${what} ${from.join(' ')}`).join('; ');
+}
+
 /**
  * A portal's Express application: behind a proxy when told (its X-Forwarded-* headers then give the scheme and host),
- * nulls left out of the JSON, and each request with its context ({@code req.pta}).
+ * nulls left out of the JSON, and each request with its context ({@code req.pta}). No answer is shown inside another
+ * site, nor taken for anything but its type; one that is no page runs nothing (a drawing somebody uploaded, opened on
+ * its own, could).
  */
 export function portalApp(behindProxy: boolean): Express {
   const app = express();
@@ -21,8 +52,14 @@ export function portalApp(behindProxy: boolean): Express {
   app.set('trust proxy', behindProxy);
   app.set('json replacer', withoutNulls);
   app.set('query parser', 'simple');
-  app.use((req, _res, next) => {
+  app.use((req, res, next) => {
     req.pta = {};
+    res.set({
+      'Content-Security-Policy': NO_PAGE,
+      'X-Frame-Options': 'DENY',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    });
     next();
   });
   return app;
@@ -111,21 +148,29 @@ export interface SpaOptions {
   dist: string;
   /** in development, the Angular dev server everything else is passed to (live reload included) */
   devServer?: string;
+  /** the map server's tiles ({@link mapSettings}), for a portal with maps */
+  tiles?: string;
 }
 
 /**
  * The SPA: its files, and its index for any other path (its routes), never cached; or, in development, the Angular
- * dev server.
+ * dev server, whose pages have no policy: it adds scripts of its own.
  */
 export function spa(app: Express, options: SpaOptions): void {
   if (options.devServer) {
+    app.use((_req, res, next) => {
+      res.removeHeader('Content-Security-Policy');
+      next();
+    });
     app.use(createProxyMiddleware({ target: options.devServer, changeOrigin: true, ws: true }));
     return;
   }
   // sendFile needs an absolute path: a relative one is the working directory's
   const dist = resolve(options.dist);
   const index = join(dist, 'index.html');
-  if (!existsSync(index)) log.warn(`no SPA at ${dist}: build it (npm run build)`);
+  const built = existsSync(index);
+  if (!built) log.warn(`no SPA at ${dist}: build it (npm run build)`);
+  const policy = pagePolicy(built ? readFileSync(index, 'utf8') : '', options.tiles);
   app.use(express.static(dist, {
     index: false,
     setHeaders(res, path) {
@@ -136,6 +181,7 @@ export function spa(app: Express, options: SpaOptions): void {
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Content-Security-Policy', policy);
     res.sendFile(index, (failure) => failure && next(failure));
   });
 }

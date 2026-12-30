@@ -27,7 +27,8 @@ source: each portal's build bundles it.
 - **Roles** (`businessRoles`, `rolesHere`, `requireRole`): owner, staff, coach of the business served, from the project
   roles `<slug>:<role>` of the claim `urn:zitadel:iam:org:project:roles` (owner implies staff); a role in another
   business counts for nothing. A role without a colon is the platform's (`operator`): the user's `roles`.
-- **Relays** (`Service`): calls to the services with the business (`X-PTA-Tenant`), timeouts, JSON or bytes; their
+- **Relays** (`Service`): calls to the services with the business (`X-PTA-Tenant`), who calls and its key (`callsAs`, `PTA_CALLER_KEY`; never to Zitadel),
+  timeouts, JSON or bytes; their
   refusals become problem documents for the SPA (`relay`, `relayDetail`, `problems`), an unreachable service a 502.
 - **Requests**: path and query readers (`uuid`, `optionalDate`, `text`, `list`, `flag`: a malformed one is a 404, as
   JAX-RS did) and body readers (`bodyDate`, `bodyTime`, `bodyUuid`, `bodyNumber`, `bodyText`, `bodyTexts`: a 400);
@@ -37,6 +38,9 @@ source: each portal's build bundles it.
   same for every portal: whoever offers is the person signed in, and only the owner's are free.
 - **The SPA** (`spa`): the Angular build with its client-side routes (the content-named files cached for good), or, in
   development, the Angular dev server behind the portal (`PTA_DEV_SERVER`, websockets included, for live reload).
+- **What a page may do** (`pagePolicy`): the headers of every answer. A page runs its own scripts only, shows its own
+  pictures and the map server's (`PTA_MAP_TILES_URL`), and is never shown inside another site; any other answer runs
+  nothing. A page that needs something from another address needs it added there: its scenarios fail otherwise.
 - **Brand files** (`brandFiles`): `/brand/logo`, `/brand/banner`, `/brand/theme.css`… of the business, from pta-tenant.
 - **Maps** (`mapSettings`): the map server (`PTA_MAP_TILES_URL`, swisstopo's by default), its attribution and the countries it covers, for the SPA.
 - **Running** (`serve`, `portalConfig`): the settings from the environment (development defaults; required ones in

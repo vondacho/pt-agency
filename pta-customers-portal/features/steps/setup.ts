@@ -1,5 +1,6 @@
 import { After, AfterAll, BeforeAll, Given, setDefaultTimeout } from '@cucumber/cucumber';
-import { Portal, ServicesPlayed } from '@pta/acceptance';
+import { MAP_HOST, Portal, ServicesPlayed } from '@pta/acceptance';
+import '@pta/acceptance/protected-pages';
 import { testConfig } from '@pta/portal-kit';
 import { actorCalled } from '@serenity-js/core';
 import { createApp } from '../../src/app.ts';
@@ -34,7 +35,7 @@ BeforeAll(async () => {
       ...testConfig(absent, { tenant: 'fabien-gerard' }),
       bookingUrl: services.url('Booking API'), customerUrl: services.url('Customer API'), shoppingUrl: services.url('Shopping API'),
       invoicingUrl: services.url('Invoicing API'), trainingUrl: services.url('Training API'),
-      publicUrl: address, map: { tiles: '', attribution: '', countries: [] },
+      publicUrl: address, map: { tiles: `http://${MAP_HOST}/{z}/{x}/{y}`, attribution: '', countries: ['CH', 'LI'] },
       registration: { clientId: 'pta-registration', clientSecret: 'test-only' }, brand: BUILT_IN_BRAND,
     }, accounts as unknown as ZitadelAccounts);
     const cookieOf = (person: string) => {

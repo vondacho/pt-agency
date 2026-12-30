@@ -7,6 +7,7 @@ import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 
+import org.eclipse.microprofile.rest.client.annotation.RegisterProvider;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.logging.Logger;
@@ -15,6 +16,7 @@ import org.jboss.resteasy.reactive.RestQuery;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.caller.CallerSignature;
 import ch.obya.pta.invoicing.application.Appointments;
 import ch.obya.pta.invoicing.application.CustomerAccounts.Activation;
 
@@ -30,6 +32,7 @@ public class BookingAppointmentsAdapter implements Appointments {
     @Path("/appointments")
     @org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "booking")
+    @RegisterProvider(CallerSignature.class)
     public interface BookingClient {
         @POST
         @Path("/{id}/confirm")

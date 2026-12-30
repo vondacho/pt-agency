@@ -78,7 +78,7 @@ export function createApp(config: Config, played?: People) {
 
   apiEnd(api);
   app.use('/api', api);
-  spa(app, { dist: config.dist, devServer: config.devServer });
+  spa(app, { dist: config.dist, devServer: config.devServer, tiles: config.map.tiles });
   app.use(problems);
   return { app, signIn, resolver: portal.resolver };
 }

@@ -11,6 +11,8 @@ export function sendFile(req: Request, res: Response, file: Bytes, name?: string
     'Content-Type': file.contentType, 'Cache-Control': 'private, no-cache', 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes',
     'Content-Disposition': name ? `inline; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}` : 'inline',
   });
+  // the browser's own reader of PDFs is a page, with scripts
+  if (file.contentType === 'application/pdf') res.set('Content-Security-Policy', "frame-ancestors 'none'");
   const ranges = req.range(size, { combine: true });
   if (ranges === -1) return void res.status(416).set('Content-Range', `bytes */${size}`).end();
   // several parts at once, or an unreadable range: the whole file, as allowed

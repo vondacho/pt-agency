@@ -28,6 +28,15 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 pids=()
 
+# who calls the services: they refuse whoever has no key, as in production (PTA_CALLERS=off: they ask nobody); a main key
+# for the time they run, from which each caller's is worked out
+main_key=$(openssl rand -hex 32)
+key_of() { PTA_CALLERS_KEY=$main_key "$root/scripts/caller-key.sh" "$1"; }
+site_key=$(key_of pta-customers-portal)
+# for the sign-in pages, in compose-devservices.yml
+export PTA_LOGIN_CALLER_KEY
+PTA_LOGIN_CALLER_KEY=$(key_of pta-login)
+
 stop() {
   echo "Stopping..."
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -43,7 +52,8 @@ start() {
   rm -rf "$root/$module/target/classes" "$root/$module/target/test-classes"
   mkdir -p "$root/$module/target"
   echo "Starting $module (debug port $debug), log: $module/target/dev.log"
-  (cd "$root/$module" && exec mvn -B quarkus:dev -Ddebug="$debug" -Dquarkus.console.enabled=false "$@" \
+  (cd "$root/$module" && PTA_CALLERS=${PTA_CALLERS:-refuse} PTA_CALLERS_KEY=$main_key exec mvn -B quarkus:dev -Ddebug="$debug" -Dquarkus.console.enabled=false \
+      -Dquarkus.compose.devservices.env-variables.PTA_LOGIN_CALLER_KEY="$PTA_LOGIN_CALLER_KEY" "$@" \
       > "$root/$module/target/dev.log" 2>&1) &
   pids+=($!)
 }
@@ -52,24 +62,27 @@ start() {
 # (the client id and secret the setup wrote, PTA_<app>_CLIENT_ID and _SECRET)
 start_portal() {
   local portal=$1 app=$2
-  local id_var="PTA_${app}_CLIENT_ID" secret_var="PTA_${app}_CLIENT_SECRET"
+  local id_var="PTA_${app}_CLIENT_ID" secret_var="PTA_${app}_CLIENT_SECRET" key
+  key=$(key_of "$portal")
   echo "Starting $portal, log: $portal/dev.log"
   if [ "${PTA_PORTALS_BUILT:-}" = true ]; then
-    (cd "$root/$portal" && PTA_OIDC_CLIENT_ID="${!id_var}" PTA_OIDC_SECRET="${!secret_var}" NODE_ENV=development \
+    (cd "$root/$portal" && PTA_CALLER_KEY=$key PTA_OIDC_CLIENT_ID="${!id_var}" PTA_OIDC_SECRET="${!secret_var}" NODE_ENV=development \
       exec node --import tsx src/main.ts > "$root/$portal/dev.log" 2>&1) &
     pids+=($!)
     return
   fi
-  (cd "$root" && PTA_OIDC_CLIENT_ID="${!id_var}" PTA_OIDC_SECRET="${!secret_var}" \
+  (cd "$root" && PTA_CALLER_KEY=$key PTA_OIDC_CLIENT_ID="${!id_var}" PTA_OIDC_SECRET="${!secret_var}" \
     exec npm run dev -w "$portal" > "$root/$portal/dev.log" 2>&1) &
   pids+=($!)
 }
 
 wait_for() {
-  local name=$1 url=$2
+  local name=$1 url=$2 caller=()
+  # a service asks who calls
+  [[ -d "$root/$name/src/main/java" ]] && caller=(-H "X-PTA-Caller: pta-customers-portal" -H "X-PTA-Caller-Key: $site_key")
   # --fail: an error answer (e.g. a service started without its database) is not "up"; the probes read Fabien
   # Gérard's seeded records, in his business (the fronts ignore the header)
-  if curl -sf -o /dev/null -H "X-PTA-Tenant: fabien-gerard" --retry 120 --retry-delay 2 --retry-connrefused --retry-all-errors "$url"; then
+  if curl -sf -o /dev/null -H "X-PTA-Tenant: fabien-gerard" ${caller[@]+"${caller[@]}"} --retry 120 --retry-delay 2 --retry-connrefused --retry-all-errors "$url"; then
     echo "$name is up: $url"
   else
     echo "$name did not start, see its target/dev.log" >&2

@@ -80,7 +80,7 @@ scripts/render-instance.sh deploy/jcloud/cluster-name-tls.yaml | kubectl -n pta 
 **Capacity**: two worker nodes of 4 GiB at least.
 
 A business registered in the console has no brand texts: `scripts/push-brand.py instances/<slug> <pta-tenant URL>
---keep-languages` sends an instance folder's (texts and files) through `kubectl -n pta port-forward svc/pta-tenant
+--keep-languages` (`PTA_CALLER_KEY`: the console's) sends an instance folder's (texts and files) through `kubectl -n pta port-forward svc/pta-tenant
 18086:8080`, keeping what the console set. Its brand files can also be managed in the console.
 
 A portal serves the business whose portal answers at the request's host, as pta-tenant registers it: until a business
@@ -95,12 +95,13 @@ is registered in the console with the hosts `PTA_WWW_HOST` (customers), `PTA_OFF
    `scripts/new-service-secrets.sh`. It also writes `pta-schemas.sql`, the services' PostgreSQL
    users and schemas with the same passwords; the portals' files take their Zitadel app's client id and
    secret from `.env/secrets/zitadel-<instance>.env`, which Zitadel's setup writes: run it first.
+   Also the keys with which the services know their callers (PLAYBOOK.md, section 15).
 2. **PostgreSQL**: a database `pta` (`create database pta;`), then `pta-schemas.sql` run in it as its owner.
 3. **Stripe**, test mode: in the Dashboard, two webhook endpoints at the URL above, one for the account's events, one
    for Connect's (`account.updated`); their signing secrets and the secret key `sk_test_…` in `pta-invoicing.env`.
    **The mailbox** invitations are sent from: its password, as given to Zitadel's setup, as `PTA_SMTP_PASSWORD` in
    `pta-customer.env`.
-4. **The Secrets**: for each of `pta-nats`, `pta-tenant`, `pta-shopping`, `pta-training`, `pta-customer`,
+4. **The Secrets**: for each of `pta-nats`, `pta-login`, `pta-tenant`, `pta-shopping`, `pta-training`, `pta-customer`,
    `pta-booking`, `pta-invoicing`, `pta-watch` ([PLAYBOOK.md](PLAYBOOK.md), section 14) and the four `pta-*-portal-zitadel`:
    `kubectl -n pta create secret generic <name> --from-env-file=.env/secrets/<name>.env`.
    Their keys are listed in `secrets/<release>.example.env`.
