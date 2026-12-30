@@ -162,7 +162,7 @@ class AppointmentFlowTest {
         book(client, TOGETHER, "GYM", day + "T10:00:00", 3, "")
                 .statusCode(422).body("code", equalTo("VenueNeeded"));
         book(client, TOGETHER, "GYM", day + "T10:00:00", 3, ",\"venue\":\"" + STUDIO + "\"")
-                .statusCode(201).body("format", equalTo("GYM"), "people", equalTo(3), "location", equalTo("PT Agency studio"));
+                .statusCode(201).body("format", equalTo("GYM"), "people", equalTo(3), "location", equalTo("Operhythm studio"));
     }
 
     @Test

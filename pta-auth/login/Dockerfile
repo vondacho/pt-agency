@@ -1,4 +1,4 @@
-# pta-login: the sign-in pages of PT Agency, Zitadel's Login V2 with our files over its own (overlay/; see README.md).
+# pta-login: the sign-in pages of Operhythm, Zitadel's Login V2 with our files over its own (overlay/; see README.md).
 # Built from Zitadel's sources at ZITADEL_VERSION (the same as the Zitadel server's), which this file fetches.
 ARG ZITADEL_VERSION=v4.22.1
 

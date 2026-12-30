@@ -4,7 +4,7 @@ import { createLogger } from "@/lib/server/logger";
 import { portalAddress, type Portal } from "./brand";
 
 /**
- * PT Agency: where someone invited to work for a business goes once their password is chosen. The invitation's link
+ * Operhythm: where someone invited to work for a business goes once their password is chosen. The invitation's link
  * names the business and the portal; Zitadel's pages drop them on the way, a cookie keeps them (see proxy.ts).
  */
 

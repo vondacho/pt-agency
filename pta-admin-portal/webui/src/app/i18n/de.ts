@@ -22,7 +22,7 @@ export const de: Messages = {
   app: {
     name: 'Admin-Konsole',
     home: 'Admin-Konsole, Startseite',
-    title: 'Admin-Konsole · PT Agency',
+    title: 'Admin-Konsole · Operhythm',
     noAccessTitle: 'Kein Zugang zur Konsole',
     noAccess: 'Die Konsole gehört dem Betreiber der Plattform. Ihr Konto ist nicht seines.',
   },

@@ -116,7 +116,7 @@ export function sessionRoutes(api: Router, services: Services): void {
 
   api.get('/sessions/:id', async (req, res) => {
     const id = uuid(req.params.id);
-    const details = await booking.get<Json>(`/sessions/${id}/details`, inBusiness(req)).catch(relay);
+    const details = await booking.get<Json>(`/sessions/${id}/details`, inBusiness(req, { query: { appointments: true } })).catch(relay);
     const bookings = await booking.get<Json[]>(`/sessions/${id}/bookings`, inBusiness(req)).catch(relay);
     const clients = await participants(req);
     // of a series: this session and the later ones, to change or cancel them together

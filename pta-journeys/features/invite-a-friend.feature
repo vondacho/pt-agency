@@ -1,4 +1,5 @@
 Feature: A friend comes with an invitation
+  A client brings a friend: an e-mail in the friend's language, a free session to choose, and a new client.
 
   Scenario: Alice invites Paul, who reads French
     Given Fabien has chosen the sessions that may be offered, and lets his clients invite

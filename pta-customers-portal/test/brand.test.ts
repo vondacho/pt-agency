@@ -25,8 +25,8 @@ describe('the built-in brand', () => {
   it('is public, with the default files', async () => {
     const brand = await request(s.app).get('/api/brand');
     expect(brand.status).toBe(200);
-    expect(brand.body).toMatchObject({ name: 'PT Agency', currency: 'CHF', defaultLanguage: 'en', languages: ['fr', 'en', 'es', 'pt', 'de'],
-      contact: { place: 'PT Agency studio', address: 'Rue du Lac 12\n1003 Lausanne' }, banner: '/brand/banner.svg',
+    expect(brand.body).toMatchObject({ name: 'Operhythm', currency: 'CHF', defaultLanguage: 'en', languages: ['fr', 'en', 'es', 'pt', 'de'],
+      contact: { place: 'Operhythm studio', address: 'Rue du Lac 12\n1003 Lausanne' }, banner: '/brand/banner.svg',
       bannerSeconds: 6, favicon: '/brand/favicon.ico' });
     expect(brand.body.banners.map((b: any) => b.url)).toEqual(['/brand/banner.svg']);
     expect(brand.body.logo).toBeUndefined();

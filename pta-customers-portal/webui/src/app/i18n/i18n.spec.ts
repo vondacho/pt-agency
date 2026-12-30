@@ -66,7 +66,7 @@ describe('i18n', () => {
   });
 
   it('names the instance\'s brand in the texts', () => {
-    expect(t('home.title')).toBe('Train with PT Agency');
+    expect(t('home.title')).toBe('Train with Operhythm');
     setBrand({ ...DEFAULT_BRAND, name: 'Fabien Gérard' });
     setLang('pt');
     expect(t('home.title')).toBe('Treine com Fabien Gérard');

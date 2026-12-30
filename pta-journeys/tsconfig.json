@@ -1,4 +1,5 @@
 {
   "extends": "../pta-acceptance/tsconfig.json",
-  "include": ["src", "features"]
+  "compilerOptions": { "lib": ["ES2024", "DOM", "DOM.Iterable"] },
+  "include": ["src", "features", "presentation"]
 }

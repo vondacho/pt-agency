@@ -1,6 +1,6 @@
 # Architecture decisions
 
-The decisions that made PT Agency one platform for several movement professionals' businesses, December 2026. Each
+The decisions that made Operhythm one platform for several movement professionals' businesses, December 2026. Each
 record says what was decided, why, and what follows from it; a later decision that changes one supersedes it by a new
 record.
 

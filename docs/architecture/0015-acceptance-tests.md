@@ -34,6 +34,9 @@ services by answers written by hand, which nothing compared with what those serv
   showing what was done in another. They go through the portals, on the whole platform as `scripts/dev-all.sh` starts it;
   nothing is played but Stripe. Each night and on demand (`journeys.yml`), not on pull requests: they are slow, and a
   module's own scenarios already say what it does.
+- **The journeys are also a presentation**: `operhythm-journeys.html`, a slide per sentence with the real screen, made by
+  each run in which all passed ([pta-journeys](../../pta-journeys/README.md#the-presentation)). Serenity/JS's own photos
+  follow each click, not the sentences: they are kept for failures.
 - **Stripe's own page is in no test**: Stripe protects it against being driven by one. The journeys pay on ours.
 - **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
 - **Technical tests read the same examples**: in pta-booking and pta-customer, Microcks answers all the tests. What no

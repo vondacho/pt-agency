@@ -28,11 +28,11 @@ export interface Brand {
 
 /** The built-in brand, until the instance's is read (and in tests). */
 export const DEFAULT_BRAND: Brand = {
-  name: 'PT Agency',
+  name: 'Operhythm',
   currency: 'CHF',
   defaultLanguage: 'en',
   languages: ['fr', 'en', 'es', 'pt', 'de'],
-  contact: { place: 'PT Agency studio', address: 'Rue du Lac 12\n1003 Lausanne' },
+  contact: { place: 'Operhythm studio', address: 'Rue du Lac 12\n1003 Lausanne' },
   banner: '/brand/banner.svg',
   banners: [{ url: '/brand/banner.svg' }],
   bannerSeconds: 6,

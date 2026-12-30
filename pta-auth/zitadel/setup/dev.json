@@ -12,7 +12,7 @@
     "host": "host.docker.internal:3025",
     "tls": false,
     "from": "noreply@ptagency.test",
-    "fromName": "PT Agency"
+    "fromName": "Operhythm"
   },
   "roles": [
     "operator"

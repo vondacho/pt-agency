@@ -21,7 +21,7 @@ export const en = {
   app: {
     name: 'Admin console',
     home: 'Admin console, home',
-    title: 'Admin console · PT Agency',
+    title: 'Admin console · Operhythm',
     noAccessTitle: 'No access to the console',
     noAccess: "The console is the platform operator's. Your account is not theirs.",
   },

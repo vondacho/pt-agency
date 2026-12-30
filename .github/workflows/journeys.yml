@@ -83,6 +83,14 @@ jobs:
           path: pta-journeys/target/cucumber/*.html
           if-no-files-found: ignore
 
+      # made only when all of them passed
+      - name: Keep the presentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: operhythm-journeys
+          path: pta-journeys/target/operhythm-journeys.html
+          retention-days: 90
+
       - name: Keep the screenshots and what the services said
         if: failure()
         uses: actions/upload-artifact@v4
