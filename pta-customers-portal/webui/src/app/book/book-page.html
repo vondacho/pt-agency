@@ -121,7 +121,7 @@
             <nav class="weeks">
               <button type="button" class="action" [disabled]="!canGoBack()" (click)="week(-1)"
                       [attr.aria-label]="t('appointment.previousWeek')">‹</button>
-              <span class="week">{{ t('appointment.week', { date: weekStart() }) }}</span>
+              <span class="week">{{ t('appointment.week', { date: weekName() }) }}</span>
               <button type="button" class="action" (click)="week(1)" [attr.aria-label]="t('appointment.nextWeek')">›</button>
             </nav>
             @if (slots.error()) {

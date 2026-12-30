@@ -65,6 +65,14 @@ describe('AgendaPage', () => {
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe(`/agenda/${today()}/s1`);
   });
 
+  it('says once that a training is online', async () => {
+    const page = (await render([
+      slot(today(), 's1', 'Personal training', '14:00:00', { location: 'Online', format: 'REMOTE', people: 1 }),
+      slot(today(), 's2', 'Personal training', '16:00:00', { location: 'Rue du Lac 3', format: 'HOME', people: 1 }),
+    ])).nativeElement as HTMLElement;
+    expect([...page.querySelectorAll('tbody tr')].map(r => r.querySelectorAll('td')[2].textContent)).toEqual(['Online', 'At home · Rue du Lac 3']);
+  });
+
   it('opens a session from its row, in its business', async () => {
     const fixture = await render([slot(today(), 's1', 'Zumba Gold', '10:00:00', { business: { id: 'fabien-gerard', name: 'Fabien Gérard' } })],
       { businesses: [{ id: 'lucia-nunez', name: 'Lucia Núñez' }, { id: 'fabien-gerard', name: 'Fabien Gérard' }] });

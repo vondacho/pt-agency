@@ -29,3 +29,13 @@ Feature: Booking a training in a free slot of the coach
       When he goes to pay for the slot at 16:00, and leaves without paying
       Then he is told that nothing was charged and that the slot is free again
       And he can choose the slot at 16:00 again
+
+  Rule: What is asked and offered reads well
+
+    Scenario: The week, in words
+      Given Alice is choosing a slot for a remote training next week
+      Then she reads which week it is, as "Week of 4 January"
+
+    Scenario: The address of a training at home
+      When Alice asks for a training at home
+      Then she sees the street, the postcode and the town, each in its own place
