@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "tsc --noEmit",
+    "test:acceptance": "node --import tsx ../node_modules/@cucumber/cucumber/bin/cucumber.js --import 'presentation/features/steps/**/*.ts' --strict --format progress --format html:target/cucumber/presentation.html 'presentation/features/**/*.feature'",
     "journeys": "node --import tsx ../node_modules/@cucumber/cucumber/bin/cucumber.js --import 'features/steps/**/*.ts' --strict --format progress --format html:target/cucumber/pta-journeys.html --format @serenity-js/cucumber:target/cucumber/pta-journeys.txt 'features/**/*.feature'",
     "platform": "tsx src/platform.ts"
   },

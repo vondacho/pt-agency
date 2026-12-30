@@ -1,9 +1,10 @@
 import { equals, includes, isPresent } from '@serenity-js/assertions';
 import { actorCalled, Task, Wait } from '@serenity-js/core';
 import { Click, Enter, Navigate, Select, Text } from '@serenity-js/web';
-import { codeSentTo } from '../../src/mailbox.ts';
+import { CODE } from '../../src/mailbox.ts';
 import { newcomer } from '../../src/people.ts';
 import { CreateAnAccount, FABIEN, inDays, Part, PartSaying, site } from './pages.ts';
+import { reads, Show } from './show.ts';
 
 /** What clients do on a business's site, whatever its language: nothing here reads a text of the site. */
 
@@ -33,13 +34,16 @@ export async function becomesAClient(firstName: string, lastName: string, gender
   const person = newcomer(firstName, lastName);
   await actorCalled(firstName).attemptsTo(
     Navigate.to(site(FABIEN)),
+    Wait.until(Part('main a[href^="/login"]', 'the link to sign in'), isPresent()),
+    Show.now('The site, before signing in'),
     Click.on(Part('main a[href^="/login"]', 'the link to sign in')),
     CreateAnAccount.as(person),
   );
   await actorCalled(firstName).attemptsTo(
-    CreateAnAccount.confirmedBy(await codeSentTo(person.email)),
+    CreateAnAccount.confirmedBy(await reads(firstName, CODE)),
     CompleteTheProfile.start(),
     CompleteTheProfile.save(gender),
+    Show.now('A space of one’s own', Part('main', 'the page')),
   );
 }
 
@@ -50,14 +54,19 @@ export const TheBooking = () => Details('pta-session-actions .mine', 'their book
 export const Book = (session: { id: string; days: number }, name: string) => Task.where(`#actor books ${name}`,
   Navigate.to(site(FABIEN, `/sessions?view=day&date=${inDays(session.days)}`)),
   Click.on(Part(`article[data-session="${session.id}"] .title-button`, name)),
+  Wait.until(Details('pta-session-actions button.is-primary', 'the button to book'), isPresent()),
+  Show.the(Details('pta-session-actions button.is-primary', 'the button to book'), 'The session'),
   Click.on(Details('pta-session-actions button.is-primary', 'the button to book')),
-  Wait.until(TheBooking(), isPresent()));
+  Wait.until(TheBooking(), isPresent()),
+  Show.the(TheBooking(), 'Booked'));
 export const BookTheBootcamp = () => Book(NEXT_BOOTCAMP, "next week's Bootcamp");
 
 export const PayAndComeBack = () => Task.where('#actor pays',
   Wait.until(Text.of(Part('h1', 'the title')), equals('Secure payment')),
+  Show.now('Paying'),
   Click.on(PartSaying('button', 'Pay')),
-  Wait.until(Text.of(Part('main h1', 'the title of the page')), includes("it's paid")));
+  Wait.until(Text.of(Part('main h1', 'the title of the page')), includes("it's paid")),
+  Show.now('Paid', Part('main', 'the page')));
 
 /** The 10-session group card, among pta-shopping's development articles. */
 const CARD = 'article[data-article="50000000-0000-0000-0000-000000000004"]';
@@ -65,6 +74,7 @@ export const BuyTheGroupCard = () => Task.where('#actor buys the 10-session grou
   Navigate.to(site(FABIEN, '/shop')),
   Click.on(PartSaying(`${CARD} button`, 'Buy online')),
   Enter.theValue(inDays(0)).into(Part(`${CARD} input[type=date]`, 'the first day')),
+  Show.the(Part(CARD, 'the card'), 'Choosing the card'),
   Click.on(PartSaying(`${CARD} button`, 'Continue to secure payment')),
   PayAndComeBack());
 
@@ -78,5 +88,6 @@ export const PayForATraining = () => Task.where('#actor pays for a personal trai
   Click.on(Part('button.choice[data-format="REMOTE"]', 'remote')),
   Click.on(Part('nav.weeks button:last-child', 'next week')),
   Click.on(Part(`button.time:first-child[data-start^="${nextTuesday()}"]`, "Tuesday's first free slot")),
+  Show.now('Choosing a time'),
   Click.on(Part('button.pay', 'the button to pay')),
   PayAndComeBack());
