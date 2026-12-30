@@ -12,9 +12,9 @@ resources:
   limits:
     memory: 192Mi
 env:
-  # who calls: "tell" answers everybody and warns, in the log, of whoever has no key; "refuse" once nobody is told of any
-  # more (PLAYBOOK.md, section 15: who may call whom)
-  PTA_CALLERS: tell
+  # who calls: "refuse" answers only who has a key; "tell" answers everybody and warns, in the log, of whoever has none:
+  # while keys are brought in or changed (PLAYBOOK.md, section 15: who may call whom)
+  PTA_CALLERS: refuse
   # Jelastic PostgreSQL: its primary's address on the private network (no TLS offered). The services' reactive client
   # takes a single host: no automatic failover to a standby.
   PTA_POSTGRESQL_HOST: ${PTA_POSTGRESQL_HOST}

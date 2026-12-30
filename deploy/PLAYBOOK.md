@@ -421,8 +421,8 @@ scripts/deploy-services.sh pta-tenant pta-shopping pta-training pta-customer pta
 scripts/deploy-services.sh pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal
 ```
 
-Then the sign-in pages, with the image that knows its key (section 12). The services still answer everybody
-(`PTA_CALLERS: tell` in `jcloud/services.yaml`), and say who should not be 🔎:
+Then the sign-in pages, with the image that knows its key (section 12). With `PTA_CALLERS: tell` in
+`jcloud/services.yaml`, the services answer everybody meanwhile, and say who should not be 🔎:
 
 ```sh
 for m in tenant shopping training customer booking invoicing; do
