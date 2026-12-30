@@ -90,7 +90,8 @@ it('watches an extension like the rest: told of, silent when it does not answer,
   expect(mailed.at(-1)!.text).toContain('The oven was lit on Wednesday 6 January at 10:00.');
 });
 
-it('refuses an extension it does not know', () => {
-  expect(extensions(undefined, {} as never)).toEqual([]);
-  expect(() => extensions('backup', {} as never)).toThrow('backup is not one of backups');
+it('watches the backups only when told to, and refuses a word it does not know', () => {
+  const watched = (value?: string) => extensions({ PTA_WATCH_BACKUPS: value }, { cluster: {} } as never).map((check) => check.name);
+  expect([undefined, '', 'false', 'true'].map(watched)).toEqual([[], [], [], ['backups']]);
+  expect(() => watched('yes')).toThrow('PTA_WATCH_BACKUPS is true or false, not yes');
 });

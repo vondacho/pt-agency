@@ -21,7 +21,7 @@ had to look. The cluster has Prometheus and Grafana, but what matters most is no
   when it has not looked, or can tell nobody, for 10 minutes.
 - **It may do very little:** read pods and cronjobs of its namespace, and three columns of two tables.
 - **What not every platform has is an extension**: a check of its own, which the core does not know. The backups'
-  job (`pta-backup`) is one: `PTA_WATCH_EXTENSIONS=backups`. Once chosen, their job missing is an alert too.
+  job (`pta-backup`) is one: `PTA_WATCH_BACKUPS=true`. Once on, their job missing is an alert too.
 
 ## Consequences
 

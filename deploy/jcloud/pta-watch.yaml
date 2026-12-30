@@ -6,8 +6,8 @@ env:
   PTA_WATCH_SERVICES: >-
     pta-nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing pta-customers-portal
     pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-zitadel/start pta-zitadel/login
-  # what this platform has besides: "backups", once pta-backup is deployed and made one (its job missing is an alert)
-  PTA_WATCH_EXTENSIONS: ""
+  # the backups too: "true" once pta-backup is deployed and made one (its job missing is an alert)
+  PTA_WATCH_BACKUPS: "false"
   # its messages' hours; the weekly e-mail leaves on Monday, 7:00 UTC
   PTA_WATCH_TIME_ZONE: Europe/Zurich
   PTA_WATCH_NATS_URL: http://pta-nats-headless:8222

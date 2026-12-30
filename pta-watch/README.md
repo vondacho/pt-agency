@@ -10,7 +10,7 @@ it up: [deploy/PLAYBOOK.md](../deploy/PLAYBOOK.md), section 14. Why so: [ADR 001
 | `src/told.ts` | what the operator knows already: when to tell, to remind, to say that it is over |
 | `src/ways.ts` | the e-mail and the notification, tried again until they leave |
 | `src/watcher.ts` | one look at everything; the weekly e-mail; `/alive` |
-| `src/extensions/` | what not every platform has, chosen by `PTA_WATCH_EXTENSIONS`: the backups ([their scenarios](features/watch-the-backups.feature)) |
+| `src/extensions/` | what not every platform has, each with its switch: the backups, `PTA_WATCH_BACKUPS` ([their scenarios](features/watch-the-backups.feature)) |
 | `src/outside.ts` | the check from the outside, run by GitHub ([watch.yml](../.github/workflows/watch.yml)), without any dependency |
 
 ```sh
@@ -19,5 +19,5 @@ npm run test:acceptance -w pta-watch     # the scenarios: cluster, NATS, mailbox
 ```
 
 One more thing to watch: a `Check`, its scenario, its line in the playbook's table. What not every platform has is an extension: a
-check in a file of its own, named in `src/extensions/index.ts`; the core does not know it. The settings are in
+check in a file of its own, with its switch in `src/extensions/index.ts`; the core does not know it. The settings are in
 `deploy/jcloud/pta-watch.yaml` and `deploy/secrets/pta-watch.example.env`.

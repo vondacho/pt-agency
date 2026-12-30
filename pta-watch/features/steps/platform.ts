@@ -33,7 +33,8 @@ export class Platform {
   /** the backups' job, when the platform has it: undefined, it is gone */
   lastBackup?: number;
   backupsSucceed = true;
-  watched = '';
+  /** PTA_WATCH_BACKUPS */
+  backupsWatched = 'false';
   waiting = 0;
   down = new Set<string>();
   /** requests a site refuses before it answers */
@@ -104,7 +105,7 @@ export class Platform {
   async reset(): Promise<void> {
     this.now = Date.parse('2027-01-06T10:00:00Z');
     this.lastBackup = this.now - 60 * MINUTE;
-    Object.assign(this, { backupsSucceed: true, watched: '', ready: new Map(SERVICES.map((s) => [s, true])), restarts: 0, replaced: false, waiting: 0,
+    Object.assign(this, { backupsSucceed: true, backupsWatched: 'false', ready: new Map(SERVICES.map((s) => [s, true])), restarts: 0, replaced: false, waiting: 0,
       down: new Set(), stumbles: 0, notes: [], mails: [], signIns: 0 });
     await this.sql.query('truncate booking.outbox, invoicing.orders');
     this.restartWatcher();
@@ -113,7 +114,7 @@ export class Platform {
 
   restartWatcher(): void {
     const set = settings(this.env());
-    this.watcher = watcher(set, () => new Date(this.now), undefined, extensions(this.watched, set));
+    this.watcher = watcher(set, () => new Date(this.now), undefined, extensions({ PTA_WATCH_BACKUPS: this.backupsWatched }, set));
   }
 
   env(): Record<string, string> {

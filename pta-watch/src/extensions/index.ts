@@ -2,14 +2,14 @@ import type { Check } from '../checks.ts';
 import type { Settings } from '../settings.ts';
 import { backups } from './backups.ts';
 
-const known: Record<string, (settings: Settings) => Check> = {
-  backups: (settings) => backups(settings.cluster),
-};
+/** What not every platform has, each with its own switch, off by default: the backups, PTA_WATCH_BACKUPS. */
+export function extensions(env: Record<string, string | undefined>, settings: Settings): Check[] {
+  return on(env, 'PTA_WATCH_BACKUPS') ? [backups(settings.cluster)] : [];
+}
 
-/** What this platform has besides the rest, and wants watched: PTA_WATCH_EXTENSIONS, e.g. "backups"; none by default. */
-export function extensions(names: string | undefined, settings: Settings): Check[] {
-  return (names ?? '').split(/\s+/).filter(Boolean).map((name) => {
-    if (!Object.hasOwn(known, name)) throw new Error(`PTA_WATCH_EXTENSIONS: ${name} is not one of ${Object.keys(known).join(', ')}`);
-    return known[name](settings);
-  });
+/** A word misspelt is refused: it would silently leave something unwatched. */
+function on(env: Record<string, string | undefined>, name: string): boolean {
+  const value = env[name]?.trim() || 'false';
+  if (value !== 'true' && value !== 'false') throw new Error(`${name} is true or false, not ${value}`);
+  return value === 'true';
 }

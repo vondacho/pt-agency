@@ -5,7 +5,7 @@ import { watcher } from './watcher.ts';
 
 const say = (line: string) => console.log(`${new Date().toISOString()} ${line}`);
 const set = settings(process.env);
-const watch = watcher(set, undefined, say, extensions(process.env.PTA_WATCH_EXTENSIONS, set));
+const watch = watcher(set, undefined, say, extensions(process.env, set));
 
 if (process.argv[2] === 'test') {
   // kubectl exec deploy/pta-watch -- node dist/watch.mjs test

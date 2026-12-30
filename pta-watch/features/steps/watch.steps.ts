@@ -201,8 +201,8 @@ Then('the operator gets one e-mail: since when it watched, and what was wrong me
   assert.match(p.mails[0].text, /pta-booking is not ready.*10 minutes/is);
 });
 
-Given('the backups are watched too', () => { p.watched = 'backups'; p.restartWatcher(); return p.pass(2 * MINUTE); });
-Given('the backups are not watched', () => { p.watched = ''; p.restartWatcher(); });
+Given('the backups are watched too', () => { p.backupsWatched = 'true'; p.restartWatcher(); return p.pass(2 * MINUTE); });
+Given('the backups are not watched', () => { p.backupsWatched = 'false'; p.restartWatcher(); });
 Given('the operator was told that no backup had succeeded', async () => {
   p.backupsSucceed = false;
   await p.pass(7 * HOUR, 20 * MINUTE);

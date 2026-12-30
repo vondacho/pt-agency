@@ -411,7 +411,7 @@ every 15 minutes (Actions → watch). Told once when something lasts, each day i
 | **…/pta-watch/alive does not answer as it should** | The watcher no longer looks, or can tell nobody | `kubectl logs deploy/pta-watch --tail=20`, then restart it |
 | **the certificate of … ends on …** | It was not renewed: the browsers will refuse the site that day | Section 9 |
 
-The two about the backups only come with `PTA_WATCH_EXTENSIONS: backups` in `deploy/jcloud/pta-watch.yaml`: to be set once
+The two about the backups only come with `PTA_WATCH_BACKUPS: "true"` in `deploy/jcloud/pta-watch.yaml`: to be set once
 `pta-backup` is in service.
 
 **It is planned** (a service stopped on purpose, an upgrade): silence the topic for an hour in the ntfy app. The alerts still come by e-mail.
