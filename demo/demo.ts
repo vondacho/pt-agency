@@ -23,7 +23,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { seg, Service, ServiceError, TENANT_HEADER } from '@pta/portal-kit';
+import { callsAs, seg, Service, ServiceError, TENANT_HEADER } from '@pta/portal-kit';
 import { PROJECT, testUser, userByName, roles as ensureRoles, type Zitadel, zitadelFromEnv } from '../pta-auth/zitadel/setup/setup.ts';
 import { type BrandFile, brandFiles, type Look } from './brand.ts';
 
@@ -103,6 +103,9 @@ const OIDC_SETTINGS = [
 /** The planning: sessions over these days, from tomorrow. */
 const PLANNING_DAYS = 28;
 const DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+
+// what is done here, a business does in its back office: as it, with its key (needless when the services ask nobody)
+callsAs('pta-backoffice-portal', process.env.PTA_CALLER_KEY);
 
 const env = (key: string, fallback: string) => process.env[key] || fallback;
 const services = {

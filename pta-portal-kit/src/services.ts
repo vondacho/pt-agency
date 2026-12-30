@@ -4,6 +4,16 @@ import { ServiceError, ServiceUnavailable } from './problems.ts';
 /** The header naming the business a call is for: each service serves every business, one request at a time. */
 export const TENANT_HEADER = 'X-PTA-Tenant';
 
+let caller: Record<string, string> = {};
+
+/**
+ * Who calls the platform's services from now on, and the key that proves it (pta-common, CallerKeys): the whole portal,
+ * said once as it starts. Without a key, nothing is said: a service in development asks nobody.
+ */
+export function callsAs(name: string, key: string | undefined): void {
+  caller = key ? { 'X-PTA-Caller': name, 'X-PTA-Caller-Key': key } : {};
+}
+
 export type Query = Record<string, string | number | boolean | readonly (string | number)[] | null | undefined>;
 
 export interface CallOptions {
@@ -35,6 +45,8 @@ export class Service {
     readonly name: string,
     baseUrl: string,
     readonly timeout = 7000,
+    /** false for what is not the platform's own (Zitadel): the portal's key is not its business */
+    private readonly signed = true,
   ) {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
   }
@@ -78,7 +90,7 @@ export class Service {
   private async fetch(method: string, path: string, options: CallOptions): Promise<Response> {
     const url = this.baseUrl + path + queryString(options.query);
     // problem+json too: some resources of the services declare it alone (as the Quarkus clients accepted any JSON)
-    const headers: Record<string, string> = { Accept: 'application/json, application/problem+json;q=0.9', ...options.headers };
+    const headers: Record<string, string> = { Accept: 'application/json, application/problem+json;q=0.9', ...options.headers, ...(this.signed ? caller : {}) };
     if (options.tenant) headers[TENANT_HEADER] = options.tenant;
     let body: string | Uint8Array | undefined;
     if (options.bytes) {

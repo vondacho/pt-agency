@@ -8,7 +8,9 @@
 #                                                ignore is refused
 #
 # In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services,
-# pta-<portal>-zitadel.env for the four portals, pta-schemas.sql. A file there already is kept. Then:
+# pta-<portal>-zitadel.env for the four portals, pta-login.env for the sign-in pages, pta-callers.env (the services' main
+# key; for this script only, no Secret), pta-schemas.sql. A file there already is kept; it gets the keys of the callers it
+# lacks. Then:
 #   1. run pta-schemas.sql in the database pta, as its owner (phpPgAdmin or psql);
 #   2. fill in the Stripe keys of pta-invoicing.env (test mode: sk_test_..., whsec_...);
 #      and PTA_SMTP_PASSWORD of pta-customer.env (the platform's mailbox, as given to Zitadel's setup);
@@ -90,4 +92,26 @@ else
     echo "made $file"
   done
 fi
+# who calls the services: the main key in each service's file, worked out from it each caller's own in the caller's
+callers="$dir/pta-callers.env"
+[[ -f "$callers" ]] || printf 'PTA_CALLERS_KEY=%s\n' "$(secret)" > "$callers"
+main=$(sed -n 's/^PTA_CALLERS_KEY=//p' "$callers")
+add_key() {
+  local file=$1 name=$2 value=$3 there
+  there=$(sed -n "s/^$name=//p" "$file")
+  if [[ -z "$there" ]]; then
+    # a file edited by hand may not end its last line; an empty key was copied from the example
+    [[ -z "$(tail -c 1 "$file")" ]] || echo >> "$file"
+    { grep -v "^$name=" "$file" || true; printf '%s=%s\n' "$name" "$value"; } > "$file.new" && mv "$file.new" "$file"
+    echo "added $name to $file"
+  elif [[ "$there" != "$value" ]]; then
+    echo "$file has another $name than $callers gives: remove one of them, then run this again" >&2; exit 1
+  fi
+}
+for module in tenant shopping training customer booking invoicing; do add_key "$dir/pta-$module.env" PTA_CALLERS_KEY "$main"; done
+touch "$dir/pta-login.env"
+for caller in pta-login pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal; do
+  [[ $caller == *-portal ]] && file="$dir/$caller-zitadel.env" || file="$dir/$caller.env"
+  if [[ -f "$file" ]]; then add_key "$file" PTA_CALLER_KEY "$(PTA_CALLERS_KEY=$main "$root/scripts/caller-key.sh" "$caller")"; fi
+done
 echo "SQL: $sql$([[ $keep_sql == 1 ]] && echo ' (kept: it may not match new files)')"

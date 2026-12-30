@@ -31,6 +31,7 @@ reach these pages.
 | Variable | |
 |---|---|
 | `PTA_TENANT_URL` | pta-tenant (default `http://localhost:8086`) |
+| `PTA_CALLER_KEY` | its key for pta-tenant (Secret `pta-login`); without it, a pta-tenant that asks gives no brand |
 | `PTA_PORTAL_PORTS` | In development, one host serves several portals, one per port: `8081=WWW,8085=BACKOFFICE,8087=WORKSPACE,8088=CONSOLE` |
 | `PTA_CONSOLE_ORIGINS` | The console's origins, comma-separated: platform pages |
 | `PTA_PLATFORM_NAME` | The platform's name (default `Operhythm`) |

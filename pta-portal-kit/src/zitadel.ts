@@ -19,7 +19,7 @@ export class ZitadelApi {
     private readonly clientSecret: string,
     timeout = 10_000,
   ) {
-    this.zitadel = new Service('zitadel', url.replace(/\/+$/, ''), timeout);
+    this.zitadel = new Service('zitadel', url.replace(/\/+$/, ''), timeout, false);
   }
 
   get<T = any>(path: string, options: CallOptions = {}): Promise<T> {

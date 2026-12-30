@@ -1,9 +1,14 @@
 package ch.obya.pta.customer.infrastructure.web;
 
+import ch.obya.pta.common.caller.CallerKeys;
+import ch.obya.pta.customer.Tenancy;
 import ch.obya.pta.customer.domain.vo.CustomerId;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
+import io.quarkus.test.junit.QuarkusTestProfile;
+import io.quarkus.test.junit.TestProfile;
 import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.*;
 
 import java.util.Map;
@@ -11,7 +16,6 @@ import java.util.Map;
 import static ch.obya.pta.customer.domain.util.Samples.johnDoe;
 import static ch.obya.pta.customer.domain.util.Samples.sherlockHolmes;
 import static ch.obya.pta.customer.Tenancy.FABIEN;
-import static ch.obya.pta.customer.Tenancy.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
@@ -23,7 +27,23 @@ import static org.assertj.core.api.Assertions.tuple;
  */
 @TestHTTPEndpoint(CustomerResource.class)
 @QuarkusIntegrationTest
+@TestProfile(CustomerResourceIT.Asking.class)
 class CustomerResourceIT {
+
+    static final String MAIN_KEY = "for-the-tests-only-0123456789abcdef";
+
+    /** As in production, where it does not start without the key of who may call it. */
+    public static class Asking implements QuarkusTestProfile {
+        @Override
+        public Map<String, String> getConfigOverrides() {
+            return Map.of("pta.callers.key", MAIN_KEY);
+        }
+    }
+
+    private static RequestSpecification as(String tenant) {
+        return Tenancy.as(tenant).header(CallerKeys.CALLER, "pta-backoffice-portal")
+                .header(CallerKeys.KEY, new CallerKeys(MAIN_KEY).of("pta-backoffice-portal"));
+    }
 
     final CustomerDto johnDoe = CustomerDto.from(johnDoe()).toBuilder().id(null).build();
     final CustomerDto sherlockHolmes = CustomerDto.from(sherlockHolmes()).toBuilder().id(null).build();

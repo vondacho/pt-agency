@@ -8,8 +8,10 @@ keeping the rest of the business as registered (name, hosts, offerings, currency
 
 e.g. with kubectl -n pta port-forward svc/pta-tenant 18086:8080 running:
   scripts/push-brand.py .instances/<slug> http://localhost:18086
+pta-tenant asks who calls: PTA_CALLER_KEY, the console's (that of the Secret pta-admin-portal-zitadel); needless in
+development.
 The mapping of pta.brand.* is pta-tenant's InstanceImporter's."""
-import json, pathlib, sys, urllib.request
+import json, os, pathlib, sys, urllib.request
 
 def properties(path):
     """Java .properties, as InstanceImporter reads them (UTF-8; comments, key=value; no line continuations used)."""
@@ -46,6 +48,9 @@ def brand(p):
 
 def call(method, url, body=None, content_type=None):
     req = urllib.request.Request(url, data=body, method=method)
+    if os.environ.get('PTA_CALLER_KEY'):
+        req.add_header('X-PTA-Caller', 'pta-admin-portal')
+        req.add_header('X-PTA-Caller-Key', os.environ['PTA_CALLER_KEY'])
     if content_type:
         req.add_header('Content-Type', content_type)
     with urllib.request.urlopen(req, timeout=30) as res:

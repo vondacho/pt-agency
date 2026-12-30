@@ -111,6 +111,8 @@ services:
     user: "0"
     environment:
       PTA_TENANT_URL: http://host.docker.internal:8086
+      # its key for pta-tenant, made by scripts/dev-all.sh
+      PTA_CALLER_KEY: ${PTA_LOGIN_CALLER_KEY:-}
       PTA_PLATFORM_NAME: Operhythm
       PTA_PORTAL_PORTS: 8081=WWW,8085=BACKOFFICE,8087=WORKSPACE,8088=CONSOLE
       # an address is checked (a code by e-mail) before the first sign-in
