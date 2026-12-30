@@ -6,6 +6,11 @@ const PORT = 8095;
 /** Where pta-invoicing finds Stripe in the journeys (PTA_STRIPE_API_URL). */
 export const STRIPE_URL = `http://localhost:${PORT}`;
 
+const STYLE = `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #eceff5; color: #17191d; font: 18px/1.5 system-ui, sans-serif; }
+  main { width: 380px; padding: 40px; background: #fff; border-radius: 16px; box-shadow: 0 12px 40px #1c234026; text-align: center; }
+  h1 { margin: 16px 0 28px; font-size: 28px; } .note { margin: 0; color: #8a4f00; background: #fdf1de; border-radius: 8px; padding: 6px; font-size: 16px; }
+  button { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #2f5bd3; color: #fff; font: 600 18px system-ui, sans-serif; } a { color: #5c6370; }`;
+
 /**
  * Stripe, for the journeys: its API played by Microcks from the files of pta-invoicing's own scenarios
  * (src/test/resources/stripe), and its payment page, as short as can be, "Pay" and "Back". The real one is checked apart
@@ -64,8 +69,8 @@ export class StripePlayed {
       res.writeHead(303, { Location: checkout.success }).end();
     } else {
       const cancel = checkout.cancel.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<!doctype html><html lang="en"><title>Payment</title>'
-        + `<h1>Secure payment</h1><form method="post"><button>Pay</button></form><p><a href="${cancel}">Back</a></p></html>`);
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`<!doctype html><html lang="en"><title>Payment</title><style>${STYLE}</style>`
+        + `<main><p class="note">Simulated: no money moves</p><h1>Secure payment</h1><form method="post"><button>Pay</button></form><p><a href="${cancel}">Back</a></p></main></html>`);
     }
   }
 

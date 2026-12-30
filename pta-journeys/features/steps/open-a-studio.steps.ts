@@ -2,9 +2,9 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import { Ensure, equals, includes, isPresent, matches, not } from '@serenity-js/assertions';
 import { actorCalled, Task, Wait } from '@serenity-js/core';
 import { By, Clear, Click, Enter, Navigate, PageElements, Select, Text } from '@serenity-js/web';
-import { readInTheMail } from '../../src/mailbox.ts';
 import { newcomer, personCalled } from '../../src/people.ts';
 import { ChooseAPassword, FABIEN, backOffice, console as platformConsole, inDays, Part, PartSaying, SignIn, site, TheTitle, they, workspace } from './pages.ts';
+import { reads, Show } from './show.ts';
 
 /** Another one at each run: a business is there for good. */
 const NORD = `studio-nord-${Date.now().toString(36)}`;
@@ -18,7 +18,7 @@ const AddAnAddress = (which: number, portal: string) => Task.where(`#actor gives
   Select.value(portal).from(Business(`:nth-child(${which} of .host-row) select`, 'the portal')));
 
 Given('Olga has registered Studio Nord, and made Sofia its owner', () => {
-  const sofia = newcomer('Sofia', 'Brandt');
+  const sofia = newcomer('Sofia', 'Brandt', 'owner');
   const Owner = (name: string) => Part(`[data-add-owner] input[name=${name}]`, `the ${name}`);
   return actorCalled('Olga').attemptsTo(
     SignIn.to(`${platformConsole}/businesses/new`, personCalled('Olga'), Business('input[name=slug]', 'the slug')),
@@ -27,6 +27,7 @@ Given('Olga has registered Studio Nord, and made Sofia its owner', () => {
     AddAnAddress(1, 'WWW'),
     AddAnAddress(2, 'BACKOFFICE'),
     AddAnAddress(3, 'WORKSPACE'),
+    Show.now('A new business', Part('main', 'the page')),
     Click.on(Business('button[type=submit]', 'the button to save')),
     Wait.until(Text.of(Part('main [role=status]', 'the notice')), includes('Studio Nord is saved.')),
     Enter.theValue(sofia.firstName).into(Owner('firstName')),
@@ -34,15 +35,18 @@ Given('Olga has registered Studio Nord, and made Sofia its owner', () => {
     Enter.theValue(sofia.email).into(Owner('email')),
     Click.on(Part('[data-add-owner] button[type=submit]', 'the button to add an owner')),
     Wait.until(Text.of(Part('main [role=status]', 'the notice')), includes(`${sofia.email} is an owner now`)),
+    Show.the(Part('main [role=status]', 'the notice'), 'Its owner'),
   );
 });
 
 When('Sofia chooses her password from the e-mail she got, and opens her back office from there', async () => {
   const sofia = personCalled('Sofia');
-  const link = await readInTheMail(sofia.email, /(http:\/\/localhost:8180\/ui\/v2\/login\/verify\?[^\s"'<>]+)/);
+  const link = await reads('Sofia', /(http:\/\/localhost:8180\/ui\/v2\/login\/verify\?[^\s"'<>]+)/);
   await actorCalled('Sofia').attemptsTo(Navigate.to(link), ChooseAPassword.as(sofia),
+    Show.now('Her password is chosen'),
     Click.on(Part('a[data-invited-to=BACKOFFICE]', 'the way to her back office')),
-    Wait.until(Text.of(Part('header', 'the header')), includes('Sofia Brandt')));
+    Wait.until(Text.of(Part('header', 'the header')), includes('Sofia Brandt')),
+    Show.now('Her back office'));
 });
 
 const Field = (name: string) => Part(`main form [formcontrolname="${name}"]`, `the ${name}`);
@@ -60,7 +64,8 @@ const AddMarco = () => {
     Enter.theValue(marco.email).into(New('address')),
     Click.on(New('coach')),
     Click.on(Part('[data-add] button[type=submit]', 'the button to add them')),
-    Wait.until(PartSaying('[data-team] tbody tr', 'Marco Rossi'), isPresent()));
+    Wait.until(PartSaying('[data-team] tbody tr', 'Marco Rossi'), isPresent()),
+    Show.the(PartSaying('[data-team] tbody tr', 'Marco Rossi'), 'A coach'));
 };
 const AddAVenue = () => Task.where('#actor adds a venue',
   Navigate.to(backOffice(NORD, '/venues')),
@@ -68,7 +73,8 @@ const AddAVenue = () => Task.where('#actor adds a venue',
   Enter.theValue('Halle Nord').into(Field('name')),
   Enter.theValue('Route du Nord 1, 1018 Lausanne').into(Field('address')),
   Save(),
-  Wait.until(PartSaying('main table tr, main article', 'Halle Nord'), isPresent()));
+  Wait.until(PartSaying(':is(main table tr, main article)', 'Halle Nord'), isPresent()),
+  Show.the(PartSaying(':is(main table tr, main article)', 'Halle Nord'), 'A venue'));
 const AddAClass = () => Task.where('#actor adds a class',
   Navigate.to(backOffice(NORD, '/articles/new')),
   Click.on(Part('input[name=type][value=GROUP]', 'a group class')),
@@ -76,7 +82,8 @@ const AddAClass = () => Task.where('#actor adds a class',
   Enter.theValue('Strength for everyone, in small groups.').into(Field('description')),
   Write('25', 'price'),
   Save(),
-  Wait.until(TheTitle(), equals(CLASS)));
+  Wait.until(TheTitle(), equals(CLASS)),
+  Show.now('A class'));
 const PlanTheClass = () => Task.where('#actor plans the class for next week, with Marco',
   Navigate.to(backOffice(NORD, '/sessions/new')),
   Wait.until(PartSaying('[formcontrolname=articleId] option', CLASS), isPresent()),
@@ -86,8 +93,9 @@ const PlanTheClass = () => Task.where('#actor plans the class for next week, wit
   Write('19:00', 'stop'),
   Select.option('Halle Nord').from(Field('venueId')),
   Select.option('Marco Rossi').from(Field('instructorId')),
+  Show.now('Planned, with Marco'),
   Save(),
-  Wait.until(PartSaying('main a, main button', CLASS), isPresent()));
+  Wait.until(TheTitle(), equals(CLASS)));
 
 When('she adds Marco to her team, a venue and a class, and plans it for next week with him', () =>
   they(AddMarco(), AddAVenue(), AddAClass(), PlanTheClass()));
@@ -97,19 +105,23 @@ const theSiteThatDay = (business: string) => site(business, `/sessions?view=day&
 Then("a visitor finds the class on Studio Nord's site", () => actorCalled('A visitor').attemptsTo(
   Navigate.to(theSiteThatDay(NORD)),
   Wait.until(SessionsThatDay(), equals([CLASS])),
+  Show.the(Part('pta-day-view article', 'the class')),
 ));
 
-Then("not on Fabien Gérard's", () => they(
+Then("it is not on Fabien Gérard's", () => they(
   Navigate.to(theSiteThatDay(FABIEN)),
   Wait.until(Part('pta-day-view:not(.is-refreshing)', 'the day, loaded'), isPresent()),
   Ensure.that(Text.of(Part('main', 'the page')), not(includes(CLASS))),
+  Show.now(undefined, Part('main', 'the page')),
 ));
 
 const TheClass = () => Text.of(Part('main table.sessions', 'his sessions of that day'));
 Then("Marco finds it in his agenda at Studio Nord, and at Fabien Gérard's, where it is named as Studio Nord's", () => actorCalled('Marco').attemptsTo(
   SignIn.to(workspace(NORD, `/agenda?view=day&date=${DAY}`), personCalled('Marco'), Part('main h1', 'his agenda')),
   Wait.until(TheClass(), includes(CLASS)),
+  Show.the(Part('main table.sessions', 'his sessions of that day'), 'At Studio Nord'),
   // one agenda for all the businesses a coach works for
   Navigate.to(workspace(FABIEN, `/agenda?view=day&date=${DAY}`)),
   Wait.until(TheClass(), matches(new RegExp(`${CLASS}\\s+Studio Nord`))),
+  Show.the(PartSaying('main table.sessions tr', CLASS), 'At Fabien Gérard’s'),
 ));

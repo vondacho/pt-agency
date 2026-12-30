@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * PT Agency: the sign-in page: e-mail and password at once, in the business's words; a customer site offers to create
+ * Operhythm: the sign-in page: e-mail and password at once, in the business's words; a customer site offers to create
  * an account, and leads back to the site.
  */
 export default async function Page(props: { searchParams: Promise<Record<string | number | symbol, string | undefined>> }) {

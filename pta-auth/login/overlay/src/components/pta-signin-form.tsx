@@ -28,7 +28,7 @@ type Props = {
 };
 
 /**
- * PT Agency: e-mail and password on one page, as the agency's sign-in always was (Login V2 asks for the login name
+ * Operhythm: e-mail and password on one page, as the agency's sign-in always was (Login V2 asks for the login name
  * first). The password is checked with the login app's own action, which finds the account by its login name; an
  * unknown address fails as a wrong password does.
  */

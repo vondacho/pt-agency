@@ -83,7 +83,7 @@ export default getRequestConfig(async () => {
 
   const fallbackMessages = (await import(`../../locales/${fallback}.json`)).default;
 
-  // PT Agency: our wording (pta-locales) over everything, Zitadel's hosted texts included
+  // Operhythm: our wording (pta-locales) over everything, Zitadel's hosted texts included
   const ptaFallback = (await import(`../../pta-locales/${fallback}.json`)).default;
   let ptaMessages = {};
   try {

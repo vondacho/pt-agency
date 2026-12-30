@@ -11,7 +11,7 @@ const TYPES: Record<string, string> = {
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /**
- * PT Agency: a business's brand file for its sign-in pages (logo, banner, theme.css), from pta-tenant, served here so
+ * Operhythm: a business's brand file for its sign-in pages (logo, banner, theme.css), from pta-tenant, served here so
  * that the pages load nothing from another origin. 404 when it has none.
  */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ slug: string; file: string }> }) {

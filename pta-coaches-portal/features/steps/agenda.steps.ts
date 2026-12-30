@@ -108,7 +108,7 @@ Then('he can show the venue on the map', () => they(
   // nothing is asked of the map server before
   Ensure.that(Part('pta-venue-map', 'the map'), not(isPresent())),
   Click.on(Button('Show the map')),
-  Wait.until(Part('.pta-map-pin[title="PT Agency studio"]', 'the venue on the map'), isPresent()),
+  Wait.until(Part('.pta-map-pin[title="Operhythm studio"]', 'the venue on the map'), isPresent()),
   Wait.until(Part('img.leaflet-tile-loaded', "the map's picture"), isPresent()),
   Click.on(Button('Hide the map')),
   Wait.until(Part('pta-venue-map', 'the map'), not(isPresent())),

@@ -5,7 +5,7 @@ import React, { Children, ReactNode } from "react";
 import { ThemeWrapper } from "./theme-wrapper";
 
 /**
- * PT Agency: a page's panel in the frame of the layout (the business's header and footer): its title and description
+ * Operhythm: a page's panel in the frame of the layout (the business's header and footer): its title and description
  * (the first child) above its form (the others). No logo here: the header has the business's.
  */
 export function DynamicTheme({

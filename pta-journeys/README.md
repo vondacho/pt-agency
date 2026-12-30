@@ -30,8 +30,25 @@ PTA_JOURNEYS_RUNNING=true npm run journeys -w pta-journeys -- --name "Nina's fir
 ```
 
 New people get a new address each time, and a studio that opens a new slug. What the others did stays, as on any
-platform: after some runs, Alice has no invitation left this year, and once its class is cancelled "Paid with a card"
-cannot be played again; start the platform again.
+platform: after some runs, Alice has no invitation left this year, and once its class is cancelled "A class is
+cancelled, paid with a card" cannot be played again; start the platform again.
+
+## The presentation
+
+When all the journeys played passed, `target/operhythm-journeys.html` tells them: a slide per sentence, with what whoever
+acted had on their screen. One file, to open with a double-click, offline too, and to give to anybody: the people are made
+up. Arrows, or a swipe; `o` shows all the slides; printed, it makes a PDF with a slide a page. The nightly run keeps its
+own for 90 days (Actions, `journeys`, the artifact `operhythm-journeys`).
+
+A new scenario is in it with nothing else to write: a picture is taken at the end of each step. A step may choose what to
+show instead, in one or several pictures: `Show.now('Paying')`, `Show.the(element)`, which draws a line around it, and
+`reads(...)` for an e-mail (`features/steps/show.ts`). `unseen(...)` leaves out what another journey shows already.
+
+Its own scenarios are played without the platform, on each pull request too:
+
+```sh
+npm run test:acceptance -w pta-journeys
+```
 
 ## When one fails
 
@@ -46,4 +63,6 @@ On GitHub, all of them are kept with the failed run.
 
 - `features`: the journeys; `features/steps`: their steps.
 - `src/platform.ts`: starts and stops the platform; `src/people.ts`: who takes part, each with a browser;
-  `src/mailbox.ts`: their e-mails; `src/stripe-played.ts`: Stripe.
+  `src/mailbox.ts`: their e-mails; `src/stripe-played.ts`: Stripe;
+  `src/album.ts`: the pictures.
+- `presentation`: what makes the HTML file, its page, and its scenarios.

@@ -6,10 +6,10 @@ import { METADATA_CLAIM, participantKey } from '../src/participant.ts';
 
 export const ALICE = '20000000-0000-0000-0000-00000000000a';
 
-/** The built-in brand (PT Agency). */
+/** The built-in brand (Operhythm). */
 export const BUILT_IN_BRAND: BrandSettings = {
-  name: 'PT Agency', tagline: {}, subline: {}, currency: 'CHF', bannerSeconds: 6, bannerPositions: [], defaultLanguage: 'en',
-  languages: ['fr', 'en', 'es', 'pt', 'de'], contact: { place: 'PT Agency studio', address: 'Rue du Lac 12\n1003 Lausanne' }, links: {},
+  name: 'Operhythm', tagline: {}, subline: {}, currency: 'CHF', bannerSeconds: 6, bannerPositions: [], defaultLanguage: 'en',
+  languages: ['fr', 'en', 'es', 'pt', 'de'], contact: { place: 'Operhythm studio', address: 'Rue du Lac 12\n1003 Lausanne' }, links: {},
 };
 
 /**
