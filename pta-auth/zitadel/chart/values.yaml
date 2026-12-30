@@ -84,6 +84,13 @@ zitadel:
       # the businesses' brands (name, languages, logo, banner, colours), by the host the sign-in goes back to
       - name: PTA_TENANT_URL
         value: http://pta-tenant:8080
+      # its key for pta-tenant (deploy/secrets/pta-login.example.env); optional: without it, the pages have no brand
+      - name: PTA_CALLER_KEY
+        valueFrom:
+          secretKeyRef:
+            name: pta-login
+            key: PTA_CALLER_KEY
+            optional: true
       # the platform's console: its own pages, not a business's
       - name: PTA_CONSOLE_ORIGINS
         value: ""

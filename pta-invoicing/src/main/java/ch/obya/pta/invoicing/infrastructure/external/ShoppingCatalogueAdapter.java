@@ -10,12 +10,14 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.WebApplicationException;
 
+import org.eclipse.microprofile.rest.client.annotation.RegisterProvider;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.resteasy.reactive.RestPath;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.caller.CallerSignature;
 import ch.obya.pta.invoicing.application.Catalogue;
 import ch.obya.pta.invoicing.domain.InvoicingProblem;
 
@@ -56,6 +58,7 @@ public class ShoppingCatalogueAdapter implements Catalogue {
     @Path("/articles")
     @org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "shopping")
+    @RegisterProvider(CallerSignature.class)
     public interface ShoppingClient {
         @GET
         @Path("/{id}")

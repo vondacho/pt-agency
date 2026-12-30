@@ -9,12 +9,14 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.WebApplicationException;
 
+import org.eclipse.microprofile.rest.client.annotation.RegisterProvider;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.resteasy.reactive.RestPath;
 
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.caller.CallerSignature;
 import ch.obya.pta.invoicing.application.CustomerAccounts.Activation;
 import ch.obya.pta.invoicing.application.Gifts;
 import ch.obya.pta.invoicing.domain.InvoicingProblem;
@@ -36,6 +38,7 @@ public class CustomerGiftsAdapter implements Gifts {
     @Path("/gifts/{id}")
     @org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders(ch.obya.pta.common.tenant.TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "customer")
+    @RegisterProvider(CallerSignature.class)
     public interface GiftClient {
         @GET
         Uni<GiftView> gift(@RestPath UUID id);

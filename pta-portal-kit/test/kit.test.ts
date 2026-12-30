@@ -5,6 +5,7 @@ import {
   bare,
   businessOfRequest,
   businessRoles,
+  callsAs,
   languagesOf,
   mapSettings,
   Memberships,
@@ -26,6 +27,27 @@ import {
 } from '../src/index.ts';
 import { Stub, tenantJson } from '../src/testing.ts';
 import { FakeIdp } from './fake-idp.ts';
+
+describe('who calls the services', () => {
+  afterEach(() => callsAs('', undefined));
+
+  it('says its name and its key to the services, and to nobody else', async () => {
+    const service = await Stub.start();
+    service.on('GET', '/tenants', { json: [] });
+    service.on('POST', '/oauth/v2/token', { json: { access_token: 't', expires_in: 60 } });
+    service.on('GET', '/management', { json: {} });
+    const said = (path: string) => service.requests.filter((r) => r.path === path).map((r) => [r.headers['x-pta-caller'], r.headers['x-pta-caller-key']]);
+
+    await new Service('pta-tenant', service.url).get('/tenants');
+    callsAs('pta-admin-portal', 'its-key');
+    await new Service('pta-tenant', service.url).get('/tenants', { headers: { 'X-PTA-Caller': 'somebody else' } });
+    expect(said('/tenants')).toEqual([[undefined, undefined], ['pta-admin-portal', 'its-key']]);
+
+    await new Service('zitadel', service.url, 1000, false).get('/management');
+    expect(said('/management')).toEqual([[undefined, undefined]]);
+    await service.close();
+  });
+});
 
 describe('the map settings', () => {
   afterEach(() => vi.unstubAllEnvs());

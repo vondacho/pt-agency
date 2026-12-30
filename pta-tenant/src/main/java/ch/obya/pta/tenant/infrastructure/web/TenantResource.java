@@ -53,7 +53,8 @@ public class TenantResource {
     @GET
     @Path("{id}")
     @APIResponseSchema(value = Tenant.class, responseCode = "200", responseDescription = "OK")
-    @APIResponse(responseCode = "404", description = "No such business")
+    @APIResponse(responseCode = "404", description = "No such business",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Tenant> one(@RestPath String id) {
         return registry.one(id).onItem().ifNull().failWith(() -> unknown(id));
     }
@@ -61,6 +62,9 @@ public class TenantResource {
     /** The tenant whose {@code portal} (default WWW) answers at {@code host}; a port is ignored. */
     @GET
     @Path("by-host/{host}")
+    @APIResponseSchema(value = Tenant.class, responseCode = "200", responseDescription = "OK")
+    @APIResponse(responseCode = "404", description = "No business's portal there",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<Tenant> byHost(@RestPath String host, @RestQuery Tenant.Portal portal) {
         var p = portal == null ? Tenant.Portal.WWW : portal;
         return registry.byHost(host, p)

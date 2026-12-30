@@ -77,6 +77,9 @@ scripts/dev-all.sh
 DOCKER_HOST=unix://$HOME/.rd/docker.sock scripts/dev-all.sh
 ```
 
+The services answer the portals only ([ADR 0018](docs/architecture/0018-known-callers.md)): to call them by hand,
+`PTA_CALLERS=off scripts/dev-all.sh`.
+
 Then open http://localhost:8081 and sign in with one of the development accounts, `<user>@example.ch`, which
 `scripts/dev-all.sh` makes in Zitadel from `pta-auth/zitadel/setup/dev.json` (test credentials only):
 

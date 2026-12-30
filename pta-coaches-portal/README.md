@@ -67,6 +67,7 @@ herself (test credentials in `pta-auth/zitadel/setup/dev.json`).
 |---|---|
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL` | base URLs of the services |
 | `PTA_TENANT`, `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | the business served, see the [root README](../README.md) |
+| `PTA_CALLER_KEY` | none in development | its key for the services, which refuse whoever has none ([0018](../docs/architecture/0018-known-callers.md)) |
 | `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-workspace` |
 
 ## Library

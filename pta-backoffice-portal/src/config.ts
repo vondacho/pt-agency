@@ -20,7 +20,7 @@ export function config(): Config {
   const clientSecret = env('PTA_TEAM_CLIENT_SECRET');
   const projectId = env('PTA_ZITADEL_PROJECT_ID');
   return {
-    ...portalConfig({ devPort: 8085, devManagementPort: 9005 }),
+    ...portalConfig({ name: 'pta-backoffice-portal', devPort: 8085, devManagementPort: 9005 }),
     bookingUrl: env('PTA_BOOKING_URL', 'http://localhost:8080')!,
     customerUrl: env('PTA_CUSTOMER_URL', 'http://localhost:8082')!,
     shoppingUrl: env('PTA_SHOPPING_URL', 'http://localhost:8083')!,

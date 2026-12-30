@@ -8,6 +8,8 @@ import jakarta.ws.rs.container.ContainerRequestFilter;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.Provider;
 
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
 /**
  * Every call to a service names its tenant in the {@value TenantContext#HEADER} header, else is refused (400).
  * Webhooks are the exception: they find their tenant in what they receive; so are the platform's own queries across
@@ -22,8 +24,13 @@ public class TenantRequestFilter implements ContainerRequestFilter {
     @Inject
     TenantContext context;
 
+    /** Not for pta-tenant, which tells of the businesses themselves. */
+    @ConfigProperty(name = "pta.tenant.named", defaultValue = "true")
+    boolean named;
+
     @Override
     public void filter(ContainerRequestContext request) {
+        if (!named) return;
         var path = request.getUriInfo().getPath();
         if (path.startsWith("/webhooks/") || path.startsWith(PLATFORM)) return;
         var header = request.getHeaderString(TenantContext.HEADER);

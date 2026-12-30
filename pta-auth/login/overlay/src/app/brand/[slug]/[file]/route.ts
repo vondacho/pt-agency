@@ -1,4 +1,4 @@
-import { BRAND_FILES, brandFiles } from "@/lib/pta/brand";
+import { BRAND_FILES, brandFiles, callerHeaders } from "@/lib/pta/brand";
 import { NextRequest } from "next/server";
 
 const TYPES: Record<string, string> = {
@@ -22,6 +22,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     if (!name) return new Response(null, { status: 404 });
     const tenantUrl = (process.env.PTA_TENANT_URL || "http://localhost:8086").replace(/\/+$/, "");
     const found = await fetch(`${tenantUrl}/tenants/${slug}/assets/${encodeURIComponent(name)}`, {
+      headers: callerHeaders(),
       signal: AbortSignal.timeout(4000),
     });
     if (!found.ok) return new Response(null, { status: found.status === 404 ? 404 : 502 });
