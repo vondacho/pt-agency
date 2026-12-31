@@ -307,29 +307,6 @@
           }
         }
       },
-      "Session" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string"
-          },
-          "url" : {
-            "type" : "string"
-          },
-          "status" : {
-            "type" : "string"
-          },
-          "payment_status" : {
-            "type" : "string"
-          },
-          "client_reference_id" : {
-            "type" : "string"
-          },
-          "payment_intent" : {
-            "type" : "string"
-          }
-        }
-      },
       "Sold" : {
         "type" : "object",
         "properties" : {
@@ -1162,93 +1139,6 @@
             "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
           }
         } ]
-      }
-    },
-    "/v1/checkout/sessions" : {
-      "post" : {
-        "parameters" : [ {
-          "name" : "Idempotency-Key",
-          "in" : "header",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "Stripe-Account",
-          "in" : "header",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "X-PTA-Tenant",
-          "in" : "header",
-          "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
-          "schema" : {
-            "type" : "string",
-            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/x-www-form-urlencoded" : {
-              "schema" : {
-                "type" : "string"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Session"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/checkout/sessions/{id}" : {
-      "get" : {
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "Stripe-Account",
-          "in" : "header",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "X-PTA-Tenant",
-          "in" : "header",
-          "required" : true,
-          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
-          "schema" : {
-            "type" : "string",
-            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Session"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/webhooks/stripe" : {
