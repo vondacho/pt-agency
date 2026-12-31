@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is on sale · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-shop/index.html">The shop</a></li><li><span aria-current="page">What is on sale</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: shop</span></p><h1>What is on sale</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>An article is sold on its days only</p><ul><li><a href="#on-sale-now">On sale now</a></li><li><a href="#not-yet-or-no-longer">Not yet, or no longer</a></li></ul><p>A closed article is no longer sold</p><ul><li><a href="#the-owner-closes-an-article">The owner closes an article</a></li><li><a href="#it-had-already-ended">It had already ended</a></li><li><a href="#it-was-not-on-sale-yet">It was not on sale yet</a></li></ul><p>Each article has its own name</p><ul><li><a href="#the-name-is-taken">The name is taken</a></li><li><a href="#another-business-may-use-it">Another business may use it</a></li><li><a href="#a-closed-article-keeps-its-name">A closed article keeps its name</a></li><li><a href="#the-same-article-is-created-twice-at-once">The same article is created twice at once</a></li></ul><p>A price is never negative</p><ul><li><a href="#a-price-below-zero">A price below zero</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> An article is sold on its days only</h2>
+<section class="scenario" id="on-sale-now"><h3><a href="#on-sale-now">On sale now</a></h3>
+<ol class="steps"><li><p><b>Given</b> a pass sold from last week to next week</p></li><li><p><b>Then</b> it is on sale</p></li></ol></section>
+<section class="scenario" id="not-yet-or-no-longer"><h3><a href="#not-yet-or-no-longer">Not yet, or no longer</a></h3>
+<ol class="steps"><li><p><b>Given</b> a pass sold from next week, and another sold until last week</p></li><li><p><b>Then</b> neither is on sale</p></li><li><p><b>But</b> the owner still finds both among the articles</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A closed article is no longer sold</h2>
+<section class="scenario" id="the-owner-closes-an-article"><h3><a href="#the-owner-closes-an-article">The owner closes an article</a></h3>
+<ol class="steps"><li><p><b>Given</b> the monthly pass is on sale</p></li><li><p><b>When</b> Lucia closes it</p></li><li><p><b>Then</b> it is no longer on sale, from now on</p></li><li><p><b>And</b> those who hold it can still see what it is</p></li></ol></section>
+<section class="scenario" id="it-had-already-ended"><h3><a href="#it-had-already-ended">It had already ended</a></h3>
+<ol class="steps"><li><p><b>Given</b> a pass whose sale ended last month</p></li><li><p><b>When</b> Lucia closes it</p></li><li><p><b>Then</b> it is still not on sale</p></li></ol></section>
+<section class="scenario" id="it-was-not-on-sale-yet"><h3><a href="#it-was-not-on-sale-yet">It was not on sale yet</a></h3>
+<ol class="steps"><li><p><b>Given</b> a pass to be sold from next month</p></li><li><p><b>When</b> Lucia closes it</p></li><li><p><b>Then</b> it will not be on sale next month</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Each article has its own name</h2>
+<section class="scenario" id="the-name-is-taken"><h3><a href="#the-name-is-taken">The name is taken</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia sells &quot;Zumba Gold&quot;</p></li><li><p><b>When</b> she creates another article named &quot;zumba gold&quot;</p></li><li><p><b>Then</b> it is refused, as the name is taken</p></li></ol></section>
+<section class="scenario" id="another-business-may-use-it"><h3><a href="#another-business-may-use-it">Another business may use it</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia sells &quot;Zumba Gold&quot;</p></li><li><p><b>When</b> Fabien creates an article named &quot;Zumba Gold&quot;</p></li><li><p><b>Then</b> it is created</p></li></ol></section>
+<section class="scenario" id="a-closed-article-keeps-its-name"><h3><a href="#a-closed-article-keeps-its-name">A closed article keeps its name</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia closed &quot;Summer pass&quot;</p></li><li><p><b>When</b> she creates another article named &quot;Summer pass&quot;</p></li><li><p><b>Then</b> it is refused, as the name is taken</p></li></ol></section>
+<section class="scenario" id="the-same-article-is-created-twice-at-once"><h3><a href="#the-same-article-is-created-twice-at-once">The same article is created twice at once</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia creates &quot;Zumba Kids&quot; in two tabs at the same time</p></li><li><p><b>Then</b> there is one &quot;Zumba Kids&quot;</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A price is never negative</h2>
+<section class="scenario" id="a-price-below-zero"><h3><a href="#a-price-below-zero">A price below zero</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia creates a pass at -5 francs</p></li><li><p><b>Then</b> it is refused</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-shopping/src/test/resources/features/catalogue/on-sale.feature">pta-shopping/src/test/resources/features/catalogue/on-sale.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

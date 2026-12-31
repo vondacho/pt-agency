@@ -1,0 +1,20 @@
+{
+  "name": "pta-documentation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Makes docs/functional: every scenario of the platform, by capability, as pages to read in a browser.",
+  "type": "module",
+  "scripts": {
+    "make": "tsx src/main.ts",
+    "check": "tsx src/main.ts --check",
+    "test": "tsc --noEmit && npm run check",
+    "test:acceptance": "node --import tsx ../node_modules/@cucumber/cucumber/bin/cucumber.js --import 'features/steps/**/*.ts' --strict --format progress --format html:target/cucumber/pta-documentation.html 'features/**/*.feature'"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@cucumber/gherkin": "^42.0.1",
+    "@cucumber/messages": "^34.2.1",
+    "playwright-core": "~1.66.1",
+    "tsx": "^4.23.15"
+  }
+}

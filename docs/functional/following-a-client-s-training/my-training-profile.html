@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My training profile · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../following-a-client-s-training/index.html">Following a client’s training</a></li><li><span aria-current="page">My training profile</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>My training profile</h1>
+<p class="about">A client tells their coach what they want, how much they train, and what to take care of. These are health data: they need consent, only the business's coaches read them, and the client may erase them. Alice's profile was reviewed by her coach, Julien's waits; Bob and Carla have none.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>Every health question is answered, and consent given</p><ul><li><a href="#the-first-time">The first time</a></li><li><a href="#a-yes-to-a-health-question">A yes to a health question</a></li></ul><p>An answer that is not possible is told before sending</p><ul><li><a href="#twenty-sessions-a-week">Twenty sessions a week</a></li></ul><p>The client reads what their coach kept, not the coach's own notes</p><ul><li><a href="#reviewed-for-sessions-of-forty-minutes">Reviewed, for sessions of forty minutes</a></li></ul><p>It can be erased at any time</p><ul><li><a href="#erasing-it">Erasing it</a></li></ul><p>The coach's programme is there to follow</p><ul><li><a href="#her-programme">Her programme</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> Every health question is answered, and consent given</h2>
+<section class="scenario" id="the-first-time"><h3><a href="#the-first-time">The first time</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob is filling in his training profile</p></li><li><p><b>When</b> he sends it</p></li><li><p><b>Then</b> he is told &quot;Please answer every health question.&quot;</p></li><li><p><b>When</b> he answers no to every health question, and sends it</p></li><li><p><b>Then</b> he is told &quot;Please give your consent to the processing of your health data.&quot;</p></li><li><p><b>When</b> he gives his consent, and sends it</p></li><li><p><b>Then</b> he reads that his coach will look at it</p></li></ol></section>
+<section class="scenario" id="a-yes-to-a-health-question"><h3><a href="#a-yes-to-a-health-question">A yes to a health question</a></h3>
+<ol class="steps"><li><p><b>Given</b> Carla is filling in her training profile</p></li><li><p><b>When</b> she answers yes to a health question</p></li><li><p><b>Then</b> she is advised to ask her doctor first</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> An answer that is not possible is told before sending</h2>
+<section class="scenario" id="twenty-sessions-a-week"><h3><a href="#twenty-sessions-a-week">Twenty sessions a week</a></h3>
+<ol class="steps"><li><p><b>Given</b> Carla is filling in her training profile</p></li><li><p><b>When</b> she answers no to every health question, gives her consent, and wants to train 20 times a week</p></li><li><p><b>Then</b> she is told &quot;Between 1 and 14 sessions a week, please.&quot;</p></li><li><p><b>And</b> her answers are still there</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The client reads what their coach kept, not the coach's own notes</h2>
+<section class="scenario" id="reviewed-for-sessions-of-forty-minutes"><h3><a href="#reviewed-for-sessions-of-forty-minutes">Reviewed, for sessions of forty minutes</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice looks at her training profile</p></li><li><p><b>Then</b> she reads when her coach reviewed it, and nothing of the coach's notes</p></li><li><p><b>And</b> she reads that her sessions last 40 minutes</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> It can be erased at any time</h2>
+<section class="scenario" id="erasing-it"><h3><a href="#erasing-it">Erasing it</a></h3>
+<ol class="steps"><li><p><b>Given</b> Julien is looking at his training profile</p></li><li><p><b>When</b> he erases it, and confirms</p></li><li><p><b>Then</b> he finds an empty profile, which asks for his consent again</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The coach's programme is there to follow</h2>
+<section class="scenario" id="her-programme"><h3><a href="#her-programme">Her programme</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice looks at her programme</p></li><li><p><b>Then</b> she reads its sessions, with the sets, the load and the rest of each exercise</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/training/my-training-profile.feature">pta-customers-portal/features/training/my-training-profile.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The operator is told when something fails · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../running-the-platform/index.html">Running the platform</a></li><li><span aria-current="page">The operator is told when something fails</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The watcher</span></p><h1>The operator is told when something fails</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>What is watched</p><ul><li><a href="#something-is-wrong">Something is wrong</a></li><li><a href="#not-before">Not before</a></li><li><a href="#what-cannot-be-looked-at-counts-as-wrong">What cannot be looked at counts as wrong</a></li><li><a href="#a-deployment">A deployment</a></li></ul><p>Enough, not too much</p><ul><li><a href="#it-lasts">It lasts</a></li><li><a href="#it-is-over">It is over</a></li><li><a href="#what-cannot-be-looked-at-is-not-over">What cannot be looked at is not over</a></li><li><a href="#everything-at-once">Everything at once</a></li><li><a href="#the-mailbox-is-what-fails">The mailbox is what fails</a></li><li><a href="#nobody-s-data">Nobody's data</a></li></ul><p>Silence is not proof</p><ul><li><a href="#the-whole-cluster-is-down">The whole cluster is down</a></li><li><a href="#a-site-stumbles-for-a-moment">A site stumbles for a moment</a></li><li><a href="#nobody-can-be-told">Nobody can be told</a></li><li><a href="#the-watcher-itself-stops">The watcher itself stops</a></li><li><a href="#a-certificate-is-about-to-end">A certificate is about to end</a></li><li><a href="#all-is-well">All is well</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> What is watched</h2>
+<section class="scenario" id="something-is-wrong"><h3><a href="#something-is-wrong">Something is wrong</a></h3>
+<ol class="steps"><li><p><b>When</b> <var>what</var> for <var>how long</var></p></li><li><p><b>Then</b> the operator gets an e-mail and a notification saying so, and what to do</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>what</th><th>how long</th></tr></thead><tbody><tr><td>a service or a portal is not ready</td><td>5 minutes</td></tr><tr><td>a service keeps restarting</td><td>3 restarts within an hour</td></tr><tr><td>events wait, or cannot be applied</td><td>30 minutes</td></tr><tr><td>pta-booking cannot send its events</td><td>10 minutes</td></tr><tr><td>a payment to be given back is not</td><td>1 day</td></tr><tr><td>the mailbox refuses the platform's sign-in</td><td>30 minutes</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="not-before"><h3><a href="#not-before">Not before</a></h3>
+<ol class="steps"><li><p><b>When</b> a service or a portal is not ready for 4 minutes</p></li><li><p><b>Then</b> nobody is told</p></li></ol></section>
+<section class="scenario" id="what-cannot-be-looked-at-counts-as-wrong"><h3><a href="#what-cannot-be-looked-at-counts-as-wrong">What cannot be looked at counts as wrong</a></h3>
+<ol class="steps"><li><p><b>When</b> <var>what</var> does not answer the watcher for 5 minutes</p></li><li><p><b>Then</b> the operator gets an e-mail and a notification saying so, and what to do</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>what</th></tr></thead><tbody><tr><td>the cluster</td></tr><tr><td>NATS</td></tr><tr><td>the database</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="a-deployment"><h3><a href="#a-deployment">A deployment</a></h3>
+<ol class="steps"><li><p><b>When</b> a new version replaces the former one without interruption</p></li><li><p><b>Then</b> nobody is told</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Enough, not too much</h2>
+<section class="scenario" id="it-lasts"><h3><a href="#it-lasts">It lasts</a></h3>
+<ol class="steps"><li><p><b>Given</b> the operator was told that pta-invoicing is not ready</p></li><li><p><b>When</b> it still is not</p></li><li><p><b>Then</b> they are told again once a day, not every minute</p></li></ol></section>
+<section class="scenario" id="it-is-over"><h3><a href="#it-is-over">It is over</a></h3>
+<ol class="steps"><li><p><b>Given</b> the operator was told that pta-invoicing is not ready</p></li><li><p><b>When</b> it is ready again</p></li><li><p><b>Then</b> they are told that it is over, and how long it lasted</p></li></ol></section>
+<section class="scenario" id="what-cannot-be-looked-at-is-not-over"><h3><a href="#what-cannot-be-looked-at-is-not-over">What cannot be looked at is not over</a></h3>
+<ol class="steps"><li><p><b>Given</b> the operator was told that pta-invoicing is not ready</p></li><li><p><b>When</b> the cluster does not answer the watcher for 5 minutes</p></li><li><p><b>Then</b> nobody is told that it is over</p></li></ol></section>
+<section class="scenario" id="everything-at-once"><h3><a href="#everything-at-once">Everything at once</a></h3>
+<ol class="steps"><li><p><b>When</b> every service and portal is not ready for 5 minutes</p></li><li><p><b>Then</b> the operator gets one notification, which names them all</p></li></ol></section>
+<section class="scenario" id="the-mailbox-is-what-fails"><h3><a href="#the-mailbox-is-what-fails">The mailbox is what fails</a></h3>
+<ol class="steps"><li><p><b>Given</b> e-mails cannot leave</p></li><li><p><b>When</b> a service or a portal is not ready for 5 minutes</p></li><li><p><b>Then</b> the notification reaches the phone all the same</p></li><li><p><b>And</b> the e-mail comes once the mailbox works again</p></li></ol></section>
+<section class="scenario" id="nobody-s-data"><h3><a href="#nobody-s-data">Nobody's data</a></h3>
+<ol class="steps"><li><p><b>When</b> everything is wrong for 2 days</p></li><li><p><b>Then</b> an alert never holds a client's name, address or booking</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Silence is not proof</h2>
+<section class="scenario" id="the-whole-cluster-is-down"><h3><a href="#the-whole-cluster-is-down">The whole cluster is down</a></h3>
+<ol class="steps"><li><p><b>When</b> the sites do not answer from the outside</p></li><li><p><b>Then</b> the operator's phone rings, although the cluster can say nothing</p></li><li><p><b>And</b> it rings once, not at every check</p></li><li><p><b>And</b> they are told when the sites answer again</p></li></ol></section>
+<section class="scenario" id="a-site-stumbles-for-a-moment"><h3><a href="#a-site-stumbles-for-a-moment">A site stumbles for a moment</a></h3>
+<ol class="steps"><li><p><b>When</b> a site does not answer once, then does</p></li><li><p><b>Then</b> nobody is told</p></li></ol></section>
+<section class="scenario" id="nobody-can-be-told"><h3><a href="#nobody-can-be-told">Nobody can be told</a></h3>
+<ol class="steps"><li><p><b>Given</b> neither e-mails nor notifications can leave</p></li><li><p><b>When</b> a service or a portal is not ready for 20 minutes</p></li><li><p><b>Then</b> the check from the outside fails, and says so</p></li></ol></section>
+<section class="scenario" id="the-watcher-itself-stops"><h3><a href="#the-watcher-itself-stops">The watcher itself stops</a></h3>
+<ol class="steps"><li><p><b>When</b> it has not looked for 10 minutes</p></li><li><p><b>Then</b> the check from the outside fails, and says so</p></li></ol></section>
+<section class="scenario" id="a-certificate-is-about-to-end"><h3><a href="#a-certificate-is-about-to-end">A certificate is about to end</a></h3>
+<ol class="steps"><li><p><b>When</b> one of the addresses' certificates ends in less than 14 days</p></li><li><p><b>Then</b> the operator is told</p></li></ol></section>
+<section class="scenario" id="all-is-well"><h3><a href="#all-is-well">All is well</a></h3>
+<ol class="steps"><li><p><b>When</b> a week has passed</p></li><li><p><b>Then</b> the operator gets one e-mail: since when it watched, and what was wrong meanwhile</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-watch/features/tell-the-operator.feature">pta-watch/features/tell-the-operator.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

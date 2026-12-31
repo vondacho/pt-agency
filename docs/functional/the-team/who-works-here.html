@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who works here · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-team/index.html">The team</a></li><li><span aria-current="page">Who works here</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The back office</span></p><h1>Who works here</h1>
+<p class="about">Fabien sees everyone, changes what they are and says who left. Dana is of the staff; Marco, Léa and Sofia coach.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#everyone-and-who-has-not-accepted-yet">Everyone, and who has not accepted yet</a></li><li><a href="#the-invitation-again">The invitation again</a></li><li><a href="#a-coach-who-joins-the-staff">A coach who joins the staff</a></li><li><a href="#someone-of-the-staff-who-coaches-too">Someone of the staff who coaches too</a></li></ul><p>A coach leaves</p><ul><li><a href="#their-sessions-to-come-need-someone-else">Their sessions to come need someone else</a></li><li><a href="#he-changes-his-mind">He changes his mind</a></li></ul><p>Someone of the staff leaves</p><ul><li><a href="#they-lose-the-back-office">They lose the back office</a></li></ul><p>Only the owner decides who works here; owners are the platform's operator's to name</p><ul><li><a href="#an-owner">An owner</a></li><li><a href="#the-staff">The staff</a></li><li><a href="#the-team-cannot-be-read">The team cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="everyone-and-who-has-not-accepted-yet"><h3><a href="#everyone-and-who-has-not-accepted-yet">Everyone, and who has not accepted yet</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien added Sam Weber, sam@example.ch, as staff</p></li><li><p><b>Then</b> he sees the team:</p><div class="wide" tabindex="0"><table class="data"><tbody><tr><td>who</td><td>what</td></tr><tr><td>Dana Weber</td><td>Staff</td></tr><tr><td>Fabien Gérard</td><td>Owner</td></tr><tr><td>Léa Dubois</td><td>Coach</td></tr><tr><td>Marco Rossi</td><td>Coach</td></tr><tr><td>Sam Weber</td><td>Staff, Invited</td></tr><tr><td>Sofia Weber</td><td>Coach</td></tr></tbody></table></div></li></ol></section>
+<section class="scenario" id="the-invitation-again"><h3><a href="#the-invitation-again">The invitation again</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien added Sam Weber, sam@example.ch, as staff</p></li><li><p><b>When</b> he sends Sam Weber the invitation again</p></li><li><p><b>Then</b> he reads that it was sent again</p></li><li><p><b>And</b> Sam Weber has been invited twice</p></li></ol></section>
+<section class="scenario" id="a-coach-who-joins-the-staff"><h3><a href="#a-coach-who-joins-the-staff">A coach who joins the staff</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien makes Marco Rossi of the staff too</p></li><li><p><b>Then</b> Marco Rossi is a coach and of the staff</p></li></ol></section>
+<section class="scenario" id="someone-of-the-staff-who-coaches-too"><h3><a href="#someone-of-the-staff-who-coaches-too">Someone of the staff who coaches too</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien added Nina Keller, nina@example.ch, as staff</p></li><li><p><b>When</b> he makes Nina Keller a coach too</p></li><li><p><b>Then</b> Nina Keller is a coach and of the staff, and has not accepted yet</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A coach leaves</h2>
+<section class="scenario" id="their-sessions-to-come-need-someone-else"><h3><a href="#their-sessions-to-come-need-someone-else">Their sessions to come need someone else</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien removes Sofia Weber, and says yes</p></li><li><p><b>Then</b> he was told that 2 coming sessions will need another instructor, and that her work elsewhere stays</p></li><li><p><b>And</b> Sofia Weber is no longer in the team</p></li></ol></section>
+<section class="scenario" id="he-changes-his-mind"><h3><a href="#he-changes-his-mind">He changes his mind</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien removes Sofia Weber, then says no</p></li><li><p><b>Then</b> Sofia Weber is a coach</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Someone of the staff leaves</h2>
+<section class="scenario" id="they-lose-the-back-office"><h3><a href="#they-lose-the-back-office">They lose the back office</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien removed Dana Weber</p></li><li><p><b>When</b> Dana opens the back office</p></li><li><p><b>Then</b> she is told that she has no access</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Only the owner decides who works here; owners are the platform's operator's to name</h2>
+<section class="scenario" id="an-owner"><h3><a href="#an-owner">An owner</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien looks at the team</p></li><li><p><b>Then</b> he cannot remove Fabien Gérard, nor make anyone an owner</p></li></ol></section>
+<section class="scenario" id="the-staff"><h3><a href="#the-staff">The staff</a></h3>
+<ol class="steps"><li><p><b>When</b> Dana looks at the instructors</p></li><li><p><b>Then</b> she can rate them, and nothing leads to the team</p></li><li><p><b>And</b> the team's page is not hers to see</p></li></ol></section>
+<section class="scenario" id="the-team-cannot-be-read"><h3><a href="#the-team-cannot-be-read">The team cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the accounts do not answer</p></li><li><p><b>When</b> Fabien opens the team</p></li><li><p><b>Then</b> he is told that the team is temporarily unavailable</p></li><li><p><b>When</b> the accounts answer again, and he tries again</p></li><li><p><b>Then</b> Marco Rossi is a coach</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backoffice-portal/features/team/who-works-here.feature">pta-backoffice-portal/features/team/who-works-here.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

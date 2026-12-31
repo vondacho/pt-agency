@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting a pass in the shop · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../passes-and-subscriptions/index.html">Passes and subscriptions</a></li><li><span aria-current="page">Getting a pass in the shop</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>Getting a pass in the shop</h1>
+<p class="about">Clients buy a subscription or a card online, from the day they choose, or ask for it and pay at the desk. Bob has never been a client, Alice has an unlimited subscription, Carla's 10-session card is used up.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The trial is for newcomers</p><ul><li><a href="#a-newcomer">A newcomer</a></li><li><a href="#a-client-already">A client already</a></li></ul><p>A pass paid online is theirs from the day they chose</p><ul><li><a href="#paying-online">Paying online</a></li><li><a href="#leaving-without-paying">Leaving without paying</a></li><li><a href="#paid-but-it-could-not-be-given">Paid, but it could not be given</a></li></ul><p>One pass of a kind at a time, unless it is used up</p><ul><li><a href="#already-held">Already held</a></li><li><a href="#used-up">Used up</a></li></ul><p>A pass asked for waits for the business to confirm it</p><ul><li><a href="#asking-at-the-desk">Asking at the desk</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The trial is for newcomers</h2>
+<section class="scenario" id="a-newcomer"><h3><a href="#a-newcomer">A newcomer</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob looks at the shop</p></li><li><p><b>Then</b> the first thing he sees is the Trial week</p></li></ol></section>
+<section class="scenario" id="a-client-already"><h3><a href="#a-client-already">A client already</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice looks at the shop</p></li><li><p><b>Then</b> she is not offered the Trial week</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A pass paid online is theirs from the day they chose</h2>
+<section class="scenario" id="paying-online"><h3><a href="#paying-online">Paying online</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob buys the 10-session group card from next week, and pays</p></li><li><p><b>Then</b> he is thanked, and reads that it starts next week</p></li></ol></section>
+<section class="scenario" id="leaving-without-paying"><h3><a href="#leaving-without-paying">Leaving without paying</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob buys the 10-session group card from next week, and leaves without paying</p></li><li><p><b>Then</b> he is told that nothing was charged</p></li></ol></section>
+<section class="scenario" id="paid-but-it-could-not-be-given"><h3><a href="#paid-but-it-could-not-be-given">Paid, but it could not be given</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob buys the Monthly group pass from next week, and pays</p></li><li><p><b>Then</b> he is told that his payment is refunded</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> One pass of a kind at a time, unless it is used up</h2>
+<section class="scenario" id="already-held"><h3><a href="#already-held">Already held</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice looks at the shop</p></li><li><p><b>Then</b> she reads until when she has the Unlimited pass, and cannot buy it</p></li></ol></section>
+<section class="scenario" id="used-up"><h3><a href="#used-up">Used up</a></h3>
+<ol class="steps"><li><p><b>When</b> Carla looks at the shop</p></li><li><p><b>Then</b> she can buy the 10-session group card again</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A pass asked for waits for the business to confirm it</h2>
+<section class="scenario" id="asking-at-the-desk"><h3><a href="#asking-at-the-desk">Asking at the desk</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob asks for the Monthly group pass</p></li><li><p><b>Then</b> he sees it waiting in My space</p></li><li><p><b>When</b> he cancels his request</p></li><li><p><b>Then</b> it is no longer waiting in My space</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/shop/buy-a-pass.feature">pta-customers-portal/features/shop/buy-a-pass.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

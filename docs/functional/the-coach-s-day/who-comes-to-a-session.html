@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who comes to a session · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-coach-s-day/index.html">The coach’s day</a></li><li><span aria-current="page">Who comes to a session</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>Who comes to a session</h1>
+<p class="about">A coach knows who comes and how to reach them, in their own sessions only.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#before-the-session">Before the session</a></li><li><a href="#the-minimum-is-not-reached-yet">The minimum is not reached yet</a></li><li><a href="#finding-the-place">Finding the place</a></li><li><a href="#a-client-who-left-since">A client who left since</a></li><li><a href="#the-clients-cannot-be-read">The clients cannot be read</a></li><li><a href="#another-coach-s-session">Another coach's session</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="before-the-session"><h3><a href="#before-the-session">Before the session</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco opens tomorrow's Mobility &amp; stretching</p></li><li><p><b>Then</b> he reads who comes:</p><div class="wide" tabindex="0"><table class="data"><tbody><tr><td>client</td><td>booking</td></tr><tr><td>Alice Martin</td><td>Booked</td></tr><tr><td>Bob Keller</td><td>Booked</td></tr><tr><td>Carla Bianchi</td><td>Waiting list</td></tr></tbody></table></div></li><li><p><b>And</b> he can call Alice, write to her, and reads the business's note about her</p></li><li><p><b>And</b> he cannot tell yet who came</p></li></ol></section>
+<section class="scenario" id="the-minimum-is-not-reached-yet"><h3><a href="#the-minimum-is-not-reached-yet">The minimum is not reached yet</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco opens the Bootcamp of the day after tomorrow</p></li><li><p><b>Then</b> he reads that Hugo's pass is to be confirmed, and that the minimum of 3 is not reached</p></li></ol></section>
+<section class="scenario" id="finding-the-place"><h3><a href="#finding-the-place">Finding the place</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco opens tomorrow's Mobility &amp; stretching</p></li><li><p><b>Then</b> he reads the address and how to get in</p></li><li><p><b>And</b> he can show the venue on the map</p></li></ol></section>
+<section class="scenario" id="a-client-who-left-since"><h3><a href="#a-client-who-left-since">A client who left since</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice closed her account</p></li><li><p><b>When</b> Marco opens yesterday's Small group HIIT</p></li><li><p><b>Then</b> he reads that a former client came, and not that it was Alice</p></li></ol></section>
+<section class="scenario" id="the-clients-cannot-be-read"><h3><a href="#the-clients-cannot-be-read">The clients cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the clients cannot be read</p></li><li><p><b>When</b> Marco opens tomorrow's Mobility &amp; stretching</p></li><li><p><b>Then</b> the 3 participants are still there, without their names</p></li></ol></section>
+<section class="scenario" id="another-coach-s-session"><h3><a href="#another-coach-s-session">Another coach's session</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco opens a session that Léa leads</p></li><li><p><b>Then</b> he reads that this session is not in his agenda</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/agenda/who-comes.feature">pta-coaches-portal/features/agenda/who-comes.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

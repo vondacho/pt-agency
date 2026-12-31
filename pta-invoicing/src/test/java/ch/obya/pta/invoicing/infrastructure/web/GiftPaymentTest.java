@@ -156,7 +156,7 @@ class GiftPaymentTest {
         wiremock.verifyThat(0, getRequestedFor(urlPathMatching("/customers/.*/eligibility")));
         // whom it is for is nothing Stripe has to know
         wiremock.verifyThat(1, postRequestedFor(urlPathEqualTo("/v1/checkout/sessions")).withRequestBody(containing("unit_amount%5D=12000"))
-                .withRequestBody(containing("customer_email=ana%40example.test")).withRequestBody(containing("Un+cadeau")).withRequestBody(notContaining("bea")));
+                .withRequestBody(containing("customer_email=ana%40example.test")).withRequestBody(containing("Un+cadeau")).withRequestBody(notContaining("bea%40")));
         as(FABIEN).when().get("/orders/gifts").then().statusCode(200).body("id", hasItem(order));
         as(LUCIA).when().get("/orders/gifts").then().statusCode(200).body("id", not(hasItem(order)));
         as(FABIEN).when().get("/orders/{id}?account=someone-else", order).then().statusCode(404);

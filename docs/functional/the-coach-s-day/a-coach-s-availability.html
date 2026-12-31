@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A coach's availability · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-coach-s-day/index.html">The coach’s day</a></li><li><span aria-current="page">A coach's availability</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>A coach's availability</h1>
+<p class="about">A coach decides when clients can book appointments with them.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#opening-hours">Opening hours</a></li><li><a href="#hours-that-end-before-they-start">Hours that end before they start</a></li><li><a href="#holidays">Holidays</a></li><li><a href="#appointments-every-20-minutes">Appointments every 20 minutes</a></li><li><a href="#a-business-that-takes-no-appointments">A business that takes no appointments</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="opening-hours"><h3><a href="#opening-hours">Opening hours</a></h3>
+<ol class="steps"><li><p><b>Given</b> Léa is looking at her availability</p></li><li><p><b>When</b> she adds Monday from 20:00 to 21:00, online only, and saves</p></li><li><p><b>Then</b> she reads that it is saved</p></li><li><p><b>And</b> her last opening hours are Monday from 20:00 to 21:00, online only</p></li></ol></section>
+<section class="scenario" id="hours-that-end-before-they-start"><h3><a href="#hours-that-end-before-they-start">Hours that end before they start</a></h3>
+<ol class="steps"><li><p><b>Given</b> Léa is looking at her availability</p></li><li><p><b>When</b> she adds Monday from 21:00 to 20:00, online only, and saves</p></li><li><p><b>Then</b> she is told that opening hours end after they start</p></li><li><p><b>And</b> her last opening hours are Monday from 21:00 to 20:00, online only</p></li></ol></section>
+<section class="scenario" id="holidays"><h3><a href="#holidays">Holidays</a></h3>
+<ol class="steps"><li><p><b>Given</b> Léa is looking at her availability</p></li><li><p><b>When</b> she adds a week off, then a single day without its end, and saves</p></li><li><p><b>Then</b> she reads that it is saved</p></li><li><p><b>And</b> both are there, the single day ending the day it starts</p></li></ol></section>
+<section class="scenario" id="appointments-every-20-minutes"><h3><a href="#appointments-every-20-minutes">Appointments every 20 minutes</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco looks at his availability</p></li><li><p><b>Then</b> he reads that appointments start every 20 minutes</p></li></ol></section>
+<section class="scenario" id="a-business-that-takes-no-appointments"><h3><a href="#a-business-that-takes-no-appointments">A business that takes no appointments</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia opens the workspace of Lucia Núñez, who takes none</p></li><li><p><b>Then</b> the menu leads to her agenda, not to an availability</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/availability/my-availability.feature">pta-coaches-portal/features/availability/my-availability.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

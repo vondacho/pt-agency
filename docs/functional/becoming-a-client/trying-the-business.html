@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trying the business · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../becoming-a-client/index.html">Becoming a client</a></li><li><span aria-current="page">Trying the business</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>Trying the business</h1>
+<p class="about">A trial is for newcomers: who has never been a client.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#someone-new">Someone new</a></li><li><a href="#a-former-client">A former client</a></li><li><a href="#a-free-pass-does-not-take-the-trial-away">A free pass does not take the trial away</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="someone-new"><h3><a href="#someone-new">Someone new</a></h3>
+<ol class="steps"><li><p><b>Given</b> Carol has never bought anything here</p></li><li><p><b>Then</b> she may buy the trial</p></li></ol></section>
+<section class="scenario" id="a-former-client"><h3><a href="#a-former-client">A former client</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice's only pass ended last year</p></li><li><p><b>Then</b> she may not buy the trial</p></li></ol></section>
+<section class="scenario" id="a-free-pass-does-not-take-the-trial-away"><h3><a href="#a-free-pass-does-not-take-the-trial-away">A free pass does not take the trial away</a></h3>
+<ol class="steps"><li><p><b>Given</b> Carol has never bought anything here</p></li><li><p><b>When</b> the owner gives her a free pass for one class</p></li><li><p><b>Then</b> she may buy the trial</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/passes/trial.feature">pta-customer/src/test/resources/features/passes/trial.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

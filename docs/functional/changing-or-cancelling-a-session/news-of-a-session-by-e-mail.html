@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News of a session, by e-mail · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../changing-or-cancelling-a-session/index.html">Changing or cancelling a session</a></li><li><span aria-current="page">News of a session, by e-mail</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>News of a session, by e-mail</h1>
+<p class="about">A client whose session is cancelled or moved, who gets a seat from the waiting list or whose session is confirmed is told by e-mail. Which clients, and when, is pta-booking's to say.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>In the client's language</p><ul><li><a href="#the-language-they-use-on-the-site">The language they use on the site</a></li><li><a href="#not-known-yet-or-no-longer-offered">Not known yet, or no longer offered</a></li></ul><p>The client reads all there is to know</p><ul><li><a href="#a-class-cancelled-with-a-word-from-the-business">A class cancelled, with a word from the business</a></li><li><a href="#a-class-moved">A class moved</a></li><li><a href="#a-seat-from-the-waiting-list">A seat from the waiting list</a></li><li><a href="#a-class-confirmed">A class confirmed</a></li></ul><p>Once, and in time to be useful</p><ul><li><a href="#the-news-comes-twice">The news comes twice</a></li><li><a href="#the-mail-server-is-down">The mail server is down</a></li><li><a href="#too-late">Too late</a></li><li><a href="#a-demonstration-business">A demonstration business</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> In the client's language</h2>
+<section class="scenario" id="the-language-they-use-on-the-site"><h3><a href="#the-language-they-use-on-the-site">The language they use on the site</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice last used the site in German</p></li><li><p><b>When</b> her class is cancelled</p></li><li><p><b>Then</b> she gets the e-mail in German</p></li></ol></section>
+<section class="scenario" id="not-known-yet-or-no-longer-offered"><h3><a href="#not-known-yet-or-no-longer-offered">Not known yet, or no longer offered</a></h3>
+<ol class="steps"><li><p><b>Given</b> the business speaks French first</p></li><li><p><b>And</b> nobody knows Bob's language</p></li><li><p><b>When</b> his class is cancelled</p></li><li><p><b>Then</b> he gets the e-mail in French</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The client reads all there is to know</h2>
+<section class="scenario" id="a-class-cancelled-with-a-word-from-the-business"><h3><a href="#a-class-cancelled-with-a-word-from-the-business">A class cancelled, with a word from the business</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice's class, booked with her pass, is cancelled with the word &quot;Léa is ill, sorry!&quot;</p></li><li><p><b>Then</b> she reads which class it was, and that it is back on her pass</p></li><li><p><b>And</b> she reads &quot;Léa is ill, sorry!&quot;</p></li><li><p><b>And</b> the answer she writes goes to the business</p></li></ol></section>
+<section class="scenario" id="a-class-moved"><h3><a href="#a-class-moved">A class moved</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice's class is moved to another day and place</p></li><li><p><b>Then</b> she reads when and where it was, and when and where it is now</p></li><li><p><b>And</b> she reads until when she can still cancel it</p></li></ol></section>
+<section class="scenario" id="a-seat-from-the-waiting-list"><h3><a href="#a-seat-from-the-waiting-list">A seat from the waiting list</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice gets a seat from the waiting list</p></li><li><p><b>Then</b> she reads that she has a place</p></li></ol></section>
+<section class="scenario" id="a-class-confirmed"><h3><a href="#a-class-confirmed">A class confirmed</a></h3>
+<ol class="steps"><li><p><b>When</b> enough people have signed up for Alice's class</p></li><li><p><b>Then</b> she reads that it takes place</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Once, and in time to be useful</h2>
+<section class="scenario" id="the-news-comes-twice"><h3><a href="#the-news-comes-twice">The news comes twice</a></h3>
+<ol class="steps"><li><p><b>When</b> the same news of Alice's class comes twice</p></li><li><p><b>Then</b> she gets one e-mail</p></li></ol></section>
+<section class="scenario" id="the-mail-server-is-down"><h3><a href="#the-mail-server-is-down">The mail server is down</a></h3>
+<ol class="steps"><li><p><b>Given</b> the mail server refuses e-mails</p></li><li><p><b>When</b> Alice's class of this evening is cancelled</p></li><li><p><b>And</b> the mail server is back</p></li><li><p><b>Then</b> she gets the e-mail</p></li></ol></section>
+<section class="scenario" id="too-late"><h3><a href="#too-late">Too late</a></h3>
+<ol class="steps"><li><p><b>Given</b> the mail server was down until Alice's class had started</p></li><li><p><b>Then</b> she gets no e-mail about it</p></li></ol></section>
+<section class="scenario" id="a-demonstration-business"><h3><a href="#a-demonstration-business">A demonstration business</a></h3>
+<ol class="steps"><li><p><b>When</b> a class of a demonstration business is cancelled</p></li><li><p><b>Then</b> no e-mail leaves</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/sessions/news-by-email.feature">pta-customer/src/test/resources/features/sessions/news-by-email.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

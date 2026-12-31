@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offering a pass or a subscription · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">Offering a pass or a subscription</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>Offering a pass or a subscription</h1>
+<p class="about">Clients pay for what they offer, the owner does not. Who receives it uses a link sent by e-mail.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#the-link-leaves-once-it-is-paid">The link leaves once it is paid</a></li><li><a href="#the-payment-is-announced-twice">The payment is announced twice</a></li><li><a href="#the-owner-s-gift-is-free">The owner's gift is free</a></li><li><a href="#carol-uses-her-gift">Carol uses her gift</a></li><li><a href="#it-follows-the-subscription-already-held">It follows the subscription already held</a></li><li><a href="#only-the-owner-takes-back-a-gift-that-is-paid">Only the owner takes back a gift that is paid</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="the-link-leaves-once-it-is-paid"><h3><a href="#the-link-leaves-once-it-is-paid">The link leaves once it is paid</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice offers Carol a pass</p></li><li><p><b>And</b> Carol receives nothing</p></li><li><p><b>When</b> Alice's payment is received</p></li><li><p><b>Then</b> Carol receives one link</p></li></ol></section>
+<section class="scenario" id="the-payment-is-announced-twice"><h3><a href="#the-payment-is-announced-twice">The payment is announced twice</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice offers Carol a pass</p></li><li><p><b>When</b> Alice's payment is received</p></li><li><p><b>And</b> the same payment is announced again</p></li><li><p><b>Then</b> Carol receives one link</p></li></ol></section>
+<section class="scenario" id="the-owner-s-gift-is-free"><h3><a href="#the-owner-s-gift-is-free">The owner's gift is free</a></h3>
+<ol class="steps"><li><p><b>When</b> the owner offers Carol a pass</p></li><li><p><b>Then</b> Carol receives one link</p></li></ol></section>
+<section class="scenario" id="carol-uses-her-gift"><h3><a href="#carol-uses-her-gift">Carol uses her gift</a></h3>
+<ol class="steps"><li><p><b>Given</b> the owner offers Carol a pass</p></li><li><p><b>When</b> Carol uses it</p></li><li><p><b>Then</b> Carol has 10 sessions to use from today on her new pass</p></li></ol></section>
+<section class="scenario" id="it-follows-the-subscription-already-held"><h3><a href="#it-follows-the-subscription-already-held">It follows the subscription already held</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has a subscription until 30 June</p></li><li><p><b>When</b> he uses a gift of the same subscription</p></li><li><p><b>Then</b> the gift starts on 1 July</p></li></ol></section>
+<section class="scenario" id="only-the-owner-takes-back-a-gift-that-is-paid"><h3><a href="#only-the-owner-takes-back-a-gift-that-is-paid">Only the owner takes back a gift that is paid</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice offers Carol a pass</p></li><li><p><b>And</b> Alice's payment is received</p></li><li><p><b>When</b> Alice cancels her gift</p></li><li><p><b>Then</b> it is refused</p></li><li><p><b>But</b> the owner can cancel it</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/gifts/offer.feature">pta-customer/src/test/resources/features/gifts/offer.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

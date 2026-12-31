@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cancelling a session from the back office · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../changing-or-cancelling-a-session/index.html">Changing or cancelling a session</a></li><li><span aria-current="page">Cancelling a session from the back office</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The back office</span></p><h1>Cancelling a session from the back office</h1>
+<p class="about">Dana, of the staff, cancels what cannot take place. Clients get back what they paid by themselves, and are told by e-mail, with a word from Dana if she likes.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>Before anything is cancelled, Dana knows what it does to the clients</p><ul><li><a href="#cancelling-a-class">Cancelling a class</a></li><li><a href="#cancelling-the-rest-of-a-series">Cancelling the rest of a series</a></li></ul><p>Nothing is cancelled until Dana says so</p><ul><li><a href="#she-changes-her-mind">She changes her mind</a></li><li><a href="#a-word-with-a-link">A word with a link</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> Before anything is cancelled, Dana knows what it does to the clients</h2>
+<section class="scenario" id="cancelling-a-class"><h3><a href="#cancelling-a-class">Cancelling a class</a></h3>
+<ol class="steps"><li><p><b>Given</b> Dana is looking at tonight's Bootcamp, which Alice and Nora have booked</p></li><li><p><b>When</b> she cancels it</p></li><li><p><b>Then</b> she was told that the 2 bookings are given back</p></li><li><p><b>And</b> tonight's Bootcamp is no longer in the planning</p></li></ol></section>
+<section class="scenario" id="cancelling-the-rest-of-a-series"><h3><a href="#cancelling-the-rest-of-a-series">Cancelling the rest of a series</a></h3>
+<ol class="steps"><li><p><b>Given</b> Dana is looking at next week's Small group HIIT, one of a weekly series Alice has booked</p></li><li><p><b>When</b> she cancels it with the later ones, with the word &quot;Marco is ill, sorry!&quot;</p></li><li><p><b>Then</b> she was told that the 2 bookings are given back, and that the clients are told by e-mail</p></li><li><p><b>And</b> the Small group HIIT is still in this week's planning</p></li><li><p><b>And</b> it is no longer in the planning of the two weeks after</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Nothing is cancelled until Dana says so</h2>
+<section class="scenario" id="she-changes-her-mind"><h3><a href="#she-changes-her-mind">She changes her mind</a></h3>
+<ol class="steps"><li><p><b>Given</b> Dana is looking at tonight's Mobility &amp; stretching, which Nora has booked</p></li><li><p><b>When</b> she starts cancelling it, then changes her mind</p></li><li><p><b>Then</b> tonight's Mobility &amp; stretching is still in the planning</p></li></ol></section>
+<section class="scenario" id="a-word-with-a-link"><h3><a href="#a-word-with-a-link">A word with a link</a></h3>
+<ol class="steps"><li><p><b>Given</b> Dana is looking at next week's Small group HIIT, one of a weekly series Alice has booked</p></li><li><p><b>When</b> she cancels it with the later ones, with the word &quot;All on www.example.com&quot;</p></li><li><p><b>Then</b> she reads that the word holds a link</p></li><li><p><b>And</b> the Small group HIIT is still in this week's planning</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backoffice-portal/features/planning/cancel-a-session.feature">pta-backoffice-portal/features/planning/cancel-a-session.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

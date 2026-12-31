@@ -54,6 +54,7 @@ account: in each, pta-booking's instructor names their account (the token's subj
 | pta-invoicing | Online payments: orders, refunds, each business on its own Stripe account | 8084 |
 | pta-watch | Tells the operator, by e-mail and on their phone, when something fails ([README](pta-watch/README.md)) | – |
 | pta-journeys | A few full journeys through the portals, on the whole platform ([README](pta-journeys/README.md)) | – |
+| pta-documentation | Makes the [functional documentation](docs/functional): every scenario, by capability ([README](pta-documentation/README.md)) | – |
 | pta-acceptance | What the portals' scenarios share ([README](pta-acceptance/README.md)) | – |
 | pta-common | What the services share (a library): the businesses, the callers they know, problems | – |
 | pta-storage | The services' storage in PostgreSQL (a library): each aggregate a JSONB document in its service's schema | – |
@@ -70,6 +71,10 @@ request keeps their report, `scenarios-<module>`, to read what a service does, a
 
 Each night, and by its "Run workflow" button, `journeys` plays a few [full journeys](pta-journeys/README.md) through the
 portals, on the whole platform started from `main`.
+
+What the platform does, by capability, is in [`docs/functional`](docs/functional): open its `index.html` in a browser. It is
+made from the scenarios; after changing one, `npm run make -w pta-documentation`
+([README](pta-documentation/README.md)).
 
 ## Run locally
 

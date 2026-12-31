@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A client's training profile · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../following-a-client-s-training/index.html">Following a client’s training</a></li><li><span aria-current="page">A client's training profile</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: training</span></p><h1>A client's training profile</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#consent-first">Consent first</a></li><li><a href="#reviewed-by-a-coach">Reviewed by a coach</a></li><li><a href="#a-doctor-first">A doctor first</a></li><li><a href="#a-painful-knee">A painful knee</a></li><li><a href="#changed-while-the-coach-was-reading">Changed while the coach was reading</a></li><li><a href="#sent-twice-at-the-same-time">Sent twice at the same time</a></li><li><a href="#erased-with-her-account">Erased with her account</a></li><li><a href="#told-late-once-she-is-back">Told late, once she is back</a></li><li><a href="#erased">Erased</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="consent-first"><h3><a href="#consent-first">Consent first</a></h3>
+<ol class="steps"><li><p><b>When</b> Camille sends her profile without her consent</p></li><li><p><b>Then</b> it is refused, and nothing is kept</p></li></ol></section>
+<section class="scenario" id="reviewed-by-a-coach"><h3><a href="#reviewed-by-a-coach">Reviewed by a coach</a></h3>
+<ol class="steps"><li><p><b>Given</b> Camille has sent her profile</p></li><li><p><b>When</b> Lea reviews it and adds a goal</p></li><li><p><b>Then</b> it is no longer to review</p></li><li><p><b>And</b> Camille's consent and health answers are as she gave them</p></li></ol></section>
+<section class="scenario" id="a-doctor-first"><h3><a href="#a-doctor-first">A doctor first</a></h3>
+<ol class="steps"><li><p><b>When</b> Camille answers yes to a health question</p></li><li><p><b>Then</b> Lea is told that a doctor comes first</p></li></ol></section>
+<section class="scenario" id="a-painful-knee"><h3><a href="#a-painful-knee">A painful knee</a></h3>
+<ol class="steps"><li><p><b>Given</b> Camille says that her knee hurts</p></li><li><p><b>When</b> Lea looks at the library for her</p></li><li><p><b>Then</b> exercises that may not suit a knee are flagged, not hidden</p></li></ol></section>
+<section class="scenario" id="changed-while-the-coach-was-reading"><h3><a href="#changed-while-the-coach-was-reading">Changed while the coach was reading</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lea is reading Camille's profile</p></li><li><p><b>When</b> Camille adds that her knee hurts, then Lea saves her review</p></li><li><p><b>Then</b> the review is refused, and Lea is asked to read the new profile</p></li><li><p><b>And</b> the painful knee is kept</p></li></ol></section>
+<section class="scenario" id="sent-twice-at-the-same-time"><h3><a href="#sent-twice-at-the-same-time">Sent twice at the same time</a></h3>
+<ol class="steps"><li><p><b>When</b> Camille sends her profile twice at the same time</p></li><li><p><b>Then</b> both are accepted, and one profile is to review</p></li></ol></section>
+<section class="scenario" id="erased-with-her-account"><h3><a href="#erased-with-her-account">Erased with her account</a></h3>
+<ol class="steps"><li><p><b>Given</b> Camille has sent her profile</p></li><li><p><b>When</b> Camille closes her account</p></li><li><p><b>Then</b> none of its versions is left</p></li></ol></section>
+<section class="scenario" id="told-late-once-she-is-back"><h3><a href="#told-late-once-she-is-back">Told late, once she is back</a></h3>
+<ol class="steps"><li><p><b>Given</b> Camille has closed her account, then opened it again</p></li><li><p><b>And</b> Camille has sent her profile</p></li><li><p><b>When</b> pta-training is told only now of the closing</p></li><li><p><b>Then</b> her new profile is kept</p></li></ol></section>
+<section class="scenario" id="erased"><h3><a href="#erased">Erased</a></h3>
+<ol class="steps"><li><p><b>When</b> Camille erases her profile</p></li><li><p><b>Then</b> none of its versions is left</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-training/src/test/resources/features/clients/profile.feature">pta-training/src/test/resources/features/clients/profile.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

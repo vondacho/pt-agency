@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A coach's day · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-coach-s-day/index.html">The coach’s day</a></li><li><span aria-current="page">A coach's day</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>A coach's day</h1>
+<p class="about">A coach sees the sessions they lead, whatever the business.</p><p class="about">Marco coaches for Fabien Gérard. Léa coaches for Fabien Gérard and for Lucia Núñez.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#the-day-s-sessions">The day's sessions</a></li><li><a href="#the-month-then-one-of-its-days">The month, then one of its days</a></li><li><a href="#a-day-without-sessions">A day without sessions</a></li><li><a href="#two-businesses">Two businesses</a></li><li><a href="#a-training-by-video">A training by video</a></li><li><a href="#the-agenda-cannot-be-read">The agenda cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="the-day-s-sessions"><h3><a href="#the-day-s-sessions">The day's sessions</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco looks at his agenda</p></li><li><p><b>Then</b> he sees tonight's sessions in their order:</p><div class="wide" tabindex="0"><table class="data"><tbody><tr><td>time</td><td>session</td><td>place</td><td>seats</td></tr><tr><td>19:00–20:00</td><td>Mobility &amp; stretching</td><td>Studio A</td><td>1 / 12</td></tr><tr><td>20:00–21:00</td><td>Small group HIIT</td><td>Studio B</td><td>1 / 5</td></tr><tr><td>21:00–22:00</td><td>Bootcamp</td><td>City park</td><td>2 / 20</td></tr></tbody></table></div></li></ol></section>
+<section class="scenario" id="the-month-then-one-of-its-days"><h3><a href="#the-month-then-one-of-its-days">The month, then one of its days</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at his agenda</p></li><li><p><b>When</b> he looks at the month, and opens today</p></li><li><p><b>Then</b> he sees 3 sessions</p></li><li><p><b>When</b> he looks at the week</p></li><li><p><b>And</b> he leaves the agenda, and comes back to it</p></li><li><p><b>Then</b> he still sees the week</p></li></ol></section>
+<section class="scenario" id="a-day-without-sessions"><h3><a href="#a-day-without-sessions">A day without sessions</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco looks at a day when he leads nothing</p></li><li><p><b>Then</b> he reads that there is no session this day</p></li></ol></section>
+<section class="scenario" id="two-businesses"><h3><a href="#two-businesses">Two businesses</a></h3>
+<ol class="steps"><li><p><b>When</b> Léa looks at her agenda</p></li><li><p><b>Then</b> she sees &quot;Mobility &amp; stretching&quot; of Fabien Gérard, then &quot;Zumba Gold&quot; of Lucia Núñez</p></li></ol></section>
+<section class="scenario" id="a-training-by-video"><h3><a href="#a-training-by-video">A training by video</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco opens tomorrow's online training</p></li><li><p><b>Then</b> he reads once that it is online</p></li></ol></section>
+<section class="scenario" id="the-agenda-cannot-be-read"><h3><a href="#the-agenda-cannot-be-read">The agenda cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the sessions cannot be read</p></li><li><p><b>When</b> Marco opens his agenda</p></li><li><p><b>Then</b> he is told that his agenda is unavailable, not that he has no session</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/agenda/my-day.feature">pta-coaches-portal/features/agenda/my-day.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

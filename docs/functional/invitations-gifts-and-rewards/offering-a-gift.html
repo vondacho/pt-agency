@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offering a gift · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">Offering a gift</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>Offering a gift</h1>
+<p class="about">A coach offers a pass or a subscription by e-mail, and pays it: the link leaves once it is paid. A gift of Marco's is on its way already.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#offering-and-paying-it">Offering and paying it</a></li><li><a href="#leaving-without-paying">Leaving without paying</a></li><li><a href="#a-message-with-a-link">A message with a link</a></li><li><a href="#sent-to-the-wrong-address">Sent to the wrong address</a></li><li><a href="#a-business-without-online-payments">A business without online payments</a></li><li><a href="#the-payments-do-not-answer">The payments do not answer</a></li><li><a href="#the-shop-does-not-answer">The shop does not answer</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="offering-and-paying-it"><h3><a href="#offering-and-paying-it">Offering and paying it</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco offers the 10-session group card, for CHF 220, to elena@example.ch</p></li><li><p><b>And</b> he pays it</p></li><li><p><b>Then</b> he reads that it is paid, and his gift is sent</p></li></ol></section>
+<section class="scenario" id="leaving-without-paying"><h3><a href="#leaving-without-paying">Leaving without paying</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco offers the 10-session group card, for CHF 220, to elena@example.ch</p></li><li><p><b>And</b> he comes back without paying it</p></li><li><p><b>Then</b> he reads that nothing was charged, and his gift waits to be paid</p></li><li><p><b>When</b> he cancels it</p></li><li><p><b>Then</b> he reads that the gift to elena@example.ch is cancelled</p></li></ol></section>
+<section class="scenario" id="a-message-with-a-link"><h3><a href="#a-message-with-a-link">A message with a link</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco offers a card with the message &quot;Look at www.example.com&quot;</p></li><li><p><b>Then</b> he is told that a message has no link, and what he wrote is still there</p></li></ol></section>
+<section class="scenario" id="sent-to-the-wrong-address"><h3><a href="#sent-to-the-wrong-address">Sent to the wrong address</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco sends his gift again, to elena.rossi@example.ch</p></li><li><p><b>Then</b> he reads that a new link left for elena.rossi@example.ch</p></li></ol></section>
+<section class="scenario" id="a-business-without-online-payments"><h3><a href="#a-business-without-online-payments">A business without online payments</a></h3>
+<ol class="steps"><li><p><b>When</b> Léa looks at the gifts at Lucia's</p></li><li><p><b>Then</b> she is told that only the owner can offer there</p></li></ol></section>
+<section class="scenario" id="the-payments-do-not-answer"><h3><a href="#the-payments-do-not-answer">The payments do not answer</a></h3>
+<ol class="steps"><li><p><b>Given</b> the payments do not answer</p></li><li><p><b>When</b> Marco looks at his gifts</p></li><li><p><b>Then</b> he is told that payment is temporarily unavailable, not that there is none</p></li><li><p><b>When</b> they answer again, and he tries again</p></li><li><p><b>Then</b> he can offer a card</p></li></ol></section>
+<section class="scenario" id="the-shop-does-not-answer"><h3><a href="#the-shop-does-not-answer">The shop does not answer</a></h3>
+<ol class="steps"><li><p><b>Given</b> the shop does not answer</p></li><li><p><b>When</b> Marco looks at his gifts</p></li><li><p><b>Then</b> he still sees the gift he offered, and is told that nothing can be offered for now</p></li><li><p><b>When</b> it answers again, and he tries again</p></li><li><p><b>Then</b> he can offer a card</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/friends/offer-a-gift.feature">pta-coaches-portal/features/friends/offer-a-gift.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

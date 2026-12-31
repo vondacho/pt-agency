@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking a training in a free slot of the coach · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../booking-a-session-or-a-training/index.html">Booking a session or a training</a></li><li><span aria-current="page">Booking a training in a free slot of the coach</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>Booking a training in a free slot of the coach</h1>
+<p class="about">A personal training has no date of its own: clients choose where it takes place and one of Léa's free slots, then book it with their pass, or pay for it alone.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The slot is booked at once with a pass</p><ul><li><a href="#with-a-subscription">With a subscription</a></li><li><a href="#taken-meanwhile">Taken meanwhile</a></li></ul><p>Without a pass, a training is paid for alone, its slot kept meanwhile</p><ul><li><a href="#paying-for-one-training">Paying for one training</a></li><li><a href="#leaving-without-paying">Leaving without paying</a></li></ul><p>What is asked and offered reads well</p><ul><li><a href="#the-week-in-words">The week, in words</a></li><li><a href="#the-address-of-a-training-at-home">The address of a training at home</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The slot is booked at once with a pass</h2>
+<section class="scenario" id="with-a-subscription"><h3><a href="#with-a-subscription">With a subscription</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice is choosing a slot for a remote training next week</p></li><li><p><b>When</b> she books the slot at 14:00 with her pass</p></li><li><p><b>Then</b> she reads that it is booked, at 14:00, online</p></li></ol></section>
+<section class="scenario" id="taken-meanwhile"><h3><a href="#taken-meanwhile">Taken meanwhile</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice is choosing a slot for a remote training next week</p></li><li><p><b>When</b> she books the slot at 17:00, which somebody has just taken</p></li><li><p><b>Then</b> she is told that it was just taken</p></li><li><p><b>And</b> she sees the free slots again, without the one at 17:00</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Without a pass, a training is paid for alone, its slot kept meanwhile</h2>
+<section class="scenario" id="paying-for-one-training"><h3><a href="#paying-for-one-training">Paying for one training</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob is choosing a slot for a remote training next week</p></li><li><p><b>When</b> he goes to pay for the slot at 15:00, and pays</p></li><li><p><b>Then</b> he reads that his training is booked</p></li></ol></section>
+<section class="scenario" id="leaving-without-paying"><h3><a href="#leaving-without-paying">Leaving without paying</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob is choosing a slot for a remote training next week</p></li><li><p><b>When</b> he goes to pay for the slot at 16:00, and leaves without paying</p></li><li><p><b>Then</b> he is told that nothing was charged and that the slot is free again</p></li><li><p><b>And</b> he can choose the slot at 16:00 again</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What is asked and offered reads well</h2>
+<section class="scenario" id="the-week-in-words"><h3><a href="#the-week-in-words">The week, in words</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice is choosing a slot for a remote training next week</p></li><li><p><b>Then</b> she reads which week it is, as &quot;Week of 4 January&quot;</p></li></ol></section>
+<section class="scenario" id="the-address-of-a-training-at-home"><h3><a href="#the-address-of-a-training-at-home">The address of a training at home</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice asks for a training at home</p></li><li><p><b>Then</b> she sees the street, the postcode and the town, each in its own place</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/planning/book-a-training.feature">pta-customers-portal/features/planning/book-a-training.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

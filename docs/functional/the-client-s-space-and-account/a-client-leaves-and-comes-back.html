@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A client leaves, and comes back · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-client-s-space-and-account/index.html">The client’s space and account</a></li><li><span aria-current="page">A client leaves, and comes back</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">From one end to the other</span></p><h1>A client leaves, and comes back</h1>
+<p class="about">Clara closes her account by herself, on the site. She is told first what she loses. Her seat goes to the next in line, her health answers are erased at once, and her name after two years, unless she comes back.</p>
+<div class="feature">
+<div class="parts"><section class="part">
+<section class="scenario" id="clara-closes-her-account-and-alice-has-her-seat"><h3><a href="#clara-closes-her-account-and-alice-has-her-seat">Clara closes her account, and Alice has her seat</a></h3><p class="about">The class is full, with Clara in it, and Alice is waiting for a seat.</p>
+<ol class="steps"><li><p><b>Given</b> Clara has the only seat of a class, taken from her 10-session card, and Alice waits for one</p></li><li><p><b>When</b> Clara asks to close her account</p></li><li><p><b>Then</b> she reads that her session is back on her card, and that her card can no longer be used</p></li><li><p><b>When</b> she closes it</p></li><li><p><b>Then</b> Alice has the seat</p></li><li><p><b>And</b> Clara is told by e-mail what was cancelled, and how to come back</p></li><li><p><b>When</b> she comes back to the site, and opens her account again</p></li><li><p><b>Then</b> her card has its 10 sessions</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-journeys/features/leave-and-come-back.feature">pta-journeys/features/leave-and-come-back.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

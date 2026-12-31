@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coming with an invitation · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../becoming-a-client/index.html">Becoming a client</a></li><li><span aria-current="page">Coming with an invitation</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>Coming with an invitation</h1>
+<p class="about">An invitation's link, received by e-mail, gives someone new a free session. It works once, for 30 days. The business chooses which sessions can be offered: here the HIIT and the Bootcamp.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>Someone new chooses their free session when registering</p><ul><li><a href="#a-free-session">A free session</a></li><li><a href="#the-free-session-could-not-be-added">The free session could not be added</a></li><li><a href="#nothing-left-to-choose">Nothing left to choose</a></li></ul><p>A link that no longer works says why</p><ul><li><a href="#a-link-that-is-state">A link that is &lt;state&gt;</a></li></ul><p>An invitation is for someone new</p><ul><li><a href="#a-client-already">A client already</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> Someone new chooses their free session when registering</h2>
+<section class="scenario" id="a-free-session"><h3><a href="#a-free-session">A free session</a></h3>
+<ol class="steps"><li><p><b>Given</b> Mila opens the invitation Alice sent her</p></li><li><p><b>Then</b> she reads that Alice invites her, and which sessions she can choose from</p></li><li><p><b>When</b> she creates her account, and registers choosing the Bootcamp</p></li><li><p><b>Then</b> she reads in My space that her free session is ready</p></li></ol></section>
+<section class="scenario" id="the-free-session-could-not-be-added"><h3><a href="#the-free-session-could-not-be-added">The free session could not be added</a></h3>
+<ol class="steps"><li><p><b>Given</b> invitations cannot be used for now</p></li><li><p><b>And</b> Mila opens the invitation Alice sent her</p></li><li><p><b>When</b> she creates her account, and registers choosing the Bootcamp</p></li><li><p><b>Then</b> she reads in My space that her account is ready, but not her free session</p></li><li><p><b>When</b> invitations can be used again, and she tries again</p></li><li><p><b>Then</b> she reads in My space that her free session is ready</p></li></ol></section>
+<section class="scenario" id="nothing-left-to-choose"><h3><a href="#nothing-left-to-choose">Nothing left to choose</a></h3>
+<ol class="steps"><li><p><b>Given</b> Mila opens an invitation whose sessions are no longer in the catalogue</p></li><li><p><b>When</b> she creates her account</p></li><li><p><b>Then</b> she is told to ask the business for her free session</p></li><li><p><b>When</b> she gives her birth date, her gender and her address</p></li><li><p><b>Then</b> she arrives in My space</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A link that no longer works says why</h2>
+<section class="scenario" id="a-link-that-is-state"><h3><a href="#a-link-that-is-state">A link that is &lt;state&gt;</a></h3>
+<ol class="steps"><li><p><b>When</b> Lena opens an invitation that is <var>state</var></p></li><li><p><b>Then</b> she is told &quot;<var>reason</var>&quot;</p></li><li><p><b>And</b> she can look at the sessions all the same</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>state</th><th>reason</th></tr></thead><tbody><tr><td>used</td><td>Its link was used already: it works only once.</td></tr><tr><td>too old</td><td>Its link worked for 30 days. Ask whoever invited you for a new one.</td></tr></tbody></table></div></div></section></section>
+<section class="part"><h2><span>Rule</span> An invitation is for someone new</h2>
+<section class="scenario" id="a-client-already"><h3><a href="#a-client-already">A client already</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob opens the invitation Alice sent her friend</p></li><li><p><b>Then</b> he reads that it is for someone new, and that he can forward it</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/signing-up/come-with-an-invitation.feature">pta-customers-portal/features/signing-up/come-with-an-invitation.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

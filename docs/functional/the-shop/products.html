@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Products · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-shop/index.html">The shop</a></li><li><span aria-current="page">Products</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: shop</span></p><h1>Products</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-product-sold-out-is-still-shown">A product sold out is still shown</a></li><li><a href="#changing-something-else-keeps-it-sold-out">Changing something else keeps it sold out</a></li><li><a href="#a-pass-is-never-sold-out">A pass is never sold out</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-product-sold-out-is-still-shown"><h3><a href="#a-product-sold-out-is-still-shown">A product sold out is still shown</a></h3>
+<ol class="steps"><li><p><b>Given</b> the T-shirt is on sale</p></li><li><p><b>When</b> Lucia marks it as sold out</p></li><li><p><b>Then</b> the shop still shows it, as sold out</p></li></ol></section>
+<section class="scenario" id="changing-something-else-keeps-it-sold-out"><h3><a href="#changing-something-else-keeps-it-sold-out">Changing something else keeps it sold out</a></h3>
+<ol class="steps"><li><p><b>Given</b> the T-shirt is sold out</p></li><li><p><b>When</b> Lucia changes its price</p></li><li><p><b>Then</b> it is still sold out</p></li></ol></section>
+<section class="scenario" id="a-pass-is-never-sold-out"><h3><a href="#a-pass-is-never-sold-out">A pass is never sold out</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia marks a pass as sold out</p></li><li><p><b>Then</b> the pass is still sold</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-shopping/src/test/resources/features/catalogue/products.feature">pta-shopping/src/test/resources/features/catalogue/products.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

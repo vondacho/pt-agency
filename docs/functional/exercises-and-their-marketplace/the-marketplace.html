@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The marketplace · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../exercises-and-their-marketplace/index.html">Exercises and their marketplace</a></li><li><span aria-current="page">The marketplace</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>The marketplace</h1>
+<p class="about">Businesses share exercises, free. Each is used as it is, and stays theirs, or copied into the library, to change it.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#reading-before-choosing">Reading before choosing</a></li><li><a href="#using-it-as-it-is">Using it as it is</a></li><li><a href="#copying-it">Copying it</a></li><li><a href="#no-longer-shared">No longer shared</a></li><li><a href="#the-marketplace-cannot-be-read">The marketplace cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="reading-before-choosing"><h3><a href="#reading-before-choosing">Reading before choosing</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at the marketplace</p></li><li><p><b>When</b> he opens the salsa step</p></li><li><p><b>Then</b> he reads its steps, its video and its two pictures</p></li></ol></section>
+<section class="scenario" id="using-it-as-it-is"><h3><a href="#using-it-as-it-is">Using it as it is</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at the marketplace</p></li><li><p><b>When</b> he chooses to use the salsa step as it is</p></li><li><p><b>Then</b> he reads that it is in his library</p></li><li><p><b>And</b> the library has the salsa step, from Lucia</p></li></ol></section>
+<section class="scenario" id="copying-it"><h3><a href="#copying-it">Copying it</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at the marketplace</p></li><li><p><b>When</b> he copies the salsa step</p></li><li><p><b>Then</b> he reads that the copy is his to change</p></li><li><p><b>And</b> the library has the salsa step, private, copied from Lucia</p></li></ol></section>
+<section class="scenario" id="no-longer-shared"><h3><a href="#no-longer-shared">No longer shared</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at the marketplace</p></li><li><p><b>When</b> he chooses to use the cumbia, which Lucia has just withdrawn</p></li><li><p><b>Then</b> he is told &quot;This exercise is no longer shared.&quot;, and it is not offered any more</p></li></ol></section>
+<section class="scenario" id="the-marketplace-cannot-be-read"><h3><a href="#the-marketplace-cannot-be-read">The marketplace cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the marketplace cannot be read</p></li><li><p><b>When</b> Marco opens the marketplace</p></li><li><p><b>Then</b> he is told that the marketplace is temporarily unavailable, and nothing is loading</p></li><li><p><b>When</b> it can be read again, and he tries again</p></li><li><p><b>Then</b> he sees what Lucia shares, and is told nothing more</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/library/marketplace.feature">pta-coaches-portal/features/library/marketplace.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking a session on the site · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../booking-a-session-or-a-training/index.html">Booking a session or a training</a></li><li><span aria-current="page">Booking a session on the site</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>Booking a session on the site</h1>
+<p class="about">Clients book their place by themselves, on a computer or a phone, with the pass they hold. Alice has an unlimited subscription, Bob has no pass, Hugo was offered a free Bootcamp, Julien trains in a few hours. Lena only visits.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>Anyone sees what is planned; booking is for who signed in</p><ul><li><a href="#a-visitor-looks-around">A visitor looks around</a></li></ul><p>Who holds a pass for the session books it, and may change their mind in time</p><ul><li><a href="#with-a-subscription">With a subscription</a></li><li><a href="#changing-her-mind">Changing her mind</a></li><li><a href="#a-free-session">A free session</a></li><li><a href="#too-late-to-cancel">Too late to cancel</a></li><li><a href="#too-late-to-cancel-from-my-space-in-french">Too late to cancel, from My space, in French</a></li></ul><p>A full session has a waiting list</p><ul><li><a href="#a-full-session">A full session</a></li></ul><p>Without a pass, clients are told what they need, in their language</p><ul><li><a href="#without-a-pass">Without a pass</a></li><li><a href="#without-a-pass-in-french">Without a pass, in French</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> Anyone sees what is planned; booking is for who signed in</h2>
+<section class="scenario" id="a-visitor-looks-around"><h3><a href="#a-visitor-looks-around">A visitor looks around</a></h3>
+<ol class="steps"><li><p><b>When</b> Lena looks at next week's sessions</p></li><li><p><b>Then</b> she sees the Small group HIIT, and is invited to sign in to book it</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Who holds a pass for the session books it, and may change their mind in time</h2>
+<section class="scenario" id="with-a-subscription"><h3><a href="#with-a-subscription">With a subscription</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice is looking at next week's Bootcamp</p></li><li><p><b>When</b> she books it</p></li><li><p><b>Then</b> she reads &quot;You're booked&quot;</p></li><li><p><b>And</b> she finds it in My space</p></li></ol></section>
+<section class="scenario" id="changing-her-mind"><h3><a href="#changing-her-mind">Changing her mind</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice is looking at next week's Small group HIIT, which she has booked</p></li><li><p><b>When</b> she cancels her booking</p></li><li><p><b>Then</b> it is no longer in My space</p></li></ol></section>
+<section class="scenario" id="a-free-session"><h3><a href="#a-free-session">A free session</a></h3>
+<ol class="steps"><li><p><b>Given</b> Hugo is looking at next week's Bootcamp</p></li><li><p><b>Then</b> he sees that his free session pays for it</p></li><li><p><b>When</b> he books it</p></li><li><p><b>Then</b> he reads &quot;You're booked&quot;</p></li></ol></section>
+<section class="scenario" id="too-late-to-cancel"><h3><a href="#too-late-to-cancel">Too late to cancel</a></h3>
+<ol class="steps"><li><p><b>When</b> Julien looks at the Small group HIIT he has in a few hours</p></li><li><p><b>Then</b> he sees that cancellation is closed, and no way to cancel</p></li></ol></section>
+<section class="scenario" id="too-late-to-cancel-from-my-space-in-french"><h3><a href="#too-late-to-cancel-from-my-space-in-french">Too late to cancel, from My space, in French</a></h3>
+<ol class="steps"><li><p><b>Given</b> Julien reads the site in French</p></li><li><p><b>When</b> he cancels in My space the Small group HIIT he has in a few hours</p></li><li><p><b>Then</b> he is told in French that cancellations close 12 hours before</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A full session has a waiting list</h2>
+<section class="scenario" id="a-full-session"><h3><a href="#a-full-session">A full session</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice is looking at next week's Mobility &amp; stretching, which is full</p></li><li><p><b>When</b> she joins the waiting list</p></li><li><p><b>Then</b> she reads &quot;On the waiting list&quot;</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Without a pass, clients are told what they need, in their language</h2>
+<section class="scenario" id="without-a-pass"><h3><a href="#without-a-pass">Without a pass</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob is looking at next week's Bootcamp</p></li><li><p><b>When</b> he books it</p></li><li><p><b>Then</b> he is told that he needs a pass, and led to the shop</p></li></ol></section>
+<section class="scenario" id="without-a-pass-in-french"><h3><a href="#without-a-pass-in-french">Without a pass, in French</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob reads the site in French</p></li><li><p><b>And</b> he is looking at next week's Bootcamp</p></li><li><p><b>When</b> he books it</p></li><li><p><b>Then</b> he is told so in French, and led to the shop</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/planning/book-a-session.feature">pta-customers-portal/features/planning/book-a-session.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

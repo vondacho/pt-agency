@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who owns a business · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../businesses-on-the-platform/index.html">Businesses on the platform</a></li><li><span aria-current="page">Who owns a business</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The platform’s console</span></p><h1>Who owns a business</h1>
+<p class="about">Olga names the owners. The coaches and the staff are the owners' to add, in their back office.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-new-owner">A new owner</a></li><li><a href="#someone-who-has-an-account">Someone who has an account</a></li><li><a href="#someone-who-works-there-already">Someone who works there already</a></li><li><a href="#the-invitation-does-not-leave">The invitation does not leave</a></li><li><a href="#an-address-which-was-never-confirmed">An address which was never confirmed</a></li><li><a href="#coaches-and-staff-are-the-owners-to-add">Coaches and staff are the owners' to add</a></li></ul><p>A business keeps one owner at least</p><ul><li><a href="#the-last-owner">The last owner</a></li><li><a href="#one-of-two">One of two</a></li><li><a href="#she-changes-her-mind">She changes her mind</a></li><li><a href="#it-cannot-be-done-now">It cannot be done now</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-new-owner"><h3><a href="#a-new-owner">A new owner</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga makes nina@example.ch an owner of Fabien Gérard's business</p></li><li><p><b>Then</b> she is told that nina@example.ch was sent an e-mail</p></li><li><p><b>And</b> nina@example.ch is an owner, and has not accepted yet</p></li><li><p><b>And</b> nina@example.ch has been invited once</p></li></ol></section>
+<section class="scenario" id="someone-who-has-an-account"><h3><a href="#someone-who-has-an-account">Someone who has an account</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga makes lucia@example.ch an owner of Fabien Gérard's business</p></li><li><p><b>Then</b> she is told that lucia@example.ch has an account already</p></li><li><p><b>And</b> lucia@example.ch is an owner</p></li><li><p><b>And</b> Lucia still owns her own business, with the same password</p></li></ol></section>
+<section class="scenario" id="someone-who-works-there-already"><h3><a href="#someone-who-works-there-already">Someone who works there already</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga makes marco@example.ch an owner of Fabien Gérard's business</p></li><li><p><b>Then</b> marco@example.ch is an owner and a coach</p></li></ol></section>
+<section class="scenario" id="the-invitation-does-not-leave"><h3><a href="#the-invitation-does-not-leave">The invitation does not leave</a></h3>
+<ol class="steps"><li><p><b>Given</b> no e-mail leaves</p></li><li><p><b>When</b> Olga makes nina@example.ch an owner of Fabien Gérard's business</p></li><li><p><b>Then</b> she is told that the e-mail to nina@example.ch did not leave</p></li><li><p><b>When</b> e-mails leave again, and she sends the invitation again</p></li><li><p><b>Then</b> nina@example.ch has been invited once</p></li></ol></section>
+<section class="scenario" id="an-address-which-was-never-confirmed"><h3><a href="#an-address-which-was-never-confirmed">An address which was never confirmed</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga makes eve@example.ch an owner of Fabien Gérard's business</p></li><li><p><b>Then</b> she is told that this address was never confirmed</p></li><li><p><b>And</b> eve@example.ch does not work there</p></li></ol></section>
+<section class="scenario" id="coaches-and-staff-are-the-owners-to-add"><h3><a href="#coaches-and-staff-are-the-owners-to-add">Coaches and staff are the owners' to add</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga looks at Fabien Gérard's business</p></li><li><p><b>Then</b> she sees who works there:</p><div class="wide" tabindex="0"><table class="data"><tbody><tr><td>who</td><td>what</td></tr><tr><td>dana@example.ch</td><td>staff</td></tr><tr><td>fabien@example.ch</td><td>owner</td></tr><tr><td>marco@example.ch</td><td>coach</td></tr></tbody></table></div></li><li><p><b>And</b> she can remove fabien@example.ch only</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A business keeps one owner at least</h2>
+<section class="scenario" id="the-last-owner"><h3><a href="#the-last-owner">The last owner</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga removes fabien@example.ch</p></li><li><p><b>Then</b> she is told to add another owner first</p></li><li><p><b>And</b> fabien@example.ch is an owner</p></li></ol></section>
+<section class="scenario" id="one-of-two"><h3><a href="#one-of-two">One of two</a></h3>
+<ol class="steps"><li><p><b>Given</b> lucia@example.ch owns Fabien Gérard's business too</p></li><li><p><b>When</b> Olga removes fabien@example.ch, and says yes</p></li><li><p><b>Then</b> fabien@example.ch does not work there</p></li></ol></section>
+<section class="scenario" id="she-changes-her-mind"><h3><a href="#she-changes-her-mind">She changes her mind</a></h3>
+<ol class="steps"><li><p><b>Given</b> lucia@example.ch owns Fabien Gérard's business too</p></li><li><p><b>When</b> Olga removes fabien@example.ch, then says no</p></li><li><p><b>Then</b> fabien@example.ch is an owner</p></li></ol></section>
+<section class="scenario" id="it-cannot-be-done-now"><h3><a href="#it-cannot-be-done-now">It cannot be done now</a></h3>
+<ol class="steps"><li><p><b>Given</b> lucia@example.ch owns Fabien Gérard's business too</p></li><li><p><b>And</b> Olga is typing another name for it: &quot;Fabien &amp; Co&quot;</p></li><li><p><b>When</b> the sign-in service stops answering, and she removes fabien@example.ch, and says yes</p></li><li><p><b>Then</b> she is told that the sign-in service is temporarily unavailable</p></li><li><p><b>And</b> fabien@example.ch is an owner</p></li><li><p><b>And</b> the name she typed is still there: &quot;Fabien &amp; Co&quot;</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-admin-portal/features/businesses/owners.feature">pta-admin-portal/features/businesses/owners.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>
