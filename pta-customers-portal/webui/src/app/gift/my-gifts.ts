@@ -28,7 +28,7 @@ const LISTED = 10;
               </div>
               @if (g.state === 'UNPAID') {
                 <span class="do">
-                  <button type="button" class="send" [disabled]="busy()" (click)="pay(g)">{{ t('offer.pay') }}</button>
+                  <button type="button" class="action is-primary is-small" [disabled]="busy()" (click)="pay(g)">{{ t('offer.pay') }}</button>
                   <button type="button" class="link" [disabled]="busy()" [attr.aria-label]="t('offer.cancelOf', { address: g.address ?? '' })" (click)="cancel(g)">{{ t('offer.cancel') }}</button>
                 </span>
               } @else if (g.state === 'SENT' && g.resends > 0 && again()?.id !== g.id) {
@@ -40,7 +40,7 @@ const LISTED = 10;
                     <input type="email" name="newAddress" required maxlength="254" autocomplete="off" [value]="again()!.address" (input)="again.set({ id: g.id, address: $any($event.target).value })">
                   </label>
                   <p>{{ t('offer.againTerms', { n: g.resends }) }}</p>
-                  <button type="submit" class="send" [disabled]="busy() || !again()!.address.trim()">{{ t('offer.newLink') }}</button>
+                  <button type="submit" class="action is-primary is-small" [disabled]="busy() || !again()!.address.trim()">{{ t('offer.newLink') }}</button>
                   <button type="button" class="link" (click)="again.set(null)">{{ t('shop.back') }}</button>
                 </form>
               }
@@ -60,14 +60,8 @@ const LISTED = 10;
       border-radius: 0.45rem; background: var(--bg); color: var(--text); font: inherit; font-size: 1rem;
     }
     p { flex-basis: 100%; margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
-    .problem { color: var(--caution); }
     .done { color: var(--positive); }
-    .send {
-      padding: 0.45rem 1rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent);
-      color: var(--on-accent); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
-    .send:disabled { opacity: 0.6; cursor: default; }
-    .link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
+    .link { font-size: 0.85rem; }
     ul { margin: 0; padding: 0; list-style: none; }
     li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.6rem 0; border-top: 1px solid var(--border); }
     li:first-child { border-top: 0; }

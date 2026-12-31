@@ -4,18 +4,6 @@
 
 .page-header {
   margin-bottom: 0.5rem;
-
-  h1 {
-    margin: 0.25rem 0 0;
-    font-size: clamp(1.5rem, 4vw, 2rem);
-    font-weight: 700;
-  }
-}
-
-.back {
-  font-size: 0.9rem;
-  color: var(--accent);
-  text-decoration: none;
 }
 
 .lead {
@@ -168,83 +156,12 @@ textarea {
   margin: 0;
 }
 
-.status {
-  font-size: 0.85rem;
-  font-weight: 600;
-
-  &.is-saved { color: var(--positive); }
-  &.is-error { color: var(--caution); }
-}
-
-.action {
-  padding: 0.45rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: progress;
-  }
-
-  &.is-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-  }
-
-  &.is-danger {
-    border-color: var(--caution);
-    color: var(--caution);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.notice {
-  margin: 0;
-  padding: 1rem 1.25rem;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  color: var(--text-secondary);
-
-  a { color: var(--accent); }
-
-  &.is-error,
-  &.is-warning {
-    border-style: solid;
-    border-color: var(--caution);
-    background: var(--caution-tint);
-    color: var(--text);
-  }
-}
-
-.skeleton {
-  height: 14rem;
-  border-radius: var(--radius);
-  background: var(--track);
-}
-
 @media (max-width: 560px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.notice {
+  margin: 0;
 }

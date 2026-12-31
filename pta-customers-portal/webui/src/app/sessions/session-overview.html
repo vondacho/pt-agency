@@ -16,9 +16,9 @@
 
     @if (overview.error()) {
       <div class="body">
-        <div class="notice is-error" role="alert">
+        <div class="failed" role="alert">
           <p><strong>{{ t('overview.failed') }}</strong> {{ t('overview.failedHint') }}</p>
-          <button type="button" class="button" (click)="overview.reload()">{{ t('common.tryAgain') }}</button>
+          <button type="button" class="action" (click)="overview.reload()">{{ t('common.tryAgain') }}</button>
         </div>
       </div>
     } @else if (value(); as o) {

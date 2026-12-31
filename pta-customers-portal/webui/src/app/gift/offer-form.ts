@@ -30,7 +30,7 @@ export const LONGEST_MESSAGE = 300;
       </label>
       <p>{{ t('offer.terms') }} @if (reward(); as n) { <strong>{{ tp(item().sessions ? 'reward.forPass' : 'reward.forSubscription', n) }}</strong> }</p>
       @if (error(); as said) { <p class="problem" role="alert">{{ said }}</p> }
-      <button type="submit" class="send" [disabled]="busy() || !address().trim()">{{ busy() ? t('shop.opening') : t('offer.payIt', { price: price(item().price) }) }}</button>
+      <button type="submit" class="action is-primary is-small" [disabled]="busy() || !address().trim()">{{ busy() ? t('shop.opening') : t('offer.payIt', { price: price(item().price) }) }}</button>
       <button type="button" class="link" (click)="closed.emit()">{{ t('shop.back') }}</button>
     </form>
   `,
@@ -43,15 +43,9 @@ export const LONGEST_MESSAGE = 300;
       border-radius: 0.45rem; background: var(--bg); color: var(--text); font: inherit; font-size: 1rem;
     }
     p { flex-basis: 100%; margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
-    .problem { color: var(--caution); }
     form > strong { flex-basis: 100%; }
     form .link { align-self: center; }
-    .send {
-      padding: 0.45rem 1rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent);
-      color: var(--on-accent); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
-    .send:disabled { opacity: 0.6; cursor: default; }
-    .link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
+    .link { font-size: 0.85rem; }
   `,
 })
 export class OfferForm {

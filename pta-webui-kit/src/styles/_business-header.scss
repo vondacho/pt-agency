@@ -1,0 +1,165 @@
+/* A business's own header: its colour, banner and logo, the languages, the menu folded on small screens. */
+
+/* Header: the business's, as on its sign-in pages — its picture (/brand/banner) under its shade and colour (its
+   theme.css), else the platform's navy. */
+.site-header {
+  position: relative;
+  color: #ffffff;
+  background-color: var(--header-bg, #1d2350);
+  background-image: var(--header-overlay, none), var(--pta-banner, none);
+  background-size: cover;
+  background-position: var(--banner-position, center);
+  background-repeat: no-repeat;
+}
+
+/* more of the business's picture */
+.site-header.has-banner .bar {
+  min-height: 7rem;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.55rem;
+  background: #ffffff;
+  color: var(--header-bg, #1d2350);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+/* its own logo, in place of its initials */
+.logo.is-image {
+  display: block;
+  width: auto;
+  max-width: 8rem;
+  height: 2.4rem;
+  padding: 0.15rem;
+  object-fit: contain;
+}
+
+/* As on the customer site: the menu at the right of the business's name, the controls at the bar's right end, together
+   (where the bar is too narrow for all, they move to a second row, still at the right; on a narrow screen, the menu
+   has its own row under them, see above). */
+.tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+
+  /* on a narrow screen, they wrap among themselves */
+  @media (max-width: 719px) {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+}
+
+.site-header .bar {
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 0.35rem;
+  /* top and bottom only: the container's sides stay */
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.brand-name,
+.account {
+  white-space: nowrap;
+}
+
+/* The menu button: on a phone or tablet only, where the menu and the controls fold under it. */
+.menu-toggle {
+  display: none;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 0.6rem;
+  /* dark, to show on any picture (as the customer site's picture button) */
+  background: rgb(0 0 0 / 0.35);
+  color: #ffffff;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+@media (max-width: 1023px) {
+  .site-header .bar {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  .site-header .brand {
+    min-width: 0;
+  }
+
+  /* room enough for the business's name, the menu folded */
+  .site-header .brand-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .menu-toggle {
+    display: grid;
+    margin-left: auto;
+  }
+
+  .site-header .main-nav,
+  .site-header .tools {
+    display: none;
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  /* the menu, open: its items one under the other, then the controls */
+  .site-header.is-open .main-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-top: 0.4rem;
+
+    a {
+      flex: none;
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.5rem;
+      text-align: left;
+    }
+  }
+
+  .site-header.is-open .tools {
+    display: flex;
+    order: 4;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    padding: 0.7rem 0 0.3rem;
+    border-top: 1px solid rgb(255 255 255 / 0.25);
+    --switches-start: 0;
+  }
+}

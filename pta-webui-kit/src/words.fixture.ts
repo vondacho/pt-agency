@@ -5,6 +5,8 @@ export const en = {
   hello: 'Hello, {name}',
   brand: 'Train with {brand}',
   seats: { one: '{n} seat left', other: '{n} seats left' },
+  common: { toDaylight: 'Switch to daylight mode', toNight: 'Switch to night mode', daylight: 'Daylight mode', night: 'Night mode', language: 'Language' },
+  header: { language: 'The language of the site' },
   calendar: { today: 'Today', tomorrow: 'Tomorrow' },
   map: { label: 'Map', failed: 'The map cannot be shown at the moment.', show: 'Show the map', hide: 'Hide the map' },
   errors: { expired: 'Sign in again.', forbidden: 'Not allowed.', generic: 'Something went wrong.' },
@@ -12,6 +14,7 @@ export const en = {
 };
 export const fr: Messages<typeof en> = {
   ...en, hello: 'Bonjour, {name}', seats: { one: '{n} place restante', other: '{n} places restantes' },
+  common: { ...en.common, language: 'Langue' },
 };
 
 export const speech: { own: Partial<Record<Lang, object>> } = { own: {} };

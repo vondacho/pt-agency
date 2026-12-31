@@ -12,12 +12,6 @@ p {
   line-height: 1.55;
 }
 
-.back {
-  font-size: 0.9rem;
-  color: var(--accent);
-  text-decoration: none;
-}
-
 .panel {
   margin-bottom: 1.25rem;
   padding: 1.1rem;
@@ -88,71 +82,3 @@ p {
   gap: 0.6rem;
 }
 
-.problem {
-  color: var(--caution);
-}
-
-.action {
-  padding: 0.45rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: progress;
-  }
-
-  &.is-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-  }
-
-  &.is-danger {
-    border-color: var(--caution);
-    color: var(--caution);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.notice {
-  padding: 1.25rem;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  color: var(--text-secondary);
-
-  a { color: var(--accent); }
-
-  &.is-error {
-    border-style: solid;
-    border-color: var(--caution);
-    background: var(--caution-tint);
-  }
-}
-
-.skeleton {
-  height: 14rem;
-  border-radius: var(--radius);
-  background: var(--track);
-}

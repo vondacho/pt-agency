@@ -5,21 +5,21 @@
   </header>
 
   @if (payment() === 'cancelled' && !cancelledDismissed()) {
-    <div class="notice" role="status">
+    <div class="notice is-empty" role="status">
       <p><strong>{{ t('shop.cancelled') }}</strong> {{ t('shop.nothingCharged') }}</p>
-      <button type="button" class="action" (click)="cancelledDismissed.set(true)">{{ t('shop.ok') }}</button>
+      <button type="button" class="action is-small" (click)="cancelledDismissed.set(true)">{{ t('shop.ok') }}</button>
     </div>
   }
 
   @if (catalogue.items.error()) {
-    <div class="notice is-error" role="alert">
+    <div class="notice is-error is-empty" role="alert">
       <p><strong>{{ t('shop.failed') }}</strong> {{ t('shop.failedHint') }}</p>
-      <button type="button" class="action" (click)="catalogue.items.reload()">{{ t('common.tryAgain') }}</button>
+      <button type="button" class="action is-small" (click)="catalogue.items.reload()">{{ t('common.tryAgain') }}</button>
     </div>
   } @else if (catalogue.items.isLoading() && catalogue.groups().length === 0) {
     <div class="skeleton" aria-busy="true" [attr.aria-label]="t('shop.loading')"></div>
   } @else if (catalogue.groups().length === 0) {
-    <div class="notice"><p><strong>{{ t('shop.nothing') }}</strong></p></div>
+    <div class="notice is-empty"><p><strong>{{ t('shop.nothing') }}</strong></p></div>
   } @else {
     @for (group of catalogue.groups(); track group.kind) {
       <section class="group" [attr.aria-labelledby]="'group-' + group.kind">
@@ -67,11 +67,11 @@
                   <span class="state">{{ t('shop.soldOut') }}</span>
                 } @else if (has(item)) {
                   <span class="state is-owned">{{ t('shop.youHaveIt') }}</span>
-                  <a class="action is-link" routerLink="/me/library">{{ t('shop.open') }}</a>
+                  <a class="action is-link is-small" routerLink="/me/library">{{ t('shop.open') }}</a>
                 } @else if (onlineOnly(item) && o.kind !== 'sign-in' && o.kind !== 'not-linked') {
                   <!-- bought online, theirs once paid; never requested at the desk -->
                   @if (catalogue.online()) {
-                    <button type="button" class="action is-primary" [disabled]="pending() === item.id" (click)="payNow(item)">
+                    <button type="button" class="action is-primary is-small" [disabled]="pending() === item.id" (click)="payNow(item)">
                       {{ t(pending() === item.id ? 'shop.opening' : 'shop.buyOnline', { price: price(item.price) }) }}
                     </button>
                   } @else {
@@ -80,10 +80,10 @@
                 } @else {
                 @switch (o.kind) {
                   @case ('sign-in') {
-                    <a class="action is-link" [href]="themes.signInUrl()">{{ t('shop.signInToRequest') }}</a>
+                    <a class="action is-link is-small" [href]="themes.signInUrl()">{{ t('shop.signInToRequest') }}</a>
                   }
                   @case ('not-linked') {
-                    <a class="action is-link" [routerLink]="me().closed ? '/' : '/me/complete'">{{ t(me().closed ? 'account.open' : 'shop.completeToRequest') }}</a>
+                    <a class="action is-link is-small" [routerLink]="me().closed ? '/' : '/me/complete'">{{ t(me().closed ? 'account.open' : 'shop.completeToRequest') }}</a>
                   }
                   @case ('owned') {
                     <span class="state is-owned">{{ o.until ? t('shop.youHaveItUntil', { date: shortDate(o.until) }) : t('shop.youHaveIt') }}</span>
@@ -92,9 +92,9 @@
                     @if (buying() !== item.id) {
                       <span class="state">{{ t('shop.requested') }}</span>
                       @if (catalogue.online()) {
-                        <button type="button" class="action is-primary" (click)="buy(item)">{{ t('shop.payNow') }}</button>
+                        <button type="button" class="action is-primary is-small" (click)="buy(item)">{{ t('shop.payNow') }}</button>
                       }
-                      <button type="button" class="action" [disabled]="pending() === item.id" (click)="cancel(item, o.request.id)">
+                      <button type="button" class="action is-small" [disabled]="pending() === item.id" (click)="cancel(item, o.request.id)">
                         {{ t(pending() === item.id ? 'common.cancelling' : 'common.cancelRequest') }}
                       </button>
                     }
@@ -102,12 +102,12 @@
                   @case ('request') {
                     @if (buying() !== item.id) {
                       @if (catalogue.online()) {
-                        <button type="button" class="action is-primary" (click)="buy(item)">{{ t('shop.buyOnline', { price: price(item.price) }) }}</button>
-                        <button type="button" class="action is-quiet" [disabled]="pending() === item.id" (click)="request(item)">
+                        <button type="button" class="action is-primary is-small" (click)="buy(item)">{{ t('shop.buyOnline', { price: price(item.price) }) }}</button>
+                        <button type="button" class="action is-quiet is-small" [disabled]="pending() === item.id" (click)="request(item)">
                           {{ t(pending() === item.id ? 'shop.requesting' : 'shop.requestInstead') }}
                         </button>
                       } @else {
-                        <button type="button" class="action is-primary" [disabled]="pending() === item.id" (click)="request(item)">
+                        <button type="button" class="action is-primary is-small" [disabled]="pending() === item.id" (click)="request(item)">
                           {{ t(pending() === item.id ? 'shop.requesting' : item.kind === 'PASS' ? 'shop.requestPass' : 'shop.requestSubscription') }}
                         </button>
                       }
@@ -129,17 +129,17 @@
                       }
                     </p>
                     <div class="buttons">
-                      <button type="submit" class="action is-primary" [disabled]="!startValid() || pending() === item.id">
+                      <button type="submit" class="action is-primary is-small" [disabled]="!startValid() || pending() === item.id">
                         {{ t(pending() === item.id ? 'shop.opening' : 'shop.continue') }}
                       </button>
-                      <button type="button" class="action" (click)="buying.set(null)">{{ t('shop.back') }}</button>
+                      <button type="button" class="action is-small" (click)="buying.set(null)">{{ t('shop.back') }}</button>
                     </div>
                   </form>
                 }
                 @if (offering() === item.id) {
                   @defer (on immediate) { <pta-offer-form [item]="item" (closed)="offering.set(null)" /> }
                 } @else if (canOffer(item) && buying() !== item.id) {
-                  <button type="button" class="action is-quiet" [attr.aria-label]="t('offer.title', { name: translated(item.name, item.names) })" (click)="startOffer(item)">{{ t('offer.offerIt') }}</button>
+                  <button type="button" class="action is-quiet is-small" [attr.aria-label]="t('offer.title', { name: translated(item.name, item.names) })" (click)="startOffer(item)">{{ t('offer.offerIt') }}</button>
                 }
                 @if (errors()[item.id]; as message) {
                   <p class="error" role="alert">{{ message }}</p>

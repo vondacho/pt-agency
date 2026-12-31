@@ -4,16 +4,6 @@
 
 .page-header {
   margin-bottom: 1.5rem;
-
-  h1 {
-    margin: 0 0 0.4rem;
-    font-size: clamp(1.4rem, 3.5vw, 1.9rem);
-  }
-
-  .lead {
-    margin: 0;
-    color: var(--text-secondary);
-  }
 }
 
 .step {
@@ -158,44 +148,6 @@
   font-size: 0.9rem;
 }
 
-.problem {
-  color: var(--caution);
-}
-
-.action {
-  display: inline-block;
-  padding: 0.55rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-
-  &.is-primary {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-}
-
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .panel.done {
   padding: 1.5rem;
   border: 1px solid var(--border);
@@ -220,20 +172,13 @@
 }
 
 .notice {
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-style: solid;
   background: var(--surface);
+  color: var(--text);
 }
 
-.skeleton {
+.skeleton:not(.is-small) {
   height: 8rem;
-  border-radius: var(--radius);
-  background: var(--track);
-
-  &.is-small {
-    height: 3rem;
-  }
 }
 
 .buttons {

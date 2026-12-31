@@ -65,7 +65,7 @@ const TheAnswer = () => Text.of(part(Gifts, '[role=status]', 'the answer'));
 Then('her gift waits in My space, to be paid', () => they(
   Wait.until(TheAnswer(), includes('Nothing was charged. Your gift waits here')),
   Ensure.that(Text.of(Gift()), includes('Not paid')),
-  Ensure.that(part(Gifts, 'li .send', 'the button to pay'), isPresent()),
+  Ensure.that(part(Gifts, 'li .action', 'the button to pay'), isPresent()),
 ));
 When('she cancels her gift', () => they(Click.on(part(Gifts, 'li .link', 'the button to cancel it'))));
 Then('she reads that it is cancelled', () => they(

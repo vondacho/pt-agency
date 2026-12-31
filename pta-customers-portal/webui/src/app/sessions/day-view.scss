@@ -135,17 +135,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.notice {
-  padding: 1.5rem;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  text-align: center;
-  color: var(--text-secondary);
-
-  p { margin: 0; }
-  strong { color: var(--text); }
-}
-
 @media (max-width: 480px) {
   .head {
     flex-direction: column;

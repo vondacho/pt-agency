@@ -5,9 +5,9 @@
     <h1 id="welcome-title">{{ t('home.title') }}</h1>
     <p>{{ t('home.intro') }}</p>
     <div class="links">
-      <a class="action is-primary" [href]="themes.signInUrl()">{{ t('common.signIn') }}</a>
-      <a class="action" routerLink="/sessions">{{ t('common.seeSessions') }}</a>
-      <a class="action" routerLink="/shop">{{ t('common.passes') }}</a>
+      <a class="action is-primary is-small" [href]="themes.signInUrl()">{{ t('common.signIn') }}</a>
+      <a class="action is-small" routerLink="/sessions">{{ t('common.seeSessions') }}</a>
+      <a class="action is-small" routerLink="/shop">{{ t('common.passes') }}</a>
     </div>
   </section>
 } @else if (me().closed) {
@@ -17,9 +17,9 @@
     <h1 id="welcome-title">{{ t('home.welcome', { name: me().name ?? '' }) }}</h1>
     <p>{{ t('home.oneStep') }}</p>
     <div class="links">
-      <a class="action is-primary" routerLink="/me/complete">{{ t('common.completeProfile') }}</a>
-      <a class="action" routerLink="/sessions">{{ t('common.seeSessions') }}</a>
-      <a class="action" routerLink="/shop">{{ t('common.passes') }}</a>
+      <a class="action is-primary is-small" routerLink="/me/complete">{{ t('common.completeProfile') }}</a>
+      <a class="action is-small" routerLink="/sessions">{{ t('common.seeSessions') }}</a>
+      <a class="action is-small" routerLink="/shop">{{ t('common.passes') }}</a>
     </div>
   </section>
 } @else {
@@ -108,7 +108,7 @@
                 <span class="title">{{ translated(r.name, r.names) }}</span>
                 <span class="meta">{{ t('home.requestedOn', { date: shortDate(r.requestedAt) }) }}</span>
               </div>
-              <button type="button" class="action" [disabled]="cancelling() === r.id" (click)="cancelRequest(r.id)">
+              <button type="button" class="action is-small" [disabled]="cancelling() === r.id" (click)="cancelRequest(r.id)">
                 {{ t(cancelling() === r.id ? 'common.cancelling' : 'common.cancelRequest') }}
               </button>
             </li>
