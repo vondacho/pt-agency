@@ -79,6 +79,12 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         this(ArticleId.create(), name, description, validity, profile, grants, quota, price);
     }
 
+    /** The name as it is written: there is one, without spaces around. Checked when it is set: what was stored before stays readable. */
+    public static Name checkName(Name name) {
+        if (name == null || name.content().isBlank()) throw ch.obya.pta.shopping.domain.util.ArticleProblem.NameMissing.toException().get();
+        return new Name(name.content().strip()).standardize();
+    }
+
     /** Nothing is sold below zero; free is a price. Checked when it is set: what was stored before stays readable. */
     public static void checkPrice(Price price) {
         if (price != null && (price.value() == null || !(price.value() >= 0))) {
@@ -125,7 +131,7 @@ public class Article extends BaseEntity<Article, ArticleId, Article.State> {
         private LocalDate to = state.validity().to();
 
         public Modifier rename(Name name, Text description) {
-            if (name != null) stateBuilder.name(name.standardize());
+            if (name != null) stateBuilder.name(checkName(name));
             if (description != null) stateBuilder.description(description);
             return this;
         }

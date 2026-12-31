@@ -60,12 +60,13 @@ public class ArticleService {
                                  java.util.UUID pack,
                                  ch.obya.pta.shopping.domain.vo.Market market,
                                  Map<String, Translation> translations) {
-        return checkUniqueness(null, name, validity).replaceWith(
+        // before anything is looked up by it
+        return Uni.createFrom().item(() -> Article.checkName(name)).flatMap(named -> checkUniqueness(null, named, validity).replaceWith(
                 Uni.createFrom().item(() -> {
                             Article.checkPrice(price);
                             Article.checkProgram(profile, program);
                             Article.checkPack(profile, pack);
-                            var article = new Article(name.standardize(), description, validity, profile, grants, quota, price);
+                            var article = new Article(named, description, validity, profile, grants, quota, price);
                             if (course != null || appointment != null || program != null || soldOut != null || pack != null || market != null || translations != null) {
                                 article.modify().describe(course).offer(appointment).sells(program).soldOut(soldOut).sellsPack(pack).market(market).translate(translations).done();
                             }
@@ -73,7 +74,7 @@ public class ArticleService {
                         })
                         .flatMap(a -> repository.save(a).replaceWith(a))
                         .flatMap(a -> eventPublisher.publish(a.domainEvents()).replaceWith(a))
-                        .map(Article::id));
+                        .map(Article::id)));
     }
 
     public Uni<Void> modify(ArticleId articleId, Consumer<Article.Modifier> patches) {

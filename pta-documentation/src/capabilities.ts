@@ -51,6 +51,7 @@ export const CAPABILITIES: Capability[] = [
     about: 'What a business sells: passes, products to collect at the studio, files and videos, and what it offers to other businesses.',
     features: [
       `${service('shopping')}/features/catalogue/on-sale.feature`,
+      `${service('shopping')}/features/catalogue/names.feature`,
       `${service('shopping')}/features/catalogue/products.feature`,
       `${service('shopping')}/features/catalogue/digital-products.feature`,
       `${service('shopping')}/features/catalogue/offers.feature`,
