@@ -3,7 +3,7 @@ Feature: Forgetting who left long ago
 
   Two years after an account was closed, unless it was opened again, everything that tells who the client was is erased:
   their name, birth date, address, e-mail, phone and notes, and their name on what they offered. What they bought stays, as
-  nobody's: the business's figures do not change.
+  nobody's: the business's figures do not change. Who asks for it is forgotten sooner: the owner sees to it.
 
   Background:
     Given Alice Quenouille is a client, with 6 sessions left on her pass
@@ -39,6 +39,42 @@ Feature: Forgetting who left long ago
       And pta-booking is still to be told
       When pta-booking answers the next day
       Then pta-booking and pta-training have been told to forget her
+
+  Rule: Sooner, when the owner says so
+
+    Scenario: She asks to be forgotten, days after she left
+      Given her account is closed
+      When the owner has her forgotten at once
+      Then nothing it keeps says who she was
+      And the business still counts her, without a name, and her pass
+      And pta-booking and pta-training have been told to forget her
+
+    Scenario: Her account is open
+      When the owner has her forgotten at once
+      Then it is refused, as her account is to be closed first
+      And it still knows who she was
+
+    Scenario: What closing changes is not done yet
+      Given pta-booking does not answer
+      And her account is closed
+      When the owner has her forgotten at once
+      Then it is refused, as her account is still being closed
+      And it still knows who she was
+
+    Scenario: pta-booking does not answer when she is forgotten
+      Given her account is closed
+      And pta-booking does not answer
+      When the owner has her forgotten at once
+      Then nothing it keeps says who she was
+      And pta-booking is still to be told
+      When pta-booking answers the next day
+      Then pta-booking and pta-training have been told to forget her
+
+    Scenario: Asked twice
+      Given her account is closed
+      When the owner has her forgotten at once
+      And the owner has her forgotten at once
+      Then nothing it keeps says who she was
 
   Rule: There is no way back
 

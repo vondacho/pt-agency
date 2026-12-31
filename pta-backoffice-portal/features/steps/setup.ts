@@ -57,7 +57,12 @@ export async function payments(are: 'none' | 'unreadable'): Promise<void> {
   if (are === 'none') await services.answersWith('pta-invoicing', 'Invoicing API', 'GET /payments', 'Nobody paid yet');
   else await services.outOfOrder('pta-invoicing', 'Invoicing API', 'GET /payments');
 }
-After('@payment', async () => {
+/** pta-invoicing does not say what was paid and is to be collected. */
+export async function ordersUnreadable(): Promise<void> {
+  paymentsChanged = true;
+  await services.outOfOrder('pta-invoicing', 'Invoicing API', 'GET /orders/to-collect');
+}
+After('@payment or @closing', async () => {
   if (paymentsChanged) await services.inOrder('pta-invoicing');
   paymentsChanged = false;
 });

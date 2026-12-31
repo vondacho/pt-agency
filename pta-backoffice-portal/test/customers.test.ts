@@ -130,6 +130,20 @@ describe('the customers', () => {
       expect((await as(owner(), 'delete', closure)).status).toBe(204);
       expect(bo.stub.received('DELETE', closure)[0].query.get('by')).toBe('OWNER');
     });
+
+    it('are erased by the owner only, who is told first what is still to be collected', async () => {
+      const erasure = `/customers/${ALICE}/erasure`;
+      bo.stub.on('POST', erasure, { status: 204 });
+      for (const method of ['get', 'post'] as const) expect((await as(dana, method, erasure)).status).toBe(403);
+      expect(bo.stub.received('POST', erasure)).toHaveLength(0);
+      bo.stub.on('GET', '/orders/to-collect', { json: [{ customer: ALICE, articleName: 'Steel bottle' }, { customer: BOB, articleName: 'T-shirt' }] });
+      expect((await as(owner(), 'get', erasure)).body).toEqual({ toCollect: ['Steel bottle'] });
+      bo.stub.on('GET', '/orders/to-collect', { status: 503 });
+      expect((await as(owner(), 'get', erasure)).body).toEqual({});
+      expect((await as(owner(), 'post', erasure)).status).toBe(204);
+      bo.stub.on('POST', erasure, { status: 409, json: { code: 'ClosingUnderWay', detail: 'This account is still being closed: try again in a few minutes.' } });
+      expect((await as(owner(), 'post', erasure)).body.detail).toContain('try again in a few minutes');
+    });
   });
 
   it('are a 404 when unknown', async () => {

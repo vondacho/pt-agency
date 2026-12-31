@@ -35,6 +35,33 @@ Feature: Closing a client's account
       When Dana looks at Emma, whose account Fabien closed
       Then she reads "Former client", and neither her name nor her e-mail address
 
+  Rule: Who asks to be forgotten is, without waiting two years
+
+    Scenario: Alice asks for it, days after she left
+      Given Fabien is looking at Alice, whose account he has closed
+      When he has who she was erased
+      Then he was told that her steel bottle is still to be collected, and that there is no way back
+      And he reads "Former client", and neither her name nor her e-mail address
+
+    Scenario: He would rather have her collect her bottle first
+      Given Fabien is looking at Alice, whose account he has closed
+      When he starts erasing who she was, then does not
+      Then he still reads who she is
+
+    Scenario: Her account is open
+      When Fabien looks at Alice, one of the clients
+      Then he may close her account, but not erase who she is
+
+    Scenario: What is still to be collected cannot be read
+      Given what is to be collected cannot be read
+      And Fabien is looking at Alice, whose account he has closed
+      When he starts erasing who she was
+      Then he is told to check what is still to be collected first
+
+    Scenario: Dana would erase it
+      When Dana looks at Emma, whose account Fabien closed
+      Then she cannot erase who she was
+
   Rule: Two years later, who they were is nobody's to know
 
     Scenario: Fabien looks at who left long ago

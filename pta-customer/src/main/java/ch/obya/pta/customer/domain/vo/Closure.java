@@ -16,7 +16,7 @@ import java.util.UUID;
  * @param trainingTold    pta-training erased their health answers
  * @param mailed          the e-mail left, or has no use any more
  * @param triedAt         when it was last tried to tell them
- * @param erasedAt        when who they were was erased, long after; null until then
+ * @param erasedAt        when who they were was erased, long after or as they asked; null until then
  * @param forgotten       the same is done everywhere: on what they offered, in pta-booking and in pta-training
  */
 @lombok.Builder(builderClassName = "Builder", toBuilder = true)

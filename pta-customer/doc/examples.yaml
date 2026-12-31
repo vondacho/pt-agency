@@ -344,6 +344,25 @@ operations:
         status: '409'
         mediaType: application/problem+json
         body: { status: 409, code: ClosedByBusiness }
+  'POST /customers/{id}/erasure':
+    The business erases who Emma was:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000f
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
+    Alice's account is to be closed first:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '409'
+        mediaType: application/problem+json
+        body: { status: 409, code: AccountNotClosed }
   'GET /customers/{id}':
     Alice's address:
       request:
@@ -413,6 +432,16 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: { id: 20000000-0000-0000-0000-00000000000f }, firstName: { content: Emma }, lastName: { content: Rossi }, email: { address: emma@example.ch }, phone: { number: '+41 79 100 00 15' }, closing: { by: OWNER, at: '2026-11-02T09:00:00Z' } }
+    Nobody knows who Emma was:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000f
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: { id: 20000000-0000-0000-0000-00000000000f }, closing: { by: OWNER, at: '2026-11-02T09:00:00Z', erased: true } }
     Nobody knows who Emil was:
       request:
         parameters:

@@ -56,6 +56,24 @@ describe('CustomerPage', () => {
     expect(button(page, 'Open the account again')).toBeDefined();
   });
 
+  it('erases who a former client was once the owner has read what goes and what stays', async () => {
+    const { fixture, page } = await render(true, { ...alice, closed: { by: 'CLIENT', at: '2026-12-30T10:00:00Z' } });
+    const show = async () => { await settle(); fixture.detectChanges(); };
+    button(page, 'Erase who they were…')!.click();
+    http.expectOne({ method: 'GET', url: '/api/customers/c1/erasure' }).flush({ toCollect: [] });
+    await show();
+    const said = page.querySelector('[data-account]')!.textContent!;
+    expect(said).toContain('There is no way back.');
+    expect(said).not.toContain('not collected yet');
+    button(page, 'Yes, erase for good')!.click();
+    http.expectOne({ method: 'POST', url: '/api/customers/c1/erasure' }).flush(null);
+    await show();
+    http.expectOne('/api/customers/c1').flush({ ...alice, firstName: undefined, lastName: undefined, former: true, closed: { by: 'CLIENT', at: '2026-12-30T10:00:00Z' } });
+    await show();
+    expect(page.textContent).toContain('Who they were is erased.');
+    expect(button(page, 'Yes, erase for good')).toBeUndefined();
+  });
+
   it('shows what a forgotten client bought, and nothing to open again', async () => {
     const { page } = await render(true, { ...alice, firstName: undefined, lastName: undefined, former: true, closed: { by: 'CLIENT', at: '2024-06-30T10:00:00Z' } });
     expect(page.querySelector('h1')!.textContent!.trim()).toBe('Former client');

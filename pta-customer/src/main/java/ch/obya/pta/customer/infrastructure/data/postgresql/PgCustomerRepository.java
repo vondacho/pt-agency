@@ -87,7 +87,8 @@ public class PgCustomerRepository implements CustomerRepository {
 
     @Override
     public Uni<List<Closing>> closuresToForget(java.time.Instant before) {
-        var due = Where.of("data->'closure'->>'reopenedAt' is null and (data->'closure'->>'at')::timestamptz < ?"
+        var due = Where.of("data->'closure'->>'reopenedAt' is null"
+                + " and ((data->'closure'->>'at')::timestamptz < ? or data->'closure'->>'erasedAt' is not null)"
                 + " and coalesce(data->'closure'->>'forgotten', 'false') = 'false'", before.atOffset(java.time.ZoneOffset.UTC));
         return customers.acrossBusinesses(due, "(data->'closure'->>'at')::timestamptz, id")
                 .map(l -> l.stream().map(o -> new Closing(o.tenant(), new CustomerId(java.util.UUID.fromString(o.document().data().id)))).toList());

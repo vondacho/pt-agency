@@ -9,7 +9,7 @@ export interface CustomerRow {
   email?: string;
   phone?: string;
   city?: string;
-  /** who they were is erased, long after they left: no name any more */
+  /** who they were is erased: no name any more */
   former?: boolean;
 }
 
@@ -90,6 +90,16 @@ export class CustomersService {
 
   close(id: string): Promise<Closure> {
     return firstValueFrom(this.http.post<Closure>(`/api/customers/${id}/closure`, {}));
+  }
+
+  /** What they paid for and have not collected; absent when it cannot be read. */
+  toCollect(id: string): Promise<{ toCollect?: string[] }> {
+    return firstValueFrom(this.http.get<{ toCollect?: string[] }>(`/api/customers/${id}/erasure`));
+  }
+
+  /** For good. */
+  erase(id: string): Promise<void> {
+    return firstValueFrom(this.http.post<void>(`/api/customers/${id}/erasure`, {}));
   }
 
   reopen(id: string): Promise<void> {

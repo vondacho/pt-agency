@@ -183,6 +183,16 @@ class ContractTest {
         }
     }
 
+    /** Whether who Emma was is erased, as the example says; here, then in Microcks. */
+    private void emma(String example) {
+        var emma = "/customers/" + EMMA;
+        RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).delete(MICROCKS.getRestMockEndpoint(API, VERSION) + emma + "/closure?by=OWNER").then().statusCode(204);
+        if (!example.equals("Nobody knows who Emma was")) return;
+        for (var at : List.of(MICROCKS.getRestMockEndpoint(API, VERSION), service.toString().replaceAll("/$", ""))) {
+            RestAssured.given().header("X-PTA-Tenant", Tenancy.FABIEN).post(at + emma + "/erasure").then().statusCode(204);
+        }
+    }
+
     @Inject
     InvitationRepository invitations;
     @Inject
@@ -448,7 +458,9 @@ class ContractTest {
                     var example = one.getValue();
                     return DynamicTest.dynamicTest(example.getKey(), () -> {
                     asTold(example.getKey());
+                    emma_and_alice();
                     alice(example.getKey());
+                    emma(example.getKey());
                     amongFriends(example.getKey(), true);
                     var mock = call(MICROCKS.getRestMockEndpoint(API, VERSION), operation, example.getValue());
                     var real = call(service.toString().replaceAll("/$", ""), operation, example.getValue());

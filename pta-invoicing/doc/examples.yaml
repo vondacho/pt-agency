@@ -202,6 +202,16 @@ operations:
           - { id: 0d000000-0000-0000-0000-000000000008, customer: 20000000-0000-0000-0000-000000000002, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-000000000008, refunding: false }
           - { id: 0d000000-0000-0000-0000-00000000000c, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000c, refunding: false }
           - { id: 0d000000-0000-0000-0000-00000000000b, customer: 06d20ae1-98ed-33e6-a017-aabcd1d624aa, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, status: ACTIVATED, gift: 0e000000-0000-0000-0000-00000000000b, refunding: false }
+  'GET /orders/to-collect':
+    Alice has a bottle to collect:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: 0d000000-0000-0000-0000-00000000000e, customer: 20000000-0000-0000-0000-00000000000a, article: 60000000-0000-0000-0000-000000000005, articleName: Steel bottle, amount: 2400, currency: chf, createdAt: '2026-12-15T10:00:00Z', paidAt: '2026-12-15T10:00:00Z', status: ACTIVATED, product: true, refunding: false }
   'GET /payments/account':
     Fabien is paid on the platform's own account:
       request:

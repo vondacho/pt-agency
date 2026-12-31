@@ -45,4 +45,8 @@ what the client may want back (a pass still valid), and what others hold (a gift
 - What the platform does not erase: their sign-in account, theirs and good for other businesses; the payments as Stripe
   keeps them, with the e-mail address; the backups, for their time; the keyed hash of an address once invited, which says
   no name ([0011](0011-invitations-and-emails.md)).
-- Someone may ask to be erased earlier: it is their right, and still done by hand.
+- **Who asks to be erased earlier is, at once**: the owner does it in the back office, on an account closed already and whose
+  closing is settled, since who they were is needed to tell them what it cancelled. The same is erased and kept as two years
+  later. The owner is told first what cannot be erased from here, and what was paid and not collected: nobody would know whom
+  to hand it to. The platform tells the client nothing: who asked is answered by the owner. A service that does not answer is
+  asked again each day.

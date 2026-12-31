@@ -76,6 +76,10 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       return mockRequest.getRequest().getHeader("X-PTA-Tenant") == "lucia-nunez" ? "Lucia is not paid online yet" : "Fabien is paid online"
+  'GET /orders/to-collect':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: return "Alice has a bottle to collect"
   'GET /payments':
     delay: 0
     dispatcher: GROOVY

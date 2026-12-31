@@ -67,7 +67,7 @@ public class MongoCustomerRepositoryAdapter implements CustomerRepository {
 
     @Override
     public Uni<List<Closing>> closuresToForget(java.time.Instant before) {
-        return MongoCustomerEntity.<MongoCustomerEntity>find(Filters.and(Filters.lt("closure.at", before),
+        return MongoCustomerEntity.<MongoCustomerEntity>find(Filters.and(Filters.or(Filters.lt("closure.at", before), Filters.ne("closure.erasedAt", null)),
                         Filters.eq("closure.reopenedAt", null), Filters.ne("closure.forgotten", true))).list()
                 .map(l -> l.stream().map(e -> new Closing(e.tenantId, new CustomerId(java.util.UUID.fromString(e.id)))).toList());
     }

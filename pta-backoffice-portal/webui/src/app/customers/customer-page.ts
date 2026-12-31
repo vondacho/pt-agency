@@ -92,6 +92,22 @@ export class CustomerPage {
     });
   }
 
+  /** What erasing who they were changes, said before it is done; null: not erasing it. */
+  protected readonly erasing = signal<{ toCollect?: string[] } | null>(null);
+
+  protected askToErase() {
+    return this.run(async () => this.erasing.set(await this.service.toCollect(this.id())));
+  }
+
+  protected erase() {
+    return this.run(async () => {
+      await this.service.erase(this.id());
+      this.erasing.set(null);
+      this.done.set(t('customer.erased'));
+      this.customer.reload();
+    });
+  }
+
   private async run(action: () => Promise<void>) {
     this.busy.set(true);
     this.error.set('');

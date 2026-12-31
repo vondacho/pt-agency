@@ -54,12 +54,22 @@ operations:
       if (byBusiness && !(mockRequest.getRequest().getQueryString() ?: "").contains("OWNER")) return "Only the business opens Emma's again"
       store.delete("closed:" + customer)
       return "Alice opens her account again"
+  # until the account is opened again, which the service itself refuses
+  'POST /customers/{id}/erasure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def customer = (mockRequest.getRequest().getRequestURI() =~ "customers/([^/]+)/")[0][1]
+      if (!customer.endsWith("-00000000000f") && store.get("closed:" + customer) == null) return "Alice's account is to be closed first"
+      store.put("closed:" + customer, "ERASED", 3600)
+      return "The business erases who Emma was"
   # whoever buys: their purchases follow Alice's; once they bought something, they are a client
   'GET /customers/{id}':
     delay: 0
     dispatcher: GROOVY
     dispatcherRules: |
       def customer = mockRequest.getRequest().getRequestURI().tokenize("/").last()
+      if (store.get("closed:" + customer) == "ERASED") return "Nobody knows who Emma was"
       // by their whole id: scenarios make up clients too, whose ids may end the same
       switch (customer.startsWith("20000000-0000-0000-0000-0000000000") ? customer[-2..-1] : "") {
         case "0b": return "Who Bob is"

@@ -27,8 +27,8 @@ public interface CustomerRepository extends EntityRepository<Customer, CustomerI
     Uni<java.util.List<Closing>> closuresToSettle();
 
     /**
-     * The accounts closed before {@code before} and not opened again, of whose clients something is still to be erased, in
-     * every business: not scoped to the current one.
+     * The accounts closed before {@code before}, or erased sooner, and not opened again, of whose clients something is still
+     * to be erased, in every business: not scoped to the current one.
      */
     Uni<java.util.List<Closing>> closuresToForget(java.time.Instant before);
 
