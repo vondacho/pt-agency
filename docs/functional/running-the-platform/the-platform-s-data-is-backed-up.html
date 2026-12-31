@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The platform's data is backed up · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../running-the-platform/index.html">Running the platform</a></li><li><span aria-current="page">The platform's data is backed up</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The backups</span></p><h1>The platform's data is backed up</h1>
+<p class="about">Everything the platform knows is in two databases: the services' (bookings, passes, payments, files) and the accounts'. They are saved every six hours in a store outside the cluster.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>A backup counts once it was restored</p><ul><li><a href="#a-backup">A backup</a></li><li><a href="#a-backup-that-cannot-be-restored">A backup that cannot be restored</a></li><li><a href="#the-store-refuses">The store refuses</a></li><li><a href="#one-of-the-two-databases-does-not-answer">One of the two databases does not answer</a></li></ul><p>Only the owner of the key reads them</p><ul><li><a href="#someone-gets-into-the-store">Someone gets into the store</a></li><li><a href="#someone-gets-into-the-cluster">Someone gets into the cluster</a></li></ul><p>Kept for thirty days, no longer</p><ul><li><a href="#what-becomes-of-a-backup">What becomes of a backup</a></li><li><a href="#nothing-is-thrown-away-by-a-backup-that-failed">Nothing is thrown away by a backup that failed</a></li></ul><p>It brings the platform back</p><ul><li><a href="#the-databases-are-lost">The databases are lost</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> A backup counts once it was restored</h2>
+<section class="scenario" id="a-backup"><h3><a href="#a-backup">A backup</a></h3>
+<ol class="steps"><li><p><b>When</b> it is time for a backup</p></li><li><p><b>Then</b> the services' database and the accounts' are both in the store</p></li><li><p><b>And</b> each was restored into an empty database first, with all its rows</p></li></ol></section>
+<section class="scenario" id="a-backup-that-cannot-be-restored"><h3><a href="#a-backup-that-cannot-be-restored">A backup that cannot be restored</a></h3>
+<ol class="steps"><li><p><b>Given</b> a backup was made</p></li><li><p><b>And</b> what is read of the databases is damaged from now on</p></li><li><p><b>When</b> it is time for a backup</p></li><li><p><b>Then</b> the backup counts as failed</p></li><li><p><b>And</b> the earlier backup is still there, alone</p></li></ol></section>
+<section class="scenario" id="the-store-refuses"><h3><a href="#the-store-refuses">The store refuses</a></h3>
+<ol class="steps"><li><p><b>Given</b> the store no longer lets the cluster in</p></li><li><p><b>When</b> it is time for a backup</p></li><li><p><b>Then</b> the backup counts as failed</p></li></ol></section>
+<section class="scenario" id="one-of-the-two-databases-does-not-answer"><h3><a href="#one-of-the-two-databases-does-not-answer">One of the two databases does not answer</a></h3>
+<ol class="steps"><li><p><b>Given</b> the accounts' database does not answer</p></li><li><p><b>When</b> it is time for a backup</p></li><li><p><b>Then</b> the backup counts as failed</p></li><li><p><b>But</b> the services' database is in the store</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Only the owner of the key reads them</h2>
+<section class="scenario" id="someone-gets-into-the-store"><h3><a href="#someone-gets-into-the-store">Someone gets into the store</a></h3>
+<ol class="steps"><li><p><b>Given</b> a backup was made</p></li><li><p><b>When</b> it is opened without the owner's key</p></li><li><p><b>Then</b> nothing of it can be read</p></li></ol></section>
+<section class="scenario" id="someone-gets-into-the-cluster"><h3><a href="#someone-gets-into-the-cluster">Someone gets into the cluster</a></h3>
+<ol class="steps"><li><p><b>Given</b> a backup was made</p></li><li><p><b>When</b> it is replaced and deleted with the cluster's own access to the store</p></li><li><p><b>Then</b> the store keeps the first one, whatever is asked</p></li><li><p><b>And</b> the owner still finds and reads it</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Kept for thirty days, no longer</h2><p class="about">Everything of the last seven days, then the first backup of each day.</p>
+<section class="scenario" id="what-becomes-of-a-backup"><h3><a href="#what-becomes-of-a-backup">What becomes of a backup</a></h3>
+<ol class="steps"><li><p><b>Given</b> a backup made <var>age</var> days ago, the <var>which</var> of its day</p></li><li><p><b>When</b> it is time for a backup</p></li><li><p><b>Then</b> it is <var>afterwards</var></p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>age</th><th>which</th><th>afterwards</th></tr></thead><tbody><tr><td>6</td><td>second</td><td>kept</td></tr><tr><td>8</td><td>second</td><td>gone</td></tr><tr><td>8</td><td>first</td><td>kept</td></tr><tr><td>29</td><td>first</td><td>kept</td></tr><tr><td>31</td><td>first</td><td>gone</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="nothing-is-thrown-away-by-a-backup-that-failed"><h3><a href="#nothing-is-thrown-away-by-a-backup-that-failed">Nothing is thrown away by a backup that failed</a></h3>
+<ol class="steps"><li><p><b>Given</b> a backup made 31 days ago, the first of its day</p></li><li><p><b>And</b> what is read of the databases is damaged from now on</p></li><li><p><b>When</b> it is time for a backup</p></li><li><p><b>Then</b> it is kept</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> It brings the platform back</h2>
+<section class="scenario" id="the-databases-are-lost"><h3><a href="#the-databases-are-lost">The databases are lost</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has an account, and has booked Monday's class</p></li><li><p><b>And</b> a backup was made</p></li><li><p><b>And</b> both databases are lost</p></li><li><p><b>When</b> the owner restores the last backup with their key</p></li><li><p><b>Then</b> Alice's booking and her account are there</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backup/features/back-up.feature">pta-backup/features/back-up.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -6,8 +6,9 @@
 #   scripts/deploy-services.sh [module ...]
 #
 # [module ...]  nats, pta-tenant, pta-shopping, pta-training, pta-customer, pta-booking, pta-invoicing,
-#               pta-customers-portal, pta-backoffice-portal, pta-coaches-portal, pta-admin-portal, pta-watch;
-#               default all, in that order (NATS first: the services that publish or consume connect at start).
+#               pta-customers-portal, pta-backoffice-portal, pta-coaches-portal, pta-admin-portal, pta-backup (a job,
+#               charts/pta-backup), pta-watch; default all, in that order (NATS first: the services that publish or
+#               consume connect at start).
 #               network: who may reach whom (deploy/<instance>/network.yaml), only when named, from a machine whose
 #               kubeconfig sees the whole cluster; then scripts/check-network.sh
 #
@@ -27,7 +28,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/scripts/k8s-lib.sh"
 all=(nats pta-tenant pta-shopping pta-training pta-customer pta-booking pta-invoicing
-  pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-watch)
+  pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal pta-backup pta-watch)
 nats_chart_version=2.15.3
 
 load_instance
@@ -64,6 +65,13 @@ for module in "${modules[@]}"; do
     continue
   fi
   tag=${PTA_IMAGE_TAG:-$(ci_tag "ci-${module#pta-}.yml")}
+  if [[ $module == pta-backup ]]; then
+    echo "--- pta-backup ($tag)"
+    check_secret pta-backup "$root/deploy/secrets/pta-backup.example.env"
+    helm upgrade --install pta-backup "$root/charts/pta-backup" --namespace "$namespace" -f "$values/pta-backup.yaml" --set image.tag="$tag"
+    kubectl -n "$namespace" get cronjob pta-backup
+    continue
+  fi
   if [[ $module == pta-watch ]]; then
     echo "--- pta-watch ($tag)"
     check_secret pta-watch "$root/deploy/secrets/pta-watch.example.env"

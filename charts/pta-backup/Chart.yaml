@@ -1,0 +1,6 @@
+apiVersion: v2
+name: pta-backup
+description: The databases' backups, a job run every six hours
+type: application
+version: 0.1.0
+appVersion: "main"

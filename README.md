@@ -52,6 +52,7 @@ account: in each, pta-booking's instructor names their account (the token's subj
 | pta-customer | Participants and their subscriptions | 8082 |
 | pta-shopping | Articles: sessions, passes and what they give access to | 8083 |
 | pta-invoicing | Online payments: orders, refunds, each business on its own Stripe account | 8084 |
+| pta-backup | The databases' backups, a job every six hours ([README](pta-backup/README.md)) | – |
 | pta-watch | Tells the operator, by e-mail and on their phone, when something fails ([README](pta-watch/README.md)) | – |
 | pta-journeys | A few full journeys through the portals, on the whole platform ([README](pta-journeys/README.md)) | – |
 | pta-documentation | Makes the [functional documentation](docs/functional): every scenario, by capability ([README](pta-documentation/README.md)) | – |

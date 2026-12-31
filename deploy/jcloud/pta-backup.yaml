@@ -1,0 +1,5 @@
+# pta-backup: the databases' backups, every six hours (charts/pta-backup)
+existingSecret: pta-backup
+env:
+  PTA_POSTGRESQL_HOST: ${PTA_POSTGRESQL_HOST}
+  PTA_BACKUP_DATABASES: pta zitadel

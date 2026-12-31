@@ -7,13 +7,15 @@
 #   scripts/new-service-secrets.sh [folder]      default .env/secrets in the repository; a folder git does not
 #                                                ignore is refused
 #
-# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services, pta-watch.env and pta-watch.sql,
+# In <folder> (mode 700, files 600): pta-nats.env, pta-<module>.env for the six services, pta-backup.env and pta-backup.sql,
+# pta-watch.env and pta-watch.sql,
 # pta-<portal>-zitadel.env for the four portals, pta-login.env for the sign-in pages, pta-callers.env (the services' main
 # key; for this script only, no Secret), pta-schemas.sql. A file there already is kept; it gets the keys of the callers it
 # lacks. Then:
 #   1. run pta-schemas.sql in the database pta, as its owner (phpPgAdmin or psql);
 #   2. fill in the Stripe keys of pta-invoicing.env (test mode: sk_test_..., whsec_...);
 #      and PTA_SMTP_PASSWORD of pta-customer.env (the platform's mailbox, as given to Zitadel's setup);
+#      and the store and the public key of pta-backup.env (deploy/PLAYBOOK.md, section 8);
 #      and the mailbox's password and your address of pta-watch.env (deploy/PLAYBOOK.md, section 14);
 #   3. create each Secret: kubectl -n pta create secret generic <name> --from-env-file=<folder>/<name>.env
 set -euo pipefail
@@ -60,6 +62,14 @@ for module in tenant shopping training customer booking invoicing; do
   fi
   echo "made $file"
 done
+# the backups' user reads everything, in every database of the server, and changes nothing
+file="$dir/pta-backup.env"
+if [[ -f "$file" ]]; then echo "kept $file"; else
+  password=$(secret)
+  sed "s/^PTA_BACKUP_DB_PASSWORD=$/&$password/" "$root/deploy/secrets/pta-backup.example.env" > "$file"
+  printf "create role backup login password '%s';\ngrant pg_read_all_data to backup;\n" "$password" > "$dir/pta-backup.sql"
+  echo "made $file and $dir/pta-backup.sql"
+fi
 # the watcher's user reads two tables; the name its notifications are sent to is as good as a password
 file="$dir/pta-watch.env"
 if [[ -f "$file" ]]; then echo "kept $file"; else

@@ -155,8 +155,8 @@ export const CAPABILITIES: Capability[] = [
   },
   {
     title: 'Running the platform',
-    about: 'The operator is told when something fails. And what the platform does is shown and written by its own tests.',
-    features: ['pta-watch/features', 'pta-journeys/presentation/features', 'pta-documentation/features'],
+    about: 'The operator is told when something fails, and the data is backed up. And what the platform does is shown and written by its own tests.',
+    features: ['pta-watch/features', 'pta-backup/features', 'pta-journeys/presentation/features', 'pta-documentation/features'],
   },
 ];
 
@@ -174,5 +174,6 @@ export const PLACES: Record<string, string> = {
   'pta-training': 'Service: training',
   'pta-tenant': 'Service: businesses',
   'pta-watch': 'The watcher',
+  'pta-backup': 'The backups',
   'pta-documentation': 'The documentation',
 };

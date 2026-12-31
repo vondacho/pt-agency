@@ -37,6 +37,7 @@ on:
       - ci-backoffice-portal
       - ci-coaches-portal
       - ci-admin-portal
+      - ci-backup
       - ci-watch
     types: [completed]
     branches: [main]

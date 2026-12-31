@@ -5,7 +5,7 @@ set -euo pipefail
 
 services=(pta-common pta-storage pta-booking pta-customer pta-invoicing pta-shopping pta-tenant pta-training)
 native=(pta-booking pta-customer pta-invoicing pta-shopping pta-tenant pta-training)
-node=(pta-portal-kit pta-webui-kit pta-watch pta-admin-portal pta-backoffice-portal pta-coaches-portal pta-customers-portal pta-journeys pta-documentation)
+node=(pta-portal-kit pta-webui-kit pta-backup pta-watch pta-admin-portal pta-backoffice-portal pta-coaches-portal pta-customers-portal pta-journeys pta-documentation)
 
 files=$(cat)
 changed() { grep -qE "^($1)" <<<"$files"; }
@@ -28,7 +28,7 @@ if changed 'pta-((invoicing|tenant)/doc|acceptance)/'; then files+=$'\npta-admin
 if changed 'pta-((booking|customer|invoicing|shopping|tenant)/doc|acceptance)/'; then files+=$'\npta-backoffice-portal/'; fi
 if changed 'pta-((booking|customer|invoicing|shopping|training)/doc|acceptance)/'; then files+=$'\npta-customers-portal/'; fi
 if changed 'pta-((booking|customer|invoicing|shopping|tenant|training)/doc|acceptance)/'; then files+=$'\npta-coaches-portal/'; fi
-if changed 'pta-acceptance/'; then files+=$'\npta-journeys/\npta-watch/'; fi
+if changed 'pta-acceptance/'; then files+=$'\npta-journeys/\npta-backup/\npta-watch/'; fi
 # the functional documentation is made from all the scenarios
 if changed '.*\.feature$|docs/functional/'; then files+=$'\npta-documentation/'; fi
 # pta-watch reads the outbox and the orders as those two write them
