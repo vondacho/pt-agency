@@ -84,6 +84,7 @@ class ShoppingIT {
     @Test
     @Order(3)
     void a_mistake_is_explained() {
+        lucia().body(article(" ", "PRODUCT", Map.of())).post("/articles").then().statusCode(400).body("code", equalTo("NameMissing"));
         lucia().body(article("Crate", "PRODUCT", Map.of("market", Map.of("clients", true, "businessPrice", 0)))).post("/articles")
                 .then().statusCode(400);
         lucia().body(article("Warm-up", "DIGITAL", Map.of())).post("/articles").then().statusCode(409).body("code", equalTo("AlreadyExisting"));
