@@ -107,7 +107,7 @@ public class NewsService {
             var title = article.title(s.title(), language);
             var until = kind == News.Kind.CANCELLED || s.status() != News.Status.BOOKED || article.cancellationHours() == null ? null
                     : s.start().minusHours(article.cancellationHours());
-            return new NewsMail.Item(title, s.now(), s.before(), s.status(), given(kind, s, client), until);
+            return new NewsMail.Item(title, s.now(), s.before(), s.status(), given(kind, s, client), until, s.coach());
         });
     }
 

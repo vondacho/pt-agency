@@ -27,7 +27,7 @@ class NewsTextsTest {
     }
 
     static Item cancelled(LocalDateTime start, Paid paid) {
-        return new Item("Yoga", at(start), null, Status.BOOKED, paid, null);
+        return new Item("Yoga", at(start), null, Status.BOOKED, paid, null, null);
     }
 
     static NewsTexts written(Kind kind, String language, Item... sessions) {
@@ -38,10 +38,12 @@ class NewsTextsTest {
     @ValueSource(strings = {"en", "fr", "de", "es", "pt"})
     void nothing_is_left_to_fill_in_whatever_the_language(String language) {
         for (var kind : Kind.values()) {
-            var one = new Item("Yoga", at(MONDAY), at(MONDAY.minusDays(1)), Status.BOOKED, kind == Kind.CANCELLED ? Paid.PASS : null, MONDAY.minusHours(12));
+            var one = new Item("Yoga", at(MONDAY), at(MONDAY.minusDays(1)), Status.BOOKED, kind == Kind.CANCELLED ? Paid.PASS : null, MONDAY.minusHours(12),
+                    kind == Kind.COACH ? "Marco" : null);
             for (var texts : List.of(written(kind, language, one), written(kind, language, one, one))) {
                 assertThat(texts.language()).isEqualTo(language);
                 assertThat(texts.toString()).doesNotContain("%").doesNotContain(": null").contains("18:30–19:30");
+                assertThat(texts.sessions()).allMatch(s -> kind == Kind.COACH ? s.coach().endsWith(": Marco") : s.coach() == null);
                 assertThat(texts.note()).isNotBlank();
             }
         }
@@ -80,21 +82,21 @@ class NewsTextsTest {
 
     @Test
     void a_seat_still_to_be_confirmed_a_place_still_waited_for() {
-        assertThat(written(Kind.SEATED, "en", new Item("Yoga", at(MONDAY), null, Status.PREBOOKED, null, null)).note())
+        assertThat(written(Kind.SEATED, "en", new Item("Yoga", at(MONDAY), null, Status.PREBOOKED, null, null, null)).note())
                 .isEqualTo("The session takes place once enough people have signed up. We will write to you then.");
-        assertThat(written(Kind.MOVED, "en", new Item("Yoga", at(MONDAY), at(MONDAY.minusDays(1)), Status.WAITING, null, null)).note())
+        assertThat(written(Kind.MOVED, "en", new Item("Yoga", at(MONDAY), at(MONDAY.minusDays(1)), Status.WAITING, null, null, null)).note())
                 .isEqualTo("You are still on the waiting list.");
     }
 
     @Test
     void too_late_to_cancel_on_the_site() {
-        assertThat(written(Kind.SEATED, "en", new Item("Yoga", at(MONDAY), null, Status.BOOKED, null, TODAY)).note())
+        assertThat(written(Kind.SEATED, "en", new Item("Yoga", at(MONDAY), null, Status.BOOKED, null, TODAY, null)).note())
                 .isEqualTo("It is too late to cancel it on the site. If you cannot come, answer this e-mail.");
     }
 
     @Test
     void moved_in_time_only_the_place_is_said_once() {
-        var moved = written(Kind.MOVED, "en", new Item("Yoga", at(MONDAY), at(MONDAY.minusHours(1)), Status.BOOKED, null, null)).sessions().getFirst();
+        var moved = written(Kind.MOVED, "en", new Item("Yoga", at(MONDAY), at(MONDAY.minusHours(1)), Status.BOOKED, null, null, null)).sessions().getFirst();
         assertThat(moved.where()).isEqualTo("Studio, Rue du Lac 1");
         assertThat(moved.before()).isEqualTo("Before: Monday 7 January 2030, 17:30–18:30");
     }

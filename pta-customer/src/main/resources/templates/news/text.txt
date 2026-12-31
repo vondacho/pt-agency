@@ -6,6 +6,9 @@
 {#if s.where}
 {s.where}
 {/if}
+{#if s.coach}
+{s.coach}
+{/if}
 {#if s.before}
 {s.before}
 {/if}

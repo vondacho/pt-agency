@@ -38,6 +38,15 @@ Feature: News of a session, by e-mail
       When enough people have signed up for Alice's class
       Then she reads that it takes place
 
+    Scenario: Another coach
+      When another coach, Marco, is given Alice's personal training with the word "Léa is ill, sorry!"
+      Then she reads that Marco leads it, and when and where it is
+      And she reads "Léa is ill, sorry!"
+
+    Scenario: Another time and another coach
+      When Alice's personal training is moved to another day, with another coach, Marco
+      Then she reads in the same e-mail when and where it was, and that Marco leads it now
+
   Rule: Once, and in time to be useful
 
     Scenario: The news comes twice
