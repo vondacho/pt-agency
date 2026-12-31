@@ -79,7 +79,7 @@ operations:
       response:
         status: '200'
         mediaType: application/json
-        body: { id: 0d000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, startDate: '{{start}}', status: ACTIVATED, refunding: false }
+        body: { id: 0d000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, startDate: '{{start}}', status: ACTIVATED, createdAt: '2026-12-10T08:00:00Z', paidAt: '2026-12-10T08:00:00Z', refunding: false }
     The monthly pass could not be given to Bob:
       request:
         parameters:
@@ -90,7 +90,7 @@ operations:
       response:
         status: '200'
         mediaType: application/json
-        body: { id: 0d000000-0000-0000-0000-000000000002, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000003, articleName: Monthly group pass, amount: 13900, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: REFUNDED, refunding: false }
+        body: { id: 0d000000-0000-0000-0000-000000000002, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000003, articleName: Monthly group pass, amount: 13900, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: REFUNDED, createdAt: '2026-12-08T17:30:00Z', paidAt: '2026-12-08T17:30:00Z', refunding: false }
     Bob's training is paid and booked:
       request:
         parameters:
@@ -101,7 +101,7 @@ operations:
       response:
         status: '200'
         mediaType: application/json
-        body: { id: 0d000000-0000-0000-0000-000000000003, customer: 20000000-0000-0000-0000-00000000000b, article: 10000000-0000-0000-0000-000000000001, articleName: Personal training, amount: 7000, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: ACTIVATED, appointment: ec000000-0000-0000-0000-000000000006, format: REMOTE }
+        body: { id: 0d000000-0000-0000-0000-000000000003, customer: 20000000-0000-0000-0000-00000000000b, article: 10000000-0000-0000-0000-000000000001, articleName: Personal training, amount: 7000, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: ACTIVATED, createdAt: '2026-12-12T12:00:00Z', paidAt: '2026-12-12T12:00:00Z', appointment: ec000000-0000-0000-0000-000000000006, format: REMOTE }
     Alice's gift is paid and on its way:
       request:
         parameters:
@@ -135,9 +135,9 @@ operations:
         status: '200'
         mediaType: application/json
         body:
-          - { id: 0d000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, startDate: '{{start}}', status: ACTIVATED, refunding: false }
-          - { id: 0d000000-0000-0000-0000-000000000002, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000003, articleName: Monthly group pass, amount: 13900, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: REFUNDED, refunding: false }
-          - { id: 0d000000-0000-0000-0000-000000000003, customer: 20000000-0000-0000-0000-00000000000b, article: 10000000-0000-0000-0000-000000000001, articleName: Personal training, amount: 7000, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: ACTIVATED, appointment: ec000000-0000-0000-0000-000000000006, format: REMOTE }
+          - { id: 0d000000-0000-0000-0000-000000000001, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000004, articleName: 10-session group card, amount: 22000, currency: chf, startDate: '{{start}}', status: ACTIVATED, createdAt: '2026-12-10T08:00:00Z', paidAt: '2026-12-10T08:00:00Z', refunding: false }
+          - { id: 0d000000-0000-0000-0000-000000000002, customer: 20000000-0000-0000-0000-00000000000b, article: 50000000-0000-0000-0000-000000000003, articleName: Monthly group pass, amount: 13900, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: REFUNDED, createdAt: '2026-12-08T17:30:00Z', paidAt: '2026-12-08T17:30:00Z', refunding: false }
+          - { id: 0d000000-0000-0000-0000-000000000003, customer: 20000000-0000-0000-0000-00000000000b, article: 10000000-0000-0000-0000-000000000001, articleName: Personal training, amount: 7000, currency: chf, startDate: '{{now(yyyy-MM-dd)}}', status: ACTIVATED, createdAt: '2026-12-12T12:00:00Z', paidAt: '2026-12-12T12:00:00Z', appointment: ec000000-0000-0000-0000-000000000006, format: REMOTE }
     Carla never paid online:
       request:
         parameters:

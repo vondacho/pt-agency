@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every article has a name · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-shop/index.html">The shop</a></li><li><span aria-current="page">Every article has a name</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: shop</span></p><h1>Every article has a name</h1>
+<p class="about">An article is chosen, bought and paid by its name: none is created without one, and none loses it.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>No name, no article</p><ul><li><a href="#a-new-article-name">A new article &lt;name&gt;</a></li></ul><p>An article keeps a name</p><ul><li><a href="#renamed-how">Renamed &lt;how&gt;</a></li><li><a href="#only-its-name-is-changed-to-spaces">Only its name is changed, to spaces</a></li><li><a href="#a-change-that-says-nothing-of-the-name">A change that says nothing of the name</a></li></ul><p>Spaces around a name are not part of it</p><ul><li><a href="#typed-with-spaces-around">Typed with spaces around</a></li><li><a href="#the-same-name-but-for-the-spaces-around">The same name, but for the spaces around</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> No name, no article</h2>
+<section class="scenario" id="a-new-article-name"><h3><a href="#a-new-article-name">A new article &lt;name&gt;</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia creates an article <var>name</var></p></li><li><p><b>Then</b> it is refused, as an article needs a name</p></li><li><p><b>And</b> the shop has nothing new</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>name</th></tr></thead><tbody><tr><td>without a name</td></tr><tr><td>with an empty name</td></tr><tr><td>with spaces for a name</td></tr></tbody></table></div></div></section></section>
+<section class="part"><h2><span>Rule</span> An article keeps a name</h2>
+<section class="scenario" id="renamed-how"><h3><a href="#renamed-how">Renamed &lt;how&gt;</a></h3>
+<ol class="steps"><li><p><b>Given</b> the T-shirt is on sale</p></li><li><p><b>When</b> Lucia renames it to <var>how</var></p></li><li><p><b>Then</b> it is refused, as an article needs a name</p></li><li><p><b>And</b> it is still called T-shirt</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>how</th></tr></thead><tbody><tr><td>nothing</td></tr><tr><td>spaces</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="only-its-name-is-changed-to-spaces"><h3><a href="#only-its-name-is-changed-to-spaces">Only its name is changed, to spaces</a></h3>
+<ol class="steps"><li><p><b>Given</b> the T-shirt is on sale</p></li><li><p><b>When</b> Lucia changes only its name, to spaces</p></li><li><p><b>Then</b> it is refused, as an article needs a name</p></li><li><p><b>And</b> it is still called T-shirt</p></li></ol></section>
+<section class="scenario" id="a-change-that-says-nothing-of-the-name"><h3><a href="#a-change-that-says-nothing-of-the-name">A change that says nothing of the name</a></h3>
+<ol class="steps"><li><p><b>Given</b> the T-shirt is on sale</p></li><li><p><b>When</b> Lucia changes it without a word about its name</p></li><li><p><b>Then</b> it is still called T-shirt</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Spaces around a name are not part of it</h2>
+<section class="scenario" id="typed-with-spaces-around"><h3><a href="#typed-with-spaces-around">Typed with spaces around</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia creates an article called &quot;  Water bottle  &quot;</p></li><li><p><b>Then</b> it is called &quot;Water bottle&quot;</p></li></ol></section>
+<section class="scenario" id="the-same-name-but-for-the-spaces-around"><h3><a href="#the-same-name-but-for-the-spaces-around">The same name, but for the spaces around</a></h3>
+<ol class="steps"><li><p><b>Given</b> the T-shirt is on sale</p></li><li><p><b>When</b> Lucia creates another T-shirt, with spaces around its name</p></li><li><p><b>Then</b> it is refused, as there is one of that name</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-shopping/src/test/resources/features/catalogue/names.feature">pta-shopping/src/test/resources/features/catalogue/names.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>
