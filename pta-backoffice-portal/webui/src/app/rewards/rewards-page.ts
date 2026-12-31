@@ -6,7 +6,7 @@ import { ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
 import { giftable } from '../gifts/gifts.service';
 import { t, tp } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { Reward, RewardSettings, RewardsService } from './rewards.service';
 
 /** The most months or sessions a gift may bring, as pta-customer allows. */

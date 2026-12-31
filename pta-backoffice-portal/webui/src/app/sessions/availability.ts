@@ -1,6 +1,6 @@
 import { time } from '../api';
 import { t, tp } from '../i18n/i18n';
-import { longDay } from './calendar';
+import { longDay } from '@pta/webui-kit/calendar';
 import type { Session } from './sessions.service';
 
 /** What shows at a glance, as on the customer site: full, below its minimum, or open. */

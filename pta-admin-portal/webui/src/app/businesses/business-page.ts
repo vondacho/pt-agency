@@ -6,7 +6,7 @@ import { Key, LANG_NAMES, t, tp } from '../i18n/i18n';
 import {
   BRAND_FILE, BRAND_FILES, BrandFile, brandFileName, Business, BusinessesService, BusinessInput, Host, LANGUAGES, OFFERINGS, Person, Portal, ROLES,
 } from './businesses.service';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 
 const PORTALS: Portal[] = ['WWW', 'BACKOFFICE', 'WORKSPACE'];
 

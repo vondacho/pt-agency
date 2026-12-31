@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { lang, locale, t } from '../i18n/i18n';
 import { problemDetail } from '../sessions/booking-actions.service';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { ExerciseDetails } from './exercise-details';
 import { Block, inLang, pictureUrl, Program, ProgramsService } from './programs.service';
 

@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { ptaRequestHeader } from '../sessions/booking-actions.service';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
 import { NAVIGATE_AWAY } from '../shop/payment.service';
 import { MyGifts } from './my-gifts';
 

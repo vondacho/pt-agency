@@ -7,16 +7,25 @@
   "scripts": {
     "dev": "pta-portal-dev 4203",
     "build": "npm run build:webui && npm run build:server",
-    "build:webui": "npm --prefix webui run build",
+    "build:webui": "cd webui && ng build",
     "build:server": "pta-portal-build",
     "start": "NODE_ENV=production node --enable-source-maps dist/server.mjs",
     "test": "tsc --noEmit && vitest run",
-    "test:webui": "npm --prefix webui test",
+    "test:webui": "cd webui && ng test --watch=false",
     "test:acceptance": "pta-acceptance"
   },
   "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
     "@pta/portal-kit": "0.1.0",
-    "express": "^5.1.0"
+    "@pta/webui-kit": "0.1.0",
+    "express": "^5.1.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@pta/acceptance": "0.1.0"

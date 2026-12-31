@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { setLang } from '../i18n/i18n';
-import { ptaRequestHeader } from '../sessions/booking-actions.service';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
 import { InvitePanel, MyInvitations } from './invite-panel';
 
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r)); };

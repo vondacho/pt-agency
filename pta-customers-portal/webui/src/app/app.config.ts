@@ -4,7 +4,7 @@ import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angula
 
 import { routes } from './app.routes';
 import { I18nTitleStrategy } from './i18n/i18n-title.strategy';
-import { ptaRequestHeader } from './sessions/booking-actions.service';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
 
 export const appConfig: ApplicationConfig = {
   providers: [

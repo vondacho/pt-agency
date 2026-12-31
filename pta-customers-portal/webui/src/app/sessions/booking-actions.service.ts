@@ -1,14 +1,8 @@
-import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { en } from '../i18n/en';
 import { Key, t } from '../i18n/i18n';
-
-/** Marks state-changing API calls as coming from the SPA (CSRF protection, checked by pta-www). */
-export const ptaRequestHeader: HttpInterceptorFn = (request, next) =>
-  request.method === 'GET' || !request.url.startsWith('/api/')
-    ? next(request)
-    : next(request.clone({ setHeaders: { 'X-PTA-Request': '1' } }));
 
 export interface BookingResult {
   session: string;

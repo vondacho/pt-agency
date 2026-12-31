@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { day, moment, plusDays, problemDetail, time, today } from '../api';
 import { t, tp } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { MAX_SESSIONS, repeatedDates, weekdayOf, weekdayNames } from './repeat';
 import { BookingRow, Following, SessionInput, SessionsService } from './sessions.service';
 

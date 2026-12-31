@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { setLang } from '../i18n/i18n';
-import { addDays, startOfWeek, today } from './calendar';
+import { addDays, startOfWeek, today } from '@pta/webui-kit/dates';
 import { SessionOverviewDialog } from './session-overview';
 import { SessionOverview } from './session-overview.model';
 import { Me, Session } from './session.model';

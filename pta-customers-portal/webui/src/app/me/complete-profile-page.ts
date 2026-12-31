@@ -8,7 +8,7 @@ import { GiftService } from '../gift/gift.service';
 import { InvitationService, Offer, Outcome } from '../invitation/invitation.service';
 import { AuthService } from '../auth/auth.service';
 import { problemDetail } from '../sessions/booking-actions.service';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { t } from '../i18n/i18n';
 import { translated } from '../i18n/translated';
 

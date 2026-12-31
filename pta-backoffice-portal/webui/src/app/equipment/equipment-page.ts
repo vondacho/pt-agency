@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { day, problemDetail } from '../api';
 import { AuthService } from '../auth/auth.service';
 import { t } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { VenuesService } from '../venues/venues.service';
 import { countOf, Equipment, EquipmentService, Shortage } from './equipment.service';
 import { dueSoon, dueText } from './maintenance';

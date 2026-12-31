@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { problemDetail } from '../api';
 import { Key, t } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { BusinessesService, Summary } from './businesses.service';
 
 /** The platform's businesses: their status, currency, offer and hosts, and whether their sign-in exists. */

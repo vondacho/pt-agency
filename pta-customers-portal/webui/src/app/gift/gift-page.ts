@@ -7,7 +7,7 @@ import { locale, suggestLang, t } from '../i18n/i18n';
 import { translated } from '../i18n/translated';
 import { MySubscriptionsService } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { GiftOffer, GiftService, terms } from './gift.service';
 
 /**

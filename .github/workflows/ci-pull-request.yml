@@ -159,9 +159,6 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            pta-*/webui/package-lock.json
 
       - name: Install
         run: npm ci
@@ -169,11 +166,11 @@ jobs:
       - name: Test the server
         run: npm test -w "$MODULE"
 
-      # pta-portal-kit and pta-watch have no web UI; pta-journeys either, whose journeys are played each night (journeys.yml)
+      # the two kits and pta-watch have no web UI (pta-webui-kit's tests are its npm test); pta-journeys either, whose
+      # journeys are played each night (journeys.yml)
       - name: Test and build the web UI
-        if: ${{ !contains(fromJSON('["pta-portal-kit", "pta-watch", "pta-journeys"]'), matrix.module) }}
+        if: ${{ !contains(fromJSON('["pta-portal-kit", "pta-webui-kit", "pta-watch", "pta-journeys"]'), matrix.module) }}
         run: |
-          npm --prefix "$MODULE/webui" ci
           npm run test:webui -w "$MODULE"
           npm run build -w "$MODULE"
 

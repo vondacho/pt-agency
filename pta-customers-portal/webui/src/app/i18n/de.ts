@@ -225,6 +225,8 @@ export const de: Messages = {
   map: {
     label: 'Karte',
     failed: 'Die Karte kann momentan nicht angezeigt werden.',
+    show: 'Karte anzeigen',
+    hide: 'Karte ausblenden',
   },
   venues: {
     title: 'Orte',
@@ -251,8 +253,6 @@ export const de: Messages = {
     noDescription: 'Für dieses Training gibt es noch keine Beschreibung.',
     venue: 'Ort',
     openMap: 'Karte öffnen',
-    showMap: 'Karte anzeigen',
-    hideMap: 'Karte ausblenden',
     newTab: ' (neuer Tab)',
     instructor: 'Coach',
     subscription: 'Abo',

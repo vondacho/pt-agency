@@ -3,7 +3,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { day, problemDetail } from '../api';
 import { AuthService } from '../auth/auth.service';
 import { t } from '../i18n/i18n';
-import { addDays, today } from '../sessions/calendar';
+import { addDays, today } from '@pta/webui-kit/dates';
 import { amount, countOf, Equipment, EquipmentService } from './equipment.service';
 
 /** Late, due within 30 days, or neither. */

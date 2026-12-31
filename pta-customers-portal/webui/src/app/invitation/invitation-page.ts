@@ -5,7 +5,7 @@ import { AuthService } from '../auth/auth.service';
 import { brand } from '../brand/brand';
 import { suggestLang, t } from '../i18n/i18n';
 import { translated } from '../i18n/translated';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { InvitationService } from './invitation.service';
 
 /**
