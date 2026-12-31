@@ -43,6 +43,11 @@ acted had on their screen. One file, to open with a double-click, offline too, a
 up. Arrows, or a swipe; `o` shows all the slides; printed, it makes a PDF with a slide a page. The nightly run keeps its
 own for 90 days (Actions, `journeys`, the artifact `operhythm-journeys`).
 
+The same as a site, `target/operhythm-journeys-site` (the artifact `operhythm-journeys-site`): `index.html`, its style and
+script, and the pictures as files, in a folder for each story. Copy the whole folder anywhere on a web server, by FTP for
+instance; to put a newer one in its place, empty it first. A visitor's browser fetches a picture only when it is about to
+be shown.
+
 A new scenario is in it with nothing else to write: a picture is taken at the end of each step. A step may choose what to
 show instead, in one or several pictures: `Show.now('Paying')`, `Show.the(element)`, which draws a line around it, and
 `reads(...)` for an e-mail (`features/steps/show.ts`). `unseen(...)` leaves out what another journey shows already.

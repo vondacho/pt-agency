@@ -49,13 +49,27 @@ Feature: The journeys, as a presentation
       When it is opened
       Then each picture is described by its sentence, and everything is reached with the keyboard
 
+  Rule: It can be put on a website
+
+    Scenario: Many small files instead of one large
+      Given two stories, played to their end
+      When the presentation is made as a site
+      Then it has a page, its style and its script, and a folder of pictures for each story
+      And its page is small
+
+    Scenario: From a folder of a web server
+      Given a presentation of a story, as a site
+      When it is opened in a folder of a web server
+      Then it shows the same slides as the single file
+      And a picture is fetched only when it is about to be shown
+
   Rule: It never shows what does not work
 
     Scenario: A journey failed
       Given a presentation made the night before
       And one of the stories did not reach its end
       When the presentation is made
-      Then no presentation is made, and the one before is not kept in its place
+      Then no presentation is made, neither as a file nor as a site, and the one before is not kept in its place
 
     Scenario: The payment is simulated
       Given a picture of the payment page

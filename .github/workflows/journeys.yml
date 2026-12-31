@@ -91,6 +91,14 @@ jobs:
           path: pta-journeys/target/operhythm-journeys.html
           retention-days: 90
 
+      # the same as many small files, to put on a web server
+      - name: Keep the presentation as a site
+        uses: actions/upload-artifact@v4
+        with:
+          name: operhythm-journeys-site
+          path: pta-journeys/target/operhythm-journeys-site
+          retention-days: 90
+
       - name: Keep the screenshots and what the services said
         if: failure()
         uses: actions/upload-artifact@v4
