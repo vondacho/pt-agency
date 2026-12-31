@@ -3,7 +3,7 @@
   <a class="button" routerLink="/customers">{{ t('customer.back') }}</a>
 } @else if (!customer.hasValue()) {
   <p class="muted">{{ t('common.loading') }}</p>
-} @else if (customer.value().former) {
+} @else if (customer.value().former && !customer.value().closed) {
   <div class="page-head">
     <h1>{{ t('customer.former') }}</h1>
     <a class="button" routerLink="/customers">{{ t('customer.back') }}</a>
@@ -12,7 +12,7 @@
 } @else {
   @let c = customer.value();
   <div class="page-head">
-    <h1>{{ c.salutation }} {{ c.firstName }} {{ c.lastName }}</h1>
+    <h1>@if (c.former) { {{ t('customer.former') }} } @else { {{ c.salutation }} {{ c.firstName }} {{ c.lastName }} }</h1>
     @if (c.closed) { <span class="badge is-caution">{{ t('customer.closed') }}</span> }
     <a class="button" routerLink="/customers">{{ t('customer.back') }}</a>
   </div>
@@ -24,6 +24,9 @@
     <p class="message is-ok" role="status">{{ done() }}</p>
   }
 
+  @if (c.former) {
+    <p class="empty">{{ t('customer.erasedNote') }}</p>
+  } @else {
   <section class="panel">
     <dl class="facts">
       <dt>{{ t('customers.email') }}</dt><dd>@if (c.email) { <a [href]="'mailto:' + c.email">{{ c.email }}</a> }</dd>
@@ -34,6 +37,7 @@
       @if (c.notes) { <dt>{{ t('customer.notes') }}</dt><dd>{{ c.notes }}</dd> }
     </dl>
   </section>
+  }
 
   <div class="page-head">
     <h2>{{ t('customer.subscriptions') }}</h2>
@@ -109,8 +113,10 @@
     <h2>{{ t('customer.account') }}</h2>
     <section class="panel" data-account>
       @if (c.closed; as closed) {
-        <p>{{ t(closed.by === 'OWNER' ? 'customer.closedByYou' : 'customer.closedByThem', { date: moment(closed.at) }) }} {{ t('customer.closedNote') }}</p>
-        <div class="row-actions"><button type="button" class="button" [disabled]="busy()" (click)="reopen()">{{ t('customer.reopen') }}</button></div>
+        <p>{{ t(closed.by === 'OWNER' ? 'customer.closedByYou' : 'customer.closedByThem', { date: moment(closed.at) }) }} @if (!c.former) { {{ t('customer.closedNote') }} }</p>
+        @if (!c.former) {
+          <div class="row-actions"><button type="button" class="button" [disabled]="busy()" (click)="reopen()">{{ t('customer.reopen') }}</button></div>
+        }
       } @else if (closing(); as what) {
         <ul>
           @if (what.sessions == null) {

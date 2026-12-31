@@ -1142,6 +1142,15 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+  'POST /participants/{id}/erasure':
+    Emil is forgotten:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-000000000010
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
   'GET /participants/{id}/reserved-subscriptions':
     Hugo's free session pays for the Bootcamp:
       request:

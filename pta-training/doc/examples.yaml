@@ -193,6 +193,15 @@ operations:
         body: { before: '2100-01-01T00:00:00Z' }
       response:
         status: '204'
+  'POST /customers/{customer}/erasure':
+    Alice is forgotten:
+      request:
+        parameters:
+          customer: 20000000-0000-0000-0000-00000000000a
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '204'
   'GET /customers/{customer}/programs/followed':
     Alice follows her coach's programme:
       request:

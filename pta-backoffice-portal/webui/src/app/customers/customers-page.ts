@@ -26,7 +26,7 @@ export class CustomersPage {
     params: () => ({ q: this.q().trim(), closed: this.closed() }), loader: ({ params }) => this.service.list(params.q, params.closed),
   });
   protected readonly sorting = new Sorting<CustomerRow>('customers', {
-    name: (c) => `${c.lastName} ${c.firstName}`, email: (c) => c.email, phone: (c) => c.phone, city: (c) => c.city,
+    name: (c) => c.former ? undefined : `${c.lastName} ${c.firstName}`, email: (c) => c.email, phone: (c) => c.phone, city: (c) => c.city,
   }, { column: 'name' });
   protected readonly rows = computed(() => this.sorting.sort(this.customers.hasValue() ? this.customers.value() : []));
 

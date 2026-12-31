@@ -20,6 +20,7 @@ public enum CustomerProblem implements Problem {
     SubscriptionOverlapsExisting("Subscription %s overlaps existing subscription %s."),
     AccountClosed("This account is closed."),
     ClosedByBusiness("The business closed this account: only the business opens it again."),
+    AccountErased("This account was closed for long: nobody is known by it any more."),
     AlreadyExisting("Customer (%s,%s,%s,%s) already exists."),
     RequestAlreadyPending("A request for article %s is already pending."),
     RequestNotPending("Subscription request %s is %s, not pending."),

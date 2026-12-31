@@ -51,7 +51,7 @@ export class PaymentsPage {
   }
 
   protected payer(payment: Payment): string {
-    return payment.team ? t('payments.team') : payment.payer ?? t('requests.customer');
+    return payment.team ? t('payments.team') : payment.former ? t('customer.former') : payment.payer ?? t('requests.customer');
   }
 
   protected price(payment: Payment): string {

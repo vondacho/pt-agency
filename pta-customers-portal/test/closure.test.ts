@@ -59,6 +59,15 @@ describe('closing the account', () => {
     expect(refused.body.code).toBe('AccountClosed');
   });
 
+  it('is forgotten long after: they are anyone new, who may sign up', async () => {
+    s.stub.on('GET', `/customers/${ALICE}`, { json: { closing: { by: 'OWNER', at: '2024-12-01T10:00:00Z', erased: true } } });
+    const me = (await request(s.app).get('/api/me').set('Cookie', s.alice)).body;
+    expect(me).toMatchObject({ authenticated: true, linked: false, newcomer: true });
+    expect(me).not.toHaveProperty('closed');
+    const refused = await request(s.app).put('/api/me/training-profile').set('Cookie', s.alice).set(SPA).send({});
+    expect([refused.status, refused.body.code]).toEqual([403, 'NotLinked']);
+  });
+
   it('is opened again by the client, unless the business closed it', async () => {
     closedBy('CLIENT');
     s.stub.on('DELETE', CLOSURE, { status: 204 });

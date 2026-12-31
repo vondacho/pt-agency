@@ -67,6 +67,11 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       return "Alice's account is closed"
+  'POST /customers/{customer}/erasure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return "Alice is forgotten"
   'GET /customers/{customer}/programs/followed':
     delay: 0
     dispatcher: GROOVY

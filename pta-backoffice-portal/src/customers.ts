@@ -13,6 +13,8 @@ interface Row {
   email: string | null;
   phone: string | null;
   city: string | null;
+  /** who they were is erased, long after they left */
+  former?: true;
 }
 
 export function customerRow(c: Json): Row {
@@ -23,6 +25,7 @@ export function customerRow(c: Json): Row {
     email: c.email?.address ?? null,
     phone: c.phone?.number ?? null,
     city: c.delivery?.city ?? null,
+    ...(c.closing?.erased ? { former: true as const } : {}),
   };
 }
 
@@ -60,15 +63,15 @@ export function customerRoutes(api: Router, services: Services, ownerOnly: Reque
     const all = await customers.get<Json[]>('/customers', inBusiness(req)).catch(relayCustomers);
     const closed = req.query.closed === 'true';
     res.json(all.filter((c) => (c.closing != null) === closed).map(customerRow).filter((c) => !needle || matches(c, needle))
-      .sort((a, b) => compare(lower(a.lastName), lower(b.lastName)) || compare(lower(a.firstName), lower(b.firstName))));
+      .sort((a, b) => Number(a.former ?? false) - Number(b.former ?? false) || compare(lower(a.lastName), lower(b.lastName)) || compare(lower(a.firstName), lower(b.firstName))));
   });
 
   api.get('/customers/:id', async (req, res) => {
     const id = uuid(req.params.id);
     const day = today();
     const c = await customers.get<Json>(`/customers/${id}`, inBusiness(req)).catch(relayCustomers);
-    // who they were is the owner's to know
-    if (await former.hidden(req, res, c)) return void res.json({ id, former: true, subscriptions: [], requests: [] });
+    // who they were is the owner's to know; once erased, what they bought still is
+    if (c.closing && !(await former.isOwner(req, res))) return void res.json({ id, former: true, subscriptions: [], requests: [] });
     const subscriptions = await customers.get<Json[]>(`/customers/${id}/subscriptions`, inBusiness(req)).catch(relayCustomers);
     const requests = await customers.get<Json[]>(`/customers/${id}/subscription-requests`, inBusiness(req)).catch(relayCustomers);
     const names = await articleNames(services, req);
@@ -102,6 +105,7 @@ export function customerRoutes(api: Router, services: Services, ownerOnly: Reque
       billing: address(c.billing),
       notes: c.notes ?? null,
       closed: c.closing ? { by: c.closing.by, at: c.closing.at ?? null } : null,
+      ...(c.closing?.erased ? { former: true } : {}),
       subscriptions: subscriptionRows,
       requests: requests.map((r) => ({
         id: r.id, articleId: r.articleId, articleName: names.get(r.articleId) ?? null, requestedAt: r.requestedAt, status: r.status,

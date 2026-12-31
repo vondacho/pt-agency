@@ -34,3 +34,12 @@ Feature: Closing my account
       Given the business closed Emma's account
       When Emma opens the site
       Then she reads that only the business can open it again
+
+  Rule: Two years later I am forgotten, and welcome as anyone new
+
+    Scenario: Emil comes back after three years
+      Given Emil closed his account three years ago
+      When Emil signs in
+      Then he is welcomed as someone new, and nothing says that he had an account
+      When he completes his profile
+      Then he arrives in My space

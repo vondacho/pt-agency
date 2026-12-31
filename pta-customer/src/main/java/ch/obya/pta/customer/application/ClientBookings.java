@@ -23,6 +23,12 @@ public interface ClientBookings {
     record Booking(UUID article, UUID subscription, String title, LocalDateTime start, LocalDateTime stop, Return given) {
     }
 
+    /**
+     * Erases where they live and what was noted on their appointments, over or not. Fails with
+     * {@code CustomerProblem.ServiceUnavailable}: to be asked again.
+     */
+    Uni<Void> forget(CustomerId client);
+
     /** Those to come, in chronological order. Fails with {@code CustomerProblem.ServiceUnavailable}. */
     Uni<List<Booking>> toCome(CustomerId client);
 

@@ -33,13 +33,19 @@ public record Invitation(UUID id, String tokenHash, String addressKey, String ad
     /**
      * Who invites.
      *
-     * @param id the customer's id, or the account's of who works for the business
+     * @param id   the customer's id, or the account's of who works for the business
+     * @param name null once the customer is forgotten
      */
     public record Inviter(Kind kind, String id, String name) {
         public enum Kind {OWNER, STAFF, COACH, CUSTOMER}
 
         public boolean customer() {
             return kind == Kind.CUSTOMER;
+        }
+
+        /** The same, without a name. */
+        Inviter nobody() {
+            return new Inviter(kind, id, null);
         }
     }
 
@@ -106,6 +112,12 @@ public record Invitation(UUID id, String tokenHash, String addressKey, String ad
 
     public Invitation forgetAddress() {
         return with(null, status, usedBy, usedAt, session, passGiven);
+    }
+
+    /** Who sent it is not named any more: they left long ago. */
+    public Invitation forgetInviter() {
+        return new Invitation(id, tokenHash, addressKey, address, inviter.nobody(), language, sessions, sentAt, expiresAt, status,
+                usedBy, usedAt, session, passGiven);
     }
 
     private Invitation with(String address, Status status, UUID usedBy, Instant usedAt, UUID session, boolean passGiven) {

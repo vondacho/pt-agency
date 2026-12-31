@@ -84,6 +84,9 @@
           },
           "by" : {
             "$ref" : "#/components/schemas/By"
+          },
+          "erased" : {
+            "type" : "boolean"
           }
         }
       },

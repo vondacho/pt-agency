@@ -14,6 +14,8 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.jboss.resteasy.reactive.ResponseStatus;
 import org.jboss.resteasy.reactive.RestPath;
 import org.jboss.resteasy.reactive.RestQuery;
 
@@ -89,6 +91,18 @@ public class ParticipantResource {
     public Uni<List<LostBooking>> close(@RestPath UUID id, ClosureInput input) {
         return closures.close(new ParticipantId(id), input == null || input.before() == null ? Instant.now() : input.before())
                 .map(all -> all.stream().map(LostBooking::from).toList());
+    }
+
+    /**
+     * The participant closed their account long ago (pta-customer): where they lived, and what was noted on their
+     * appointments, is erased; the sessions stay. Asked again, nothing changes.
+     */
+    @POST
+    @Path("/{id}/erasure")
+    @ResponseStatus(204)
+    @APIResponse(responseCode = "204", description = "Forgotten")
+    public Uni<Void> forget(@RestPath UUID id) {
+        return closures.forget(new ParticipantId(id));
     }
 
     /** The ids of the subscriptions paying for the participant's bookings to come, confirmed or not. */

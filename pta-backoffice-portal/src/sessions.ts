@@ -2,7 +2,7 @@ import type { Request, Response, Router } from 'express';
 import {
   bodyDate, bodyNumber, bodyText, bodyTime, bodyUuid, flag, optionalDate, plusDays, problem, relayDetail, ServiceError, secondsOf, today, uuid,
 } from '@pta/portal-kit';
-import type { FormerClients } from './former.ts';
+import { type FormerClients, isNobody } from './former.ts';
 import { REFUSED } from './refusals.ts';
 import { compare, inBusiness, type Json, type Services } from './services.ts';
 
@@ -93,7 +93,7 @@ export function sessionRoutes(api: Router, services: Services, former: FormerCli
       for (const c of await services.customer.get<Json[]>('/customers', inBusiness(req))) {
         const id = c?.id?.id;
         if (id != null && !names.has(id)) {
-          names.set(id, c.closing != null && !owner ? { former: true, reachable: true } : { name: `${c.firstName?.content ?? ''} ${c.lastName?.content ?? ''}`.trim(), reachable: Boolean(c.email?.address) });
+          names.set(id, isNobody(c, owner) ? { former: true, reachable: true } : { name: `${c.firstName?.content ?? ''} ${c.lastName?.content ?? ''}`.trim(), reachable: Boolean(c.email?.address) });
         }
       }
     } catch {

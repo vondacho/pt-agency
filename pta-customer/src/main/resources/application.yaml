@@ -30,6 +30,11 @@ quarkus:
       enabled: false
     logs:
       enabled: false
+  # what libphonenumber knows of each country: files a native executable has only if told so; without them, no phone number
+  # can be written
+  native:
+    resources:
+      includes: com/google/i18n/phonenumbers/data/**
   smallrye-openapi:
     info-contact-email: techsupport@ptagency.ch
     info-contact-name: Example API Support

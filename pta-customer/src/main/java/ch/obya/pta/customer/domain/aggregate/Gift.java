@@ -167,6 +167,17 @@ public record Gift(UUID id, String tokenHash, String address, Inviter giver, Str
         return with(null, null, status, usedBy, usedAt, given);
     }
 
+    /** Neither who offered it nor their words stay: they left long ago. */
+    public Gift forgetGiver() {
+        return new Gift(id, tokenHash, address, giver.nobody(), language, null, item, createdAt, sentAt, expiresAt, status, sends,
+                mailed, sendingSince, payment, usedBy, usedAt, given, reward, newClient);
+    }
+
+    /** What was written to who received it: they left long ago. */
+    public Gift forgetMessage() {
+        return with(address, null, status, usedBy, usedAt, given);
+    }
+
     private Gift with(String address, String message, Status status, UUID usedBy, Instant usedAt, boolean given) {
         return new Gift(id, tokenHash, address, giver, language, message, item, createdAt, sentAt, expiresAt, status, sends,
                 mailed, sendingSince, payment, usedBy, usedAt, given, reward, newClient);

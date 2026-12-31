@@ -8,6 +8,22 @@ metadata:
   version: 1.0.0
 operations:
   'GET /customers/{id}/subscriptions':
+    Emil's group card stays:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-000000000010
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - id: { id: 40000000-0000-0000-0000-000000000010 }
+            articleId: { id: 50000000-0000-0000-0000-000000000004 }
+            validity: { from: '2022-09-01', to: '2023-08-31' }
+            quota: { min: 0, max: 10 }
+            credits: 3
+            offered: false
     Alice has an unlimited pass:
       request:
         parameters:
@@ -151,6 +167,7 @@ operations:
           - { id: { id: 20000000-0000-0000-0000-00000000000a }, firstName: { content: Alice }, lastName: { content: Martin } }
           - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer } }
           - { id: { id: 20000000-0000-0000-0000-00000000000f }, firstName: { content: Emma }, lastName: { content: Rossi }, email: { address: emma@example.ch }, closing: { by: OWNER } }
+          - { id: { id: 20000000-0000-0000-0000-000000000010 }, closing: { by: CLIENT, erased: true } }
     Alice was a client too:
       request:
         headers:
@@ -396,6 +413,16 @@ operations:
         status: '200'
         mediaType: application/json
         body: { id: { id: 20000000-0000-0000-0000-00000000000f }, firstName: { content: Emma }, lastName: { content: Rossi }, email: { address: emma@example.ch }, phone: { number: '+41 79 100 00 15' }, closing: { by: OWNER, at: '2026-11-02T09:00:00Z' } }
+    Nobody knows who Emil was:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-000000000010
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: { id: 20000000-0000-0000-0000-000000000010 }, closing: { by: CLIENT, at: '2023-06-30T09:00:00Z', erased: true } }
     Who Hugo is:
       request:
         parameters:

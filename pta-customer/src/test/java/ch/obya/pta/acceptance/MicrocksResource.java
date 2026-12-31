@@ -115,8 +115,8 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
     /** The same, after {@code milliseconds}. */
     public static void planningOutOfOrder(int milliseconds) {
         var api = "Booking API";
-        for (var operation : new String[]{"GET /participants/{id}/closure", "POST /participants/{id}/closure"}) {
-            var name = operation.substring(0, operation.indexOf(' ')).toLowerCase();
+        for (var operation : new String[]{"GET /participants/{id}/closure", "POST /participants/{id}/closure", "POST /participants/{id}/erasure"}) {
+            var name = operation.substring(0, operation.indexOf(' ')).toLowerCase() + operation.substring(operation.lastIndexOf('/') + 1);
             write("pta-booking", "failure-" + name, """
                     apiVersion: mocks.microcks.io/v1alpha1
                     kind: APIExamples
@@ -132,7 +132,7 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
                             status: '503'
                             mediaType: application/json
                             body: {}
-                    """.formatted(api, operation, name.equals("get") ? "" : "\n        body: { before: '2100-01-01T00:00:00Z' }"));
+                    """.formatted(api, operation, !name.equals("postclosure") ? "" : "\n        body: { before: '2100-01-01T00:00:00Z' }"));
             write("pta-booking", "out-of-order-" + name, """
                     apiVersion: mocks.microcks.io/v1alpha1
                     kind: APIMetadata

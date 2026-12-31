@@ -31,6 +31,7 @@ public class ProgrammeSteps {
     private String plank;
     private String programme;
     private String template;
+    private String another;
 
     private String create(String customer) {
         return create(customer, "DRAFT");
@@ -167,5 +168,27 @@ public class ProgrammeSteps {
     @When("Camille's payment for it arrives")
     public void her_payment_arrives() {
         world.answered(paid(UUID.randomUUID()));
+    }
+
+    @Given("so does another client of Lucia's")
+    public void another_follows_one() {
+        another = UUID.randomUUID().toString();
+        create(another, "ASSIGNED");
+    }
+
+    @When("pta-training is told that Camille is to be forgotten")
+    public void to_be_forgotten() {
+        as(world.lucia()).post("/customers/{id}/erasure", world.camille()).then().statusCode(204);
+    }
+
+    @Then("nothing written for her is left")
+    public void nothing_is_left() {
+        assertThat(read(world.lucia(), "/programs?customer={id}", world.camille()).getList("")).isEmpty();
+        as(world.lucia()).get("/programs/{id}", programme).then().statusCode(404);
+    }
+
+    @Then("the other client still follows theirs")
+    public void the_other_still_does() {
+        assertThat(read(world.lucia(), "/customers/{id}/programs/followed", another).getList("")).hasSize(1);
     }
 }

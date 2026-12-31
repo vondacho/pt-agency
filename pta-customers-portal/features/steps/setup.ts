@@ -18,6 +18,7 @@ export const accounts = new Accounts({
   Hugo: { client: `${CLIENT}0c`, lastName: 'Weber', email: 'hugo@example.ch' },
   Carla: { client: `${CLIENT}0d`, lastName: 'Bianchi', email: 'carla@example.ch' },
   Emma: { client: `${CLIENT}0f`, lastName: 'Rossi', email: 'emma@example.ch' },
+  Emil: { client: `${CLIENT}10`, lastName: 'Frei', email: 'emil@example.ch' },
   Julien: { client: `${CLIENT}02`, lastName: 'Favre', email: 'julien@example.ch' },
   Mila: { lastName: 'Novak', email: 'mila@example.ch' },
   Nora: { lastName: 'Fischer', email: 'nora@example.ch' },

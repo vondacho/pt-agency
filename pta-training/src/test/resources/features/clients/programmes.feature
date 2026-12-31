@@ -37,3 +37,10 @@ Feature: Training programmes
     Given every exercise of a template is gone from the library
     When Camille's payment for it arrives
     Then it is refused for good, so that the payment is refunded
+
+  Scenario: Two years after she left
+    Given Camille follows a programme
+    And so does another client of Lucia's
+    When pta-training is told that Camille is to be forgotten
+    Then nothing written for her is left
+    And the other client still follows theirs

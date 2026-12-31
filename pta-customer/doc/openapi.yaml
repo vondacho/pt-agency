@@ -58,6 +58,8 @@ components:
           $ref: "#/components/schemas/Instant"
         by:
           $ref: "#/components/schemas/By"
+        erased:
+          type: boolean
     ClosureDto:
       type: object
       properties:

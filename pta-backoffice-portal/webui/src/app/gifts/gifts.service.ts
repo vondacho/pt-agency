@@ -21,6 +21,7 @@ export interface Gift {
   id: string;
   /** none once its link no longer works: it is then forgotten */
   address?: string | null;
+  /** null: a client who left long ago */
   giver?: string | null;
   giverKind: 'OWNER' | 'STAFF' | 'COACH' | 'CUSTOMER';
   /** the article's name when it was offered */
@@ -37,7 +38,7 @@ export interface Gift {
   /** paid, and its payment can still be given back; told to the owner */
   refundable?: boolean;
   /** whose it is, once used; told to the owner */
-  customer?: { id: string; name: string } | null;
+  customer?: { id: string; name?: string | null; former?: boolean } | null;
 }
 
 export interface NewGift {

@@ -24,6 +24,9 @@ public interface GiftRepository {
     /** Those a customer or someone working for the business offered, the latest first. */
     Uni<List<Gift>> givenBy(String giver);
 
+    /** The one or those whose link this customer used, the latest first. */
+    Uni<List<Gift>> usedBy(UUID customer);
+
     /** Those whose last e-mail left since. */
     Uni<Long> countSentSince(Instant from);
 

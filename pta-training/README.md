@@ -29,7 +29,8 @@ review is another version, completing it (the screening and consent stay the cli
 profile the client changed meanwhile is refused: the coach reads the new one first.
 
 When the client's account is closed, pta-customer has the profile erased, every version of before then
-(`POST /customers/{id}/closure` with `{"before": "…"}`): all it may ask here ([0019](../docs/architecture/0019-closed-accounts.md)).
+(`POST /customers/{id}/closure` with `{"before": "…"}`); two years later, all that is left, their programmes too
+(`POST /customers/{id}/erasure`). That is all it may ask here ([0019](../docs/architecture/0019-closed-accounts.md)).
 
 ## Sharing
 

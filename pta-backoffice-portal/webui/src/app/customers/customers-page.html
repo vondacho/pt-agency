@@ -27,7 +27,7 @@
     <tbody>
       @for (customer of rows(); track customer.id) {
         <tr class="link" (click)="open(customer)">
-          <td><a [routerLink]="['/customers', customer.id]" (click)="$event.stopPropagation()">{{ customer.lastName }} {{ customer.firstName }}</a></td>
+          <td><a [routerLink]="['/customers', customer.id]" (click)="$event.stopPropagation()">@if (customer.former) { {{ t('customer.former') }} } @else { {{ customer.lastName }} {{ customer.firstName }} }</a></td>
           <td>{{ customer.email }}</td>
           <td>{{ customer.phone }}</td>
           <td>{{ customer.city }}</td>

@@ -143,11 +143,22 @@ class ContractTest {
         save(client(CARLA, "Ms", "Carla", "Bianchi", Person.Gender.FEMALE, "+41791000013"), card);
     }
 
-    /** Emma, whose account the business closed; Alice's, open again. */
+    /** Emma, whose account the business closed; Emil, forgotten since he closed his; Alice's, open again. */
     @BeforeEach
     void emma_and_alice() {
         save(client(EMMA, "Ms", "Emma", "Rossi", Person.Gender.FEMALE, "+41791000015"));
-        change(EMMA, new Closure(Instant.parse("2026-11-02T09:00:00Z"), Closure.By.OWNER, null, List.of(), true, true, true, null));
+        change(EMMA, Closure.builder().at(Instant.parse("2026-11-02T09:00:00Z")).by(Closure.By.OWNER).cancelled(List.of()).bookingTold(true).trainingTold(true).mailed(true).build());
+        var card = new CustomerDocument.SubscriptionDocument();
+        card.id = "40000000-0000-0000-0000-000000000010";
+        card.articleId = "50000000-0000-0000-0000-000000000004";
+        card.validFrom = LocalDate.parse("2022-09-01");
+        card.validTo = LocalDate.parse("2023-08-31");
+        card.quotaMin = 0;
+        card.quotaMax = 10;
+        card.credits = 3;
+        save(client(EMIL, "Mr", "Emil", "Frei", Person.Gender.MALE, "+41791000016"), card);
+        change(EMIL, Closure.builder().at(Instant.parse("2023-06-30T09:00:00Z")).by(Closure.By.CLIENT).build());
+        in(() -> customers.change(new CustomerId(UUID.fromString(EMIL)), c -> c.erase(Instant.parse("2025-06-30T09:00:00Z"))));
         change(ALICE, null);
     }
 
@@ -178,6 +189,7 @@ class ContractTest {
     RewardRepository rewards;
 
     private static final String ALICE = "20000000-0000-0000-0000-00000000000a";
+    private static final String EMIL = "20000000-0000-0000-0000-000000000010";
     private static final String EMMA = "20000000-0000-0000-0000-00000000000f";
     private static final String JULIEN = "20000000-0000-0000-0000-000000000002";
     private static final String MILA = "20000000-0000-0000-0000-00000000000e";
@@ -393,7 +405,7 @@ class ContractTest {
     @AfterEach
     void without_them() {
         change(ALICE, null);
-        for (var client : List.of(HUGO, CARLA, EMMA)) {
+        for (var client : List.of(HUGO, CARLA, EMMA, EMIL)) {
             tenants.run(TenantId.of(Tenancy.FABIEN), () -> customers.remove(new CustomerId(UUID.fromString(client)))).await().atMost(Duration.ofSeconds(10));
         }
     }

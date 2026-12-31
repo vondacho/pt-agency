@@ -85,6 +85,14 @@ public class PgCustomerRepository implements CustomerRepository {
                 .map(l -> l.stream().map(o -> new Closing(o.tenant(), new CustomerId(java.util.UUID.fromString(o.document().data().id)))).toList());
     }
 
+    @Override
+    public Uni<List<Closing>> closuresToForget(java.time.Instant before) {
+        var due = Where.of("data->'closure'->>'reopenedAt' is null and (data->'closure'->>'at')::timestamptz < ?"
+                + " and coalesce(data->'closure'->>'forgotten', 'false') = 'false'", before.atOffset(java.time.ZoneOffset.UTC));
+        return customers.acrossBusinesses(due, "(data->'closure'->>'at')::timestamptz, id")
+                .map(l -> l.stream().map(o -> new Closing(o.tenant(), new CustomerId(java.util.UUID.fromString(o.document().data().id)))).toList());
+    }
+
     /** Creates or updates a customer together with its subscriptions, which are not part of {@link Customer.State}. */
     @Override
     public Uni<CustomerId> save(Entity<Customer, CustomerId, Customer.State> entity) {

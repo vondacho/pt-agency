@@ -16,9 +16,12 @@ import java.util.UUID;
  * @param trainingTold    pta-training erased their health answers
  * @param mailed          the e-mail left, or has no use any more
  * @param triedAt         when it was last tried to tell them
+ * @param erasedAt        when who they were was erased, long after; null until then
+ * @param forgotten       the same is done everywhere: on what they offered, in pta-booking and in pta-training
  */
+@lombok.Builder(builderClassName = "Builder", toBuilder = true)
 public record Closure(Instant at, By by, Instant reopenedAt, List<Lost> cancelled, boolean bookingTold, boolean trainingTold,
-                      boolean mailed, Instant triedAt) {
+                      boolean mailed, Instant triedAt, Instant erasedAt, boolean forgotten) {
 
     public enum By {CLIENT, OWNER}
 
@@ -51,7 +54,7 @@ public record Closure(Instant at, By by, Instant reopenedAt, List<Lost> cancelle
     }
 
     public static Closure of(By by, Instant at) {
-        return new Closure(at, by, null, List.of(), false, false, false, null);
+        return builder().at(at).by(by).build();
     }
 
     public boolean closed() {
@@ -77,22 +80,31 @@ public record Closure(Instant at, By by, Instant reopenedAt, List<Lost> cancelle
     }
 
     public Closure reopened(Instant now) {
-        return new Closure(at, by, now, cancelled, bookingTold, trainingTold, mailed, triedAt);
+        return toBuilder().reopenedAt(now).build();
     }
 
     public Closure trying(Instant now) {
-        return new Closure(at, by, reopenedAt, cancelled, bookingTold, trainingTold, mailed, now);
+        return toBuilder().triedAt(now).build();
     }
 
     public Closure bookingKnows(List<Lost> cancelled) {
-        return new Closure(at, by, reopenedAt, cancelled, true, trainingTold, mailed, triedAt);
+        return toBuilder().cancelled(cancelled).bookingTold(true).build();
     }
 
     public Closure trainingKnows() {
-        return new Closure(at, by, reopenedAt, cancelled, bookingTold, true, mailed, triedAt);
+        return toBuilder().trainingTold(true).build();
     }
 
     public Closure customerKnows() {
-        return new Closure(at, by, reopenedAt, cancelled, bookingTold, trainingTold, true, triedAt);
+        return toBuilder().mailed(true).build();
+    }
+
+    /** Nobody is written to any more. */
+    public Closure erased(Instant now) {
+        return toBuilder().erasedAt(now).mailed(true).build();
+    }
+
+    public Closure forgottenEverywhere() {
+        return toBuilder().forgotten(true).build();
     }
 }

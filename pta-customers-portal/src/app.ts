@@ -4,7 +4,7 @@ import {
 } from '@pta/portal-kit';
 import { ZitadelAccounts } from './accounts.ts';
 import { Brand } from './brand.ts';
-import { closedBy, closureRoutes, openAccountsOnly } from './closure.ts';
+import { closingOf, closureRoutes, openAccountsOnly } from './closure.ts';
 import type { Config } from './config.ts';
 import { acceptGift, giftRoutes } from './gifts.ts';
 import { rewardRoutes } from './rewards.ts';
@@ -67,26 +67,30 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
     const id = participant.id();
     if (!id) return void res.json({ authenticated: true, name: participant.displayName(), linked: false, newcomer: true });
     // pta-customer not answering: offered anyway, its rule refuses the trial to who has been a customer
-    const [newcomer, closed] = await Promise.all([
+    const [newcomer, closing] = await Promise.all([
       services.customer.get<Json>(`/customers/${id}/purchases/newcomer`, services.of(req)).then((n) => n.newcomer === true, () => true),
-      closedBy(services, req, id),
+      closingOf(services, req, id).catch(() => undefined),
     ]);
+    // forgotten since: they come back as anyone new
+    if (closing?.erased) return void res.json({ authenticated: true, name: participant.displayName(), linked: false, newcomer: true });
     // a closed account is nobody's here until it is opened again: no space, no booking, no shop
-    if (closed) return void res.json({ authenticated: true, name: participant.displayName(), linked: false, closed, newcomer: false });
+    if (closing) return void res.json({ authenticated: true, name: participant.displayName(), linked: false, closed: closing.by, newcomer: false });
     res.json({ authenticated: true, name: participant.displayName(), linked: true, newcomer });
   });
 
   /**
    * The sign-up of a participant, after creating an account and checking its e-mail at the identity provider: the
    * profile pta-customer needs, then the account linked to the participant. A customer the business already knows by
-   * this (verified) e-mail is linked rather than created again. With an invitation, a new one gets their free pass; with a
+   * this (verified) e-mail is linked rather than created again; who was forgotten, long after closing their account,
+   * signs up as anyone new. With an invitation, a new one gets their free pass; with a
    * gift, anyone gets it.
    */
   api.post('/me/participant', async (req, res) => {
     const participant = await participantOf(req, res);
     if (!participant.signedIn) throw problem(401, 'Please sign in.');
     requireSpa(req);
-    if (participant.id()) throw refused(409, 'AlreadyLinked');
+    const former = participant.id();
+    if (former && !(await closingOf(services, req, former).catch(() => undefined))?.erased) throw refused(409, 'AlreadyLinked');
     const email = participant.email();
     if (!email) throw refused(403, 'NoEmail');
     if (!participant.emailVerified()) throw refused(403, 'EmailNotConfirmed');

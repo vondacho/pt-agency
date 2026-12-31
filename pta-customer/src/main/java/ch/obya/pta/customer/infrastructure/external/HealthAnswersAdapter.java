@@ -21,7 +21,7 @@ import ch.obya.pta.customer.application.HealthAnswers;
 import ch.obya.pta.customer.domain.util.CustomerProblem;
 import ch.obya.pta.customer.domain.vo.CustomerId;
 
-/** A client's training profile, in pta-training: this one address, which reads nothing. */
+/** A client's training profile, in pta-training: these addresses alone, which read nothing. */
 @ApplicationScoped
 public class HealthAnswersAdapter implements HealthAnswers {
 
@@ -34,15 +34,25 @@ public class HealthAnswersAdapter implements HealthAnswers {
                 .onFailure().transform(f -> CustomerProblem.ServiceUnavailable.toException("pta-training", f.getMessage()).get());
     }
 
+    @Override
+    public Uni<Void> forget(CustomerId id) {
+        return client.forget(id.id()).onFailure().transform(f -> CustomerProblem.ServiceUnavailable.toException("pta-training", f.getMessage()).get());
+    }
+
     public record Closing(Instant before) {
     }
 
-    @Path("/customers/{id}/closure")
+    @Path("/customers/{id}")
     @RegisterClientHeaders(TenantHeadersFactory.class)
     @RegisterRestClient(configKey = "training")
     @RegisterProvider(CallerSignature.class)
     public interface TrainingClient {
         @POST
+        @Path("/closure")
         Uni<Void> close(@RestPath UUID id, Closing closing);
+
+        @POST
+        @Path("/erasure")
+        Uni<Void> forget(@RestPath UUID id);
     }
 }

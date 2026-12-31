@@ -48,3 +48,16 @@ Then('she reads {string}, and neither her name nor her e-mail address', (former:
   Wait.until(Text.of(Title()), equals(former)),
   Ensure.that(ThePage(), not(includes('Rossi'))),
   Ensure.that(ThePage(), not(includes('emma@example.ch')))));
+
+When(/^(Fabien) looks at the closed accounts$/, (person: string) => actorCalled(person).attemptsTo(
+  LookAtTheClients(),
+  Click.on(PageElement.located(By.css('input[name=closed]')).describedAs('"Closed accounts"')),
+  Wait.until(TheClients(), contain('Rossi Emma'))));
+Then('he finds a {string} among them', (former: string) => they(Ensure.that(TheClients(), contain(former))));
+When('he looks at the former client', () => they(
+  Click.on(PageElement.located(By.cssContainingText('table.list tbody a', 'Former client')).describedAs('the former client')),
+  Wait.until(Text.of(Title()), equals('Former client'))));
+Then('he reads that who they were is erased, and still the card they had, 7 of its 10 sessions used', () => they(
+  Ensure.that(ThePage(), includes('who they were is erased for good')),
+  Ensure.that(ThePage(), includes('7 / 10'))));
+Then('he cannot open the account again', () => they(Ensure.that(Button('Open the account again'), not(isPresent()))));

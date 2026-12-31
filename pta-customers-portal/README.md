@@ -47,7 +47,8 @@ shown as such. What the business sells to other businesses only is not in the sh
 **Closing one's account** (`/me/close`, from the profile): the participant reads what they lose, then closes their account in
 the business (`GET|POST|DELETE /api/me/closure`). `GET /api/me` then says `closed`, and by whom; the site shows how to open
 it again in place of My space, unless the business closed it, and any other change is refused (409 `AccountClosed`): an
-old tab cannot send health answers again.
+old tab cannot send health answers again. Two years later nobody knows them any more: they sign up as anyone new, and the new
+client replaces the old one on their account.
 
 **Signing in**: the platform's one sign-in, in the colours of the business: the sign-in pages know it by the host the
 site comes back to (pta-portal-kit's `SignIn`) and show its name, logo, colours, site and languages (see
