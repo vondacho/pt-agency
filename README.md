@@ -115,8 +115,8 @@ JetStream ([ADR 0009](docs/architecture/0009-nats-jetstream-events.md)); in test
 NATS. Tables and indexes are versioned Liquibase changesets in each module's
 `src/main/resources/db/postgresql/changelog.yaml`. Seed data (sessions, articles, customers), dated from today, is
 written again at each start in dev and test by each module's `infrastructure/data/DevSeed.java`, through its
-repositories. The MongoDB adapters are kept for later, out of the default build: `mvn verify -Pmongodb` builds and tests
-a service on MongoDB (see pta-storage's README).
+repositories. The MongoDB adapters are kept for later, out of the default build and no longer all up to date: `mvn verify
+-Pmongodb` builds and tests a service on MongoDB (see pta-storage's README).
 
 `mvn verify` runs the unit and component tests (surefire, `*Test`), then the integration tests (failsafe, `*IT`): a
 `@QuarkusIntegrationTest` runs against the packaged application with its `prod` profile and PostgreSQL from Dev Services.

@@ -53,6 +53,10 @@ script.
 
 ## MongoDB, kept for later
 
+GitHub does not run these tests. Run by hand on 31 December 2026: pta-tenant passes; pta-shopping too, but for files over
+16 MB, more than a MongoDB document holds; pta-booking no longer compiles, its sessions being saved with their events; in
+pta-customer, pta-invoicing and pta-training the tests do not start, some of them asking for PostgreSQL directly.
+
 Each service keeps its MongoDB adapters (`Mongo*.java`, `db/changelog.yaml`), out of the default build. The Maven
 profile `mongodb` builds them instead of the PostgreSQL ones and runs the tests on MongoDB:
 
