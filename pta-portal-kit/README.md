@@ -53,4 +53,5 @@ source: each portal's build bundles it.
 ## Commands
 
 The portals' `package.json` run them: `pta-portal-dev <ng port>` (the server with `tsx watch` in front of `ng serve`)
-and `pta-portal-build` (esbuild: `dist/server.mjs`, one file). In the kit: `npm test -w pta-portal-kit`.
+and `pta-portal-build` (esbuild: `dist/server.mjs`, one file, which is then started once on its own, as in the image: the build
+fails if it does not start). In the kit: `npm test -w pta-portal-kit`.
