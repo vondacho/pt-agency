@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What clients paid · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../payments/index.html">Payments</a></li><li><span aria-current="page">What clients paid</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The back office</span></p><h1>What clients paid</h1>
+<p class="about">The owner reads on one page what was paid online, and what was given back.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The owner sees every payment made online, the latest first</p><ul><li><a href="#payments-and-refunds">Payments and refunds</a></li><li><a href="#from-a-payment-to-the-client">From a payment to the client</a></li><li><a href="#nothing-paid-yet">Nothing paid yet</a></li></ul><p>The business's money is its owner's</p><ul><li><a href="#the-staff">The staff</a></li></ul><p>What cannot be read is said</p><ul><li><a href="#the-payments-cannot-be-read">The payments cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The owner sees every payment made online, the latest first</h2>
+<section class="scenario" id="payments-and-refunds"><h3><a href="#payments-and-refunds">Payments and refunds</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien looks at the payments</p></li><li><p><b>Then</b> he sees what was paid:</p><div class="wide" tabindex="0"><table class="data"><tbody><tr><td>paid</td><td>by</td><td>for</td><td>amount</td><td>state</td></tr><tr><td>5 Dec 2026</td><td>Alice Martin</td><td>10-session group card</td><td>CHF 220.00</td><td>Paid</td></tr><tr><td>4 Dec 2026</td><td>Nora Fischer</td><td>Personal training</td><td>CHF 90.00</td><td>Refunded 4 Dec 2026</td></tr><tr><td>3 Dec 2026</td><td>Alice Martin</td><td>Monthly group pass</td><td>CHF 139.00</td><td>Being refunded</td></tr><tr><td>2 Dec 2026</td><td>Lucia Núñez</td><td>Mobility at home, on video</td><td>CHF 49.00</td><td>Paid</td></tr><tr><td>1 Dec 2026</td><td>A member of the team</td><td>10-session group card</td><td>CHF 220.00</td><td>Paid</td></tr></tbody></table></div></li></ol></section>
+<section class="scenario" id="from-a-payment-to-the-client"><h3><a href="#from-a-payment-to-the-client">From a payment to the client</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien looks at the payments</p></li><li><p><b>When</b> he opens the client who paid for the group card</p></li><li><p><b>Then</b> he is on Alice Martin's page</p></li></ol></section>
+<section class="scenario" id="nothing-paid-yet"><h3><a href="#nothing-paid-yet">Nothing paid yet</a></h3>
+<ol class="steps"><li><p><b>Given</b> nobody has paid online yet</p></li><li><p><b>When</b> Fabien looks at the payments</p></li><li><p><b>Then</b> he reads that no payment was made online yet</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The business's money is its owner's</h2>
+<section class="scenario" id="the-staff"><h3><a href="#the-staff">The staff</a></h3>
+<ol class="steps"><li><p><b>When</b> Dana looks at the payments</p></li><li><p><b>Then</b> she reads whether clients can pay online, and no payment</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What cannot be read is said</h2>
+<section class="scenario" id="the-payments-cannot-be-read"><h3><a href="#the-payments-cannot-be-read">The payments cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the payments cannot be read</p></li><li><p><b>When</b> Fabien looks at the payments</p></li><li><p><b>Then</b> he is told that they are unavailable, not that there are none</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backoffice-portal/features/payments/see-payments.feature">pta-backoffice-portal/features/payments/see-payments.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

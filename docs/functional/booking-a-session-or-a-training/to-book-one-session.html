@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To book one session · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../booking-a-session-or-a-training/index.html">Booking a session or a training</a></li><li><span aria-current="page">To book one session</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: bookings</span></p><h1>To book one session</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>A participant with one subscription can book a session</p><ul><li><a href="#one-participant-books-one-private-session">One participant books one private session</a></li><li><a href="#one-participant-books-one-small-group-session">One participant books one small group session</a></li><li><a href="#two-participants-book-one-small-group-session">Two participants book one small group session</a></li><li><a href="#two-participants-book-one-private-session">Two participants book one private session</a></li><li><a href="#first-of-two-participants-cancels-his-booking">First of two participants cancels his booking</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> A participant with one subscription can book a session</h2>
+<section class="scenario" id="one-participant-books-one-private-session"><h3><a href="#one-participant-books-one-private-session">One participant books one private session</a></h3>
+<ol class="steps"><li><p><b>Given</b> one participant p with one yearly subscription su</p></li><li><p><b>And</b> one private session ps</p></li><li><p><b>When</b> p books ps using su</p></li><li><p><b>Then</b> ps has one booking for p with status DONE</p></li></ol></section>
+<section class="scenario" id="one-participant-books-one-small-group-session"><h3><a href="#one-participant-books-one-small-group-session">One participant books one small group session</a></h3>
+<ol class="steps"><li><p><b>Given</b> one participant p with one yearly subscription su</p></li><li><p><b>And</b> one small group session ps</p></li><li><p><b>When</b> p books ps using su</p></li><li><p><b>Then</b> ps has one booking for p with status PREBOOKED</p></li></ol></section>
+<section class="scenario" id="two-participants-book-one-small-group-session"><h3><a href="#two-participants-book-one-small-group-session">Two participants book one small group session</a></h3>
+<ol class="steps"><li><p><b>Given</b> one participant p1 with one yearly subscription su1</p></li><li><p><b>And</b> one participant p2 with one yearly subscription su2</p></li><li><p><b>And</b> one small group session ps</p></li><li><p><b>When</b> p1 books ps using su1</p></li><li><p><b>And</b> p2 books ps using su2</p></li><li><p><b>Then</b> ps has one booking for p1 with status DONE</p></li><li><p><b>And</b> ps has one booking for p2 with status DONE</p></li></ol></section>
+<section class="scenario" id="two-participants-book-one-private-session"><h3><a href="#two-participants-book-one-private-session">Two participants book one private session</a></h3>
+<ol class="steps"><li><p><b>Given</b> one participant p1 with one yearly subscription su1</p></li><li><p><b>And</b> one participant p2 with one yearly subscription su2</p></li><li><p><b>And</b> one private session ps</p></li><li><p><b>When</b> p1 books ps using su1</p></li><li><p><b>And</b> p2 books ps using su2</p></li><li><p><b>Then</b> ps has one booking for p1 with status DONE</p></li><li><p><b>And</b> ps has one booking for p2 with status WAITING</p></li></ol></section>
+<section class="scenario" id="first-of-two-participants-cancels-his-booking"><h3><a href="#first-of-two-participants-cancels-his-booking">First of two participants cancels his booking</a></h3>
+<ol class="steps"><li><p><b>Given</b> one participant p1 with one yearly subscription su1</p></li><li><p><b>And</b> one participant p2 with one yearly subscription su2</p></li><li><p><b>And</b> one private session ps</p></li><li><p><b>When</b> p1 books ps using su1</p></li><li><p><b>And</b> p2 books ps using su2</p></li><li><p><b>And</b> p1 cancels his booking for ps</p></li><li><p><b>Then</b> ps has no booking for p1</p></li><li><p><b>And</b> ps has one booking for p2 with status DONE</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-booking/src/test/resources/book-session.feature">pta-booking/src/test/resources/book-session.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

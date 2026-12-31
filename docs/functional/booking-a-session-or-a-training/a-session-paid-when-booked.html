@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A session paid when booked · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../booking-a-session-or-a-training/index.html">Booking a session or a training</a></li><li><span aria-current="page">A session paid when booked</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: payments</span></p><h1>A session paid when booked</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#the-payment-books-the-session">The payment books the session</a></li><li><a href="#he-gives-up">He gives up</a></li><li><a href="#the-slot-was-lost-meanwhile">The slot was lost meanwhile</a></li><li><a href="#the-session-is-cancelled-in-time">The session is cancelled in time</a></li><li><a href="#stripe-is-down-for-hours-when-the-session-is-cancelled">Stripe is down for hours when the session is cancelled</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="the-payment-books-the-session"><h3><a href="#the-payment-books-the-session">The payment books the session</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob went to pay for a personal training</p></li><li><p><b>When</b> his payment is received</p></li><li><p><b>Then</b> his session is booked</p></li></ol></section>
+<section class="scenario" id="he-gives-up"><h3><a href="#he-gives-up">He gives up</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob went to pay for a personal training</p></li><li><p><b>When</b> he leaves without paying</p></li><li><p><b>Then</b> the slot is free again</p></li></ol></section>
+<section class="scenario" id="the-slot-was-lost-meanwhile"><h3><a href="#the-slot-was-lost-meanwhile">The slot was lost meanwhile</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob went to pay for a personal training</p></li><li><p><b>But</b> someone else got the slot</p></li><li><p><b>When</b> his payment is received</p></li><li><p><b>Then</b> his payment is refunded</p></li></ol></section>
+<section class="scenario" id="the-session-is-cancelled-in-time"><h3><a href="#the-session-is-cancelled-in-time">The session is cancelled in time</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob paid for a personal training</p></li><li><p><b>When</b> its cancellation is announced twice</p></li><li><p><b>Then</b> his payment is refunded, once</p></li></ol></section>
+<section class="scenario" id="stripe-is-down-for-hours-when-the-session-is-cancelled"><h3><a href="#stripe-is-down-for-hours-when-the-session-is-cancelled">Stripe is down for hours when the session is cancelled</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob paid for a personal training</p></li><li><p><b>And</b> Stripe does not answer</p></li><li><p><b>When</b> its cancellation is announced</p></li><li><p><b>Then</b> the business reads that his payment is being refunded</p></li><li><p><b>And</b> his payment is refunded, once, when Stripe answers again</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-invoicing/src/test/resources/features/payments/session.feature">pta-invoicing/src/test/resources/features/payments/session.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

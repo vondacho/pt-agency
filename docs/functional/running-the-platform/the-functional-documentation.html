@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The functional documentation · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../running-the-platform/index.html">Running the platform</a></li><li><span aria-current="page">The functional documentation</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The documentation</span></p><h1>The functional documentation</h1>
+<p class="about">For whoever wants to know what the platform does: every scenario, by capability, on pages to read in a browser. They are made from the scenarios themselves.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>It says what the scenarios say</p><ul><li><a href="#a-capability-brings-together-what-several-parts-do">A capability brings together what several parts do</a></li><li><a href="#a-feature-as-it-is-written">A feature, as it is written</a></li><li><a href="#looking-for-something">Looking for something</a></li></ul><p>It can be read anywhere</p><ul><li><a href="#without-the-internet">Without the Internet</a></li><li><a href="#on-a-phone">On a phone</a></li></ul><p>It is never behind</p><ul><li><a href="#a-new-feature-placed-nowhere">A new feature placed nowhere</a></li><li><a href="#a-feature-that-is-gone">A feature that is gone</a></li><li><a href="#a-scenario-changed-not-the-documentation">A scenario changed, not the documentation</a></li><li><a href="#nothing-changed">Nothing changed</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> It says what the scenarios say</h2>
+<section class="scenario" id="a-capability-brings-together-what-several-parts-do"><h3><a href="#a-capability-brings-together-what-several-parts-do">A capability brings together what several parts do</a></h3>
+<ol class="steps"><li><p><b>Given</b> clients book on the site, and the bookings' service keeps their bookings</p></li><li><p><b>And</b> both are placed under &quot;Booking sessions&quot;</p></li><li><p><b>When</b> the documentation is made</p></li><li><p><b>Then</b> its first page lists &quot;Booking sessions&quot;, with 2 features and 3 scenarios</p></li><li><p><b>And</b> the page of &quot;Booking sessions&quot; leads to both, and says where each happens</p></li></ol></section>
+<section class="scenario" id="a-feature-as-it-is-written"><h3><a href="#a-feature-as-it-is-written">A feature, as it is written</a></h3>
+<ol class="steps"><li><p><b>Given</b> a feature with an introduction, rules, a background, a table and examples</p></li><li><p><b>When</b> the documentation is made</p></li><li><p><b>Then</b> its page shows all of them, in their order</p></li><li><p><b>And</b> it leads to the file it comes from</p></li></ol></section>
+<section class="scenario" id="looking-for-something"><h3><a href="#looking-for-something">Looking for something</a></h3>
+<ol class="steps"><li><p><b>Given</b> clients book on the site, and the bookings' service keeps their bookings</p></li><li><p><b>When</b> a reader looks for &quot;waiting list&quot; among all the scenarios</p></li><li><p><b>Then</b> only the scenarios that speak of it are left</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> It can be read anywhere</h2>
+<section class="scenario" id="without-the-internet"><h3><a href="#without-the-internet">Without the Internet</a></h3>
+<ol class="steps"><li><p><b>Given</b> clients book on the site, and the bookings' service keeps their bookings</p></li><li><p><b>When</b> it is opened on a computer that is offline</p></li><li><p><b>Then</b> every link leads to a page that is there, and nothing was asked from the Internet</p></li></ol></section>
+<section class="scenario" id="on-a-phone"><h3><a href="#on-a-phone">On a phone</a></h3>
+<ol class="steps"><li><p><b>Given</b> a feature with an introduction, rules, a background, a table and examples</p></li><li><p><b>When</b> it is opened on a phone</p></li><li><p><b>Then</b> every page fits its screen</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> It is never behind</h2>
+<section class="scenario" id="a-new-feature-placed-nowhere"><h3><a href="#a-new-feature-placed-nowhere">A new feature placed nowhere</a></h3>
+<ol class="steps"><li><p><b>Given</b> a feature that is under no capability</p></li><li><p><b>When</b> the documentation is made</p></li><li><p><b>Then</b> it is refused, and the feature is named</p></li></ol></section>
+<section class="scenario" id="a-feature-that-is-gone"><h3><a href="#a-feature-that-is-gone">A feature that is gone</a></h3>
+<ol class="steps"><li><p><b>Given</b> a capability names a feature that no longer exists</p></li><li><p><b>When</b> the documentation is made</p></li><li><p><b>Then</b> it is refused, and the feature is named</p></li></ol></section>
+<section class="scenario" id="a-scenario-changed-not-the-documentation"><h3><a href="#a-scenario-changed-not-the-documentation">A scenario changed, not the documentation</a></h3>
+<ol class="steps"><li><p><b>Given</b> the documentation was made</p></li><li><p><b>When</b> a scenario changes, and the documentation is checked</p></li><li><p><b>Then</b> the pages that are behind are named</p></li></ol></section>
+<section class="scenario" id="nothing-changed"><h3><a href="#nothing-changed">Nothing changed</a></h3>
+<ol class="steps"><li><p><b>Given</b> the documentation was made</p></li><li><p><b>When</b> the documentation is checked</p></li><li><p><b>Then</b> nothing is behind</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-documentation/features/functional-documentation.feature">pta-documentation/features/functional-documentation.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

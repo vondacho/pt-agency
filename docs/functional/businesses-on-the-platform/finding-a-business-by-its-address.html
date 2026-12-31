@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding a business by its address · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../businesses-on-the-platform/index.html">Businesses on the platform</a></li><li><span aria-current="page">Finding a business by its address</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: businesses</span></p><h1>Finding a business by its address</h1>
+<p class="about">Each portal of a business (its site, its back office, its coaches' workspace) has its own addresses.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#each-portal-at-its-own-address">Each portal at its own address</a></li><li><a href="#however-it-is-written">However it is written</a></li><li><a href="#an-unknown-address">An unknown address</a></li><li><a href="#an-address-already-taken">An address already taken</a></li><li><a href="#which-address-is-taken">Which address is taken</a></li><li><a href="#two-at-the-same-moment">Two at the same moment</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="each-portal-at-its-own-address"><h3><a href="#each-portal-at-its-own-address">Each portal at its own address</a></h3>
+<ol class="steps"><li><p><b>Given</b> Studio Nord's site and back office each have an address</p></li><li><p><b>Then</b> each address leads to Studio Nord, for that portal only</p></li></ol></section>
+<section class="scenario" id="however-it-is-written"><h3><a href="#however-it-is-written">However it is written</a></h3>
+<ol class="steps"><li><p><b>Given</b> Studio Nord's site and back office each have an address</p></li><li><p><b>Then</b> its site's address in capitals and with a port leads to Studio Nord too</p></li></ol></section>
+<section class="scenario" id="an-unknown-address"><h3><a href="#an-unknown-address">An unknown address</a></h3>
+<ol class="steps"><li><p><b>Then</b> no business is found at an unknown address</p></li></ol></section>
+<section class="scenario" id="an-address-already-taken"><h3><a href="#an-address-already-taken">An address already taken</a></h3>
+<ol class="steps"><li><p><b>Given</b> Studio Nord's site and back office each have an address</p></li><li><p><b>When</b> Olga registers &quot;Copycat&quot; at the address of Studio Nord's site</p></li><li><p><b>Then</b> it is refused, and nothing of Copycat is kept</p></li></ol></section>
+<section class="scenario" id="which-address-is-taken"><h3><a href="#which-address-is-taken">Which address is taken</a></h3>
+<ol class="steps"><li><p><b>Given</b> Studio Nord's site and back office each have an address</p></li><li><p><b>When</b> Olga registers &quot;Copycat&quot; with a free address and a taken one</p></li><li><p><b>Then</b> she is told which one is taken</p></li></ol></section>
+<section class="scenario" id="two-at-the-same-moment"><h3><a href="#two-at-the-same-moment">Two at the same moment</a></h3>
+<ol class="steps"><li><p><b>When</b> two businesses ask for the same address at the same moment</p></li><li><p><b>Then</b> only one gets it</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-tenant/src/test/resources/features/registry/addresses.feature">pta-tenant/src/test/resources/features/registry/addresses.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Products collected at the studio · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-shop/index.html">The shop</a></li><li><span aria-current="page">Products collected at the studio</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: payments</span></p><h1>Products collected at the studio</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-paid-product-waits-at-the-studio">A paid product waits at the studio</a></li><li><a href="#it-is-handed-over-once">It is handed over once</a></li><li><a href="#a-product-sold-out-while-being-paid">A product sold out while being paid</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-paid-product-waits-at-the-studio"><h3><a href="#a-paid-product-waits-at-the-studio">A paid product waits at the studio</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for a bottle</p></li><li><p><b>Then</b> the studio has nothing to hand over</p></li><li><p><b>When</b> her payment is received</p></li><li><p><b>Then</b> the bottle waits for her at the studio</p></li></ol></section>
+<section class="scenario" id="it-is-handed-over-once"><h3><a href="#it-is-handed-over-once">It is handed over once</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice's bottle waits at the studio</p></li><li><p><b>When</b> it is handed over to her twice</p></li><li><p><b>Then</b> the first time is kept</p></li><li><p><b>And</b> it waits no more</p></li></ol></section>
+<section class="scenario" id="a-product-sold-out-while-being-paid"><h3><a href="#a-product-sold-out-while-being-paid">A product sold out while being paid</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for a bottle</p></li><li><p><b>But</b> bottles are sold out meanwhile</p></li><li><p><b>When</b> her payment is received</p></li><li><p><b>Then</b> the bottle waits for her at the studio</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-invoicing/src/test/resources/features/payments/products.feature">pta-invoicing/src/test/resources/features/payments/products.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

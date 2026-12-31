@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closing a client's account · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-client-s-space-and-account/index.html">The client’s space and account</a></li><li><span aria-current="page">Closing a client's account</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The back office</span></p><h1>Closing a client's account</h1>
+<p class="about">A client asks at the desk to leave, or the business does not want them back: the owner closes their account. What it changes for them is said first.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>Only the owner closes a client's account</p><ul><li><a href="#fabien-closes-alice-s-account">Fabien closes Alice's account</a></li><li><a href="#he-changes-his-mind">He changes his mind</a></li><li><a href="#dana-is-of-the-staff">Dana is of the staff</a></li></ul><p>What the owner closed, the owner opens again</p><ul><li><a href="#emma-comes-back-to-the-desk">Emma comes back to the desk</a></li></ul><p>Who a former client was is the owner's to know</p><ul><li><a href="#dana-finds-a-former-client">Dana finds a former client</a></li></ul><p>Two years later, who they were is nobody's to know</p><ul><li><a href="#fabien-looks-at-who-left-long-ago">Fabien looks at who left long ago</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> Only the owner closes a client's account</h2>
+<section class="scenario" id="fabien-closes-alice-s-account"><h3><a href="#fabien-closes-alice-s-account">Fabien closes Alice's account</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien is looking at Alice, one of his clients</p></li><li><p><b>When</b> he closes her account</p></li><li><p><b>Then</b> he was told that 2 sessions are cancelled, one of them too late to be given back</p></li><li><p><b>And</b> Alice is no longer among the clients</p></li><li><p><b>And</b> she is among the closed accounts</p></li></ol></section>
+<section class="scenario" id="he-changes-his-mind"><h3><a href="#he-changes-his-mind">He changes his mind</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien is looking at Alice, one of his clients</p></li><li><p><b>When</b> he starts closing her account, then keeps it open</p></li><li><p><b>Then</b> Alice is still among the clients</p></li></ol></section>
+<section class="scenario" id="dana-is-of-the-staff"><h3><a href="#dana-is-of-the-staff">Dana is of the staff</a></h3>
+<ol class="steps"><li><p><b>When</b> Dana looks at Alice, one of the clients</p></li><li><p><b>Then</b> she cannot close her account</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What the owner closed, the owner opens again</h2>
+<section class="scenario" id="emma-comes-back-to-the-desk"><h3><a href="#emma-comes-back-to-the-desk">Emma comes back to the desk</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien is looking at Emma, whose account he closed</p></li><li><p><b>When</b> he opens her account again</p></li><li><p><b>Then</b> he is told that it is open again</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Who a former client was is the owner's to know</h2>
+<section class="scenario" id="dana-finds-a-former-client"><h3><a href="#dana-finds-a-former-client">Dana finds a former client</a></h3>
+<ol class="steps"><li><p><b>When</b> Dana looks at Emma, whose account Fabien closed</p></li><li><p><b>Then</b> she reads &quot;Former client&quot;, and neither her name nor her e-mail address</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Two years later, who they were is nobody's to know</h2>
+<section class="scenario" id="fabien-looks-at-who-left-long-ago"><h3><a href="#fabien-looks-at-who-left-long-ago">Fabien looks at who left long ago</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien looks at the closed accounts</p></li><li><p><b>Then</b> he finds a &quot;Former client&quot; among them</p></li><li><p><b>When</b> he looks at the former client</p></li><li><p><b>Then</b> he reads that who they were is erased, and still the card they had, 7 of its 10 sessions used</p></li><li><p><b>And</b> he cannot open the account again</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backoffice-portal/features/clients/close-an-account.feature">pta-backoffice-portal/features/clients/close-an-account.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

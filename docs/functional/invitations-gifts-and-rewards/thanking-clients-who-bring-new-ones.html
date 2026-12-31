@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thanking clients who bring new ones · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">Thanking clients who bring new ones</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>Thanking clients who bring new ones</h1>
+<p class="about">What a client gets for a new client is the owner's to decide.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>A friend invited brings a free class, once they come</p><ul><li><a href="#the-friend-takes-their-first-class">The friend takes their first class</a></li><li><a href="#the-friend-has-only-registered">The friend has only registered</a></li><li><a href="#the-reward-stays">The reward stays</a></li></ul><p>A gift brings more of what was offered, when it brings a new client</p><ul><li><a href="#a-gift-brings-a-new-client">A gift brings a new client</a></li><li><a href="#the-gift-goes-to-someone-who-is-already-a-client">The gift goes to someone who is already a client</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> A friend invited brings a free class, once they come</h2><section class="scenario background"><h3>Before each scenario</h3><ol class="steps"><li><p><b>Given</b> an invitation gives one Bootcamp class</p></li><li><p><b>And</b> clients may invite</p></li><li><p><b>And</b> the owner rewards invitations</p></li><li><p><b>And</b> Alice invited Carol</p></li><li><p><b>And</b> Carol registers with the link and chooses the Bootcamp class</p></li></ol></section>
+<section class="scenario" id="the-friend-takes-their-first-class"><h3><a href="#the-friend-takes-their-first-class">The friend takes their first class</a></h3>
+<ol class="steps"><li><p><b>When</b> Carol's booking with her free pass is confirmed</p></li><li><p><b>Then</b> Alice may choose one free class</p></li></ol></section>
+<section class="scenario" id="the-friend-has-only-registered"><h3><a href="#the-friend-has-only-registered">The friend has only registered</a></h3>
+<ol class="steps"><li><p><b>Then</b> Alice has earned nothing</p></li></ol></section>
+<section class="scenario" id="the-reward-stays"><h3><a href="#the-reward-stays">The reward stays</a></h3>
+<ol class="steps"><li><p><b>Given</b> Carol's booking with her free pass is confirmed</p></li><li><p><b>When</b> Carol cancels her booking</p></li><li><p><b>Then</b> Alice may choose one free class</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A gift brings more of what was offered, when it brings a new client</h2><section class="scenario background"><h3>Before each scenario</h3><ol class="steps"><li><p><b>Given</b> the owner gives 1 month for each yearly subscription offered</p></li><li><p><b>And</b> Alice has a yearly subscription</p></li><li><p><b>And</b> Alice offers Carol a yearly subscription</p></li><li><p><b>And</b> Alice's payment is received</p></li></ol></section>
+<section class="scenario" id="a-gift-brings-a-new-client"><h3><a href="#a-gift-brings-a-new-client">A gift brings a new client</a></h3>
+<ol class="steps"><li><p><b>When</b> Carol uses it</p></li><li><p><b>Then</b> Alice's own subscription lasts 1 month longer</p></li></ol></section>
+<section class="scenario" id="the-gift-goes-to-someone-who-is-already-a-client"><h3><a href="#the-gift-goes-to-someone-who-is-already-a-client">The gift goes to someone who is already a client</a></h3>
+<ol class="steps"><li><p><b>Given</b> Carol has been a client since last year</p></li><li><p><b>When</b> Carol uses it</p></li><li><p><b>Then</b> Alice has earned nothing</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/newcomers/rewards.feature">pta-customer/src/test/resources/features/newcomers/rewards.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inviting someone new · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">Inviting someone new</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>Inviting someone new</h1>
+<p class="about">A link sent by e-mail lets one person register as a new client, and gives them one free class.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul></ul><p>One link, one new client, one free class</p><ul><li><a href="#a-friend-registers-with-the-link">A friend registers with the link</a></li><li><a href="#the-link-was-already-used">The link was already used</a></li><li><a href="#the-link-is-too-old">The link is too old</a></li><li><a href="#the-catalogue-does-not-answer-when-carol-registers">The catalogue does not answer when Carol registers</a></li></ul><p>The owner decides who invites, and how many</p><ul><li><a href="#clients-may-not-invite">Clients may not invite</a></li><li><a href="#everyone-but-the-owner-has-a-yearly-limit">Everyone but the owner has a yearly limit</a></li></ul><p>Nobody is bothered twice, nor learns who is a client</p><ul><li><a href="#a-client-invites-someone-who-is-a-client-already">A client invites someone who is a client already</a></li><li><a href="#someone-else-has-invited-them">Someone else has invited them</a></li><li><a href="#the-former-invitation-was-cancelled">The former invitation was cancelled</a></li></ul></nav>
+<div class="parts"><section class="part"><section class="scenario background"><h3>Before each scenario</h3><ol class="steps"><li><p><b>Given</b> an invitation gives one Bootcamp class</p></li><li><p><b>And</b> clients may invite</p></li></ol></section>
+</section>
+<section class="part"><h2><span>Rule</span> One link, one new client, one free class</h2>
+<section class="scenario" id="a-friend-registers-with-the-link"><h3><a href="#a-friend-registers-with-the-link">A friend registers with the link</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice invited Carol</p></li><li><p><b>When</b> Carol registers with the link and chooses the Bootcamp class</p></li><li><p><b>Then</b> Carol has one free Bootcamp class, valid one month</p></li></ol></section>
+<section class="scenario" id="the-link-was-already-used"><h3><a href="#the-link-was-already-used">The link was already used</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice invited Carol</p></li><li><p><b>And</b> Carol registers with the link and chooses the Bootcamp class</p></li><li><p><b>When</b> someone else registers with the same link</p></li><li><p><b>Then</b> they get no free pass</p></li></ol></section>
+<section class="scenario" id="the-link-is-too-old"><h3><a href="#the-link-is-too-old">The link is too old</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice invited Carol 31 days ago</p></li><li><p><b>When</b> Carol registers with the link and chooses the Bootcamp class</p></li><li><p><b>Then</b> they get no free pass</p></li></ol></section>
+<section class="scenario" id="the-catalogue-does-not-answer-when-carol-registers"><h3><a href="#the-catalogue-does-not-answer-when-carol-registers">The catalogue does not answer when Carol registers</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice invited Carol</p></li><li><p><b>And</b> the catalogue does not answer in time</p></li><li><p><b>And</b> Carol registers with the link and chooses the Bootcamp class</p></li><li><p><b>When</b> she tries again once it answers</p></li><li><p><b>Then</b> Carol has one free Bootcamp class, valid one month</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The owner decides who invites, and how many</h2>
+<section class="scenario" id="clients-may-not-invite"><h3><a href="#clients-may-not-invite">Clients may not invite</a></h3>
+<ol class="steps"><li><p><b>Given</b> the owner does not let clients invite</p></li><li><p><b>When</b> Alice invites Carol</p></li><li><p><b>Then</b> it is refused</p></li><li><p><b>And</b> Carol receives nothing</p></li></ol></section>
+<section class="scenario" id="everyone-but-the-owner-has-a-yearly-limit"><h3><a href="#everyone-but-the-owner-has-a-yearly-limit">Everyone but the owner has a yearly limit</a></h3>
+<ol class="steps"><li><p><b>Given</b> the limit is 5 people a year</p></li><li><p><b>And</b> <var>who</var> has invited 5 people this year</p></li><li><p><b>When</b> <var>who</var> invites one more</p></li><li><p><b>Then</b> it is <var>answer</var></p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>who</th><th>answer</th></tr></thead><tbody><tr><td>a client</td><td>refused</td></tr><tr><td>a coach</td><td>refused</td></tr><tr><td>the staff</td><td>refused</td></tr><tr><td>the owner</td><td>sent</td></tr></tbody></table></div></div></section></section>
+<section class="part"><h2><span>Rule</span> Nobody is bothered twice, nor learns who is a client</h2>
+<section class="scenario" id="a-client-invites-someone-who-is-a-client-already"><h3><a href="#a-client-invites-someone-who-is-a-client-already">A client invites someone who is a client already</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob is a client</p></li><li><p><b>When</b> Alice invites Bob</p></li><li><p><b>Then</b> she is told this address can't be invited, and not why</p></li></ol></section>
+<section class="scenario" id="someone-else-has-invited-them"><h3><a href="#someone-else-has-invited-them">Someone else has invited them</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob invited Carol</p></li><li><p><b>When</b> Alice invites Carol</p></li><li><p><b>Then</b> she is told this address can't be invited, and not why</p></li></ol></section>
+<section class="scenario" id="the-former-invitation-was-cancelled"><h3><a href="#the-former-invitation-was-cancelled">The former invitation was cancelled</a></h3>
+<ol class="steps"><li><p><b>Given</b> the owner invited Carol, then cancelled the invitation</p></li><li><p><b>When</b> Alice invites Carol</p></li><li><p><b>Then</b> it is sent</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/newcomers/invite.feature">pta-customer/src/test/resources/features/newcomers/invite.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

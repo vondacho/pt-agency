@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adding someone to the team · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-team/index.html">The team</a></li><li><span aria-current="page">Adding someone to the team</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The back office</span></p><h1>Adding someone to the team</h1>
+<p class="about">Fabien owns the business. He adds who coaches for him, and who runs the back office with him. Lucia already coaches, in her own business.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>One name, one e-mail address, one role at least</p><ul><li><a href="#a-new-coach">A new coach</a></li><li><a href="#a-new-member-of-the-staff">A new member of the staff</a></li><li><a href="#both-at-once">Both at once</a></li><li><a href="#something-is-missing">Something is missing</a></li><li><a href="#no-role">No role</a></li></ul><p>Who works elsewhere already keeps what they have there, and the owner is not told</p><ul><li><a href="#a-coach-of-another-business">A coach of another business</a></li><li><a href="#nothing-tells-where-else-they-work-nor-who-they-are-there">Nothing tells where else they work, nor who they are there</a></li><li><a href="#an-address-somebody-registered-and-never-confirmed">An address somebody registered, and never confirmed</a></li></ul><p>Nobody is there twice</p><ul><li><a href="#someone-of-the-team-already">Someone of the team already</a></li><li><a href="#an-instructor-who-had-no-access">An instructor who had no access</a></li><li><a href="#it-stops-halfway">It stops halfway</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> One name, one e-mail address, one role at least</h2>
+<section class="scenario" id="a-new-coach"><h3><a href="#a-new-coach">A new coach</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien adds Nina Keller, nina@example.ch, as a coach</p></li><li><p><b>Then</b> he reads that Nina Keller is in the team, and was sent an e-mail</p></li><li><p><b>And</b> Nina Keller is a coach, and has not accepted yet</p></li><li><p><b>And</b> Nina Keller has been invited to choose her password</p></li><li><p><b>And</b> Nina Keller is an instructor who can be given sessions</p></li></ol></section>
+<section class="scenario" id="a-new-member-of-the-staff"><h3><a href="#a-new-member-of-the-staff">A new member of the staff</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien adds Sam Weber, sam@example.ch, as staff</p></li><li><p><b>Then</b> Sam Weber is of the staff, and has not accepted yet</p></li><li><p><b>And</b> Sam Weber is not an instructor</p></li></ol></section>
+<section class="scenario" id="both-at-once"><h3><a href="#both-at-once">Both at once</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien adds Nina Keller, nina@example.ch, as a coach and as staff</p></li><li><p><b>Then</b> Nina Keller is a coach and of the staff, and has not accepted yet</p></li></ol></section>
+<section class="scenario" id="something-is-missing"><h3><a href="#something-is-missing">Something is missing</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien fills in &quot;<var>first name</var>&quot;, &quot;<var>last name</var>&quot; and &quot;<var>address</var>&quot;, as a coach</p></li><li><p><b>Then</b> he is told &quot;<var>refusal</var>&quot;</p></li><li><p><b>And</b> what he wrote is still there: &quot;<var>first name</var>&quot;, &quot;<var>last name</var>&quot; and &quot;<var>address</var>&quot;</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>first name</th><th>last name</th><th>address</th><th>refusal</th></tr></thead><tbody><tr><td>Nina</td><td></td><td>nina@example.ch</td><td>Please give their first and last name, without signs such as / or @.</td></tr><tr><td>Nina</td><td>Keller</td><td>nina.example.ch</td><td>This is not a valid e-mail address.</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="no-role"><h3><a href="#no-role">No role</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien fills in &quot;Nina&quot;, &quot;Keller&quot; and &quot;nina@example.ch&quot;, as nothing</p></li><li><p><b>Then</b> he is told &quot;Please choose at least one: coach or staff.&quot;</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Who works elsewhere already keeps what they have there, and the owner is not told</h2>
+<section class="scenario" id="a-coach-of-another-business"><h3><a href="#a-coach-of-another-business">A coach of another business</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien adds Lu Nunez, lucia@example.ch, as a coach</p></li><li><p><b>Then</b> he reads that Lu Nunez is in the team, and was sent an e-mail</p></li><li><p><b>And</b> Lu Nunez is a coach</p></li><li><p><b>And</b> Lucia still owns and coaches in her own business, with the same password</p></li></ol></section>
+<section class="scenario" id="nothing-tells-where-else-they-work-nor-who-they-are-there"><h3><a href="#nothing-tells-where-else-they-work-nor-who-they-are-there">Nothing tells where else they work, nor who they are there</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien adds Lu Nunez, lucia@example.ch, as a coach</p></li><li><p><b>Then</b> the page speaks of Lu Nunez, not of Lucia Núñez nor of her business</p></li></ol></section>
+<section class="scenario" id="an-address-somebody-registered-and-never-confirmed"><h3><a href="#an-address-somebody-registered-and-never-confirmed">An address somebody registered, and never confirmed</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien adds Eve Moser, eve@example.ch, as staff</p></li><li><p><b>Then</b> he is told that Eve first has to confirm her address</p></li><li><p><b>And</b> Eve Moser is not in the team</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Nobody is there twice</h2>
+<section class="scenario" id="someone-of-the-team-already"><h3><a href="#someone-of-the-team-already">Someone of the team already</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien adds Marco Rossi, marco@example.ch, as a coach</p></li><li><p><b>Then</b> he is told that this person is in the team already</p></li><li><p><b>And</b> Marco Rossi is there once</p></li></ol></section>
+<section class="scenario" id="an-instructor-who-had-no-access"><h3><a href="#an-instructor-who-had-no-access">An instructor who had no access</a></h3>
+<ol class="steps"><li><p><b>Given</b> Tom Frei leads sessions, and cannot sign in</p></li><li><p><b>When</b> Fabien gives him access with tom@example.ch</p></li><li><p><b>Then</b> Tom Frei is a coach, and has not accepted yet</p></li><li><p><b>And</b> Tom Frei is still the same instructor, with his sessions and his ratings</p></li></ol></section>
+<section class="scenario" id="it-stops-halfway"><h3><a href="#it-stops-halfway">It stops halfway</a></h3>
+<ol class="steps"><li><p><b>Given</b> instructors cannot be added for now</p></li><li><p><b>When</b> Fabien adds Nina Keller, nina@example.ch, as a coach</p></li><li><p><b>Then</b> he is told that it was not finished</p></li><li><p><b>When</b> instructors can be added again, and he tries again</p></li><li><p><b>Then</b> Nina Keller is a coach, and has not accepted yet</p></li><li><p><b>And</b> Nina Keller is there once</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backoffice-portal/features/team/add-someone.feature">pta-backoffice-portal/features/team/add-someone.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital products · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-shop/index.html">The shop</a></li><li><span aria-current="page">Digital products</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: shop</span></p><h1>Digital products</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#files-and-videos-in-order">Files and videos, in order</a></li><li><a href="#a-file-is-not-what-it-claims">A file is not what it claims</a></li><li><a href="#a-file-is-too-large">A file is too large</a></li><li><a href="#something-is-taken-off">Something is taken off</a></li><li><a href="#two-videos-are-added-at-the-same-time">Two videos are added at the same time</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="files-and-videos-in-order"><h3><a href="#files-and-videos-in-order">Files and videos, in order</a></h3>
+<ol class="steps"><li><p><b>Given</b> a digital product</p></li><li><p><b>When</b> Lucia adds a PDF, then a link to a video</p></li><li><p><b>Then</b> it holds the PDF, then the video</p></li></ol></section>
+<section class="scenario" id="a-file-is-not-what-it-claims"><h3><a href="#a-file-is-not-what-it-claims">A file is not what it claims</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia adds a web page named &quot;plan.pdf&quot;</p></li><li><p><b>Then</b> it is refused</p></li></ol></section>
+<section class="scenario" id="a-file-is-too-large"><h3><a href="#a-file-is-too-large">A file is too large</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia adds a video of more than 25 MB</p></li><li><p><b>Then</b> it is refused</p></li></ol></section>
+<section class="scenario" id="something-is-taken-off"><h3><a href="#something-is-taken-off">Something is taken off</a></h3>
+<ol class="steps"><li><p><b>Given</b> a digital product holding a PDF and a video</p></li><li><p><b>When</b> Lucia takes the PDF off</p></li><li><p><b>Then</b> it holds the video only</p></li><li><p><b>And</b> the PDF can no longer be opened</p></li></ol></section>
+<section class="scenario" id="two-videos-are-added-at-the-same-time"><h3><a href="#two-videos-are-added-at-the-same-time">Two videos are added at the same time</a></h3>
+<ol class="steps"><li><p><b>Given</b> a digital product</p></li><li><p><b>When</b> Lucia and her assistant each add a video at the same time</p></li><li><p><b>Then</b> it holds both videos</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-shopping/src/test/resources/features/catalogue/digital-products.feature">pta-shopping/src/test/resources/features/catalogue/digital-products.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

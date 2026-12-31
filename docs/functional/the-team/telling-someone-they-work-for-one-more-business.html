@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telling someone they work for one more business · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-team/index.html">The team</a></li><li><span aria-current="page">Telling someone they work for one more business</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>Telling someone they work for one more business</h1>
+<p class="about">Who is new to the platform is invited by the sign-in. Who has an account already is told by the business: nothing else changes for them.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-coach-of-another-business">A coach of another business</a></li><li><a href="#the-demonstration-business-writes-to-nobody">The demonstration business writes to nobody</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-coach-of-another-business"><h3><a href="#a-coach-of-another-business">A coach of another business</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien adds Lucia to his team as a coach</p></li><li><p><b>Then</b> she reads that she coaches for him from now on, with her usual password</p></li><li><p><b>And</b> the answer she writes goes to Fabien's business</p></li></ol></section>
+<section class="scenario" id="the-demonstration-business-writes-to-nobody"><h3><a href="#the-demonstration-business-writes-to-nobody">The demonstration business writes to nobody</a></h3>
+<ol class="steps"><li><p><b>When</b> the demonstration business adds someone to its team</p></li><li><p><b>Then</b> nothing is sent</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/team/welcome.feature">pta-customer/src/test/resources/features/team/welcome.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

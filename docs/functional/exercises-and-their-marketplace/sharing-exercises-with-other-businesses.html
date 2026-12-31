@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharing exercises with other businesses · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../exercises-and-their-marketplace/index.html">Exercises and their marketplace</a></li><li><span aria-current="page">Sharing exercises with other businesses</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: training</span></p><h1>Sharing exercises with other businesses</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#used-as-it-is">Used as it is</a></li><li><a href="#copied">Copied</a></li><li><a href="#no-longer-shared">No longer shared</a></li><li><a href="#nothing-else-is-seen">Nothing else is seen</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="used-as-it-is"><h3><a href="#used-as-it-is">Used as it is</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien shares an exercise</p></li><li><p><b>When</b> Lucia uses it, then Fabien rewords it</p></li><li><p><b>Then</b> Lucia's library shows Fabien's new words</p></li><li><p><b>And</b> she cannot change it</p></li></ol></section>
+<section class="scenario" id="copied"><h3><a href="#copied">Copied</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien shares an exercise</p></li><li><p><b>When</b> Lucia copies it, then Fabien rewords it</p></li><li><p><b>Then</b> her copy keeps its words, is hers to change, and names Fabien as its source</p></li></ol></section>
+<section class="scenario" id="no-longer-shared"><h3><a href="#no-longer-shared">No longer shared</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia uses an exercise Fabien shares</p></li><li><p><b>When</b> Fabien makes it private</p></li><li><p><b>Then</b> no other business finds it, and Lucia still has it</p></li></ol></section>
+<section class="scenario" id="nothing-else-is-seen"><h3><a href="#nothing-else-is-seen">Nothing else is seen</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia looks at what other businesses share</p></li><li><p><b>Then</b> she sees none of Fabien's private exercises, and none for sale</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-training/src/test/resources/features/library/sharing.feature">pta-training/src/test/resources/features/library/sharing.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

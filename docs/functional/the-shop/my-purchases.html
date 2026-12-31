@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My purchases · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-shop/index.html">The shop</a></li><li><span aria-current="page">My purchases</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>My purchases</h1>
+<p class="about">Videos, files and packs of exercises bought online are the client's to open, for good. Hugo bought a video course and a pack of exercises; Carla bought nothing.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>What was bought opens here</p><ul><li><a href="#a-video-course-and-a-pack-of-exercises">A video course and a pack of exercises</a></li><li><a href="#nothing-bought">Nothing bought</a></li></ul><p>What cannot be read does not hide the rest</p><ul><li><a href="#the-packs-cannot-be-read">The packs cannot be read</a></li><li><a href="#the-videos-and-files-cannot-be-read">The videos and files cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> What was bought opens here</h2>
+<section class="scenario" id="a-video-course-and-a-pack-of-exercises"><h3><a href="#a-video-course-and-a-pack-of-exercises">A video course and a pack of exercises</a></h3>
+<ol class="steps"><li><p><b>When</b> Hugo looks at his purchases</p></li><li><p><b>Then</b> he can open his video course</p></li><li><p><b>And</b> he reads the exercises of his pack</p></li></ol></section>
+<section class="scenario" id="nothing-bought"><h3><a href="#nothing-bought">Nothing bought</a></h3>
+<ol class="steps"><li><p><b>When</b> Carla looks at her purchases</p></li><li><p><b>Then</b> she is led to the shop</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What cannot be read does not hide the rest</h2>
+<section class="scenario" id="the-packs-cannot-be-read"><h3><a href="#the-packs-cannot-be-read">The packs cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the packs of exercises cannot be read</p></li><li><p><b>When</b> Hugo looks at his purchases</p></li><li><p><b>Then</b> he can open his video course</p></li><li><p><b>And</b> he is told that his packs of exercises are missing</p></li><li><p><b>When</b> they can be read again, and he tries again</p></li><li><p><b>Then</b> he reads the exercises of his pack</p></li></ol></section>
+<section class="scenario" id="the-videos-and-files-cannot-be-read"><h3><a href="#the-videos-and-files-cannot-be-read">The videos and files cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the payments cannot be read</p></li><li><p><b>When</b> Hugo looks at his purchases</p></li><li><p><b>Then</b> he reads the exercises of his pack</p></li><li><p><b>And</b> he is told that his videos and files are missing</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/space/my-purchases.feature">pta-customers-portal/features/space/my-purchases.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

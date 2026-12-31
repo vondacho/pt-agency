@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The journeys, as a presentation · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../running-the-platform/index.html">Running the platform</a></li><li><span aria-current="page">The journeys, as a presentation</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">From one end to the other</span></p><h1>The journeys, as a presentation</h1>
+<p class="about">For whoever wonders what the platform does: stories, on the real screens, made by the tests themselves.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>It tells the stories</p><ul><li><a href="#one-slide-per-sentence">One slide per sentence</a></li><li><a href="#several-moments-in-one-sentence">Several moments in one sentence</a></li><li><a href="#an-e-mail">An e-mail</a></li><li><a href="#a-new-story">A new story</a></li></ul><p>It can be shown to anybody</p><ul><li><a href="#without-the-internet">Without the Internet</a></li><li><a href="#from-one-slide-to-the-next">From one slide to the next</a></li><li><a href="#on-a-phone">On a phone</a></li><li><a href="#on-paper">On paper</a></li><li><a href="#with-a-keyboard-and-a-screen-reader">With a keyboard and a screen reader</a></li></ul><p>It can be put on a website</p><ul><li><a href="#many-small-files-instead-of-one-large">Many small files instead of one large</a></li><li><a href="#from-a-folder-of-a-web-server">From a folder of a web server</a></li></ul><p>It never shows what does not work</p><ul><li><a href="#a-journey-failed">A journey failed</a></li><li><a href="#the-payment-is-simulated">The payment is simulated</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> It tells the stories</h2>
+<section class="scenario" id="one-slide-per-sentence"><h3><a href="#one-slide-per-sentence">One slide per sentence</a></h3>
+<ol class="steps"><li><p><b>Given</b> a story of three sentences, played to its end</p></li><li><p><b>When</b> the presentation is made</p></li><li><p><b>Then</b> it has a cover, the story's title page, three slides and an end page</p></li><li><p><b>And</b> each slide has its sentence, its picture, who acts and where</p></li></ol></section>
+<section class="scenario" id="several-moments-in-one-sentence"><h3><a href="#several-moments-in-one-sentence">Several moments in one sentence</a></h3>
+<ol class="steps"><li><p><b>Given</b> a sentence during which three pictures were taken</p></li><li><p><b>When</b> the presentation is made</p></li><li><p><b>Then</b> its slide shows them one after the other</p></li></ol></section>
+<section class="scenario" id="an-e-mail"><h3><a href="#an-e-mail">An e-mail</a></h3>
+<ol class="steps"><li><p><b>Given</b> someone in the story reads an e-mail</p></li><li><p><b>When</b> the presentation is made</p></li><li><p><b>Then</b> its slide shows the e-mail as they read it</p></li></ol></section>
+<section class="scenario" id="a-new-story"><h3><a href="#a-new-story">A new story</a></h3>
+<ol class="steps"><li><p><b>Given</b> a scenario is added to the journeys</p></li><li><p><b>When</b> the presentation is made</p></li><li><p><b>Then</b> it is in the presentation, with nothing else to write</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> It can be shown to anybody</h2><section class="scenario background"><h3>Before each scenario</h3><ol class="steps"><li><p><b>Given</b> a presentation of a story</p></li></ol></section>
+<section class="scenario" id="without-the-internet"><h3><a href="#without-the-internet">Without the Internet</a></h3>
+<ol class="steps"><li><p><b>When</b> the file is opened on a computer that is offline</p></li><li><p><b>Then</b> every picture is there, and nothing was asked from the Internet</p></li></ol></section>
+<section class="scenario" id="from-one-slide-to-the-next"><h3><a href="#from-one-slide-to-the-next">From one slide to the next</a></h3>
+<ol class="steps"><li><p><b>When</b> the presenter presses the right arrow</p></li><li><p><b>Then</b> the next slide is shown, and its address can be shared</p></li></ol></section>
+<section class="scenario" id="on-a-phone"><h3><a href="#on-a-phone">On a phone</a></h3>
+<ol class="steps"><li><p><b>When</b> it is opened on a phone</p></li><li><p><b>Then</b> the sentence and its picture fit the screen, and a swipe goes on</p></li></ol></section>
+<section class="scenario" id="on-paper"><h3><a href="#on-paper">On paper</a></h3>
+<ol class="steps"><li><p><b>When</b> it is printed</p></li><li><p><b>Then</b> each slide has its page</p></li></ol></section>
+<section class="scenario" id="with-a-keyboard-and-a-screen-reader"><h3><a href="#with-a-keyboard-and-a-screen-reader">With a keyboard and a screen reader</a></h3>
+<ol class="steps"><li><p><b>When</b> it is opened</p></li><li><p><b>Then</b> each picture is described by its sentence, and everything is reached with the keyboard</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> It can be put on a website</h2>
+<section class="scenario" id="many-small-files-instead-of-one-large"><h3><a href="#many-small-files-instead-of-one-large">Many small files instead of one large</a></h3>
+<ol class="steps"><li><p><b>Given</b> two stories, played to their end</p></li><li><p><b>When</b> the presentation is made as a site</p></li><li><p><b>Then</b> it has a page, its style and its script, and a folder of pictures for each story</p></li><li><p><b>And</b> its page is small</p></li></ol></section>
+<section class="scenario" id="from-a-folder-of-a-web-server"><h3><a href="#from-a-folder-of-a-web-server">From a folder of a web server</a></h3>
+<ol class="steps"><li><p><b>Given</b> a presentation of a story, as a site</p></li><li><p><b>When</b> it is opened in a folder of a web server</p></li><li><p><b>Then</b> it shows the same slides as the single file</p></li><li><p><b>And</b> a picture is fetched only when it is about to be shown</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> It never shows what does not work</h2>
+<section class="scenario" id="a-journey-failed"><h3><a href="#a-journey-failed">A journey failed</a></h3>
+<ol class="steps"><li><p><b>Given</b> a presentation made the night before</p></li><li><p><b>And</b> one of the stories did not reach its end</p></li><li><p><b>When</b> the presentation is made</p></li><li><p><b>Then</b> no presentation is made, neither as a file nor as a site, and the one before is not kept in its place</p></li></ol></section>
+<section class="scenario" id="the-payment-is-simulated"><h3><a href="#the-payment-is-simulated">The payment is simulated</a></h3>
+<ol class="steps"><li><p><b>Given</b> a picture of the payment page</p></li><li><p><b>When</b> the presentation is made</p></li><li><p><b>Then</b> it says that the payment is simulated</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-journeys/presentation/features/present-the-journeys.feature">pta-journeys/presentation/features/present-the-journeys.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

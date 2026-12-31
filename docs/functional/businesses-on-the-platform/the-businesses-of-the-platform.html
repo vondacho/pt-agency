@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The businesses of the platform · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../businesses-on-the-platform/index.html">Businesses on the platform</a></li><li><span aria-current="page">The businesses of the platform</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The platform’s console</span></p><h1>The businesses of the platform</h1>
+<p class="about">Olga is the platform's operator. She registers the businesses, changes them, and suspends one when she has to.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#every-business-at-a-glance">Every business at a glance</a></li><li><a href="#the-businesses-cannot-be-read">The businesses cannot be read</a></li></ul><p>A new business has a slug of its own, for good</p><ul><li><a href="#a-new-business">A new business</a></li><li><a href="#a-slug-already-taken">A slug already taken</a></li><li><a href="#an-address-already-taken">An address already taken</a></li><li><a href="#the-refusal-in-her-language">The refusal in her language</a></li><li><a href="#the-sign-in-is-not-ready">The sign-in is not ready</a></li></ul><p>What the owner words is kept</p><ul><li><a href="#another-name-another-language-first">Another name, another language first</a></li></ul><p>A business is suspended knowingly</p><ul><li><a href="#suspended-then-open-again">Suspended, then open again</a></li><li><a href="#she-changes-her-mind">She changes her mind</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="every-business-at-a-glance"><h3><a href="#every-business-at-a-glance">Every business at a glance</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga looks at the businesses</p></li><li><p><b>Then</b> she sees:</p><div class="wide" tabindex="0"><table class="data"><tbody><tr><td>business</td><td>status</td><td>languages</td><td>sign-in</td></tr><tr><td>Demo Studio</td><td>Active</td><td>EN FR</td><td>Missing</td></tr><tr><td>Fabien Gérard</td><td>Active</td><td>FR EN DE</td><td>Ready</td></tr><tr><td>Lucia Núñez</td><td>Active</td><td>FR EN ES</td><td>Ready</td></tr></tbody></table></div></li><li><p><b>And</b> she sees that Fabien Gérard's address is fabien-gerard.localhost</p></li></ol></section>
+<section class="scenario" id="the-businesses-cannot-be-read"><h3><a href="#the-businesses-cannot-be-read">The businesses cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the registry of businesses does not answer</p></li><li><p><b>When</b> Olga opens the businesses</p></li><li><p><b>Then</b> she is told that the businesses are temporarily unavailable</p></li><li><p><b>When</b> the registry answers again, and she tries again</p></li><li><p><b>Then</b> she finds Fabien Gérard</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A new business has a slug of its own, for good</h2>
+<section class="scenario" id="a-new-business"><h3><a href="#a-new-business">A new business</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga registers &quot;Studio Nord&quot; as studio-nord, at studio-nord.example</p></li><li><p><b>Then</b> she is told that Studio Nord is saved</p></li><li><p><b>And</b> Studio Nord can have owners, staff and coaches</p></li><li><p><b>And</b> its customers can sign in at studio-nord.example</p></li></ol></section>
+<section class="scenario" id="a-slug-already-taken"><h3><a href="#a-slug-already-taken">A slug already taken</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga registers &quot;Studio Nord&quot; as fabien-gerard, at studio-nord.example</p></li><li><p><b>Then</b> she is told that this slug is another business's</p></li><li><p><b>And</b> what she typed is still there: &quot;Studio Nord&quot;, at studio-nord.example</p></li><li><p><b>And</b> Fabien Gérard's business is as before</p></li></ol></section>
+<section class="scenario" id="an-address-already-taken"><h3><a href="#an-address-already-taken">An address already taken</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga registers &quot;Studio Est&quot; as studio-est, at fabien-gerard.localhost</p></li><li><p><b>Then</b> she is told that another business has the address fabien-gerard.localhost</p></li><li><p><b>And</b> what she typed is still there: &quot;Studio Est&quot;, at fabien-gerard.localhost</p></li></ol></section>
+<section class="scenario" id="the-refusal-in-her-language"><h3><a href="#the-refusal-in-her-language">The refusal in her language</a></h3>
+<ol class="steps"><li><p><b>Given</b> Olga reads French</p></li><li><p><b>When</b> Olga registers &quot;Studio Nord&quot; as fabien-gerard, at studio-nord.example</p></li><li><p><b>Then</b> she reads &quot;Une autre entreprise a déjà cet identifiant.&quot;</p></li></ol></section>
+<section class="scenario" id="the-sign-in-is-not-ready"><h3><a href="#the-sign-in-is-not-ready">The sign-in is not ready</a></h3>
+<ol class="steps"><li><p><b>Given</b> the sign-in service does not answer</p></li><li><p><b>When</b> Olga registers &quot;Studio Sud&quot; as studio-sud, at studio-sud.example</p></li><li><p><b>Then</b> she is told that Studio Sud is saved, but its sign-in is not ready</p></li><li><p><b>When</b> the sign-in service answers again, and she saves it again</p></li><li><p><b>Then</b> she is told that Studio Sud is saved</p></li><li><p><b>And</b> Studio Sud can have owners, staff and coaches</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What the owner words is kept</h2>
+<section class="scenario" id="another-name-another-language-first"><h3><a href="#another-name-another-language-first">Another name, another language first</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga renames Demo Studio &quot;Demo Dance&quot;, in French first</p></li><li><p><b>Then</b> she is told that Demo Dance is saved</p></li><li><p><b>And</b> its page shows &quot;Demo Dance&quot;, in French first</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A business is suspended knowingly</h2>
+<section class="scenario" id="suspended-then-open-again"><h3><a href="#suspended-then-open-again">Suspended, then open again</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga suspends Demo Studio, and says yes</p></li><li><p><b>Then</b> she was told that its three portals close at once</p></li><li><p><b>And</b> Demo Studio is suspended</p></li><li><p><b>When</b> she opens it again</p></li><li><p><b>Then</b> Demo Studio is active</p></li></ol></section>
+<section class="scenario" id="she-changes-her-mind"><h3><a href="#she-changes-her-mind">She changes her mind</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga suspends Demo Studio, then says no</p></li><li><p><b>Then</b> nothing was saved</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-admin-portal/features/businesses/register-and-change.feature">pta-admin-portal/features/businesses/register-and-change.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

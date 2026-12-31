@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviewing a client's training profile · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../following-a-client-s-training/index.html">Following a client’s training</a></li><li><span aria-current="page">Reviewing a client's training profile</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>Reviewing a client's training profile</h1>
+<p class="about">A client tells about their goals and health; a coach checks it, completes it, and picks exercises accordingly.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#profiles-waiting-for-a-review">Profiles waiting for a review</a></li><li><a href="#reviewing">Reviewing</a></li><li><a href="#the-client-sent-new-answers-meanwhile">The client sent new answers meanwhile</a></li><li><a href="#how-the-library-fits-the-client">How the library fits the client</a></li><li><a href="#no-profile-yet">No profile yet</a></li><li><a href="#from-a-session">From a session</a></li><li><a href="#the-programmes-cannot-be-read">The programmes cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="profiles-waiting-for-a-review"><h3><a href="#profiles-waiting-for-a-review">Profiles waiting for a review</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco looks at the profiles to review</p></li><li><p><b>Then</b> he sees Hugo's, a doctor first, then Julien's</p></li></ol></section>
+<section class="scenario" id="reviewing"><h3><a href="#reviewing">Reviewing</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at Julien's profile</p></li><li><p><b>When</b> he adds that Julien's knee is to be taken care of, with a note for the coaches, and marks it reviewed</p></li><li><p><b>Then</b> he reads that his review is saved</p></li><li><p><b>And</b> the profile is marked as reviewed</p></li></ol></section>
+<section class="scenario" id="the-client-sent-new-answers-meanwhile"><h3><a href="#the-client-sent-new-answers-meanwhile">The client sent new answers meanwhile</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at Julien's profile</p></li><li><p><b>And</b> Julien sends new answers meanwhile</p></li><li><p><b>When</b> he writes the note &quot;Start slowly&quot;, and marks it reviewed</p></li><li><p><b>Then</b> he is told that the profile changed, and that his review is not saved</p></li><li><p><b>When</b> he shows the new profile</p></li><li><p><b>Then</b> he reads the new answers, and his note &quot;Start slowly&quot; is still there</p></li></ol></section>
+<section class="scenario" id="how-the-library-fits-the-client"><h3><a href="#how-the-library-fits-the-client">How the library fits the client</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco looks at Hugo's profile</p></li><li><p><b>Then</b> he is warned that he should see a doctor first, for his knee</p></li><li><p><b>And</b> he reads that 1 exercise suits him, 1 is flagged for his knee, and 4 are above his level or need other equipment</p></li></ol></section>
+<section class="scenario" id="no-profile-yet"><h3><a href="#no-profile-yet">No profile yet</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco looks at Bob's profile</p></li><li><p><b>Then</b> he reads that Bob has not filled it in yet</p></li></ol></section>
+<section class="scenario" id="from-a-session"><h3><a href="#from-a-session">From a session</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco has opened tomorrow's Mobility &amp; stretching</p></li><li><p><b>When</b> he opens Alice's profile from there</p></li><li><p><b>Then</b> he finds her programme &quot;Strong back, 6 weeks&quot;, assigned</p></li></ol></section>
+<section class="scenario" id="the-programmes-cannot-be-read"><h3><a href="#the-programmes-cannot-be-read">The programmes cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the programmes cannot be read</p></li><li><p><b>When</b> Marco looks at Alice's profile</p></li><li><p><b>Then</b> he is told that her programmes cannot be read, not that she has none</p></li><li><p><b>When</b> they can be read again, and he tries again</p></li><li><p><b>Then</b> he finds her programme &quot;Strong back, 6 weeks&quot;, assigned</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/clients/review-a-profile.feature">pta-coaches-portal/features/clients/review-a-profile.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

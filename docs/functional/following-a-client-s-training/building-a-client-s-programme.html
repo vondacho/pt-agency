@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a client's programme · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../following-a-client-s-training/index.html">Following a client’s training</a></li><li><span aria-current="page">Building a client's programme</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>Building a client's programme</h1>
+<p class="about">A coach picks exercises of the library for a client; assigned, the client follows the programme on the site.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#for-a-client">For a client</a></li><li><a href="#without-any-exercise">Without any exercise</a></li><li><a href="#from-a-template">From a template</a></li><li><a href="#the-template-cannot-be-copied">The template cannot be copied</a></li><li><a href="#the-client-s-profile-cannot-be-read">The client's profile cannot be read</a></li><li><a href="#the-client-has-no-profile">The client has no profile</a></li><li><a href="#taking-it-back-then-removing-it">Taking it back, then removing it</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="for-a-client"><h3><a href="#for-a-client">For a client</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is starting a programme for Hugo, &quot;Back in shape&quot;</p></li><li><p><b>When</b> he looks for an exercise</p></li><li><p><b>Then</b> he finds the push-up first, and the goblet squat flagged for his knee</p></li><li><p><b>When</b> he adds the push-up, in 4 sets of 12 with 90 seconds of rest, and assigns the programme</p></li><li><p><b>Then</b> he reads that the client sees it on the site</p></li></ol></section>
+<section class="scenario" id="without-any-exercise"><h3><a href="#without-any-exercise">Without any exercise</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is starting a programme for Hugo, &quot;Back in shape&quot;</p></li><li><p><b>When</b> he assigns the programme</p></li><li><p><b>Then</b> he is told that a programme to follow has exercises</p></li><li><p><b>And</b> it is still a draft</p></li></ol></section>
+<section class="scenario" id="from-a-template"><h3><a href="#from-a-template">From a template</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at Bob's profile</p></li><li><p><b>When</b> he starts a programme from the template &quot;First steps, 4 weeks&quot;</p></li><li><p><b>Then</b> he is writing the draft &quot;First steps, 4 weeks&quot; for Bob</p></li></ol></section>
+<section class="scenario" id="the-template-cannot-be-copied"><h3><a href="#the-template-cannot-be-copied">The template cannot be copied</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at Bob's profile</p></li><li><p><b>And</b> templates cannot be copied for now</p></li><li><p><b>When</b> he starts a programme from the template &quot;First steps, 4 weeks&quot;</p></li><li><p><b>Then</b> he is told, beside his programmes, that it failed</p></li></ol></section>
+<section class="scenario" id="the-client-s-profile-cannot-be-read"><h3><a href="#the-client-s-profile-cannot-be-read">The client's profile cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the training profiles cannot be read</p></li><li><p><b>When</b> Marco starts a programme for Hugo</p></li><li><p><b>Then</b> he is warned that the exercises are not checked against his profile</p></li><li><p><b>When</b> the profiles can be read again, and he tries again after writing the title &quot;Back in shape&quot;</p></li><li><p><b>Then</b> he is not warned any more, and the title is still there</p></li></ol></section>
+<section class="scenario" id="the-client-has-no-profile"><h3><a href="#the-client-has-no-profile">The client has no profile</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco starts a programme for Bob</p></li><li><p><b>Then</b> he is warned that Bob has no training profile</p></li></ol></section>
+<section class="scenario" id="taking-it-back-then-removing-it"><h3><a href="#taking-it-back-then-removing-it">Taking it back, then removing it</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at Alice's programme</p></li><li><p><b>When</b> he takes it back</p></li><li><p><b>Then</b> it is a draft again</p></li><li><p><b>When</b> he removes it, and confirms</p></li><li><p><b>Then</b> he is back at Alice's profile</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/clients/build-a-programme.feature">pta-coaches-portal/features/clients/build-a-programme.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

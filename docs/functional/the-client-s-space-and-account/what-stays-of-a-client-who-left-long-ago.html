@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What stays of a client who left long ago · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-client-s-space-and-account/index.html">The client’s space and account</a></li><li><span aria-current="page">What stays of a client who left long ago</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: bookings</span></p><h1>What stays of a client who left long ago</h1>
+<p class="about">Two years after a client closed their account, pta-customer erases who they were and tells pta-booking. The sessions they came to stay, for the coach's hours and the business's figures; where the client lived does not.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-personal-training-at-her-home">A personal training at her home</a></li><li><a href="#what-was-written-about-her-training">What was written about her training</a></li><li><a href="#a-class-is-everyone-s">A class is everyone's</a></li><li><a href="#someone-else-s-training">Someone else's training</a></li><li><a href="#told-twice">Told twice</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-personal-training-at-her-home"><h3><a href="#a-personal-training-at-her-home">A personal training at her home</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has had a personal training at her home, Rue du Lac 3</p></li><li><p><b>When</b> pta-booking is told that Alice is to be forgotten</p></li><li><p><b>Then</b> the session still counts, with Alice in it</p></li><li><p><b>And</b> nothing says where she lived</p></li></ol></section>
+<section class="scenario" id="what-was-written-about-her-training"><h3><a href="#what-was-written-about-her-training">What was written about her training</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has had a personal training at her home, Rue du Lac 3</p></li><li><p><b>And</b> the business noted &quot;Ring at Martin&quot; on it</p></li><li><p><b>When</b> pta-booking is told that Alice is to be forgotten</p></li><li><p><b>Then</b> nothing says where she lived, nor what was noted</p></li></ol></section>
+<section class="scenario" id="a-class-is-everyone-s"><h3><a href="#a-class-is-everyone-s">A class is everyone's</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class with her pass</p></li><li><p><b>When</b> pta-booking is told that Alice is to be forgotten</p></li><li><p><b>Then</b> the class still says where it is</p></li></ol></section>
+<section class="scenario" id="someone-else-s-training"><h3><a href="#someone-else-s-training">Someone else's training</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has had a personal training at his home, Rue du Lac 3</p></li><li><p><b>When</b> pta-booking is told that Alice is to be forgotten</p></li><li><p><b>Then</b> the session still says where Bob lives</p></li></ol></section>
+<section class="scenario" id="told-twice"><h3><a href="#told-twice">Told twice</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has had a personal training at her home, Rue du Lac 3</p></li><li><p><b>When</b> pta-booking is told that Alice is to be forgotten</p></li><li><p><b>And</b> pta-booking is told that Alice is to be forgotten</p></li><li><p><b>Then</b> nothing says where she lived</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-booking/src/test/resources/features/booking/erase-a-former-client.feature">pta-booking/src/test/resources/features/booking/erase-a-former-client.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>
