@@ -144,6 +144,10 @@ checks a payment on Stripe's own page.
 `ContractTest` checks that the service answers what [its examples](doc/examples.yaml) say: Microcks plays them to the
 customers' portal's scenarios.
 
+`InvoicingIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
+
 ## Several businesses
 
 Every call names its business in the `X-PTA-Tenant` header (see [pta-common](../pta-common/README.md#tenants)), and

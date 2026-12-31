@@ -70,6 +70,10 @@ a session which has started, and other changes (title, note, instructor, seats).
 ([why](../docs/architecture/0015-acceptance-tests.md)). One scenario only:
 `mvn test -Dtest=AcceptanceTest -Dcucumber.filter.name='.*waiting list'`.
 
+`BookingIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
+
 ## Venues
 
 `PUT /venues/{id}` registers or changes a venue: `name`, `address`, `accessNotes`, `mapUrl`, `position`

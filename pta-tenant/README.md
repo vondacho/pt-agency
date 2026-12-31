@@ -30,6 +30,10 @@ instance folders, are not checked again.
 `target/cucumber/pta-tenant.html`). `ContractTest` checks the contract and the examples of `doc/`, which Microcks plays in
 the other services' tests.
 
+`TenantIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
+
 ## From the instance folders
 
 At start, pta-tenant registers the businesses of the instance folders under `PTA_TENANT_IMPORT_DIR`

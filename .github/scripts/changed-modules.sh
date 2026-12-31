@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# The modules to test for the files changed (one per line on stdin), as job matrices: services=[…] and node=[…].
+# The modules to test for the files changed (one per line on stdin), as job matrices: services=[…], native=[…] (those
+# of them that run on the cluster) and node=[…].
 set -euo pipefail
 
 services=(pta-common pta-storage pta-booking pta-customer pta-invoicing pta-shopping pta-tenant pta-training)
+native=(pta-booking pta-customer pta-invoicing pta-shopping pta-tenant pta-training)
 node=(pta-portal-kit pta-watch pta-admin-portal pta-backoffice-portal pta-coaches-portal pta-customers-portal pta-journeys)
 
 files=$(cat)
@@ -37,4 +39,5 @@ matrix() {
 }
 
 echo "services=$(matrix $all_services "${services[@]}")"
+echo "native=$(matrix $all_services "${native[@]}")"
 echo "node=$(matrix $all_node "${node[@]}")"

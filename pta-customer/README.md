@@ -135,6 +135,10 @@ asks, invites and offers nothing (409 `AccountClosed`), and is told by `closing`
 bring, and news of sessions are told there. One scenario only:
 `mvn test -Dtest=AcceptanceTest -Dcucumber.filter.name='.*used them all'`.
 
+`CustomerIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
+
 ## Storage
 
 PostgreSQL, schema `customer` (see [pta-storage](../pta-storage/README.md)): `customer`, a customer with their

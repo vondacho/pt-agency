@@ -126,6 +126,10 @@ published pack each: Fabien's "Strength basics" (EUR 29) and Lucia's "Latin card
 `ContractTest` checks that the service answers what its contract and [its examples](doc/examples.yaml) say: Microcks plays
 them in pta-invoicing's scenarios ([why](../docs/architecture/0015-acceptance-tests.md)).
 
+`TrainingIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
+
 ## Run
 
 `mvn quarkus:dev` (port 8089; or `scripts/dev-all.sh`). In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`), `PTA_TRAINING_DB_USER`, `PTA_TRAINING_DB_PASSWORD`.
