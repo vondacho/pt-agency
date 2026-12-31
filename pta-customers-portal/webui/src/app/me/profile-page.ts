@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { MyData } from '../account/my-data';
 import { AuthService } from '../auth/auth.service';
 import { problemDetail } from '../sessions/booking-actions.service';
 import { Address } from './my-space.model';
@@ -16,7 +17,7 @@ type Status = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind
  */
 @Component({
   selector: 'pta-profile-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [MyData, ReactiveFormsModule, RouterLink],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
 })

@@ -1,3 +1,5 @@
+import { healthWords } from './health-words';
+
 /** English: the reference dictionary, whose keys every language has (see Messages). */
 export const en = {
   titles: {
@@ -356,6 +358,16 @@ export const en = {
     separateBilling: 'Send invoices to another address',
     billing: 'Billing address',
     saveAddress: 'Save address',
+  },
+  myData: {
+    title: "My data",
+    lead: "Take away everything this business holds about you: your details, sessions, payments, health answers and programmes. You get a page to read, and the same for another service.",
+    beforeClosing: "Take your data away before you leave: once your account is closed, your health answers are erased and no longer in it.",
+    onceClosed: "You can still take away what this business holds about you. Your health answers were erased when your account was closed.",
+    download: "Download my data",
+    preparing: "Putting it together…",
+    failed: "Your data cannot be put together right now, so there is no file. Please try again later.",
+    done: "Downloaded. Open the file, then my-data.html. It is personal: keep it safe.",
   },
   account: {
     title: "Close my account",
@@ -717,58 +729,7 @@ export const en = {
     eraseConfirm: "Erase your training profile for good? Your coach will no longer see it.",
     eraseYes: "Yes, erase it",
     eraseNo: "Keep it",
-    levels: {
-      BEGINNER: "Little or not at all",
-      INTERMEDIATE: "Now and then, for some months",
-      ADVANCED: "Regularly, for a year or more",
-    },
-    goals: {
-      STRENGTH: "Get stronger",
-      HYPERTROPHY: "Build muscle",
-      ENDURANCE: "Endurance",
-      CARDIO: "Cardio fitness",
-      MOBILITY: "Move more freely",
-      BALANCE: "Balance",
-      REHAB: "Recover from an injury",
-      WEIGHT_LOSS: "Lose weight",
-      COORDINATION: "Coordination",
-    },
-    equipment: {
-      NONE: "Nothing",
-      MAT: "Mat",
-      DUMBBELLS: "Dumbbells",
-      KETTLEBELL: "Kettlebell",
-      BARBELL: "Barbell",
-      BANDS: "Resistance bands",
-      TRX: "Suspension trainer",
-      BENCH: "Bench",
-      PULL_UP_BAR: "Pull-up bar",
-      BOX: "Box or step",
-      BALL: "Ball",
-      MACHINE: "Gym machines",
-    },
-    conditions: {
-      KNEE: "Knee",
-      LOWER_BACK: "Lower back",
-      SHOULDER: "Shoulder",
-      NECK: "Neck",
-      HIP: "Hip",
-      ANKLE: "Ankle",
-      WRIST: "Wrist",
-      PREGNANCY: "Pregnancy",
-      HYPERTENSION: "High blood pressure",
-      HEART: "Heart condition",
-      OSTEOPOROSIS: "Osteoporosis",
-    },
-    questions: {
-      HEART_OR_BLOOD_PRESSURE: "Has a doctor told you that you have a heart condition or high blood pressure?",
-      CHEST_PAIN: "Do you feel pain in your chest at rest, in daily life or when active?",
-      DIZZINESS: "In the last 12 months, have you lost your balance from dizziness, or lost consciousness?",
-      CHRONIC_CONDITION: "Has another chronic medical condition been diagnosed?",
-      MEDICATION: "Do you take prescribed medication for a chronic condition?",
-      BONE_OR_JOINT: "Do you have a bone, joint or muscle problem that more activity could make worse?",
-      SUPERVISED_ONLY: "Has a doctor told you to be active only under medical supervision?",
-    },
+    ...healthWords.en,
   },
   myPrograms: {
     title: "My programme",

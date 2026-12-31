@@ -26,6 +26,7 @@ class LanguageFlowTest {
                 .post("/customers").then().statusCode(201).extract().<String>path("id");
         speaks("fabien-gerard", bob, "de").statusCode(204);
         speaks("fabien-gerard", bob, "de").statusCode(204);
+        RestAssured.given().header("X-PTA-Tenant", "fabien-gerard").get("/customers/{id}", bob).then().statusCode(200).body("language", equalTo("de"));
         speaks("fabien-gerard", bob, "it").statusCode(400).body("code", equalTo("LanguageUnknown"));
         speaks("fabien-gerard", bob, "").statusCode(400);
         speaks("fabien-gerard", UUID.randomUUID().toString(), "de").statusCode(404);

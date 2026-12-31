@@ -53,6 +53,11 @@ p {
     }
   }
 
+  .note + .buttons,
+  .buttons + p {
+    margin-top: 0.85rem;
+  }
+
   ul + .note {
     margin-top: 0.85rem;
   }

@@ -6,11 +6,12 @@ import { t } from '../i18n/i18n';
 import { shortDate } from '../me/my-space.model';
 import { problemDetail } from '../sessions/booking-actions.service';
 import { ClosureService } from './closure.service';
+import { MyData } from './my-data';
 
 /** In place of My space while the account is closed: the client opens it again, unless the business closed it. */
 @Component({
   selector: 'pta-closed-account',
-  imports: [RouterLink],
+  imports: [MyData, RouterLink],
   providers: [ClosureService],
   styleUrl: './account.scss',
   template: `
@@ -26,6 +27,7 @@ import { ClosureService } from './closure.service';
         }
       </p>
       @if (error(); as message) { <p class="problem" role="alert">{{ message }}</p> }
+      <pta-my-data when="closed" />
     </section>
   `,
 })

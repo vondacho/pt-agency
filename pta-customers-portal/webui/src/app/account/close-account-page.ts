@@ -10,11 +10,12 @@ import { longDay } from '@pta/webui-kit/calendar';
 import { shortTime } from '../sessions/session.model';
 import { ThemeService } from '@pta/webui-kit/theme';
 import { Closure, ClosureService } from './closure.service';
+import { MyData } from './my-data';
 
 /** The client reads what closing their account changes, then closes it, or not. */
 @Component({
   selector: 'pta-close-account-page',
-  imports: [RouterLink],
+  imports: [MyData, RouterLink],
   providers: [ClosureService],
   templateUrl: './close-account-page.html',
   styleUrl: './account.scss',

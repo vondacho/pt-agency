@@ -68,6 +68,7 @@ const ASKED = {
   payments: ['pta-invoicing', 'Invoicing API', 'GET /customers/{id}/orders'],
   packs: ['pta-training', 'Training API', 'GET /customers/{customer}/packs'],
   rewards: ['pta-customer', 'Customer API', 'GET /rewards'],
+  health: ['pta-training', 'Training API', 'GET /customers/{customer}/anamnesis/history'],
   closure: ['pta-customer', 'Customer API', 'GET /customers/{id}/closure'],
   invitations: ['pta-customer', 'Customer API', 'POST /invitations/acceptance'],
 } as const;
@@ -86,6 +87,7 @@ export async function answered(): Promise<void> {
 
 Given('the payments cannot be read', () => noAnswer('payments'));
 Given('the packs of exercises cannot be read', () => noAnswer('packs'));
+Given('the training profiles cannot be read', () => noAnswer('health'));
 Given('the rewards cannot be read', () => noAnswer('rewards'));
 Given('what closing an account changes cannot be read', () => noAnswer('closure'));
 Given('invitations cannot be used for now', () => noAnswer('invitations'));
