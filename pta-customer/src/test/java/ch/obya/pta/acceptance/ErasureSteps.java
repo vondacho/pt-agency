@@ -161,6 +161,23 @@ public class ErasureSteps {
         forgets();
     }
 
+    // --- sooner
+
+    @When("the owner has her forgotten at once")
+    public void forgets_at_once() {
+        world.answered(world.business().post("/customers/{id}/erasure", former));
+    }
+
+    @Then("it is refused, as her account is to be closed first")
+    public void to_be_closed_first() {
+        world.answer().then().statusCode(409).body("code", equalTo("AccountNotClosed"));
+    }
+
+    @Then("it is refused, as her account is still being closed")
+    public void still_being_closed() {
+        world.answer().then().statusCode(409).body("code", equalTo("ClosingUnderWay"));
+    }
+
     // --- what is left
 
     @Then("nothing it keeps says who she was")

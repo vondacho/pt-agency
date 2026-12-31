@@ -190,6 +190,19 @@ class CustomerIT {
         fabien().get("/customers/{id}", alice).then().statusCode(200).body("firstName.content", equalTo("Alice"));
     }
 
+    @Test
+    @Order(9)
+    void the_owner_has_a_former_client_forgotten() {
+        var alice = CLIENTS.get("Alice");
+        fabien().post("/customers/{id}/erasure", alice).then().statusCode(409).body("code", equalTo("AccountNotClosed"));
+        site().body(Map.of("by", "CLIENT")).post("/customers/{id}/closure", alice).then().statusCode(200);
+        AsDeployed.soon(() -> site().get("/customers/{id}/closure", alice).then().statusCode(200).body("settled", equalTo(true)));
+        // the back office's only
+        site().post("/customers/{id}/erasure", alice).then().statusCode(403);
+        fabien().post("/customers/{id}/erasure", alice).then().statusCode(204);
+        fabien().get("/customers/{id}", alice).then().statusCode(200).body("closing.erased", equalTo(true)).body("firstName", org.hamcrest.Matchers.nullValue());
+    }
+
     /** Last: what the others wrote. */
     @Test
     @Order(Integer.MAX_VALUE)

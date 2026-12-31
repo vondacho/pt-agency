@@ -1,5 +1,6 @@
 package ch.obya.pta.customer.application;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
@@ -16,6 +17,7 @@ import org.jboss.logging.Logger;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
+import ch.obya.pta.common.tenant.TenantContext;
 import ch.obya.pta.common.tenant.TenantId;
 import ch.obya.pta.common.tenant.Tenants;
 import ch.obya.pta.customer.domain.aggregate.Customer;
@@ -31,7 +33,7 @@ import ch.obya.pta.customer.domain.vo.CustomerId;
 /**
  * Forgets who left long ago ({@code pta.closure.kept}), each day: first who they were, here and for good, then their name on
  * what they offered, then what pta-booking and pta-training know of them. What they bought, and their id on it, stays. Who
- * does not answer is asked again the next day.
+ * does not answer is asked again the next day. Sooner for who asks for it: the owner has them forgotten at once.
  */
 @ApplicationScoped
 public class ErasureService {
@@ -49,11 +51,34 @@ public class ErasureService {
     @Inject
     HealthAnswers training;
     @Inject
+    CustomerService customerService;
+    @Inject
     Tenants tenants;
+    @Inject
+    TenantContext tenant;
 
     /** How long who they were is kept once the account is closed. */
     @ConfigProperty(name = "pta.closure.kept")
     Period kept;
+
+    /** How long the owner waits for the others. */
+    private static final Duration PATIENCE = Duration.ofSeconds(4);
+
+    /** Before the time, as they asked: who they were is erased at once, here; the rest too, or by the next days. */
+    public Uni<Void> forgetNow(CustomerId id) {
+        return customerService.findOne(id)
+                .flatMap(x -> customers.change(id, c -> c.eraseAtOnce(now())))
+                .flatMap(client -> client.closure().forgotten() ? Uni.createFrom().voidItem() : everywhereSoon(id, client));
+    }
+
+    /** The owner waits for a few seconds at most: the rest goes on without them. */
+    private Uni<Void> everywhereSoon(CustomerId id, Customer client) {
+        var forgetting = tenants.run(tenant.current(), () -> orTomorrow(id, everywhere(id, client))).subscribeAsCompletionStage();
+        // one of its own: giving up waiting stops nothing
+        return Uni.createFrom().completionStage(() -> forgetting.thenApply(x -> x))
+                .ifNoItem().after(PATIENCE).recoverWithItem(false)
+                .replaceWithVoid();
+    }
 
     /** For every business; how many are forgotten everywhere. */
     public Uni<Integer> forget() {
@@ -66,13 +91,20 @@ public class ErasureService {
 
     /** One that fails keeps the others from nothing. */
     private Uni<Boolean> forget(CustomerId id, Instant due) {
-        return customers.change(id, c -> c.closed() && c.closure().at().isBefore(due) ? c.erase(Instant.now().truncatedTo(ChronoUnit.MILLIS)) : c)
+        return orTomorrow(id, customers.change(id, c -> c.closed() && c.closure().at().isBefore(due) ? c.erase(now()) : c)
                 // opened again at that very moment: they stay who they are
-                .flatMap(client -> client.erased() ? everywhere(id, client) : Uni.createFrom().item(false))
-                .onFailure().recoverWithItem(f -> {
-                    LOG.warnf("%s is still to be forgotten, tomorrow again: %s", id.id(), f.getMessage());
-                    return false;
-                });
+                .flatMap(client -> client.erased() ? everywhere(id, client) : Uni.createFrom().item(false)));
+    }
+
+    private static Uni<Boolean> orTomorrow(CustomerId id, Uni<Boolean> work) {
+        return work.onFailure().recoverWithItem(f -> {
+            LOG.warnf("%s is still to be forgotten, tomorrow again: %s", id.id(), f.getMessage());
+            return false;
+        });
+    }
+
+    private static Instant now() {
+        return Instant.now().truncatedTo(ChronoUnit.MILLIS);
     }
 
     private Uni<Boolean> everywhere(CustomerId id, Customer client) {

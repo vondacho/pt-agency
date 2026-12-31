@@ -13,7 +13,7 @@ interface Row {
   email: string | null;
   phone: string | null;
   city: string | null;
-  /** who they were is erased, long after they left */
+  /** who they were is erased */
   former?: true;
 }
 
@@ -133,6 +133,18 @@ export function customerRoutes(api: Router, services: Services, ownerOnly: Reque
   });
   api.delete('/customers/:id/closure', ownerOnly, async (req, res) => {
     await customers.delete(`/customers/${uuid(req.params.id)}/closure`, inBusiness(req, { query: { by: 'OWNER' } })).catch(relayCustomers);
+    res.status(204).end();
+  });
+
+  /** What the customer paid for and has not collected: once erased, nobody knows whom to hand it to. Absent when pta-invoicing does not say. */
+  api.get('/customers/:id/erasure', ownerOnly, async (req, res) => {
+    const id = uuid(req.params.id);
+    const orders = await services.invoicing.get<Json[]>('/orders/to-collect', inBusiness(req)).catch(() => undefined);
+    res.json({ toCollect: orders?.filter((o) => o.customer === id).map((o) => o.articleName) });
+  });
+  /** Who they were is erased at once, for good; their account is closed already. */
+  api.post('/customers/:id/erasure', ownerOnly, async (req, res) => {
+    await customers.post(`/customers/${uuid(req.params.id)}/erasure`, inBusiness(req)).catch(relayCustomers);
     res.status(204).end();
   });
 

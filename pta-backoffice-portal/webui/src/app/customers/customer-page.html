@@ -113,9 +113,28 @@
     <h2>{{ t('customer.account') }}</h2>
     <section class="panel" data-account>
       @if (c.closed; as closed) {
-        <p>{{ t(closed.by === 'OWNER' ? 'customer.closedByYou' : 'customer.closedByThem', { date: moment(closed.at) }) }} @if (!c.former) { {{ t('customer.closedNote') }} }</p>
-        @if (!c.former) {
-          <div class="row-actions"><button type="button" class="button" [disabled]="busy()" (click)="reopen()">{{ t('customer.reopen') }}</button></div>
+        <p>{{ t(closed.by === 'OWNER' ? 'customer.closedByYou' : 'customer.closedByThem', { date: moment(closed.at) }) }} @if (!c.former && !erasing()) { {{ t('customer.closedNote') }} }</p>
+        @if (erasing(); as what) {
+          <ul>
+            @if (what.toCollect == null) {
+              <li>{{ t('customer.eraseCollectUnknown') }}</li>
+            } @else if (what.toCollect.length) {
+              <li><strong>{{ t('customer.eraseCollect', { articles: what.toCollect.join(', ') }) }}</strong></li>
+            }
+            <li>{{ t('customer.eraseGoes') }}</li>
+            <li>{{ t('customer.eraseStays') }}</li>
+            <li>{{ t('customer.eraseElsewhere') }}</li>
+            <li>{{ t('customer.eraseForGood') }}</li>
+          </ul>
+          <div class="row-actions">
+            <button type="button" class="button is-primary" [disabled]="busy()" (click)="erase()">{{ t('customer.eraseYes') }}</button>
+            <button type="button" class="button" [disabled]="busy()" (click)="erasing.set(null)">{{ t('customer.eraseNo') }}</button>
+          </div>
+        } @else if (!c.former) {
+          <div class="row-actions">
+            <button type="button" class="button" [disabled]="busy()" (click)="reopen()">{{ t('customer.reopen') }}</button>
+            <button type="button" class="button" [disabled]="busy()" (click)="askToErase()">{{ t('customer.erase') }}</button>
+          </div>
         }
       } @else if (closing(); as what) {
         <ul>

@@ -118,6 +118,11 @@ pta:
   # who may call (pta-common, ch.obya.pta.common.caller): every caller proves who it is
   callers:
     allowed: pta-customers-portal,pta-backoffice-portal,pta-coaches-portal,pta-booking,pta-invoicing
+    only:
+      # there is no way back: the owner's, who is known in the back office
+      erasures:
+        path: /customers/*/erasure
+        callers: pta-backoffice-portal
   tenant:
     # the messages that name no business are its own
     legacy: ${PTA_TENANT_LEGACY:unnamed-business}

@@ -34,7 +34,8 @@ the business it serves. It stores no data.
 - **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests. The owner
   closes a customer's account, told first what it changes, and opens it again; closed accounts are listed apart, for them
   only. To the staff, who closed their account is a "Former client", wherever their name stood; two years later, once
-  erased, to the owner too, who still sees what they bought (`src/former.ts`).
+  erased, to the owner too, who still sees what they bought (`src/former.ts`). The owner erases sooner whoever asks for it,
+  told first what goes, what stays and what was paid and not collected.
 - **Invitations** (from the customers' page): invite someone by e-mail to become a client, with a free session; who was
   invited, by whom, and who registered; send again (the former link then stops working) or cancel. The owner chooses the
   sessions offered; until then, nobody can invite. They also decide whether clients invite too, and how many people a client, a coach

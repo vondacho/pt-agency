@@ -131,6 +131,17 @@ public class Customer extends BaseEntity<Customer, CustomerId, Customer.State> {
         return this;
     }
 
+    /**
+     * The same, sooner than {@code pta.closure.kept}, as they asked. Not before the closing is settled: who they were is needed
+     * to tell them what it cancelled.
+     */
+    public Customer eraseAtOnce(java.time.Instant now) {
+        if (erased()) return this;
+        ifThrow(() -> !closed(), CustomerProblem.AccountNotClosed.toException());
+        ifThrow(() -> !closure.settled(), CustomerProblem.ClosingUnderWay.toException());
+        return erase(now);
+    }
+
     /** Takes note of what became of the closing of {@code at}; nothing when the account was closed again since. */
     public Customer settling(java.time.Instant at, java.util.function.UnaryOperator<Closure> change) {
         if (closure != null && closure.at().equals(at)) closure = change.apply(closure);

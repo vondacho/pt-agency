@@ -91,6 +91,18 @@ class ContractTest {
         received(2, Order.businessAsCustomer("lucia-nunez"), World.VIDEO_COURSE, "Mobility at home, on video", 4900, Order.Status.ACTIVATED);
         received(1, Order.accountAsCustomer("c0000000-0000-0000-0000-000000000012"), World.CARD, "10-session group card", 22000, Order.Status.ACTIVATED);
         order(9, "0c", "60000000-0000-0000-0000-000000000004", "Mobility at home, on video", 4900, Order.Status.ACTIVATED);
+        bottle();
+    }
+
+    /** Alice paid for it, and has not come for it yet. */
+    private void bottle() {
+        var id = UUID.fromString("0d000000-0000-0000-0000-00000000000e");
+        var then = Instant.parse("2026-12-15T10:00:00Z");
+        var order = new Order(id, UUID.fromString("20000000-0000-0000-0000-00000000000a"), UUID.fromString("60000000-0000-0000-0000-000000000005"), "Steel bottle", 2400, "chf",
+                LocalDate.of(2026, 12, 15), then, Order.Status.ACTIVATED, "cs_" + id, null, then, then, 0, null);
+        order.product(true, null);
+        tenants.run(TenantId.of(Tenancy.FABIEN), () -> orders.findOne(id)
+                .flatMap(there -> there == null ? orders.save(order) : orders.save(there))).await().atMost(Duration.ofSeconds(10));
     }
 
     /** Paid on that day of December 2026: by a client (refunded, or about to be), by another business, by Dana for a gift. */
