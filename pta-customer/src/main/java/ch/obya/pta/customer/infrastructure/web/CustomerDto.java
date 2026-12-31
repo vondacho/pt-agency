@@ -17,6 +17,8 @@ public record CustomerDto(
         EmailAddress email,
         PhoneNumber phone,
         String notes,
+        /* the one they use on the business's site, told there; of no effect when written here */
+        String language,
         Closing closing) {
 
     /**
@@ -42,6 +44,7 @@ public record CustomerDto(
                 .email(state.emailAddress())
                 .phone(state.phoneNumber())
                 .notes(state.notes())
+                .language(state.language())
                 .closing(customer.closed() ? new Closing(customer.closure().at(), customer.closure().by(), customer.erased() ? true : null) : null).build();
     }
 }

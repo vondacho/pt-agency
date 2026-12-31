@@ -6,6 +6,7 @@ import { ZitadelAccounts } from './accounts.ts';
 import { Brand } from './brand.ts';
 import { closingOf, closureRoutes, openAccountsOnly } from './closure.ts';
 import type { Config } from './config.ts';
+import { exportRoutes, SIGNED_UP_ONLINE } from './export.ts';
 import { acceptGift, giftRoutes } from './gifts.ts';
 import { rewardRoutes } from './rewards.ts';
 import { accept, invitationRoutes, invited, type Outcome } from './invitations.ts';
@@ -150,6 +151,7 @@ export function createApp(config: Config, accounts?: ZitadelAccounts) {
   shopRoutes(api, services, participantOf, config.publicUrl);
   trainingRoutes(api, services, participantOf);
   libraryRoutes(api, services, participantOf);
+  exportRoutes(api, services, participantOf, async (req) => String(brand.document(await portal.business(req)).name));
 
   apiEnd(api);
   app.use('/api', api);
@@ -191,6 +193,6 @@ function newCustomer(p: NewParticipant, [first, last]: [string, string], email: 
     delivery: { streetNo: trim(d.streetNo), zip: d.zip.trim(), city: d.city.trim(), region: trim(d.region), country: d.country.trim() },
     email: { address: email },
     phone: trim(p.phone) == null ? null : { number: p.phone!.trim() },
-    notes: 'Signed up online',
+    notes: SIGNED_UP_ONLINE,
   };
 }

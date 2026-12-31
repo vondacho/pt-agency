@@ -1092,6 +1092,22 @@ operations:
         status: '200'
         mediaType: application/json
         body: []
+    All that Alice ever booked:
+      request:
+        parameters:
+          id: 20000000-0000-0000-0000-00000000000a
+          from: '2000-01-01'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000031, title: Bootcamp, day: '2026-11-12', start: '18:00:00', stop: '19:00:00', location: City park, minSeats: 1, maxSeats: 20, bookedSeats: 1, availableSeats: 19, waitlisted: 0, confirmed: true, participantBooking: DONE, bookedAt: '2026-11-02T10:00:00Z', attendance: ATTENDED }
+          - { id: ec000000-0000-0000-0000-000000000003, title: Small group HIIT, day: '{{now(yyyy-MM-dd)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000001, title: Bootcamp, day: '{{now(yyyy-MM-dd)}}', start: '21:00:00', stop: '22:00:00', location: City park, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, participantBooking: DONE }
+          - { id: ec000000-0000-0000-0000-000000000005, title: Small group HIIT, day: '{{now(yyyy-MM-dd,14d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, participantBooking: DONE }
   'GET /participants/{id}/closure':
     Emil would lose two sessions, one too late:
       request:

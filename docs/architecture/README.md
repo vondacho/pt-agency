@@ -25,3 +25,4 @@ record.
 | [0018](0018-known-callers.md) | The services answer the callers they know | Accepted |
 | [0019](0019-closed-accounts.md) | A client's account is closed, not deleted | Accepted |
 | [0020](0020-shared-webui-kit.md) | The portals' pages share a kit | Accepted |
+| [0021](0021-a-client-takes-their-data-away.md) | A client takes their data away | Accepted |

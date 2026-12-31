@@ -665,6 +665,10 @@ components:
           type: boolean
         participantBooking:
           $ref: "#/components/schemas/Status"
+        bookedAt:
+          $ref: "#/components/schemas/Instant"
+        attendance:
+          $ref: "#/components/schemas/Attendance"
         instructor:
           type: string
         format:

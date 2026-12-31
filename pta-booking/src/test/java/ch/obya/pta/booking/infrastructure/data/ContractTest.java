@@ -179,6 +179,11 @@ class ContractTest {
         sessions.add(booked(DevSeed.session(id(19), DevSeed.HIIT, "Small group HIIT", soon.toLocalDate(), "%02d:00".formatted(soon.getHour()),
                 "%02d:45".formatted(soon.getHour()), 45, "Studio B", 1, 5), DevSeed.STUDIO, EMIL));
         sessions.add(booked(session(20, DevSeed.HIIT, "Small group HIIT", today.plusDays(60), "20:00", "21:00", "Studio B", 5), DevSeed.STUDIO, EMIL));
+        // Alice came, weeks ago
+        var past = booked(session(31, DevSeed.BOOTCAMP, "Bootcamp", LocalDate.of(2026, 11, 12), "18:00", "19:00", "City park", 20), DevSeed.PARC, ALICE);
+        past.bookings.getFirst().bookedAt = Instant.parse("2026-11-02T10:00:00Z");
+        past.bookings.getFirst().attendance = Booking.Attendance.ATTENDED;
+        sessions.add(past);
         coached(today).forEach(sessions::add);
         sessions.subList(2, 5).forEach(s -> s.seriesId = "e5000000-0000-0000-0000-000000000001");
         seeds.sessions(sessions).await().indefinitely();

@@ -87,6 +87,7 @@ export const CAPABILITIES: Capability[] = [
     about: 'What a client finds in their own space, and what happens when they leave, and later when they are forgotten.',
     features: [
       'pta-customers-portal/features/space/my-space.feature',
+      'pta-customers-portal/features/space/my-data.feature',
       'pta-customers-portal/features/space/close-my-account.feature',
       'pta-backoffice-portal/features/clients',
       `${service('customer')}/features/accounts`,

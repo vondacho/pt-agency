@@ -282,8 +282,8 @@ operations:
         status: '200'
         mediaType: application/json
         body:
-          - { version: 2, submittedAt: '2026-12-01T18:00:00Z', review: { coach: fabien, at: '2026-12-03T09:00:00Z', notes: 'Weak lower back: start slowly.' }, doctorFirst: false, reviewed: true }
-          - { version: 1, submittedAt: '2026-12-01T18:00:00Z', doctorFirst: false, reviewed: false }
+          - { version: 2, goals: [STRENGTH], level: INTERMEDIATE, sessionsPerWeek: 3, minutesPerSession: 40, equipment: [MAT], conditions: [], screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: false, SUPERVISED_ONLY: false }, notes: I sit all day., consent: { at: '2026-12-01T18:00:00Z', text: health-data-2026-12 }, submittedAt: '2026-12-01T18:00:00Z', review: { coach: fabien, at: '2026-12-03T09:00:00Z', notes: 'Weak lower back: start slowly.' }, doctorFirst: false, reviewed: true }
+          - { version: 1, goals: [STRENGTH], level: INTERMEDIATE, sessionsPerWeek: 3, minutesPerSession: 60, equipment: [MAT], conditions: [], screening: { HEART_OR_BLOOD_PRESSURE: false, CHEST_PAIN: false, DIZZINESS: false, CHRONIC_CONDITION: false, MEDICATION: false, BONE_OR_JOINT: false, SUPERVISED_ONLY: false }, notes: I sit all day., consent: { at: '2026-12-01T18:00:00Z', text: health-data-2026-12 }, submittedAt: '2026-12-01T18:00:00Z', doctorFirst: false, reviewed: false }
     Julien's was sent:
       request:
         parameters:

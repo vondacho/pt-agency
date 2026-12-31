@@ -18,6 +18,8 @@ import ch.obya.pta.booking.domain.vo.ParticipantId;
  * @param waitlisted     participants on the waiting list
  * @param confirmed      true when the minimum number of bookings is reached
  * @param participantBooking status of the booking of the participant the list was requested for, if any
+ * @param bookedAt       since when that participant is booked, if known
+ * @param attendance     whether that participant came, once told
  * @param instructor     name of the instructor leading the session, if any
  */
 public record SessionDto(
@@ -34,6 +36,8 @@ public record SessionDto(
         int waitlisted,
         boolean confirmed,
         Booking.Status participantBooking,
+        java.time.Instant bookedAt,
+        Booking.Attendance attendance,
         String instructor,
         /* for an appointment: its format, how many train together, its video room (remote) */
         ch.obya.pta.booking.domain.vo.Format format,
@@ -59,6 +63,7 @@ public record SessionDto(
         var quota = state.quota();
         var booked = (int) session.bookings().stream().filter(b -> b.status() != Booking.Status.WAITING).count();
         var waiting = (int) session.bookings().stream().filter(b -> b.status() == Booking.Status.WAITING).count();
+        var theirs = participant == null ? java.util.Optional.<Booking>empty() : session.findBooking(participant);
         return new SessionDto(
                 session.id().id(),
                 state.title(),
@@ -72,7 +77,9 @@ public record SessionDto(
                 quota.max() == null ? null : Math.max(0, quota.max() - booked),
                 waiting,
                 quota.min() == null || booked >= quota.min(),
-                participant == null ? null : session.findBooking(participant).map(Booking::status).orElse(null),
+                theirs.map(Booking::status).orElse(null),
+                theirs.map(Booking::bookedAt).filter(at -> at.isAfter(java.time.Instant.EPOCH)).orElse(null),
+                theirs.map(Booking::attendance).orElse(null),
                 instructor,
                 session.isAppointment() ? session.appointment().format() : null,
                 session.isAppointment() ? session.appointment().people() : null,

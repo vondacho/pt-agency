@@ -93,6 +93,8 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       def client = (mockRequest.getRequest().getRequestURI() =~ "participants/([^/]+)/")[0][1]
+      // what a client takes away with them
+      if ((mockRequest.getRequest().getQueryString() ?: "").contains("from=2000") && client.endsWith("a")) return "All that Alice ever booked"
       if (client.endsWith("-000000000002")) return "Julien's next session"
       switch (store.get("last:" + client)) {
         case "booked the Bootcamp": return client.endsWith("c") ? "Hugo's next session" : "Alice's next sessions, with the Bootcamp"

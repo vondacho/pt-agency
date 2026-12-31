@@ -135,7 +135,8 @@ class GiftFlowTest {
     void the_owners_leaves_at_once_and_gives_one_pass_from_the_day_it_is_used() {
         var address = address();
         offer(address.toUpperCase(), pass, OWNER, "Bon <b>anniversaire</b>,\\nLia").statusCode(201)
-                .body("state", equalTo("SENT"), "address", equalTo(address), "item.name", equalTo("10-session group card"), "mailed", equalTo(true), "resends", equalTo(3));
+                .body("state", equalTo("SENT"), "address", equalTo(address), "item.name", equalTo("10-session group card"), "mailed", equalTo(true), "resends", equalTo(3),
+                        "message", equalTo("Bon <b>anniversaire</b>,\nLia"));
         var mail = mailbox.getMailsSentTo(address).getFirst();
         assertThat(mail.getSubject()).isEqualTo("Lia has a gift for you at Studio Été");
         assertThat(mail.getReplyTo()).isEqualTo("hello@studio.test");

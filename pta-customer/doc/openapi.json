@@ -170,6 +170,9 @@
           "notes" : {
             "type" : "string"
           },
+          "language" : {
+            "type" : "string"
+          },
           "closing" : {
             "$ref" : "#/components/schemas/Closing"
           }
@@ -254,6 +257,9 @@
             "$ref" : "#/components/schemas/Inviter"
           },
           "language" : {
+            "type" : "string"
+          },
+          "message" : {
             "type" : "string"
           },
           "item" : {
