@@ -1,6 +1,7 @@
 # 0008 The portals are Node servers in front of their Angular apps
 
 **Status:** Accepted, 2026-12-09. Amends [0003](0003-three-portals-per-business.md) (the portals' names and technology).
+Keycloak was since replaced by Zitadel ([0010](0010-zitadel-project-roles.md)).
 
 ## Context
 

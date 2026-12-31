@@ -115,7 +115,7 @@ initials), the portal's name; the menu under them. Drawn with the business's bra
 
 **Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser), with the
 business's currency for its prices; the business's own languages (`brand.languages` in pta-tenant, set in
-pta-console), else `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`. Its sign-in pages follow (see
+pta-admin-portal), else `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`. Its sign-in pages follow (see
 [pta-auth](../pta-auth/README.md#languages-of-the-sign-in-pages)).
 
 ## Access

@@ -1,6 +1,7 @@
 # 0002 A registry of businesses; portals find their business by host
 
-**Status:** Accepted, 2026-12-03
+**Status:** Accepted, 2026-12-03; amended by [0008](0008-node-portals.md): the portals' names, and finding the business is
+pta-portal-kit's, no longer pta-common's
 
 ## Context
 
