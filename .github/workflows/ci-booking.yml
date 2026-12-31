@@ -51,7 +51,8 @@ jobs:
         dockerfile: ${{ env.MODULE_NAME }}/src/main/docker/Dockerfile.jvm
 
   # The native executable (Mandrel, in Quarkus' builder container) and its image, tagged like the JVM one with -native
-  # (sha-<commit>-native, …): what the cluster runs. The tests ran on the JVM, in the job build.
+  # (sha-<commit>-native, …): what the cluster runs. Its integration tests (*IT) run against the executable, before
+  # the image is published; the other tests ran on the JVM, in the job build.
   native:
     runs-on: ubuntu-latest
 
@@ -72,8 +73,8 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Native executable
-        run: mvn -B package -Dnative -DskipTests -Dquarkus.native.container-build=true --file ${{ env.MODULE_NAME }}/pom.xml
+      - name: Native executable, and its integration tests
+        run: mvn -B verify -Dnative -Dquarkus.native.container-build=true --file ${{ env.MODULE_NAME }}/pom.xml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

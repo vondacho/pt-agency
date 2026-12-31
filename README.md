@@ -115,6 +115,16 @@ a service on MongoDB (see pta-storage's README).
 `@QuarkusIntegrationTest` runs against the packaged application with its `prod` profile and PostgreSQL from Dev Services.
 `-DskipITs` skips them.
 
+The cluster runs native executables, which hold only the classes and files they were told to. So the `*IT` are also run on
+them, on each pull request and before an image is published; the same here, for one service (Docker needed, some minutes):
+
+```shell
+mvn -f pta-customer/pom.xml verify -Dnative -Dquarkus.native.container-build=true
+```
+
+They reach the service from outside only: its API, the messages on NATS, the e-mails a mail server received. Every table of
+the service must have been written to by the end, so a new kind of document needs a line in its `<Service>IT`.
+
 ## Sign-in
 
 The portals sign in through Zitadel (OpenID Connect code flow with PKCE: passwords never reach the apps), on the

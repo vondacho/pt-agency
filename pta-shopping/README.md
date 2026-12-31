@@ -59,6 +59,10 @@ copied to sessions, orders and payments.
 businesses. `ContractTest` checks that the service answers what [its examples](doc/examples.yaml) say: Microcks plays them
 in the other services' scenarios ([why](../docs/architecture/0015-acceptance-tests.md)).
 
+`ShoppingIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
+
 ## Storage
 
 PostgreSQL, schema `shopping` (see [pta-storage](../pta-storage/README.md)): `article`, an article as a JSONB

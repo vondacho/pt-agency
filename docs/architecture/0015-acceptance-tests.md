@@ -44,6 +44,12 @@ services by answers written by hand, which nothing compared with what those serv
   out of order (503) is told by the tests too: no contract promises it.
 - **pta-invoicing's technical tests keep WireMock**: they check what was sent to the other services and to Stripe (the
   amount, the key, how many times), and Microcks does not keep what the calls it received contained.
+- **What is deployed is tested too** (added 2026-12-31): the cluster runs native executables, and a class or a file one
+  lacks shows nowhere else: for a time no phone number could be saved in production, all tests being green. Each service
+  tells a short story of its own (`<Service>IT`, `@QuarkusIntegrationTest`) from outside only: its API, the messages on
+  NATS, the e-mails received. It runs on the JVM and on the native executable, on the pull request and before the image is
+  published. It is not in Gherkin: it tells nothing new, and checks that every kind of document is written and read. The
+  scenarios and `ContractTest` stay on the JVM: they set up and look at what is inside the service.
 - **One module after the other**: pta-booking, the back office, pta-customer, pta-invoicing, pta-shopping, pta-tenant,
   pta-training, the customers' portal, then the other portals.
 
@@ -52,5 +58,6 @@ services by answers written by hand, which nothing compared with what those serv
 - `target/cucumber/<module>.html` is documentation that is true: it says what was just checked. A pull request keeps it
   among its artifacts.
 - Tests need Docker for one more image, `microcks/microcks-uber`, and some 20 seconds more per module.
+- A pull request that changes a service takes some minutes more, for its native executable.
 - What breaks between two modules is seen the next morning, not on the pull request.
 - A change to a service's `doc` runs the tests of those who call it too.

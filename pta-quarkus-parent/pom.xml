@@ -38,6 +38,8 @@
 
         <!-- *IT tests run with failsafe in the integration-test phase (mvn verify); -DskipITs skips them -->
         <skipITs>false</skipITs>
+        <!-- the tests other than *IT: they run on the JVM only, so the profile native skips them -->
+        <skipUnitTests>false</skipUnitTests>
     </properties>
 
     <developers>
@@ -127,6 +129,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${version.surefire.plugin}</version>
                 <configuration>
+                    <skip>${skipUnitTests}</skip>
                     <systemPropertyVariables>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                     </systemPropertyVariables>
@@ -150,6 +153,8 @@
                         <native.image.path>${project.build.directory}/${project.build.finalName}-runner</native.image.path>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                         <maven.home>${maven.home}</maven.home>
+                        <!-- to start their databases, they build the application in part: its contract, doc/, is not theirs to write -->
+                        <quarkus.smallrye-openapi.store-schema-directory>${project.build.directory}/openapi-it</quarkus.smallrye-openapi.store-schema-directory>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -239,6 +244,7 @@
             </dependencies>
         </profile>
         <profile>
+            <!-- mvn verify -Dnative: builds the native executable and runs the *IT against it -->
             <id>native</id>
             <activation>
                 <property>
@@ -247,6 +253,7 @@
             </activation>
             <properties>
                 <skipITs>false</skipITs>
+                <skipUnitTests>true</skipUnitTests>
                 <quarkus.package.type>native</quarkus.package.type>
             </properties>
         </profile>
