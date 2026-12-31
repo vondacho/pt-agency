@@ -50,6 +50,11 @@ it again in place of My space, unless the business closed it, and any other chan
 old tab cannot send health answers again. Two years later nobody knows them any more: they sign up as anyone new, and the new
 client replaces the old one on their account.
 
+**My data** (`GET /api/me/export?lang=`, from the profile, the page that closes the account, and the closed account): a ZIP with all
+that the business holds about the participant, `my-data.html` to read and `my-data.json` for another service. Everything or nothing:
+one service that does not answer, and there is no file. That the business and the coaches wrote notes is said, not what they say
+(`src/export.ts` names each field given; see [0021](../docs/architecture/0021-a-client-takes-their-data-away.md)).
+
 **Signing in**: the platform's one sign-in, in the colours of the business: the sign-in pages know it by the host the
 site comes back to (pta-portal-kit's `SignIn`) and show its name, logo, colours, site and languages (see
 [pta-auth](../pta-auth/README.md)). An account's participant in the business is its metadata `customers.<slug>` (the

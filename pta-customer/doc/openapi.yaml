@@ -114,6 +114,8 @@ components:
           $ref: "#/components/schemas/PhoneNumber"
         notes:
           type: string
+        language:
+          type: string
         closing:
           $ref: "#/components/schemas/Closing"
     CustomerId:
@@ -171,6 +173,8 @@ components:
         giver:
           $ref: "#/components/schemas/Inviter"
         language:
+          type: string
+        message:
           type: string
         item:
           $ref: "#/components/schemas/Item"

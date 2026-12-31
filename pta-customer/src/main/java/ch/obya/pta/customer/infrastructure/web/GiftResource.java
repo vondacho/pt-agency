@@ -47,11 +47,12 @@ public class GiftResource {
 
     /**
      * @param address none once forgotten
+     * @param message the giver's own words, for the giver; none once forgotten
      * @param mailed  whether the mail server took the last e-mail
      * @param resends how many times it can be sent again
      * @param payment the order it was paid with; none: free, or not paid yet
      */
-    public record GiftDto(UUID id, String address, Inviter giver, String language, Gift.Item item, Instant createdAt,
+    public record GiftDto(UUID id, String address, Inviter giver, String language, String message, Gift.Item item, Instant createdAt,
                           Instant sentAt, Instant expiresAt, String state, boolean mailed, int resends, String payment,
                           UUID customer, String customerName) {
         static GiftDto from(Gift g) {
@@ -60,7 +61,7 @@ public class GiftResource {
 
         static GiftDto from(GiftService.Followed f) {
             var g = f.gift();
-            return new GiftDto(g.id(), g.address(), g.giver(), g.language(), g.item(), g.createdAt(), g.sentAt(), g.expiresAt(),
+            return new GiftDto(g.id(), g.address(), g.giver(), g.language(), g.message(), g.item(), g.createdAt(), g.sentAt(), g.expiresAt(),
                     g.state(Instant.now()).name(), g.mailed(), Math.max(0, Gift.MOST_SENDS - g.sends()), g.payment(), g.usedBy(),
                     f.customer() == null ? null : f.customer().fullName());
         }

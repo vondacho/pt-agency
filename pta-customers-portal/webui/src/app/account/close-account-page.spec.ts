@@ -61,7 +61,8 @@ describe('closing the account', () => {
 
   it('is only the business’s to open when it closed it', async () => {
     const { element } = await render(ClosedAccount, { linked: false, closed: 'OWNER' }, { ...closure, closed: true });
-    expect(element.querySelector('button')).toBeNull();
+    // their data are theirs all the same
+    expect([...element.querySelectorAll('button')].map((b) => b.textContent!.trim())).toEqual(['Download my data']);
     expect(element.querySelector('a')!.getAttribute('href')).toBe('/contact');
   });
 });

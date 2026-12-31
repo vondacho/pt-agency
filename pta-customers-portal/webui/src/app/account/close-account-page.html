@@ -63,6 +63,8 @@
       </ul>
     </section>
 
+    <pta-my-data when="closing" />
+
     @if (error(); as message) { <p class="problem" role="alert">{{ message }}</p> }
     <p class="buttons">
       <button type="button" class="action is-danger" [disabled]="closing()" (click)="close()">{{ t(closing() ? 'account.closing' : 'account.confirm') }}</button>
