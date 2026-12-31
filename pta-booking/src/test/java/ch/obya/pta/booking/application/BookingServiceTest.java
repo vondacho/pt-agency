@@ -45,7 +45,7 @@ public class BookingServiceTest {
     SessionRepository sessionRepository;
     /** nobody else is concerned here: features/booking/clients-are-told.feature says who is told what */
     @Spy
-    ClientsTold clientsTold = new ClientsTold(null);
+    ClientsTold clientsTold = new ClientsTold(null, null);
     @InjectMocks
     BookingService bookingService;
     @Captor

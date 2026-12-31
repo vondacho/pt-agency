@@ -71,6 +71,33 @@ Feature: Clients are told when their session changes
       When the business changes its title, its note, its coach and its number of seats
       Then nobody is told
 
+  Rule: Someone else leads a personal training
+
+    A client expects one person, sometimes at their home. In a class, another coach is no news.
+
+    Scenario: Another coach, with a word from the business
+      Given Bob has booked a personal training with Nina, at his home
+      When the business gives it to Tom, saying "Nina is ill, sorry!"
+      Then Bob is told that Tom leads it now
+      And he reads "Nina is ill, sorry!"
+
+    Scenario: The coach left the business
+      Given Bob has booked a personal training with Nina, at his home
+      When Nina leaves
+      Then nobody is told
+      When the business gives it to Tom
+      Then Bob is told that Tom leads it now
+
+    Scenario: Another day and another coach
+      Given Bob has booked a personal training with Nina, at his home
+      When the business moves it to the next day and gives it to Tom
+      Then Bob is told once, of the day and of Tom
+
+    Scenario: A word with a link
+      Given Bob has booked a personal training with Nina, at his home
+      When the business gives it to Tom, saying "All on www.example.com"
+      Then the word is refused, and Nina still leads it
+
   Rule: A seat, or enough people
 
     Scenario: A seat from the waiting list

@@ -42,7 +42,8 @@ export const OpenTheSession = {
 const ReadTheQuestion = () => Interaction.where('#actor reads what is asked', async (actor) => {
   said = await actor.answer(Text.of(TheDialog()));
 });
-const Answer = (yes: string, word?: string) => Task.where(`#actor says yes${word ? `, with the word "${word}"` : ''}`,
+/** The question, read, then answered yes. */
+export const tell = (yes: string, word?: string) => Task.where(`#actor says yes${word ? `, with the word "${word}"` : ''}`,
   Wait.until(TheDialog(), isPresent()),
   ReadTheQuestion(),
   ...(word ? [Enter.theValue(word).into(InTheDialog('textarea[name=word]', 'the word to the clients'))] : []),
@@ -51,14 +52,14 @@ const Answer = (yes: string, word?: string) => Task.where(`#actor says yes${word
 export const CancelTheSession = {
   sayingYes: () => Task.where('#actor cancels the session, and says yes',
     Click.on(Button('Cancel the session')),
-    Answer('Yes, cancel'),
+    tell('Yes, cancel'),
     // back to the planning
     Wait.until(Text.of(Title()), equals('Sessions'))),
   /** Whatever comes of it. */
   withTheLaterOnes: (word: string) => Task.where('#actor cancels the session and the later ones of its series',
     Click.on(Choice('This one and the following')),
     Click.on(Button('Cancel this one and the following')),
-    Answer('Yes, cancel', word)),
+    tell('Yes, cancel', word)),
   sayingNo: () => Task.where('#actor starts cancelling the session, then says no',
     Click.on(Button('Cancel the session')),
     Click.on(PageElement.located(By.cssContainingText('dialog.ask[open] button', 'Keep it')).describedAs('"Keep it"')),
@@ -74,7 +75,7 @@ export const ChangeTheSession = {
     Enter.theValue(start).into(Field('start')),
     Enter.theValue(stop).into(Field('stop')),
     SaveIt(),
-    Answer('Save', word)),
+    tell('Save', word)),
   note: (note: string) => Task.where('#actor changes its note',
     Enter.theValue(note).into(Field('note')),
     SaveIt()),

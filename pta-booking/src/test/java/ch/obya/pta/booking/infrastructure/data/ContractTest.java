@@ -167,8 +167,18 @@ class ContractTest {
         held.format = Format.REMOTE;
         held.people = 1;
         held.heldFor = BOB;
-        held.heldUntil = Instant.now().plus(Duration.ofMinutes(30));
+        held.heldUntil = today.plusWeeks(1).atTime(9, 15).toInstant(java.time.ZoneOffset.UTC);
         sessions.add(held);
+        // Nora's, whose coach left, and Alice's, with a friend
+        var home = booked(session(22, DevSeed.PERSONAL, "Personal training", today.plusWeeks(1), "09:00", "10:00", "Rue du Lac 3, 1003", 1), null, NORA);
+        home.format = Format.HOME;
+        home.people = 1;
+        home.instructorId = null;
+        sessions.add(home);
+        var gym = booked(session(23, DevSeed.PERSONAL, "Personal training", today.plusWeeks(1), "14:00", "15:00", "Operhythm studio", 1), DevSeed.STUDIO, ALICE);
+        gym.format = Format.GYM;
+        gym.people = 2;
+        sessions.add(gym);
         sessions.add(booked(session(8, DevSeed.BOOTCAMP, "Bootcamp", today.plusWeeks(1), "18:00", "19:00", "City park", 20), DevSeed.PARC, NORA));
         sessions.add(booked(session(9, DevSeed.MOBILITY, "Mobility & stretching", today.plusWeeks(1), "12:00", "13:00", "Studio A", 1), DevSeed.STUDIO, NORA));
         // a small group HIIT can be given up until 12 hours before
@@ -250,7 +260,7 @@ class ContractTest {
         // no hours, and no home visits either
         marco(List.of(), Set.of("nowhere"));
         tenants.run(TenantId.of(DevSeed.LUCIA), () -> repository.remove(new SessionId(UUID.fromString(id(16))))).await().indefinitely();
-        tenants.run(TenantId.of(DevSeed.FABIEN), () -> Multi.createFrom().range(1, 21)
+        tenants.run(TenantId.of(DevSeed.FABIEN), () -> Multi.createFrom().range(1, 24)
                 .onItem().transformToUniAndConcatenate(n -> repository.remove(new SessionId(UUID.fromString(id(n))))).collect().last())
                 .await().indefinitely();
         freeAfternoon();
@@ -298,6 +308,8 @@ class ContractTest {
             case "Lucia is there too" -> List.of(new Step("POST", "/instructors", engaged("Lucia Núñez", "03", null)));
             case "Tom has an account" -> List.of(new Step("POST", "/instructors", engaged("Tom Frei", "08", TOM)));
             case "Sofia has left" -> List.of(new Step("POST", "/instructors/" + SOFIA + "/departure", null));
+            case "Next week, for the business, Nora's training led by Marco", "Nora's training at home, led by Marco" -> List.of(new Step("PUT",
+                    "/sessions/" + id(22) + "/instructor", "{\"instructorId\":\"" + DevSeed.MARCO + "\"}"));
             case "Somebody took five o'clock meanwhile" -> List.of(new Step("POST", "/appointments", training(17, NORA)));
             default -> List.of();
         };

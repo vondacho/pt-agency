@@ -31,11 +31,12 @@
           </header>
           <p class="meta">
             <time [attr.datetime]="session.day + 'T' + session.start">{{ time(session.start) }}–{{ time(session.stop) }}</time>
-            <span class="sep" aria-hidden="true">·</span>{{ session.location }}
+            <span class="sep" aria-hidden="true">·</span>{{ place(session) }}
             <span class="sep" aria-hidden="true">·</span>{{ seats(session) }}
           </p>
           <p class="meta">
-            @if (session.instructor) { {{ session.instructor }} } @else { <span class="missing">{{ t('assign.toAssign') }}</span> }
+            @if (client(session); as name) { <strong>{{ name }}</strong>@if (session.instructor || toAssign(session)) { <span class="sep" aria-hidden="true">·</span> } }
+            @if (session.instructor) { {{ session.instructor }} } @else if (toAssign(session)) { <span class="missing">{{ t('assign.toAssign') }}</span> }
           </p>
           @if (session.short) { <p class="meta"><span class="missing">{{ t('sessions.short', { what: session.short }) }}</span></p> }
         </article>

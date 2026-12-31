@@ -165,7 +165,7 @@ operations:
         mediaType: application/json
         body:
           - { id: { id: 20000000-0000-0000-0000-00000000000a }, firstName: { content: Alice }, lastName: { content: Martin } }
-          - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer } }
+          - { id: { id: 20000000-0000-0000-0000-000000000001 }, firstName: { content: Nora }, lastName: { content: Fischer }, email: { address: nora@example.ch } }
           - { id: { id: 20000000-0000-0000-0000-00000000000f }, firstName: { content: Emma }, lastName: { content: Rossi }, email: { address: emma@example.ch }, closing: { by: OWNER } }
           - { id: { id: 20000000-0000-0000-0000-000000000010 }, closing: { by: CLIENT, erased: true } }
     Alice was a client too:

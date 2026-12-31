@@ -84,6 +84,18 @@
     --status-tint: var(--muted-tint);
   }
 
+  &.is-training {
+    --status-color: var(--accent);
+    --status-tint: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
+  &.is-being-paid {
+    --status-color: var(--caution);
+    --status-tint: var(--caution-tint);
+    border-style: dashed;
+    border-left-style: solid;
+  }
+
   &.is-started {
     opacity: 0.6;
   }

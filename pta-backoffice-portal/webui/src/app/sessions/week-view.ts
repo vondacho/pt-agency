@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 
 import { shortDay } from '@pta/webui-kit/calendar';
 import { Axis, hasStarted, hoursOf, layoutDay, Placed } from '@pta/webui-kit/schedule';
-import { describe, kindOf } from './availability';
+import { clientOf, describe, isToAssign, isTraining, kindOf, oneTo } from './availability';
 import type { Session } from './sessions.service';
 import { time } from '../api';
 import { t } from '../i18n/i18n';
@@ -35,6 +35,8 @@ export class WeekView {
   protected readonly time = time;
   protected readonly kind = kindOf;
   protected readonly describe = describe;
+  protected readonly client = clientOf;
+  protected readonly toAssign = isToAssign;
   readonly days = input.required<string[]>();
   readonly sessions = input.required<Session[]>();
   readonly axis = input.required<Axis>();
@@ -75,6 +77,7 @@ export class WeekView {
   }
 
   protected seats(session: Session): string {
+    if (isTraining(session)) return oneTo(session);
     return session.maxSeats != null ? `${session.bookedSeats}/${session.maxSeats}` : t('agenda.booked', { booked: session.bookedSeats });
   }
 }

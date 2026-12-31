@@ -70,4 +70,22 @@ describe('SessionsPage', () => {
     page.querySelector<HTMLButtonElement>('.to-assign')!.click();
     expect(navigate).toHaveBeenCalledWith(['/sessions'], { queryParams: { view: 'list', date: monday } });
   });
+
+  it('shows the classes, the personal trainings, or both, and keeps the choice', async () => {
+    const training = session({ id: 'c', title: 'Personal training', format: 'HOME', people: 2, location: '', client: 'c1', clientName: 'Nora Fischer' });
+    const titles = (page: HTMLElement) => [...page.querySelectorAll('pta-week-view .block')].map(b => b.getAttribute('aria-label') ?? b.textContent);
+    const both = (await shown({ date: monday }, [...week, training])).page;
+    expect(titles(both).length).toBe(3);
+    expect(both.querySelector('.block.is-training')?.textContent).toMatch(/Nora Fischer/);
+    expect(both.querySelector('.block.is-training')?.textContent).toMatch(/1:2/);
+    expect([...both.querySelectorAll('[data-group=show] a')].map(a => a.getAttribute('href')?.match(/show=\w+/)?.[0])).toEqual([undefined, 'show=classes', 'show=trainings']);
+
+    const only = (await shown({ date: monday, show: 'trainings' }, [...week, training])).page;
+    expect(titles(only).length).toBe(1);
+    expect(only.querySelector('.to-assign')).toBeNull();
+    expect(only.querySelector('.step a')?.getAttribute('href')).toContain('show=trainings');
+    expect(TestBed.inject(SessionsService).lastView()).toEqual({ date: monday, show: 'trainings' });
+
+    expect(titles((await shown({ date: monday, show: 'classes' }, [...week, training])).page).length).toBe(2);
+  });
 });

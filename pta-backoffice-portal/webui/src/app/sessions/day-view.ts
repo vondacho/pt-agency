@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 
 import { time } from '../api';
 import { t } from '../i18n/i18n';
-import { availabilityLabel, kindOf } from './availability';
+import { availabilityLabel, clientOf, isToAssign, isTraining, kindOf, oneTo, placeOf } from './availability';
 import { Axis, hasStarted, hoursOf, layoutDay } from '@pta/webui-kit/schedule';
 import type { Session } from './sessions.service';
 
@@ -22,6 +22,9 @@ export class DayView {
   protected readonly time = time;
   protected readonly kind = kindOf;
   protected readonly label = availabilityLabel;
+  protected readonly client = clientOf;
+  protected readonly place = placeOf;
+  protected readonly toAssign = isToAssign;
   readonly day = input.required<string>();
   /** Sessions of the day (others are ignored). */
   readonly sessions = input.required<Session[]>();
@@ -50,7 +53,9 @@ export class DayView {
     return hasStarted(session, this.today(), this.now());
   }
 
-  protected seats({ bookedSeats, maxSeats, minSeats }: Session): string {
+  protected seats(session: Session): string {
+    if (isTraining(session)) return oneTo(session);
+    const { bookedSeats, maxSeats, minSeats } = session;
     const booked = maxSeats != null ? t('agenda.bookedOf', { booked: bookedSeats, max: maxSeats }) : t('agenda.booked', { booked: bookedSeats });
     return minSeats && minSeats > 1 ? `${booked} · ${t('agenda.min', { n: minSeats })}` : booked;
   }

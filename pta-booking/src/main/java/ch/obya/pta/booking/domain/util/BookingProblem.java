@@ -35,6 +35,7 @@ public enum BookingProblem implements Problem {
     OutsideHomeArea("Home sessions are not offered at postcode %s."),
     VenueNeeded("A gym session needs the gym."),
     NoAvailability("No coach takes appointments yet."),
+    BeingPaid("Session %s is being paid by its client: it can be changed once it is."),
     NotAHold("Session %s is not held for participant %s."),
     AttendanceTooEarly("Session %s has not started yet: who came is told once it has."),
     NotSeated("Participant %s is on the waiting list of session %s: they had no seat."),

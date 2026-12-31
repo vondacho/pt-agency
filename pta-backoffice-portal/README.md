@@ -49,6 +49,10 @@ the business it serves. It stores no data.
   new client uses the one they offered (empty: nothing). The staff see who got what, and for whom.
 - **Sessions**: the agenda as customers see it (month, week, day) and the week as a list, with seats and instructors; schedule, change or cancel a session, see who is booked or waiting.
   Clients are told by e-mail when a session is cancelled or moves, with a word from the staff if they like; who has no e-mail address is named, to be called.
+  The **personal trainings** clients book are among the classes, with whose they are; everything, the classes or the personal
+  trainings alone can be shown. One at a client's home reads "At home": the address is on its page only. When, with whom and the
+  note can be changed there; the rest is what the client booked. Nothing changes while they are paying. A client whose personal
+  training gets another instructor is told by e-mail.
   A new session can **repeat** (weekdays, every so many weeks, a number of times or until a day; at most 104): the
   form shows the days (`webui/src/app/sessions/repeat.ts`), those without a session are unticked, and the rest are
   scheduled as a series. A session of a series is changed or cancelled alone, or with the following ones, which then

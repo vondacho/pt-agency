@@ -156,6 +156,21 @@ describe('the sessions', () => {
     expect((await send('put', `/api${path}`).send({ instructorId: 'marco' })).status).toBe(400);
   });
 
+  it('get another coach with a word to the client of a personal training, unless it is refused', async () => {
+    const path = `/sessions/${SESSION}/instructor`;
+    bo.stub.on('PUT', path, { json: [session('2027-01-06')] });
+    expect((await send('put', `/api${path}`).send({ instructorId: MARCO, word: ' Léa is ill ' })).status).toBe(200);
+    expect(bo.stub.received('PUT', path)[0].body).toEqual({ instructorId: MARCO, word: 'Léa is ill' });
+
+    for (const [status, code] of [[400, 'WordInvalid'], [409, 'BeingPaid']] as const) {
+      bo.stub.reset();
+      bo.stub.on('PUT', path, { status, json: { status, code, detail: 'Internal words.' } });
+      const refused = await send('put', `/api${path}`).send({ instructorId: MARCO });
+      expect([refused.status, refused.body.code]).toEqual([status, code]);
+      expect(refused.body.detail).not.toBe('Internal words.');
+    }
+  });
+
   it('of a series come with the later ones', async () => {
     const day = plusDays(today(), 1);
     const later = '00000000-0000-0000-0000-000000000099';
@@ -175,5 +190,29 @@ describe('the sessions', () => {
     const asked = bo.stub.received('GET', '/sessions')[0].query;
     expect([asked.get('from'), asked.get('to')]).toEqual([day, plusDays(day, 6)]);
     expect((await request(bo.app).get(`/api/sessions?from=${day}&to=${plusDays(day, -1)}`).set('Cookie', dana)).status).toBe(400);
+  });
+
+  it('of a period come with the personal trainings, whose they are, and not where a client lives', async () => {
+    const day = today();
+    const training = { ...session(day), title: 'Personal training', people: 1, meetingUrl: 'https://meet.example/x' };
+    bo.stub.on('GET', '/sessions', { json: [
+      { ...training, id: ALICE, format: 'HOME', location: 'Rue du Lac 3, 1003', client: ALICE },
+      { ...training, id: BOB, format: 'GYM', location: 'Operhythm studio', client: BOB },
+      { ...training, id: CAROL, format: 'REMOTE', location: 'Online', client: CAROL },
+      session(day)] }, { appointments: 'true' });
+    bo.stub.on('GET', '/customers', { json: [
+      { id: { id: ALICE }, firstName: { content: 'Alice' }, lastName: { content: 'Martin' } },
+      { id: { id: BOB }, firstName: { content: 'Bob' }, lastName: { content: 'Keller' }, email: { address: 'bob@example.ch' } },
+      { id: { id: CAROL }, firstName: { content: 'Carol' }, lastName: { content: 'Weiss' }, closing: { by: 'CLIENT' } }] });
+    const list = await request(bo.app).get(`/api/sessions?from=${day}`).set('Cookie', dana);
+    expect(list.body.map((s: any) => [s.clientName, s.location, s.clientFormer, s.clientUnreachable])).toEqual([
+      ['Alice Martin', '', undefined, true], ['Bob Keller', 'Operhythm studio', undefined, undefined],
+      [undefined, 'Online', true, undefined], [undefined, 'Studio B', undefined, undefined]]);
+    expect(JSON.stringify(list.body)).not.toMatch(/Rue du Lac|meet\.example|Carol/);
+
+    // the planning is there without the names too
+    bo.stub.on('GET', '/customers', { status: 503 });
+    const without = await request(bo.app).get(`/api/sessions?from=${day}`).set('Cookie', dana);
+    expect([without.status, without.body.length, without.body[0].clientName]).toEqual([200, 4, undefined]);
   });
 });

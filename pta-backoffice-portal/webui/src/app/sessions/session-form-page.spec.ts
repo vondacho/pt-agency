@@ -19,14 +19,14 @@ describe('SessionFormPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
   /** The page of the session (undefined: a new one), the lists answered. */
-  async function open(id?: string, view?: object) {
+  async function open(id?: string, view?: object, instructors: object[] = []) {
     const fixture = TestBed.createComponent(SessionFormPage);
     if (id) fixture.componentRef.setInput('id', id);
     const show = async () => { await settle(); fixture.detectChanges(); };
     fixture.detectChanges();
     await show();
     http.match(r => r.url === '/api/articles').forEach(r => r.flush([{ id: 'a1', name: 'Yoga', description: '', validFrom: '2026-01-01', profile: ['SESSION', 'COURSE'], grants: [], onSale: true }]));
-    http.match('/api/instructors').forEach(r => r.flush([]));
+    http.match('/api/instructors').forEach(r => r.flush(instructors));
     http.match('/api/venues').forEach(r => r.flush([{ id: 'v1', name: 'Studio' }]));
     if (id) http.match(`/api/sessions/${id}`).forEach(r => r.flush(view!));
     await show();
@@ -168,5 +168,36 @@ describe('SessionFormPage', () => {
     await click('form button.is-danger');
     expect(page.querySelector('dialog')!.textContent).toContain('nobody is told');
     expect(page.querySelector('dialog textarea')).toBeNull();
+  });
+
+  describe('of a personal training', () => {
+    beforeEach(() => {
+      HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+      HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event('close')); };
+    });
+    const training = { ...booked, session: { ...booked.session, title: 'Personal training', series: undefined, location: 'Rue du Lac 3, 1003', format: 'HOME', people: 2, client: 'c1', clientName: 'Nora Fischer' } };
+    const fields = (page: HTMLElement) => [...page.querySelectorAll('form [formControlName]')].map(e => e.getAttribute('formControlName'));
+
+    it('changes only when, with whom and the note', async () => {
+      const { page } = await open('s1', training);
+      expect(fields(page)).toEqual(['day', 'start', 'stop', 'instructorId', 'note']);
+      expect(page.querySelector('dl.facts')?.textContent).toMatch(/Nora Fischer.*At home.*Rue du Lac 3, 1003.*2/s);
+    });
+
+    it('tells the client who leads it now', async () => {
+      const { page, set, click } = await open('s1', training, [{ id: 'i9', name: 'Sofia Weber' }]);
+      await set('[formControlName=instructorId]', 'i9');
+      await click('form button[type=submit]');
+      expect(page.querySelector('dialog')!.open).toBe(true);
+      expect(page.querySelector('dialog h2')!.textContent).toContain('another instructor');
+      await click('dialog button.is-primary');
+      expect(http.expectOne(r => r.method === 'PUT').request.body).toMatchObject({ instructorId: 'i9' });
+    });
+
+    it('changes nothing while its client is paying', async () => {
+      const { page } = await open('s1', { ...training, bookings: [], session: { ...training.session, heldUntil: '2027-01-06T09:15:00Z' } });
+      expect(page.querySelector('form')).toBeNull();
+      expect(page.querySelector('[role=status]')?.textContent).toContain('The client is paying for it');
+    });
   });
 });

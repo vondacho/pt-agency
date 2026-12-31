@@ -66,13 +66,13 @@ describe('SessionsPage, as a list', () => {
   describe('without an instructor', () => {
     const lonely = { ...session('s2', monday, '18:00:00', 0, 5, false), instructor: undefined, series: 'x' };
 
-    async function open() {
+    async function open(second: object = lonely) {
       const fixture = TestBed.createComponent(SessionsPage);
     fixture.componentRef.setInput('view', 'list');
       const show = async () => { await settle(); fixture.detectChanges(); };
       fixture.detectChanges();
       await show();
-      http.expectOne(r => r.url === '/api/sessions').flush([session('s1', monday, '07:00:00', 5, 5, true), lonely]);
+      http.expectOne(r => r.url === '/api/sessions').flush([session('s1', monday, '07:00:00', 5, 5, true), second]);
       http.match('/api/instructors').forEach(r => r.flush([{ id: 'i1', name: 'Marco Rossi' }]));
       await show();
       const page = fixture.nativeElement as HTMLElement;
@@ -124,6 +124,36 @@ describe('SessionsPage, as a list', () => {
       await show();
       expect(page.querySelector('[role=status]')?.textContent).toContain('2 sessions');
       http.expectOne(r => r.url === '/api/sessions'); // the week again
+    });
+
+    it('of a client are given one with a word to them', async () => {
+      // jsdom has no dialogs
+      HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+      HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event('close')); };
+      const { page, show, choose } = await open({ ...lonely, day: plusDays(today(), 1), title: 'Personal training', series: undefined, format: 'HOME', people: 1, client: 'c1', clientName: 'Nora Fischer' });
+      expect(page.querySelector('tbody')?.textContent).toMatch(/Nora Fischer.*At home.*1:1.*Personal training/s);
+      await choose();
+      page.querySelector<HTMLButtonElement>('td.assign .row-actions button')!.click();
+      await show();
+      http.expectNone(r => r.method === 'PUT');
+      const question = page.querySelector('dialog')!;
+      expect(question.open).toBe(true);
+      expect(question.textContent).toContain('Nora Fischer is told by e-mail that Marco Rossi leads it now.');
+      const word = question.querySelector('textarea')!;
+      word.value = 'Sorry!';
+      word.dispatchEvent(new Event('input'));
+      question.querySelector<HTMLButtonElement>('.is-primary')!.click();
+      const put = http.expectOne(r => r.method === 'PUT');
+      expect(put.request.body).toEqual({ instructorId: 'i1', word: 'Sorry!' });
+      put.flush([lonely]);
+      await show();
+      expect(question.open).toBe(false);
+    });
+
+    it('while their client pays wait for no one', async () => {
+      const { page } = await open({ ...lonely, format: 'REMOTE', people: 1, heldUntil: '2027-01-06T09:15:00Z' });
+      expect(page.querySelectorAll('td.assign').length).toBe(0);
+      expect(page.querySelectorAll('tbody tr')[1].textContent).toContain('Being paid, until');
     });
 
     it('are given a busy one only when staff insist', async () => {

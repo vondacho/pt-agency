@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { longDay, shortDay } from '@pta/webui-kit/calendar';
 import { hasStarted } from '@pta/webui-kit/schedule';
-import { describe, kindOf } from './availability';
+import { clientOf, describe, isToAssign, kindOf } from './availability';
 import type { Session } from './sessions.service';
 import { time } from '../api';
 import { t, tp } from '../i18n/i18n';
@@ -37,6 +37,8 @@ export class MonthView {
   protected readonly time = time;
   protected readonly kind = kindOf;
   protected readonly describe = describe;
+  protected readonly client = clientOf;
+  protected readonly toAssign = isToAssign;
   /** Weeks of the grid, from Monday to Sunday. */
   readonly weeks = input.required<string[][]>();
   /** Any day of the displayed month: days of other months are shown dimmed. */
@@ -44,6 +46,8 @@ export class MonthView {
   readonly sessions = input.required<Session[]>();
   readonly today = input.required<string>();
   readonly now = input.required<number>();
+  /** what is shown, kept from page to page: see SessionsPage */
+  readonly show = input<string>();
   readonly open = output<string>();
 
   protected readonly weekdays = computed(() => this.weeks()[0].map(day => shortDay(day).weekday));
@@ -70,7 +74,7 @@ export class MonthView {
   });
 
   protected dayParams(day: string) {
-    return { view: 'day', date: day };
+    return { view: 'day', date: day, show: this.show() };
   }
 
   protected started(session: Session): boolean {

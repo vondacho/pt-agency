@@ -67,7 +67,7 @@ public class SessionResource {
      * Defaults to the coming {@value DEFAULT_PERIOD_DAYS} days starting today.
      * With {@code participant}, each session tells the status of that participant's booking, if any.
      * Appointments are private: listed only for the participant who booked them, or all with {@code appointments=true}
-     * (back office, coach workspace). With {@code instructor}, only the sessions that instructor leads.
+     * (back office, coach workspace), then with whose they are; a slot nobody paid for in time is not. With {@code instructor}, only the sessions that instructor leads.
      */
     @GET
     public Uni<List<SessionDto>> list(@RestQuery LocalDate from, @RestQuery LocalDate to, @RestQuery UUID participant,
@@ -81,8 +81,9 @@ public class SessionResource {
         return instructorNames().flatMap(names ->
                 sessionRepository.findByCriteria(criteria(start, end, instructor))
                         .map(sessions -> sessions.stream()
+                                .filter(session -> !session.isExpiredHold(java.time.Instant.now()))
                                 .filter(session -> appointments || visible(session, participantId))
-                                .map(session -> SessionDto.from(session, participantId, nameOf(session, names)))
+                                .map(session -> SessionDto.from(session, participantId, nameOf(session, names), appointments))
                                 .toList()));
     }
 
@@ -114,7 +115,7 @@ public class SessionResource {
             Uni<Venue> venue = state.venue() == null ? Uni.createFrom().nullItem() : venues.findOne(state.venue());
             Uni<Integer> deadline = articleStore.cancellationHoursOf(session.articleId()).onFailure().recoverWithNull();
             return instructor.flatMap(i -> venue.flatMap(v -> deadline.map(hours -> new SessionDetailsDto(
-                    SessionDto.from(session, participantId, i == null ? null : i.name()),
+                    SessionDto.from(session, participantId, i == null ? null : i.name(), appointments),
                     session.articleId().id(),
                     SessionDetailsDto.InstructorDto.from(i),
                     SessionDetailsDto.VenueDto.from(v),
@@ -264,13 +265,16 @@ public class SessionResource {
 
     /**
      * Changes a session: every value of the input replaces the session's. With {@code following}, what changes also
-     * changes in the later sessions of its series, which keep the rest; all of them are changed, or none.
+     * changes in the later sessions of its series, which keep the rest; all of them are changed, or none. Of an
+     * appointment, only the day, the times, the instructor and the note change: the rest is what its client booked.
      */
     @PUT
     @Path("{id}")
     @Consumes("application/json")
     @APIResponseSchema(value = SessionDto.class, responseCode = "200", responseDescription = "Changed")
     @APIResponse(responseCode = "400", description = "WordInvalid: the word to the clients is too long, or holds a link",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "409", description = "InstructorBusy; BeingPaid: its client is paying for it",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<SessionDto> update(SessionId id, @RestQuery boolean following, @RestQuery boolean refuseBusy, SessionInput input) {
         if (input == null) {
@@ -282,22 +286,31 @@ public class SessionResource {
                 .map(SessionDto::from);
     }
 
-    /** @param instructorId who leads the session; null: nobody yet */
-    public record AssignmentInput(UUID instructorId) {
+    /**
+     * @param instructorId who leads the session; null: nobody yet
+     * @param word         to the client whose appointment it is, in the e-mail telling them who leads it now; null: none
+     */
+    public record AssignmentInput(UUID instructorId, String word) {
     }
 
     /**
      * Gives the session its instructor; with {@code following}, also the later ones of its series which had the same
-     * one, or none as well. The sessions changed, in chronological order.
+     * one, or none as well. The sessions changed, in chronological order. The client of an appointment is told by e-mail.
      */
     @PUT
     @Path("{id}/instructor")
     @Consumes("application/json")
+    @APIResponse(responseCode = "200", description = "Given",
+            content = @Content(mediaType = "application/json", schema = @Schema(type = SchemaType.ARRAY, implementation = SessionDto.class)))
+    @APIResponse(responseCode = "400", description = "WordInvalid: the word to the client is too long, or holds a link; or no such instructor",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "409", description = "InstructorBusy; BeingPaid: its client is paying for it",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Uni<List<SessionDto>> assign(SessionId id, @RestQuery boolean following, @RestQuery boolean refuseBusy, AssignmentInput input) {
         var instructor = input == null || input.instructorId() == null ? null : new InstructorId(input.instructorId());
         Uni<Instructor> known = instructor == null ? Uni.createFrom().nullItem()
                 : instructors.findOne(instructor).map(i -> i == null || i.left() ? null : i).onItem().ifNull().failWith(() -> HttpProblem.badRequest("the instructor does not exist"));
-        return known.flatMap(i -> bookingService.assign(id, instructor, following, refuseBusy)
+        return known.flatMap(i -> bookingService.assign(id, instructor, following, refuseBusy, input == null ? null : input.word())
                 .map(sessions -> sessions.stream().map(s -> SessionDto.from(s, null, i == null ? null : i.name())).toList()));
     }
 

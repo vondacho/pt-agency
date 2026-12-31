@@ -48,7 +48,9 @@ public record SessionDto(
         /* the series it was scheduled with, one session per date */
         UUID series,
         /* the venue it takes place at, if one of the business's */
-        UUID venue) {
+        UUID venue,
+        /* for the business alone: whose appointment it is, booked or being paid */
+        UUID client) {
 
     public static SessionDto from(Session session) {
         return from(session, null, null);
@@ -59,6 +61,11 @@ public record SessionDto(
     }
 
     public static SessionDto from(Session session, ParticipantId participant, String instructor) {
+        return from(session, participant, instructor, false);
+    }
+
+    /** {@code business}: for the business's own eyes, with whose appointment it is. */
+    public static SessionDto from(Session session, ParticipantId participant, String instructor, boolean business) {
         var state = session.state();
         var quota = state.quota();
         var booked = (int) session.bookings().stream().filter(b -> b.status() != Booking.Status.WAITING).count();
@@ -87,6 +94,7 @@ public record SessionDto(
                 session.isAppointment() && session.appointment().isHold() && session.bookings().isEmpty()
                         ? session.appointment().heldUntil() : null,
                 state.series() == null ? null : state.series().id(),
-                state.venue() == null ? null : state.venue().id());
+                state.venue() == null ? null : state.venue().id(),
+                business ? session.client().map(ParticipantId::id).orElse(null) : null);
     }
 }

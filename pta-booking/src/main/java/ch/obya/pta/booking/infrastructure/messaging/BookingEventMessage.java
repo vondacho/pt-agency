@@ -37,13 +37,13 @@ public record BookingEventMessage(UUID id, String type, Instant occurredAt, UUID
                                   UUID subscription, String payment, String tenant, Boolean byBusiness,
                                   ClientNews.Kind news, String word, List<Told> sessions) {
 
-    /** A session as a client is told of it: when and where, local time; {@code before} for one moved; {@code paid} for one cancelled. */
+    /** A session as a client is told of it: when and where, local time; {@code before} for one moved; {@code paid} for one cancelled; {@code coach} for a personal training someone else leads now. */
     public record Told(UUID id, UUID article, String title, LocalDateTime start, LocalDateTime stop, String place, String address,
-                       ClientNews.Moment before, ClientNews.Status status, ClientNews.Paid paid, UUID subscription) {
+                       ClientNews.Moment before, ClientNews.Status status, ClientNews.Paid paid, UUID subscription, String coach) {
 
         static Told of(ClientNews.Item s) {
             return new Told(s.session().id(), s.article().id(), s.title(), s.now().start(), s.now().stop(), s.now().place(), s.now().address(),
-                    s.before(), s.status(), s.paid(), s.subscription() == null ? null : s.subscription().id());
+                    s.before(), s.status(), s.paid(), s.subscription() == null ? null : s.subscription().id(), s.coach());
         }
     }
 

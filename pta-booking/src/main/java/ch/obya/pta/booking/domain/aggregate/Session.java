@@ -144,6 +144,24 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
                 && appointment.heldUntil() != null && appointment.heldUntil().isBefore(now);
     }
 
+    /** A slot kept for a client who has not paid yet: neither booked, nor to be changed by anyone else. */
+    public boolean isBeingPaid() {
+        return isAppointment() && appointment.isHold() && bookings().isEmpty();
+    }
+
+    /** Whose appointment it is: who booked it, or is paying for it; none for a class. */
+    public Optional<ParticipantId> client() {
+        return isAppointment() ? bookings().stream().findFirst().map(b -> b.id().participant()).or(() -> Optional.ofNullable(appointment.heldFor()))
+                : Optional.empty();
+    }
+
+    /** Of an appointment at the client's home: its postcode, the end of its address (see AppointmentService); null otherwise. */
+    public String homePostcode() {
+        if (!isAppointment() || appointment.format() != Format.HOME) return null;
+        var place = state.location().name();
+        return place.substring(place.lastIndexOf(',') + 1).strip();
+    }
+
     public boolean isAppointment() {
         return appointment != null;
     }
@@ -388,16 +406,17 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         return this.new Modifier();
     }
 
+    /** Of an appointment, its title, place and single seat are what the client booked: they stay, whatever is asked. */
     public class Modifier {
         private final State.Builder stateBuilder = state.toBuilder();
 
         public Modifier rename(String title) {
-            stateBuilder.title(title);
+            if (!isAppointment()) stateBuilder.title(title);
             return this;
         }
 
         public Modifier relocate(Location location) {
-            stateBuilder.location(location);
+            if (!isAppointment()) stateBuilder.location(location);
             return this;
         }
 
@@ -412,7 +431,7 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         }
 
         public Modifier host(VenueId venue) {
-            stateBuilder.venue(venue);
+            if (!isAppointment()) stateBuilder.venue(venue);
             return this;
         }
 
@@ -422,7 +441,7 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         }
 
         public Modifier resize(Quota quota) {
-            stateBuilder.quota(quota);
+            if (!isAppointment()) stateBuilder.quota(quota);
             return this;
         }
 

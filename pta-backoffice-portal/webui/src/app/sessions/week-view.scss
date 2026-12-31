@@ -144,6 +144,16 @@
     --status-color: var(--muted);
   }
 
+  &.is-training {
+    --status-color: var(--accent);
+  }
+
+  &.is-being-paid {
+    --status-color: var(--caution);
+    border-style: dashed;
+    border-left-style: solid;
+  }
+
   &.is-started {
     opacity: 0.55;
   }

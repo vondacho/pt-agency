@@ -103,7 +103,7 @@ public class BookingService {
 
     /** With {@code word}, a few words of the business to the clients whose session moves (null: none). */
     public Uni<Session> modify(SessionId id, java.util.function.Consumer<Session.Modifier> changes, boolean refuseBusy, String word) {
-        return findOne(id).flatMap(session -> change(List.of(session), s -> {
+        return findOne(id).invoke(BookingService::notBeingPaid).flatMap(session -> change(List.of(session), s -> {
             var modifier = s.modify();
             changes.accept(modifier);
             modifier.done();
@@ -152,6 +152,7 @@ public class BookingService {
     /** With {@code word}, a few words of the business to the clients whose sessions move (null: none). */
     public Uni<Session> modifyFollowing(SessionId id, Session.Plan plan, boolean refuseBusy, String word) {
         return following(id)
+                .invoke(sessions -> sessions.forEach(BookingService::notBeingPaid))
                 .flatMap(sessions -> {
                     var before = sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().plan();
                     return change(sessions, s -> s.follow(before, plan), refuseBusy, word);
@@ -163,14 +164,16 @@ public class BookingService {
      * Gives the session its instructor (null: none); with {@code following}, also the later ones of its series which
      * had the same one, or none as well: another instructor arranged for one date stays. All of them, or none. With
      * {@code refuseBusy}, not when the instructor leads another session then ({@link InstructorBusy}). The sessions
-     * changed, in chronological order.
+     * changed, in chronological order. {@code word}: a few words of the business to the client whose appointment it is,
+     * who is told of someone else (null: none).
      */
-    public Uni<List<Session>> assign(SessionId id, InstructorId instructor, boolean following, boolean refuseBusy) {
+    public Uni<List<Session>> assign(SessionId id, InstructorId instructor, boolean following, boolean refuseBusy, String word) {
         return (following ? following(id) : findOne(id).map(List::of))
+                .invoke(sessions -> sessions.forEach(BookingService::notBeingPaid))
                 .flatMap(sessions -> {
                     var previous = sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().state().instructor();
                     var alike = sessions.stream().filter(s -> Objects.equals(s.state().instructor(), previous)).toList();
-                    return change(alike, s -> s.modify().assign(instructor).done(), refuseBusy, null);
+                    return change(alike, s -> s.modify().assign(instructor).done(), refuseBusy, word);
                 });
     }
 
@@ -281,6 +284,7 @@ public class BookingService {
     private Uni<Void> removeAll(java.util.function.Supplier<Uni<List<Session>>> found, String word) {
         return Uni.createFrom().item(() -> java.util.Optional.ofNullable(ClientsTold.checked(word)))
                 .flatMap(said -> Uni.createFrom().deferred(found::get)
+                        .invoke(sessions -> sessions.forEach(BookingService::notBeingPaid))
                         .call(sessions -> {
                             var were = ClientsTold.before(sessions);
                             sessions.forEach(Session::cancelAll);
@@ -299,6 +303,11 @@ public class BookingService {
     /** What happened to the session's bookings, then to the session, removed. */
     private static java.util.stream.Stream<Event> removed(Session session) {
         return java.util.stream.Stream.concat(session.domainEvents().stream(), java.util.stream.Stream.of(new SessionRemoved(session.id())));
+    }
+
+    /** Their client would pay for something else than what they chose, or for nothing. */
+    private static void notBeingPaid(Session session) {
+        if (session.isBeingPaid()) throw (RuntimeException) BookingProblem.BeingPaid.toException(session.id().id()).get();
     }
 
     static boolean changedMeanwhile(Throwable f) {

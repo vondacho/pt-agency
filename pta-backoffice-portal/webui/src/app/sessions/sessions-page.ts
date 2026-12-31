@@ -8,11 +8,14 @@ import { addDays, today } from '@pta/webui-kit/dates';
 import { DayView } from './day-view';
 import { MonthView } from './month-view';
 import { axisFor } from '@pta/webui-kit/schedule';
+import { isToAssign, isTraining } from './availability';
 import { SessionsList } from './sessions-list';
 import { Session, SessionsService } from './sessions.service';
 import { WeekView } from './week-view';
 
 export type View = 'month' | 'week' | 'day' | 'list';
+/** Everything, the classes the business plans, or the personal trainings clients book. */
+export type Show = 'all' | 'classes' | 'trainings';
 type Unit = 'month' | 'week' | 'day';
 
 /** Below this width the week grid is not readable: the day view (with its week strip) is shown instead. */
@@ -21,7 +24,7 @@ const NARROW = '(max-width: 719px)';
 /**
  * The agenda, as customers see it on the site: a month calendar, a week on a time grid, or one day with more on each
  * session; and the week as a list, where sessions without an instructor are given one. Choosing a session opens it.
- * The view lives in the URL (`?view=month|week|day|list&date=YYYY-MM-DD`).
+ * The view lives in the URL (`?view=month|week|day|list&date=YYYY-MM-DD`), and what is shown (`&show=classes|trainings`).
  */
 @Component({
   selector: 'pta-sessions-page',
@@ -40,6 +43,8 @@ export class SessionsPage {
   readonly view = input<string>();
   /** Any day of the month or week to show, or the day to show. */
   readonly date = input<string>();
+  /** `classes` or `trainings`; everything otherwise. */
+  readonly show = input<string>();
 
   protected readonly today = today();
   protected readonly now = signal(nowMinutes());
@@ -59,6 +64,11 @@ export class SessionsPage {
   protected readonly unit = computed<Unit>(() => {
     const view = this.effectiveView();
     return view === 'list' ? 'week' : view;
+  });
+  protected readonly shows: Show[] = ['all', 'classes', 'trainings'];
+  protected readonly shown = computed<Show>(() => {
+    const show = this.show();
+    return show === 'classes' || show === 'trainings' ? show : 'all';
   });
   protected readonly days = computed(() => weekDays(this.selected()));
   protected readonly weeks = computed(() => monthWeeks(this.selected()));
@@ -80,12 +90,13 @@ export class SessionsPage {
     loader: ({ params }) => this.equipment.shortages(params.from, params.to),
   });
   protected readonly all = computed((): Session[] => {
-    const sessions = this.sessions.hasValue() ? this.sessions.value() : [];
+    const show = this.shown();
+    const sessions = (this.sessions.hasValue() ? this.sessions.value() : []).filter(s => show === 'all' || isTraining(s) === (show === 'trainings'));
     const short = new Map<string, string[]>();
     for (const s of this.shortages.hasValue() ? this.shortages.value() : []) short.set(s.session, [...short.get(s.session) ?? [], `${s.name}: ${s.missing}`]);
     return short.size ? sessions.map(s => short.has(s.id) ? { ...s, short: short.get(s.id)!.join(', ') } : s) : sessions;
   });
-  protected readonly toAssign = computed(() => this.all().filter(s => !s.instructor).length);
+  protected readonly toAssign = computed(() => this.all().filter(isToAssign).length);
   /** in the list, only the sessions without an instructor; kept from week to week */
   protected readonly onlyToAssign = signal(false);
 
@@ -120,6 +131,7 @@ export class SessionsPage {
     }
   });
   protected readonly viewLabels = { month: 'agenda.month', week: 'agenda.week', day: 'agenda.day', list: 'agenda.list' } as const satisfies Record<View, Key>;
+  protected readonly showLabels = { all: 'training.all', classes: 'training.classes', trainings: 'training.trainings' } as const satisfies Record<Show, Key>;
   protected readonly currentLabels = { month: 'agenda.thisMonth', week: 'agenda.thisWeek', day: 'agenda.today' } as const satisfies Record<Unit, Key>;
   protected readonly chooseLabels = { month: 'agenda.choose.month', week: 'agenda.choose.week', day: 'agenda.choose.day' } as const satisfies Record<Unit, Key>;
   protected readonly previousLabels = { month: 'agenda.previous.month', week: 'agenda.previous.week', day: 'agenda.previous.day' } as const satisfies Record<Unit, Key>;
@@ -128,7 +140,7 @@ export class SessionsPage {
   constructor() {
     const destroyRef = inject(DestroyRef);
     // a session's page comes back here
-    effect(() => this.service.lastView.set({ view: this.view(), date: this.date() }));
+    effect(() => this.service.lastView.set({ view: this.view(), date: this.date(), show: this.show() }));
     // keep the "now" line and the started sessions up to date
     const timer = setInterval(() => this.now.set(nowMinutes()), 60_000);
     destroyRef.onDestroy(() => clearInterval(timer));
@@ -149,8 +161,8 @@ export class SessionsPage {
     }
   }
 
-  protected params(view: View, date: string) {
-    return { view, date };
+  protected params(view: View, date: string, show: Show = this.shown()) {
+    return { view, date, show: show === 'all' ? undefined : show };
   }
 
   protected open(session: string) {

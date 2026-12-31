@@ -6,6 +6,8 @@ components:
       properties:
         instructorId:
           $ref: "#/components/schemas/UUID"
+        word:
+          type: string
     Attendance:
       type: string
       enum:
@@ -683,6 +685,8 @@ components:
         series:
           $ref: "#/components/schemas/UUID"
         venue:
+          $ref: "#/components/schemas/UUID"
+        client:
           $ref: "#/components/schemas/UUID"
     SessionId:
       type: object
@@ -2374,6 +2378,12 @@ paths:
             application/problem+json:
               schema:
                 type: object
+        "409":
+          description: "InstructorBusy; BeingPaid: its client is paying for it"
+          content:
+            application/problem+json:
+              schema:
+                type: object
         "200":
           description: Changed
           content:
@@ -2717,20 +2727,26 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Given
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/SessionDto"
+        "400":
+          description: "WordInvalid: the word to the client is too long, or holds\
+            \ a link; or no such instructor"
+          content:
             application/problem+json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/SessionDto"
-        "400":
-          description: Bad Request
+                type: object
+        "409":
+          description: "InstructorBusy; BeingPaid: its client is paying for it"
+          content:
+            application/problem+json:
+              schema:
+                type: object
       summary: Assign
       tags:
       - Session Resource
