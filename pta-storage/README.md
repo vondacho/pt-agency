@@ -1,4 +1,5 @@
 # pta-storage
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-storage.yml/badge.svg)
 
 The services' storage in PostgreSQL: each aggregate is a **JSONB document** in a table of its service's schema. A
 library (no application of its own) used by pta-booking, pta-customer, pta-invoicing, pta-shopping, pta-tenant and

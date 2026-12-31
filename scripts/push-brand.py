@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sends an instance folder's brand (instances/<slug>: application.properties' pta.brand.*, and brand/) to pta-tenant,
+"""Sends an instance folder's brand (.instances/<slug>: application.properties' pta.brand.*, and brand/) to pta-tenant,
 keeping the rest of the business as registered (name, hosts, offerings, currency, status: what the console edits).
 
   scripts/push-brand.py <instance folder> <pta-tenant URL> [--keep-languages] [--dry-run]

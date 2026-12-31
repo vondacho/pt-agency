@@ -1,5 +1,5 @@
 # pta-common
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/common.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-common.yml/badge.svg)
 
 Domain building blocks shared by the services (entities, value objects, problems, attribute filters), and what
 makes a service serve several businesses at once.
@@ -34,10 +34,10 @@ immutable slug (`TenantId`, e.g. `fabien-gerard`). Every document, call and mess
 
 A service becomes tenant-aware this way (pta-shopping is the reference):
 
-1. each document gets a `tenantId`; the repository adapter puts `Filters.eq("tenantId", …)` in **every** query,
-   including the lookups by id, and saves with a `replaceOne` filtered on `_id` and `tenantId` (upsert): an id taken
-   by another tenant then fails on the key instead of being overwritten;
-2. a changeset `2.0.0-tenant` backfills the documents stored before with the change-log parameter
-   `pta.tenant.legacy` (`PTA_TENANT_LEGACY`, by default `unnamed-business`) and starts every index with `tenantId`;
+1. it stores its documents with [pta-storage](../pta-storage/README.md), each table with a `tenant_id`: every statement
+   names the business, including the lookups by id, and an id taken by another tenant fails instead of being overwritten;
+   its indexes start with `tenant_id`;
+2. in the MongoDB adapters kept for later, the same with `Filters.eq("tenantId", …)`; there, a changeset `2.0.0-tenant`
+   gives the documents stored before to `pta.tenant.legacy` (`PTA_TENANT_LEGACY`, by default `unnamed-business`);
 3. `DevSeed` seeds both businesses, and a `TenantIsolationTest` shows that neither sees nor changes the other's data.
 

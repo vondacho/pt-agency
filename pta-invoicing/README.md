@@ -3,7 +3,7 @@
 
 Subscriptions, passes, programmes, packs of exercises and products bought online, paid through [Stripe Checkout](https://docs.stripe.com/payments/checkout):
 the participant pays on Stripe's hosted page, so no card data reaches the coach. Orders live in PostgreSQL (schema
-`invoicing`, a row per order, its state a JSONB document; tables by Liquibase, see pta-storage); an order is saved
+`invoicing`: `orders`, a row per order, its state a JSONB document, and `merchant`, a business's Stripe account; tables by Liquibase, see pta-storage); an order is saved
 only if unchanged since read, so a notification and a reconciliation settling it at once cannot both win: the loser reads again.
 
 ## Currency and payment methods, per business

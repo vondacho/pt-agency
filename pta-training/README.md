@@ -1,4 +1,5 @@
 # pta-training
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-training.yml/badge.svg)
 
 Each business's **exercise library**, its clients' **training profiles** (anamneses) the library is matched against,
 the **programmes** its coaches build from both, and the **marketplace** where businesses share exercises and sell

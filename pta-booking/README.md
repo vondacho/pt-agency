@@ -1,5 +1,5 @@
 # pta-booking
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/booking.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-booking.yml/badge.svg)
 
 ## Several businesses
 
@@ -170,7 +170,9 @@ production: `PTA_NATS_URL`, `PTA_NATS_USERNAME`, `PTA_NATS_PASSWORD`.
 ## Storage
 
 PostgreSQL, schema `booking` (see [pta-storage](../pta-storage/README.md)): `session` (a session and its bookings, a
-JSONB document saved only if unchanged since read), `instructor`, `venue`, `availability`, `agenda` (an instructor's
+JSONB document saved only if unchanged since read), `instructor`, `rating`, `venue`, `availability`,
+`equipment` with its history (`equipment_entry`), the classes' needs (`equipment_need`) and the coaches' reports
+(`equipment_report`), `agenda` (an instructor's
 day, claimed by raising its version) and `outbox` (what happened to a session,
 saved in the same transaction as the session and removed once JetStream stored it: sent at once, and what is left every
 30 seconds; [the scenarios](src/test/resources/features/booking/nothing-is-forgotten.feature)). In production:

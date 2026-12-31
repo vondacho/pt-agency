@@ -3,7 +3,7 @@
 
 The registry of the businesses on the platform (coaches, studios): for each, its slug (the `X-PTA-Tenant` the other
 services know it by), name, status, currency, offer (`APPOINTMENTS`, `GROUP_CLASSES`, `PASSES`), brand (what an
-instance's `pta.brand.*` held) and the hosts of its three portals: `WWW` (customers), `BACKOFFICE` (the owner),
+instance's `pta.brand.*` held) and the hosts of its three portals: `WWW` (customers), `BACKOFFICE` (the owner and staff),
 `WORKSPACE` (the coaches). Its brand files (logo, banners with their size, favicon, `theme.css`, `messages.json`) are
 stored with it. An internal API, as the other services'; dev port 8086.
 
