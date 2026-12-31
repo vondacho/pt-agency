@@ -13,8 +13,25 @@
 @if (loading()) {
   <p class="muted">{{ t('common.loading') }}</p>
 } @else {
+  @if (training(); as s) {
+    <section class="panel">
+      @if (s.heldUntil) { <p class="message" role="status">{{ t('training.paying', { time: clock(s.heldUntil) }) }}</p> }
+      <dl class="facts">
+        <dt>{{ t('training.client') }}</dt><dd>@if (s.client) { <a [routerLink]="['/customers', s.client]">{{ client(s) || t('training.client') }}</a> }</dd>
+        <dt>{{ t('training.session') }}</dt><dd>{{ s.title }}</dd>
+        @if (s.heldUntil) { <dt>{{ t('common.day') }}</dt><dd>{{ day(s.day) }}, {{ time(s.start) }}–{{ time(s.stop) }}</dd> }
+        @if (s.heldUntil && s.instructor) { <dt>{{ t('session.instructor') }}</dt><dd>{{ s.instructor }}</dd> }
+        <dt>{{ t('training.format') }}</dt><dd>{{ t(formatKey(s.format!)) }}</dd>
+        @if (s.format !== 'REMOTE') { <dt>{{ t(s.format === 'HOME' ? 'training.place' : 'session.venue') }}</dt><dd>{{ s.location }}</dd> }
+        <dt>{{ t('training.people') }}</dt><dd>{{ s.people }}</dd>
+      </dl>
+      @if (!s.heldUntil) { <p class="muted">{{ t('training.lead') }}</p> }
+    </section>
+  }
+  @if (!training()?.heldUntil) {
   <form class="panel" [formGroup]="form" (ngSubmit)="save()">
     <div class="form">
+      @if (!training()) {
       <label class="field">
         <span>{{ t('common.article') }}</span>
         <select formControlName="articleId" [attr.aria-required]="isNew()">
@@ -25,9 +42,11 @@
         </select>
       </label>
       <label class="field"><span>{{ t('session.titleField') }}</span><input formControlName="title" required></label>
+      }
       <label class="field"><span>{{ t('common.day') }}</span><input type="date" formControlName="day" required></label>
       <label class="field"><span>{{ t('session.start') }}</span><input type="time" formControlName="start" required></label>
       <label class="field"><span>{{ t('session.end') }}</span><input type="time" formControlName="stop" required></label>
+      @if (!training()) {
       <label class="field">
         <span>{{ t('session.venue') }}</span>
         <select formControlName="venueId">
@@ -38,6 +57,7 @@
       <label class="field"><span>{{ t(form.controls.venueId.value ? 'session.room' : 'session.location') }}</span><input formControlName="location" [required]="!form.controls.venueId.value"></label>
       <label class="field"><span>{{ t('session.minSeats') }}</span><input type="number" min="0" formControlName="minSeats"></label>
       <label class="field"><span>{{ t('session.maxSeats') }}</span><input type="number" min="0" formControlName="maxSeats"></label>
+      }
       <label class="field">
         <span>{{ t('session.instructor') }}</span>
         <select formControlName="instructorId">
@@ -108,7 +128,7 @@
 
   @if (!isNew()) {
     <dialog #tell class="ask" aria-labelledby="tell-title" (close)="closed()">
-      <h2 id="tell-title">{{ telling() === 'move' ? t('session.confirmMove') : withFollowing() ? tp('repeat.confirmCancel', following().length + 1) : t('session.confirmCancel') }}</h2>
+      <h2 id="tell-title">{{ telling() === 'move' ? t('session.confirmMove') : telling() === 'coach' ? t('training.confirmCoach') : withFollowing() ? tp('repeat.confirmCancel', following().length + 1) : t('session.confirmCancel') }}</h2>
       @if (concerned() > 0) {
         <p>
           {{ tp(telling() === 'cancel' ? 'session.givenBack' : 'session.concerned', concerned()) }}
@@ -123,13 +143,13 @@
       }
       @if (error()) { <p class="message" role="alert">{{ error() }}</p> }
       <div class="actions">
-        <button type="button" [class]="telling() === 'move' ? 'button is-primary' : 'button is-danger'" [disabled]="busy()" (click)="confirmed()">{{ t(telling() === 'move' ? 'common.save' : 'session.yesCancel') }}</button>
-        <button type="button" class="button" [disabled]="busy()" (click)="close()">{{ t(telling() === 'move' ? 'session.changeMore' : 'session.keep') }}</button>
+        <button type="button" [class]="changing() ? 'button is-primary' : 'button is-danger'" [disabled]="busy()" (click)="confirmed()">{{ t(changing() ? 'common.save' : 'session.yesCancel') }}</button>
+        <button type="button" class="button" [disabled]="busy()" (click)="close()">{{ t(changing() ? 'session.changeMore' : 'session.keep') }}</button>
       </div>
     </dialog>
 
     <h2>{{ t('session.bookings') }}</h2>
-    <p class="muted">{{ t('session.bookingsNote') }}</p>
+    @if (!training()) { <p class="muted">{{ t('session.bookingsNote') }}</p> }
     @if (bookings().length === 0) {
       <p class="empty">{{ t('session.nobody') }}</p>
     } @else {
@@ -148,5 +168,6 @@
         </tbody>
       </table>
     }
+  }
   }
 }

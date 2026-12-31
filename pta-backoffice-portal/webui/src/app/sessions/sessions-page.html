@@ -25,6 +25,13 @@
   </div>
 </div>
 
+<nav class="toggle show" data-group="show" [attr.aria-label]="t('training.show')">
+  @for (s of shows; track s) {
+    <a class="segment" routerLink="/sessions" [queryParams]="params(effectiveView(), selected(), s)"
+       [class.is-active]="shown() === s" [attr.aria-current]="shown() === s ? 'true' : null">{{ t(showLabels[s]) }}</a>
+  }
+</nav>
+
 @if (effectiveView() === 'day') {
   <nav class="strip" [attr.aria-label]="t('agenda.daysOfWeek')">
     @for (d of strip(); track d.day) {
@@ -53,7 +60,7 @@
   @switch (effectiveView()) {
     @case ('month') {
       <pta-month-view [class.is-refreshing]="sessions.isLoading()"
-                      [weeks]="weeks()" [month]="selected()" [sessions]="all()" [today]="today" [now]="now()" (open)="open($event)" />
+                      [weeks]="weeks()" [month]="selected()" [sessions]="all()" [today]="today" [now]="now()" [show]="show()" (open)="open($event)" />
     }
     @case ('week') {
       @if (all().length) {

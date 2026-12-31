@@ -43,7 +43,10 @@ public class ProposalService {
     public record Proposal(Session session, List<Candidate> candidates) {
     }
 
-    /** For each session between the days (included) which has no instructor, or one who is no longer there. */
+    /**
+     * For each session between the days (included) which has no instructor, or one who is no longer there; an appointment
+     * too, once paid. At a client's home, only those who visit there.
+     */
     public Uni<List<Proposal>> between(LocalDate from, LocalDate to) {
         // whole weeks: how many sessions each instructor leads in the week counts
         var period = List.<AttributeFilter>of(AttributeFilter.greaterThanOrEqual(mondayOf(from)),
@@ -62,18 +65,24 @@ public class ProposalService {
         var led = agenda.stream().filter(s -> s.state().instructor() != null && !s.isExpiredHold(now))
                 .collect(Collectors.groupingBy(s -> s.state().instructor()));
         var scores = rated.stream().collect(Collectors.toMap(Ratings::instructor, Ratings::scores));
-        var daysOff = available.stream().collect(Collectors.toMap(Availability::instructor, Availability::daysOff));
+        var hours = available.stream().collect(Collectors.toMap(Availability::instructor, a -> a));
         return agenda.stream()
-                .filter(s -> !s.isAppointment() && (s.state().instructor() == null || !known.contains(s.state().instructor())))
+                .filter(s -> !s.isBeingPaid() && (s.state().instructor() == null || !known.contains(s.state().instructor())))
                 .filter(s -> !day(s).isBefore(from) && !day(s).isAfter(to))
                 .map(s -> new Proposal(s, team.stream()
-                        .filter(i -> daysOff.getOrDefault(i.id(), List.of()).stream().noneMatch(d -> d.covers(day(s))))
+                        .filter(i -> !hours.containsKey(i.id()) || comes(hours.get(i.id()), s))
                         .filter(i -> ledBy(led, i).stream().noneMatch(s::overlaps))
                         .map(i -> new Candidate(i, scores.getOrDefault(i.id(), Map.of()).get(s.articleId()),
                                 (int) ledBy(led, i).stream().filter(other -> mondayOf(day(other)).equals(mondayOf(day(s)))).count()))
                         .sorted(Candidate.PRIORITY)
                         .toList()))
                 .toList();
+    }
+
+    /** Not on a day off, and visiting the client's home if it is there. */
+    private static boolean comes(Availability availability, Session session) {
+        return availability.daysOff().stream().noneMatch(d -> d.covers(day(session)))
+                && (session.homePostcode() == null || availability.visits(session.homePostcode()));
     }
 
     private static List<Session> ledBy(Map<InstructorId, List<Session>> led, Instructor instructor) {

@@ -127,6 +127,14 @@ tbody tr:first-child td {
     --status-color: var(--muted);
   }
 
+  &.is-training {
+    --status-color: var(--accent);
+  }
+
+  &.is-being-paid {
+    --status-color: var(--caution);
+  }
+
   &.is-started {
     opacity: 0.55;
   }

@@ -24,7 +24,20 @@ export interface Session {
   series?: string | null;
   /** the equipment it will lack if it is full, in words ("Mats: 3") */
   short?: string;
+  /** of a personal training only: where it takes place, and how many train together */
+  format?: Format;
+  people?: number;
+  /** its client is paying for it: until when the slot is kept */
+  heldUntil?: string | null;
+  /** whose it is; no name: not known now, or {@code clientFormer}: the owner's to know */
+  client?: string;
+  clientName?: string;
+  clientFormer?: boolean;
+  /** no e-mail address: they are to be called */
+  clientUnreachable?: boolean;
 }
+
+export type Format = 'HOME' | 'REMOTE' | 'GYM';
 
 export interface BookingRow {
   participantId: string;
@@ -101,7 +114,7 @@ export class SessionsService {
   private readonly http = inject(HttpClient);
 
   /** The agenda as it was last shown: where a session's page comes back to. */
-  readonly lastView = signal<{ view?: string; date?: string }>({});
+  readonly lastView = signal<{ view?: string; date?: string; show?: string }>({});
   readonly instructors = httpResource<Instructor[]>(() => '/api/instructors', { defaultValue: [] });
   readonly venues = httpResource<Venue[]>(() => '/api/venues', { defaultValue: [] });
   /** The session articles, to choose a new session's article. */
@@ -126,10 +139,11 @@ export class SessionsService {
       this.http.post<Session[]>('/api/sessions/series', { ...input, day: undefined, days }, { params: { evenIfBusy } })));
   }
 
-  /** Gives the session its instructor; {@code following}: the later ones of its series too. The sessions changed; null: given up. */
-  assign(id: string, instructorId: string, following: boolean): Promise<Session[] | null> {
+  /** Gives the session its instructor; {@code following}: the later ones of its series too. The sessions changed; null: given
+   * up. {@code word}: to the client of a personal training, in the e-mail telling them. */
+  assign(id: string, instructorId: string, following: boolean, word?: string | null): Promise<Session[] | null> {
     return askingIfBusy(evenIfBusy => firstValueFrom(
-      this.http.put<Session[]>(`/api/sessions/${id}/instructor`, { instructorId }, { params: { following, evenIfBusy } })));
+      this.http.put<Session[]>(`/api/sessions/${id}/instructor`, word ? { instructorId, word } : { instructorId }, { params: { following, evenIfBusy } })));
   }
 
   /** {@code following}: what changes also changes in the later sessions of its series. Null: given up. */

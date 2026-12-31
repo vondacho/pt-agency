@@ -31,6 +31,10 @@ operations:
           default: return "Marco leads nothing that day"
         }
       }
+      def cancelled = store.get("cancelled")
+      // the business reads the personal trainings too: next week's
+      if (query.contains("appointments=true") && weeks == [1]) return cancelled == "series" ? "Next week, for the business, the rest of the series cancelled"
+        : store.get("led") ? "Next week, for the business, Nora's training led by Marco" : "Next week, for the business"
       def client = (query =~ "(?:^|&)participant=([0-9a-f-]+)")
       if (client && client[0][1].endsWith("-000000000002")) return "Julien trains in a few hours"
       if (client && weeks == [1]) switch (store.get("last:" + client[0][1])) {
@@ -39,7 +43,6 @@ operations:
         case "waits": return "Next week, Alice waiting for a seat"
         default: return client[0][1].endsWith("a") ? "Next week, for Alice" : "Next week, for who booked nothing"
       }
-      def cancelled = store.get("cancelled")
       if (weeks == [0]) return cancelled == "bootcamp" ? "This week, tonight's Bootcamp cancelled" : "This week"
       if (weeks == [1]) return cancelled == "series" ? "Next week, the rest of the series cancelled" : "Next week"
       if (weeks == [2]) return cancelled == "series" ? "In two weeks, the rest of the series cancelled" : "In two weeks"
@@ -56,6 +59,9 @@ operations:
         case "01": return "Tonight's Bootcamp"
         case "02": return "Tonight's Mobility"
         case "04": return !alice ? "Next week's HIIT" : last == "gave up the HIIT" ? "Next week's HIIT, given up by Alice" : "Next week's HIIT, booked by Alice"
+        case "06": return "Bob's online training, being paid"
+        case "22": return store.get("led") ? "Nora's training at home, led by Marco" : "Nora's training at home"
+        case "23": return "Alice's training at the gym"
         case "08": return last != "booked the Bootcamp" ? "Next week's Bootcamp" : alice ? "Next week's Bootcamp, booked by Alice" : "Next week's Bootcamp, booked by Hugo"
         case "09": return last == "waits" ? "Next week's Mobility is full, Alice waiting" : "Next week's Mobility is full"
         case "10": return "Julien's HIIT in a few hours"
@@ -180,7 +186,17 @@ operations:
     dispatcher: GROOVY
     dispatcherRules: |
       def word = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).word
-      return word != null && word.contains("www.") ? "It does not move with a link" : "Next week's HIIT moves to seven"
+      if (word != null && word.contains("www.")) return "It does not move with a link"
+      return mockRequest.getRequest().getRequestURI().endsWith("22") ? "Nora's training at home moves to eleven" : "Next week's HIIT moves to seven"
+  # who leads Nora's training is remembered
+  'PUT /sessions/{id}/instructor':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      def word = new groovy.json.JsonSlurper().parseText(mockRequest.getRequestContent()).word
+      if (word != null && word.contains("www.")) return "Marco is not given it with a link"
+      store.put("led", "Marco", 3600)
+      return "Marco is given Nora's training"
   'POST /sessions/{id}/cancellation':
     delay: 0
     dispatcher: GROOVY
@@ -257,7 +273,7 @@ operations:
         case "03": store.put("team", "Lucia is there too", 3600); return "Lucia starts at Fabien's too"
         case "08": store.put("team", "Tom has an account", 3600); return "Tom gets an account"
         // back to the beginning
-        default: store.delete("team"); store.delete("cancelled"); return "Léa coaches for Fabien already"
+        default: store.delete("team"); store.delete("cancelled"); store.delete("led"); return "Léa coaches for Fabien already"
       }
   'GET /instructors/{id}/departure':
     delay: 0

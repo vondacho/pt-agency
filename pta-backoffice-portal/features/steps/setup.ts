@@ -50,6 +50,15 @@ export async function instructors(): Promise<{ id: string; name: string; account
   return (await fetch(`${services.url('Booking API')}/instructors/accounts`, { headers: { 'X-PTA-Tenant': 'fabien-gerard' } })).json() as Promise<{ id: string; name: string; account?: string }[]>;
 }
 
+let namesRefused = false;
+/** Whether pta-customer says who the clients are. */
+export async function namesCanBeRead(yes: boolean): Promise<void> {
+  if (yes === !namesRefused) return;
+  namesRefused = !yes;
+  if (yes) await services.inOrder('pta-customer');
+  else await services.outOfOrder('pta-customer', 'Customer API', 'GET /customers');
+}
+
 let paymentsChanged = false;
 /** What pta-invoicing says of the payments: that there are none, or nothing at all. */
 export async function payments(are: 'none' | 'unreadable'): Promise<void> {

@@ -6,13 +6,16 @@ import { day, moment, plusDays, problemDetail, time, today } from '../api';
 import { t, tp } from '../i18n/i18n';
 import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { MAX_SESSIONS, repeatedDates, weekdayOf, weekdayNames } from './repeat';
-import { BookingRow, Following, SessionInput, SessionsService } from './sessions.service';
+import { clientOf, clock } from './availability';
+import { BookingRow, Following, Format, Session, SessionInput, SessionsService } from './sessions.service';
 
 /**
  * A session to schedule or change: its article (on creation), title, day and time, location, seats, instructor,
  * venue and note, repeated on other days if asked (a series, see repeat.ts); and, for an existing session, who is booked, pre-booked or waiting. A session can be cancelled.
  * A session of a series is changed or cancelled alone, or with the following ones. Cancelling it, or moving it once
  * booked, first asks for a word to the clients, who are told by e-mail.
+ * A client's personal training is what they booked: only when, with whom and the note change, and nothing while they are
+ * paying for it. Its client is told of another instructor too.
  */
 @Component({
   selector: 'pta-session-form-page',
@@ -70,14 +73,20 @@ export class SessionFormPage {
     this.ends() === 'count' ? { count: this.count() } : { until: this.until() }));
   protected readonly chosen = computed(() => this.dates().filter(d => !this.skipped().includes(d)));
 
+  /** the session, when it is a client's personal training */
+  protected readonly training = signal<Session | null>(null);
+  protected readonly client = clientOf;
+  protected readonly clock = clock;
+  protected time = time;
+
   /** the later sessions of its series, and whether they are changed or cancelled too */
   protected readonly following = signal<Following[]>([]);
   protected readonly withFollowing = signal(false);
 
-  /** the session as it was loaded or last saved: when and where */
-  private readonly planned = signal({ day: '', start: '', stop: '', location: '', venueId: '' });
+  /** the session as it was loaded or last saved: when, where and with whom */
+  private readonly planned = signal({ day: '', start: '', stop: '', location: '', venueId: '', instructorId: '' });
   /** what the dialog asks about, while it is open */
-  protected readonly telling = signal<'cancel' | 'move' | null>(null);
+  protected readonly telling = signal<'cancel' | 'move' | 'coach' | null>(null);
   protected readonly word = signal('');
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('tell');
   /** how many bookings it is about, waiting ones too */
@@ -132,10 +141,11 @@ export class SessionFormPage {
         minSeats: s.minSeats ?? null, maxSeats: s.maxSeats ?? null, instructorId: view.instructorId ?? '',
         venueId: view.venueId ?? '', note: view.note ?? '',
       });
+      this.training.set(s.format ? s : null);
       this.form.controls.articleId.disable();
       this.bookings.set(view.bookings);
       this.following.set(view.following ?? []);
-      this.planned.set(this.whenAndWhere());
+      this.planned.set(this.arranged());
     } catch (e) {
       this.error.set(problemDetail(e));
     } finally {
@@ -143,18 +153,33 @@ export class SessionFormPage {
     }
   }
 
-  private whenAndWhere() {
-    const { day, start, stop, location, venueId } = this.form.getRawValue();
-    return { day, start, stop, location: location.trim(), venueId };
+  private arranged() {
+    const { day, start, stop, location, venueId, instructorId } = this.form.getRawValue();
+    return { day, start, stop, location: location.trim(), venueId, instructorId };
+  }
+
+  /** The dialog is about a change, not about cancelling. */
+  protected changing(): boolean {
+    return this.telling() === 'move' || this.telling() === 'coach';
+  }
+
+  protected formatKey(format: Format) {
+    return `training.formats.${format}` as const;
+  }
+
+  /** Someone else is to lead a personal training: its client expects a person. */
+  private givesAnother(): boolean {
+    const { instructorId } = this.arranged();
+    return this.training() != null && instructorId !== '' && instructorId !== this.planned().instructorId;
   }
 
   private moves(): boolean {
     const was = this.planned();
-    const is = this.whenAndWhere();
-    return (Object.keys(was) as (keyof typeof was)[]).some(k => was[k] !== is[k]);
+    const is = this.arranged();
+    return (Object.keys(was) as (keyof typeof was)[]).some(k => k !== 'instructorId' && was[k] !== is[k]);
   }
 
-  protected ask(what: 'cancel' | 'move') {
+  protected ask(what: 'cancel' | 'move' | 'coach') {
     this.error.set('');
     this.saved.set('');
     this.word.set('');
@@ -176,8 +201,8 @@ export class SessionFormPage {
 
   protected async confirmed() {
     const word = this.word().trim() || null;
-    if (this.telling() === 'move') await this.change(word);
-    else await this.cancel(word);
+    if (this.telling() === 'cancel') await this.cancel(word);
+    else await this.change(word);
   }
 
   protected async save() {
@@ -199,8 +224,8 @@ export class SessionFormPage {
       });
       return;
     }
-    if (!this.isNew() && this.concerned() > 0 && this.moves()) {
-      this.ask('move');
+    if (!this.isNew() && this.concerned() > 0 && (this.moves() || this.givesAnother())) {
+      this.ask(this.moves() ? 'move' : 'coach');
       return;
     }
     await this.change(null);
@@ -220,7 +245,7 @@ export class SessionFormPage {
       const session = await this.service.save(this.id(), word ? { ...this.input(), word } : this.input(), this.withFollowing());
       this.close();
       if (!session) return;
-      this.planned.set(this.whenAndWhere());
+      this.planned.set(this.arranged());
       this.saved.set(t('session.saved', { title: session.title, day: day(session.day) }));
       if (this.isNew()) await this.router.navigate(['/sessions', session.id]);
       // a higher maximum gives seats to the waiting list: show who got one

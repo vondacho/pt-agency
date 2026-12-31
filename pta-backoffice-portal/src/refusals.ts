@@ -1,7 +1,7 @@
 import { problem, type Problem } from '@pta/portal-kit';
 
 /**
- * What is refused about the team, and a word to clients, by code: the page says it in the reader's language (its dictionaries' {@code refusals},
+ * What is refused about the team, the sessions and a word to clients, by code: the page says it in the reader's language (its dictionaries' {@code refusals},
  * which have every code). The answer's own words, in English, are for who calls the API.
  */
 export const REFUSED = {
@@ -22,6 +22,8 @@ export const REFUSED = {
   TeamUnavailable: [502, 'The team is temporarily unavailable.'],
   // pta-booking's, about the word to the clients of a session
   WordInvalid: [400, 'The word to the clients is too long, or holds a link.'],
+  // and about a personal training its client is paying for
+  BeingPaid: [409, 'The client is paying for it: it can be changed once it is paid.'],
   NotFinished: [502, 'This was not finished: please try again.'],
 } as const satisfies Record<string, readonly [number, string]>;
 

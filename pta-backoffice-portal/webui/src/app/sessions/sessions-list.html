@@ -1,7 +1,7 @@
 @if (toAssign() || onlyToAssign()) {
   <p><label class="tag"><input type="checkbox" name="toAssign" [checked]="onlyToAssign()" (change)="onlyToAssign.set(!onlyToAssign())"> {{ t('assign.only', { n: toAssign() }) }}</label></p>
 }
-@if (error()) {
+@if (error() && !telling()) {
   <p class="message" role="alert">{{ error() }}</p>
 }
 @if (done()) {
@@ -22,8 +22,8 @@
           <tr class="link" (click)="open(s)">
             <td>@if (first) { <strong>{{ day(group.day, true) }}</strong> }</td>
             <td>{{ time(s.start) }}–{{ time(s.stop) }}</td>
-            <td><a [routerLink]="['/sessions', s.id]" (click)="$event.stopPropagation()">{{ s.title }}</a>@if (s.series) { <span class="muted" role="img" [attr.aria-label]="t('sessions.repeats')" [attr.title]="t('sessions.repeats')">↻</span> }</td>
-            @if (s.instructor) {
+            <td><a [routerLink]="['/sessions', s.id]" (click)="$event.stopPropagation()">{{ s.title }}</a>@if (s.series) { <span class="muted" role="img" [attr.aria-label]="t('sessions.repeats')" [attr.title]="t('sessions.repeats')">↻</span> }@if (client(s); as name) { <div class="muted">{{ name }}</div> }</td>
+            @if (s.instructor || !toBeAssigned(s)) {
               <td>{{ s.instructor }}</td>
             } @else {
               <td class="assign" (click)="$event.stopPropagation()">
@@ -61,16 +61,17 @@
                 }
                 @if (choice()?.session === s.id) {
                   <div class="row-actions">
-                    <button type="button" class="button is-primary" [disabled]="busy()" (click)="assign(s, false)">{{ t(s.series ? 'repeat.onlyThis' : 'assign.assign') }}</button>
-                    @if (s.series) { <button type="button" class="button" [disabled]="busy()" (click)="assign(s, true)">{{ t('repeat.andFollowing') }}</button> }
+                    <button type="button" class="button is-primary" [disabled]="busy()" (click)="give(s, false)">{{ t(s.series ? 'repeat.onlyThis' : 'assign.assign') }}</button>
+                    @if (s.series) { <button type="button" class="button" [disabled]="busy()" (click)="give(s, true)">{{ t('repeat.andFollowing') }}</button> }
                   </div>
                 }
               </td>
             }
-            <td>{{ s.location }}</td>
+            <td>{{ place(s) }}</td>
             <td class="num">{{ seats(s) }}@if (s.waitlisted > 0) { <span class="muted"> {{ t('common.waiting', { n: s.waitlisted }) }}</span> }</td>
             <td>
-              @if (s.confirmed) { <span class="badge is-ok">{{ t('common.confirmed') }}</span> }
+              @if (training(s)) { <span class="badge" [class.is-caution]="s.heldUntil">{{ label(s) }}</span> }
+              @else if (s.confirmed) { <span class="badge is-ok">{{ t('common.confirmed') }}</span> }
               @else { <span class="badge is-caution">{{ t('common.minimumNotReached', { n: s.minSeats ?? 0 }) }}</span> }
               @if (s.short) { <p class="missing-note">{{ t('sessions.short', { what: s.short }) }}</p> }
             </td>
@@ -81,3 +82,20 @@
   </table>
   </div>
 }
+
+<dialog #tell class="ask" aria-labelledby="give-title" (close)="closed()">
+  @if (telling(); as s) {
+    <h2 id="give-title">{{ t('training.confirmCoach') }}</h2>
+    <p>{{ t(s.clientUnreachable ? 'training.toCall' : 'training.told', who(s)) }}</p>
+    @if (!s.clientUnreachable) {
+      <label class="field"><span>{{ t('session.word') }}</span>
+        <textarea name="word" maxlength="300" [value]="word()" (input)="word.set($any($event.target).value)"></textarea>
+        <small class="muted">{{ t('session.wordNote') }}</small></label>
+    }
+    @if (error()) { <p class="message" role="alert">{{ error() }}</p> }
+    <div class="actions">
+      <button type="button" class="button is-primary" [disabled]="busy()" (click)="assign(s, false, word().trim() || null)">{{ t('assign.assign') }}</button>
+      <button type="button" class="button" [disabled]="busy()" (click)="close()">{{ t('session.changeMore') }}</button>
+    </div>
+  }
+</dialog>

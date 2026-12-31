@@ -19,7 +19,7 @@ import ch.obya.pta.common.domain.event.Event;
 public record ClientNews(Kind kind, ParticipantId participant, String word, List<Item> sessions, Instant timestamp) implements Event {
 
     public enum Kind {
-        CANCELLED, MOVED, SEATED, CONFIRMED
+        CANCELLED, MOVED, SEATED, CONFIRMED, COACH
     }
 
     /** What becomes of their booking, or was, of a session cancelled. */
@@ -40,8 +40,9 @@ public record ClientNews(Kind kind, ParticipantId participant, String word, List
      * @param before       what a moved session was; null otherwise
      * @param paid         of a cancelled session; null otherwise
      * @param subscription the one given back, if any
+     * @param coach        who leads it now, of a personal training someone else led; null otherwise
      */
     public record Item(SessionId session, ArticleId article, String title, Moment now, Moment before, Status status, Paid paid,
-                       SubscriptionId subscription) {
+                       SubscriptionId subscription, String coach) {
     }
 }

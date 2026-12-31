@@ -180,6 +180,7 @@ public class NewsSteps {
     }
 
     @Then("she reads {string}")
+    @Then("he reads {string}")
     public void reads(String word) {
         assertThat(world.announced("ClientNews")).extracting(BookingEventMessage::word).containsExactly(word);
     }

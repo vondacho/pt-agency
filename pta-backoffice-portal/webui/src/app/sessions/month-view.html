@@ -26,8 +26,8 @@
                             [class.is-started]="started(session)"
                             [attr.aria-label]="describe(session)"
                             (click)="open.emit(session.id)">
-                      <span class="time">{{ time(session.start) }}@if (!session.instructor) { <span class="missing">{{ t('assign.toAssign') }}</span> }</span>
-                      <span class="title">{{ session.title }}</span>
+                      <span class="time">{{ time(session.start) }}@if (toAssign(session)) { <span class="missing">{{ t('assign.toAssign') }}</span> }</span>
+                      <span class="title">{{ client(session) || session.title }}</span>
                     </button>
                   </li>
                 }

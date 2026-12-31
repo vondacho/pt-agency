@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal trainings in the business's agenda · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../changing-or-cancelling-a-session/index.html">Changing or cancelling a session</a></li><li><span aria-current="page">Personal trainings in the business's agenda</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: bookings</span></p><h1>Personal trainings in the business's agenda</h1>
+<p class="about">A client books a personal training in a free slot of a coach: at home, at the gym or online. The business reads all of them in its agenda, and may give one another time or another coach. The rest is what the client chose.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The business sees them all, a client only their own</p><ul><li><a href="#who-booked-it">Who booked it</a></li><li><a href="#being-paid">Being paid</a></li><li><a href="#never-paid">Never paid</a></li></ul><p>What the client chose stays</p><ul><li><a href="#another-day">Another day</a></li></ul><p>Nothing changes while the client is paying</p><ul><li><a href="#the-business-has-to-wait">The business has to wait</a></li></ul><p>Nobody waits for a coach who will not come</p><ul><li><a href="#the-coach-leaves">The coach leaves</a></li><li><a href="#the-coach-leaves-while-the-client-is-paying">The coach leaves while the client is paying</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The business sees them all, a client only their own</h2>
+<section class="scenario" id="who-booked-it"><h3><a href="#who-booked-it">Who booked it</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has booked a personal training with Nina, at his home</p></li><li><p><b>Then</b> the business reads it in its agenda, booked by Bob</p></li><li><p><b>And</b> Alice reads nothing of it</p></li></ol></section>
+<section class="scenario" id="being-paid"><h3><a href="#being-paid">Being paid</a></h3>
+<ol class="steps"><li><p><b>Given</b> a personal training with Nina is kept for Bob, who is paying for it</p></li><li><p><b>Then</b> the business reads in its agenda until when it is kept for Bob</p></li></ol></section>
+<section class="scenario" id="never-paid"><h3><a href="#never-paid">Never paid</a></h3>
+<ol class="steps"><li><p><b>Given</b> a personal training with Nina was kept for Bob, who did not pay in time</p></li><li><p><b>Then</b> the business no longer reads it in its agenda</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What the client chose stays</h2>
+<section class="scenario" id="another-day"><h3><a href="#another-day">Another day</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has booked a personal training with Nina, at his home</p></li><li><p><b>When</b> the business moves it to the next day, with another title, another place and more seats</p></li><li><p><b>Then</b> it takes place the next day, with its title, at Bob's home, for him alone</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Nothing changes while the client is paying</h2>
+<section class="scenario" id="the-business-has-to-wait"><h3><a href="#the-business-has-to-wait">The business has to wait</a></h3>
+<ol class="steps"><li><p><b>Given</b> a personal training with Nina is kept for Bob, who is paying for it</p></li><li><p><b>When</b> the business <var>does it</var></p></li><li><p><b>Then</b> it is refused: it is being paid</p></li><li><p><b>And</b> Bob can still pay for it</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>does it</th></tr></thead><tbody><tr><td>moves it</td></tr><tr><td>gives it another coach</td></tr><tr><td>cancels it at that moment</td></tr></tbody></table></div></div></section></section>
+<section class="part"><h2><span>Rule</span> Nobody waits for a coach who will not come</h2>
+<section class="scenario" id="the-coach-leaves"><h3><a href="#the-coach-leaves">The coach leaves</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has booked a personal training with Nina, at his home</p></li><li><p><b>And</b> Tom makes home visits there, and Marie does not</p></li><li><p><b>When</b> Nina leaves</p></li><li><p><b>Then</b> Tom is proposed for it, and Marie is not</p></li></ol></section>
+<section class="scenario" id="the-coach-leaves-while-the-client-is-paying"><h3><a href="#the-coach-leaves-while-the-client-is-paying">The coach leaves while the client is paying</a></h3>
+<ol class="steps"><li><p><b>Given</b> a personal training with Nina is kept for Bob, who is paying for it</p></li><li><p><b>When</b> Nina leaves</p></li><li><p><b>Then</b> nobody is proposed for it yet</p></li><li><p><b>And</b> Bob can still pay for it</p></li><li><p><b>And</b> coaches are proposed for it</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-booking/src/test/resources/features/planning/personal-trainings.feature">pta-booking/src/test/resources/features/planning/personal-trainings.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

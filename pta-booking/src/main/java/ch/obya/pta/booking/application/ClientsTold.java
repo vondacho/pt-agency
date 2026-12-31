@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -25,8 +26,11 @@ import ch.obya.pta.booking.domain.event.ClientNews.Kind;
 import ch.obya.pta.booking.domain.event.ClientNews.Moment;
 import ch.obya.pta.booking.domain.event.ClientNews.Paid;
 import ch.obya.pta.booking.domain.event.ClientNews.Status;
+import ch.obya.pta.booking.domain.repository.InstructorRepository;
 import ch.obya.pta.booking.domain.repository.VenueRepository;
 import ch.obya.pta.booking.domain.util.BookingProblem;
+import ch.obya.pta.booking.domain.vo.Instructor;
+import ch.obya.pta.booking.domain.vo.InstructorId;
 import ch.obya.pta.booking.domain.vo.ParticipantId;
 import ch.obya.pta.booking.domain.vo.SessionId;
 import ch.obya.pta.booking.domain.vo.Venue;
@@ -35,7 +39,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Who is to be told what of a change, by comparing the sessions before and after it: cancelled, moved (another time or
- * place), a seat from the waiting list, confirmed. Not told: who made the change themselves, who came already, and anyone
+ * place), a seat from the waiting list, confirmed, an appointment that someone else leads. Not told: who made the change themselves, who came already, and anyone
  * of a session which has started.
  */
 @ApplicationScoped
@@ -51,6 +55,7 @@ public class ClientsTold {
             Pattern.CASE_INSENSITIVE);
 
     private final VenueRepository venues;
+    private final InstructorRepository instructors;
 
     /** A session as it was. */
     private record Was(Session.Plan plan, Map<ParticipantId, Booking> bookings) {
@@ -110,7 +115,7 @@ public class ClientsTold {
         return Multi.createFrom().iterable(places)
                 .onItem().transformToUniAndConcatenate(venues::findOne)
                 .collect().asList()
-                .map(known -> {
+                .flatMap(known -> coachesOf(facts).map(coach -> {
                     var venue = known.stream().collect(Collectors.toMap(Venue::id, v -> v));
                     // one per client and kind, the sessions in chronological order
                     var perClient = new LinkedHashMap<List<Object>, List<Fact>>();
@@ -120,10 +125,32 @@ public class ClientsTold {
                     return perClient.values().stream()
                             .map(all -> new ClientNews(all.getFirst().kind(), all.getFirst().participant(),
                                     // about what the business did, not what came of it for others
-                                    all.getFirst().kind() == Kind.CANCELLED || all.getFirst().kind() == Kind.MOVED ? word : null,
-                                    all.stream().map(f -> item(f, venue)).toList(), at))
+                                    OF_THE_BUSINESS.contains(all.getFirst().kind()) ? word : null,
+                                    all.stream().map(f -> item(f, venue, coach)).toList(), at))
                             .toList();
-                });
+                }));
+    }
+
+    /** What the business did itself: its word is about it. */
+    private static final Set<Kind> OF_THE_BUSINESS = Set.of(Kind.CANCELLED, Kind.MOVED, Kind.COACH);
+
+    /** The names of those who now lead what someone else did. */
+    private Uni<Map<InstructorId, String>> coachesOf(List<Fact> facts) {
+        return Multi.createFrom().iterable(facts.stream().filter(ClientsTold::led).map(f -> f.session().state().instructor()).distinct().toList())
+                .onItem().transformToUniAndConcatenate(instructors::findOne)
+                .collect().asList()
+                .map(known -> known.stream().collect(Collectors.toMap(Instructor::id, Instructor::name)));
+    }
+
+    /** Whether it is of an appointment that someone else leads now. */
+    private static boolean led(Fact f) {
+        return (f.kind() == Kind.MOVED || f.kind() == Kind.COACH) && anotherLeads(f.session(), f.was().plan());
+    }
+
+    /** One expects a person at an appointment, not in a class; nobody yet is no news either. */
+    private static boolean anotherLeads(Session session, Session.Plan was) {
+        var instructor = session.state().instructor();
+        return session.isAppointment() && instructor != null && !instructor.equals(was.instructor());
     }
 
     private static Stream<Fact> lost(Session session, Was was) {
@@ -143,7 +170,9 @@ public class ClientsTold {
                 // they learn when and where with it
                 kinds.add(Kind.SEATED);
             } else {
+                // one e-mail when both change
                 if (moved) kinds.add(Kind.MOVED);
+                else if (anotherLeads(session, was.plan())) kinds.add(Kind.COACH);
                 if (old.status() == Booking.Status.PREBOOKED && booking.status() == Booking.Status.DONE) kinds.add(Kind.CONFIRMED);
             }
             return kinds.stream().map(kind -> new Fact(kind, e.getKey(), session, was, booking));
@@ -156,7 +185,7 @@ public class ClientsTold {
                 || !Objects.equals(was.venue(), is.venue()) || !Objects.equals(was.location(), is.location());
     }
 
-    private static Item item(Fact f, Map<VenueId, Venue> venues) {
+    private static Item item(Fact f, Map<VenueId, Venue> venues, Map<InstructorId, String> coaches) {
         var cancelled = f.kind() == Kind.CANCELLED;
         var booking = f.booking();
         var charged = booking.status() == Booking.Status.DONE;
@@ -168,7 +197,7 @@ public class ClientsTold {
                     case PREBOOKED -> Status.PREBOOKED;
                     case WAITING -> Status.WAITING;
                 },
-                paid, paid == Paid.PASS ? booking.subscription() : null);
+                paid, paid == Paid.PASS ? booking.subscription() : null, led(f) ? coaches.get(f.session().state().instructor()) : null);
     }
 
     /** At a venue, the location is its name, or the room in it. */

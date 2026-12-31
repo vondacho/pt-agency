@@ -42,6 +42,53 @@ operations:
         mediaType: application/json
         body:
           - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, series: e5000000-0000-0000-0000-000000000001 }
+    Next week, for the business:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000006, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '08:00:00', stop: '09:00:00', location: Online, minSeats: 1, maxSeats: 1, bookedSeats: 0, availableSeats: 1, waitlisted: 0, confirmed: false, instructor: Marco Rossi, format: REMOTE, people: 1, heldUntil: '{{now(yyyy-MM-dd,7d)}}T09:15:00Z', client: 20000000-0000-0000-0000-00000000000b }
+          - { id: ec000000-0000-0000-0000-000000000022, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '09:00:00', stop: '10:00:00', location: 'Rue du Lac 3, 1003', minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, format: HOME, people: 1, client: 20000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000023, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '14:00:00', stop: '15:00:00', location: Operhythm studio, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, instructor: Marco Rossi, format: GYM, people: 2, venue: 70000000-0000-0000-0000-000000000001, client: 20000000-0000-0000-0000-00000000000a }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, series: e5000000-0000-0000-0000-000000000001 }
+    Next week, for the business, the rest of the series cancelled:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000006, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '08:00:00', stop: '09:00:00', location: Online, minSeats: 1, maxSeats: 1, bookedSeats: 0, availableSeats: 1, waitlisted: 0, confirmed: false, instructor: Marco Rossi, format: REMOTE, people: 1, heldUntil: '{{now(yyyy-MM-dd,7d)}}T09:15:00Z', client: 20000000-0000-0000-0000-00000000000b }
+          - { id: ec000000-0000-0000-0000-000000000022, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '09:00:00', stop: '10:00:00', location: 'Rue du Lac 3, 1003', minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, format: HOME, people: 1, client: 20000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000023, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '14:00:00', stop: '15:00:00', location: Operhythm studio, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, instructor: Marco Rossi, format: GYM, people: 2, venue: 70000000-0000-0000-0000-000000000001, client: 20000000-0000-0000-0000-00000000000a }
+    Next week, for the business, Nora's training led by Marco:
+      request:
+        parameters:
+          from: '{{now(yyyy-MM-dd,7d)}}'
+          to: '{{now(yyyy-MM-dd,7d)}}'
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000006, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '08:00:00', stop: '09:00:00', location: Online, minSeats: 1, maxSeats: 1, bookedSeats: 0, availableSeats: 1, waitlisted: 0, confirmed: false, instructor: Marco Rossi, format: REMOTE, people: 1, heldUntil: '{{now(yyyy-MM-dd,7d)}}T09:15:00Z', client: 20000000-0000-0000-0000-00000000000b }
+          - { id: ec000000-0000-0000-0000-000000000022, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '09:00:00', stop: '10:00:00', location: 'Rue du Lac 3, 1003', minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, instructor: Marco Rossi, format: HOME, people: 1, client: 20000000-0000-0000-0000-000000000001 }
+          - { id: ec000000-0000-0000-0000-000000000023, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '14:00:00', stop: '15:00:00', location: Operhythm studio, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, instructor: Marco Rossi, format: GYM, people: 2, venue: 70000000-0000-0000-0000-000000000001, client: 20000000-0000-0000-0000-00000000000a }
+          - { id: ec000000-0000-0000-0000-000000000004, title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '20:00:00', stop: '21:00:00', location: Studio B, minSeats: 1, maxSeats: 5, bookedSeats: 1, availableSeats: 4, waitlisted: 0, confirmed: true, instructor: Marco Rossi, series: e5000000-0000-0000-0000-000000000001 }
     In two weeks:
       request:
         parameters:
@@ -339,6 +386,62 @@ operations:
           session: { id: ec000000-0000-0000-0000-000000000002, title: Mobility & stretching, day: '{{now(yyyy-MM-dd)}}', start: '19:00:00', stop: '20:00:00', location: Studio A, minSeats: 1, maxSeats: 12, bookedSeats: 1, availableSeats: 11, waitlisted: 0, confirmed: true, instructor: Marco Rossi }
           articleId: 10000000-0000-0000-0000-000000000004
           instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+    Bob's online training, being paid:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000006
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000006, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '08:00:00', stop: '09:00:00', location: Online, minSeats: 1, maxSeats: 1, bookedSeats: 0, availableSeats: 1, waitlisted: 0, confirmed: false, instructor: Marco Rossi, format: REMOTE, people: 1, heldUntil: '{{now(yyyy-MM-dd,7d)}}T09:15:00Z', client: 20000000-0000-0000-0000-00000000000b }
+          articleId: 10000000-0000-0000-0000-000000000001
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+    Nora's training at home:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000022
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000022, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '09:00:00', stop: '10:00:00', location: 'Rue du Lac 3, 1003', minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, format: HOME, people: 1, client: 20000000-0000-0000-0000-000000000001 }
+          articleId: 10000000-0000-0000-0000-000000000001
+    Nora's training at home, led by Marco:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000022
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000022, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '09:00:00', stop: '10:00:00', location: 'Rue du Lac 3, 1003', minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, instructor: Marco Rossi, format: HOME, people: 1, client: 20000000-0000-0000-0000-000000000001 }
+          articleId: 10000000-0000-0000-0000-000000000001
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+    Alice's training at the gym:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000023
+          appointments: 'true'
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          session: { id: ec000000-0000-0000-0000-000000000023, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '14:00:00', stop: '15:00:00', location: Operhythm studio, minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, instructor: Marco Rossi, format: GYM, people: 2, venue: 70000000-0000-0000-0000-000000000001, client: 20000000-0000-0000-0000-00000000000a }
+          articleId: 10000000-0000-0000-0000-000000000001
+          instructor: { id: 60000000-0000-0000-0000-000000000002, name: Marco Rossi }
+          venue: { id: 70000000-0000-0000-0000-000000000001, name: Operhythm studio }
     Next week's HIIT:
       request:
         parameters:
@@ -554,6 +657,38 @@ operations:
         mediaType: application/json
         body:
           - { session: { id: ec000000-0000-0000-0000-000000000004 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
+    Nobody booked what Bob is paying for:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000006
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body: []
+    Nora at home:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000022
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000022 }, participant: { id: 20000000-0000-0000-0000-000000000001 }, status: DONE }
+    Alice at the gym:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000023
+        headers:
+          X-PTA-Tenant: fabien-gerard
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { session: { id: ec000000-0000-0000-0000-000000000023 }, participant: { id: 20000000-0000-0000-0000-00000000000a }, status: DONE }
     Yesterday's HIIT:
       request:
         parameters:
@@ -836,6 +971,44 @@ operations:
           X-PTA-Tenant: fabien-gerard
           Content-Type: application/json
         body: { title: Small group HIIT, day: '{{now(yyyy-MM-dd,7d)}}', start: '19:00:00', stop: '20:00:00', location: Studio B, minSeats: 1, maxSeats: 5, instructorId: 60000000-0000-0000-0000-000000000002, word: All on www.example.com }
+      response:
+        status: '400'
+        mediaType: application/problem+json
+        body: { status: 400, code: WordInvalid }
+    Nora's training at home moves to eleven:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000022
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { title: Another title, day: '{{now(yyyy-MM-dd,7d)}}', start: '11:00:00', stop: '12:00:00', location: Another place, maxSeats: 8, word: See you a little later! }
+      response:
+        status: '200'
+        mediaType: application/json
+        body: { id: ec000000-0000-0000-0000-000000000022, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '11:00:00', stop: '12:00:00', location: 'Rue du Lac 3, 1003', minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, format: HOME, people: 1 }
+  'PUT /sessions/{id}/instructor':
+    Marco is given Nora's training:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000022
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { instructorId: 60000000-0000-0000-0000-000000000002, word: 'Léa is ill, sorry!' }
+      response:
+        status: '200'
+        mediaType: application/json
+        body:
+          - { id: ec000000-0000-0000-0000-000000000022, title: Personal training, day: '{{now(yyyy-MM-dd,7d)}}', start: '09:00:00', stop: '10:00:00', location: 'Rue du Lac 3, 1003', minSeats: 1, maxSeats: 1, bookedSeats: 1, availableSeats: 0, waitlisted: 0, confirmed: true, instructor: Marco Rossi, format: HOME, people: 1 }
+    Marco is not given it with a link:
+      request:
+        parameters:
+          id: ec000000-0000-0000-0000-000000000022
+        headers:
+          X-PTA-Tenant: fabien-gerard
+          Content-Type: application/json
+        body: { instructorId: 60000000-0000-0000-0000-000000000002, word: 'All on www.example.com' }
       response:
         status: '400'
         mediaType: application/problem+json

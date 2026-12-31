@@ -53,6 +53,16 @@ describe('sessions and bookings', () => {
     expect(s.stub.received('GET', '/sessions')[1].query.has('participant')).toBe(false);
   });
 
+  // pta-booking tells of the personal trainings, and whose they are, only to whoever asks for them all
+  it("never asks for the other clients' personal trainings", async () => {
+    s.stub.on('GET', '/sessions', (r) => ({ json: r.query.has('appointments') ? [{ id: SESSION, title: 'Personal training', client: ALICE }] : [] }));
+    for (const query of ['', '?appointments=true']) {
+      expect((await request(s.app).get(`/api/sessions${query}`).set('Cookie', s.alice)).body).toEqual([]);
+      await request(s.app).get(`/api/sessions/${SESSION}/overview${query}`).set('Cookie', s.alice);
+    }
+    expect(s.stub.received('GET', '/sessions').concat(s.stub.received('GET', `/sessions/${SESSION}/details`)).filter((r) => r.query.has('appointments'))).toEqual([]);
+  });
+
   it("have their article's name in its other languages, unless given a title of their own", async () => {
     const zumba = { ...named(COURSE, 'Zumba douce'), translations: { en: { name: 'Gentle Zumba' }, de: { description: 'Sanft' } } };
     s.stub.on('GET', '/articles', articles((tags) => (tags === 'SESSION' ? [zumba] : [])));

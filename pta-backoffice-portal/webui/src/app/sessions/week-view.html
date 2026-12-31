@@ -34,7 +34,8 @@
             <span class="seats">{{ seats(block.session) }}</span>
           </span>
           <span class="title">{{ block.session.title }}</span>
-          <span class="who" [class.is-missing]="!block.session.instructor">{{ block.session.instructor || t('assign.toAssign') }}</span>
+          <span class="who" [class.is-missing]="toAssign(block.session)">{{ block.session.instructor || (toAssign(block.session) ? t('assign.toAssign') : '') }}</span>
+          @if (client(block.session); as name) { <span class="who">{{ name }}</span> }
         </button>
       }
     </section>

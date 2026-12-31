@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal trainings in the back office · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../changing-or-cancelling-a-session/index.html">Changing or cancelling a session</a></li><li><span aria-current="page">Personal trainings in the back office</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The back office</span></p><h1>Personal trainings in the back office</h1>
+<p class="about">Clients book personal trainings by themselves, in a coach's free slots. Dana, of the staff, reads them among the classes, sees which one has nobody to lead it any more, and gives it to someone.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The planning shows them all</p><ul><li><a href="#among-the-classes">Among the classes</a></li><li><a href="#one-or-the-other">One or the other</a></li><li><a href="#the-names-cannot-be-read">The names cannot be read</a></li></ul><p>Whose coach left gets another one, and knows it</p><ul><li><a href="#someone-else-with-a-word">Someone else, with a word</a></li><li><a href="#a-word-with-a-link">A word with a link</a></li></ul><p>What the client chose is not the business's to change</p><ul><li><a href="#another-hour">Another hour</a></li><li><a href="#a-client-is-paying">A client is paying</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The planning shows them all</h2>
+<section class="scenario" id="among-the-classes"><h3><a href="#among-the-classes">Among the classes</a></h3>
+<ol class="steps"><li><p><b>When</b> Dana looks at next week's planning</p></li><li><p><b>Then</b> she reads the personal trainings of Nora, at home, and of Alice, at the gym, beside the Small group HIIT</p></li><li><p><b>And</b> where Nora lives is not in the planning</p></li></ol></section>
+<section class="scenario" id="one-or-the-other"><h3><a href="#one-or-the-other">One or the other</a></h3>
+<ol class="steps"><li><p><b>Given</b> Dana is looking at next week's planning</p></li><li><p><b>When</b> she shows the personal trainings only</p></li><li><p><b>Then</b> she reads three personal trainings, and no class</p></li><li><p><b>When</b> she shows the classes only</p></li><li><p><b>Then</b> she reads the Small group HIIT, and no personal training</p></li></ol></section>
+<section class="scenario" id="the-names-cannot-be-read"><h3><a href="#the-names-cannot-be-read">The names cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the clients' names cannot be read</p></li><li><p><b>When</b> Dana looks at next week's planning</p></li><li><p><b>Then</b> she reads three personal trainings, without a name</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Whose coach left gets another one, and knows it</h2>
+<section class="scenario" id="someone-else-with-a-word"><h3><a href="#someone-else-with-a-word">Someone else, with a word</a></h3>
+<ol class="steps"><li><p><b>Given</b> Nora's personal training has nobody to lead it any more</p></li><li><p><b>When</b> Dana gives it to Marco, with the word &quot;Léa is ill, sorry!&quot;</p></li><li><p><b>Then</b> she was told that Nora hears of it by e-mail</p></li><li><p><b>And</b> Marco leads it</p></li></ol></section>
+<section class="scenario" id="a-word-with-a-link"><h3><a href="#a-word-with-a-link">A word with a link</a></h3>
+<ol class="steps"><li><p><b>Given</b> Nora's personal training has nobody to lead it any more</p></li><li><p><b>When</b> Dana gives it to Marco, with the word &quot;All on www.example.com&quot;</p></li><li><p><b>Then</b> she reads that the word holds a link</p></li><li><p><b>And</b> nobody leads it yet</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What the client chose is not the business's to change</h2>
+<section class="scenario" id="another-hour"><h3><a href="#another-hour">Another hour</a></h3>
+<ol class="steps"><li><p><b>Given</b> Dana is looking at Nora's personal training</p></li><li><p><b>Then</b> she reads where Nora lives, and can only change when, with whom and the note</p></li><li><p><b>When</b> she moves it to 11:00, with the word &quot;See you a little later!&quot;</p></li><li><p><b>Then</b> she was told that the clients are told by e-mail</p></li><li><p><b>And</b> the session is saved</p></li></ol></section>
+<section class="scenario" id="a-client-is-paying"><h3><a href="#a-client-is-paying">A client is paying</a></h3>
+<ol class="steps"><li><p><b>When</b> Dana looks at next week's planning</p></li><li><p><b>Then</b> she reads that one is being paid</p></li><li><p><b>When</b> she opens it</p></li><li><p><b>Then</b> she reads that it is being paid, and can neither change nor cancel it</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backoffice-portal/features/planning/personal-trainings.feature">pta-backoffice-portal/features/planning/personal-trainings.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -59,7 +59,8 @@ sessions stay ([the scenarios](src/test/resources/features/booking/erase-a-forme
 `ClientNews` says what a client is to be told by e-mail, which pta-customer writes: a session **cancelled**, **moved** (its
 day, time, venue or room; `word` in `PUT /sessions/{id}`), a **seat** from the waiting list, or a session **confirmed** once
 enough people booked. One message per client, action and kind, whatever the number of sessions, saved with the change; it
-holds all there is to say, a cancelled session being no more. Not told: who did it themselves, who came already, anyone of
+holds all there is to say, a cancelled session being no more. The client of a personal training is also told when **someone
+else leads it** (`COACH`, or with `MOVED` when both change), not when its coach leaves and nobody has it yet. Not told: who did it themselves, who came already, anyone of
 a session which has started, and other changes (title, note, instructor, seats). See
 [the scenarios](src/test/resources/features/booking/clients-are-told.feature).
 
@@ -130,10 +131,18 @@ What the classes need of it, and what comes from that:
 - **Shortages**: sessions at the same time share what is good or worn at their venue, then, between venues, what has no
   fixed place. A shortage blocks nothing.
 
+## Personal trainings, for the business
+
+`GET /sessions?appointments=true` and `GET /sessions/{id}/details?appointments=true` also give the personal trainings, each
+with its `client`; `heldUntil` tells one its client is still paying for. The business may change the day, the times, the
+instructor and the note: `PUT /sessions/{id}` leaves the title, the place and the seat as the client booked them. While it is
+being paid, nothing changes and it cannot be cancelled (409 `BeingPaid`); not paid in time, it is no longer listed. See
+[the scenarios](src/test/resources/features/planning/personal-trainings.feature).
+
 ## Assigning an instructor
 
 `PUT /sessions/{id}/instructor` with `{"instructorId": "…"}` (null: nobody), and `?following=true` for the later sessions
-of the series which had the same instructor, or none as well. With `refuseBusy=true` (also on `POST /sessions`,
+of the series which had the same instructor, or none as well; `word`: to the client of a personal training, who is told. With `refuseBusy=true` (also on `POST /sessions`,
 `POST /sessions/series` and `PUT /sessions/{id}`), an instructor who already leads another session at that time gets a
 409 `InstructorBusy` with those sessions (`clashes`) and nothing is saved; without it, the check is not made. Only the
 business's own sessions are looked at, not those the coach leads elsewhere. A session without an instructor takes nobody's
@@ -146,7 +155,7 @@ The business's staff rate how well an instructor leads each class (article), fro
 and it goes with the instructor. For the back office only.
 
 `GET /sessions/proposals?from&to` gives, for each session without an instructor, those free then (leading no other
-session of the business, not on a day off), the best one first. The priority is the rating, 3 when not rated, less half a
+session of the business, not on a day off and, for a personal training at home, visiting there), the best one first. The priority is the rating, 3 when not rated, less half a
 point per session (appointments included) they already lead that week: one point of rating is worth two sessions
 (`Candidate`). Nobody is assigned by it.
 

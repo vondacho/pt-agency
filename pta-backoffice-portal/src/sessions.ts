@@ -3,7 +3,7 @@ import {
   bodyDate, bodyNumber, bodyText, bodyTime, bodyUuid, flag, optionalDate, plusDays, problem, relayDetail, ServiceError, secondsOf, today, uuid,
 } from '@pta/portal-kit';
 import { type FormerClients, isNobody } from './former.ts';
-import { REFUSED } from './refusals.ts';
+import { refused } from './refusals.ts';
 import { compare, inBusiness, type Json, type Services } from './services.ts';
 
 const UNAVAILABLE = 'The sessions are temporarily unavailable.';
@@ -69,16 +69,17 @@ export function sessionRoutes(api: Router, services: Services, former: FormerCli
     try {
       res.status(status).json(await write);
     } catch (f) {
-      wordRefused(f);
+      saidByThePage(f);
       if (!(f instanceof ServiceError) || f.code() !== 'InstructorBusy') throw relayDetail(f, UNAVAILABLE);
       const { clashes } = f.body as Json;
       res.status(409).type('application/problem+json')
         .send(JSON.stringify({ ...problem(409, f.detail() ?? 'The instructor is busy.', 'InstructorBusy').body(), clashes }));
     }
   }
-  /** The word is what is wrong: the page says so in its language. */
-  function wordRefused(f: unknown): void {
-    if (f instanceof ServiceError && f.code() === 'WordInvalid') throw problem(...REFUSED.WordInvalid, 'WordInvalid');
+  /** What the page says in its language: the word is wrong, or the client is paying. */
+  function saidByThePage(f: unknown): void {
+    const code = f instanceof ServiceError ? f.code() : undefined;
+    if (code === 'WordInvalid' || code === 'BeingPaid') throw refused(code);
   }
   const wordOf = (req: Request) => bodyText(req.body?.word)?.trim() || null;
   const refuseBusy = (req: Request) => !flag(req.query.evenIfBusy);
@@ -102,13 +103,29 @@ export function sessionRoutes(api: Router, services: Services, former: FormerCli
     return names;
   }
 
-  /** The sessions from {@code from} (default today) to {@code to} (default a week later), in chronological order. */
+  /** A personal training with who its client is ({@code clientName}, or {@code clientFormer}); a class as it is. */
+  function withClient(session: Json, clients: Map<string, Participant>): Json {
+    if (session?.client == null) return session;
+    const client = clients.get(session.client);
+    return {
+      ...session, clientName: client?.name,
+      ...(client?.former ? { clientFormer: true } : {}), ...(client?.reachable === false ? { clientUnreachable: true } : {}),
+    };
+  }
+
+  /**
+   * The sessions from {@code from} (default today) to {@code to} (default a week later), in chronological order: the
+   * classes, and the personal trainings with their client. Where a client lives, and their video room, are left to the
+   * session's page.
+   */
   api.get('/sessions', async (req, res) => {
     const start = optionalDate(req.query.from) ?? today();
     const end = optionalDate(req.query.to) ?? plusDays(start, 6);
     if (end < start) throw problem(400, 'The end of the period cannot be before its start.');
-    const sessions = await booking.get<Json[]>('/sessions', inBusiness(req, { query: { from: start, to: end } })).catch(relay);
-    res.json(sessions.sort((a, b) => compare(a.day, b.day) || secondsOf(a.start) - secondsOf(b.start)));
+    const sessions = await booking.get<Json[]>('/sessions', inBusiness(req, { query: { from: start, to: end, appointments: true } })).catch(relay);
+    const clients = sessions.some((s) => s.client != null) ? await participants(req, res) : new Map();
+    const shown = sessions.map(({ meetingUrl: _, ...s }) => withClient(s.format === 'HOME' ? { ...s, location: '' } : s, clients));
+    res.json(shown.sort((a, b) => compare(a.day, b.day) || secondsOf(a.start) - secondsOf(b.start)));
   });
 
   /** For each session without an instructor of the period: those free then, the best one first (pta-booking's policy). */
@@ -143,7 +160,7 @@ export function sessionRoutes(api: Router, services: Services, former: FormerCli
       .sort((a, b) => (a.bookedAt == null ? (b.bookedAt == null ? 0 : -1) : b.bookedAt == null ? 1 : Date.parse(a.bookedAt) - Date.parse(b.bookedAt)))
       .map((b, i) => row(b, i + 1));
     res.json({
-      session: details.session,
+      session: withClient(details.session, clients),
       articleId: details.articleId ?? null,
       instructorId: details.instructor?.id ?? null,
       venueId: details.venue?.id ?? null,
@@ -177,12 +194,16 @@ export function sessionRoutes(api: Router, services: Services, former: FormerCli
     await save(res, 200, booking.put(`/sessions/${id}`,
       inBusiness(req, { body: { ...input, word: wordOf(req) }, query: { following: flag(req.query.following), refuseBusy: refuseBusy(req) } })));
   });
-  /** Gives the session its instructor (null: none); {@code following}: the later ones like it too. The sessions changed. */
+  /**
+   * Gives the session its instructor (null: none); {@code following}: the later ones like it too. The sessions changed.
+   * {@code word}: to the client of a personal training, in the e-mail telling them who leads it.
+   */
   api.put('/sessions/:id/instructor', async (req, res) => {
     const id = uuid(req.params.id);
     const instructorId = bodyUuid(req.body?.instructorId) ?? null;
+    const word = wordOf(req);
     await save(res, 200, booking.put(`/sessions/${id}/instructor`,
-      inBusiness(req, { body: { instructorId }, query: { following: flag(req.query.following), refuseBusy: refuseBusy(req) } })));
+      inBusiness(req, { body: word ? { instructorId, word } : { instructorId }, query: { following: flag(req.query.following), refuseBusy: refuseBusy(req) } })));
   });
   /**
    * Cancels the session: it is removed with its bookings, and the clients are told by e-mail, with {@code word} if any;
@@ -191,7 +212,7 @@ export function sessionRoutes(api: Router, services: Services, former: FormerCli
   api.post('/sessions/:id/cancellation', async (req, res) => {
     const id = uuid(req.params.id);
     await booking.post(`/sessions/${id}/cancellation`, inBusiness(req, { body: { word: wordOf(req) }, query: { following: flag(req.query.following) } }))
-      .catch((f) => { wordRefused(f); return relay(f); });
+      .catch((f) => { saidByThePage(f); return relay(f); });
     res.status(204).end();
   });
   api.get('/instructors', async (req, res) => {
