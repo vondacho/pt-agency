@@ -3,7 +3,9 @@
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-shopping.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-customer.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-invoicing.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-training.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-common.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-storage.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-customers-portal.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-backoffice-portal.yml/badge.svg)
 ![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-coaches-portal.yml/badge.svg)
@@ -16,22 +18,24 @@ A system which supports the daily business of a personal training agency
 ## What participants can do
 
 On **pta-customers-portal**, participants browse the training sessions of the coming weeks with their seat availability,
-sign up (account, e-mail confirmation, profile) or sign in, and book a session, join its waiting list or cancel. A booking needs an active subscription giving access
-to the session.
+sign up (account, e-mail confirmation, profile) or sign in, and book a session, join its waiting list or cancel. A booking needs a pass or a
+subscription that opens the session, bought online or at the desk; an appointment can also be paid for when booking.
 
 ## What the agency's staff can do
 
-On **pta-backoffice-portal** (http://localhost:8085 in dev), staff members (group `staff` of the business's organization) manage the shop's articles,
+On **pta-backoffice-portal** (http://localhost:8085 in dev), staff members (role `<slug>:staff`) manage the shop's articles,
 confirm the subscription requests paid at the desk (or turn them down), look up customers with their subscriptions,
-and schedule, change or cancel sessions and see who is booked. Open invoices and payments will follow with online
-payment.
+schedule, change or cancel sessions and see who is booked, and keep the venues, the equipment, the invitations and the
+gifts. The owner (`<slug>:owner`) also sees the online payments, sets up the business's Stripe account, team, brand,
+rewards and marketplace, and closes a customer's account.
 
 ## What coaches can do
 
-On **pta-coaches-portal** (http://<business>.localhost:8087 in dev), coaches (group `coach` of the business's organization) see
+On **pta-coaches-portal** (http://<business>.localhost:8087 in dev), coaches (role `<slug>:coach`) see
 their day across every business they coach for: the classes and appointments they lead, in their order, each with who
 comes (booked, paid with a pass and to confirm, or waiting), how to reach them and the business's notes about them;
-they tell who came, and set when clients can book appointments with them. A coach works for several businesses with one
+they tell who came, and set when clients can book appointments with them. They also keep the exercise library, review the
+clients' training profiles and build their programmes. A coach works for several businesses with one
 account: in each, pta-booking's instructor names their account (the token's subject).
 
 | Module | Role | Dev port |
@@ -46,8 +50,11 @@ account: in each, pta-booking's instructor names their account (the token's subj
 | pta-booking | Sessions and bookings, source of truth | 8080 |
 | pta-customer | Participants and their subscriptions | 8082 |
 | pta-shopping | Articles: sessions, passes and what they give access to | 8083 |
+| pta-invoicing | Online payments: orders, refunds, each business on its own Stripe account | 8084 |
 | pta-watch | Tells the operator, by e-mail and on their phone, when something fails ([README](pta-watch/README.md)) | – |
 | pta-journeys | A few full journeys through the portals, on the whole platform ([README](pta-journeys/README.md)) | – |
+| pta-acceptance | What the portals' scenarios share ([README](pta-acceptance/README.md)) | – |
+| pta-common | What the services share (a library): the businesses, the callers they know, problems | – |
 | pta-storage | The services' storage in PostgreSQL (a library): each aggregate a JSONB document in its service's schema | – |
 | pta-training | Each business's exercise library (pictures, linked videos, what they train and need, contraindications) and its clients' training profiles (anamneses, health data) | 8089 |
 
@@ -102,14 +109,14 @@ Anyone can also sign up on pta-customers-portal ("Create an account" on the sign
 GreenMail (http://localhost:8090; invitations and gifts too), then the new participant completes their profile and can book.
 
 Each service stores its data in PostgreSQL, in a schema of its own: a row per aggregate, its state a JSONB document
-([pta-storage](pta-storage/README.md), [ADR 0007](docs/architecture/0007-postgresql-documents.md)); Dev Services start
-a database per service in dev and test. pta-booking's domain events reach pta-customer and pta-invoicing through NATS
+([pta-storage](pta-storage/README.md), [ADR 0007](docs/architecture/0007-postgresql-documents.md)); in dev the services
+share one database, in tests each has its own. pta-booking's domain events reach pta-customer and pta-invoicing through NATS
 JetStream ([ADR 0009](docs/architecture/0009-nats-jetstream-events.md)); in tests, the extension's Dev Service starts
 NATS. Tables and indexes are versioned Liquibase changesets in each module's
 `src/main/resources/db/postgresql/changelog.yaml`. Seed data (sessions, articles, customers), dated from today, is
 written again at each start in dev and test by each module's `infrastructure/data/DevSeed.java`, through its
-repositories. The MongoDB adapters are kept for later, out of the default build: `mvn verify -Pmongodb` builds and tests
-a service on MongoDB (see pta-storage's README).
+repositories. The MongoDB adapters are kept for later, out of the default build and no longer all up to date: `mvn verify
+-Pmongodb` builds and tests a service on MongoDB (see pta-storage's README).
 
 `mvn verify` runs the unit and component tests (surefire, `*Test`), then the integration tests (failsafe, `*IT`): a
 `@QuarkusIntegrationTest` runs against the packaged application with its `prod` profile and PostgreSQL from Dev Services.
@@ -136,7 +143,7 @@ and follow the system's light or dark mode.
 
 The decisions behind it are recorded in [docs/architecture](docs/architecture/README.md).
 
-The services (pta-booking, pta-customer, pta-shopping, pta-invoicing) run once for every coach or studio: each is a
+The services (pta-booking, pta-customer, pta-shopping, pta-invoicing, pta-training) run once for every coach or studio: each is a
 **tenant**, named by a slug (`fabien-gerard`, `lucia-nunez`), and every document, call (header
 `X-PTA-Tenant`) and message belongs to one; no business sees another's data (see
 [pta-common](pta-common/README.md#tenants)). Data stored before belongs to `PTA_TENANT_LEGACY` (default
@@ -192,7 +199,7 @@ The sign-in pages (pta-login) take the business's name, logo, banner, colours an
 
 ## Images
 
-Each deployable module's CI workflow (`.github/workflows/ci-<module>.yml`: the services, the four portals, and pta-login in `ci-auth.yml`)
+Each deployable module's CI workflow (`.github/workflows/ci-<module>.yml`: the services, the four portals, pta-watch, and pta-login in `ci-auth.yml`)
 builds its image on every run, with the shared action `.github/actions/container-image`, so a broken Dockerfile fails
 the build. The image is published to the GitHub Container Registry as `ghcr.io/vondacho/pt-agency/<module>`:
 
@@ -237,7 +244,7 @@ console pta-admin-portal.
 | `PTA_BOOKING_URL` | www | base URL of pta-booking |
 | `PTA_TENANT` | www, backoffice, workspace | the business the portal always serves (its slug; www: brand from `PTA_BRAND_PROPERTIES` and `PTA_BRAND_*`), named to the services in `X-PTA-Tenant`; empty: the business whose portal answers at the host, from pta-tenant |
 | `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | backoffice, workspace, console | the languages a portal offers (default `fr,en,de,es,pt`, `en`) when its business has none of its own in pta-tenant (`brand.languages`, set in pta-admin-portal); the console's own |
-| `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www, backoffice, workspace | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
+| `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | www, backoffice, workspace, console (the first: customer, invoicing too) | base URL of pta-tenant; `true` behind a reverse proxy, for the host and scheme of its `X-Forwarded-*` headers (the site's address Stripe sends participants back to) |
 | `PTA_TENANT_IMPORT_DIR` | tenant | see [pta-tenant/README.md](pta-tenant/README.md) |
 | `PTA_TENANT_LEGACY` | customer, invoicing (and the MongoDB builds) | the business of the messages that name none, and of the MongoDB data stored before tenants (default `unnamed-business`) |
 | `PTA_TRAINING_URL` | www, customer | base URL of pta-training (participants' training profiles; pta-customer: to have them erased when an account is closed, and the programmes two years later) |
@@ -249,7 +256,7 @@ console pta-admin-portal.
 | `PTA_REGISTRATION_CLIENT_SECRET` | www | secret of the machine user `pta-registration` at Zitadel, with which pta-customers-portal links new accounts to their participant |
 | `PTA_TEAM_CLIENT_ID`, `PTA_TEAM_CLIENT_SECRET`, `PTA_ZITADEL_PROJECT_ID` | backoffice | the machine user `pta-team` at Zitadel (its name by default), with which an owner gives and takes their team's roles, and the project; without them the Team page says that it is not set up |
 | `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | www, backoffice, workspace, console | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-www`, resp. `pta-backoffice`, `pta-workspace`, `pta-console` (made by `pta-auth/zitadel/setup`) |
-| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | backoffice | base URLs of the services |
+| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL`, `PTA_SHOPPING_URL`, `PTA_INVOICING_URL` | backoffice, invoicing (but its own) | base URLs of the services |
 | `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL`, `PTA_SHOPPING_URL`, `PTA_INVOICING_URL` | workspace | base URLs of the services |
 | `PTA_CUSTOMER_URL`, `PTA_SHOPPING_URL` | booking | base URLs of pta-customer and pta-shopping |
 | `PTA_POSTGRESQL_HOST`, `PTA_POSTGRESQL_PORT`, `PTA_POSTGRESQL_DATABASE` | booking, customer, invoicing, shopping, tenant, training | the platform's PostgreSQL database (port `5432`, database `pta` by default) |

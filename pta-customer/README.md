@@ -1,5 +1,5 @@
 # pta-customer
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/customer.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-customer.yml/badge.svg)
 The participants of each business, with their subscriptions, passes and requests at the desk. Every call names its
 business in the `X-PTA-Tenant` header (see [pta-common](../pta-common/README.md#tenants)); a business never sees
 another's participants. A `pta.booking` message is applied in the business it names (`tenant`); one sent before
@@ -142,6 +142,7 @@ table needs its line there.
 ## Storage
 
 PostgreSQL, schema `customer` (see [pta-storage](../pta-storage/README.md)): `customer`, a customer with their
-subscriptions and requests as one JSONB document; `invitation` and `invitation_settings`; `gift`; `reward` and `reward_settings`. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`),
+subscriptions and requests as one JSONB document; `invitation` and `invitation_settings`; `gift`; `reward` and `reward_settings`;
+`news`, what clients are still to be told. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`),
 `PTA_CUSTOMER_DB_USER`, `PTA_CUSTOMER_DB_PASSWORD`. `mvn verify -Pmongodb` builds and tests the MongoDB adapter
 instead.
