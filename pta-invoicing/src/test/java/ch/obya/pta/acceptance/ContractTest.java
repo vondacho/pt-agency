@@ -139,7 +139,13 @@ class ContractTest {
 
     private void order(int n, String client, String article, String name, long amount, Order.Status status) {
         var id = UUID.fromString("0d000000-0000-0000-0000-00000000000" + n);
-        var now = n == 9 ? Instant.parse("2026-12-01T10:00:00Z") : Instant.now();
+        var now = switch (n) {
+            case 1 -> Instant.parse("2026-12-10T08:00:00Z");
+            case 2 -> Instant.parse("2026-12-08T17:30:00Z");
+            case 3 -> Instant.parse("2026-12-12T12:00:00Z");
+            case 9 -> Instant.parse("2026-12-01T10:00:00Z");
+            default -> Instant.now();
+        };
         var order = new Order(id, UUID.fromString("20000000-0000-0000-0000-0000000000" + client), UUID.fromString(article), name, amount, "chf", LocalDate.now(), now, status, "cs_" + id, null, now,
                 status == Order.Status.ACTIVATED ? now : null, 0, null);
         if (n == 3) order.appointment(UUID.fromString("ec000000-0000-0000-0000-000000000006"), "REMOTE", null);

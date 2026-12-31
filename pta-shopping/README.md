@@ -47,6 +47,8 @@ them). A pack has no business price here: businesses buy it from pta-training's 
 each with its `seller`, its price and the titles of what a digital product `holds` (nothing to open: not listed). Lucia's
 dev catalogue offers the bottle (CHF 16) and the warm-up video (CHF 40).
 
+**Its name**: an article has one, without the spaces around it; without, it is refused (400 `NameMissing`).
+
 **Translations**: an article has words of its own, and may have others by language, as typed (`translations: {"en": {"name": …,
 "description": …, "objectives": […], "level": …, "prerequisites": …, "whatToBring": …}}`; the objectives replace all of its own); what is not translated is shown in its own words. A
 change (`PUT`) without `translations` keeps them, `{}` removes them. The own name alone is unique, searched by, and
