@@ -3,7 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import { addDays, monthWeeks, startOfWeek, today } from './calendar';
+import { monthWeeks } from '@pta/webui-kit/calendar';
+import { addDays, startOfWeek, today } from '@pta/webui-kit/dates';
 import { SessionsPage } from './sessions-page';
 import { Session, SessionsService } from './sessions.service';
 

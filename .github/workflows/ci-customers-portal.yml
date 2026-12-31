@@ -5,6 +5,7 @@ on:
     paths:
       - 'pta-customers-portal/**'
       - 'pta-portal-kit/**'
+      - 'pta-webui-kit/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/actions/container-image/**'

@@ -140,7 +140,8 @@ npm run build -w pta-backoffice-portal   # webui/dist and dist/server.mjs, one b
 ```
 
 The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
-[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, in `webui/`.
+[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, in `webui/`,
+with [pta-webui-kit](../pta-webui-kit/README.md) for what the portals' pages share.
 
 The SPA's first load holds the desk requests, the first page; each other page is a file of its own, fetched in the
 background afterwards (`app.routes.ts`). A tab left open during a deployment asks for files that are gone: the page is

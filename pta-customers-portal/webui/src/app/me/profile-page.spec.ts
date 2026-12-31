@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { ptaRequestHeader } from '../sessions/booking-actions.service';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
 import { ProfilePage } from './profile-page';
 
 describe('ProfilePage', () => {

@@ -4,8 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import * as leaflet from 'leaflet';
 
-import { LEAFLET } from '../map/map.service';
-import { addDays, today } from '../sessions/calendar';
+import { LEAFLET } from '@pta/webui-kit/map/map.service';
+import { addDays, today } from '@pta/webui-kit/dates';
 import type { Venue } from './venue.service';
 import { VenuesPage } from './venues-page';
 

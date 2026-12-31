@@ -4,7 +4,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './auth/auth.service';
 import { brand, initials } from './brand/brand';
 import { LANG_NAMES, lang, languages, multilingual, setLang, t } from './i18n/i18n';
-import { ThemeService } from './theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { LanguageTold } from './i18n/language-told';
 import { VenueService } from './venues/venue.service';
 

@@ -36,6 +36,7 @@ source: each portal's build bundles it.
   Lax cookie). JSON answers leave nulls out.
 - **Gifts** (`Gifts`): the passes and subscriptions offered by e-mail (pta-customer) with their payments (pta-invoicing), the
   same for every portal: whoever offers is the person signed in, and only the owner's are free.
+- **Files** (`sendFile`): what a digital product holds, whole or by parts for the players.
 - **The SPA** (`spa`): the Angular build with its client-side routes (the content-named files cached for good), or, in
   development, the Angular dev server behind the portal (`PTA_DEV_SERVER`, websockets included, for live reload).
 - **What a page may do** (`pagePolicy`): the headers of every answer. A page runs its own scripts only, shows its own

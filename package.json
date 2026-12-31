@@ -1,9 +1,10 @@
 {
   "name": "pt-agency",
   "private": true,
-  "description": "The portals: their servers (Node), with pta-portal-kit, and their pages (Angular, <portal>/webui).",
+  "description": "The portals: their servers (Node), with pta-portal-kit, and their pages (Angular, <portal>/webui), with pta-webui-kit.",
   "workspaces": [
     "pta-portal-kit",
+    "pta-webui-kit",
     "pta-acceptance",
     "pta-admin-portal",
     "pta-backoffice-portal",

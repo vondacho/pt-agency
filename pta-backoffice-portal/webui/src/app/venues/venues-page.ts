@@ -8,8 +8,8 @@ import { AuthService } from '../auth/auth.service';
 import { COUNTRIES, countryName } from '../countries';
 import { EquipmentService } from '../equipment/equipment.service';
 import { t } from '../i18n/i18n';
-import { MapService } from '../map/map.service';
-import { Pin, Position, VenueMap } from '../map/venue-map';
+import { MapService } from '@pta/webui-kit/map/map.service';
+import { Pin, Position, VenueMap } from '@pta/webui-kit/map/venue-map';
 import { Place, Venue, VenuesService } from './venues.service';
 
 /** The position typed or given by the map: null for none, undefined when only half of one, or off the map. */

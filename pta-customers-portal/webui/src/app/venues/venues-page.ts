@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 
 import { t } from '../i18n/i18n';
 import { titleOf } from '../i18n/translated';
-import { MapService } from '../map/map.service';
-import { MapToggle } from '../map/map-toggle';
-import { type Pin, VenueMap } from '../map/venue-map';
-import { addDays, longDay, nowMinutes, today } from '../sessions/calendar';
-import { hasStarted } from '../sessions/schedule';
+import { MapService } from '@pta/webui-kit/map/map.service';
+import { MapToggle } from '@pta/webui-kit/map/map-toggle';
+import { type Pin, VenueMap } from '@pta/webui-kit/map/venue-map';
+import { longDay, nowMinutes } from '@pta/webui-kit/calendar';
+import { addDays, today } from '@pta/webui-kit/dates';
+import { hasStarted } from '@pta/webui-kit/schedule';
 import { type Session, shortTime } from '../sessions/session.model';
 import { SessionService } from '../sessions/session.service';
 import { type Venue, VenueService } from './venue.service';

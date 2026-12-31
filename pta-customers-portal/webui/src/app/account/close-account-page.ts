@@ -6,9 +6,9 @@ import { t, tp } from '../i18n/i18n';
 import { titleOf, translated } from '../i18n/translated';
 import { shortDate } from '../me/my-space.model';
 import { problemDetail } from '../sessions/booking-actions.service';
-import { longDay } from '../sessions/calendar';
+import { longDay } from '@pta/webui-kit/calendar';
 import { shortTime } from '../sessions/session.model';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { Closure, ClosureService } from './closure.service';
 
 /** The client reads what closing their account changes, then closes it, or not. */

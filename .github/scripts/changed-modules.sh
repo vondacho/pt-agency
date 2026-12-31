@@ -5,7 +5,7 @@ set -euo pipefail
 
 services=(pta-common pta-storage pta-booking pta-customer pta-invoicing pta-shopping pta-tenant pta-training)
 native=(pta-booking pta-customer pta-invoicing pta-shopping pta-tenant pta-training)
-node=(pta-portal-kit pta-watch pta-admin-portal pta-backoffice-portal pta-coaches-portal pta-customers-portal pta-journeys)
+node=(pta-portal-kit pta-webui-kit pta-watch pta-admin-portal pta-backoffice-portal pta-coaches-portal pta-customers-portal pta-journeys)
 
 files=$(cat)
 changed() { grep -qE "^($1)" <<<"$files"; }
@@ -16,6 +16,9 @@ all_node=false
 if changed '\.github/(workflows/ci-pull-request\.yml|scripts/)'; then all_services=true; all_node=true; fi
 if changed '(pta-quarkus-parent|pta-modules|pta-common|pta-storage)/'; then all_services=true; fi
 if changed 'pta-portal-kit/|(package(-lock)?\.json|\.nvmrc)$'; then all_node=true; fi
+
+# the pages of the four portals share it
+if changed 'pta-webui-kit/'; then files+=$'\npta-admin-portal/\npta-backoffice-portal/\npta-coaches-portal/\npta-customers-portal/'; fi
 
 # scenarios play the services they need from their contracts and examples
 if changed 'pta-(customer|shopping)/doc/'; then files+=$'\npta-booking/'; fi

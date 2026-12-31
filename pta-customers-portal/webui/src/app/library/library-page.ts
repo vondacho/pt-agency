@@ -6,7 +6,7 @@ import { Key, lang, t } from '../i18n/i18n';
 import { translated } from '../i18n/translated';
 import { shortDate } from '../me/my-space.model';
 import { problemDetail } from '../sessions/booking-actions.service';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { ExerciseDetails } from '../training/exercise-details';
 import { inLang } from '../training/programs.service';
 import { fileUrl, Library, LibraryContent, LibraryService, packPictureUrl } from './library.service';

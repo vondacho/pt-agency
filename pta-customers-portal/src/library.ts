@@ -1,6 +1,5 @@
 import type { Request, Response, Router } from 'express';
-import { isStatus, problem, relay, uuid } from '@pta/portal-kit';
-import { sendFile } from './files.ts';
+import { isStatus, problem, relay, sendFile, uuid } from '@pta/portal-kit';
 import type { Participant } from './participant.ts';
 import type { Services } from './services.ts';
 import { exerciseForTheClient } from './training.ts';

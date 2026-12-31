@@ -4,9 +4,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { day, problemDetail, time } from '../api';
 import { t } from '../i18n/i18n';
 import { bookingStatus, seats, where } from './agenda-format';
-import { MapToggle } from '../map/map-toggle';
-import type { Pin } from '../map/venue-map';
-import { SortHeader, Sorting } from '../sort';
+import { MapToggle } from '@pta/webui-kit/map/map-toggle';
+import type { Pin } from '@pta/webui-kit/map/venue-map';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { AgendaService, AgendaSession, Attendance, Participant } from './agenda.service';
 import { SessionEquipmentPanel } from './session-equipment';
 

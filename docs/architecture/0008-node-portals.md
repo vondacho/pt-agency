@@ -22,7 +22,8 @@ that work needs; the portals' code and their SPA are better in one language, wit
   documents, the SPA, health checks.
 - The portals keep their API as it was (paths, answers, messages, the `X-PTA-Request` header): the Angular apps move
   unchanged. Their clients in Keycloak keep their ids (`pta-www`, `pta-backoffice`, `pta-workspace`, `pta-console`).
-- One npm workspace at the repository's root (Node 24, `.nvmrc`); each SPA is its own package (`<portal>/webui`). A
+- One npm workspace at the repository's root (Node 24, `.nvmrc`); each SPA was its own package (`<portal>/webui`),
+  part of its portal's since [0020](0020-shared-webui-kit.md). A
   portal builds into one file (`dist/server.mjs`, esbuild) and its SPA; the image is Node on Alpine, the site on :8080,
   health on :9000, as before.
 - In development, Keycloak is a container of its own (since then a service of `compose-devservices.yml`), no longer a

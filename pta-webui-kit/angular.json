@@ -1,0 +1,32 @@
+{
+  "$schema": "../node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "projects": {
+    "webui-kit": {
+      "projectType": "library",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "pta",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/i18n.ts",
+            "tsConfig": "tsconfig.json",
+            "inlineStyleLanguage": "scss"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "webui-kit:build",
+            "tsConfig": "tsconfig.spec.json"
+          }
+        }
+      }
+    }
+  }
+}

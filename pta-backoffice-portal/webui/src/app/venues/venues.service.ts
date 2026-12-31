@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { lang } from '../i18n/i18n';
-import type { Position } from '../map/venue-map';
+import type { Position } from '@pta/webui-kit/map/venue-map';
 
 /** A place where the business's sessions take place. */
 export interface Venue {

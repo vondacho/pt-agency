@@ -4,7 +4,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './auth/auth.service';
 import { configure, lang, LANG_NAMES, languages, multilingual, setLang, t } from './i18n/i18n';
 import { RequestsService } from './requests/requests.service';
-import { ThemeService } from './theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 
 /**
  * The back office's canvas: a header with the staff menu (and the number of desk requests waiting), the staff

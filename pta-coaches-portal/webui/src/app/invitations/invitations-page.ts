@@ -2,7 +2,7 @@ import { Component, computed, inject, linkedSignal, resource, signal } from '@an
 
 import { moment, problemDetail } from '../api';
 import { lang, LANG_NAMES, languages, t, tp } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { Invitation, InvitationsService } from './invitations.service';
 
 /** The invitations of new clients the coach sends: a link by e-mail, a free session of their choice once registered. */

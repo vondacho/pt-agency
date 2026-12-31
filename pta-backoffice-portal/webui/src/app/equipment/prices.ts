@@ -3,7 +3,7 @@ import { Component, computed, inject, input, output, resource, signal } from '@a
 import { day, money, problemDetail } from '../api';
 import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
-import { today } from '../sessions/calendar';
+import { today } from '@pta/webui-kit/dates';
 import { amount, Equipment, EquipmentService, Worth } from './equipment.service';
 
 /** What the equipment cost, is worth today and on a day of the owner's choice: of one kind, or of all. */

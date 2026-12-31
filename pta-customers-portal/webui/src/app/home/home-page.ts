@@ -12,12 +12,13 @@ import { InvitePanel } from '../invitation/invite-panel';
 import { MySubscriptions, shortDate } from '../me/my-space.model';
 import { MyBookings, MyProfile, MySubscriptionsService } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
-import { longDay, nowMinutes, today } from '../sessions/calendar';
-import { hasStarted } from '../sessions/schedule';
+import { longDay, nowMinutes } from '@pta/webui-kit/calendar';
+import { today } from '@pta/webui-kit/dates';
+import { hasStarted } from '@pta/webui-kit/schedule';
 import { SessionActions } from '../sessions/session-actions';
 import { MyRewards } from '../reward/my-rewards';
 import { Session, shortTime } from '../sessions/session.model';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { amount, MyPayments, opensOnline, toCollect } from '../shop/payment.service';
 
 /** How many coming bookings the home space lists. */

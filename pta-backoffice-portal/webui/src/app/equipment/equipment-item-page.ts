@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { day as dayOf, money, problemDetail } from '../api';
 import { AuthService } from '../auth/auth.service';
 import { type Key, t, tp } from '../i18n/i18n';
-import { addDays, today } from '../sessions/calendar';
+import { addDays, today } from '@pta/webui-kit/dates';
 import { VenuesService } from '../venues/venues.service';
 import { amount, Change, countOf, Entry, EquipmentService, Health, HEALTHS, Kind, KINDS, Piece, Reason, REASONS, STATES, Stock, WHY } from './equipment.service';
 import { Maintenance } from './maintenance';

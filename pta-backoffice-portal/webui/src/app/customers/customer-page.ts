@@ -5,7 +5,7 @@ import { day, moment, problemDetail } from '../api';
 import { Article, ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { Address, Closure, CustomersService, RequestRow, SubscriptionRow } from './customers.service';
 
 /**

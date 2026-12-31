@@ -5,7 +5,7 @@ import { moment, money, problemDetail } from '../api';
 import { ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
 import { type Key, lang, LANG_NAMES, languages, t } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { Gift, giftable, GiftsService, NAVIGATE_AWAY, Obstacle } from './gifts.service';
 
 /** The longest message to go with a gift. */
