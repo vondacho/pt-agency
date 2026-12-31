@@ -21,7 +21,7 @@
         <address class="venue">
           @if (venue.address) { <span>{{ venue.address }}</span> }
           @if (venue.mapUrl; as link) { <a [href]="link" target="_blank" rel="noopener">{{ t('agenda.openMap') }}</a> }
-          @if (pins().length) { <pta-map-toggle [pins]="pins()" [country]="venue.country" /> }
+          @if (pins().length) { <pta-map-toggle class="beside" [pins]="pins()" [country]="venue.country" /> }
           @if (venue.accessNotes) { <span class="muted access">{{ venue.accessNotes }}</span> }
         </address>
       }
@@ -46,7 +46,7 @@
             @for (p of participants(); track p.id) {
               <tr [class.is-waiting]="p.status === 'WAITING'">
                 <td><a [routerLink]="['/profiles', p.id]" [queryParams]="s.business?.id ? { business: s.business!.id } : {}"
-                       [attr.title]="t('agenda.openProfile')">{{ p.name || t('agenda.unknown') }}</a></td>
+                       [attr.title]="t('agenda.openProfile')">{{ p.name || t(p.former ? 'agenda.former' : 'agenda.unknown') }}</a></td>
                 <td><span class="badge" [class.is-ok]="p.status === 'DONE'" [class.is-caution]="p.status !== 'DONE'">{{ status(p) }}</span></td>
                 @if (s.started) {
                   <td class="attendance">

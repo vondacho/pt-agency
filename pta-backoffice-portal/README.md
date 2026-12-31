@@ -31,7 +31,10 @@ the business it serves. It stores no data.
 - **Requests**: subscription requests made in the shop and paid at the desk, oldest first; confirm (the subscription
   starts on the chosen day) or turn down. Below, the products clients and other businesses paid online and **to hand over**, until marked as such.
   The menu shows how many of both are waiting.
-- **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests.
+- **Customers**: searchable by name, e-mail or phone; each with contact details, subscriptions and requests. The owner
+  closes a customer's account, told first what it changes, and opens it again; closed accounts are listed apart, for them
+  only. To the staff, who closed their account is a "Former client", wherever their name stood; two years later, once
+  erased, to the owner too, who still sees what they bought (`src/former.ts`).
 - **Invitations** (from the customers' page): invite someone by e-mail to become a client, with a free session; who was
   invited, by whom, and who registered; send again (the former link then stops working) or cancel. The owner chooses the
   sessions offered; until then, nobody can invite. They also decide whether clients invite too, and how many people a client, a coach
@@ -112,7 +115,7 @@ initials), the portal's name; the menu under them. Drawn with the business's bra
 
 **Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser), with the
 business's currency for its prices; the business's own languages (`brand.languages` in pta-tenant, set in
-pta-console), else `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`. Its sign-in pages follow (see
+pta-admin-portal), else `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE`. Its sign-in pages follow (see
 [pta-auth](../pta-auth/README.md#languages-of-the-sign-in-pages)).
 
 ## Access
@@ -137,7 +140,8 @@ npm run build -w pta-backoffice-portal   # webui/dist and dist/server.mjs, one b
 ```
 
 The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
-[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
+[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, in `webui/`,
+with [pta-webui-kit](../pta-webui-kit/README.md) for what the portals' pages share.
 
 The SPA's first load holds the desk requests, the first page; each other page is a file of its own, fetched in the
 background afterwards (`app.routes.ts`). A tab left open during a deployment asks for files that are gone: the page is

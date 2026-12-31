@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, effect, ElementRef, inject, input, lin
 
 import { moment, money, problemDetail } from '../api';
 import { type Key, lang, LANG_NAMES, languages, t } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { Gift, GiftsService, NAVIGATE_AWAY } from './gifts.service';
 
 /** The longest message to go with a gift. */

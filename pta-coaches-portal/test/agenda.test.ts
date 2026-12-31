@@ -38,6 +38,13 @@ describe('the agenda', () => {
       id: { id: '21000000-0000-0000-0000-000000000002' }, firstName: { content: 'Sofia' }, lastName: { content: 'Mendes' } } });
   });
 
+  it('no longer tells who closed their account', async () => {
+    ws.stub.on('GET', `/customers/${CAMILLE}`, { json: { id: { id: CAMILLE }, firstName: { content: 'Camille' }, lastName: { content: 'Roux' },
+      email: { address: 'camille@example.ch' }, notes: 'Knee: no jumps', closing: { by: 'CLIENT' } } });
+    const { body } = await request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', ws.as(LEA, LUCIA_COACH, { name: 'Léa Dubois' }));
+    expect(body.sessions[1].participants.find((p: any) => p.id === CAMILLE)).toEqual({ id: CAMILLE, former: true, status: 'PREBOOKED', attendance: 'NO_SHOW' });
+  });
+
   it('shows the coach their sessions of the day with who comes', async () => {
     const res = await request(ws.app).get(`/api/agenda?day=${DAY}`).set('Cookie', ws.as(LEA, LUCIA_COACH, { name: 'Léa Dubois' }));
     expect(res.status).toBe(200);

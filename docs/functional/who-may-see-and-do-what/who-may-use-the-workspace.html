@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who may use the workspace · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../who-may-see-and-do-what/index.html">Who may see and do what</a></li><li><span aria-current="page">Who may use the workspace</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>Who may use the workspace</h1>
+<p class="about">The workspace of a business is for its coaches.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#someone-who-is-not-a-coach">Someone who is not a coach</a></li><li><a href="#a-coach-of-another-business-only">A coach of another business only</a></li><li><a href="#a-coach-who-left-another-business">A coach who left another business</a></li><li><a href="#the-workspace-does-not-answer">The workspace does not answer</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="someone-who-is-not-a-coach"><h3><a href="#someone-who-is-not-a-coach">Someone who is not a coach</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice opens the workspace of Fabien Gérard</p></li><li><p><b>Then</b> she is told that her account is not a coach's, and can sign out</p></li></ol></section>
+<section class="scenario" id="a-coach-of-another-business-only"><h3><a href="#a-coach-of-another-business-only">A coach of another business only</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia opens the workspace of Fabien Gérard</p></li><li><p><b>Then</b> she is told that she is a coach, but not one of Fabien Gérard, and can sign out</p></li></ol></section>
+<section class="scenario" id="a-coach-who-left-another-business"><h3><a href="#a-coach-who-left-another-business">A coach who left another business</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia Núñez took away Léa's role as a coach, though her instructor still names her</p></li><li><p><b>When</b> Léa looks at her agenda</p></li><li><p><b>Then</b> she sees &quot;Mobility &amp; stretching&quot; only, and nothing of Lucia Núñez's business</p></li></ol></section>
+<section class="scenario" id="the-workspace-does-not-answer"><h3><a href="#the-workspace-does-not-answer">The workspace does not answer</a></h3>
+<ol class="steps"><li><p><b>Given</b> where coaches coach cannot be read</p></li><li><p><b>When</b> Marco opens his agenda</p></li><li><p><b>Then</b> he is told that the workspace is unavailable, not that he has no access</p></li><li><p><b>When</b> it answers again, and he tries again</p></li><li><p><b>Then</b> he sees 3 sessions</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/access.feature">pta-coaches-portal/features/access.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

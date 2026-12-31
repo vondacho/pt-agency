@@ -1,6 +1,6 @@
 import { afterRenderEffect, Component, computed, ElementRef, inject, input, output } from '@angular/core';
 
-import { Axis, hasStarted, hoursOf, layoutDay } from './schedule';
+import { Axis, hasStarted, hoursOf, layoutDay } from '@pta/webui-kit/schedule';
 import { SessionActions } from './session-actions';
 import { availabilityLabel, availabilityOf, Me, Session, shortTime } from './session.model';
 import { t } from '../i18n/i18n';

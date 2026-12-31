@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Only the platform's own parts are answered, and Stripe · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../who-may-see-and-do-what/index.html">Who may see and do what</a></li><li><span aria-current="page">Only the platform's own parts are answered, and Stripe</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: payments</span></p><h1>Only the platform's own parts are answered, and Stripe</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>Stripe has no key of the platform: it signs what it sends</p><ul><li><a href="#a-notification-from-stripe">A notification from Stripe</a></li><li><a href="#a-notification-that-is-not-from-stripe">A notification that is not from Stripe</a></li></ul><p>The fees of every business are for whoever runs the platform</p><ul><li><a href="#the-console-reads-them">The console reads them</a></li><li><a href="#the-back-office-of-one-business-does-not">The back office of one business does not</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> Stripe has no key of the platform: it signs what it sends</h2>
+<section class="scenario" id="a-notification-from-stripe"><h3><a href="#a-notification-from-stripe">A notification from Stripe</a></h3>
+<ol class="steps"><li><p><b>When</b> Stripe tells of something, with its signature</p></li><li><p><b>Then</b> it is heard, without a caller's key</p></li></ol></section>
+<section class="scenario" id="a-notification-that-is-not-from-stripe"><h3><a href="#a-notification-that-is-not-from-stripe">A notification that is not from Stripe</a></h3>
+<ol class="steps"><li><p><b>When</b> somebody else tells of something, as if they were Stripe</p></li><li><p><b>Then</b> it is not believed</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The fees of every business are for whoever runs the platform</h2>
+<section class="scenario" id="the-console-reads-them"><h3><a href="#the-console-reads-them">The console reads them</a></h3>
+<ol class="steps"><li><p><b>When</b> the console asks for the fees of every business</p></li><li><p><b>Then</b> it gets them</p></li></ol></section>
+<section class="scenario" id="the-back-office-of-one-business-does-not"><h3><a href="#the-back-office-of-one-business-does-not">The back office of one business does not</a></h3>
+<ol class="steps"><li><p><b>When</b> the back office asks for the fees of every business</p></li><li><p><b>Then</b> it is refused</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-invoicing/src/test/resources/callers/known-callers.feature">pta-invoicing/src/test/resources/callers/known-callers.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

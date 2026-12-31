@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
 import { ptaRequestHeader } from '../api';
-import { addDays, today } from '../sessions/calendar';
+import { addDays, today } from '@pta/webui-kit/dates';
 import { EquipmentItemPage } from './equipment-item-page';
 import { EquipmentPage } from './equipment-page';
 import { LabelsPage } from './labels-page';

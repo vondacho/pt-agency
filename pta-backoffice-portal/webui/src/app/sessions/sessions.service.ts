@@ -29,6 +29,8 @@ export interface Session {
 export interface BookingRow {
   participantId: string;
   participantName?: string;
+  /** their account is closed: who they were is the owner's to know */
+  former?: boolean;
   status: 'DONE' | 'PREBOOKED' | 'WAITING';
   /** When the participant booked: the waiting list is served in that order. */
   bookedAt?: string;

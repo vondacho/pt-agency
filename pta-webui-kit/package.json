@@ -1,0 +1,25 @@
+{
+  "name": "@pta/webui-kit",
+  "version": "0.2.0",
+  "private": true,
+  "description": "What the portals' pages (Angular) share: the languages, the calls, light and dark, sorted tables, dates, the planning's layout, maps, the look of the offices.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./styles/*": "./src/styles/_*.scss",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "ng test --watch=false"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "leaflet": "^1.9.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23"
+  }
+}

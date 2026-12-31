@@ -20,6 +20,7 @@ public enum InvoicingProblem implements Problem {
     NothingToCollect("Order %s has nothing to collect at the studio."),
     AlreadyBought("You already have %s: open it in your account."),
     StartDateInvalid("The start date %s must be between today and %s."),
+    AccountClosed("This account is closed: nothing can be bought with it."),
     AlreadyHeld("You already hold %s until %s: choose a start after that day."),
     TrialForNewcomers("%s is for newcomers, to try: you have already been a customer."),
     IllegalTransition("Order %s is %s: it cannot become %s."),

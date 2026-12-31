@@ -11,24 +11,24 @@
       <h1 id="invitation-title">{{ t('invitation.closed') }}</h1>
       <p>{{ t(o.state === 'USED' ? 'invitation.used' : o.state === 'EXPIRED' ? 'invitation.expired' : 'invitation.invalid') }}</p>
       <div class="links">
-        <a class="action is-primary" routerLink="/sessions">{{ t('common.seeSessions') }}</a>
-        <a class="action" routerLink="/">{{ t('invitation.site') }}</a>
+        <a class="action is-primary is-small" routerLink="/sessions">{{ t('common.seeSessions') }}</a>
+        <a class="action is-small" routerLink="/">{{ t('invitation.site') }}</a>
       </div>
     } @else {
       <h1 id="invitation-title">{{ t('invitation.invites', { name: o.inviter ?? brand().name, brand: brand().name }) }}</h1>
-      @if (me().linked) {
+      @if (me().linked || me().closed) {
         <p>{{ t('invitation.already') }}</p>
-        <div class="links"><a class="action is-primary" routerLink="/">{{ t('home.mySpace') }}</a></div>
+        <div class="links"><a class="action is-primary is-small" routerLink="/">{{ t('home.mySpace') }}</a></div>
       } @else {
         <p>{{ t('invitation.free') }}</p>
         <ul class="offered">
           @for (s of o.sessions; track s.id) { <li>{{ translated(s.name, s.names) }}</li> }
         </ul>
         @if (me().authenticated) {
-          <div class="links"><a class="action is-primary" routerLink="/me/complete">{{ t('common.completeProfile') }}</a></div>
+          <div class="links"><a class="action is-primary is-small" routerLink="/me/complete">{{ t('common.completeProfile') }}</a></div>
         } @else {
           <p>{{ t('invitation.how') }}</p>
-          <div class="links"><a class="action is-primary" [href]="themes.signInUrl()">{{ t('invitation.start') }}</a></div>
+          <div class="links"><a class="action is-primary is-small" [href]="themes.signInUrl()">{{ t('invitation.start') }}</a></div>
         }
       }
     }

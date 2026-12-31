@@ -33,8 +33,8 @@ PTA_JOURNEYS_RUNNING=true npm run journeys -w pta-journeys -- --name "Nina's fir
 
 New people get a new address each time, and a studio that opens a new slug. What the others did stays, as on any
 platform: after some runs, Alice has no invitation left this year, and "A class is cancelled, paid with a card"
-cannot be played again, its class is gone, nor "Emma trains at home, online and at the gym", her times are taken; start
-the platform again.
+cannot be played again, its class is gone, nor "Emma trains at home, online and at the gym", her times are taken,
+nor "Clara closes her account", her class has a single seat; start the platform again.
 
 ## The presentation
 
@@ -42,6 +42,11 @@ When all the journeys played passed, `target/operhythm-journeys.html` tells them
 acted had on their screen. One file, to open with a double-click, offline too, and to give to anybody: the people are made
 up. Arrows, or a swipe; `o` shows all the slides; printed, it makes a PDF with a slide a page. The nightly run keeps its
 own for 90 days (Actions, `journeys`, the artifact `operhythm-journeys`).
+
+The same as a site, `target/operhythm-journeys-site` (the artifact `operhythm-journeys-site`): `index.html`, its style and
+script, and the pictures as files, in a folder for each story. Copy the whole folder anywhere on a web server, by FTP for
+instance; to put a newer one in its place, empty it first. A visitor's browser fetches a picture only when it is about to
+be shown.
 
 A new scenario is in it with nothing else to write: a picture is taken at the end of each step. A step may choose what to
 show instead, in one or several pictures: `Show.now('Paying')`, `Show.the(element)`, which draws a line around it, and

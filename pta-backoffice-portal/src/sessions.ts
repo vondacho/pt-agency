@@ -2,6 +2,7 @@ import type { Request, Response, Router } from 'express';
 import {
   bodyDate, bodyNumber, bodyText, bodyTime, bodyUuid, flag, optionalDate, plusDays, problem, relayDetail, ServiceError, secondsOf, today, uuid,
 } from '@pta/portal-kit';
+import { type FormerClients, isNobody } from './former.ts';
 import { REFUSED } from './refusals.ts';
 import { compare, inBusiness, type Json, type Services } from './services.ts';
 
@@ -56,7 +57,7 @@ function scoresOf(value: unknown): Record<string, number> {
 const ORDER: Record<string, number> = { DONE: 0, PREBOOKED: 1 };
 
 /** The sessions: a period's planning, and each session with its values and bookings; schedule, change, cancel. */
-export function sessionRoutes(api: Router, services: Services): void {
+export function sessionRoutes(api: Router, services: Services, former: FormerClients): void {
   const booking = services.booking;
   const relay = (f: unknown) => { throw relayDetail(f, UNAVAILABLE); };
 
@@ -82,14 +83,17 @@ export function sessionRoutes(api: Router, services: Services): void {
   const wordOf = (req: Request) => bodyText(req.body?.word)?.trim() || null;
   const refuseBusy = (req: Request) => !flag(req.query.evenIfBusy);
 
+  /** {@code former}: they closed their account, and who they were is not for who asks. */
+  interface Participant { name?: string; reachable: boolean; former?: true }
   /** Participant id → name, and whether they can be written to; empty when pta-customer cannot answer, so that the bookings stay listed. */
-  async function participants(req: Request): Promise<Map<string, { name: string; reachable: boolean }>> {
-    const names = new Map<string, { name: string; reachable: boolean }>();
+  async function participants(req: Request, res: Response): Promise<Map<string, Participant>> {
+    const names = new Map<string, Participant>();
     try {
+      const owner = await former.isOwner(req, res);
       for (const c of await services.customer.get<Json[]>('/customers', inBusiness(req))) {
         const id = c?.id?.id;
         if (id != null && !names.has(id)) {
-          names.set(id, { name: `${c.firstName?.content ?? ''} ${c.lastName?.content ?? ''}`.trim(), reachable: Boolean(c.email?.address) });
+          names.set(id, isNobody(c, owner) ? { former: true, reachable: true } : { name: `${c.firstName?.content ?? ''} ${c.lastName?.content ?? ''}`.trim(), reachable: Boolean(c.email?.address) });
         }
       }
     } catch {
@@ -118,7 +122,7 @@ export function sessionRoutes(api: Router, services: Services): void {
     const id = uuid(req.params.id);
     const details = await booking.get<Json>(`/sessions/${id}/details`, inBusiness(req, { query: { appointments: true } })).catch(relay);
     const bookings = await booking.get<Json[]>(`/sessions/${id}/bookings`, inBusiness(req)).catch(relay);
-    const clients = await participants(req);
+    const clients = await participants(req, res);
     // of a series: this session and the later ones, to change or cancel them together
     const following = details.session?.series == null ? []
       : await booking.get<Json[]>(`/sessions/${id}/following`, inBusiness(req)).catch(relay);
@@ -127,6 +131,7 @@ export function sessionRoutes(api: Router, services: Services): void {
       const client = clients.get(participant);
       return {
         participantId: participant, participantName: client?.name ?? null, status: b.status, bookedAt: b.bookedAt, position,
+        ...(client?.former ? { former: true } : {}),
         // only what is known: no e-mail address, they are to be called
         ...(client?.reachable === false ? { unreachable: true } : {}),
       };

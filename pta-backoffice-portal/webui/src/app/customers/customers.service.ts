@@ -9,6 +9,8 @@ export interface CustomerRow {
   email?: string;
   phone?: string;
   city?: string;
+  /** who they were is erased, long after they left: no name any more */
+  former?: boolean;
 }
 
 export interface Address {
@@ -57,15 +59,41 @@ export interface CustomerDetail {
   notes?: string;
   subscriptions: SubscriptionRow[];
   requests: RequestRow[];
+  /** the account is closed; absent while it is open */
+  closed?: { by: 'CLIENT' | 'OWNER'; at?: string };
+  /** their account is closed, and who they were is the owner's to know; with {@code closed}: not even theirs any more, being erased */
+  former?: boolean;
+}
+
+/** What closing a customer's account changes. */
+export interface Closure {
+  /** the sessions cancelled, {@code late} of them too late to be given back; absent when the planning does not say */
+  sessions?: number;
+  late?: number;
+  subscriptions: number;
+  keptUntil: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class CustomersService {
   private readonly http = inject(HttpClient);
 
-  /** Customers by name; {@code q} keeps those whose name, e-mail or phone contains it. */
-  list(q: string): Promise<CustomerRow[]> {
-    return firstValueFrom(this.http.get<CustomerRow[]>('/api/customers', { params: q ? { q } : {} }));
+  /** Customers by name; {@code q} keeps those whose name, e-mail or phone contains it; {@code closed}: whose account is closed. */
+  list(q: string, closed = false): Promise<CustomerRow[]> {
+    return firstValueFrom(this.http.get<CustomerRow[]>('/api/customers', { params: { ...(q ? { q } : {}), ...(closed ? { closed } : {}) } }));
+  }
+
+  /** What closing the account changes. */
+  closure(id: string): Promise<Closure> {
+    return firstValueFrom(this.http.get<Closure>(`/api/customers/${id}/closure`));
+  }
+
+  close(id: string): Promise<Closure> {
+    return firstValueFrom(this.http.post<Closure>(`/api/customers/${id}/closure`, {}));
+  }
+
+  reopen(id: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/customers/${id}/closure`));
   }
 
   get(id: string): Promise<CustomerDetail> {

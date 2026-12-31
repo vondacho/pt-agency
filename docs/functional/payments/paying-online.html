@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paying online · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../payments/index.html">Payments</a></li><li><span aria-current="page">Paying online</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: payments</span></p><h1>Paying online</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>What is paid for is given, once</p><ul><li><a href="#a-pass-is-paid">A pass is paid</a></li><li><a href="#the-payment-is-announced-twice">The payment is announced twice</a></li><li><a href="#she-comes-back-before-the-payment-is-announced">She comes back before the payment is announced</a></li><li><a href="#she-gives-up">She gives up</a></li><li><a href="#the-payment-comes-days-later">The payment comes days later</a></li></ul><p>A paid order is never given up</p><ul><li><a href="#the-clients-service-is-down-for-a-moment">The clients' service is down for a moment</a></li><li><a href="#the-clients-service-is-down-for-hours">The clients' service is down for hours</a></li></ul><p>What cannot be given is refunded</p><ul><li><a href="#the-same-pass-was-paid-twice">The same pass was paid twice</a></li><li><a href="#the-same-digital-product-was-paid-twice">The same digital product was paid twice</a></li><li><a href="#the-refund-does-not-go-through-at-first">The refund does not go through at first</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> What is paid for is given, once</h2>
+<section class="scenario" id="a-pass-is-paid"><h3><a href="#a-pass-is-paid">A pass is paid</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for a pass</p></li><li><p><b>When</b> her payment is received</p></li><li><p><b>Then</b> she has her pass</p></li></ol></section>
+<section class="scenario" id="the-payment-is-announced-twice"><h3><a href="#the-payment-is-announced-twice">The payment is announced twice</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for a pass</p></li><li><p><b>When</b> her payment is announced twice</p></li><li><p><b>Then</b> she has one pass</p></li></ol></section>
+<section class="scenario" id="she-comes-back-before-the-payment-is-announced"><h3><a href="#she-comes-back-before-the-payment-is-announced">She comes back before the payment is announced</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for a pass</p></li><li><p><b>When</b> she comes back to the shop, having paid</p></li><li><p><b>Then</b> she has her pass</p></li></ol></section>
+<section class="scenario" id="she-gives-up"><h3><a href="#she-gives-up">She gives up</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for a pass</p></li><li><p><b>When</b> she leaves without paying</p></li><li><p><b>Then</b> she has no pass, and nothing was charged</p></li></ol></section>
+<section class="scenario" id="the-payment-comes-days-later"><h3><a href="#the-payment-comes-days-later">The payment comes days later</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice chose to pay by bank reference</p></li><li><p><b>Then</b> her order waits for the payment</p></li><li><p><b>When</b> the payment is received 3 days later</p></li><li><p><b>Then</b> she has her pass</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A paid order is never given up</h2>
+<section class="scenario" id="the-clients-service-is-down-for-a-moment"><h3><a href="#the-clients-service-is-down-for-a-moment">The clients' service is down for a moment</a></h3>
+<ol class="steps"><li><p><b>Given</b> the clients' service does not answer</p></li><li><p><b>When</b> Alice's payment is received</p></li><li><p><b>Then</b> her order is paid, and her pass is on its way</p></li><li><p><b>When</b> the clients' service answers again</p></li><li><p><b>Then</b> she has her pass</p></li></ol></section>
+<section class="scenario" id="the-clients-service-is-down-for-hours"><h3><a href="#the-clients-service-is-down-for-hours">The clients' service is down for hours</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice's pass could not be given 10 times in a row</p></li><li><p><b>When</b> the clients' service answers again</p></li><li><p><b>Then</b> she has her pass</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What cannot be given is refunded</h2>
+<section class="scenario" id="the-same-pass-was-paid-twice"><h3><a href="#the-same-pass-was-paid-twice">The same pass was paid twice</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for the same pass in two tabs</p></li><li><p><b>When</b> both payments are received</p></li><li><p><b>Then</b> she has one pass</p></li><li><p><b>And</b> the second payment is refunded</p></li></ol></section>
+<section class="scenario" id="the-same-digital-product-was-paid-twice"><h3><a href="#the-same-digital-product-was-paid-twice">The same digital product was paid twice</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for the same video course in two tabs</p></li><li><p><b>When</b> both payments are received</p></li><li><p><b>Then</b> she can open it</p></li><li><p><b>And</b> the second payment is refunded</p></li></ol></section>
+<section class="scenario" id="the-refund-does-not-go-through-at-first"><h3><a href="#the-refund-does-not-go-through-at-first">The refund does not go through at first</a></h3>
+<ol class="steps"><li><p><b>Given</b> the slot Bob is paying for was taken by someone else</p></li><li><p><b>And</b> Stripe does not answer when he is to be refunded</p></li><li><p><b>When</b> Stripe answers again</p></li><li><p><b>Then</b> his payment is refunded, once</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-invoicing/src/test/resources/features/payments/online.feature">pta-invoicing/src/test/resources/features/payments/online.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

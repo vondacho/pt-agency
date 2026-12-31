@@ -1,8 +1,7 @@
 import express, { type Router } from 'express';
 import {
-  bodyDate, bodyNumber, bodyText, bodyTexts, bodyUuid, flag, list, problem, relayDetail, text, today, uuid,
+  bodyDate, bodyNumber, bodyText, bodyTexts, bodyUuid, flag, list, problem, relayDetail, sendFile, text, today, uuid,
 } from '@pta/portal-kit';
-import { sendFile } from './files.ts';
 import { compareIgnoringCase, inBusiness, type Json, type Services } from './services.ts';
 
 const UNAVAILABLE = 'The articles are temporarily unavailable.';

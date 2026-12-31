@@ -37,6 +37,10 @@ services by answers written by hand, which nothing compared with what those serv
 - **The journeys are also a presentation**: `operhythm-journeys.html`, a slide per sentence with the real screen, made by
   each run in which all passed ([pta-journeys](../../pta-journeys/README.md#the-presentation)). Serenity/JS's own photos
   follow each click, not the sentences: they are kept for failures.
+- **The scenarios are the functional documentation** (added 2026-12-31): `docs/functional`, pages made from all the
+  `.feature` files, by capability rather than by module ([pta-documentation](../../pta-documentation/README.md)). It is
+  committed, and a pull request whose scenarios changed without it fails. It says what the scenarios are, not whether they
+  passed: that is in each module's report.
 - **Stripe's own page is in no test**: Stripe protects it against being driven by one. The journeys pay on ours.
 - **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
 - **Technical tests read the same examples**: in pta-booking and pta-customer, Microcks answers all the tests. What no
@@ -44,6 +48,12 @@ services by answers written by hand, which nothing compared with what those serv
   out of order (503) is told by the tests too: no contract promises it.
 - **pta-invoicing's technical tests keep WireMock**: they check what was sent to the other services and to Stripe (the
   amount, the key, how many times), and Microcks does not keep what the calls it received contained.
+- **What is deployed is tested too** (added 2026-12-31): the cluster runs native executables, and a class or a file one
+  lacks shows nowhere else: for a time no phone number could be saved in production, all tests being green. Each service
+  tells a short story of its own (`<Service>IT`, `@QuarkusIntegrationTest`) from outside only: its API, the messages on
+  NATS, the e-mails received. It runs on the JVM and on the native executable, on the pull request and before the image is
+  published. It is not in Gherkin: it tells nothing new, and checks that every kind of document is written and read. The
+  scenarios and `ContractTest` stay on the JVM: they set up and look at what is inside the service.
 - **One module after the other**: pta-booking, the back office, pta-customer, pta-invoicing, pta-shopping, pta-tenant,
   pta-training, the customers' portal, then the other portals.
 
@@ -52,5 +62,6 @@ services by answers written by hand, which nothing compared with what those serv
 - `target/cucumber/<module>.html` is documentation that is true: it says what was just checked. A pull request keeps it
   among its artifacts.
 - Tests need Docker for one more image, `microcks/microcks-uber`, and some 20 seconds more per module.
+- A pull request that changes a service takes some minutes more, for its native executable.
 - What breaks between two modules is seen the next morning, not on the pull request.
 - A change to a service's `doc` runs the tests of those who call it too.

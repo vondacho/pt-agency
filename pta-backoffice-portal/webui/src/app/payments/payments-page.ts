@@ -5,7 +5,7 @@ import { moment, money, problemDetail } from '../api';
 import { t } from '../i18n/i18n';
 import { AuthService } from '../auth/auth.service';
 import { COUNTRIES, countryName } from '../countries';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { MOST_PAYMENTS, Payment, PaymentsService, PaymentStatus } from './payments.service';
 
 /**
@@ -51,7 +51,7 @@ export class PaymentsPage {
   }
 
   protected payer(payment: Payment): string {
-    return payment.team ? t('payments.team') : payment.payer ?? t('requests.customer');
+    return payment.team ? t('payments.team') : payment.former ? t('customer.former') : payment.payer ?? t('requests.customer');
   }
 
   protected price(payment: Payment): string {

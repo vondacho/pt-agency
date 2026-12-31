@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing an exercise · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../exercises-and-their-marketplace/index.html">Exercises and their marketplace</a></li><li><span aria-current="page">Writing an exercise</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>Writing an exercise</h1>
+<p class="about">A coach writes the business's exercises, in the languages they choose, with pictures and a video.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-new-one-in-two-languages">A new one, in two languages</a></li><li><a href="#without-a-name">Without a name</a></li><li><a href="#pictures">Pictures</a></li><li><a href="#removing-it">Removing it</a></li><li><a href="#held-by-a-pack-on-offer">Held by a pack on offer</a></li><li><a href="#saved-but-the-library-cannot-be-read">Saved, but the library cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-new-one-in-two-languages"><h3><a href="#a-new-one-in-two-languages">A new one, in two languages</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is writing a new exercise</p></li><li><p><b>When</b> he names it &quot;Wall sit&quot;, and &quot;La chaise&quot; in French, and saves it</p></li><li><p><b>Then</b> he reads that it is saved, in both languages</p></li><li><p><b>And</b> the wall sit is in the library</p></li></ol></section>
+<section class="scenario" id="without-a-name"><h3><a href="#without-a-name">Without a name</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is writing a new exercise</p></li><li><p><b>When</b> he describes it without a name, and saves it</p></li><li><p><b>Then</b> he is told to give it a name, and what he wrote is still there</p></li></ol></section>
+<section class="scenario" id="pictures"><h3><a href="#pictures">Pictures</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco wrote the wall sit</p></li><li><p><b>When</b> he adds a picture of it</p></li><li><p><b>Then</b> it has a picture</p></li><li><p><b>When</b> he adds a text file instead of a picture</p></li><li><p><b>Then</b> he is told which pictures are accepted, and it still has one</p></li><li><p><b>When</b> he removes the picture</p></li><li><p><b>Then</b> it has no picture any more</p></li></ol></section>
+<section class="scenario" id="removing-it"><h3><a href="#removing-it">Removing it</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco wrote the wall sit</p></li><li><p><b>When</b> he wants to remove it</p></li><li><p><b>Then</b> he is asked to confirm</p></li><li><p><b>When</b> he confirms</p></li><li><p><b>Then</b> the wall sit is not in the library any more</p></li></ol></section>
+<section class="scenario" id="held-by-a-pack-on-offer"><h3><a href="#held-by-a-pack-on-offer">Held by a pack on offer</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is changing the exercise &quot;Farmer's carry&quot;</p></li><li><p><b>When</b> he makes it private</p></li><li><p><b>Then</b> he is told that a pack on offer holds it</p></li></ol></section>
+<section class="scenario" id="saved-but-the-library-cannot-be-read"><h3><a href="#saved-but-the-library-cannot-be-read">Saved, but the library cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is writing a new exercise</p></li><li><p><b>And</b> the library cannot be read</p></li><li><p><b>When</b> he names it &quot;Wall sit&quot;, and &quot;La chaise&quot; in French, and saves it</p></li><li><p><b>Then</b> he reads that it is saved, in both languages</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/library/write-an-exercise.feature">pta-coaches-portal/features/library/write-an-exercise.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

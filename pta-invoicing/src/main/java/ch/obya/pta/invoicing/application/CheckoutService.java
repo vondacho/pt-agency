@@ -132,7 +132,7 @@ public class CheckoutService {
         if (from.isBefore(today) || from.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
             return Uni.createFrom().failure(InvoicingProblem.StartDateInvalid.toException(from, today.plusDays(MAX_DAYS_AHEAD)).get());
         }
-        return accounts.payee().flatMap(payee -> accounts.currency().flatMap(currency -> catalogue.article(article)
+        return customers.open(customer).flatMap(x -> accounts.payee()).flatMap(payee -> accounts.currency().flatMap(currency -> catalogue.article(article)
                 .invoke(a -> {
                     if (!a.offered()) throw InvoicingProblem.NotForSale.toException(a.name(), "not on sale").get();
                     if (a.price() == null || a.price() <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "no price").get();
@@ -181,7 +181,7 @@ public class CheckoutService {
                                           String successUrl, String cancelUrl, String language) {
         var lang = language == null ? null : language.toLowerCase(Locale.ROOT);
         var checkoutLanguage = lang != null && STARTS.containsKey(lang) ? lang : null;
-        return accounts.payee().flatMap(payee -> accounts.currency().flatMap(currency -> catalogue.article(article)
+        return customers.open(customer).flatMap(x -> accounts.payee()).flatMap(payee -> accounts.currency().flatMap(currency -> catalogue.article(article)
                 .map(a -> {
                     var price = a.priceIn(format);
                     if (price == null || price <= 0) throw InvoicingProblem.NotForSale.toException(a.name(), "not offered " + format).get();
@@ -298,7 +298,8 @@ public class CheckoutService {
         }).flatMap(g -> openFor(g).flatMap(open -> {
             if (open != null) return Uni.createFrom().item(open);
             if (!g.unpaid()) throw InvoicingProblem.GiftNotPayable.toException("it is paid already, or cancelled").get();
-            return newCheckout(g, email, successUrl, cancelUrl, checkoutLanguage);
+            return (g.customer() ? customers.open(UUID.fromString(giver)) : Uni.createFrom().voidItem())
+                    .flatMap(x -> newCheckout(g, email, successUrl, cancelUrl, checkoutLanguage));
         }));
     }
 

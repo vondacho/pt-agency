@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the platform earns · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../businesses-on-the-platform/index.html">Businesses on the platform</a></li><li><span aria-current="page">What the platform earns</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The platform’s console</span></p><h1>What the platform earns</h1>
+<p class="about">The businesses are paid online; the platform keeps a fee, and gives it back with a refund.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-month">A month</a></li><li><a href="#nothing-in-the-period">Nothing in the period</a></li><li><a href="#they-cannot-be-read">They cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-month"><h3><a href="#a-month">A month</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga looks at the fees of October 2026</p></li><li><p><b>Then</b> she sees what each business took:</p><div class="wide" tabindex="0"><table class="data"><tbody><tr><td>business</td><td>payments</td><td>taken</td><td>refunded</td><td>platform keeps</td></tr><tr><td>Fabien Gérard</td><td>2</td><td>CHF 359.00</td><td>CHF 139.00</td><td>CHF 2.20</td></tr><tr><td>Lucia Núñez</td><td>1</td><td>€50.00</td><td>€0.00</td><td>€0.50</td></tr></tbody></table></div></li><li><p><b>And</b> she reads &quot;The platform keeps CHF 2.20 and €0.50.&quot;</p></li></ol></section>
+<section class="scenario" id="nothing-in-the-period"><h3><a href="#nothing-in-the-period">Nothing in the period</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga looks at the fees of September 2026</p></li><li><p><b>Then</b> she is told that nothing was taken online</p></li></ol></section>
+<section class="scenario" id="they-cannot-be-read"><h3><a href="#they-cannot-be-read">They cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the payments do not answer</p></li><li><p><b>When</b> Olga looks at the fees of October 2026</p></li><li><p><b>Then</b> she is told that the payments are temporarily unavailable</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-admin-portal/features/fees/fees.feature">pta-admin-portal/features/fees/fees.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

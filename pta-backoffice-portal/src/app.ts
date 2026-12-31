@@ -6,6 +6,7 @@ import {
 import { BrandEditor, brandRoutes } from './brand.ts';
 import type { Config } from './config.ts';
 import { customerRoutes } from './customers.ts';
+import { FormerClients } from './former.ts';
 import { Geocoder, mapRoutes } from './geocoding.ts';
 import { giftRoutes } from './gifts.ts';
 import { invitationRoutes } from './invitations.ts';
@@ -62,12 +63,13 @@ export function createApp(config: Config, played?: People) {
   api.use(requireRequestHeader);
 
   shopRoutes(api, services);
-  customerRoutes(api, services, requireRole(signIn, OWNER));
-  invitationRoutes(api, services, signIn, requireRole(signIn, OWNER));
-  rewardRoutes(api, services, requireRole(signIn, OWNER));
+  const former = new FormerClients(services, signIn);
+  customerRoutes(api, services, requireRole(signIn, OWNER), former);
+  invitationRoutes(api, services, signIn, requireRole(signIn, OWNER), former);
+  rewardRoutes(api, services, requireRole(signIn, OWNER), former);
   giftRoutes(api, services, signIn, requireRole(signIn, OWNER), config.publicUrl);
-  orderRoutes(api, services);
-  sessionRoutes(api, services);
+  orderRoutes(api, services, former);
+  sessionRoutes(api, services, former);
   venueRoutes(api, services);
   equipmentRoutes(api, services, signIn, requireRole(signIn, OWNER));
   mapRoutes(api, config.map, new Geocoder(config.geocoderUrl));

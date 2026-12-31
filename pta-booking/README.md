@@ -1,5 +1,5 @@
 # pta-booking
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/booking.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-booking.yml/badge.svg)
 
 ## Several businesses
 
@@ -43,6 +43,17 @@ session that took place: the others are given theirs back. See
 `POST /sessions/{id}/cancellation` does the same with `{"word": "…"}`, a word to the clients: 300 characters, no links
 (`WordInvalid`).
 
+## Closing an account
+
+`GET /participants/{id}/closure`: the sessions to come a client has booked, and what cancelling each gives back (`given`:
+`PASS`, `PAYMENT`, `NOT_CHARGED`, `TOO_LATE`). `POST` with `{"before": "…"}`, the time the account was closed, cancels those
+booked until then, and the slots held but not paid. In time, the first in line gets the seat; too late, the seat is free and
+nothing is given back. pta-customer's to call only. Who closed their account books nothing (409 `AccountClosed`). See
+[the scenarios](src/test/resources/features/booking/close-an-account.feature).
+
+Two years later, `POST /participants/{id}/erasure` erases where the client lives and the notes of their personal trainings; the
+sessions stay ([the scenarios](src/test/resources/features/booking/erase-a-former-client.feature)).
+
 ## Telling the clients
 
 `ClientNews` says what a client is to be told by e-mail, which pta-customer writes: a session **cancelled**, **moved** (its
@@ -58,6 +69,10 @@ a session which has started, and other changes (title, note, instructor, seats).
 `target/cucumber/pta-booking.html`. pta-customer and pta-shopping are played by Microcks, from their `doc`
 ([why](../docs/architecture/0015-acceptance-tests.md)). One scenario only:
 `mvn test -Dtest=AcceptanceTest -Dcucumber.filter.name='.*waiting list'`.
+
+`BookingIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
 
 ## Venues
 
@@ -159,7 +174,9 @@ production: `PTA_NATS_URL`, `PTA_NATS_USERNAME`, `PTA_NATS_PASSWORD`.
 ## Storage
 
 PostgreSQL, schema `booking` (see [pta-storage](../pta-storage/README.md)): `session` (a session and its bookings, a
-JSONB document saved only if unchanged since read), `instructor`, `venue`, `availability`, `agenda` (an instructor's
+JSONB document saved only if unchanged since read), `instructor`, `rating`, `venue`, `availability`,
+`equipment` with its history (`equipment_entry`), the classes' needs (`equipment_need`) and the coaches' reports
+(`equipment_report`), `agenda` (an instructor's
 day, claimed by raising its version) and `outbox` (what happened to a session,
 saved in the same transaction as the session and removed once JetStream stored it: sent at once, and what is left every
 30 seconds; [the scenarios](src/test/resources/features/booking/nothing-is-forgotten.feature)). In production:

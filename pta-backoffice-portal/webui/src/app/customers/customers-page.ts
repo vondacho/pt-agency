@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { CustomerRow, CustomersService } from './customers.service';
 
 /** The customers by name, found by part of their name, e-mail or phone. */
@@ -20,9 +20,13 @@ export class CustomersPage {
   protected readonly q = signal('');
   protected readonly t = t;
   protected readonly tp = tp;
-  protected readonly customers = resource({ params: () => ({ q: this.q().trim() }), loader: ({ params }) => this.service.list(params.q) });
+  /** The accounts closed instead: the owner's to see. */
+  protected readonly closed = signal(false);
+  protected readonly customers = resource({
+    params: () => ({ q: this.q().trim(), closed: this.closed() }), loader: ({ params }) => this.service.list(params.q, params.closed),
+  });
   protected readonly sorting = new Sorting<CustomerRow>('customers', {
-    name: (c) => `${c.lastName} ${c.firstName}`, email: (c) => c.email, phone: (c) => c.phone, city: (c) => c.city,
+    name: (c) => c.former ? undefined : `${c.lastName} ${c.firstName}`, email: (c) => c.email, phone: (c) => c.phone, city: (c) => c.city,
   }, { column: 'name' });
   protected readonly rows = computed(() => this.sorting.sort(this.customers.hasValue() ? this.customers.value() : []));
 

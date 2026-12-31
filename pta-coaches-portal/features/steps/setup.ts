@@ -127,6 +127,16 @@ Given('Julien sends new answers meanwhile', async () => {
     { goals: ['WEIGHT_LOSS'], level: 'BEGINNER', sessionsPerWeek: 2, minutesPerSession: 30, equipment: [], conditions: [], screening: no, consent: true });
 });
 
+let closed = false;
+Given('Alice closed her account', async () => {
+  closed = true;
+  await meanwhile('Customer API', 'POST', '/customers/20000000-0000-0000-0000-00000000000a/closure', { by: 'CLIENT' });
+});
+After(async () => {
+  if (closed) await meanwhile('Customer API', 'DELETE', '/customers/20000000-0000-0000-0000-00000000000a/closure?by=OWNER');
+  closed = false;
+});
+
 After(async () => {
   portal.forget();
   workspaces.clear();

@@ -79,7 +79,7 @@ export class ProgramPage {
   protected async match(customer: string) {
     try {
       const p = await this.profiles.profile(customer);
-      this.clientName.set(p.name ?? null);
+      this.clientName.set(p.former ? t('agenda.former') : p.name ?? null);
       this.unchecked.set(p.anamnesis ? null : 'none');
       if (p.fittings.length) return this.choices.set(p.fittings.map(f => ({ exercise: f.exercise, fit: f })));
     } catch {

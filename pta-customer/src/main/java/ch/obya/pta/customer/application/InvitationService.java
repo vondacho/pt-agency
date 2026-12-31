@@ -170,6 +170,17 @@ public class InvitationService {
         }).onItem().ifNull().failWith(unknown());
     }
 
+    /** The invitations the client sent that nobody used yet: they no longer work. How many there were. */
+    Uni<Integer> cancelThoseOf(CustomerId client) {
+        return openOf(client).call(open -> each(open, Invitation::cancel)).map(List::size);
+    }
+
+    /** The invitations the client sent whose link still works. */
+    Uni<List<Invitation>> openOf(CustomerId client) {
+        return invitations.sentBy(client.id().toString())
+                .map(l -> l.stream().filter(i -> i.inviter().customer() && i.state(now()) == Invitation.State.SENT).toList());
+    }
+
     /** What the link of {@code token} offers; its sessions only while it works. */
     public Uni<Offer> lookUp(String token) {
         return byToken(token).flatMap(i -> invitations.settings().map(s -> {
@@ -240,7 +251,7 @@ public class InvitationService {
     private Uni<Inviter> inviter(Inviter by, String addressKey, InvitationSettings settings) {
         if (by.customer() && !settings.clientsMayInvite()) throw CustomerProblem.ClientsMayNotInvite.toException().get();
         var known = !by.customer() ? Uni.createFrom().item(by)
-                : customerService.findOne(new CustomerId(UUID.fromString(by.id())))
+                : customerService.findOne(new CustomerId(UUID.fromString(by.id()))).invoke(Customer::open)
                         .map(c -> new Inviter(by.kind(), by.id(), c.state().person().firstName().content()));
         var perYear = settings.perYear(by.kind());
         if (perYear == null) return known;

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Businesses paid on their own account · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../payments/index.html">Payments</a></li><li><span aria-current="page">Businesses paid on their own account</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: payments</span></p><h1>Businesses paid on their own account</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The money goes to the business</p><ul><li><a href="#a-client-pays">A client pays</a></li><li><a href="#a-refund-gives-the-fee-back-too">A refund gives the fee back too</a></li><li><a href="#her-account-is-not-ready">Her account is not ready</a></li></ul><p>Businesses buy from each other</p><ul><li><a href="#a-product">A product</a></li><li><a href="#a-pack-of-exercises">A pack of exercises</a></li><li><a href="#a-pack-with-nothing-left-in-it">A pack with nothing left in it</a></li><li><a href="#a-pack-it-has-already">A pack it has already</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The money goes to the business</h2>
+<section class="scenario" id="a-client-pays"><h3><a href="#a-client-pays">A client pays</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia's account takes payments, and the platform's fee is 5%</p></li><li><p><b>When</b> a client pays her 170 francs</p></li><li><p><b>Then</b> the payment is made to Lucia's account</p></li><li><p><b>And</b> 8.50 francs go to the platform</p></li></ol></section>
+<section class="scenario" id="a-refund-gives-the-fee-back-too"><h3><a href="#a-refund-gives-the-fee-back-too">A refund gives the fee back too</a></h3>
+<ol class="steps"><li><p><b>Given</b> a client paid Lucia 170 francs</p></li><li><p><b>When</b> this payment is refunded</p></li><li><p><b>Then</b> the client gets 170 francs back</p></li><li><p><b>And</b> the platform gives its 8.50 francs back</p></li></ol></section>
+<section class="scenario" id="her-account-is-not-ready"><h3><a href="#her-account-is-not-ready">Her account is not ready</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia has not finished setting up her account</p></li><li><p><b>Then</b> her shop does not offer to pay online</p></li><li><p><b>When</b> Stripe tells that her account is ready</p></li><li><p><b>Then</b> her shop offers to pay online</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Businesses buy from each other</h2>
+<section class="scenario" id="a-product"><h3><a href="#a-product">A product</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia offers her bottle to businesses at 16 francs</p></li><li><p><b>When</b> Fabien's business pays for one</p></li><li><p><b>Then</b> 16 francs are charged</p></li><li><p><b>And</b> the bottle waits for his business at Lucia's studio</p></li></ol></section>
+<section class="scenario" id="a-pack-of-exercises"><h3><a href="#a-pack-of-exercises">A pack of exercises</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia sells a pack of exercises</p></li><li><p><b>When</b> Fabien's business pays for it</p></li><li><p><b>Then</b> his coaches can use it</p></li></ol></section>
+<section class="scenario" id="a-pack-with-nothing-left-in-it"><h3><a href="#a-pack-with-nothing-left-in-it">A pack with nothing left in it</a></h3>
+<ol class="steps"><li><p><b>Given</b> every exercise of a pack Lucia sells is gone</p></li><li><p><b>When</b> Fabien's business pays for it</p></li><li><p><b>Then</b> its payment is refunded</p></li></ol></section>
+<section class="scenario" id="a-pack-it-has-already"><h3><a href="#a-pack-it-has-already">A pack it has already</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien's business has Lucia's pack</p></li><li><p><b>When</b> it wants to buy it again</p></li><li><p><b>Then</b> it is refused, before paying</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-invoicing/src/test/resources/features/payments/businesses.feature">pta-invoicing/src/test/resources/features/payments/businesses.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

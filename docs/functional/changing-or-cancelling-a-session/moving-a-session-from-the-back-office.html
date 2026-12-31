@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving a session from the back office · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../changing-or-cancelling-a-session/index.html">Changing or cancelling a session</a></li><li><span aria-current="page">Moving a session from the back office</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The back office</span></p><h1>Moving a session from the back office</h1>
+<p class="about">When a session takes place at another time, or elsewhere, whoever booked it is told by e-mail. Dana may add a word.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#another-time-with-a-word">Another time, with a word</a></li><li><a href="#a-word-with-a-link-is-refused">A word with a link is refused</a></li><li><a href="#nothing-the-clients-need-to-know">Nothing the clients need to know</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="another-time-with-a-word"><h3><a href="#another-time-with-a-word">Another time, with a word</a></h3>
+<ol class="steps"><li><p><b>Given</b> Dana is looking at next week's Small group HIIT, one of a weekly series Alice has booked</p></li><li><p><b>When</b> she moves it to 19:00, with the word &quot;See you an hour earlier!&quot;</p></li><li><p><b>Then</b> she was told that the clients are told by e-mail</p></li><li><p><b>And</b> the session is saved</p></li></ol></section>
+<section class="scenario" id="a-word-with-a-link-is-refused"><h3><a href="#a-word-with-a-link-is-refused">A word with a link is refused</a></h3>
+<ol class="steps"><li><p><b>Given</b> Dana is looking at next week's Small group HIIT, one of a weekly series Alice has booked</p></li><li><p><b>When</b> she moves it to 19:00, with the word &quot;All on www.example.com&quot;</p></li><li><p><b>Then</b> she reads that the word holds a link</p></li></ol></section>
+<section class="scenario" id="nothing-the-clients-need-to-know"><h3><a href="#nothing-the-clients-need-to-know">Nothing the clients need to know</a></h3>
+<ol class="steps"><li><p><b>Given</b> Dana is looking at next week's Small group HIIT, one of a weekly series Alice has booked</p></li><li><p><b>When</b> she changes its note only</p></li><li><p><b>Then</b> the session is saved, without a question</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backoffice-portal/features/planning/move-a-session.feature">pta-backoffice-portal/features/planning/move-a-session.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

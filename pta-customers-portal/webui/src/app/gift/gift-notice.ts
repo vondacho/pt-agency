@@ -12,34 +12,25 @@ import { GiftService } from './gift.service';
   imports: [RouterLink],
   template: `
     @if (gift.outcome(); as outcome) {
-      <div class="notice" role="status">
+      <div class="notice is-offer" role="status">
         <p>
           @switch (outcome) {
             @case ('GIVEN') { {{ t('gift.given') }} <a routerLink="/sessions">{{ t('common.seeSessions') }}</a> }
             @case ('REFUSED') { {{ t('gift.refused') }} }
             @case ('FAILED') { {{ error() || t('gift.failed') }}
-              <button type="button" [disabled]="busy()" (click)="again()">{{ t('common.tryAgain') }}</button> }
+              <button type="button" class="link" [disabled]="busy()" (click)="again()">{{ t('common.tryAgain') }}</button> }
           }
         </p>
         @if (outcome !== 'FAILED') {
-          <button type="button" (click)="gift.forget()">{{ t('invitation.close') }}</button>
+          <button type="button" class="link" (click)="gift.forget()">{{ t('invitation.close') }}</button>
         }
       </div>
     } @else if (gift.token()) {
-      <div class="notice" role="status">
+      <div class="notice is-offer" role="status">
         <p>{{ t('gift.waiting') }} <a routerLink="/gift">{{ t('gift.see') }}</a></p>
-        <button type="button" (click)="gift.forget()">{{ t('gift.notNow') }}</button>
+        <button type="button" class="link" (click)="gift.forget()">{{ t('gift.notNow') }}</button>
       </div>
     }
-  `,
-  styles: `
-    .notice {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem;
-      margin-bottom: 1rem; padding: 0.8rem 1.1rem; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface);
-    }
-    p { margin: 0; line-height: 1.5; }
-    a, button { color: var(--accent); }
-    button { padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
   `,
 })
 export class GiftNotice {

@@ -53,7 +53,7 @@
           @for (i of rows(); track i.id) {
             <tr [attr.data-invitation]="i.id">
               <td>
-                @if (i.customer) { {{ i.customer }} }
+                @if (i.former) { {{ t('agenda.former') }} } @else if (i.customer) { {{ i.customer }} }
                 @else if (i.address) { {{ i.address }} }
                 @else { <span class="muted">{{ t('invitations.forgotten') }}</span> }
               </td>

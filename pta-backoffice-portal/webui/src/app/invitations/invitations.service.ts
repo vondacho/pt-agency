@@ -13,7 +13,7 @@ export interface Invitation {
   expiresAt: string;
   state: 'SENT' | 'USED' | 'CANCELLED' | 'EXPIRED';
   /** who registered with it */
-  customer?: { id: string; name: string } | null;
+  customer?: { id: string; name?: string; former?: boolean } | null;
   /** the free session they chose */
   session?: string | null;
 }

@@ -82,7 +82,7 @@ scripts/render-instance.sh deploy/jcloud/cluster-name-tls.yaml | kubectl -n pta 
 
 **Capacity**: two worker nodes of 4 GiB at least.
 
-A business registered in the console has no brand texts: `scripts/push-brand.py instances/<slug> <pta-tenant URL>
+A business registered in the console has no brand texts: `scripts/push-brand.py .instances/<slug> <pta-tenant URL>
 --keep-languages` (`PTA_CALLER_KEY`: the console's) sends an instance folder's (texts and files) through `kubectl -n pta port-forward svc/pta-tenant
 18086:8080`, keeping what the console set. Its brand files can also be managed in the console.
 

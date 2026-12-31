@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packs of exercises · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../exercises-and-their-marketplace/index.html">Exercises and their marketplace</a></li><li><span aria-current="page">Packs of exercises</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: training</span></p><h1>Packs of exercises</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#seen-before-buying">Seen before buying</a></li><li><a href="#bought-by-another-business">Bought by another business</a></li><li><a href="#bought-by-a-client">Bought by a client</a></li><li><a href="#withdrawn">Withdrawn</a></li><li><a href="#a-sold-exercise-stays">A sold exercise stays</a></li><li><a href="#on-offer-so-still-for-sale">On offer, so still for sale</a></li><li><a href="#always-possible-to-withdraw">Always possible to withdraw</a></li><li><a href="#emptied-before-it-was-paid">Emptied before it was paid</a></li><li><a href="#refused">Refused</a></li><li><a href="#not-one-s-own">Not one's own</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="seen-before-buying"><h3><a href="#seen-before-buying">Seen before buying</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia looks at Fabien's pack</p></li><li><p><b>Then</b> she sees the names of its exercises, not how to do them</p></li></ol></section>
+<section class="scenario" id="bought-by-another-business"><h3><a href="#bought-by-another-business">Bought by another business</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia has paid for Fabien's pack</p></li><li><p><b>Then</b> its exercises are in her library, read only</p></li><li><p><b>And</b> Fabien sees that she bought it</p></li></ol></section>
+<section class="scenario" id="bought-by-a-client"><h3><a href="#bought-by-a-client">Bought by a client</a></h3>
+<ol class="steps"><li><p><b>When</b> Camille has paid for Lucia's pack</p></li><li><p><b>Then</b> she opens its exercises</p></li><li><p><b>And</b> she keeps them when Lucia takes them out of the pack</p></li></ol></section>
+<section class="scenario" id="withdrawn"><h3><a href="#withdrawn">Withdrawn</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia bought Fabien's pack</p></li><li><p><b>When</b> Fabien withdraws it</p></li><li><p><b>Then</b> no one else can find it, and Lucia keeps its exercises</p></li></ol></section>
+<section class="scenario" id="a-sold-exercise-stays"><h3><a href="#a-sold-exercise-stays">A sold exercise stays</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia bought Fabien's pack</p></li><li><p><b>When</b> Fabien removes one of its exercises</p></li><li><p><b>Then</b> it is refused: he can make it private instead</p></li><li><p><b>And</b> Lucia still has it</p></li></ol></section>
+<section class="scenario" id="on-offer-so-still-for-sale"><h3><a href="#on-offer-so-still-for-sale">On offer, so still for sale</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien's pack is on offer</p></li><li><p><b>When</b> he makes one of its exercises private, or removes it</p></li><li><p><b>Then</b> it is refused until he takes it out of the pack or withdraws the pack</p></li></ol></section>
+<section class="scenario" id="always-possible-to-withdraw"><h3><a href="#always-possible-to-withdraw">Always possible to withdraw</a></h3>
+<ol class="steps"><li><p><b>Given</b> an exercise of Fabien's pack is no longer for sale</p></li><li><p><b>When</b> he withdraws the pack</p></li><li><p><b>Then</b> it is withdrawn</p></li></ol></section>
+<section class="scenario" id="emptied-before-it-was-paid"><h3><a href="#emptied-before-it-was-paid">Emptied before it was paid</a></h3>
+<ol class="steps"><li><p><b>Given</b> every exercise of a pack is gone from the library</p></li><li><p><b>When</b> a payment for it arrives</p></li><li><p><b>Then</b> it is refused for good, so that the payment is refunded</p></li></ol></section>
+<section class="scenario" id="refused"><h3><a href="#refused">Refused</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien puts on offer a pack with <var>mistake</var></p></li><li><p><b>Then</b> it is refused, and he is told why</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>mistake</th></tr></thead><tbody><tr><td>no exercise</td></tr><tr><td>no price</td></tr><tr><td>a price of zero</td></tr><tr><td>an exercise not for sale</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="not-one-s-own"><h3><a href="#not-one-s-own">Not one's own</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien tries to buy his own pack</p></li><li><p><b>Then</b> it is refused</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-training/src/test/resources/features/marketplace/packs.feature">pta-training/src/test/resources/features/marketplace/packs.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

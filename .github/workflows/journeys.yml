@@ -47,9 +47,6 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            pta-*/webui/package-lock.json
 
       # minutes to build, and it seldom changes; the platform would build it itself, without this cache
       - name: Set up Docker's builds
@@ -89,6 +86,14 @@ jobs:
         with:
           name: operhythm-journeys
           path: pta-journeys/target/operhythm-journeys.html
+          retention-days: 90
+
+      # the same as many small files, to put on a web server
+      - name: Keep the presentation as a site
+        uses: actions/upload-artifact@v4
+        with:
+          name: operhythm-journeys-site
+          path: pta-journeys/target/operhythm-journeys-site
           retention-days: 90
 
       - name: Keep the screenshots and what the services said

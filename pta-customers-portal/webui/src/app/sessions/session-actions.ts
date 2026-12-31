@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { BookingActions, problemDetail, refusalCode } from './booking-actions.service';
 import { bookingActionFor, Me, participantBookingLabel, Session } from './session.model';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { t } from '../i18n/i18n';
 
 /**

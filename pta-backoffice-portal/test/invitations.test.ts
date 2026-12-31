@@ -57,10 +57,20 @@ describe('invitations', () => {
     bo.stub.on('GET', '/invitations', { json: [
       { id: ID, ...base, state: 'USED', customer: GUEST, customerName: 'Gina Guest', session: ZUMBA, passGiven: true },
       { id: ID, ...base, address: 'other@example.test', state: 'SENT', passGiven: false }] });
+    bo.stub.on('GET', '/customers', { json: [] });
     const res = await request(bo.app).get('/api/invitations').set('Cookie', dana);
     expect(res.body[0]).toMatchObject({ inviter: 'Marco', inviterKind: 'COACH', state: 'USED', customer: { id: GUEST, name: 'Gina Guest' }, session: 'Zumba' });
     expect(res.body[0].address).toBeUndefined();
     expect(res.body[1]).toMatchObject({ address: 'other@example.test', state: 'SENT' });
+  });
+
+  it('no longer tell the staff who closed their account', async () => {
+    bo.stub.on('GET', '/invitations', { json: [{ id: ID, inviter: { kind: 'COACH', id: 'z', name: 'Marco' }, address: 'gina@example.test', state: 'USED',
+      customer: GUEST, customerName: 'Gina Guest' }] });
+    bo.stub.on('GET', '/customers', { json: [{ id: { id: GUEST }, closing: { by: 'CLIENT' } }] });
+    const [invitation] = (await request(bo.app).get('/api/invitations').set('Cookie', dana)).body;
+    expect(invitation.customer).toEqual({ id: GUEST, former: true });
+    expect(invitation.address).toBeUndefined();
   });
 
   it('are counted for who is signed in', async () => {

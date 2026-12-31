@@ -16,21 +16,32 @@ public record CustomerDto(
         PhysicalAddress billing,
         EmailAddress email,
         PhoneNumber phone,
-        String notes) {
+        String notes,
+        Closing closing) {
+
+    /**
+     * Their account is closed; absent while it is open, and of no effect when written.
+     *
+     * @param erased who they were is not known any more: neither name nor anything else about them; absent until then
+     */
+    public record Closing(java.time.Instant at, ch.obya.pta.customer.domain.vo.Closure.By by, Boolean erased) {
+    }
 
     public static CustomerDto from(Customer customer) {
         var state = customer.state();
+        var person = state.person();
         return CustomerDto.builder()
                 .id(customer.id())
-                .salutation(state.person().salutation())
-                .firstName(state.person().firstName())
-                .lastName(state.person().lastName())
-                .birth(state.person().birth())
-                .gender(state.person().gender())
+                .salutation(person == null ? null : person.salutation())
+                .firstName(person == null ? null : person.firstName())
+                .lastName(person == null ? null : person.lastName())
+                .birth(person == null ? null : person.birth())
+                .gender(person == null ? null : person.gender())
                 .delivery(state.deliveryAddress())
                 .billing(state.billingAddress())
                 .email(state.emailAddress())
                 .phone(state.phoneNumber())
-                .notes(state.notes()).build();
+                .notes(state.notes())
+                .closing(customer.closed() ? new Closing(customer.closure().at(), customer.closure().by(), customer.erased() ? true : null) : null).build();
     }
 }

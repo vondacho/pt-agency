@@ -58,7 +58,7 @@ const LISTED = 5;
                         @for (s of r.sessions; track s.id) { <option [value]="s.id" [selected]="s.id === chosen(r)">{{ translated(s.name, s.names) }}</option> }
                       </select>
                     </label>
-                    <button type="submit" class="send" [disabled]="busy() || !chosen(r)">{{ t('reward.choose') }}</button>
+                    <button type="submit" class="action is-primary is-small" [disabled]="busy() || !chosen(r)">{{ t('reward.choose') }}</button>
                     <p>{{ t('reward.month') }}</p>
                   </form>
                 } @else { <p>{{ t('reward.noSession') }}</p> }
@@ -89,16 +89,11 @@ const LISTED = 5;
       border-radius: 0.45rem; background: var(--bg); color: var(--text); font: inherit; font-size: 1rem;
     }
     p { flex-basis: 100%; margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
-    .problem { color: var(--caution); }
-    .link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
     .done { color: var(--positive); }
     .what { font-weight: 600; }
     .meta { font-size: 0.85rem; color: var(--text-secondary); }
-    .send {
-      padding: 0.55rem 1rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent);
-      color: var(--on-accent); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
-    .send:disabled { opacity: 0.6; cursor: default; }
+    /* as high as the field beside it */
+    form .action { padding-block: 0.55rem; }
   `,
 })
 export class MyRewards {

@@ -29,7 +29,7 @@ export function giftRoutes(api: Router, services: Services, signIn: SignIn, owne
     const me = await giver(req, res);
     const all = await gifts.list(tenantOf(req), only(me));
     res.json(all.map(({ gift, view: { refundable, ...view } }) => (me.kind === 'OWNER'
-      ? { ...view, refundable, ...whose(gift), customer: gift.customerName ? { id: gift.customer, name: gift.customerName } : null }
+      ? { ...view, refundable, ...whose(gift), customer: customerOf(gift) }
       : { ...view, ...whose(gift) })));
   });
 
@@ -66,4 +66,6 @@ export function giftRoutes(api: Router, services: Services, signIn: SignIn, owne
   });
 }
 
+/** Whose a used one is; without a name, they left long ago. */
+const customerOf = (g: Json) => (g.customerName ? { id: g.customer, name: g.customerName } : g.customer ? { id: g.customer, name: null, former: true } : null);
 const whose = (g: Json) => ({ giver: g.giver?.name ?? null, giverKind: g.giver?.kind ?? null });

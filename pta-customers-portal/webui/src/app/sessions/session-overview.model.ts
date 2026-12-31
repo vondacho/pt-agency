@@ -4,7 +4,7 @@ import { Injectable, Signal } from '@angular/core';
 import { Session } from './session.model';
 import { locale, t, tp } from '../i18n/i18n';
 import { Texts } from '../i18n/translated';
-import type { Position } from '../map/venue-map';
+import type { Position } from '@pta/webui-kit/map/venue-map';
 
 /** Everything to know about a session before booking it, as served by `GET /api/sessions/{id}/overview`. */
 export interface SessionOverview {

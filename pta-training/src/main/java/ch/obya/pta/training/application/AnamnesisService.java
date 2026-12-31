@@ -52,6 +52,9 @@ public class AnamnesisService {
     AnamnesisRepository anamneses;
 
     @Inject
+    ProgramRepository programs;
+
+    @Inject
     LibraryService library;
 
     public Uni<Anamnesis> current(UUID customer) {
@@ -114,7 +117,23 @@ public class AnamnesisService {
         return value != null ? value : current;
     }
 
-    /** Erases the customer's anamnesis, every version (their consent withdrawn, or they leave). */
+    /**
+     * The customer's account was closed: erases what they sent until then; what they sent since, their account open again,
+     * stays. Asked again, it finds nothing more.
+     */
+    public Uni<Void> close(UUID customer, Instant before) {
+        return anamneses.eraseSentBefore(customer, before).replaceWithVoid();
+    }
+
+    /**
+     * The customer's account is closed for long: erases what is left of them here, their programmes, whose titles and notes
+     * may name them. Asked again, it finds nothing more.
+     */
+    public Uni<Void> forget(UUID customer) {
+        return programs.eraseOf(customer).chain(() -> anamneses.erase(customer)).replaceWithVoid();
+    }
+
+    /** Erases the customer's anamnesis, every version (their consent withdrawn). */
     public Uni<Void> erase(UUID customer) {
         return anamneses.erase(customer).replaceWithVoid();
     }

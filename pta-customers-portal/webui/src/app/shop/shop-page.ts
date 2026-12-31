@@ -6,10 +6,10 @@ import { AuthService } from '../auth/auth.service';
 import { CatalogueItem, offerFor, price, shortDate } from '../me/my-space.model';
 import { MySubscriptionsService } from '../me/my-space.service';
 import { problemDetail } from '../sessions/booking-actions.service';
-import { addDays, today } from '../sessions/calendar';
+import { addDays, today } from '@pta/webui-kit/dates';
 import { CatalogueService } from './catalogue.service';
 import { MAX_DAYS_AHEAD, MyPayments, opensOnline, PaymentService } from './payment.service';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { t, tp } from '../i18n/i18n';
 import { translated } from '../i18n/translated';
 

@@ -53,9 +53,7 @@ public class RewardResource {
         }
 
         private static String name(Customer customer) {
-            if (customer == null) return null;
-            var person = customer.state().person();
-            return person.firstName().content() + " " + person.lastName().content();
+            return customer == null ? null : customer.fullName();
         }
     }
 

@@ -6,7 +6,7 @@ import { AuthService } from '../auth/auth.service';
 import { problemDetail } from '../sessions/booking-actions.service';
 import { Address } from './my-space.model';
 import { MyProfile } from './my-space.service';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { t } from '../i18n/i18n';
 
 type Status = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind: 'error'; message: string };

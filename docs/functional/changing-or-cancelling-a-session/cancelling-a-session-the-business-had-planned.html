@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cancelling a session the business had planned · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../changing-or-cancelling-a-session/index.html">Changing or cancelling a session</a></li><li><span aria-current="page">Cancelling a session the business had planned</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: bookings</span></p><h1>Cancelling a session the business had planned</h1>
+<p class="about">A business sometimes cancels what it had planned: a coach is ill, a room is closed. Whoever paid for a place gets it back, whatever paid for it.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>Clients get back what they paid</p><ul><li><a href="#a-session-paid-with-a-pass-is-given-back">A session paid with a pass is given back</a></li><li><a href="#an-online-payment-is-refunded">An online payment is refunded</a></li><li><a href="#the-clients-own-cancellation-deadline-does-not-apply">The clients' own cancellation deadline does not apply</a></li></ul><p>Who took part gets nothing back</p><ul><li><a href="#the-class-was-partly-given">The class was partly given</a></li></ul><p>What the client paid with does not have to answer at once</p><ul><li><a href="#the-clients-service-is-slow">The clients' service is slow</a></li></ul><p>A cancelled session has no more seats to give</p><ul><li><a href="#nobody-moves-up-from-the-waiting-list">Nobody moves up from the waiting list</a></li></ul><p>The later sessions of a series can go with it</p><ul><li><a href="#cancelling-the-rest-of-a-series">Cancelling the rest of a series</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> Clients get back what they paid</h2>
+<section class="scenario" id="a-session-paid-with-a-pass-is-given-back"><h3><a href="#a-session-paid-with-a-pass-is-given-back">A session paid with a pass is given back</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class with her pass</p></li><li><p><b>When</b> the business cancels Monday's class</p></li><li><p><b>Then</b> Alice gets her session back on her pass</p></li></ol></section>
+<section class="scenario" id="an-online-payment-is-refunded"><h3><a href="#an-online-payment-is-refunded">An online payment is refunded</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has paid online for his personal training</p></li><li><p><b>When</b> the business cancels his personal training</p></li><li><p><b>Then</b> Bob's payment is refunded</p></li></ol></section>
+<section class="scenario" id="the-clients-own-cancellation-deadline-does-not-apply"><h3><a href="#the-clients-own-cancellation-deadline-does-not-apply">The clients' own cancellation deadline does not apply</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked a class starting in a few minutes with her pass</p></li><li><p><b>And</b> Alice can no longer cancel it herself</p></li><li><p><b>When</b> the business cancels it</p></li><li><p><b>Then</b> Alice gets her session back on her pass</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Who took part gets nothing back</h2>
+<section class="scenario" id="the-class-was-partly-given"><h3><a href="#the-class-was-partly-given">The class was partly given</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice and Nora have booked today's class with their passes</p></li><li><p><b>And</b> Alice was marked as having come, and Nora was not</p></li><li><p><b>When</b> the business cancels today's class</p></li><li><p><b>Then</b> only Nora gets her session back</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What the client paid with does not have to answer at once</h2>
+<section class="scenario" id="the-clients-service-is-slow"><h3><a href="#the-clients-service-is-slow">The clients' service is slow</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class with her pass</p></li><li><p><b>And</b> the clients' service does not answer in time</p></li><li><p><b>When</b> the business cancels Monday's class</p></li><li><p><b>Then</b> the class is no longer planned</p></li><li><p><b>And</b> Alice gets her session back on her pass</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A cancelled session has no more seats to give</h2>
+<section class="scenario" id="nobody-moves-up-from-the-waiting-list"><h3><a href="#nobody-moves-up-from-the-waiting-list">Nobody moves up from the waiting list</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class, which has a single seat</p></li><li><p><b>And</b> Nora is on its waiting list</p></li><li><p><b>When</b> the business cancels Monday's class</p></li><li><p><b>Then</b> Nora is neither booked nor charged</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The later sessions of a series can go with it</h2>
+<section class="scenario" id="cancelling-the-rest-of-a-series"><h3><a href="#cancelling-the-rest-of-a-series">Cancelling the rest of a series</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked the next three classes of a weekly series</p></li><li><p><b>When</b> the business cancels the second one and those after</p></li><li><p><b>Then</b> Alice gets two sessions back</p></li><li><p><b>And</b> she is still booked in the first one</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-booking/src/test/resources/features/planning/cancel-a-session.feature">pta-booking/src/test/resources/features/planning/cancel-a-session.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

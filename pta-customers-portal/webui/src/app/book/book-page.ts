@@ -7,9 +7,10 @@ import { titleOf, translated } from '../i18n/translated';
 import { price } from '../me/my-space.model';
 import { MyBookings, MyProfile } from '../me/my-space.service';
 import { problemDetail, refusalCode } from '../sessions/booking-actions.service';
-import { addDays, dayAndMonth, longDay, startOfWeek, today } from '../sessions/calendar';
+import { dayAndMonth, longDay } from '@pta/webui-kit/calendar';
+import { addDays, startOfWeek, today } from '@pta/webui-kit/dates';
 import { Session, shortTime } from '../sessions/session.model';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { CatalogueService } from '../shop/catalogue.service';
 import { AppointmentService, Format, Slot, SlotQuery } from './appointment.service';
 

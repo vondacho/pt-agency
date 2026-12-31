@@ -8,6 +8,8 @@ export interface Participant {
   id: string;
   /** absent when pta-customer cannot tell */
   name?: string | null;
+  /** their account is closed: no name any more */
+  former?: boolean;
   status: 'DONE' | 'PREBOOKED' | 'WAITING';
   /** whether they came, once the coach told */
   attendance?: Attendance | null;

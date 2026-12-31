@@ -61,6 +61,7 @@ export {
   today,
   uuid,
 } from './portal.ts';
+export { sendFile } from './files.ts';
 export { type Back, giftable, type Giver, Gifts } from './gifts.ts';
 export { withoutNulls } from './json.ts';
 export { BRAND_TYPES, brandFiles, requireRole, rolesHere } from './access.ts';

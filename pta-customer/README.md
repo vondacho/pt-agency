@@ -1,5 +1,5 @@
 # pta-customer
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/customer.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-customer.yml/badge.svg)
 The participants of each business, with their subscriptions, passes and requests at the desk. Every call names its
 business in the `X-PTA-Tenant` header (see [pta-common](../pta-common/README.md#tenants)); a business never sees
 another's participants. A `pta.booking` message is applied in the business it names (`tenant`); one sent before
@@ -110,17 +110,39 @@ business's name, answers to its contact address, in the language chosen among it
 development they go to GreenMail: http://localhost:8090. See
 [0011](../docs/architecture/0011-invitations-and-emails.md).
 
+## Closing an account
+
+`GET /customers/{id}/closure` says what closing the account changes, `POST` closes it (`{"by": "CLIENT"}` or `OWNER`),
+`DELETE …?by=` opens it again; what the owner closed, only the owner opens (`ClosedByBusiness`). A closed account buys,
+asks, invites and offers nothing (409 `AccountClosed`), and is told by `closing` in `GET /customers/{id}`.
+
+- Closing cancels the requests waiting and the invitations sent whose link works, then asks pta-booking to cancel the
+  sessions to come (`PTA_BOOKING_URL`) and pta-training to erase the training profile (`PTA_TRAINING_URL`): at once, 4
+  seconds at most, then each minute (`settle-closures`) until both answered (`settled`).
+- Once pta-booking answered, one e-mail tells the client what was cancelled, what is kept and until when, and how to come
+  back.
+- The name and contact details are kept two years (`pta.closure.kept`), then erased each day (`forget-former-clients`), here,
+  on what the client offered, in pta-booking and in pta-training. `closing` then says `erased`, there is no name any more, and
+  the account neither changes nor opens again (409 `AccountErased`); the passes stay. See
+  [0019](../docs/architecture/0019-closed-accounts.md) and
+  [the scenarios](src/test/resources/features/accounts).
+
 ## Tests
 
 `AcceptanceTest` runs the scenarios of `src/test/resources/features` through the API and pta-booking's events, and writes
-`target/cucumber/pta-customer.html`. pta-shopping and pta-tenant are played by Microcks, from their `doc`
+`target/cucumber/pta-customer.html`. pta-shopping, pta-tenant, pta-booking and pta-training are played by Microcks, from their `doc`
 ([why](../docs/architecture/0015-acceptance-tests.md)). Passes and trials, free passes, gifts, invitations and what they
 bring, and news of sessions are told there. One scenario only:
 `mvn test -Dtest=AcceptanceTest -Dcucumber.filter.name='.*used them all'`.
 
+`CustomerIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
+
 ## Storage
 
 PostgreSQL, schema `customer` (see [pta-storage](../pta-storage/README.md)): `customer`, a customer with their
-subscriptions and requests as one JSONB document; `invitation` and `invitation_settings`; `gift`; `reward` and `reward_settings`. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`),
+subscriptions and requests as one JSONB document; `invitation` and `invitation_settings`; `gift`; `reward` and `reward_settings`;
+`news`, what clients are still to be told. In production: `PTA_POSTGRESQL_HOST` (`_PORT`, `_DATABASE`),
 `PTA_CUSTOMER_DB_USER`, `PTA_CUSTOMER_DB_PASSWORD`. `mvn verify -Pmongodb` builds and tests the MongoDB adapter
 instead.

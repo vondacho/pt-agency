@@ -258,6 +258,35 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
         }
     }
 
+    /** What leaving gives back to the participant: their session on their pass, their payment, nothing as nothing was charged, or nothing as it is too late. */
+    public enum Return {
+        PASS, PAYMENT, NOT_CHARGED, TOO_LATE
+    }
+
+    /** What {@link #leave} would give back now for the booking. */
+    public Return returnOf(Booking booking, LocalDateTime now, Integer cancellationHours) {
+        if (booking.status() != Booking.Status.DONE) return Return.NOT_CHARGED;
+        if (cancellableUntil(cancellationHours).map(deadline -> !now.isBefore(deadline)).orElse(false)) return Return.TOO_LATE;
+        return booking.payment() != null ? Return.PAYMENT : Return.PASS;
+    }
+
+    /**
+     * Takes the participant out of the session, their account being closed: as {@link #cancel} until the course's
+     * deadline. After it, their seat is free all the same, but nothing is given back; nor is anyone seated from the
+     * waiting list, who could no longer cancel themselves.
+     */
+    public Return leave(ParticipantId participant, LocalDateTime now, Integer cancellationHours) {
+        var booking = findBooking(participant).orElseThrow(BookingProblem.NoBooking.toException(this.id, participant));
+        var given = returnOf(booking, now, cancellationHours);
+        if (given == Return.TOO_LATE) {
+            state.bookings.removeIf(b -> b.id().equals(booking.id()));
+            andEvent(new BookingCancelled(this.id, participant));
+        } else {
+            cancel(participant, now, cancellationHours);
+        }
+        return given;
+    }
+
     /**
      * Cancels every booking, the business cancelling the session: whatever the course's deadline, and without seating
      * anyone from the waiting list. Whoever came keeps their booking: they had their session.
@@ -341,6 +370,18 @@ public class Session extends BaseEntity<Session, SessionId, Session.State> {
 
     public Optional<Booking> findBooking(ParticipantId participant) {
         return state.bookings.stream().filter(it -> it.id().equals(this.id, participant)).findFirst();
+    }
+
+    /** Where an appointment was, once its client is to be forgotten and it was at their home. */
+    private static final Location SOMEONES_HOME = new Location("–");
+
+    /** Of an appointment: where its client lives, and what was noted, are no longer known; whether that changes it. */
+    public boolean anonymous() {
+        if (appointment == null) return false;
+        var place = appointment.format() == ch.obya.pta.booking.domain.vo.Format.HOME ? SOMEONES_HOME : state.location();
+        if (state.note() == null && place.equals(state.location())) return false;
+        state = state.toBuilder().location(place).note(null).build();
+        return true;
     }
 
     public Session.Modifier modify() {

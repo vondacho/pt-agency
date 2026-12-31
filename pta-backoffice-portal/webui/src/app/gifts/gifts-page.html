@@ -73,7 +73,7 @@
     @if (refunding(); as g) {
       <section class="panel" data-refund>
         <h3>{{ t('gifts.refund') }} · {{ g.article }}</h3>
-        <p>{{ t('gifts.refundConfirm', { amount: paid(g), name: g.giver ?? '' }) }}</p>
+        <p>{{ t('gifts.refundConfirm', { amount: paid(g), name: giver(g) }) }}</p>
         <div class="actions">
           <button type="button" class="button is-danger" [disabled]="busy()" (click)="refund(g)">{{ t('gifts.refund') }}</button>
           <button type="button" class="button" (click)="startRefund(null)">{{ t('common.close') }}</button>
@@ -89,12 +89,12 @@
           @for (g of rows(); track g.id) {
             <tr [attr.data-gift]="g.id">
               <td>
-                @if (g.customer; as c) { <a [routerLink]="['/customers', c.id]">{{ c.name }}</a> }
+                @if (g.customer; as c) { <a [routerLink]="['/customers', c.id]">{{ c.former ? t('customer.former') : c.name }}</a> }
                 @else if (g.address) { {{ g.address }} }
                 @else { <span class="muted">{{ t('invitations.forgotten') }}</span> }
               </td>
               <td>{{ g.article }} @if (g.amount) { <div class="muted">{{ paid(g) }}</div> }</td>
-              <td>{{ g.giver }} <span class="muted">{{ t(kinds[g.giverKind]) }}</span></td>
+              <td>{{ giver(g) }} <span class="muted">{{ t(kinds[g.giverKind]) }}</span></td>
               <td>{{ moment(g.createdAt) }}</td>
               <td>
                 @switch (g.state) {

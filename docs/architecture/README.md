@@ -24,3 +24,5 @@ record.
 | [0016](0016-backups.md) | Backups: proven by a restore, encrypted for one key, locked in a store | Accepted |
 | [0017](0017-alerts.md) | Alerts: a watcher of our own inside, a check from the outside | Accepted |
 | [0018](0018-known-callers.md) | The services answer the callers they know | Accepted |
+| [0019](0019-closed-accounts.md) | A client's account is closed, not deleted | Accepted |
+| [0020](0020-shared-webui-kit.md) | The portals' pages share a kit | Accepted |

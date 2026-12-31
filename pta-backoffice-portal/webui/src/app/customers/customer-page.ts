@@ -4,9 +4,9 @@ import { RouterLink } from '@angular/router';
 import { day, moment, problemDetail } from '../api';
 import { Article, ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
-import { t } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
-import { Address, CustomersService, RequestRow, SubscriptionRow } from './customers.service';
+import { t, tp } from '../i18n/i18n';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
+import { Address, Closure, CustomersService, RequestRow, SubscriptionRow } from './customers.service';
 
 /**
  * A customer: contact details, subscriptions (current and past) and subscription requests. The owner may give them a free
@@ -36,6 +36,7 @@ export class CustomerPage {
   protected day = day;
   protected moment = moment;
   protected readonly t = t;
+  protected readonly tp = tp;
 
   /** The sessions on sale, one of which to give; null: not giving any. */
   protected readonly choices = signal<Article[] | null>(null);
@@ -63,6 +64,30 @@ export class CustomerPage {
       const { to } = await this.service.offerSession(this.id(), article.id!);
       this.choices.set(null);
       this.done.set(t('customer.offered', { session: article.name, date: day(to) }));
+      this.customer.reload();
+    });
+  }
+
+  /** What closing the account changes, said before it is done; null: not closing it. */
+  protected readonly closing = signal<Closure | null>(null);
+
+  protected askToClose() {
+    return this.run(async () => this.closing.set(await this.service.closure(this.id())));
+  }
+
+  protected close() {
+    return this.run(async () => {
+      await this.service.close(this.id());
+      this.closing.set(null);
+      this.done.set(t('customer.accountClosed'));
+      this.customer.reload();
+    });
+  }
+
+  protected reopen() {
+    return this.run(async () => {
+      await this.service.reopen(this.id());
+      this.done.set(t('customer.accountReopened'));
       this.customer.reload();
     });
   }

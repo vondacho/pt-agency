@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking a session with a pass · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../booking-a-session-or-a-training/index.html">Booking a session or a training</a></li><li><span aria-current="page">Booking a session with a pass</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: bookings</span></p><h1>Booking a session with a pass</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The client needs a pass that opens the session</p><ul><li><a href="#the-pass-pays-for-the-session">The pass pays for the session</a></li><li><a href="#without-a-pass">Without a pass</a></li></ul><p>No booking without knowing what the client holds</p><ul><li><a href="#the-clients-service-does-not-answer-in-time">The clients' service does not answer in time</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The client needs a pass that opens the session</h2>
+<section class="scenario" id="the-pass-pays-for-the-session"><h3><a href="#the-pass-pays-for-the-session">The pass pays for the session</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice books Monday's class</p></li><li><p><b>Then</b> Alice is booked in it</p></li><li><p><b>And</b> the session is taken from her pass</p></li></ol></section>
+<section class="scenario" id="without-a-pass"><h3><a href="#without-a-pass">Without a pass</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob books Monday's class</p></li><li><p><b>Then</b> the booking is refused: he has no pass for it</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> No booking without knowing what the client holds</h2>
+<section class="scenario" id="the-clients-service-does-not-answer-in-time"><h3><a href="#the-clients-service-does-not-answer-in-time">The clients' service does not answer in time</a></h3>
+<ol class="steps"><li><p><b>Given</b> the clients' service does not answer in time</p></li><li><p><b>When</b> Alice books Monday's class</p></li><li><p><b>Then</b> the booking is refused for now</p></li><li><p><b>And</b> nobody is booked in the class</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-booking/src/test/resources/features/booking/book-with-a-pass.feature">pta-booking/src/test/resources/features/booking/book-with-a-pass.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

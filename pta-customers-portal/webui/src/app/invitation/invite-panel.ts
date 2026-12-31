@@ -66,7 +66,7 @@ const LISTED = 10;
                 </select>
               </label>
             }
-            <button type="submit" class="send" [disabled]="busy() || !address().trim()">{{ t('invite.send') }}</button>
+            <button type="submit" class="action is-primary is-small" [disabled]="busy() || !address().trim()">{{ t('invite.send') }}</button>
           </form>
           <p class="meta">{{ tp('invite.left', m.left) }} {{ t('invite.rule') }}</p>
         }
@@ -99,19 +99,15 @@ const LISTED = 10;
       box-sizing: border-box; width: 100%; min-width: 0; padding: 0.5rem 0.6rem; border: 1px solid var(--border);
       border-radius: 0.45rem; background: var(--bg); color: var(--text); font: inherit; font-size: 1rem;
     }
-    .send {
-      padding: 0.55rem 1rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent);
-      color: var(--on-accent); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
-    .send:disabled { opacity: 0.6; cursor: default; }
     .meta { font-size: 0.85rem; color: var(--text-secondary); }
     .done { color: var(--positive); }
-    .problem { color: var(--caution); }
     ul { margin: 0; padding: 0; list-style: none; }
     li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--border); }
     li div { display: grid; min-width: 0; }
     .whom { overflow-wrap: anywhere; font-weight: 600; }
-    .link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
+    .link { font-size: 0.85rem; }
+    /* as high as the field beside it */
+    form .action { padding-block: 0.55rem; }
   `,
 })
 export class InvitePanel {

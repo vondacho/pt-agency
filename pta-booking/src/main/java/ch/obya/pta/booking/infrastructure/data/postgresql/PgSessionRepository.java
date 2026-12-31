@@ -105,6 +105,11 @@ public class PgSessionRepository implements SessionRepository {
     }
 
     @Override
+    public Uni<List<Session>> findHeldFor(ParticipantId participant) {
+        return list(Where.of("data->>'heldFor' = ? and jsonb_array_length(coalesce(data->'bookings', '[]'::jsonb)) = 0", participant.id().toString()));
+    }
+
+    @Override
     public Uni<List<Session>> findInAgendaOf(InstructorId instructor, LocalDate from, LocalDate to) {
         return list(Where.of("(data->>'day')::date >= ? and (data->>'day')::date <= ?", from, to)
                 .and(Where.of("data->>'instructorId' = ?", instructor.id().toString())));

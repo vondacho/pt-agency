@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offering a pass · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">Offering a pass</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>Offering a pass</h1>
+<p class="about">A client offers a pass or a subscription to someone, by e-mail: it is paid first, then the link leaves. Whoever opens it has the pass from the day they accept it. Julien's gift is on its way already.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The link leaves once the gift is paid</p><ul><li><a href="#paying-for-it">Paying for it</a></li><li><a href="#leaving-without-paying">Leaving without paying</a></li></ul><p>A message goes with it, without any link</p><ul><li><a href="#a-message-with-a-link">A message with a link</a></li></ul><p>A gift not accepted yet can be sent again</p><ul><li><a href="#sent-to-the-wrong-address">Sent to the wrong address</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The link leaves once the gift is paid</h2>
+<section class="scenario" id="paying-for-it"><h3><a href="#paying-for-it">Paying for it</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice offers the 10-session group card to elena@example.ch, with the message &quot;Happy birthday!&quot;</p></li><li><p><b>And</b> she pays</p></li><li><p><b>Then</b> she reads that her gift is on its way</p></li></ol></section>
+<section class="scenario" id="leaving-without-paying"><h3><a href="#leaving-without-paying">Leaving without paying</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice offers the 10-session group card to elena@example.ch, with the message &quot;Happy birthday!&quot;</p></li><li><p><b>And</b> she comes back without paying</p></li><li><p><b>Then</b> her gift waits in My space, to be paid</p></li><li><p><b>When</b> she cancels her gift</p></li><li><p><b>Then</b> she reads that it is cancelled</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A message goes with it, without any link</h2>
+<section class="scenario" id="a-message-with-a-link"><h3><a href="#a-message-with-a-link">A message with a link</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice offers the 10-session group card to elena@example.ch, with the message &quot;Look at www.example.com&quot;</p></li><li><p><b>Then</b> she is told that a message has no link, and hers is kept</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A gift not accepted yet can be sent again</h2>
+<section class="scenario" id="sent-to-the-wrong-address"><h3><a href="#sent-to-the-wrong-address">Sent to the wrong address</a></h3>
+<ol class="steps"><li><p><b>When</b> Julien sends his gift again, to elena.rossi@example.ch</p></li><li><p><b>Then</b> he reads that a new link left, and that the former no longer works</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/friends/offer-a-gift.feature">pta-customers-portal/features/friends/offer-a-gift.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

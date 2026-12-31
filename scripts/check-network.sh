@@ -47,6 +47,7 @@ tries() {
 echo "Known callers:"
 tries pta-backoffice-portal open "$services"
 tries pta-booking open "pta-nats:4222 pta-customer:8080 pta-shopping:8080"
+tries pta-customer open "pta-nats:4222 pta-shopping:8080 pta-tenant:8080 pta-booking:8080 pta-training:8080"
 echo "What a known caller has nothing to do with:"
 tries pta-admin-portal closed "pta-customer:8080 pta-nats:4222"
 echo "A stranger:"

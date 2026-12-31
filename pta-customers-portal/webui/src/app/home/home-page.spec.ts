@@ -3,8 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed, DeferBlockBehavior } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { BookingActions, ptaRequestHeader } from '../sessions/booking-actions.service';
-import { addDays, today } from '../sessions/calendar';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
+import { BookingActions } from '../sessions/booking-actions.service';
+import { addDays, today } from '@pta/webui-kit/dates';
 import { HomePage } from './home-page';
 
 describe('HomePage', () => {

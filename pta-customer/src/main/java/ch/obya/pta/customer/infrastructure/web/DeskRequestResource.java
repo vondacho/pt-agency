@@ -36,7 +36,7 @@ public class DeskRequestResource {
             var email = customer.state().emailAddress();
             return new DeskRequestDto(request.id().id(), request.articleId().id(), request.requestedAt(),
                     request.status().name(), request.subscription() == null ? null : request.subscription().id(),
-                    customer.id().id(), person.firstName().content(), person.lastName().content(),
+                    customer.id().id(), person == null ? null : person.firstName().content(), person == null ? null : person.lastName().content(),
                     email == null ? null : email.address());
         }
     }

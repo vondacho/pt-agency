@@ -1,6 +1,6 @@
 # 0003 Three portals per business, and the operator's console
 
-**Status:** Accepted, 2026-12-03
+**Status:** Accepted, 2026-12-03; amended by [0008](0008-node-portals.md): the portals' names and technology
 
 ## Context
 

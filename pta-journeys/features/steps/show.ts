@@ -4,7 +4,7 @@ import type { PlaywrightPage } from '@serenity-js/playwright';
 import { Page, type PageElement } from '@serenity-js/web';
 import { rmSync } from 'node:fs';
 import type { Locator } from 'playwright-core';
-import { makePresentation } from '../../presentation/make.ts';
+import { makePresentation, makeSite } from '../../presentation/make.ts';
 import { Album } from '../../src/album.ts';
 import { theMail } from '../../src/mailbox.ts';
 import { personCalled, roleOf } from '../../src/people.ts';
@@ -15,6 +15,8 @@ import { people } from './setup.ts';
  * whoever acted. By itself, at its end; or those the step asks for, at the moments that matter.
  */
 const PRESENTATION = 'target/operhythm-journeys.html';
+/** The same as many small files, to put on a web server. */
+const SITE = 'target/operhythm-journeys-site';
 let album: Album;
 let looking = true;
 
@@ -54,6 +56,7 @@ export async function unseen(does: () => Promise<unknown>): Promise<void> {
 
 BeforeAll(() => {
   rmSync(PRESENTATION, { force: true });
+  rmSync(SITE, { recursive: true, force: true });
   album = new Album('target/album');
 });
 Before(({ pickle, gherkinDocument: { feature } }) => {
@@ -67,5 +70,7 @@ AfterStep(async ({ result }) => {
 });
 After(({ result }) => album.end(result?.status === Status.PASSED));
 AfterAll(async () => {
-  if (await makePresentation(album.folder, PRESENTATION)) console.log(`\nThe presentation: pta-journeys/${PRESENTATION}`);
+  if (await makePresentation(album.folder, PRESENTATION) && await makeSite(album.folder, SITE)) {
+    console.log(`\nThe presentation: pta-journeys/${PRESENTATION}, and as a site: pta-journeys/${SITE}`);
+  }
 });

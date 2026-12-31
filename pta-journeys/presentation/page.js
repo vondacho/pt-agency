@@ -13,6 +13,9 @@
     slides.forEach((s, i) => s.classList.toggle('is-shown', i === at));
     pictures.forEach((p, i) => p.classList.toggle('is-shown', i === moment));
     slides[at].querySelectorAll('.moments li').forEach((dot, i) => dot.classList.toggle('is-seen', i <= moment));
+    // the next picture is there when it is wanted; those of a site are fetched no sooner
+    const near = [...pictures.slice(moment), ...(slides[at + 1] ? moments(slides[at + 1]) : [])];
+    near.slice(0, 2).forEach((p) => { $('img', p).loading = 'eager'; });
     const address = `#${at + 1}${moment ? `.${moment + 1}` : ''}`;
     if (location.hash !== address) history.replaceState(null, '', address);
     $('.progress i').style.width = `${(100 * at) / (slides.length - 1)}%`;
@@ -30,7 +33,7 @@
         link.href = `#${i + 1}`;
         if (i === at) link.setAttribute('aria-current', 'true');
         const look = document.createElement(picture ? 'img' : 'b');
-        if (picture) { look.src = $('img', picture).src; look.alt = ''; } else look.textContent = slide.getAttribute('aria-label');
+        if (picture) { look.loading = 'lazy'; look.src = $('img', picture).src; look.alt = ''; } else look.textContent = slide.getAttribute('aria-label');
         link.append(look);
         if (picture) { const said = document.createElement('span'); said.textContent = slide.getAttribute('aria-label'); link.append(said); }
         // also when it is the slide already shown
@@ -74,6 +77,8 @@
     go[x < 0 ? 'on' : 'back']();
   }, { passive: true });
 
-  document.body.classList.add('is-live');
+  // on paper, all of them
+  addEventListener('beforeprint', () => [...document.images].forEach((img) => { img.loading = 'eager'; }));
+
   fromTheAddress();
 })();

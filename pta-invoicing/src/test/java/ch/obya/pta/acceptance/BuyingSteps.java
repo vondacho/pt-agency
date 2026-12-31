@@ -74,6 +74,34 @@ public class BuyingSteps {
         wants_to_buy();
     }
 
+    @Given("Emma's account is closed")
+    public void the_account_is_closed() {
+        world.clientIs("20000000-0000-0000-0000-00000000000f"); // in pta-customer's example
+    }
+
+    @When("she goes to pay for the group card")
+    public void pays_for_the_card() {
+        article = World.CARD;
+        wants_to_buy();
+    }
+
+    @When("she goes to pay for the video course")
+    public void pays_for_the_course() {
+        article = World.VIDEO_COURSE;
+        wants_to_buy();
+    }
+
+    @When("she goes to pay for a personal training")
+    public void pays_for_a_training() {
+        latestCheckout = World.latestCheckout();
+        answer = world.tryToPayTheSession();
+    }
+
+    @Then("it is refused, as her account is closed")
+    public void refused_as_closed() {
+        refused("AccountClosed");
+    }
+
     @Then("Stripe asks her for {int} francs")
     public void stripe_asks(int francs) {
         world.payment(world.placed(0), null).then().statusCode(200).body("amount", equalTo(francs * 100), "currency", equalTo("chf"));

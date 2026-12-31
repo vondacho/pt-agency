@@ -5,7 +5,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { addDays, addMonths, monthWeeks, startOfMonth, startOfWeek, today } from './calendar';
+import { addMonths, monthWeeks, startOfMonth } from '@pta/webui-kit/calendar';
+import { addDays, startOfWeek, today } from '@pta/webui-kit/dates';
 import { Session } from './session.model';
 import { SessionsPage } from './sessions-page';
 

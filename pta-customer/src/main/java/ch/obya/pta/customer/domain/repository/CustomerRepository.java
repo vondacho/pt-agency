@@ -19,6 +19,19 @@ public interface CustomerRepository extends EntityRepository<Customer, CustomerI
      */
     <T> Uni<T> change(CustomerId id, java.util.function.Function<Customer, T> change);
 
+    /** @param business its slug */
+    record Closing(String business, CustomerId customer) {
+    }
+
+    /** The accounts closed of which someone is still to be told, in every business: not scoped to the current one. */
+    Uni<java.util.List<Closing>> closuresToSettle();
+
+    /**
+     * The accounts closed before {@code before} and not opened again, of whose clients something is still to be erased, in
+     * every business: not scoped to the current one.
+     */
+    Uni<java.util.List<Closing>> closuresToForget(java.time.Instant before);
+
     /** Whether a customer has the e-mail address, in capitals or not. */
     Uni<Boolean> knows(String address);
 }

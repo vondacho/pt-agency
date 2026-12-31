@@ -2,10 +2,11 @@ import { Component, computed, DestroyRef, inject, input, signal } from '@angular
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
-import { addDays, addMonths, dayHeading, daysBetween, isIsoDate, longDay, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, startOfWeek, today, weekDays } from './calendar';
+import { addMonths, dayHeading, daysBetween, isIsoDate, longDay, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, weekDays } from '@pta/webui-kit/calendar';
+import { addDays, startOfWeek, today } from '@pta/webui-kit/dates';
 import { DayView } from './day-view';
 import { MonthView } from './month-view';
-import { axisFor } from './schedule';
+import { axisFor } from '@pta/webui-kit/schedule';
 import { SessionOverviewDialog } from './session-overview';
 import { SessionService } from './session.service';
 import { WeekView } from './week-view';

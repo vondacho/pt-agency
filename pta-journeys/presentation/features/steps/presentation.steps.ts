@@ -1,25 +1,29 @@
 import { After, AfterAll, Before, BeforeAll, Given, setDefaultTimeout, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { type Browser, type BrowserContextOptions, chromium, type Page } from 'playwright-core';
 import { Album } from '../../../src/album.ts';
-import { makePresentation } from '../../make.ts';
+import { makePresentation, makeSite } from '../../make.ts';
 
 setDefaultTimeout(30_000);
 let browser: Browser;
 BeforeAll(async () => { browser = await chromium.launch({ executablePath: process.env.PTA_CHROMIUM || undefined }); });
 AfterAll(() => browser?.close());
 
-let folder: string, file: string, album: Album;
+let folder: string, file: string, site: string, album: Album;
+let server: Server | undefined;
 /** the browser of who acts in the story; then the one the presentation is opened in */
 let screen: Page, shown: Page;
 let asked: string[];
 Before(async () => {
   folder = mkdtempSync(join(tmpdir(), 'pta-presentation-'));
   file = join(folder, 'journeys.html');
+  site = join(folder, 'journeys');
   album = new Album(join(folder, 'album'));
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
   // the platform, played: a page which says its address
@@ -30,6 +34,8 @@ Before(async () => {
 After(async () => {
   await screen.context().close();
   await shown?.context().close().catch(() => {});
+  server?.close();
+  server = undefined;
   rmSync(folder, { recursive: true, force: true });
 });
 
@@ -50,12 +56,12 @@ async function story(title: string, sentences = SENTENCES, passed = true): Promi
   }
   album.end(passed);
 }
-async function open(options: BrowserContextOptions = { viewport: { width: 1440, height: 810 } }): Promise<void> {
+async function open(options: BrowserContextOptions = { viewport: { width: 1440, height: 810 } }, address = pathToFileURL(file).href): Promise<void> {
   const context = await browser.newContext(options);
   asked = [];
   context.on('request', (request) => { if (!/^(file|data|blob):/.test(request.url())) asked.push(request.url()); });
   shown = await context.newPage();
-  await shown.goto(pathToFileURL(file).href);
+  await shown.goto(address);
 }
 const make = () => makePresentation(album.folder, file);
 const slides = () => shown.locator('section.slide');
@@ -193,9 +199,67 @@ Then('each picture is described by its sentence, and everything is reached with 
   assert.equal(await shown.getByRole('heading', { level: 2 }).count(), 1);
 });
 
-Given('a presentation made the night before', () => writeFileSync(file, 'the night before'));
+Given('two stories, played to their end', async () => { await story('Nina\'s first class'); await story('Léa & Paul, at home'); });
+When('the presentation is made as a site', () => makeSite(album.folder, site));
+Then('it has a page, its style and its script, and a folder of pictures for each story', () => {
+  assert.deepEqual(readdirSync(site, { recursive: true }).map(String).filter((f) => extname(f)).sort(), [
+    'index.html', 'pictures/01-nina-s-first-class/01.jpg', 'pictures/01-nina-s-first-class/02.jpg', 'pictures/01-nina-s-first-class/03.jpg',
+    'pictures/02-lea-paul-at-home/01.jpg', 'pictures/02-lea-paul-at-home/02.jpg', 'pictures/02-lea-paul-at-home/03.jpg', 'script.js', 'style.css',
+  ]);
+});
+Then('its page is small', () => assert.ok(statSync(join(site, 'index.html')).size < 20_000));
+
+Given('a presentation of a story, as a site', async () => { await story('Nina comes'); await make(); await makeSite(album.folder, site); });
+When('it is opened in a folder of a web server', async () => {
+  const types: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg' };
+  server = createServer((req, res) => {
+    const path = new URL(req.url!, 'http://here').pathname.replace(/^\/demo\//, '').replace(/^$/, 'index.html');
+    if (!existsSync(join(site, path))) return void res.writeHead(404).end();
+    res.writeHead(200, { 'Content-Type': types[extname(path)] }).end(readFileSync(join(site, path)));
+  });
+  await new Promise<void>((ready) => server!.listen(0, '127.0.0.1', ready));
+  await open(undefined, `http://127.0.0.1:${(server.address() as AddressInfo).port}/demo/`);
+});
+Then('it shows the same slides as the single file', async () => {
+  const told = () => slides().evaluateAll((all) => all.map((s) => [(s as HTMLElement).dataset.kind, s.textContent, s.querySelector('img')?.alt]));
+  const here = await told(), address = shown.url();
+  const colour = () => shown.locator('.bar').evaluate((bar) => getComputedStyle(bar).display);
+  assert.equal(await colour(), 'flex');
+  await shown.goto(pathToFileURL(file).href);
+  assert.deepEqual(here, await told());
+  asked = [];
+  await shown.goto('about:blank');
+  await shown.goto(address);
+});
+Then('a picture is fetched only when it is about to be shown', async () => {
+  const fetched = () => asked.filter((url) => url.endsWith('.jpg')).map((url) => url.slice(-6, -4));
+  await shown.waitForLoadState('networkidle');
+  assert.deepEqual(fetched(), []);
+  // the story's title page: the first picture is next
+  await shown.keyboard.press('ArrowRight');
+  await shown.waitForLoadState('networkidle');
+  await assertSoon(() => assert.deepEqual(fetched(), ['01']));
+  await shown.keyboard.press('ArrowRight');
+  assert.equal(await pictureShown().evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth)), 2560);
+  await assertSoon(() => assert.deepEqual(fetched(), ['01', '02']));
+});
+async function assertSoon(what: () => void): Promise<void> {
+  for (let i = 0; ; i++) {
+    try { return what(); } catch (e) { if (i === 40) throw e; }
+    await new Promise((later) => setTimeout(later, 50));
+  }
+}
+
+Given('a presentation made the night before', () => {
+  writeFileSync(file, 'the night before');
+  mkdirSync(site);
+  writeFileSync(join(site, 'index.html'), 'the night before');
+});
 Given('one of the stories did not reach its end', async () => { await story('Nina comes'); await story('Lena cancels', SENTENCES.slice(0, 1), false); });
-Then('no presentation is made, and the one before is not kept in its place', () => { assert.equal(existsSync(file), false); });
+Then('no presentation is made, neither as a file nor as a site, and the one before is not kept in its place', async () => {
+  assert.equal(await makeSite(album.folder, site), false);
+  assert.deepEqual([existsSync(file), existsSync(site)], [false, false]);
+});
 
 Given('a picture of the payment page', async () => {
   await story('Nina pays', [{ text: 'She pays', at: 'http://localhost:8095/c/pay/cs_1', person: nina, place: '' }]);

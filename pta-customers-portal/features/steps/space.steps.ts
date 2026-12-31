@@ -3,7 +3,8 @@ import { Ensure, equals, includes, isPresent, not } from '@serenity-js/assertion
 import { actorCalled, actorInTheSpotlight, type Activity, Question, Wait } from '@serenity-js/core';
 import { By, Click, Enter, Navigate, PageElement, PageElements, Selected, Text, Value } from '@serenity-js/web';
 import { accounts } from './setup.ts';
-import { Button, ThePage, TheRefusal } from './site.ts';
+import { SignIn } from './signing-up.steps.ts';
+import { Button, Link, ThePage, TheRefusal, TheTitle } from './site.ts';
 
 const they = (...activities: Activity[]) => actorInTheSpotlight().attemptsTo(...activities);
 
@@ -104,4 +105,66 @@ When('she switches the site to German', () => they(
 ));
 Then('the business writes to her in German from now on', () => they(
   Wait.until(Question.about('the language the business was told', () => accounts.language ?? ''), equals('de')),
+));
+
+// closing the account
+const Lost = (what: string) => Text.of(PageElement.located(By.css(`[data-lost=${what}]`)).describedAs(`what becomes of the ${what}`));
+const CloseIt = () => Button('Yes, close my account');
+const wantsToClose = (person: string) => actorCalled(person).attemptsTo(
+  Navigate.to('/me/profile'),
+  Wait.until(Link('Close my account'), isPresent()),
+  Click.on(Link('Close my account')),
+  Wait.until(PageElement.located(By.css('[data-lost], main [role=alert]')).describedAs('what it changes'), isPresent()),
+);
+When(/^(Alice) wants to close her account$/, wantsToClose);
+When(/^(Alice) closes her account$/, async (person: string) => {
+  await wantsToClose(person);
+  await they(Click.on(CloseIt()));
+});
+Then('she reads which session is given back, and which is not', () => they(
+  Ensure.that(Lost('sessions'), includes('Small group HIIT')),
+  Ensure.that(Lost('sessions'), includes('Too late to cancel: not given back')),
+  Ensure.that(Lost('sessions'), includes('Back on your pass')),
+));
+Then('she reads that her Unlimited pass cannot be used any more', () => they(
+  Ensure.that(Lost('passes'), includes('can no longer be used')),
+  Ensure.that(Lost('passes'), includes('Unlimited pass')),
+));
+Then('she reads that her training profile is erased, and until when her name is kept', () => they(
+  Ensure.that(Lost('rest'), includes('with your health answers, is erased for good')),
+  Ensure.that(Lost('rest'), includes('We keep your name and contact details until ')),
+));
+Then('she can still keep her account', () => they(
+  Ensure.that(CloseIt(), isPresent()),
+  Click.on(Link('Keep my account')),
+  Navigate.to('/'),
+  Wait.until(TheTitle(), equals('My space')),
+));
+Then('she cannot close it for now', () => they(
+  Ensure.that(TheRefusal(), includes('cannot be read for now')),
+  Ensure.that(CloseIt(), not(isPresent())),
+));
+Then('she reads that it is closed, in place of My space', () => they(
+  Wait.until(TheTitle(), equals('Your account here is closed')),
+  Ensure.that(Button('Open my account again'), isPresent()),
+));
+Then('she is offered to open it again, where she would buy a pass', () => they(
+  Navigate.to('/shop'),
+  Wait.until(Link('Open my account again'), isPresent()),
+));
+When('she opens it again', () => they(Navigate.to('/'), Wait.until(Button('Open my account again'), isPresent()), Click.on(Button('Open my account again'))));
+Then('she finds My space again', () => they(Wait.until(TheTitle(), equals('My space'))));
+Given("the business closed Emma's account", () => { /* in pta-customer's examples */ });
+// in pta-customer's examples
+Given('Emil closed his account three years ago', () => accounts.signOut('Emil'));
+When(/^(Emil) signs in$/, (person: string) => actorCalled(person).attemptsTo(Navigate.to('/login'), SignIn.as(person)));
+Then('he is welcomed as someone new, and nothing says that he had an account', () => they(
+  Wait.until(TheTitle(), equals('Welcome, Emil')),
+  Ensure.that(ThePage(), not(includes('closed'))),
+));
+When(/^(Emma) opens the site$/, (person: string) => actorCalled(person).attemptsTo(Navigate.to('/')));
+Then('she reads that only the business can open it again', () => they(
+  Wait.until(TheTitle(), equals('Your account here is closed')),
+  Ensure.that(ThePage(), includes('can open it again. If you have a question, or want to come back, contact us.')),
+  Ensure.that(Button('Open my account again'), not(isPresent())),
 ));

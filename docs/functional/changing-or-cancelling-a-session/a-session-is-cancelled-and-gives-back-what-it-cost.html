@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A session is cancelled, and gives back what it cost · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../changing-or-cancelling-a-session/index.html">Changing or cancelling a session</a></li><li><span aria-current="page">A session is cancelled, and gives back what it cost</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">From one end to the other</span></p><h1>A session is cancelled, and gives back what it cost</h1>
+<p class="about">Dana cancels a session in the back office. What each client paid comes back by itself: a session on their card, or the money. And each client is told by e-mail, in their language.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-class-is-cancelled-paid-with-a-card">A class is cancelled, paid with a card</a></li><li><a href="#a-training-is-cancelled-paid-online">A training is cancelled, paid online</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-class-is-cancelled-paid-with-a-card"><h3><a href="#a-class-is-cancelled-paid-with-a-card">A class is cancelled, paid with a card</a></h3><p class="about">The coach is ill. The front desk cancels the class once: each client has their session back, and is told why.</p>
+<ol class="steps"><li><p><b>Given</b> Lena has booked a class with her 10-session card, and Alice too: it takes place</p></li><li><p><b>When</b> Dana cancels the class, with the word &quot;Marco is ill, sorry!&quot;</p></li><li><p><b>Then</b> Lena has 10 sessions on her card again, and the class has left her space</p></li><li><p><b>And</b> she is told by e-mail, in English as she reads the site, that her session is back, with Dana's word</p></li></ol></section>
+<section class="scenario" id="a-training-is-cancelled-paid-online"><h3><a href="#a-training-is-cancelled-paid-online">A training is cancelled, paid online</a></h3><p class="about">What was paid online is refunded by itself: the client reads it on their page, the owner in the payments.</p>
+<ol class="steps"><li><p><b>Given</b> Jonas has paid online for a personal training with Léa</p></li><li><p><b>When</b> Dana cancels the training</p></li><li><p><b>Then</b> Jonas reads that his payment is refunded</p></li><li><p><b>And</b> Fabien finds the refund in his payments</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-journeys/features/cancel-a-session.feature">pta-journeys/features/cancel-a-session.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

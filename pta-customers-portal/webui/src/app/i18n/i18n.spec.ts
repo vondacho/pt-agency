@@ -1,4 +1,4 @@
-import { monthLabel } from '../sessions/calendar';
+import { monthLabel } from '@pta/webui-kit/calendar';
 import { availabilityLabel } from '../sessions/session.model';
 import { en } from './en';
 import { es } from './es';

@@ -3,7 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ptaRequestHeader } from './booking-actions.service';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
 import { SessionActions } from './session-actions';
 import { Me, Session } from './session.model';
 

@@ -2,6 +2,7 @@ package ch.obya.pta.customer.infrastructure.data;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -59,6 +60,8 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
     public String language;
     public List<SubscriptionDocument> subscriptions = new ArrayList<>();
     public List<RequestDocument> requests = new ArrayList<>();
+    /** null while the account was never closed, and in what was stored before it could be */
+    public ClosureDocument closure;
 
     /** A subscription of the customer to an article (pass, subscription) of pta-shopping. */
     public static class SubscriptionDocument {
@@ -90,6 +93,68 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
         public String payment;
     }
 
+    /** An account closed, and possibly opened again since. */
+    public static class ClosureDocument {
+        public Instant at;
+        public Closure.By by;
+        public Instant reopenedAt;
+        public List<LostDocument> cancelled = new ArrayList<>();
+        public boolean bookingTold;
+        public boolean trainingTold;
+        public boolean mailed;
+        public Instant triedAt;
+        /** all of them: what is looked for each minute */
+        public boolean settled;
+        /** null until who they were is erased, and in what was stored before it could be */
+        public Instant erasedAt;
+        public boolean forgotten;
+
+        static ClosureDocument of(Closure c) {
+            if (c == null) return null;
+            var document = new ClosureDocument();
+            document.at = c.at();
+            document.by = c.by();
+            document.reopenedAt = c.reopenedAt();
+            document.cancelled = c.cancelled().stream().map(LostDocument::of).collect(Collectors.toCollection(ArrayList::new));
+            document.bookingTold = c.bookingTold();
+            document.trainingTold = c.trainingTold();
+            document.mailed = c.mailed();
+            document.triedAt = c.triedAt();
+            document.settled = c.settled();
+            document.erasedAt = c.erasedAt();
+            document.forgotten = c.forgotten();
+            return document;
+        }
+
+        Closure toDomain() {
+            return new Closure(at, by, reopenedAt, cancelled.stream().map(LostDocument::toDomain).toList(), bookingTold, trainingTold, mailed, triedAt,
+                    erasedAt, forgotten);
+        }
+    }
+
+    /** A session cancelled with the account. */
+    public static class LostDocument {
+        public String articleId;
+        public String title;
+        public LocalDateTime start;
+        public LocalDateTime stop;
+        public Closure.Given given;
+
+        static LostDocument of(Closure.Lost l) {
+            var document = new LostDocument();
+            document.articleId = l.article() == null ? null : l.article().toString();
+            document.title = l.title();
+            document.start = l.start();
+            document.stop = l.stop();
+            document.given = l.given();
+            return document;
+        }
+
+        Closure.Lost toDomain() {
+            return new Closure.Lost(articleId == null ? null : UUID.fromString(articleId), title, start, stop, given);
+        }
+    }
+
     static Bson byCriteria(Map<String, List<AttributeFilter>> criteria) {
         return MongoCriteria.filter(criteria, MongoCustomerEntity::toDataField, MongoCustomerEntity::toParameter);
     }
@@ -115,8 +180,8 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
         };
     }
 
-    Customer toDomain() {
-        var customer = new Customer(
+    private Customer someone() {
+        return new Customer(
                 new CustomerId(UUID.fromString(id)),
                 new Person(salutation,
                         new Name(firstName),
@@ -128,6 +193,10 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
                 email == null ? null : new EmailAddress(email),
                 phone == null ? null : new PhoneNumber(phone),
                 notes);
+    }
+
+    Customer toDomain() {
+        var customer = firstName == null ? Customer.forgotten(new CustomerId(UUID.fromString(id))) : someone();
         subscriptions.forEach(s -> customer.restore(new Subscription(
                 new SubscriptionId(UUID.fromString(s.id)),
                 new Validity(s.validFrom, s.validTo),
@@ -143,6 +212,7 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
                         r.status,
                         r.subscriptionId == null ? null : new SubscriptionId(UUID.fromString(r.subscriptionId)),
                         r.payment)));
+        if (closure != null) customer.restore(closure.toDomain());
         if (language != null) customer.modify().speak(language).done();
         // Rehydration is not a creation: drop the CustomerCreated event raised by the constructor.
         customer.domainEvents();
@@ -178,22 +248,26 @@ public class MongoCustomerEntity extends ReactivePanacheMongoEntityBase {
             document.payment = r.payment();
             return document;
         }).collect(Collectors.toCollection(ArrayList::new));
+        closure = ClosureDocument.of(customer.closure());
         return this;
     }
 
     /** Copies the customer's state; subscriptions and requests are left as they are. */
     MongoCustomerEntity set(CustomerId id, Customer.State state) {
         this.id = id.id().toString();
-        salutation = state.person().salutation();
-        firstName = state.person().firstName().content();
-        lastName = state.person().lastName().content();
-        birth = state.person().birth().date();
-        gender = state.person().gender();
-        streetNo = state.deliveryAddress().streetNo();
-        zip = state.deliveryAddress().zip();
-        city = state.deliveryAddress().city();
-        region = state.deliveryAddress().region();
-        country = state.deliveryAddress().country();
+        // none of them: who they were is erased
+        var person = state.person();
+        salutation = person == null ? null : person.salutation();
+        firstName = person == null ? null : person.firstName().content();
+        lastName = person == null ? null : person.lastName().content();
+        birth = person == null ? null : person.birth().date();
+        gender = person == null ? null : person.gender();
+        var delivery = state.deliveryAddress();
+        streetNo = delivery == null ? null : delivery.streetNo();
+        zip = delivery == null ? null : delivery.zip();
+        city = delivery == null ? null : delivery.city();
+        region = delivery == null ? null : delivery.region();
+        country = delivery == null ? null : delivery.country();
         var billing = state.billingAddress();
         billingStreetNo = billing == null ? null : billing.streetNo();
         billingZip = billing == null ? null : billing.zip();

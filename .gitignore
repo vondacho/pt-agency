@@ -1,6 +1,8 @@
 /.idea/
 ### Mac OS ###
 .DS_Store
+### what a build makes ###
+target/
 ### Node (the portals' servers) ###
 node_modules/
 /pta-*-portal/dist/

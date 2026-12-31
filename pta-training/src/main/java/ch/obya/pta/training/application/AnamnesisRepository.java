@@ -1,5 +1,6 @@
 package ch.obya.pta.training.application;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,6 +31,9 @@ public interface AnamnesisRepository {
             super("Version %d of %s is no longer the next one.".formatted(anamnesis.version(), anamnesis.customer()));
         }
     }
+
+    /** Erases the customer's versions the client sent before; how many there were. */
+    Uni<Long> eraseSentBefore(UUID customer, Instant before);
 
     /** Erases every version of the customer's; how many there were. */
     Uni<Long> erase(UUID customer);

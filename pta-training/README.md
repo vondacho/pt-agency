@@ -1,4 +1,5 @@
 # pta-training
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-training.yml/badge.svg)
 
 Each business's **exercise library**, its clients' **training profiles** (anamneses) the library is matched against,
 the **programmes** its coaches build from both, and the **marketplace** where businesses share exercises and sell
@@ -27,6 +28,10 @@ seven yes/no questions — one yes, a doctor first (`doctorFirst`). The client's
 data is required the first time (its date and wording kept). Each submission is a new version, to review; a coach's
 review is another version, completing it (the screening and consent stay the client's) with their notes. A review of a
 profile the client changed meanwhile is refused: the coach reads the new one first.
+
+When the client's account is closed, pta-customer has the profile erased, every version of before then
+(`POST /customers/{id}/closure` with `{"before": "…"}`); two years later, all that is left, their programmes too
+(`POST /customers/{id}/erasure`). That is all it may ask here ([0019](../docs/architecture/0019-closed-accounts.md)).
 
 ## Sharing
 
@@ -121,6 +126,10 @@ published pack each: Fabien's "Strength basics" (EUR 29) and Lucia's "Latin card
 (`target/cucumber/pta-training.html`).
 `ContractTest` checks that the service answers what its contract and [its examples](doc/examples.yaml) say: Microcks plays
 them in pta-invoicing's scenarios ([why](../docs/architecture/0015-acceptance-tests.md)).
+
+`TrainingIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
 
 ## Run
 

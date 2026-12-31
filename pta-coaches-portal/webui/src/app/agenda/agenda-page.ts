@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { day, isoDate, mondayOf, plusDays, time, today } from '../api';
 import { Key, locale, t, tp } from '../i18n/i18n';
 import { seats, where } from './agenda-format';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { AgendaService, CalendarSession } from './agenda.service';
 
 /** The agenda's views: a day, a week (both a table of their sessions), a month. */

@@ -1,0 +1,43 @@
+# Security fixes only: a pull request when a library we use has a known hole, a single one per kind. It opens them only if
+# Settings → Advanced Security has "Dependabot alerts" and "Dependabot security updates" on.
+#
+# open-pull-requests-limit: 0 is what turns the routine updates off; it does not count for the security ones. The schedule,
+# which every entry must have, is then of no use.
+#
+# Not the base images: Dependabot knows no holes in them. Each build takes the latest one of its tag.
+version: 2
+updates:
+  # Java: Quarkus and most versions are the parent's
+  - package-ecosystem: maven
+    directories:
+      - /pta-quarkus-parent
+      - /pta-common
+      - /pta-storage
+      - /pta-booking
+      - /pta-customer
+      - /pta-invoicing
+      - /pta-shopping
+      - /pta-tenant
+      - /pta-training
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    groups:
+      java-security: { applies-to: security-updates, patterns: ["*"] }
+
+  # the portals, their servers and their pages: one npm workspace
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    groups:
+      portals-security: { applies-to: security-updates, patterns: ["*"] }
+
+  # what the workflows run
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+    groups:
+      actions-security: { applies-to: security-updates, patterns: ["*"] }

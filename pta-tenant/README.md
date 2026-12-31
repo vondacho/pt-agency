@@ -3,7 +3,7 @@
 
 The registry of the businesses on the platform (coaches, studios): for each, its slug (the `X-PTA-Tenant` the other
 services know it by), name, status, currency, offer (`APPOINTMENTS`, `GROUP_CLASSES`, `PASSES`), brand (what an
-instance's `pta.brand.*` held) and the hosts of its three portals: `WWW` (customers), `BACKOFFICE` (the owner),
+instance's `pta.brand.*` held) and the hosts of its three portals: `WWW` (customers), `BACKOFFICE` (the owner and staff),
 `WORKSPACE` (the coaches). Its brand files (logo, banners with their size, favicon, `theme.css`, `messages.json`) are
 stored with it. An internal API, as the other services'; dev port 8086.
 
@@ -29,6 +29,10 @@ instance folders, are not checked again.
 `src/test/resources/features` says in Gherkin what the registry does, run through its API by `AcceptanceTest` (report:
 `target/cucumber/pta-tenant.html`). `ContractTest` checks the contract and the examples of `doc/`, which Microcks plays in
 the other services' tests.
+
+`TenantIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
 
 ## From the instance folders
 

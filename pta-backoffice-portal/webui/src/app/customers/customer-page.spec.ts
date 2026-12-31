@@ -22,12 +22,12 @@ describe('CustomerPage', () => {
   });
   afterEach(() => http.verify());
 
-  async function render(owner: boolean) {
+  async function render(owner: boolean, client: object = alice) {
     const fixture = TestBed.createComponent(CustomerPage);
     fixture.componentRef.setInput('id', 'c1');
     fixture.detectChanges();
     http.expectOne('/api/me').flush({ name: 'x', staff: true, owner });
-    http.expectOne('/api/customers/c1').flush(alice);
+    http.expectOne('/api/customers/c1').flush(client);
     await settle();
     fixture.detectChanges();
     return { fixture, page: fixture.nativeElement as HTMLElement };
@@ -37,6 +37,32 @@ describe('CustomerPage', () => {
   it('counts the sessions used, not those left', async () => {
     const { page } = await render(false);
     expect([...page.querySelectorAll('td.num')].map(td => td.textContent?.trim())).toEqual(['3 / 10', '–']);
+  });
+
+  it('closes the account once the owner has read what it changes', async () => {
+    const { fixture, page } = await render(true);
+    const show = async () => { await settle(); fixture.detectChanges(); };
+    button(page, 'Close the account…')!.click();
+    // the planning does not say
+    http.expectOne('/api/customers/c1/closure').flush({ subscriptions: 1, keptUntil: '2028-12-30' });
+    await show();
+    expect(page.querySelector('[data-account]')!.textContent).toContain('cannot be read for now');
+    button(page, 'Yes, close the account')!.click();
+    http.expectOne({ method: 'POST', url: '/api/customers/c1/closure' }).flush({ subscriptions: 1, keptUntil: '2028-12-30' });
+    await show();
+    http.expectOne('/api/customers/c1').flush({ ...alice, closed: { by: 'OWNER', at: '2026-12-30T10:00:00Z' } });
+    await show();
+    expect(button(page, 'Offer a free session')).toBeUndefined();
+    expect(button(page, 'Open the account again')).toBeDefined();
+  });
+
+  it('shows what a forgotten client bought, and nothing to open again', async () => {
+    const { page } = await render(true, { ...alice, firstName: undefined, lastName: undefined, former: true, closed: { by: 'CLIENT', at: '2024-06-30T10:00:00Z' } });
+    expect(page.querySelector('h1')!.textContent!.trim()).toBe('Former client');
+    expect(page.querySelectorAll('td.num')).toHaveLength(2);
+    expect(page.textContent).toContain('erased for good');
+    expect(button(page, 'Open the account again')).toBeUndefined();
+    expect(page.textContent).not.toContain('undefined');
   });
 
   it('offers a free session to the owner only', async () => {

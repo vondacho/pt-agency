@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import * as leaflet from 'leaflet';
 
 import { configure } from '../i18n/i18n';
-import { LEAFLET, type MapSettings } from '../map/map.service';
+import { LEAFLET, type MapSettings } from '@pta/webui-kit/map/map.service';
 import { VenuesPage } from './venues-page';
 
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r)); };

@@ -22,6 +22,8 @@ relays its API calls (`/api/**`) to pta-booking, pta-customer and pta-training. 
 
 Coming next: a participant's history.
 
+**Former clients**: who closed their account has no name nor contact details any more here, only "Former client".
+
 **Invitations** (`/invitations`): a coach invites someone by e-mail to become a client of the host's business, with a
 free session; they see, send again and cancel their own only. Once the owner chose the sessions offered (back office), as many people a year
 as the owner decided.
@@ -36,7 +38,7 @@ initials), the portal's name; the menu under them. Drawn with the business's bra
 `/brand/logo`, `/brand/banner` and `/brand/theme.css` (its colours, for the whole portal).
 
 **Languages**: French, English, Spanish, Portuguese and German, switched in the header (kept in the browser); the
-business's own (`brand.languages` and `brand.defaultLanguage` in pta-tenant, set in pta-console), else
+business's own (`brand.languages` and `brand.defaultLanguage` in pta-tenant, set in pta-admin-portal), else
 `PTA_PORTAL_LANGUAGES` and `PTA_PORTAL_DEFAULT_LANGUAGE` (default `fr,en,de,es,pt` and `en`). Its sign-in pages follow
 (see [pta-auth](../pta-auth/README.md#languages-of-the-sign-in-pages)).
 
@@ -62,13 +64,6 @@ pta-tenant registers it (portal `WORKSPACE`), or the one of `PTA_TENANT` (see
 [pta-portal-kit](../pta-portal-kit/README.md)). In development: http://fabien-gerard.localhost:8087 and
 http://lucia-nunez.localhost:8087; Léa (`lea@example.ch`) coaches for both, Marco (`marco@…`) for Fabien, Lucia (`lucia@…`) for
 herself (test credentials in `pta-auth/zitadel/setup/dev.json`).
-
-| Variable | Purpose |
-|---|---|
-| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL` | base URLs of the services |
-| `PTA_TENANT`, `PTA_TENANT_URL`, `PTA_BEHIND_PROXY` | the business served, see the [root README](../README.md) |
-| `PTA_CALLER_KEY` | none in development | its key for the services, which refuse whoever has none ([0018](../docs/architecture/0018-known-callers.md)) |
-| `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-workspace` |
 
 ## Library
 
@@ -120,7 +115,8 @@ npm run build -w pta-coaches-portal   # webui/dist and dist/server.mjs, one bund
 ```
 
 The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
-[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
+[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, in `webui/`,
+with [pta-webui-kit](../pta-webui-kit/README.md) for what the portals' pages share.
 
 ## Scenarios
 
@@ -145,10 +141,12 @@ npm run test:acceptance -w pta-coaches-portal                # reports in target
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL` | `http://localhost:` 8080, 8082, 8089 | the services |
+| `PTA_BOOKING_URL`, `PTA_CUSTOMER_URL`, `PTA_TRAINING_URL`, `PTA_SHOPPING_URL`, `PTA_INVOICING_URL` | `http://localhost:` 8080, 8082, 8089, 8083, 8084 | the services |
+| `PTA_COACHES_PUBLIC_URL` | dev: `http://localhost:8087` | its address when it serves one business (`PTA_TENANT`): Stripe sends the coach back there |
 | `PORT`, `PTA_MANAGEMENT_PORT` | `8087`, `9007` (image: 8080, 9000) | the site's port, the health checks' |
 | `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180`, the rest from `scripts/dev-all.sh` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-workspace` (made by the Zitadel setup, see [pta-auth](../pta-auth/README.md)) |
 | `PTA_SESSION_SECRET` | the client secret | seals the session cookie; the same on every instance |
 | `PTA_TENANT`, `PTA_TENANT_URL` | (by host), `http://localhost:8086` | the business served (else the host's, as pta-tenant registers it), pta-tenant |
+| `PTA_CALLER_KEY` | none in development | its key for the services, which refuse whoever has none ([0018](../docs/architecture/0018-known-callers.md)) |
 | `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers; secure cookies) |
 | `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | `fr,en,de,es,pt`, `en` | the languages, when the business has none of its own |

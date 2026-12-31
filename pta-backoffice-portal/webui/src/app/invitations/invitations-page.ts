@@ -5,7 +5,7 @@ import { moment, problemDetail } from '../api';
 import { ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
 import { type Key, lang, LANG_NAMES, languages, t, tp } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { Invitation, InvitationSettings, InvitationsService } from './invitations.service';
 
 /**
@@ -32,9 +32,13 @@ export class InvitationsPage {
     OWNER: 'invitations.owner', STAFF: 'invitations.staff', COACH: 'invitations.coach', CUSTOMER: 'invitations.client',
   };
 
+  protected inviter(invitation: Invitation): string {
+    return invitation.inviter ?? (invitation.inviterKind === 'CUSTOMER' ? t('customer.former') : '');
+  }
+
   protected readonly invitations = resource({ loader: () => this.service.list() });
   protected readonly sorting = new Sorting<Invitation>('invitations', {
-    address: (i) => i.address ?? i.customer?.name, by: (i) => i.inviter, sent: (i) => i.sentAt, state: (i) => i.state,
+    address: (i) => i.address ?? i.customer?.name, by: (i) => this.inviter(i), sent: (i) => i.sentAt, state: (i) => i.state,
   }, { column: 'sent', direction: 'descending' });
   protected readonly rows = computed(() => this.sorting.sort(this.invitations.hasValue() ? this.invitations.value() : []));
 

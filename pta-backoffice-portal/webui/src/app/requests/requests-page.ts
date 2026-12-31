@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { moment, money, problemDetail, today } from '../api';
 import { t } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { DeskRequest, RequestsService, ToHandOver } from './requests.service';
 
 /**

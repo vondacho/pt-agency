@@ -67,6 +67,11 @@ After('@team', async () => {
   if (instructorsRefused) await instructorsCanBeAdded(true);
   await backToTheBeginning();
 });
+/** pta-customer's examples remember whose account was closed: Alice's is open in the other scenarios. */
+After('@closing', async () => {
+  await fetch(`${services.url('Customer API')}/customers/20000000-0000-0000-0000-00000000000a/closure?by=OWNER`,
+    { method: 'DELETE', headers: { 'X-PTA-Tenant': 'fabien-gerard' } });
+});
 After('@planning', () => backToTheBeginning());
 
 /** The examples remember who came and left, and what was cancelled. */

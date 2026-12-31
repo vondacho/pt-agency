@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand files · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../businesses-on-the-platform/index.html">Businesses on the platform</a></li><li><span aria-current="page">Brand files</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: businesses</span></p><h1>Brand files</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-logo">A logo</a></li><li><a href="#replaced-then-removed">Replaced, then removed</a></li><li><a href="#not-a-brand-file">Not a brand file</a></li><li><a href="#not-what-its-name-says">Not what its name says</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-logo"><h3><a href="#a-logo">A logo</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia adds her logo</p></li><li><p><b>Then</b> her site shows it, and its size is known</p></li></ol></section>
+<section class="scenario" id="replaced-then-removed"><h3><a href="#replaced-then-removed">Replaced, then removed</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia adds her logo</p></li><li><p><b>When</b> she replaces it, then removes it</p></li><li><p><b>Then</b> her site has no logo</p></li></ol></section>
+<section class="scenario" id="not-a-brand-file"><h3><a href="#not-a-brand-file">Not a brand file</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia adds a file named &quot;script.js&quot;</p></li><li><p><b>Then</b> the file is refused, and she is told why</p></li></ol></section>
+<section class="scenario" id="not-what-its-name-says"><h3><a href="#not-what-its-name-says">Not what its name says</a></h3>
+<ol class="steps"><li><p><b>When</b> Lucia adds <var>file</var></p></li><li><p><b>Then</b> the file is refused, and she is told why</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>file</th></tr></thead><tbody><tr><td>a text named &quot;logo.png&quot;</td></tr><tr><td>a &quot;messages.json&quot; that cannot be read</td></tr></tbody></table></div></div></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-tenant/src/test/resources/features/registry/brand-files.feature">pta-tenant/src/test/resources/features/registry/brand-files.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

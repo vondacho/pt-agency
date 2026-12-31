@@ -23,7 +23,7 @@
       @for (p of clients(); track p.id) {
         <li>
           <a [routerLink]="['/programs', p.id]">{{ p.title }}</a>
-          <span class="muted">· {{ p.customerName || t('agenda.unknown') }}@if (p.start) { · {{ day(p.start) }} }</span>
+          <span class="muted">· {{ p.customerName || t(p.former ? 'agenda.former' : 'agenda.unknown') }}@if (p.start) { · {{ day(p.start) }} }</span>
           <span class="badge" [class.is-ok]="p.status === 'ASSIGNED'">{{ statusName(p) }}</span>
         </li>
       }

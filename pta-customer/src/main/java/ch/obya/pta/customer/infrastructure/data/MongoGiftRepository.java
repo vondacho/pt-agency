@@ -54,6 +54,11 @@ public class MongoGiftRepository implements GiftRepository {
     }
 
     @Override
+    public Uni<List<Gift>> usedBy(UUID customer) {
+        return list(Filters.eq("usedBy", customer.toString()));
+    }
+
+    @Override
     public Uni<Long> countSentSince(Instant from) {
         return MongoGiftEntity.count(tenant.filter(Filters.gte("sentAt", from)));
     }

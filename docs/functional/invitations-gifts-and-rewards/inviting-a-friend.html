@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inviting a friend · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">Inviting a friend</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>Inviting a friend</h1>
+<p class="about">When the business allows it, a client invites friends by e-mail, five a year here. Whoever is invited gets a free session. Alice has all her invitations left, Bob sent his five.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>A client invites from My space, up to so many a year</p><ul><li><a href="#inviting">Inviting</a></li><li><a href="#none-left-this-year">None left this year</a></li></ul><p>Nobody learns from here who is a client</p><ul><li><a href="#an-address-that-cannot-be-invited">An address that cannot be invited</a></li></ul><p>An invitation not used yet can be cancelled</p><ul><li><a href="#cancelling">Cancelling</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> A client invites from My space, up to so many a year</h2>
+<section class="scenario" id="inviting"><h3><a href="#inviting">Inviting</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice invites pia@example.ch</p></li><li><p><b>Then</b> she reads that the invitation is sent</p></li><li><p><b>And</b> she sees it waiting</p></li></ol></section>
+<section class="scenario" id="none-left-this-year"><h3><a href="#none-left-this-year">None left this year</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob looks at My space</p></li><li><p><b>Then</b> he reads that he has no invitation left, and cannot send any</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Nobody learns from here who is a client</h2>
+<section class="scenario" id="an-address-that-cannot-be-invited"><h3><a href="#an-address-that-cannot-be-invited">An address that cannot be invited</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice invites nora@example.ch</p></li><li><p><b>Then</b> she reads only that this address can't be invited</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> An invitation not used yet can be cancelled</h2>
+<section class="scenario" id="cancelling"><h3><a href="#cancelling">Cancelling</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice invites pia@example.ch</p></li><li><p><b>And</b> she sees it waiting</p></li><li><p><b>When</b> she cancels it</p></li><li><p><b>Then</b> she sees it cancelled</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/friends/invite-a-friend.feature">pta-customers-portal/features/friends/invite-a-friend.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

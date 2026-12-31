@@ -40,7 +40,9 @@ Given(/^(\w+) has just created an account(?:, without confirming (?:his|her) e-m
 When(/^(?:she|he) gives (?:her|his) birth date, (?:her|his) gender and (?:her|his) address$/, () => they(TheirDetails.all(), TheirDetails.send()));
 When('she gives her gender and her address, not her birth date', () => they(TheirDetails.allButTheBirthDate(), TheirDetails.send()));
 
-Then('she arrives in My space', () => they(Wait.until(TheTitle(), equals('My space'))));
+When('he completes his profile', () => they(CompleteTheProfile(), TheirDetails.all(), TheirDetails.send()));
+
+Then(/^(?:she|he) arrives in My space$/, () => they(Wait.until(TheTitle(), equals('My space'))));
 Then('she is asked for her birth date, and is no client yet', () => they(
   Ensure.that(TheRefusal(), includes('Please give your birth date')),
   Navigate.to('/'),

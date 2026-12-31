@@ -3,7 +3,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { time } from '../api';
 import { t } from '../i18n/i18n';
 import { availabilityLabel, kindOf } from './availability';
-import { Axis, hasStarted, hoursOf, layoutDay } from './schedule';
+import { Axis, hasStarted, hoursOf, layoutDay } from '@pta/webui-kit/schedule';
 import type { Session } from './sessions.service';
 
 /** Height of one hour on the day grid, in pixels. */

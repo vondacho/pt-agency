@@ -26,7 +26,9 @@ public class World {
     static final Map<String, String> PEOPLE = Map.of(
             "Alice", "20000000-0000-0000-0000-00000000000a",
             "Bob", "20000000-0000-0000-0000-00000000000b",
-            "Nora", "20000000-0000-0000-0000-000000000001");
+            "Nora", "20000000-0000-0000-0000-000000000001",
+            // whose account is closed
+            "Emma", "20000000-0000-0000-0000-00000000000f");
 
     /** Their passes. */
     static final Map<String, String> PASSES = Map.of(

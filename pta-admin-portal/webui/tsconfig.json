@@ -12,7 +12,11 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    /* by its path, not as a package: Angular leaves packages as they are when it builds the tests */
+    "paths": {
+      "@pta/webui-kit/*": ["../../pta-webui-kit/src/*"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

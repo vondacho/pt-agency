@@ -100,6 +100,22 @@ operations:
         case "waits": return "Alice's next sessions, with the one she waits for"
         default: return client.endsWith("a") ? "Alice's next sessions" : "Bob booked nothing"
       }
+  # any client but Paul has the same two sessions to lose
+  'GET /participants/{id}/closure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return mockRequest.getRequest().getRequestURI().contains("-000000000007/") ? "Paul would lose nothing" : "Emil would lose two sessions, one too late"
+  'POST /participants/{id}/closure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return mockRequest.getRequest().getRequestURI().contains("-000000000007/") ? "Paul leaves, he had booked nothing" : "Emil leaves, his two sessions are cancelled"
+  'POST /participants/{id}/erasure':
+    delay: 0
+    dispatcher: GROOVY
+    dispatcherRules: |
+      return "Emil is forgotten"
   'GET /participants/{id}/reserved-subscriptions':
     delay: 0
     dispatcher: GROOVY

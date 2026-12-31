@@ -63,6 +63,12 @@ public class MongoSessionRepositoryAdapter implements SessionRepository {
     }
 
     @Override
+    public Uni<List<Session>> findHeldFor(ParticipantId participant) {
+        return MongoSessionEntity.<MongoSessionEntity>find(tenant.filter(Filters.and(Filters.eq("heldFor", participant.id().toString()),
+                        Filters.size("bookings", 0)))).list().map(MongoSessionRepositoryAdapter::toDomain);
+    }
+
+    @Override
     public Uni<List<Session>> findInAgendaOf(InstructorId instructor, LocalDate from, LocalDate to) {
         return MongoSessionEntity.<MongoSessionEntity>find(tenant.filter(MongoSessionEntity.agendaOf(instructor, from, to)), MongoSessionEntity.CHRONOLOGICAL)
                 .list().map(MongoSessionRepositoryAdapter::toDomain);

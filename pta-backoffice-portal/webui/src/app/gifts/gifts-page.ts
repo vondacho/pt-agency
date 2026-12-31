@@ -5,7 +5,7 @@ import { moment, money, problemDetail } from '../api';
 import { ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
 import { type Key, lang, LANG_NAMES, languages, t } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { Gift, giftable, GiftsService, NAVIGATE_AWAY, Obstacle } from './gifts.service';
 
 /** The longest message to go with a gift. */
@@ -47,12 +47,16 @@ export class GiftsPage {
     OWNER: 'invitations.owner', STAFF: 'invitations.staff', COACH: 'invitations.coach', CUSTOMER: 'invitations.client',
   };
 
+  protected giver(gift: Gift): string {
+    return gift.giver ?? (gift.giverKind === 'CUSTOMER' ? t('customer.former') : '');
+  }
+
   protected readonly gifts = resource({
     params: () => (this.auth.me()?.staff ? {} : undefined),
     loader: () => this.service.list(),
   });
   protected readonly sorting = new Sorting<Gift>('gifts', {
-    address: (g) => g.address ?? g.customer?.name, article: (g) => g.article, by: (g) => g.giver, day: (g) => g.createdAt, state: (g) => g.state,
+    address: (g) => g.address ?? g.customer?.name, article: (g) => g.article, by: (g) => this.giver(g), day: (g) => g.createdAt, state: (g) => g.state,
   }, { column: 'day', direction: 'descending' });
   protected readonly rows = computed(() => this.sorting.sort(this.gifts.hasValue() ? this.gifts.value() : []));
 

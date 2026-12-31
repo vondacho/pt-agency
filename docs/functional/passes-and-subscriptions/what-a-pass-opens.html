@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a pass opens · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../passes-and-subscriptions/index.html">Passes and subscriptions</a></li><li><span aria-current="page">What a pass opens</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: shop</span></p><h1>What a pass opens</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-pass-opens-the-sessions-it-was-made-for">A pass opens the sessions it was made for</a></li><li><a href="#every-theme-must-be-included">Every theme must be included</a></li><li><a href="#personal-training-has-a-price-for-each-place">Personal training has a price for each place</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-pass-opens-the-sessions-it-was-made-for"><h3><a href="#a-pass-opens-the-sessions-it-was-made-for">A pass opens the sessions it was made for</a></h3>
+<ol class="steps"><li><p><b>Given</b> the group card opens group classes</p></li><li><p><b>Then</b> it opens the bootcamp</p></li><li><p><b>But</b> it does not open personal training</p></li></ol></section>
+<section class="scenario" id="every-theme-must-be-included"><h3><a href="#every-theme-must-be-included">Every theme must be included</a></h3>
+<ol class="steps"><li><p><b>Given</b> a class with the theme &quot;Zumba&quot;</p></li><li><p><b>Then</b> Lucia's card, which includes Zumba, opens it</p></li><li><p><b>But</b> a card for group classes without this theme does not</p></li></ol></section>
+<section class="scenario" id="personal-training-has-a-price-for-each-place"><h3><a href="#personal-training-has-a-price-for-each-place">Personal training has a price for each place</a></h3>
+<ol class="steps"><li><p><b>Given</b> personal training costs 110 francs at home and 70 remotely</p></li><li><p><b>Then</b> both prices are shown, for one hour</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-shopping/src/test/resources/features/catalogue/passes.feature">pta-shopping/src/test/resources/features/catalogue/passes.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -2,9 +2,9 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './auth/auth.service';
-import { configure, lang, LANG_NAMES, languages, multilingual, setLang, t } from './i18n/i18n';
+import { configure, t } from './i18n/i18n';
 import { RequestsService } from './requests/requests.service';
-import { ThemeService } from './theme/theme.service';
+import { HeaderSwitches } from '@pta/webui-kit/header-switches';
 
 /**
  * The back office's canvas: a header with the staff menu (and the number of desk requests waiting), the staff
@@ -12,7 +12,7 @@ import { ThemeService } from './theme/theme.service';
  * role is told they have no access.
  */
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [HeaderSwitches, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -25,14 +25,8 @@ export class App {
   protected readonly menuOpen = signal(false);
   protected readonly auth = inject(AuthService);
   protected readonly requests = inject(RequestsService);
-  protected readonly themes = inject(ThemeService);
   protected readonly year = new Date().getFullYear();
   protected readonly t = t;
-  protected readonly lang = lang;
-  protected readonly langs = languages;
-  protected readonly langNames = LANG_NAMES;
-  protected readonly multilingual = multilingual;
-  protected readonly setLang = setLang;
 
   constructor() {
     // the business's languages, once known (the page titles follow: I18nTitleStrategy)

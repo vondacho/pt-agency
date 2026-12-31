@@ -56,10 +56,9 @@ public class InvitationResource {
                                 Instant expiresAt, String state, UUID customer, String customerName, UUID session, boolean passGiven) {
         static InvitationDto from(InvitationService.Followed f) {
             var i = f.invitation();
-            var person = f.customer() == null ? null : f.customer().state().person();
             return new InvitationDto(i.id(), i.address(), i.inviter(), i.language(), i.sentAt(), i.expiresAt(),
                     i.state(Instant.now()).name(), i.usedBy(),
-                    person == null ? null : person.firstName().content() + " " + person.lastName().content(),
+                    f.customer() == null ? null : f.customer().fullName(),
                     i.session(), i.passGiven());
         }
     }

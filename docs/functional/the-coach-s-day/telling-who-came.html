@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telling who came · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-coach-s-day/index.html">The coach’s day</a></li><li><span aria-current="page">Telling who came</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>Telling who came</h1>
+<p class="about">Once a session has started, its coach tells who came.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#calling-the-roll">Calling the roll</a></li><li><a href="#a-mistake">A mistake</a></li><li><a href="#it-could-not-be-recorded">It could not be recorded</a></li><li><a href="#the-waiting-list">The waiting list</a></li></ul></nav>
+<div class="parts"><section class="part"><section class="scenario background"><h3>Before each scenario</h3><ol class="steps"><li><p><b>Given</b> Marco has opened yesterday's Small group HIIT</p></li></ol></section>
+<section class="scenario" id="calling-the-roll"><h3><a href="#calling-the-roll">Calling the roll</a></h3>
+<ol class="steps"><li><p><b>Then</b> nobody was told yet to have come</p></li><li><p><b>When</b> he tells that Alice came, and that Bob did not</p></li><li><p><b>Then</b> he reads &quot;1 came · 1 no-show&quot;</p></li></ol></section>
+<section class="scenario" id="a-mistake"><h3><a href="#a-mistake">A mistake</a></h3>
+<ol class="steps"><li><p><b>When</b> he tells that Alice came</p></li><li><p><b>And</b> he presses the same answer again</p></li><li><p><b>Then</b> he reads &quot;0 came · 0 no-show · 2 to tell&quot;</p></li></ol></section>
+<section class="scenario" id="it-could-not-be-recorded"><h3><a href="#it-could-not-be-recorded">It could not be recorded</a></h3>
+<ol class="steps"><li><p><b>When</b> he tells that Alice came</p></li><li><p><b>But</b> who came cannot be recorded any more</p></li><li><p><b>And</b> he tells that Alice did not come</p></li><li><p><b>Then</b> he is told that it was not recorded</p></li><li><p><b>And</b> Alice is still told to have come</p></li></ol></section>
+<section class="scenario" id="the-waiting-list"><h3><a href="#the-waiting-list">The waiting list</a></h3>
+<ol class="steps"><li><p><b>Then</b> he is not asked whether Carla came, who had no seat</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/agenda/who-came.feature">pta-coaches-portal/features/agenda/who-came.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

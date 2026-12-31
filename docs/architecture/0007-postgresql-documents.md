@@ -1,6 +1,7 @@
 # 0007 PostgreSQL, each aggregate a JSONB document
 
 **Status:** Accepted, 2026-12-08. Amends [0001](0001-shared-services-tenant-per-record.md) (one database per service).
+Since then the services share one database in development too ([README](../../README.md#run-locally)).
 
 ## Context
 

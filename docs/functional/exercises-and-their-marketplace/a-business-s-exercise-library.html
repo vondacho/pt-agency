@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A business's exercise library · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../exercises-and-their-marketplace/index.html">Exercises and their marketplace</a></li><li><span aria-current="page">A business's exercise library</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: training</span></p><h1>A business's exercise library</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#what-an-exercise-needs">What an exercise needs</a></li><li><a href="#each-business-has-its-own">Each business has its own</a></li><li><a href="#shown-not-hosted">Shown, not hosted</a></li><li><a href="#refused">Refused</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="what-an-exercise-needs"><h3><a href="#what-an-exercise-needs">What an exercise needs</a></h3>
+<ol class="steps"><li><p><b>When</b> Lea searches for exercises a beginner can do with a mat only</p></li><li><p><b>Then</b> she finds none that is harder or needs anything else</p></li></ol></section>
+<section class="scenario" id="each-business-has-its-own"><h3><a href="#each-business-has-its-own">Each business has its own</a></h3>
+<ol class="steps"><li><p><b>When</b> Lea looks for Fabien's private exercise</p></li><li><p><b>Then</b> she does not find it</p></li></ol></section>
+<section class="scenario" id="shown-not-hosted"><h3><a href="#shown-not-hosted">Shown, not hosted</a></h3>
+<ol class="steps"><li><p><b>When</b> Lea adds a YouTube link and a picture to an exercise</p></li><li><p><b>Then</b> the exercise shows both</p></li></ol></section>
+<section class="scenario" id="refused"><h3><a href="#refused">Refused</a></h3>
+<ol class="steps"><li><p><b>When</b> Lea writes an exercise with <var>mistake</var></p></li><li><p><b>Then</b> it is refused, and she is told why</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>mistake</th></tr></thead><tbody><tr><td>no name</td></tr><tr><td>a video that is not on YouTube or Vimeo</td></tr><tr><td>a text file as its picture</td></tr><tr><td>a seventh picture</td></tr></tbody></table></div></div></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-training/src/test/resources/features/library/exercises.feature">pta-training/src/test/resources/features/library/exercises.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

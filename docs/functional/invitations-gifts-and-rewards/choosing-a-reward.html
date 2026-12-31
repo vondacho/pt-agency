@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing a reward · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">Choosing a reward</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>Choosing a reward</h1>
+<p class="about">Whoever brings a new client is thanked with a free session of their choice, told by e-mail. Alice and Hugo have one to choose; Hugo still has a free Bootcamp.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The free session is chosen in My space, then booked within a month</p><ul><li><a href="#a-free-session-for-a-friend-who-came">A free session for a friend who came</a></li><li><a href="#a-free-pass-for-that-session-already-held">A free pass for that session already held</a></li></ul><p>Who comes to choose is never left without an answer</p><ul><li><a href="#the-rewards-cannot-be-read">The rewards cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The free session is chosen in My space, then booked within a month</h2>
+<section class="scenario" id="a-free-session-for-a-friend-who-came"><h3><a href="#a-free-session-for-a-friend-who-came">A free session for a friend who came</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice comes to choose her reward, and takes the HIIT</p></li><li><p><b>Then</b> she reads that the HIIT is hers, to book within a month</p></li></ol></section>
+<section class="scenario" id="a-free-pass-for-that-session-already-held"><h3><a href="#a-free-pass-for-that-session-already-held">A free pass for that session already held</a></h3>
+<ol class="steps"><li><p><b>When</b> Hugo comes to choose his reward, and takes the Bootcamp</p></li><li><p><b>Then</b> he is told that he still holds a free pass for it, and to choose another one</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Who comes to choose is never left without an answer</h2>
+<section class="scenario" id="the-rewards-cannot-be-read"><h3><a href="#the-rewards-cannot-be-read">The rewards cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the rewards cannot be read</p></li><li><p><b>When</b> Hugo comes to choose his reward</p></li><li><p><b>Then</b> he is told that his rewards cannot be read</p></li><li><p><b>When</b> they can be read again, and he tries again</p></li><li><p><b>Then</b> he can choose his free session</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/friends/choose-a-reward.feature">pta-customers-portal/features/friends/choose-a-reward.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 # pta-shopping
-![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/shopping.yml/badge.svg)
+![build workflow](https://github.com/vondacho/pt-agency/actions/workflows/ci-shopping.yml/badge.svg)
 The articles of each business: sessions, appointments, subscriptions and passes, with what each gives access to.
 Every call names its business in the `X-PTA-Tenant` header (see [pta-common](../pta-common/README.md#tenants)); a
 business never sees another's articles but those offered to businesses, and an article's name is unique within its business,
@@ -58,6 +58,10 @@ copied to sessions, orders and payments.
 `target/cucumber/pta-shopping.html`: what is on sale, what a pass opens, products, digital products, offers between
 businesses. `ContractTest` checks that the service answers what [its examples](doc/examples.yaml) say: Microcks plays them
 in the other services' scenarios ([why](../docs/architecture/0015-acceptance-tests.md)).
+
+`ShoppingIT` tells a short story from outside, on what is deployed: with `mvn verify` the Java package, with
+`mvn verify -Dnative -Dquarkus.native.container-build=true` the native executable ([when](../README.md#run-locally)). A new
+table needs its line there.
 
 ## Storage
 

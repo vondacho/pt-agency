@@ -36,6 +36,8 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
         MICROCKS.withAccessToHost(true).start();
         play("pta-shopping");
         play("pta-tenant");
+        play("pta-booking");
+        play("pta-training");
         load(MADE_UP.resolve("articles.yaml").toFile(), false);
         studios();
         // Microcks' first scripted answer is slow (its script engine starts): not to be taken for a service that is too late
@@ -43,6 +45,8 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
         return Map.of(
                 "quarkus.rest-client.shopping.url", address("Shopping API"),
                 "quarkus.rest-client.shopping.read-timeout", String.valueOf(PATIENCE),
+                "quarkus.rest-client.booking.url", address("Booking API"),
+                "quarkus.rest-client.training.url", address("Training API"),
                 "quarkus.rest-client.tenant.url", address("Tenant API"));
     }
 
@@ -101,6 +105,52 @@ public class MicrocksResource implements QuarkusTestResourceLifecycleManager {
     /** pta-shopping answers as its own metadata says again. */
     public static void inOrder() {
         load(Path.of("..", "pta-shopping", "doc", "metadata.yaml").toFile(), false);
+    }
+
+    /** From now on pta-booking says nothing of anyone's bookings (503), until {@link #planningAnswers}. */
+    public static void planningOutOfOrder() {
+        planningOutOfOrder(0);
+    }
+
+    /** The same, after {@code milliseconds}. */
+    public static void planningOutOfOrder(int milliseconds) {
+        var api = "Booking API";
+        for (var operation : new String[]{"GET /participants/{id}/closure", "POST /participants/{id}/closure", "POST /participants/{id}/erasure"}) {
+            var name = operation.substring(0, operation.indexOf(' ')).toLowerCase() + operation.substring(operation.lastIndexOf('/') + 1);
+            write("pta-booking", "failure-" + name, """
+                    apiVersion: mocks.microcks.io/v1alpha1
+                    kind: APIExamples
+                    metadata:
+                      name: %1$s
+                      version: 1.0.0
+                    operations:
+                      '%2$s':
+                        Out of order:
+                          request:
+                            parameters: { id: 00000000-0000-0000-0000-000000000503 }%3$s
+                          response:
+                            status: '503'
+                            mediaType: application/json
+                            body: {}
+                    """.formatted(api, operation, !name.equals("postclosure") ? "" : "\n        body: { before: '2100-01-01T00:00:00Z' }"));
+            write("pta-booking", "out-of-order-" + name, """
+                    apiVersion: mocks.microcks.io/v1alpha1
+                    kind: APIMetadata
+                    metadata:
+                      name: %1$s
+                      version: 1.0.0
+                    operations:
+                      '%2$s':
+                        delay: %3$d
+                        dispatcher: GROOVY
+                        dispatcherRules: return "Out of order"
+                    """.formatted(api, operation, milliseconds));
+        }
+    }
+
+    /** pta-booking answers as its own metadata says again. */
+    public static void planningAnswers() {
+        load(Path.of("..", "pta-booking", "doc", "metadata.yaml").toFile(), false);
     }
 
     private static void write(String module, String name, String content) {

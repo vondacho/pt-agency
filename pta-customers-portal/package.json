@@ -1,24 +1,35 @@
 {
   "name": "pta-customers-portal",
-  "version": "0.12.0",
+  "version": "0.14.1",
   "private": true,
   "description": "The business's site for its customers: its sessions, appointments and shop, and each customer's own space.",
   "type": "module",
   "scripts": {
     "dev": "pta-portal-dev 4200",
     "build": "npm run build:webui && npm run build:server",
-    "build:webui": "npm --prefix webui run build",
+    "build:webui": "cd webui && ng build",
     "build:server": "pta-portal-build",
     "start": "NODE_ENV=production node --enable-source-maps dist/server.mjs",
     "test": "tsc --noEmit && vitest run",
-    "test:webui": "npm --prefix webui test",
+    "test:webui": "cd webui && ng test --watch=false",
     "test:acceptance": "pta-acceptance"
   },
   "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
     "@pta/portal-kit": "0.1.0",
-    "express": "^5.1.0"
+    "@pta/webui-kit": "0.2.0",
+    "express": "^5.1.0",
+    "leaflet": "^1.9.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@pta/acceptance": "0.1.0"
+    "@pta/acceptance": "0.1.0",
+    "@types/leaflet": "^1.9.23"
   }
 }

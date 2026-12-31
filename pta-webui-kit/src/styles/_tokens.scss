@@ -1,0 +1,57 @@
+/*
+ * The coach workspace shares pta-www's design tokens (copied: no shared library yet).
+ *
+ * Design tokens: daylight by default, night when the participant's system asks for it, unless they chose a mode
+ * (data-theme="light" or "dark" on <html>, see ThemeService).
+ */
+@mixin night {
+  color-scheme: dark;
+
+  --bg: #101216;
+  --surface: #181b21;
+  --border: #2a2f38;
+  --track: #262a32;
+  --text: #eceef2;
+  --text-secondary: #9aa2b1;
+
+  --accent: #7c9cff;
+  --on-accent: #0d1220;
+  --positive: #5cc98f;
+  --positive-tint: #15291f;
+  --caution: #f0b252;
+  --caution-tint: #2d2312;
+  --muted: #9aa2b1;
+  --muted-tint: #23272e;
+}
+
+:root {
+  color-scheme: light;
+
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --border: #e2e5ea;
+  --track: #eceef2;
+  --text: #17191d;
+  --text-secondary: #5c6370;
+
+  --accent: #2f5bd3;
+  --on-accent: #ffffff;
+  --positive: #1f7a4d;
+  --positive-tint: #e3f3ea;
+  --caution: #a15c00;
+  --caution-tint: #fdf1de;
+  --muted: #6b7280;
+  --muted-tint: #eef0f3;
+
+  --radius: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include night;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include night;
+}

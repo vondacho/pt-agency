@@ -1,8 +1,8 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { longDay, shortDay } from './calendar';
-import { hasStarted } from './schedule';
+import { longDay, shortDay } from '@pta/webui-kit/calendar';
+import { hasStarted } from '@pta/webui-kit/schedule';
 import { describe, kindOf } from './availability';
 import type { Session } from './sessions.service';
 import { time } from '../api';

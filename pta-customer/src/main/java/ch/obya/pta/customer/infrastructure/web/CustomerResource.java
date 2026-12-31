@@ -1,5 +1,6 @@
 package ch.obya.pta.customer.infrastructure.web;
 
+import ch.obya.pta.common.domain.util.Problem;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -170,13 +171,16 @@ public class CustomerResource {
             content = @Content(mediaType = "application/json", schema = @Schema(type = SchemaType.ARRAY, implementation = SubscriptionDto.class)))
     @APIResponse(responseCode = "404", description = "No such client",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "409", description = "On a day: their account is closed",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(type = SchemaType.OBJECT)))
     public Multi<SubscriptionDto> validSubscriptionsOf(@RestPath CustomerId id, @RestQuery LocalDate at) {
         return service.findOne(id)
                 .onFailure().transform(f -> HttpProblem.notFound(f.getMessage()))
-                .onItem().transformToMulti(s -> Multi.createFrom().iterable(s.subscriptionsAt(at)))
+                // on a day: those that can be used then
+                .onItem().transformToMulti(s -> Multi.createFrom().iterable((at == null ? s : s.open()).subscriptionsAt(at)))
                 .map(SubscriptionDto::from)
-                // keep the 404 of an unknown customer; anything else is a bad request
-                .onFailure(f -> !(f instanceof HttpProblem))
+                // keep the 404 of an unknown customer, and what a closed account answers; anything else is a bad request
+                .onFailure(f -> !(f instanceof HttpProblem || f instanceof Problem.Exception))
                 .transform(t -> HttpProblem.badRequest(t.getMessage()));
     }
 
