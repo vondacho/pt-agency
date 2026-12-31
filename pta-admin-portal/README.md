@@ -44,7 +44,7 @@ npm run build -w pta-admin-portal   # webui/dist and dist/server.mjs, one bundle
 ```
 
 The services and Zitadel must run for the pages to show data. Its server is TypeScript (Express, `src/`), built on
-[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, its own package in `webui/`.
+[pta-portal-kit](../pta-portal-kit/README.md); the SPA is Angular, in `webui/`.
 
 ## Scenarios
 

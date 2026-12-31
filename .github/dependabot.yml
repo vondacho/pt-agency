@@ -24,14 +24,9 @@ updates:
     groups:
       java-security: { applies-to: security-updates, patterns: ["*"] }
 
-  # the portals: their servers (the npm workspace) and their pages
+  # the portals, their servers and their pages: one npm workspace
   - package-ecosystem: npm
-    directories:
-      - /
-      - /pta-admin-portal/webui
-      - /pta-backoffice-portal/webui
-      - /pta-coaches-portal/webui
-      - /pta-customers-portal/webui
+    directory: /
     schedule: { interval: monthly }
     open-pull-requests-limit: 0
     groups:

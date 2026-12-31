@@ -47,9 +47,6 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            pta-*/webui/package-lock.json
 
       # minutes to build, and it seldom changes; the platform would build it itself, without this cache
       - name: Set up Docker's builds

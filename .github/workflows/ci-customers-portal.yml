@@ -37,14 +37,9 @@ jobs:
       with:
         node-version-file: '.nvmrc'
         cache: 'npm'
-        cache-dependency-path: |
-          package-lock.json
-          ${{ env.MODULE_NAME }}/webui/package-lock.json
 
     - name: Install
-      run: |
-        npm ci
-        npm --prefix ${{ env.MODULE_NAME }}/webui ci
+      run: npm ci
 
     - name: Test
       run: npm test -w ${{ env.MODULE_NAME }}
