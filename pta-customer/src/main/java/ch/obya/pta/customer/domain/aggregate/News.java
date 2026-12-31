@@ -36,9 +36,9 @@ public record News(UUID id, Kind kind, UUID client, String word, List<Session> s
 
     /**
      * CANCELLED: by the business; MOVED: another time or place; SEATED: a seat from the waiting list; CONFIRMED: enough
-     * people signed up.
+     * people signed up; COACH: another one leads it.
      */
-    public enum Kind {CANCELLED, MOVED, SEATED, CONFIRMED}
+    public enum Kind {CANCELLED, MOVED, SEATED, CONFIRMED, COACH}
 
     /** What the client has in the session: a seat, one until enough people signed up, or a place on the waiting list. */
     public enum Status {BOOKED, PREBOOKED, WAITING}
@@ -54,9 +54,10 @@ public record News(UUID id, Kind kind, UUID client, String word, List<Session> s
      * @param address      its postal address, if known
      * @param before       for MOVED: when and where it was
      * @param subscription for PASS: what paid for it
+     * @param coach        who leads it now, when it was someone else before; null otherwise
      */
     public record Session(UUID id, UUID article, String title, LocalDateTime start, LocalDateTime stop, String place, String address,
-                          Moment before, Status status, Paid paid, UUID subscription) {
+                          Moment before, Status status, Paid paid, UUID subscription, String coach) {
         public Moment now() {
             return new Moment(start, stop, place, address);
         }

@@ -24,8 +24,10 @@ public interface NewsMail {
      * @param title            in the letter's language, when it is an article's name translated
      * @param paid             what it had cost and was given back; null: nothing to say of it
      * @param cancellableUntil until when a booked seat can be given up; null: not known, or nothing to say of it
+     * @param coach            who leads it now, when it was someone else before; null otherwise
      */
-    record Item(String title, News.Moment now, News.Moment before, News.Status status, News.Paid paid, LocalDateTime cancellableUntil) {
+    record Item(String title, News.Moment now, News.Moment before, News.Status status, News.Paid paid, LocalDateTime cancellableUntil,
+                String coach) {
     }
 
     /** Fails when the mail server does not take the e-mail. */

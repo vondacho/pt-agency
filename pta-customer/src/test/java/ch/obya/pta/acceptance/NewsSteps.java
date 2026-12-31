@@ -135,6 +135,34 @@ public class NewsSteps {
         tell();
     }
 
+    @When("another coach, Marco, is given Alice's personal training with the word {string}")
+    public void another_coach(String word) {
+        speakOf("Alice");
+        told("COACH", session(MONDAY).put("status", "BOOKED").put("coach", "Marco"), word);
+        tell();
+    }
+
+    @When("Alice's personal training is moved to another day, with another coach, Marco")
+    public void moved_with_another_coach() {
+        speakOf("Alice");
+        uses("en");
+        told("MOVED", session(MONDAY.plusDays(1)).put("status", "BOOKED").put("coach", "Marco")
+                .put("before", new JsonObject().put("start", MONDAY.toString()).put("stop", MONDAY.plusHours(1).toString()).put("place", "Parc de Milan")), null);
+        tell();
+    }
+
+    @Then("she reads that Marco leads it, and when and where it is")
+    public void who_leads_it() {
+        assertThat(mail().getSubject()).isEqualTo("Changement de coach : Bootcamp, lundi 7 janvier 2030");
+        assertThat(mail().getText()).contains("Bootcamp\nlundi 7 janvier 2030, 18:30–19:30\nParc de Milan\nDésormais avec : Marco\n");
+        assertThat(mail().getHtml()).contains("Désormais avec : Marco");
+    }
+
+    @Then("she reads in the same e-mail when and where it was, and that Marco leads it now")
+    public void moved_and_who_leads_it() {
+        assertThat(mail().getText()).contains("Tuesday 8 January 2030, 18:30–19:30\nParc de Milan\nNow with: Marco\n", "Before: Monday 7 January 2030");
+    }
+
     @When("the same news of Alice's class comes twice")
     public void comes_twice() {
         speakOf("Alice");
@@ -297,7 +325,7 @@ public class NewsSteps {
 
     private static News with(News n, LocalDateTime start, Instant triedAt) {
         var sessions = n.sessions().stream().map(s -> new News.Session(s.id(), s.article(), s.title(), start, start.plusHours(1), s.place(), s.address(),
-                s.before(), s.status(), s.paid(), s.subscription())).toList();
+                s.before(), s.status(), s.paid(), s.subscription(), s.coach())).toList();
         return new News(n.id(), n.kind(), n.client(), n.word(), sessions, n.receivedAt(), triedAt, n.open());
     }
 

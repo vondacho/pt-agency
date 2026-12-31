@@ -19,8 +19,8 @@ import ch.obya.pta.customer.domain.aggregate.News;
  */
 public record NewsTexts(String language, String subject, String what, List<Item> sessions, String note, Word word, String see, String why) {
 
-    /** A session; {@code before}: when and where it was; {@code note}: what is to be known of this one only. */
-    public record Item(String title, String when, String where, String before, String note) {
+    /** A session; {@code before}: when and where it was; {@code coach}: who leads it now, if someone else did; {@code note}: what is to be known of this one only. */
+    public record Item(String title, String when, String where, String before, String coach, String note) {
     }
 
     public record Word(String from, String text) {
@@ -29,6 +29,7 @@ public record NewsTexts(String language, String subject, String what, List<Item>
     /** A language's own words, with what is to be filled in ({@code %s}, {@code %d}). */
     private record Words(Locale locale, String day, String cancelledSubject, String cancelledSubjectMany, String cancelled, String cancelledMany,
                          String movedSubject, String movedSubjectMany, String moved, String movedMany,
+                         String coachSubject, String coachSubjectMany, String coach, String coachMany, String nowWith,
                          String seatedSubject, String seated, String confirmedSubject, String confirmed,
                          String before, String word, String backOnPass, String refunded, String nothingTaken,
                          String notYetConfirmed, String stillWaiting, String cancellableUntil, String tooLate,
@@ -40,6 +41,8 @@ public record NewsTexts(String language, String subject, String what, List<Item>
             "%s has cancelled this session:", "%s has cancelled these sessions:",
             "Changed: %s, %s", "%d sessions changed at %s",
             "%s has changed when or where this session takes place. It is now:", "%s has changed when or where these sessions take place. They are now:",
+            "Another coach: %s, %s", "Another coach for %d sessions at %s",
+            "At %s, someone else will lead this session:", "At %s, someone else will lead these sessions:", "Now with: %s",
             "You have a place: %s, %s", "A place is free at %s, and it is yours:",
             "Confirmed: %s, %s", "Enough people have signed up at %s: your session takes place.",
             "Before: %s", "A word from %s:",
@@ -54,6 +57,8 @@ public record NewsTexts(String language, String subject, String what, List<Item>
             "%s a annulé cette séance :", "%s a annulé ces séances :",
             "Modifiée : %s, %s", "%d séances modifiées chez %s",
             "%s a changé le moment ou le lieu de cette séance. Voici le nouveau :", "%s a changé le moment ou le lieu de ces séances. Voici les nouveaux :",
+            "Changement de coach : %s, %s", "Changement de coach pour %d séances chez %s",
+            "Chez %s, quelqu’un d’autre donnera cette séance :", "Chez %s, quelqu’un d’autre donnera ces séances :", "Désormais avec : %s",
             "Vous avez une place : %s, %s", "Une place s’est libérée chez %s, elle est à vous :",
             "Confirmée : %s, %s", "Il y a assez d’inscriptions chez %s : votre séance a lieu.",
             "Avant : %s", "Un mot de %s :",
@@ -68,6 +73,8 @@ public record NewsTexts(String language, String subject, String what, List<Item>
             "%s hat dieses Training abgesagt:", "%s hat diese Trainings abgesagt:",
             "Geändert: %s, %s", "%d Trainings bei %s geändert",
             "%s hat Zeit oder Ort dieses Trainings geändert. Neu gilt:", "%s hat Zeit oder Ort dieser Trainings geändert. Neu gilt:",
+            "Coachwechsel: %s, %s", "Coachwechsel bei %d Trainings bei %s",
+            "Bei %s leitet jemand anderes dieses Training:", "Bei %s leitet jemand anderes diese Trainings:", "Neu mit: %s",
             "Sie haben einen Platz: %s, %s", "Bei %s ist ein Platz frei geworden, er gehört Ihnen:",
             "Bestätigt: %s, %s", "Bei %s haben sich genug Personen angemeldet: Ihr Training findet statt.",
             "Bisher: %s", "Eine Nachricht von %s:",
@@ -82,6 +89,8 @@ public record NewsTexts(String language, String subject, String what, List<Item>
             "%s ha cancelado esta sesión:", "%s ha cancelado estas sesiones:",
             "Cambio: %s, %s", "%d sesiones cambiadas en %s",
             "%s ha cambiado el momento o el lugar de esta sesión. Ahora es:", "%s ha cambiado el momento o el lugar de estas sesiones. Ahora son:",
+            "Cambio de coach: %s, %s", "Cambio de coach en %d sesiones de %s",
+            "En %s, otra persona dirigirá esta sesión:", "En %s, otra persona dirigirá estas sesiones:", "Ahora con: %s",
             "Tienes plaza: %s, %s", "Ha quedado una plaza libre en %s, y es tuya:",
             "Confirmada: %s, %s", "Ya hay suficientes inscripciones en %s: tu sesión tendrá lugar.",
             "Antes: %s", "Un mensaje de %s:",
@@ -96,6 +105,8 @@ public record NewsTexts(String language, String subject, String what, List<Item>
             "%s cancelou esta sessão:", "%s cancelou estas sessões:",
             "Alterada: %s, %s", "%d sessões alteradas em %s",
             "%s alterou o momento ou o local desta sessão. Agora é:", "%s alterou o momento ou o local destas sessões. Agora são:",
+            "Mudança de coach: %s, %s", "Mudança de coach em %d sessões de %s",
+            "Em %s, outra pessoa vai orientar esta sessão:", "Em %s, outra pessoa vai orientar estas sessões:", "Agora com: %s",
             "Tem um lugar: %s, %s", "Ficou um lugar livre em %s, e é seu:",
             "Confirmada: %s, %s", "Já há inscrições suficientes em %s: a sua sessão realiza-se.",
             "Antes: %s", "Uma mensagem de %s:",
@@ -114,12 +125,14 @@ public record NewsTexts(String language, String subject, String what, List<Item>
         var subject = switch (letter.kind()) {
             case CANCELLED -> many ? w.cancelledSubjectMany.formatted(count, business) : w.cancelledSubject.formatted(first.title(), day);
             case MOVED -> many ? w.movedSubjectMany.formatted(count, business) : w.movedSubject.formatted(first.title(), day);
+            case COACH -> many ? w.coachSubjectMany.formatted(count, business) : w.coachSubject.formatted(first.title(), day);
             case SEATED -> w.seatedSubject.formatted(first.title(), day);
             case CONFIRMED -> w.confirmedSubject.formatted(first.title(), day);
         };
         var what = switch (letter.kind()) {
             case CANCELLED -> many ? w.cancelledMany : w.cancelled;
             case MOVED -> many ? w.movedMany : w.moved;
+            case COACH -> many ? w.coachMany : w.coach;
             case SEATED -> w.seated;
             case CONFIRMED -> w.confirmed;
         };
@@ -129,7 +142,8 @@ public record NewsTexts(String language, String subject, String what, List<Item>
         var items = IntStream.range(0, count).mapToObj(i -> {
             var s = letter.sessions().get(i);
             return new Item(s.title(), when(w, s.now()), where(s.now()),
-                    s.before() == null ? null : w.before.formatted(before(w, s)), common == null ? notes.get(i) : null);
+                    s.before() == null ? null : w.before.formatted(before(w, s)),
+                    s.coach() == null || s.coach().isBlank() ? null : w.nowWith.formatted(s.coach()), common == null ? notes.get(i) : null);
         }).toList();
         return new NewsTexts(w.locale.getLanguage(), subject, what.formatted(business), items, common,
                 letter.word() == null ? null : new Word(w.word.formatted(business), letter.word()), w.see, w.why.formatted(business));

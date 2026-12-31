@@ -85,7 +85,7 @@ Never for the owner, the staff or a coach.
 ## News of a session
 
 A client is told by e-mail when the business cancels or moves a session they are to come to, when they get a seat from the
-waiting list, and when a session waiting for enough people is confirmed.
+waiting list, when a session waiting for enough people is confirmed, and when someone else leads their personal training.
 
 - pta-booking says so (`pta.booking.ClientNews`, a durable consumer of its own, `pta-customer-news`): one message per
   client and action, with all the e-mail needs, since a cancelled session no longer exists.
