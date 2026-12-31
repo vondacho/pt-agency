@@ -59,7 +59,9 @@ operations:
     delay: 0
     dispatcher: GROOVY
     dispatcherRules: |
-      switch (mockRequest.getRequest().getRequestURI()[-2..-1]) {
+      def customer = mockRequest.getRequest().getRequestURI().tokenize("/").last()
+      // by their whole id: scenarios make up clients too, whose ids may end the same
+      switch (customer.startsWith("20000000-0000-0000-0000-0000000000") ? customer[-2..-1] : "") {
         case "0b": return "Who Bob is"
         case "0c": return "Who Hugo is"
         case "0d": return "Who Carla is"
@@ -67,7 +69,7 @@ operations:
         case "10": return "Nobody knows who Emil was"
         case "0f": return "Who Emma is, whose account is closed"
         default:
-          switch (store.get("closed:" + mockRequest.getRequest().getRequestURI().tokenize("/").last())) {
+          switch (store.get("closed:" + customer)) {
             case "CLIENT": return "Who Alice is, who closed her account"
             case "OWNER": return "Who Alice is, whose account the business closed"
             default: return "Alice's address"
