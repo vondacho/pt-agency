@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { ptaRequestHeader } from '../sessions/booking-actions.service';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
 import { MyRewards } from './my-rewards';
 
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setTimeout(r)); };

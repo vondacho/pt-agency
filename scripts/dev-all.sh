@@ -95,7 +95,8 @@ if [ "$node_major" -lt 24 ]; then
   echo "The portals need Node 24 or later (found: $(node -v 2>/dev/null || echo none)): e.g. nvm use" >&2
   exit 1
 fi
-if [ ! -d "$root/node_modules" ]; then
+# a checkout installed before the pages came along has no @angular yet
+if [ ! -d "$root/node_modules/@angular" ]; then
   echo "Installing the portals' packages..."
   (cd "$root" && npm ci)
 fi
@@ -103,8 +104,7 @@ fi
 if [ "${PTA_PORTALS_BUILT:-}" = true ]; then
   for portal in pta-customers-portal pta-backoffice-portal pta-coaches-portal pta-admin-portal; do
     echo "Building $portal's pages, log: $portal/dev.log"
-    (cd "$root" && { [ -d "$portal/webui/node_modules" ] || npm --prefix "$portal/webui" ci; } \
-      && npm run build:webui -w "$portal") > "$root/$portal/dev.log" 2>&1 || { echo "$portal was not built" >&2; exit 1; }
+    (cd "$root" && npm run build:webui -w "$portal") > "$root/$portal/dev.log" 2>&1 || { echo "$portal was not built" >&2; exit 1; }
   done
 fi
 

@@ -5,7 +5,7 @@ import { moment, money, problemDetail } from '../api';
 import { t } from '../i18n/i18n';
 import { AuthService } from '../auth/auth.service';
 import { COUNTRIES, countryName } from '../countries';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { MOST_PAYMENTS, Payment, PaymentsService, PaymentStatus } from './payments.service';
 
 /**

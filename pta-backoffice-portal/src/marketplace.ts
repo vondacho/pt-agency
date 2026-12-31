@@ -1,8 +1,8 @@
 import type { Request, Response, Router } from 'express';
 import {
-  bodyNumber, claim, isStatus, problem, publicUrl, relayDetail, type SignIn, TENANT_HEADER, tenantOf, text, today, uuid,
+  bodyNumber, claim, isStatus, problem, publicUrl, relayDetail, sendFile, type SignIn, TENANT_HEADER, tenantOf, text,
+  today, uuid,
 } from '@pta/portal-kit';
-import { sendFile } from './files.ts';
 import { articleView } from './shop.ts';
 import { compareIgnoringCase, inBusiness, type Json, named, type Services } from './services.ts';
 

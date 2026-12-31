@@ -1,15 +1,15 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { hasStarted } from './schedule';
+import { hasStarted } from '@pta/webui-kit/schedule';
 import { SessionActions } from './session-actions';
 import { availabilityLabel, availabilityOf, Me, shortTime } from './session.model';
 import { cancellationLabel, seatsRules, SessionOverviewService } from './session-overview.model';
-import { briefDay } from './calendar';
+import { briefDay } from '@pta/webui-kit/calendar';
 import { Key, lang, t } from '../i18n/i18n';
 import { titleOf, translated } from '../i18n/translated';
-import { MapToggle } from '../map/map-toggle';
-import type { Pin } from '../map/venue-map';
+import { MapToggle } from '@pta/webui-kit/map/map-toggle';
+import type { Pin } from '@pta/webui-kit/map/venue-map';
 import { price } from '../me/my-space.model';
 
 export type OverviewTab = 'about' | 'place' | 'join';

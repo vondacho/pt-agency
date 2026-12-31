@@ -225,6 +225,8 @@ export const es: Messages = {
   map: {
     label: 'Mapa',
     failed: 'El mapa no se puede mostrar por el momento.',
+    show: 'Mostrar el mapa',
+    hide: 'Ocultar el mapa',
   },
   venues: {
     title: 'Lugares',
@@ -251,8 +253,6 @@ export const es: Messages = {
     noDescription: 'Aún no hay descripción para esta sesión.',
     venue: 'Lugar',
     openMap: 'Abrir el mapa',
-    showMap: 'Mostrar el mapa',
-    hideMap: 'Ocultar el mapa',
     newTab: ' (nueva pestaña)',
     instructor: 'Instructor/a',
     subscription: 'Abono',

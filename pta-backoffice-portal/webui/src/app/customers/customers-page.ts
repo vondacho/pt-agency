@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { CustomerRow, CustomersService } from './customers.service';
 
 /** The customers by name, found by part of their name, e-mail or phone. */

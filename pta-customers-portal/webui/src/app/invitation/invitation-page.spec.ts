@@ -5,7 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { lang, setLang } from '../i18n/i18n';
-import { ptaRequestHeader } from '../sessions/booking-actions.service';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
 import { Me } from '../sessions/session.model';
 import { InvitationNotice } from './invitation-notice';
 import { InvitationPage } from './invitation-page';

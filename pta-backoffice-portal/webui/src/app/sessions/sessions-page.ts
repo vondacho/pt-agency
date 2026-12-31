@@ -3,12 +3,11 @@ import { Router, RouterLink } from '@angular/router';
 
 import { EquipmentService } from '../equipment/equipment.service';
 import { Key, t, tp } from '../i18n/i18n';
-import {
-  addDays, addMonths, isIsoDate, longDay, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, today, weekDays,
-} from './calendar';
+import { addMonths, isIsoDate, longDay, monthLabel, monthWeeks, nowMinutes, periodLabel, shortDay, weekDays } from '@pta/webui-kit/calendar';
+import { addDays, today } from '@pta/webui-kit/dates';
 import { DayView } from './day-view';
 import { MonthView } from './month-view';
-import { axisFor } from './schedule';
+import { axisFor } from '@pta/webui-kit/schedule';
 import { SessionsList } from './sessions-list';
 import { Session, SessionsService } from './sessions.service';
 import { WeekView } from './week-view';

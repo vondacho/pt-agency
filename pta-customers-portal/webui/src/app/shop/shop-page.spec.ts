@@ -4,8 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { CatalogueItem, MySubscriptions } from '../me/my-space.model';
-import { ptaRequestHeader } from '../sessions/booking-actions.service';
-import { addDays, today } from '../sessions/calendar';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
+import { addDays, today } from '@pta/webui-kit/dates';
 import { price } from '../me/my-space.model';
 import { configure, LANGS, setLang } from '../i18n/i18n';
 import { NAVIGATE_AWAY } from './payment.service';

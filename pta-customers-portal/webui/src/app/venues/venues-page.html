@@ -13,7 +13,7 @@
 } @else {
   @if (pins().length > 1) {
     <div class="map">
-      <button type="button" class="toggle" [attr.aria-expanded]="mapShown()" (click)="mapShown.set(!mapShown())">{{ t(mapShown() ? 'overview.hideMap' : 'venues.showAll') }}</button>
+      <button type="button" class="toggle" [attr.aria-expanded]="mapShown()" (click)="mapShown.set(!mapShown())">{{ t(mapShown() ? 'map.hide' : 'venues.showAll') }}</button>
       @if (mapShown()) {
         <pta-venue-map [pins]="pins()" (selected)="select($event)" />
       }

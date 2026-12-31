@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
-import type { Position } from '../map/venue-map';
+import type { Position } from '@pta/webui-kit/map/venue-map';
 
 /** Where sessions take place, as served by `GET /api/venues` (source of truth: pta-booking). */
 export interface Venue {

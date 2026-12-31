@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './auth/auth.service';
 import { configure, lang, LANG_NAMES, languages, multilingual, setLang, t } from './i18n/i18n';
-import { ThemeService } from './theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 
 /**
  * The coach workspace's canvas: a header with the coach's menu, their name, sign-out and the daylight/night switch;

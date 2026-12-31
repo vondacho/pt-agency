@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { Key, locale, t } from '../i18n/i18n';
 import { problemDetail } from '../sessions/booking-actions.service';
-import { ThemeService } from '../theme/theme.service';
+import { ThemeService } from '@pta/webui-kit/theme';
 import { Level, TrainingAnswers, TrainingProfile, TrainingProfileService, TrainingVocabulary } from './training-profile.service';
 
 type Status = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind: 'error'; message: string };

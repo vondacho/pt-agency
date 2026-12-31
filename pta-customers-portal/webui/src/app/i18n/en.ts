@@ -224,6 +224,8 @@ export const en = {
   map: {
     label: 'Map',
     failed: 'The map cannot be shown at the moment.',
+    show: 'Show the map',
+    hide: 'Hide the map',
   },
   venues: {
     title: 'Venues',
@@ -250,8 +252,6 @@ export const en = {
     noDescription: 'No description for this session yet.',
     venue: 'Venue',
     openMap: 'Open map',
-    showMap: 'Show the map',
-    hideMap: 'Hide the map',
     newTab: ' (new tab)',
     instructor: 'Instructor',
     subscription: 'Subscription',

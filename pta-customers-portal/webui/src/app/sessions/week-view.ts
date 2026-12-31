@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 
-import { longDay, shortDay } from './calendar';
-import { Axis, hasStarted, hoursOf, layoutDay, Placed } from './schedule';
+import { longDay, shortDay } from '@pta/webui-kit/calendar';
+import { Axis, hasStarted, hoursOf, layoutDay, Placed } from '@pta/webui-kit/schedule';
 import { availabilityLabel, availabilityOf, participantBookingLabel, Session, shortTime } from './session.model';
 import { t } from '../i18n/i18n';
 import { titleOf } from '../i18n/translated';
@@ -17,7 +17,7 @@ interface DayColumn {
   date: string;
   isToday: boolean;
   isPast: boolean;
-  blocks: Placed[];
+  blocks: Placed<Session>[];
 }
 
 /**

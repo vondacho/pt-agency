@@ -21,7 +21,7 @@
         <address class="venue">
           @if (venue.address) { <span>{{ venue.address }}</span> }
           @if (venue.mapUrl; as link) { <a [href]="link" target="_blank" rel="noopener">{{ t('agenda.openMap') }}</a> }
-          @if (pins().length) { <pta-map-toggle [pins]="pins()" [country]="venue.country" /> }
+          @if (pins().length) { <pta-map-toggle class="beside" [pins]="pins()" [country]="venue.country" /> }
           @if (venue.accessNotes) { <span class="muted access">{{ venue.accessNotes }}</span> }
         </address>
       }

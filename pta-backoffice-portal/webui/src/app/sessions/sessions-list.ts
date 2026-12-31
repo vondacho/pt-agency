@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { day, problemDetail, time } from '../api';
 import { t, tp } from '../i18n/i18n';
-import { SortHeader, Sorting } from '../sort';
+import { SortHeader, Sorting } from '@pta/webui-kit/sort';
 import { Candidate, Instructor, Session, SessionsService } from './sessions.service';
 
 /** A week of sessions as a table, with their seats. Those without an instructor are marked, can be shown alone, and are

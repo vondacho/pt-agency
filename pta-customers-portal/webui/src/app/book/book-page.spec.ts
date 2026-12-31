@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { ptaRequestHeader } from '../sessions/booking-actions.service';
-import { addDays, startOfWeek, today } from '../sessions/calendar';
+import { ptaRequestHeader } from '@pta/webui-kit/api';
+import { addDays, startOfWeek, today } from '@pta/webui-kit/dates';
 import { NAVIGATE_AWAY } from '../shop/payment.service';
 import { BookPage } from './book-page';
 
