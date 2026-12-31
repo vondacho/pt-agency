@@ -1,0 +1,173 @@
+/*
+ * What the site's pages share: a page's title, buttons, links, notices, places being loaded. A page's own styles only
+ * place them, or say what is particular to it.
+ */
+
+.page-header {
+  h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 700;
+  }
+
+  .back + h1 {
+    margin-top: 0.25rem;
+  }
+
+  .lead {
+    max-width: 44rem;
+    margin: 0.35rem 0 0;
+    color: var(--text-secondary);
+  }
+}
+
+/* Back to the page above, over the title */
+.back {
+  font-size: 0.9rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* A button, or a link that looks like one */
+.action {
+  display: inline-block;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  &.is-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  &.is-danger {
+    border-color: var(--caution);
+    color: var(--caution);
+  }
+
+  &.is-link {
+    color: var(--accent);
+  }
+
+  /* in a list or a panel */
+  &.is-small {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* A button that looks like a link */
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Nothing to show, something to know, or something that failed */
+.notice {
+  padding: 1.25rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+
+  a {
+    color: var(--accent);
+  }
+
+  strong {
+    color: var(--text);
+  }
+
+  &.is-error,
+  &.is-warning {
+    border-style: solid;
+    border-color: var(--caution);
+    background: var(--caution-tint);
+    color: var(--text);
+  }
+
+  /* alone in the place of a list */
+  &.is-empty {
+    padding: 1.5rem;
+    text-align: center;
+
+    p {
+      margin: 0.25rem 0;
+    }
+  }
+
+  /* an answer the client is asked for, or its outcome: the text, then what to do */
+  &.is-offer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--accent);
+    background: var(--surface);
+    color: var(--text);
+
+    p {
+      margin: 0;
+      line-height: 1.5;
+    }
+  }
+}
+
+/* What was refused or failed: twice, to win over the colour a page gives its paragraphs */
+.problem.problem {
+  color: var(--caution);
+}
+
+/* Whether what was entered is saved */
+.status {
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  &.is-saved {
+    color: var(--positive);
+  }
+
+  &.is-error {
+    color: var(--caution);
+  }
+}
+
+/* The place of what is being loaded */
+.skeleton {
+  height: 14rem;
+  border-radius: var(--radius);
+  background: var(--track);
+
+  &.is-small {
+    height: 4rem;
+  }
+}

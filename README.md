@@ -45,7 +45,7 @@ account: in each, pta-booking's instructor names their account (the token's subj
 | pta-coaches-portal | Coach workspace (Node server, Angular SPA), for the business's coaches: their day across businesses, who came, availability | 8087 |
 | pta-admin-portal | The platform operator's console (Node server, Angular SPA): businesses (registration, status, sign-in, people and roles), the platform's fees | 8088 |
 | pta-portal-kit | What every portal's server does (a Node package): sign-in, session, the business by host, relays | – |
-| pta-webui-kit | What the portals' pages share (Angular): languages, dates, sorted tables, plannings, maps | – |
+| pta-webui-kit | What the portals' pages share (Angular): languages, dates, sorted tables, plannings, maps, the offices' look | – |
 | pta-tenant | The businesses on the platform: their portals' hosts, offer, currency and brand | 8086 |
 | pta-auth | Sign-in: Zitadel (its chart and setup) and the agency's sign-in pages (pta-login) | 8180 (dev) |
 | pta-booking | Sessions and bookings, source of truth | 8080 |

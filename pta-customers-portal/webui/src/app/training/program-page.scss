@@ -4,18 +4,6 @@
 
 .page-header {
   margin-bottom: 1rem;
-
-  h1 {
-    margin: 0.25rem 0 0;
-    font-size: clamp(1.5rem, 4vw, 2rem);
-    font-weight: 700;
-  }
-}
-
-.back {
-  font-size: 0.9rem;
-  color: var(--accent);
-  text-decoration: none;
 }
 
 .program {
@@ -97,24 +85,3 @@
   }
 }
 
-.action {
-  padding: 0.45rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}

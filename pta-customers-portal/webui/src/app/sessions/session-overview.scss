@@ -250,14 +250,7 @@
 
 .link {
   justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
   font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .bottom {
@@ -274,20 +267,10 @@
   }
 }
 
-.notice {
+.failed {
   display: grid;
   gap: 0.6rem;
   justify-items: start;
-}
-
-.button {
-  padding: 0.4rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
 }
 
 .skeleton {

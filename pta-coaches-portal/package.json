@@ -1,6 +1,6 @@
 {
   "name": "pta-coaches-portal",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "private": true,
   "description": "The coach's workspace: their agenda across businesses, availability, exercise library, programmes and clients' training profiles.",
   "type": "module",
@@ -22,7 +22,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@pta/portal-kit": "0.1.0",
-    "@pta/webui-kit": "0.1.0",
+    "@pta/webui-kit": "0.2.0",
     "express": "^5.1.0",
     "leaflet": "^1.9.4",
     "rxjs": "~7.8.0",
