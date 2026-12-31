@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The files of a business's brand · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../businesses-on-the-platform/index.html">Businesses on the platform</a></li><li><span aria-current="page">The files of a business's brand</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The platform’s console</span></p><h1>The files of a business's brand</h1>
+<p class="about">Fabien sent Olga his logo and his colours.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#several-at-once">Several at once</a></li><li><a href="#one-replaced">One replaced</a></li><li><a href="#one-removed">One removed</a></li><li><a href="#they-cannot-be-read">They cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="several-at-once"><h3><a href="#several-at-once">Several at once</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga adds &quot;logo.svg&quot;, &quot;theme.css&quot; and &quot;holiday.txt&quot; to Fabien Gérard's brand</p></li><li><p><b>Then</b> she reads that logo.svg was added, that theme.css was added, and that holiday.txt was left out</p></li><li><p><b>And</b> the brand has logo.svg and theme.css</p></li></ol></section>
+<section class="scenario" id="one-replaced"><h3><a href="#one-replaced">One replaced</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien Gérard's brand has &quot;logo.svg&quot;</p></li><li><p><b>When</b> Olga adds &quot;logo.svg&quot; to Fabien Gérard's brand</p></li><li><p><b>Then</b> she reads that logo.svg was replaced</p></li><li><p><b>And</b> the brand has logo.svg</p></li></ol></section>
+<section class="scenario" id="one-removed"><h3><a href="#one-removed">One removed</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien Gérard's brand has &quot;logo.svg&quot;</p></li><li><p><b>When</b> Olga removes logo.svg, and is asked whether she really does</p></li><li><p><b>Then</b> the brand still has logo.svg</p></li><li><p><b>When</b> she says so</p></li><li><p><b>Then</b> the brand has no file</p></li></ol></section>
+<section class="scenario" id="they-cannot-be-read"><h3><a href="#they-cannot-be-read">They cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the brand files cannot be read</p></li><li><p><b>When</b> Olga looks at Fabien Gérard's business</p></li><li><p><b>Then</b> she is told that the brand files cannot be read, not that there is none</p></li><li><p><b>When</b> they can be read again, and she asks again</p></li><li><p><b>Then</b> the brand has no file</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-admin-portal/features/businesses/brand-files.feature">pta-admin-portal/features/businesses/brand-files.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A client closes their account · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-client-s-space-and-account/index.html">The client’s space and account</a></li><li><span aria-current="page">A client closes their account</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: bookings</span></p><h1>A client closes their account</h1>
+<p class="about">pta-customer closes it, then tells pta-booking: the client's bookings to come are cancelled. What pays for them is given back as when the client cancels them one by one: until the course's deadline, not after it.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The seats are free again</p><ul><li><a href="#in-time">In time</a></li><li><a href="#the-seat-goes-to-who-was-waiting">The seat goes to who was waiting</a></li><li><a href="#too-late-to-cancel">Too late to cancel</a></li><li><a href="#a-personal-training-paid-online">A personal training paid online</a></li><li><a href="#a-slot-kept-while-he-pays">A slot kept while he pays</a></li><li><a href="#what-is-over-stays">What is over stays</a></li></ul><p>Told twice, or late, it changes nothing more</p><ul><li><a href="#told-twice">Told twice</a></li><li><a href="#told-late-once-she-is-back">Told late, once she is back</a></li></ul><p>The client reads beforehand what is cancelled</p><ul><li><a href="#one-in-time-one-too-late">One in time, one too late</a></li></ul><p>A closed account books nothing</p><ul><li><a href="#a-class">A class</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The seats are free again</h2>
+<section class="scenario" id="in-time"><h3><a href="#in-time">In time</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class with her pass</p></li><li><p><b>When</b> Alice closes her account</p></li><li><p><b>Then</b> she is no longer booked in it</p></li><li><p><b>And</b> her pass gets the session back</p></li><li><p><b>And</b> she is not told of each session: the message of the closing says it</p></li></ol></section>
+<section class="scenario" id="the-seat-goes-to-who-was-waiting"><h3><a href="#the-seat-goes-to-who-was-waiting">The seat goes to who was waiting</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class, which has a single seat</p></li><li><p><b>And</b> Nora is on its waiting list</p></li><li><p><b>When</b> Alice closes her account</p></li><li><p><b>Then</b> Nora is told that she has a seat</p></li></ol></section>
+<section class="scenario" id="too-late-to-cancel"><h3><a href="#too-late-to-cancel">Too late to cancel</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked a class starting in a few minutes with her pass</p></li><li><p><b>And</b> Alice can no longer cancel it herself</p></li><li><p><b>When</b> Alice closes her account</p></li><li><p><b>Then</b> she is no longer booked in it</p></li><li><p><b>And</b> her pass does not get the session back</p></li></ol></section>
+<section class="scenario" id="a-personal-training-paid-online"><h3><a href="#a-personal-training-paid-online">A personal training paid online</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has paid online for his personal training</p></li><li><p><b>When</b> Bob closes his account</p></li><li><p><b>Then</b> Bob's payment is refunded</p></li><li><p><b>And</b> its slot is free again</p></li></ol></section>
+<section class="scenario" id="a-slot-kept-while-he-pays"><h3><a href="#a-slot-kept-while-he-pays">A slot kept while he pays</a></h3>
+<ol class="steps"><li><p><b>Given</b> a slot is kept for Bob while he pays</p></li><li><p><b>When</b> Bob closes his account</p></li><li><p><b>Then</b> its slot is free again</p></li></ol></section>
+<section class="scenario" id="what-is-over-stays"><h3><a href="#what-is-over-stays">What is over stays</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice and Nora have booked today's class with their passes</p></li><li><p><b>When</b> Alice closes her account</p></li><li><p><b>Then</b> she is still booked in it</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Told twice, or late, it changes nothing more</h2>
+<section class="scenario" id="told-twice"><h3><a href="#told-twice">Told twice</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class with her pass</p></li><li><p><b>When</b> Alice closes her account</p></li><li><p><b>And</b> pta-booking is told again</p></li><li><p><b>Then</b> her pass gets the session back</p></li></ol></section>
+<section class="scenario" id="told-late-once-she-is-back"><h3><a href="#told-late-once-she-is-back">Told late, once she is back</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice closed her account yesterday and opened it again</p></li><li><p><b>And</b> Alice has booked Monday's class with her pass</p></li><li><p><b>When</b> pta-booking is told only now of yesterday's closing</p></li><li><p><b>Then</b> she is still booked in it</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The client reads beforehand what is cancelled</h2>
+<section class="scenario" id="one-in-time-one-too-late"><h3><a href="#one-in-time-one-too-late">One in time, one too late</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class with her pass</p></li><li><p><b>And</b> she has booked another one starting in a few minutes</p></li><li><p><b>When</b> she asks what closing her account cancels</p></li><li><p><b>Then</b> she reads both classes, the later one alone giving its session back</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A closed account books nothing</h2>
+<section class="scenario" id="a-class"><h3><a href="#a-class">A class</a></h3>
+<ol class="steps"><li><p><b>Given</b> Emma has closed her account</p></li><li><p><b>When</b> Emma books Monday's class</p></li><li><p><b>Then</b> the booking is refused: her account is closed</p></li><li><p><b>And</b> nobody is booked in the class</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-booking/src/test/resources/features/booking/close-an-account.feature">pta-booking/src/test/resources/features/booking/close-an-account.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

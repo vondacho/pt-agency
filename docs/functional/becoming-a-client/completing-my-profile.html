@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Completing my profile · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../becoming-a-client/index.html">Becoming a client</a></li><li><span aria-current="page">Completing my profile</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>Completing my profile</h1>
+<p class="about">Creating an account and confirming its e-mail happen at the identity provider. The business then needs a few details: with them, whoever signed up is a client. Mila is new; Nora is a client who only ever came to the desk.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>A few details make a new client</p><ul><li><a href="#a-new-client">A new client</a></li><li><a href="#something-is-missing">Something is missing</a></li><li><a href="#an-e-mail-not-confirmed-yet">An e-mail not confirmed yet</a></li></ul><p>Who the business knows by their e-mail is not registered twice</p><ul><li><a href="#already-known-at-the-desk">Already known at the desk</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> A few details make a new client</h2>
+<section class="scenario" id="a-new-client"><h3><a href="#a-new-client">A new client</a></h3>
+<ol class="steps"><li><p><b>Given</b> Mila has just created an account</p></li><li><p><b>When</b> she gives her birth date, her gender and her address</p></li><li><p><b>Then</b> she arrives in My space</p></li></ol></section>
+<section class="scenario" id="something-is-missing"><h3><a href="#something-is-missing">Something is missing</a></h3>
+<ol class="steps"><li><p><b>Given</b> Mila has just created an account</p></li><li><p><b>When</b> she gives her gender and her address, not her birth date</p></li><li><p><b>Then</b> she is asked for her birth date, and is no client yet</p></li></ol></section>
+<section class="scenario" id="an-e-mail-not-confirmed-yet"><h3><a href="#an-e-mail-not-confirmed-yet">An e-mail not confirmed yet</a></h3>
+<ol class="steps"><li><p><b>Given</b> Theo reads the site in French</p></li><li><p><b>And</b> Theo has just created an account, without confirming his e-mail</p></li><li><p><b>When</b> he gives his birth date, his gender and his address</p></li><li><p><b>Then</b> he is told in French to confirm his e-mail first</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Who the business knows by their e-mail is not registered twice</h2>
+<section class="scenario" id="already-known-at-the-desk"><h3><a href="#already-known-at-the-desk">Already known at the desk</a></h3>
+<ol class="steps"><li><p><b>Given</b> Nora has just created an account</p></li><li><p><b>When</b> she gives her birth date, her gender and her address</p></li><li><p><b>Then</b> she finds her Unlimited pass in My space</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/signing-up/complete-my-profile.feature">pta-customers-portal/features/signing-up/complete-my-profile.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

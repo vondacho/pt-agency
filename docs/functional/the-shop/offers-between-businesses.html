@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offers between businesses · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-shop/index.html">The shop</a></li><li><span aria-current="page">Offers between businesses</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: shop</span></p><h1>Offers between businesses</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-product-is-offered-to-businesses">A product is offered to businesses</a></li><li><a href="#offered-to-businesses-only">Offered to businesses only</a></li><li><a href="#what-a-digital-product-holds-is-told-not-given">What a digital product holds is told, not given</a></li><li><a href="#nothing-to-open-yet">Nothing to open yet</a></li><li><a href="#no-longer-on-sale">No longer on sale</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-product-is-offered-to-businesses"><h3><a href="#a-product-is-offered-to-businesses">A product is offered to businesses</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia offers her bottle to businesses at 16 francs</p></li><li><p><b>Then</b> Fabien sees it at 16 francs, sold by Lucia</p></li><li><p><b>But</b> Lucia does not see it among the offers made to her</p></li></ol></section>
+<section class="scenario" id="offered-to-businesses-only"><h3><a href="#offered-to-businesses-only">Offered to businesses only</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia offers a crate of bottles to businesses only</p></li><li><p><b>Then</b> Fabien sees it</p></li><li><p><b>But</b> it is marked as not for her clients</p></li></ol></section>
+<section class="scenario" id="what-a-digital-product-holds-is-told-not-given"><h3><a href="#what-a-digital-product-holds-is-told-not-given">What a digital product holds is told, not given</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia offers a warm-up video to businesses</p></li><li><p><b>Then</b> Fabien sees the video's title, but not its address</p></li></ol></section>
+<section class="scenario" id="nothing-to-open-yet"><h3><a href="#nothing-to-open-yet">Nothing to open yet</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia offers a digital product that holds nothing</p></li><li><p><b>Then</b> Fabien does not see it</p></li></ol></section>
+<section class="scenario" id="no-longer-on-sale"><h3><a href="#no-longer-on-sale">No longer on sale</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia offers a product whose sale has ended</p></li><li><p><b>Then</b> Fabien does not see it</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-shopping/src/test/resources/features/catalogue/offers.feature">pta-shopping/src/test/resources/features/catalogue/offers.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructors come and go · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-team/index.html">The team</a></li><li><span aria-current="page">Instructors come and go</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: bookings</span></p><h1>Instructors come and go</h1>
+<p class="about">A coach is an instructor of each business they work for, with one account on the platform. What they do for a business ends when they leave it; what they did stays.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>Nobody is an instructor twice</p><ul><li><a href="#someone-new">Someone new</a></li><li><a href="#asked-twice">Asked twice</a></li><li><a href="#an-instructor-who-could-not-sign-in-yet">An instructor who could not sign in yet</a></li></ul><p>Who leaves leads nothing more</p><ul><li><a href="#the-sessions-to-come-wait-for-someone-else">The sessions to come wait for someone else</a></li><li><a href="#her-account-opens-nothing-of-the-business-any-more">Her account opens nothing of the business any more</a></li><li><a href="#no-more-appointments-with-her">No more appointments with her</a></li><li><a href="#she-comes-back">She comes back</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> Nobody is an instructor twice</h2>
+<section class="scenario" id="someone-new"><h3><a href="#someone-new">Someone new</a></h3>
+<ol class="steps"><li><p><b>When</b> Nina starts coaching for Fabien</p></li><li><p><b>Then</b> sessions can be given to her</p></li></ol></section>
+<section class="scenario" id="asked-twice"><h3><a href="#asked-twice">Asked twice</a></h3>
+<ol class="steps"><li><p><b>Given</b> Nina coaches for Fabien</p></li><li><p><b>When</b> she is added once more</p></li><li><p><b>Then</b> she is there once</p></li></ol></section>
+<section class="scenario" id="an-instructor-who-could-not-sign-in-yet"><h3><a href="#an-instructor-who-could-not-sign-in-yet">An instructor who could not sign in yet</a></h3>
+<ol class="steps"><li><p><b>Given</b> Tom is an instructor without an account, who leads two sessions to come</p></li><li><p><b>When</b> he is given an account</p></li><li><p><b>Then</b> he still leads them, under his account</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Who leaves leads nothing more</h2>
+<section class="scenario" id="the-sessions-to-come-wait-for-someone-else"><h3><a href="#the-sessions-to-come-wait-for-someone-else">The sessions to come wait for someone else</a></h3>
+<ol class="steps"><li><p><b>Given</b> Nina led yesterday's class, and leads two to come</p></li><li><p><b>When</b> she leaves</p></li><li><p><b>Then</b> her two sessions to come are still planned, with nobody to lead them</p></li><li><p><b>And</b> yesterday's class still names her</p></li><li><p><b>And</b> no session can be given to her any more</p></li></ol></section>
+<section class="scenario" id="her-account-opens-nothing-of-the-business-any-more"><h3><a href="#her-account-opens-nothing-of-the-business-any-more">Her account opens nothing of the business any more</a></h3>
+<ol class="steps"><li><p><b>Given</b> Nina coaches for Fabien and for Lucia</p></li><li><p><b>When</b> she leaves</p></li><li><p><b>Then</b> she only coaches for Lucia</p></li></ol></section>
+<section class="scenario" id="no-more-appointments-with-her"><h3><a href="#no-more-appointments-with-her">No more appointments with her</a></h3>
+<ol class="steps"><li><p><b>Given</b> Nina takes appointments</p></li><li><p><b>When</b> she leaves</p></li><li><p><b>Then</b> no appointment is offered with her</p></li></ol></section>
+<section class="scenario" id="she-comes-back"><h3><a href="#she-comes-back">She comes back</a></h3>
+<ol class="steps"><li><p><b>Given</b> Nina led yesterday's class, and leads two to come</p></li><li><p><b>And</b> she left</p></li><li><p><b>When</b> she starts again</p></li><li><p><b>Then</b> she is there once</p></li><li><p><b>And</b> yesterday's class is hers</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-booking/src/test/resources/features/team/instructors-come-and-go.feature">pta-booking/src/test/resources/features/team/instructors-come-and-go.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

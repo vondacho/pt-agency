@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The operator is told when the backups fail · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../running-the-platform/index.html">Running the platform</a></li><li><span aria-current="page">The operator is told when the backups fail</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The watcher</span></p><h1>The operator is told when the backups fail</h1>
+<p class="about">An extension, for a platform which has them (pta-backup): the rest of the alerts does without.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#no-backup-succeeds">No backup succeeds</a></li><li><a href="#they-succeed-again">They succeed again</a></li><li><a href="#their-job-is-gone">Their job is gone</a></li><li><a href="#the-week">The week</a></li><li><a href="#not-watched">Not watched</a></li></ul></nav>
+<div class="parts"><section class="part"><section class="scenario background"><h3>Before each scenario</h3><ol class="steps"><li><p><b>Given</b> the backups are watched too</p></li></ol></section>
+<section class="scenario" id="no-backup-succeeds"><h3><a href="#no-backup-succeeds">No backup succeeds</a></h3>
+<ol class="steps"><li><p><b>When</b> no backup has succeeded for 7 hours</p></li><li><p><b>Then</b> the operator gets an e-mail and a notification saying so, and what to do</p></li></ol></section>
+<section class="scenario" id="they-succeed-again"><h3><a href="#they-succeed-again">They succeed again</a></h3>
+<ol class="steps"><li><p><b>Given</b> the operator was told that no backup had succeeded</p></li><li><p><b>When</b> a backup succeeds</p></li><li><p><b>Then</b> they are told that the backups succeed again</p></li></ol></section>
+<section class="scenario" id="their-job-is-gone"><h3><a href="#their-job-is-gone">Their job is gone</a></h3>
+<ol class="steps"><li><p><b>When</b> the backups' job is not there for 5 minutes</p></li><li><p><b>Then</b> the operator gets an e-mail and a notification saying so, and what to do</p></li></ol></section>
+<section class="scenario" id="the-week"><h3><a href="#the-week">The week</a></h3>
+<ol class="steps"><li><p><b>When</b> a week has passed</p></li><li><p><b>Then</b> the weekly e-mail also says how many backups were made, and when the last one was</p></li></ol></section>
+<section class="scenario" id="not-watched"><h3><a href="#not-watched">Not watched</a></h3>
+<ol class="steps"><li><p><b>Given</b> the backups are not watched</p></li><li><p><b>When</b> no backup succeeds for 2 days</p></li><li><p><b>Then</b> nobody is told</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-watch/features/watch-the-backups.feature">pta-watch/features/watch-the-backups.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

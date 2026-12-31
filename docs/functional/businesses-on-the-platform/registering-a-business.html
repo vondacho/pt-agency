@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registering a business · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../businesses-on-the-platform/index.html">Businesses on the platform</a></li><li><span aria-current="page">Registering a business</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: businesses</span></p><h1>Registering a business</h1>
+<p class="about">Olga runs the platform. Lucia owns one of its businesses.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-new-business">A new business</a></li><li><a href="#without-more-details">Without more details</a></li><li><a href="#suspended">Suspended</a></li><li><a href="#two-changes-at-the-same-time">Two changes at the same time</a></li><li><a href="#refused">Refused</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-new-business"><h3><a href="#a-new-business">A new business</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga registers &quot;Studio Nord&quot;, paid in euros, speaking German and English</p></li><li><p><b>Then</b> it is open, and its site speaks German first</p></li></ol></section>
+<section class="scenario" id="without-more-details"><h3><a href="#without-more-details">Without more details</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga registers a business by its name only</p></li><li><p><b>Then</b> it is paid in francs and speaks the platform's five languages</p></li></ol></section>
+<section class="scenario" id="suspended"><h3><a href="#suspended">Suspended</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga suspends Lucia's business</p></li><li><p><b>Then</b> the portals are told that it is suspended</p></li></ol></section>
+<section class="scenario" id="two-changes-at-the-same-time"><h3><a href="#two-changes-at-the-same-time">Two changes at the same time</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lucia is rewording her site</p></li><li><p><b>When</b> Olga suspends her business, then Lucia saves</p></li><li><p><b>Then</b> her business is still suspended</p></li><li><p><b>And</b> her new words are kept</p></li></ol></section>
+<section class="scenario" id="refused"><h3><a href="#refused">Refused</a></h3>
+<ol class="steps"><li><p><b>When</b> Olga registers a business with <var>mistake</var></p></li><li><p><b>Then</b> it is refused, and she is told why</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>mistake</th></tr></thead><tbody><tr><td>no name</td></tr><tr><td>a short name that has spaces</td></tr><tr><td>a language the platform does not speak</td></tr><tr><td>a first language that is not one of its own</td></tr><tr><td>a currency that is not a three-letter code</td></tr><tr><td>an empty address among its addresses</td></tr><tr><td>an address that cannot exist, like &quot;a..b&quot;</td></tr><tr><td>a link that is not a web address</td></tr></tbody></table></div></div></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-tenant/src/test/resources/features/registry/registering.feature">pta-tenant/src/test/resources/features/registry/registering.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

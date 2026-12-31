@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My space · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-client-s-space-and-account/index.html">The client’s space and account</a></li><li><span aria-current="page">My space</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>My space</h1>
+<p class="about">What a client has at the business, on one page: their next bookings, their passes, what they paid online.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>A pass tells whether it can still be used</p><ul><li><a href="#a-used-up-card">A used-up card</a></li></ul><p>What cannot be read does not hide the rest</p><ul><li><a href="#a-service-does-not-answer">A service does not answer</a></li></ul><p>The business writes in my language</p><ul><li><a href="#the-site-remembers-my-language-for-its-e-mails">The site remembers my language for its e-mails</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> A pass tells whether it can still be used</h2>
+<section class="scenario" id="a-used-up-card"><h3><a href="#a-used-up-card">A used-up card</a></h3>
+<ol class="steps"><li><p><b>When</b> Carla looks at My space</p></li><li><p><b>Then</b> she reads that her 10-session group card is used up, and can buy another one</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What cannot be read does not hide the rest</h2>
+<section class="scenario" id="a-service-does-not-answer"><h3><a href="#a-service-does-not-answer">A service does not answer</a></h3>
+<ol class="steps"><li><p><b>Given</b> the payments cannot be read</p></li><li><p><b>When</b> Alice looks at My space</p></li><li><p><b>Then</b> she sees her next bookings and her Unlimited pass</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The business writes in my language</h2>
+<section class="scenario" id="the-site-remembers-my-language-for-its-e-mails"><h3><a href="#the-site-remembers-my-language-for-its-e-mails">The site remembers my language for its e-mails</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice looks at My space</p></li><li><p><b>And</b> she switches the site to German</p></li><li><p><b>Then</b> the business writes to her in German from now on</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/space/my-space.feature">pta-customers-portal/features/space/my-space.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

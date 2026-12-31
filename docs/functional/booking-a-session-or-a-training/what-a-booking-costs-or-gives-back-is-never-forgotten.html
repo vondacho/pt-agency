@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a booking costs or gives back is never forgotten · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../booking-a-session-or-a-training/index.html">Booking a session or a training</a></li><li><span aria-current="page">What a booking costs or gives back is never forgotten</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: bookings</span></p><h1>What a booking costs or gives back is never forgotten</h1>
+<p class="about">The other services take a session from a pass, or give it back, once they are told. pta-booking can stop at any moment: a new version is deployed, a machine fails. What it has saved is told all the same.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>What is saved is told, even after an interruption</p><ul><li><a href="#interrupted-just-after-a-cancellation">Interrupted just after a cancellation</a></li><li><a href="#interrupted-just-after-a-booking">Interrupted just after a booking</a></li></ul><p>What is not saved is not told</p><ul><li><a href="#the-class-was-changed-meanwhile">The class was changed meanwhile</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> What is saved is told, even after an interruption</h2>
+<section class="scenario" id="interrupted-just-after-a-cancellation"><h3><a href="#interrupted-just-after-a-cancellation">Interrupted just after a cancellation</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class with her pass</p></li><li><p><b>And</b> the service stops as soon as it has cancelled a session</p></li><li><p><b>When</b> the business cancels Monday's class</p></li><li><p><b>And</b> the service is back</p></li><li><p><b>Then</b> Alice gets her session back on her pass, once</p></li></ol></section>
+<section class="scenario" id="interrupted-just-after-a-booking"><h3><a href="#interrupted-just-after-a-booking">Interrupted just after a booking</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice holds a pass</p></li><li><p><b>And</b> the service stops as soon as it has booked a session</p></li><li><p><b>When</b> Alice books Monday's class</p></li><li><p><b>And</b> the service is back</p></li><li><p><b>Then</b> the class is taken from her pass, once</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What is not saved is not told</h2>
+<section class="scenario" id="the-class-was-changed-meanwhile"><h3><a href="#the-class-was-changed-meanwhile">The class was changed meanwhile</a></h3>
+<ol class="steps"><li><p><b>Given</b> Monday's class is being changed by someone else</p></li><li><p><b>When</b> Alice books it at that moment and is refused</p></li><li><p><b>Then</b> nothing is taken from her pass</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-booking/src/test/resources/features/booking/nothing-is-forgotten.feature">pta-booking/src/test/resources/features/booking/nothing-is-forgotten.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paying for a gift · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">Paying for a gift</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: payments</span></p><h1>Paying for a gift</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#the-link-leaves-once-it-is-paid">The link leaves once it is paid</a></li><li><a href="#only-the-giver-pays-for-it">Only the giver pays for it</a></li><li><a href="#the-gift-was-cancelled-meanwhile">The gift was cancelled meanwhile</a></li><li><a href="#the-owner-takes-back-a-gift-not-used-yet">The owner takes back a gift not used yet</a></li><li><a href="#a-gift-already-used-stays-paid">A gift already used stays paid</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="the-link-leaves-once-it-is-paid"><h3><a href="#the-link-leaves-once-it-is-paid">The link leaves once it is paid</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for a pass offered to Nora</p></li><li><p><b>Then</b> Nora's link has not left</p></li><li><p><b>When</b> Alice's payment is received</p></li><li><p><b>Then</b> Nora's link leaves, once</p></li></ol></section>
+<section class="scenario" id="only-the-giver-pays-for-it"><h3><a href="#only-the-giver-pays-for-it">Only the giver pays for it</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice offers a pass to Nora</p></li><li><p><b>When</b> Bob wants to pay for it</p></li><li><p><b>Then</b> he is told there is no such gift</p></li></ol></section>
+<section class="scenario" id="the-gift-was-cancelled-meanwhile"><h3><a href="#the-gift-was-cancelled-meanwhile">The gift was cancelled meanwhile</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for a pass offered to Nora</p></li><li><p><b>But</b> the gift was cancelled</p></li><li><p><b>When</b> Alice's payment is received</p></li><li><p><b>Then</b> her payment is refunded</p></li></ol></section>
+<section class="scenario" id="the-owner-takes-back-a-gift-not-used-yet"><h3><a href="#the-owner-takes-back-a-gift-not-used-yet">The owner takes back a gift not used yet</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice paid for a pass offered to Nora</p></li><li><p><b>When</b> the owner takes it back</p></li><li><p><b>Then</b> the gift is cancelled</p></li><li><p><b>And</b> Alice's payment is refunded</p></li></ol></section>
+<section class="scenario" id="a-gift-already-used-stays-paid"><h3><a href="#a-gift-already-used-stays-paid">A gift already used stays paid</a></h3>
+<ol class="steps"><li><p><b>Given</b> Nora used the pass Alice paid for</p></li><li><p><b>When</b> the owner wants to take it back</p></li><li><p><b>Then</b> it is refused, as it was used</p></li><li><p><b>And</b> Alice's payment is not refunded</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-invoicing/src/test/resources/features/payments/gifts.feature">pta-invoicing/src/test/resources/features/payments/gifts.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

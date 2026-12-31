@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forgetting who left long ago · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-client-s-space-and-account/index.html">The client’s space and account</a></li><li><span aria-current="page">Forgetting who left long ago</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>Forgetting who left long ago</h1>
+<p class="about">Two years after an account was closed, unless it was opened again, everything that tells who the client was is erased: their name, birth date, address, e-mail, phone and notes, and their name on what they offered. What they bought stays, as nobody's: the business's figures do not change.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul></ul><p>Two years, not a day less</p><ul><li><a href="#two-years-later">Two years later</a></li><li><a href="#a-day-too-soon">A day too soon</a></li><li><a href="#she-came-back-meanwhile">She came back meanwhile</a></li><li><a href="#pta-booking-does-not-answer-that-day">pta-booking does not answer that day</a></li></ul><p>There is no way back</p><ul><li><a href="#the-account-is-nobody-s">The account is nobody's</a></li><li><a href="#she-comes-back-as-someone-new">She comes back as someone new</a></li><li><a href="#something-still-comes-for-her-pass">Something still comes for her pass</a></li></ul></nav>
+<div class="parts"><section class="part"><section class="scenario background"><h3>Before each scenario</h3><ol class="steps"><li><p><b>Given</b> Alice Quenouille is a client, with 6 sessions left on her pass</p></li><li><p><b>And</b> she offered Carol a pass, with the words &quot;From your friend Quenouille&quot;</p></li><li><p><b>And</b> she invited Dora</p></li><li><p><b>And</b> she received a pass from Bob, with the words &quot;For you, dear Quenouille&quot;</p></li></ol></section>
+</section>
+<section class="part"><h2><span>Rule</span> Two years, not a day less</h2>
+<section class="scenario" id="two-years-later"><h3><a href="#two-years-later">Two years later</a></h3>
+<ol class="steps"><li><p><b>Given</b> she closed her account two years ago</p></li><li><p><b>When</b> the business forgets its former clients</p></li><li><p><b>Then</b> nothing it keeps says who she was</p></li><li><p><b>And</b> the business still counts her, without a name, and her pass</p></li><li><p><b>And</b> pta-booking and pta-training have been told to forget her</p></li></ol></section>
+<section class="scenario" id="a-day-too-soon"><h3><a href="#a-day-too-soon">A day too soon</a></h3>
+<ol class="steps"><li><p><b>Given</b> she closed her account two years ago, but for a day</p></li><li><p><b>When</b> the business forgets its former clients</p></li><li><p><b>Then</b> it still knows who she was</p></li></ol></section>
+<section class="scenario" id="she-came-back-meanwhile"><h3><a href="#she-came-back-meanwhile">She came back meanwhile</a></h3>
+<ol class="steps"><li><p><b>Given</b> she closed her account two years ago, and opened it again since</p></li><li><p><b>When</b> the business forgets its former clients</p></li><li><p><b>Then</b> it still knows who she was</p></li><li><p><b>And</b> she can book with her pass again</p></li></ol></section>
+<section class="scenario" id="pta-booking-does-not-answer-that-day"><h3><a href="#pta-booking-does-not-answer-that-day">pta-booking does not answer that day</a></h3>
+<ol class="steps"><li><p><b>Given</b> she closed her account two years ago</p></li><li><p><b>And</b> pta-booking does not answer</p></li><li><p><b>When</b> the business forgets its former clients</p></li><li><p><b>Then</b> nothing it keeps says who she was</p></li><li><p><b>And</b> pta-booking is still to be told</p></li><li><p><b>When</b> pta-booking answers the next day</p></li><li><p><b>Then</b> pta-booking and pta-training have been told to forget her</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> There is no way back</h2>
+<section class="scenario" id="the-account-is-nobody-s"><h3><a href="#the-account-is-nobody-s">The account is nobody's</a></h3>
+<ol class="steps"><li><p><b>Given</b> she was forgotten</p></li><li><p><b>When</b> the owner opens it again</p></li><li><p><b>Then</b> it is refused, as nobody is known by it any more</p></li><li><p><b>When</b> the owner writes a name on it</p></li><li><p><b>Then</b> it is refused, as nobody is known by it any more</p></li></ol></section>
+<section class="scenario" id="she-comes-back-as-someone-new"><h3><a href="#she-comes-back-as-someone-new">She comes back as someone new</a></h3>
+<ol class="steps"><li><p><b>Given</b> she was forgotten</p></li><li><p><b>When</b> she signs up again</p></li><li><p><b>Then</b> she is a new client, with the same name and e-mail address</p></li><li><p><b>And</b> she may buy the trial, as anyone new</p></li></ol></section>
+<section class="scenario" id="something-still-comes-for-her-pass"><h3><a href="#something-still-comes-for-her-pass">Something still comes for her pass</a></h3>
+<ol class="steps"><li><p><b>Given</b> her booking for Monday's class is confirmed</p></li><li><p><b>And</b> she was forgotten</p></li><li><p><b>When</b> the business cancels the class</p></li><li><p><b>Then</b> the business still counts her, without a name, and her pass with 6 sessions</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/accounts/erase-a-former-client.feature">pta-customer/src/test/resources/features/accounts/erase-a-former-client.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

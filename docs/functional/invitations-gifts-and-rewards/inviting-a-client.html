@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inviting a client · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">Inviting a client</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The coach’s workspace</span></p><h1>Inviting a client</h1>
+<p class="about">A coach invites people by e-mail to become clients, a few a year: their link gives a free session, once registered.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#inviting">Inviting</a></li><li><a href="#someone-who-is-a-client-already">Someone who is a client already</a></li><li><a href="#none-left-this-year">None left this year</a></li><li><a href="#cancelling-it">Cancelling it</a></li><li><a href="#someone-who-registered">Someone who registered</a></li><li><a href="#not-open-yet">Not open yet</a></li><li><a href="#they-cannot-be-read">They cannot be read</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="inviting"><h3><a href="#inviting">Inviting</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco is looking at his invitations, and may invite 4 more people this year</p></li><li><p><b>When</b> he invites pia@example.ch, in German</p></li><li><p><b>Then</b> he reads that the invitation is sent</p></li><li><p><b>And</b> it waits for an answer, and he may invite 3 more people this year</p></li><li><p><b>And</b> the invitation is in German</p></li></ol></section>
+<section class="scenario" id="someone-who-is-a-client-already"><h3><a href="#someone-who-is-a-client-already">Someone who is a client already</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco reads in <var>language</var></p></li><li><p><b>When</b> he invites julien@example.ch</p></li><li><p><b>Then</b> he is told &quot;<var>refusal</var>&quot;</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>language</th><th>refusal</th></tr></thead><tbody><tr><td>English</td><td>This address belongs to a client already.</td></tr><tr><td>French</td><td>Cette adresse est déjà celle d’un client.</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="none-left-this-year"><h3><a href="#none-left-this-year">None left this year</a></h3>
+<ol class="steps"><li><p><b>When</b> Léa looks at her invitations</p></li><li><p><b>Then</b> she is told that she has none left this year</p></li><li><p><b>When</b> she sends Nina's invitation again</p></li><li><p><b>Then</b> she reads that a new link left for nina@example.ch</p></li></ol></section>
+<section class="scenario" id="cancelling-it"><h3><a href="#cancelling-it">Cancelling it</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco invited pia@example.ch</p></li><li><p><b>When</b> he cancels the invitation</p></li><li><p><b>Then</b> he reads that its link no longer works</p></li></ol></section>
+<section class="scenario" id="someone-who-registered"><h3><a href="#someone-who-registered">Someone who registered</a></h3>
+<ol class="steps"><li><p><b>When</b> Marco looks at his invitations</p></li><li><p><b>Then</b> he sees that Julien Favre registered</p></li></ol></section>
+<section class="scenario" id="not-open-yet"><h3><a href="#not-open-yet">Not open yet</a></h3>
+<ol class="steps"><li><p><b>When</b> Léa looks at her invitations to Lucia's</p></li><li><p><b>Then</b> she is told that the owner first chooses the sessions to offer</p></li></ol></section>
+<section class="scenario" id="they-cannot-be-read"><h3><a href="#they-cannot-be-read">They cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> the invitations cannot be read</p></li><li><p><b>When</b> Marco looks at his invitations</p></li><li><p><b>Then</b> he is told that the invitations are temporarily unavailable</p></li><li><p><b>When</b> they can be read again, and he tries again</p></li><li><p><b>Then</b> he sees that Julien Favre registered</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-coaches-portal/features/friends/invite-a-client.feature">pta-coaches-portal/features/friends/invite-a-client.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

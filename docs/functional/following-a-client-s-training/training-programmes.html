@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training programmes · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../following-a-client-s-training/index.html">Following a client’s training</a></li><li><span aria-current="page">Training programmes</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: training</span></p><h1>Training programmes</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#followed-once-assigned">Followed once assigned</a></li><li><a href="#assigned-as-soon-as-it-is-written">Assigned as soon as it is written</a></li><li><a href="#from-a-template">From a template</a></li><li><a href="#an-exercise-is-gone">An exercise is gone</a></li><li><a href="#archived-although-an-exercise-is-gone">Archived although an exercise is gone</a></li><li><a href="#only-the-library-s-exercises">Only the library's exercises</a></li><li><a href="#bought-in-the-shop">Bought in the shop</a></li><li><a href="#nothing-left-to-follow">Nothing left to follow</a></li><li><a href="#two-years-after-she-left">Two years after she left</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="followed-once-assigned"><h3><a href="#followed-once-assigned">Followed once assigned</a></h3>
+<ol class="steps"><li><p><b>Given</b> Lea has drafted a programme for Camille</p></li><li><p><b>Then</b> Camille does not see it</p></li><li><p><b>When</b> Lea assigns it</p></li><li><p><b>Then</b> Camille follows it, with its exercises</p></li></ol></section>
+<section class="scenario" id="assigned-as-soon-as-it-is-written"><h3><a href="#assigned-as-soon-as-it-is-written">Assigned as soon as it is written</a></h3>
+<ol class="steps"><li><p><b>When</b> Lea writes a programme for Camille and assigns it at once</p></li><li><p><b>Then</b> Camille follows it, with its exercises</p></li></ol></section>
+<section class="scenario" id="from-a-template"><h3><a href="#from-a-template">From a template</a></h3>
+<ol class="steps"><li><p><b>When</b> Lea copies a template for Camille</p></li><li><p><b>Then</b> Camille has a draft of her own, and the template is unchanged</p></li></ol></section>
+<section class="scenario" id="an-exercise-is-gone"><h3><a href="#an-exercise-is-gone">An exercise is gone</a></h3>
+<ol class="steps"><li><p><b>Given</b> Camille follows a programme</p></li><li><p><b>When</b> Lea removes one of its exercises from the library</p></li><li><p><b>Then</b> Camille still follows it, without that exercise</p></li></ol></section>
+<section class="scenario" id="archived-although-an-exercise-is-gone"><h3><a href="#archived-although-an-exercise-is-gone">Archived although an exercise is gone</a></h3>
+<ol class="steps"><li><p><b>Given</b> one exercise of Camille's programme is gone from the library</p></li><li><p><b>When</b> Lea archives the programme</p></li><li><p><b>Then</b> it is archived</p></li></ol></section>
+<section class="scenario" id="only-the-library-s-exercises"><h3><a href="#only-the-library-s-exercises">Only the library's exercises</a></h3>
+<ol class="steps"><li><p><b>When</b> Lea adds an exercise of Fabien's to a programme</p></li><li><p><b>Then</b> it is refused</p></li></ol></section>
+<section class="scenario" id="bought-in-the-shop"><h3><a href="#bought-in-the-shop">Bought in the shop</a></h3>
+<ol class="steps"><li><p><b>When</b> Camille buys the template &quot;Dance fit&quot;</p></li><li><p><b>Then</b> she follows her own copy from today</p></li><li><p><b>And</b> hearing of the same payment twice gives her one copy only</p></li></ol></section>
+<section class="scenario" id="nothing-left-to-follow"><h3><a href="#nothing-left-to-follow">Nothing left to follow</a></h3>
+<ol class="steps"><li><p><b>Given</b> every exercise of a template is gone from the library</p></li><li><p><b>When</b> Camille's payment for it arrives</p></li><li><p><b>Then</b> it is refused for good, so that the payment is refunded</p></li></ol></section>
+<section class="scenario" id="two-years-after-she-left"><h3><a href="#two-years-after-she-left">Two years after she left</a></h3>
+<ol class="steps"><li><p><b>Given</b> Camille follows a programme</p></li><li><p><b>And</b> so does another client of Lucia's</p></li><li><p><b>When</b> pta-training is told that Camille is to be forgotten</p></li><li><p><b>Then</b> nothing written for her is left</p></li><li><p><b>And</b> the other client still follows theirs</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-training/src/test/resources/features/clients/programmes.feature">pta-training/src/test/resources/features/clients/programmes.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

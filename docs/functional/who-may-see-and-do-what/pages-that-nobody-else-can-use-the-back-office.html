@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pages that nobody else can use · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../who-may-see-and-do-what/index.html">Who may see and do what</a></li><li><span aria-current="page">Pages that nobody else can use</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The back office</span></p><h1>Pages that nobody else can use</h1>
+<p class="about">The pages show and run their own things only.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#another-site-shows-the-page-inside-its-own">Another site shows the page inside its own</a></li><li><a href="#a-script-that-is-not-the-portal-s">A script that is not the portal's</a></li><li><a href="#the-page-works-as-before">The page works as before</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="another-site-shows-the-page-inside-its-own"><h3><a href="#another-site-shows-the-page-inside-its-own">Another site shows the page inside its own</a></h3>
+<ol class="steps"><li><p><b>When</b> another site shows Fabien Gérard's back office inside its own page, to Fabien</p></li><li><p><b>Then</b> the browser shows nothing of it there</p></li></ol></section>
+<section class="scenario" id="a-script-that-is-not-the-portal-s"><h3><a href="#a-script-that-is-not-the-portal-s">A script that is not the portal's</a></h3>
+<ol class="steps"><li><p><b>Given</b> a script was slipped into the page Fabien opens</p></li><li><p><b>Then</b> the browser does not run it</p></li></ol></section>
+<section class="scenario" id="the-page-works-as-before"><h3><a href="#the-page-works-as-before">The page works as before</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien, who chose the dark mode, opens the page</p></li><li><p><b>Then</b> the page is dark, and drawn with its own styles</p></li><li><p><b>And</b> the browser refused nothing it needs</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backoffice-portal/features/pages/protected-pages.feature">pta-backoffice-portal/features/pages/protected-pages.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

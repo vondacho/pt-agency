@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clients are told when their session changes · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../changing-or-cancelling-a-session/index.html">Changing or cancelling a session</a></li><li><span aria-current="page">Clients are told when their session changes</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: bookings</span></p><h1>Clients are told when their session changes</h1>
+<p class="about">pta-booking says who is to be told what; pta-customer writes the e-mail, in the client's language.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The business cancels</p><ul><li><a href="#everyone-who-was-to-come-is-told-with-a-word-from-the-business">Everyone who was to come is told, with a word from the business</a></li><li><a href="#paid-online">Paid online</a></li><li><a href="#the-rest-of-a-series">The rest of a series</a></li><li><a href="#a-class-already-given">A class already given</a></li><li><a href="#what-the-business-cannot-write">What the business cannot write</a></li><li><a href="#the-service-stops-halfway">The service stops halfway</a></li></ul><p>The business moves a session</p><ul><li><a href="#what-makes-the-client-come-elsewhere-or-at-another-time">What makes the client come elsewhere, or at another time</a></li><li><a href="#the-rest-of-a-series-2">The rest of a series</a></li><li><a href="#anything-else">Anything else</a></li></ul><p>A seat, or enough people</p><ul><li><a href="#a-seat-from-the-waiting-list">A seat from the waiting list</a></li><li><a href="#the-business-adds-a-seat">The business adds a seat</a></li><li><a href="#the-class-is-confirmed">The class is confirmed</a></li><li><a href="#a-seat-but-not-enough-people-yet">A seat, but not enough people yet</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The business cancels</h2>
+<section class="scenario" id="everyone-who-was-to-come-is-told-with-a-word-from-the-business"><h3><a href="#everyone-who-was-to-come-is-told-with-a-word-from-the-business">Everyone who was to come is told, with a word from the business</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class, which has a single seat</p></li><li><p><b>And</b> Nora is on its waiting list</p></li><li><p><b>When</b> the business cancels Monday's class, saying &quot;Léa is ill, sorry!&quot;</p></li><li><p><b>Then</b> Alice is told that it is cancelled and that her session is back on her pass</p></li><li><p><b>And</b> Nora is told that it is cancelled, and that nothing was charged</p></li><li><p><b>And</b> both read &quot;Léa is ill, sorry!&quot;</p></li></ol></section>
+<section class="scenario" id="paid-online"><h3><a href="#paid-online">Paid online</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has paid online for his personal training</p></li><li><p><b>When</b> the business cancels his personal training</p></li><li><p><b>Then</b> Bob is told that it is cancelled and that his payment is being refunded</p></li></ol></section>
+<section class="scenario" id="the-rest-of-a-series"><h3><a href="#the-rest-of-a-series">The rest of a series</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked the next three classes of a weekly series</p></li><li><p><b>When</b> the business cancels the second one and those after</p></li><li><p><b>Then</b> Alice is told once, of both classes</p></li></ol></section>
+<section class="scenario" id="a-class-already-given"><h3><a href="#a-class-already-given">A class already given</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice and Nora have booked today's class with their passes</p></li><li><p><b>When</b> the business cancels today's class</p></li><li><p><b>Then</b> nobody is told</p></li></ol></section>
+<section class="scenario" id="what-the-business-cannot-write"><h3><a href="#what-the-business-cannot-write">What the business cannot write</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class with her pass</p></li><li><p><b>When</b> the business cancels Monday's class with a word <var>that</var></p></li><li><p><b>Then</b> the word is refused, and the class is still planned</p></li><li><p><b>And</b> nobody is told</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>that</th></tr></thead><tbody><tr><td>holding a link</td></tr><tr><td>that is too long</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="the-service-stops-halfway"><h3><a href="#the-service-stops-halfway">The service stops halfway</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class with her pass</p></li><li><p><b>And</b> the service stops as soon as it has cancelled a session</p></li><li><p><b>When</b> the business cancels Monday's class, saying &quot;Léa is ill, sorry!&quot;</p></li><li><p><b>And</b> the service is back</p></li><li><p><b>Then</b> Alice is told that it is cancelled and that her session is back on her pass</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> The business moves a session</h2>
+<section class="scenario" id="what-makes-the-client-come-elsewhere-or-at-another-time"><h3><a href="#what-makes-the-client-come-elsewhere-or-at-another-time">What makes the client come elsewhere, or at another time</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class at the studio, in room 1</p></li><li><p><b>When</b> the business changes its <var>what</var>, saying &quot;See you there!&quot;</p></li><li><p><b>Then</b> Alice is told what it was and what it is now</p></li><li><p><b>And</b> she reads &quot;See you there!&quot;</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>what</th></tr></thead><tbody><tr><td>day</td></tr><tr><td>time</td></tr><tr><td>venue</td></tr><tr><td>room</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="the-rest-of-a-series-2"><h3><a href="#the-rest-of-a-series-2">The rest of a series</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked the next three classes of a weekly series</p></li><li><p><b>When</b> the business moves the second one and those after to 20:00</p></li><li><p><b>Then</b> Alice is told once, of both classes moved</p></li></ol></section>
+<section class="scenario" id="anything-else"><h3><a href="#anything-else">Anything else</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class at the studio, in room 1</p></li><li><p><b>When</b> the business changes its title, its note, its coach and its number of seats</p></li><li><p><b>Then</b> nobody is told</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A seat, or enough people</h2>
+<section class="scenario" id="a-seat-from-the-waiting-list"><h3><a href="#a-seat-from-the-waiting-list">A seat from the waiting list</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class, which has a single seat</p></li><li><p><b>And</b> Nora is on its waiting list</p></li><li><p><b>When</b> Alice cancels her booking</p></li><li><p><b>Then</b> Nora is told that she has a seat</p></li><li><p><b>And</b> Alice is not told: she did it herself</p></li></ol></section>
+<section class="scenario" id="the-business-adds-a-seat"><h3><a href="#the-business-adds-a-seat">The business adds a seat</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class, which has a single seat</p></li><li><p><b>And</b> Nora is on its waiting list</p></li><li><p><b>When</b> the business adds a seat to it</p></li><li><p><b>Then</b> Nora is told that she has a seat</p></li><li><p><b>And</b> Alice is not told: nothing changed for her</p></li></ol></section>
+<section class="scenario" id="the-class-is-confirmed"><h3><a href="#the-class-is-confirmed">The class is confirmed</a></h3>
+<ol class="steps"><li><p><b>Given</b> Monday's class takes place from two participants, and Alice is pre-booked</p></li><li><p><b>When</b> Nora books it</p></li><li><p><b>Then</b> Alice is told that it takes place</p></li><li><p><b>And</b> Nora is not told: she reads it on her screen</p></li></ol></section>
+<section class="scenario" id="a-seat-but-not-enough-people-yet"><h3><a href="#a-seat-but-not-enough-people-yet">A seat, but not enough people yet</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked Monday's class, which has a single seat</p></li><li><p><b>And</b> Nora is on its waiting list</p></li><li><p><b>When</b> the business makes it a class of ten seats, which takes place from three participants</p></li><li><p><b>Then</b> Nora is told that she has a seat, and that the class is still to be confirmed</p></li><li><p><b>And</b> Alice is not told: nothing changed for her</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-booking/src/test/resources/features/booking/clients-are-told.feature">pta-booking/src/test/resources/features/booking/clients-are-told.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

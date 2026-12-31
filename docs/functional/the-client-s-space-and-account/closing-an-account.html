@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closing an account · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-client-s-space-and-account/index.html">The client’s space and account</a></li><li><span aria-current="page">Closing an account</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>Closing an account</h1>
+<p class="about">A client leaves the business, or the owner closes their account. It is closed at once; pta-booking cancels their sessions to come (its own scenarios tell how) and pta-training erases their health answers.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The client knows what they lose before closing</p><ul><li><a href="#alice-still-has-bookings-a-pass-and-an-invitation">Alice still has bookings, a pass and an invitation</a></li><li><a href="#her-subscription-is-unlimited">Her subscription is unlimited</a></li><li><a href="#the-planning-does-not-answer">The planning does not answer</a></li><li><a href="#the-planning-keeps-her-waiting">The planning keeps her waiting</a></li></ul><p>Closed at once, the rest as soon as possible</p><ul><li><a href="#the-planning-keeps-her-waiting-while-she-closes-it">The planning keeps her waiting while she closes it</a></li><li><a href="#alice-closes-her-account">Alice closes her account</a></li><li><a href="#the-planning-does-not-answer-yet">The planning does not answer yet</a></li><li><a href="#she-came-back-before-the-planning-answered">She came back before the planning answered</a></li><li><a href="#the-mail-server-is-down">The mail server is down</a></li><li><a href="#closed-twice">Closed twice</a></li></ul><p>A closed account does nothing</p><ul><li><a href="#refused">Refused</a></li><li><a href="#what-she-waited-for-is-not-waited-for-any-more">What she waited for is not waited for any more</a></li><li><a href="#she-was-paying">She was paying</a></li><li><a href="#the-people-she-invited">The people she invited</a></li><li><a href="#the-pass-she-offered">The pass she offered</a></li></ul><p>Who closed it decides who opens it again</p><ul><li><a href="#closed-by-herself">Closed by herself</a></li><li><a href="#closed-by-the-owner">Closed by the owner</a></li></ul><p>One e-mail tells them</p><ul><li><a href="#closed-by-herself-2">Closed by herself</a></li><li><a href="#closed-by-the-owner-in-her-language">Closed by the owner, in her language</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The client knows what they lose before closing</h2>
+<section class="scenario" id="alice-still-has-bookings-a-pass-and-an-invitation"><h3><a href="#alice-still-has-bookings-a-pass-and-an-invitation">Alice still has bookings, a pass and an invitation</a></h3>
+<ol class="steps"><li><p><b>Given</b> clients may invite</p></li><li><p><b>And</b> Alice invited Carol</p></li><li><p><b>And</b> she has 6 sessions left on a pass, and two sessions booked</p></li><li><p><b>When</b> she wants to close her account</p></li><li><p><b>Then</b> she reads that one session is too late to cancel, and that the other goes back on her pass</p></li><li><p><b>And</b> she reads that her pass and her invitation are of no use any more</p></li><li><p><b>And</b> she reads that her name is kept for two years</p></li><li><p><b>And</b> nothing is closed until she confirms</p></li></ol></section>
+<section class="scenario" id="her-subscription-is-unlimited"><h3><a href="#her-subscription-is-unlimited">Her subscription is unlimited</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has a yearly subscription</p></li><li><p><b>When</b> she wants to close her account</p></li><li><p><b>Then</b> she reads which sessions are cancelled, not that something is given back</p></li></ol></section>
+<section class="scenario" id="the-planning-does-not-answer"><h3><a href="#the-planning-does-not-answer">The planning does not answer</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> pta-booking does not answer</p></li><li><p><b>When</b> she wants to close her account</p></li><li><p><b>Then</b> she reads that her pass is of no use any more, and that her sessions are not known</p></li></ol></section>
+<section class="scenario" id="the-planning-keeps-her-waiting"><h3><a href="#the-planning-keeps-her-waiting">The planning keeps her waiting</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> pta-booking keeps everyone waiting</p></li><li><p><b>When</b> she wants to close her account</p></li><li><p><b>Then</b> she reads that her pass is of no use any more, and that her sessions are not known</p></li><li><p><b>And</b> she did not wait more than 6 seconds</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Closed at once, the rest as soon as possible</h2>
+<section class="scenario" id="the-planning-keeps-her-waiting-while-she-closes-it"><h3><a href="#the-planning-keeps-her-waiting-while-she-closes-it">The planning keeps her waiting while she closes it</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> pta-booking keeps everyone waiting</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>Then</b> it is closed</p></li><li><p><b>And</b> she did not wait more than 6 seconds</p></li></ol></section>
+<section class="scenario" id="alice-closes-her-account"><h3><a href="#alice-closes-her-account">Alice closes her account</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>Then</b> it is closed</p></li><li><p><b>And</b> her sessions are cancelled and her health answers erased</p></li></ol></section>
+<section class="scenario" id="the-planning-does-not-answer-yet"><h3><a href="#the-planning-does-not-answer-yet">The planning does not answer yet</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> pta-booking does not answer</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>Then</b> it is closed</p></li><li><p><b>And</b> she is not told yet</p></li><li><p><b>When</b> pta-booking answers again</p></li><li><p><b>Then</b> her sessions are cancelled and her health answers erased</p></li><li><p><b>And</b> she gets one e-mail which tells her so</p></li></ol></section>
+<section class="scenario" id="she-came-back-before-the-planning-answered"><h3><a href="#she-came-back-before-the-planning-answered">She came back before the planning answered</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> pta-booking does not answer</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>And</b> she opens it again</p></li><li><p><b>And</b> pta-booking answers again</p></li><li><p><b>Then</b> what she had booked before is cancelled all the same</p></li><li><p><b>And</b> she gets no e-mail</p></li></ol></section>
+<section class="scenario" id="the-mail-server-is-down"><h3><a href="#the-mail-server-is-down">The mail server is down</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> no e-mail can be sent</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>Then</b> it is closed</p></li><li><p><b>When</b> e-mails can be sent again</p></li><li><p><b>Then</b> she gets one e-mail which tells her so</p></li></ol></section>
+<section class="scenario" id="closed-twice"><h3><a href="#closed-twice">Closed twice</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>And</b> the owner closes it</p></li><li><p><b>Then</b> it was closed by herself</p></li><li><p><b>And</b> she gets one e-mail which tells her so</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A closed account does nothing</h2>
+<section class="scenario" id="refused"><h3><a href="#refused">Refused</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> her account is closed</p></li><li><p><b>When</b> she wants to <var>do</var></p></li><li><p><b>Then</b> it is refused, as her account is closed</p></li></ol><div class="examples"><h4>Examples</h4><div class="wide" tabindex="0"><table class="data"><thead><tr><th>do</th></tr></thead><tbody><tr><td>book a session</td></tr><tr><td>buy a pass</td></tr><tr><td>ask for a pass</td></tr><tr><td>invite a friend</td></tr><tr><td>offer a pass</td></tr><tr><td>use a gift</td></tr><tr><td>be given a free pass</td></tr></tbody></table></div></div></section>
+<section class="scenario" id="what-she-waited-for-is-not-waited-for-any-more"><h3><a href="#what-she-waited-for-is-not-waited-for-any-more">What she waited for is not waited for any more</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice asked for a monthly pass</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>Then</b> the business has no request from her</p></li></ol></section>
+<section class="scenario" id="she-was-paying"><h3><a href="#she-was-paying">She was paying</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> her account is closed</p></li><li><p><b>When</b> a payment she had started is received</p></li><li><p><b>Then</b> she holds what she paid for</p></li></ol></section>
+<section class="scenario" id="the-people-she-invited"><h3><a href="#the-people-she-invited">The people she invited</a></h3>
+<ol class="steps"><li><p><b>Given</b> clients may invite</p></li><li><p><b>And</b> Alice invited Carol</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>Then</b> Carol's invitation is of no use any more</p></li></ol></section>
+<section class="scenario" id="the-pass-she-offered"><h3><a href="#the-pass-she-offered">The pass she offered</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice offered Carol a pass, and paid it</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>Then</b> Carol can still use her gift</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Who closed it decides who opens it again</h2>
+<section class="scenario" id="closed-by-herself"><h3><a href="#closed-by-herself">Closed by herself</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> her account is closed</p></li><li><p><b>When</b> she opens it again</p></li><li><p><b>Then</b> she can book with her pass again</p></li></ol></section>
+<section class="scenario" id="closed-by-the-owner"><h3><a href="#closed-by-the-owner">Closed by the owner</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> the owner closed her account</p></li><li><p><b>When</b> she opens it again</p></li><li><p><b>Then</b> it is refused, as only the business opens it again</p></li><li><p><b>When</b> the owner opens it again</p></li><li><p><b>Then</b> she can book with her pass again</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> One e-mail tells them</h2>
+<section class="scenario" id="closed-by-herself-2"><h3><a href="#closed-by-herself-2">Closed by herself</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> she uses the site in English</p></li><li><p><b>When</b> she closes her account</p></li><li><p><b>Then</b> she reads that her account is closed as she asked, and how to come back</p></li><li><p><b>And</b> she reads what became of her two sessions</p></li><li><p><b>And</b> she reads what is erased, and what is kept until when</p></li></ol></section>
+<section class="scenario" id="closed-by-the-owner-in-her-language"><h3><a href="#closed-by-the-owner-in-her-language">Closed by the owner, in her language</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 6 sessions left on her pass</p></li><li><p><b>And</b> she uses the site in German</p></li><li><p><b>When</b> the owner closes it</p></li><li><p><b>Then</b> she reads in German that only the business can open it again</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/accounts/close-an-account.feature">pta-customer/src/test/resources/features/accounts/close-an-account.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

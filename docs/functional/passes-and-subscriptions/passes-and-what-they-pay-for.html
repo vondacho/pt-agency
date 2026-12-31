@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passes and what they pay for · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../passes-and-subscriptions/index.html">Passes and subscriptions</a></li><li><span aria-current="page">Passes and what they pay for</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>Passes and what they pay for</h1>
+<p class="about">A pass holds a number of sessions, to use before a day. Each session booked with it costs one, and comes back when the booking is cancelled.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>A pass pays for its sessions, once each</p><ul><li><a href="#a-booked-session-is-taken-from-the-pass">A booked session is taken from the pass</a></li><li><a href="#the-same-booking-is-announced-twice">The same booking is announced twice</a></li><li><a href="#a-cancelled-session-is-given-back">A cancelled session is given back</a></li><li><a href="#the-cancellation-is-heard-before-the-booking">The cancellation is heard before the booking</a></li><li><a href="#she-books-the-same-class-again">She books the same class again</a></li></ul><p>One pass of a kind at a time, unless it is used up</p><ul><li><a href="#she-still-has-sessions">She still has sessions</a></li><li><a href="#she-has-used-them-all">She has used them all</a></li><li><a href="#a-session-of-the-former-pass-comes-back">A session of the former pass comes back</a></li></ul><p>A session the business cancels can be used later</p><ul><li><a href="#the-pass-is-about-to-end">The pass is about to end</a></li><li><a href="#the-pass-has-ended-since">The pass has ended since</a></li><li><a href="#the-pass-is-valid-for-long">The pass is valid for long</a></li><li><a href="#she-cancels-herself">She cancels herself</a></li><li><a href="#she-holds-the-next-pass-already">She holds the next pass already</a></li></ul><p>What was paid for is never lost</p><ul><li><a href="#the-payment-is-announced-twice">The payment is announced twice</a></li><li><a href="#several-purchases-at-the-same-moment">Several purchases at the same moment</a></li><li><a href="#a-purchase-while-sessions-are-being-counted">A purchase while sessions are being counted</a></li><li><a href="#the-clients-records-are-out-of-order-for-hours">The clients' records are out of order for hours</a></li></ul><p>A gift of the same pass follows what is left to use</p><ul><li><a href="#the-pass-already-held-is-used-up">The pass already held is used up</a></li><li><a href="#the-pass-already-held-still-has-sessions">The pass already held still has sessions</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> A pass pays for its sessions, once each</h2>
+<section class="scenario" id="a-booked-session-is-taken-from-the-pass"><h3><a href="#a-booked-session-is-taken-from-the-pass">A booked session is taken from the pass</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has a pass with 10 sessions</p></li><li><p><b>When</b> her booking for Monday's class is confirmed</p></li><li><p><b>Then</b> she has 9 sessions left</p></li></ol></section>
+<section class="scenario" id="the-same-booking-is-announced-twice"><h3><a href="#the-same-booking-is-announced-twice">The same booking is announced twice</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has a pass with 10 sessions</p></li><li><p><b>When</b> her booking for Monday's class is confirmed</p></li><li><p><b>And</b> the same booking is announced again</p></li><li><p><b>Then</b> she has 9 sessions left</p></li></ol></section>
+<section class="scenario" id="a-cancelled-session-is-given-back"><h3><a href="#a-cancelled-session-is-given-back">A cancelled session is given back</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has a pass with 10 sessions</p></li><li><p><b>And</b> her booking for Monday's class is confirmed</p></li><li><p><b>When</b> she cancels it</p></li><li><p><b>Then</b> she has 10 sessions left</p></li></ol></section>
+<section class="scenario" id="the-cancellation-is-heard-before-the-booking"><h3><a href="#the-cancellation-is-heard-before-the-booking">The cancellation is heard before the booking</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has a pass with 10 sessions</p></li><li><p><b>When</b> the cancellation of her booking arrives before the booking itself</p></li><li><p><b>Then</b> she has 10 sessions left</p></li></ol></section>
+<section class="scenario" id="she-books-the-same-class-again"><h3><a href="#she-books-the-same-class-again">She books the same class again</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has a pass with 10 sessions</p></li><li><p><b>And</b> the cancellation of her booking arrives before the booking itself</p></li><li><p><b>When</b> she books the same class again</p></li><li><p><b>Then</b> she has 9 sessions left</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> One pass of a kind at a time, unless it is used up</h2>
+<section class="scenario" id="she-still-has-sessions"><h3><a href="#she-still-has-sessions">She still has sessions</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has 3 sessions left on her pass</p></li><li><p><b>When</b> she wants to buy the same pass, starting today</p></li><li><p><b>Then</b> she is told until when she holds hers</p></li><li><p><b>And</b> it can't be bought</p></li></ol></section>
+<section class="scenario" id="she-has-used-them-all"><h3><a href="#she-has-used-them-all">She has used them all</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has no session left on her pass, valid until next year</p></li><li><p><b>When</b> she buys the same pass again</p></li><li><p><b>Then</b> she has 10 sessions to use from today</p></li></ol></section>
+<section class="scenario" id="a-session-of-the-former-pass-comes-back"><h3><a href="#a-session-of-the-former-pass-comes-back">A session of the former pass comes back</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has no session left on her pass, valid until next year</p></li><li><p><b>And</b> she buys the same pass again</p></li><li><p><b>When</b> she cancels a session paid with the former one</p></li><li><p><b>Then</b> she has 1 session left on the former one, until its own last day</p></li><li><p><b>And</b> she has 10 sessions to use from today</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A session the business cancels can be used later</h2>
+<section class="scenario" id="the-pass-is-about-to-end"><h3><a href="#the-pass-is-about-to-end">The pass is about to end</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked a class with a pass that ends in 2 days</p></li><li><p><b>When</b> the business cancels the class</p></li><li><p><b>Then</b> she has her session back, to use within 14 days</p></li></ol></section>
+<section class="scenario" id="the-pass-has-ended-since"><h3><a href="#the-pass-has-ended-since">The pass has ended since</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked a class with a pass that ended yesterday</p></li><li><p><b>When</b> the business cancels the class</p></li><li><p><b>Then</b> she has her session back, to use within 14 days</p></li></ol></section>
+<section class="scenario" id="the-pass-is-valid-for-long"><h3><a href="#the-pass-is-valid-for-long">The pass is valid for long</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked a class with a pass that ends in 60 days</p></li><li><p><b>When</b> the business cancels the class</p></li><li><p><b>Then</b> she has her session back, to use within 60 days</p></li></ol></section>
+<section class="scenario" id="she-cancels-herself"><h3><a href="#she-cancels-herself">She cancels herself</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked a class with a pass that ends in 2 days</p></li><li><p><b>When</b> she cancels it</p></li><li><p><b>Then</b> she has her session back, to use within 2 days</p></li></ol></section>
+<section class="scenario" id="she-holds-the-next-pass-already"><h3><a href="#she-holds-the-next-pass-already">She holds the next pass already</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has booked a class with a pass that ends in 2 days</p></li><li><p><b>And</b> she has bought the next one, from the day after</p></li><li><p><b>When</b> the business cancels the class</p></li><li><p><b>Then</b> she has her session back, to use within 14 days</p></li><li><p><b>And</b> she still has the next one</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> What was paid for is never lost</h2>
+<section class="scenario" id="the-payment-is-announced-twice"><h3><a href="#the-payment-is-announced-twice">The payment is announced twice</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob's payment for a pass is announced twice</p></li><li><p><b>Then</b> he has one pass</p></li></ol></section>
+<section class="scenario" id="several-purchases-at-the-same-moment"><h3><a href="#several-purchases-at-the-same-moment">Several purchases at the same moment</a></h3>
+<ol class="steps"><li><p><b>When</b> Bob's payments for three different passes arrive together</p></li><li><p><b>Then</b> he has all three passes</p></li></ol></section>
+<section class="scenario" id="a-purchase-while-sessions-are-being-counted"><h3><a href="#a-purchase-while-sessions-are-being-counted">A purchase while sessions are being counted</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice has a pass with 10 sessions</p></li><li><p><b>When</b> she buys a subscription while 6 bookings are taken from her pass</p></li><li><p><b>Then</b> she has the subscription</p></li><li><p><b>And</b> she has 4 sessions left</p></li></ol></section>
+<section class="scenario" id="the-clients-records-are-out-of-order-for-hours"><h3><a href="#the-clients-records-are-out-of-order-for-hours">The clients' records are out of order for hours</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice cancelled a class booked with her pass</p></li><li><p><b>And</b> her pass could not be read for three hours</p></li><li><p><b>When</b> it can be read again</p></li><li><p><b>Then</b> the session is back on her pass</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> A gift of the same pass follows what is left to use</h2>
+<section class="scenario" id="the-pass-already-held-is-used-up"><h3><a href="#the-pass-already-held-is-used-up">The pass already held is used up</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has no session left on his pass, valid until next year</p></li><li><p><b>When</b> he uses a gift of the same pass</p></li><li><p><b>Then</b> he has 10 sessions to use from today</p></li></ol></section>
+<section class="scenario" id="the-pass-already-held-still-has-sessions"><h3><a href="#the-pass-already-held-still-has-sessions">The pass already held still has sessions</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob has 3 sessions left on his pass</p></li><li><p><b>When</b> he uses a gift of the same pass</p></li><li><p><b>Then</b> the gift starts the day after his pass ends</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/passes/use-a-pass.feature">pta-customer/src/test/resources/features/passes/use-a-pass.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

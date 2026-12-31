@@ -37,6 +37,10 @@ services by answers written by hand, which nothing compared with what those serv
 - **The journeys are also a presentation**: `operhythm-journeys.html`, a slide per sentence with the real screen, made by
   each run in which all passed ([pta-journeys](../../pta-journeys/README.md#the-presentation)). Serenity/JS's own photos
   follow each click, not the sentences: they are kept for failures.
+- **The scenarios are the functional documentation** (added 2026-12-31): `docs/functional`, pages made from all the
+  `.feature` files, by capability rather than by module ([pta-documentation](../../pta-documentation/README.md)). It is
+  committed, and a pull request whose scenarios changed without it fails. It says what the scenarios are, not whether they
+  passed: that is in each module's report.
 - **Stripe's own page is in no test**: Stripe protects it against being driven by one. The journeys pay on ours.
 - **Existing tests stay**: they hold the technical details; scenarios are for what users can tell.
 - **Technical tests read the same examples**: in pta-booking and pta-customer, Microcks answers all the tests. What no

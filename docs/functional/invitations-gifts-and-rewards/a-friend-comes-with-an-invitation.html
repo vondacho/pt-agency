@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A friend comes with an invitation · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../invitations-gifts-and-rewards/index.html">Invitations, gifts and rewards</a></li><li><span aria-current="page">A friend comes with an invitation</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">From one end to the other</span></p><h1>A friend comes with an invitation</h1>
+<p class="about">A client brings a friend: an e-mail in the friend's language, a free session to choose, and a new client.</p>
+<div class="feature">
+<div class="parts"><section class="part">
+<section class="scenario" id="alice-invites-paul-who-reads-french"><h3><a href="#alice-invites-paul-who-reads-french">Alice invites Paul, who reads French</a></h3>
+<ol class="steps"><li><p><b>Given</b> Fabien has chosen the sessions that may be offered, and lets his clients invite</p></li><li><p><b>When</b> Alice invites Paul, in French</p></li><li><p><b>Then</b> Paul gets an e-mail in French</p></li><li><p><b>When</b> he opens its link, creates his account and chooses the Bootcamp as his free session</p></li><li><p><b>And</b> he books next week's Bootcamp with it</p></li><li><p><b>Then</b> Alice sees that whoever she invited has registered</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-journeys/features/invite-a-friend.feature">pta-journeys/features/invite-a-friend.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

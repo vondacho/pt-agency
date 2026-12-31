@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closing my account · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-client-s-space-and-account/index.html">The client’s space and account</a></li><li><span aria-current="page">Closing my account</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The site</span></p><h1>Closing my account</h1>
+<p class="about">A client leaves the business: they read what they lose, then close their account themselves. It is their account in this business: what they are elsewhere on the platform does not change.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>I know what I lose before closing</p><ul><li><a href="#alice-has-two-sessions-booked-and-a-pass">Alice has two sessions booked, and a pass</a></li><li><a href="#what-she-loses-cannot-be-read">What she loses cannot be read</a></li></ul><p>Once closed, I open it again when I come back</p><ul><li><a href="#alice-closes-her-account">Alice closes her account</a></li><li><a href="#she-comes-back">She comes back</a></li><li><a href="#the-business-closed-it">The business closed it</a></li></ul><p>Two years later I am forgotten, and welcome as anyone new</p><ul><li><a href="#emil-comes-back-after-three-years">Emil comes back after three years</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> I know what I lose before closing</h2>
+<section class="scenario" id="alice-has-two-sessions-booked-and-a-pass"><h3><a href="#alice-has-two-sessions-booked-and-a-pass">Alice has two sessions booked, and a pass</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice wants to close her account</p></li><li><p><b>Then</b> she reads which session is given back, and which is not</p></li><li><p><b>And</b> she reads that her Unlimited pass cannot be used any more</p></li><li><p><b>And</b> she reads that her training profile is erased, and until when her name is kept</p></li><li><p><b>And</b> she can still keep her account</p></li></ol></section>
+<section class="scenario" id="what-she-loses-cannot-be-read"><h3><a href="#what-she-loses-cannot-be-read">What she loses cannot be read</a></h3>
+<ol class="steps"><li><p><b>Given</b> what closing an account changes cannot be read</p></li><li><p><b>When</b> Alice wants to close her account</p></li><li><p><b>Then</b> she cannot close it for now</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Once closed, I open it again when I come back</h2>
+<section class="scenario" id="alice-closes-her-account"><h3><a href="#alice-closes-her-account">Alice closes her account</a></h3>
+<ol class="steps"><li><p><b>When</b> Alice closes her account</p></li><li><p><b>Then</b> she reads that it is closed, in place of My space</p></li><li><p><b>And</b> she is offered to open it again, where she would buy a pass</p></li></ol></section>
+<section class="scenario" id="she-comes-back"><h3><a href="#she-comes-back">She comes back</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice closed her account</p></li><li><p><b>When</b> she opens it again</p></li><li><p><b>Then</b> she finds My space again</p></li></ol></section>
+<section class="scenario" id="the-business-closed-it"><h3><a href="#the-business-closed-it">The business closed it</a></h3>
+<ol class="steps"><li><p><b>Given</b> the business closed Emma's account</p></li><li><p><b>When</b> Emma opens the site</p></li><li><p><b>Then</b> she reads that only the business can open it again</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> Two years later I am forgotten, and welcome as anyone new</h2>
+<section class="scenario" id="emil-comes-back-after-three-years"><h3><a href="#emil-comes-back-after-three-years">Emil comes back after three years</a></h3>
+<ol class="steps"><li><p><b>Given</b> Emil closed his account three years ago</p></li><li><p><b>When</b> Emil signs in</p></li><li><p><b>Then</b> he is welcomed as someone new, and nothing says that he had an account</p></li><li><p><b>When</b> he completes his profile</p></li><li><p><b>Then</b> he arrives in My space</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customers-portal/features/space/close-my-account.feature">pta-customers-portal/features/space/close-my-account.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

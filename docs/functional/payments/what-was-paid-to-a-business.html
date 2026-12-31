@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What was paid to a business · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../payments/index.html">Payments</a></li><li><span aria-current="page">What was paid to a business</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: payments</span></p><h1>What was paid to a business</h1>
+
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>A business lists what was paid to it online, the latest payment first</p><ul><li><a href="#paid-and-refunded-since">Paid, and refunded since</a></li><li><a href="#what-was-left-without-paying-is-not-one">What was left without paying is not one</a></li><li><a href="#another-business-s-payments-are-not-its-own">Another business's payments are not its own</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> A business lists what was paid to it online, the latest payment first</h2>
+<section class="scenario" id="paid-and-refunded-since"><h3><a href="#paid-and-refunded-since">Paid, and refunded since</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob paid for a personal training</p></li><li><p><b>And</b> he paid for a pass after it</p></li><li><p><b>And</b> the training was cancelled in time</p></li><li><p><b>When</b> the business looks at its payments</p></li><li><p><b>Then</b> it finds the pass first, then the training, refunded</p></li></ol></section>
+<section class="scenario" id="what-was-left-without-paying-is-not-one"><h3><a href="#what-was-left-without-paying-is-not-one">What was left without paying is not one</a></h3>
+<ol class="steps"><li><p><b>Given</b> Alice went to pay for a pass</p></li><li><p><b>And</b> she leaves without paying</p></li><li><p><b>When</b> the business looks at its payments</p></li><li><p><b>Then</b> her order is not among them</p></li></ol></section>
+<section class="scenario" id="another-business-s-payments-are-not-its-own"><h3><a href="#another-business-s-payments-are-not-its-own">Another business's payments are not its own</a></h3>
+<ol class="steps"><li><p><b>Given</b> Bob paid for a personal training</p></li><li><p><b>When</b> another business looks at its payments</p></li><li><p><b>Then</b> it does not find Bob's</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-invoicing/src/test/resources/features/payments/received.feature">pta-invoicing/src/test/resources/features/payments/received.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>
