@@ -35,7 +35,16 @@ export const pt: Messages = {
     forbidden: 'Não tem permissão para fazer isto.',
     generic: 'Algo correu mal. Tente novamente.',
   },
+  secondFactor: {
+    mine: "O seu segundo fator",
+    reset: "Repor o segundo fator",
+    confirm: "Repor o segundo fator de {name}? A palavra-passe bastará então para entrar, até ser configurado um novo. Certifique-se de que é mesmo essa pessoa que o pede: pessoalmente ou por telefone. É avisada por e-mail.",
+    done: "{name} já não tem segundo fator, e foi avisado(a) por e-mail.",
+    notTold: "{name} já não tem segundo fator, mas o e-mail não saiu: avise esta pessoa.",
+  },
   refusals: {
+    NotInBusiness: "Esta pessoa já não trabalha para o negócio.",
+    NoSecondFactor: "Não há nenhum segundo fator para repor.",
     SlugInvalid: "Um identificador só tem minúsculas, algarismos e hífenes, p. ex. studio-nord.",
     SlugTaken: "Outro negócio já tem este identificador. Escolha outro: esse negócio não foi alterado.",
     NameMissing: "O negócio precisa de um nome.",

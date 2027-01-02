@@ -4,6 +4,7 @@ import { actorCalled, Task, Wait } from '@serenity-js/core';
 import { By, Clear, Click, Enter, Navigate, PageElements, Select, Text } from '@serenity-js/web';
 import { newcomer, personCalled } from '../../src/people.ts';
 import { ChooseAPassword, FABIEN, backOffice, console as platformConsole, inDays, Part, PartSaying, SignIn, site, TheTitle, they, workspace } from './pages.ts';
+import { AnAppOnMyPhone, SecondFactor } from './second-factor.ts';
 import { reads, Show } from './show.ts';
 
 /** Another one at each run: a business is there for good. */
@@ -39,12 +40,16 @@ Given('Olga has registered Studio Nord, and made Sofia its owner', () => {
   );
 });
 
-When('Sofia chooses her password from the e-mail she got, and opens her back office from there', async () => {
+When("Sofia chooses her password from the e-mail she got, adds her phone's app, and opens her back office from there", async () => {
   const sofia = personCalled('Sofia');
   const link = await reads('Sofia', /(http:\/\/localhost:8180\/ui\/v2\/login\/verify\?[^\s"'<>]+)/);
   await actorCalled('Sofia').attemptsTo(Navigate.to(link), ChooseAPassword.as(sofia),
     Show.now('Her password is chosen'),
     Click.on(Part('a[data-invited-to=BACKOFFICE]', 'the way to her back office')),
+    SignIn.again(sofia),
+    Wait.until(AnAppOnMyPhone(), isPresent()),
+    Show.now('A second factor, besides her password'),
+    SecondFactor.givenBy(sofia),
     Wait.until(Text.of(Part('header', 'the header')), includes('Sofia Brandt')),
     Show.now('Her back office'));
 });

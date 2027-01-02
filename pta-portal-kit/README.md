@@ -18,9 +18,14 @@ source: each portal's build bundles it.
   portal asks for the profile, a refresh token (`offline_access`) and the account's metadata; the project roles come
   with the tokens. The sign-in pages are those of the business whose host the portal comes back to (`redirect_uri`);
   `ui_locales` is passed on (Zitadel drops other parameters, e.g. the site's `pta_mode`).
+- **A second factor** (`PTA_REQUIRE_MFA`, [0022](../docs/architecture/0022-a-second-factor.md)): a portal of who works opens nothing
+  to a session whose ID token does not say `mfa`. A page signs in once more, then explains; an API call answers 401. What
+  the sign-in said is kept when the tokens are refreshed. Not at a demonstration business. `/second-factor` leads to the
+  page where one sees to one's own.
 - **Zitadel's API** (`ZitadelApi`): calls as a machine user of the platform's organization (client credentials, the
   token kept until it expires); `metadataValue` and `metadataText` write and read the base64 of metadata. `ZitadelPeople`: accounts, their
-  roles in the project and their invitations, for the console and the back office.
+  roles in the project, their invitations, and removing the second factor of who lost their phone, for the console and the
+  back office.
 - **The business of the request** (`TenantResolver`, `businessOfRequest`): the one of `PTA_TENANT`, else the one
   pta-tenant registers for the host and the portal (cached a minute per host); an unknown host answers 404, a suspended
   business 503 (`BusinessSuspended`). `businessPortal()` puts it together with the sign-in.

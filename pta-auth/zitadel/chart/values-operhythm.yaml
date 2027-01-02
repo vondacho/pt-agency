@@ -47,6 +47,10 @@ zitadel:
             name: pta-login
             key: PTA_CALLER_KEY
             optional: true
+      # who works for a business, or runs the platform, signs in with a second factor; the portals check it too
+      # (PTA_REQUIRE_MFA, deploy/jcloud): this one first, see deploy/PLAYBOOK.md, section 17
+      - name: PTA_MFA_PORTALS
+        value: BACKOFFICE,WORKSPACE,CONSOLE
       - name: PTA_CONSOLE_ORIGINS
         value: https://console.operhythm.online
       - name: PTA_PLATFORM_NAME

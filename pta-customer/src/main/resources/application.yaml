@@ -123,6 +123,10 @@ pta:
       erasures:
         path: /customers/*/erasure
         callers: pta-backoffice-portal
+      # the owners' and the operator's; of the clients, the console asks nothing else
+      second-factor-removals:
+        path: /second-factor-removals
+        callers: pta-backoffice-portal,pta-admin-portal
   tenant:
     # the messages that name no business are its own
     legacy: ${PTA_TENANT_LEGACY:unnamed-business}

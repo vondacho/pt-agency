@@ -169,15 +169,18 @@
                     @if (p.pending) { <span class="badge is-caution">{{ t('business.invited') }}</span> }
                   </div></td>
                   <td>
-                    @if (p.roles.includes('owner')) {
-                      <div class="row-buttons">
+                    <div class="row-buttons">
+                      @if (!p.pending) {
+                        <button type="button" class="button" data-second-factor [disabled]="busy()" (click)="resetSecondFactor(p)">{{ t('secondFactor.reset') }}</button>
+                      }
+                      @if (p.roles.includes('owner')) {
                         @if (p.pending) {
                           <button type="button" class="button" [disabled]="busy()" (click)="inviteAgain(p)">{{ t('business.inviteAgain') }}</button>
                         }
                         <button type="button" class="button" [disabled]="busy()" (click)="removeOwner(p)"
                                 [attr.aria-label]="t('business.removeOwner', { email: p.email ?? '' })">{{ t('common.remove') }}</button>
-                      </div>
-                    }
+                      }
+                    </div>
                   </td>
                 </tr>
               }

@@ -15,6 +15,8 @@ interface Account {
   confirmed: boolean;
   roles: string[];
   invited: number;
+  /** has an app, or a device */
+  factor?: boolean;
 }
 
 const account = (first: string, last: string, roles: string[], confirmed = true): Account => ({
@@ -126,6 +128,13 @@ export class Accounts implements SignInService {
   async invite(userId: string): Promise<void> {
     if (!this.mailing) throw new Error('the mail server does not answer');
     this.of(userId).invited++;
+  }
+
+  async removeSecondFactors(userId: string): Promise<boolean> {
+    this.check();
+    const any = !!this.of(userId).factor;
+    this.of(userId).factor = false;
+    return any;
   }
 
   private check(): void {

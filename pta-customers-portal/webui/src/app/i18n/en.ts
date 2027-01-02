@@ -370,6 +370,9 @@ export const en = {
     done: "Downloaded. Open the file, then my-data.html. It is personal: keep it safe.",
   },
   account: {
+    factorTitle: "Your second factor",
+    factorLead: "Protect your account with more than a password: a code from your phone, or a touch on your device. It is up to you.",
+    factorSee: "See or change it",
     title: "Close my account",
     lead: "You are leaving? See first what closing your account changes: nothing is closed until you confirm.",
     see: "Close my account",

@@ -6,7 +6,7 @@ import { Article, ArticlesService } from '../articles/articles.service';
 import { AuthService } from '../auth/auth.service';
 import { t, tp } from '../i18n/i18n';
 import { SortHeader, Sorting } from '@pta/webui-kit/sort';
-import { Address, Closure, CustomersService, RequestRow, SubscriptionRow } from './customers.service';
+import { Address, Closure, CustomerDetail, CustomersService, RequestRow, SubscriptionRow } from './customers.service';
 
 /**
  * A customer: contact details, subscriptions (current and past) and subscription requests. The owner may give them a free
@@ -89,6 +89,16 @@ export class CustomerPage {
       await this.service.reopen(this.id());
       this.done.set(t('customer.accountReopened'));
       this.customer.reload();
+    });
+  }
+
+  /** They lost their phone. */
+  protected resetSecondFactor(client: CustomerDetail) {
+    const name = [client.firstName, client.lastName].filter(Boolean).join(' ');
+    if (!confirm(t('secondFactor.confirm', { name }))) return;
+    return this.run(async () => {
+      const { told } = await this.service.resetSecondFactor(this.id());
+      this.done.set(t(told ? 'secondFactor.done' : 'secondFactor.notTold', { name }));
     });
   }
 

@@ -97,6 +97,9 @@ The services answer the portals only ([ADR 0018](docs/architecture/0018-known-ca
 Then open http://localhost:8081 and sign in with one of the development accounts, `<user>@example.ch`, which
 `scripts/dev-all.sh` makes in Zitadel from `pta-auth/zitadel/setup/dev.json` (test credentials only):
 
+Who works (dana, lea, marco, fabien, lucia, olga) sets up a second factor at their first sign-in, as in production: an
+authenticator app, or the computer's fingerprint. `PTA_REQUIRE_MFA=false scripts/dev-all.sh`: a password is enough.
+
 | User | Situation |
 |---|---|
 | alice | a participant of Fabien holding an "Unlimited pass": can book every session (at Lucia's, she can sign up) |

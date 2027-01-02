@@ -18,6 +18,8 @@ runs the platform's businesses: it stores no data of its own.
   of their back office. Someone the platform does not know gets an account and an invitation to confirm their address and
   choose their password ("Invited" until then; it can be sent again); someone known keeps their account and what else
   they are, here and elsewhere, and gets no e-mail. An address registered but never confirmed is refused.
+  **Reset second factor**, for anyone of them who lost their phone: it is removed, their account unlocked, and they are
+  told by e-mail; they set up a new one at the next sign-in.
 - **Fees**: what each business took online over a period, per currency, what was refunded, and what the platform keeps
   of its fees (pta-invoicing's `/platform/fees`).
 
@@ -70,12 +72,14 @@ npm run test:acceptance -w pta-admin-portal                  # reports in target
 | Variable | Default | Purpose |
 |---|---|---|
 | `PTA_INVOICING_URL` | `http://localhost:8084` | pta-invoicing |
+| `PTA_CUSTOMER_URL` | `http://localhost:8082` | pta-customer, for one e-mail only: that someone's second factor was removed |
 | `PTA_PORTAL_ORIGIN` | `https://{host}` (dev: `http://{host}:{port}`) | the address of a business's portal from its host (`{port}`: 8081, 8085, 8087 by portal), which its app comes back to |
 | `PTA_CONSOLE_SA_CLIENT_ID`, `PTA_CONSOLE_SA_CLIENT_SECRET`, `PTA_ZITADEL_PROJECT_ID` | `pta-console-sa`; the rest from `scripts/dev-all.sh` | the console's machine user at Zitadel and the platform's project (made by the Zitadel setup) |
 | `PORT`, `PTA_MANAGEMENT_PORT` | `8088`, `9008` (image: 8080, 9000) | the site's port, the health checks' |
 | `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180`, the rest from `scripts/dev-all.sh` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-console` (made by the Zitadel setup, see [pta-auth](../pta-auth/README.md)) |
 | `PTA_SESSION_SECRET` | the app's secret | seals the session cookie; the same on every instance |
 | `PTA_TENANT_URL` | `http://localhost:8086` | pta-tenant |
+| `PTA_REQUIRE_MFA` | `false` (`scripts/dev-all.sh`: `true`) | whether nothing opens without a second factor at sign-in ([0022](../docs/architecture/0022-a-second-factor.md)); the sign-in pages ask for it by `PTA_MFA_PORTALS` ([pta-login](../pta-auth/login/README.md)) |
 | `PTA_CALLER_KEY` | none in development | its key for the services, which refuse whoever has none ([0018](../docs/architecture/0018-known-callers.md)) |
 | `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers; secure cookies) |
 | `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | `fr,en,de,es,pt`, `en` | the languages, when the business has none of its own |

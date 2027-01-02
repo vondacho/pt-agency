@@ -34,7 +34,16 @@ export const en = {
     forbidden: 'You are not allowed to do this.',
     generic: 'Something went wrong. Please try again.',
   },
+  secondFactor: {
+    mine: "Your second factor",
+    reset: "Reset second factor",
+    confirm: "Reset the second factor of {name}? Their password alone then lets them in, until they set up a new one. Make sure that it is really them who asks: see them, or call them. They are told by e-mail.",
+    done: "{name} has no second factor any more, and was told by e-mail.",
+    notTold: "{name} has no second factor any more, but the e-mail did not leave: please tell them.",
+  },
   refusals: {
+    NotInBusiness: "This person no longer works for the business.",
+    NoSecondFactor: "There is no second factor to reset.",
     SlugInvalid: "A slug has lower-case letters, digits and dashes only, e.g. studio-nord.",
     SlugTaken: "This slug is another business's already. Choose another one: that business was not changed.",
     NameMissing: "The business needs a name.",

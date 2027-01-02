@@ -455,7 +455,7 @@ in its Secret, the services' main key in theirs. Who is allowed: `pta.callers.�
 | Caller | Asks |
 |---|---|
 | customers' portal, back office, coaches' portal | every service; only the back office changes its business, never reads the health answers |
-| console | pta-tenant (registers the businesses), the fees of pta-invoicing |
+| console | pta-tenant (registers the businesses), the fees of pta-invoicing, one e-mail of pta-customer (a second factor was removed) |
 | sign-in pages (`pta-login`) | pta-tenant, the brands |
 | pta-booking | pta-customer, pta-shopping |
 | pta-customer | pta-shopping, pta-tenant; when an account is closed, and two years later, pta-booking and pta-training, for that only |
@@ -548,6 +548,50 @@ curl -s -o /dev/null -w '%{http_code}\n' "https://$JCLOUD_HOST/jaeger/api/servic
 Undo: the same `annotate` with `auth-type-`, `auth-secret-` and `auth-realm-`, each name whole. Not on an Ingress that also serves
 `/kubernetes-dashboard`: its token and this password use the same header. An update of the add-on by Jelastic may take
 the annotations away: look again after one.
+
+## 17. The second factor
+
+Who works signs in with a second factor, besides the password: a code of an app on their phone, or their device
+([ADR 0022](../docs/architecture/0022-a-second-factor.md)). Two settings: the sign-in pages ask for it
+(`PTA_MFA_PORTALS`, `pta-auth/zitadel/chart/values-operhythm.yaml`), the three portals check it (`PTA_REQUIRE_MFA`,
+`deploy/jcloud/pta-{admin,backoffice,coaches}-portal.yaml`).
+
+**The start** ⚠️, in this order; the other way round, nobody who works gets in:
+
+1. Your own second factor, **on two devices** (your phone and your computer): `/second-factor` of the console. Sign out,
+   sign in again.
+2. A second operator exists, and did the same: the console is then never closed to everybody.
+3. The sign-in pages, from the branch of the pull request *before* it is merged (section 12: `helm upgrade …`). Then, in
+   a private window, a back office: after the password, it asks.
+4. The portals: merge, and the deployment does the rest. Whoever was signed in with a password alone signs in again.
+
+**Somebody lost their phone**: the owner for their team (Team page) and their clients (the client's page), an operator for
+the owners and for who works for several businesses (console, the business's page). The person is told by e-mail and sets
+up a new one at the next sign-in. First make sure that it is them: call them, do not answer an e-mail.
+
+**The last operator is locked out**, or `zitadel-admin` ✏️. From the cluster, with the setup account; the password stays as
+it is, and nobody is told by e-mail:
+
+```sh
+umask 077
+kubectl get secret pta-setup-sa-pat -o 'jsonpath={.data.pat}' | base64 -d > .env/secrets/setup.pat
+ZITADEL_URL=https://auth.operhythm.online ZITADEL_TOKEN_FILE=.env/secrets/setup.pat \
+  npx tsx pta-auth/zitadel/setup/lost-phone.ts <e-mail address, or login name>
+rm .env/secrets/setup.pat
+```
+
+**It must stop, now** ✏️: a password is enough again within a minute; who has a second factor is still asked for it.
+
+```sh
+kubectl set env deploy/pta-zitadel-login PTA_MFA_PORTALS- && \
+  kubectl set env deploy/pta-{admin,backoffice,coaches}-portal PTA_REQUIRE_MFA=false
+```
+
+The next deployment puts it back: to keep it off, change the four files above. To start again, sign-in pages first.
+
+**Zitadel's own console** (`https://auth.operhythm.online/ui/console`, `zitadel-admin`) opens the whole sign-in, and is none
+of our portals: nothing forces it to have one. Set one up by hand: sign in there, then open
+`https://auth.operhythm.online/ui/v2/login/second-factor`.
 
 ## Routine
 

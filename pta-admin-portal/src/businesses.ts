@@ -4,7 +4,7 @@ import type { ZitadelAdmin } from './zitadel.ts';
 
 /** The identity provider, as far as the console needs it: the businesses' roles, the portals' apps, the accounts. */
 export type SignInService = Pick<ZitadelAdmin, 'roles' | 'addRoles' | 'apps' | 'updateApp' | 'grants' | 'grantOf' | 'grant' | 'users'
-  | 'userByEmail' | 'createUser' | 'hasPassword' | 'invite'>;
+  | 'userByEmail' | 'createUser' | 'hasPassword' | 'invite' | 'removeSecondFactors'>;
 
 /** The roles a business gives: the project roles {@code <slug>:<role>}. */
 export const ROLES = ['owner', 'staff', 'coach'];
@@ -93,6 +93,8 @@ export class Businesses {
   constructor(
     private readonly tenants: Service,
     private readonly zitadel: SignInService,
+    /** pta-customer, which writes the businesses' e-mails; nothing else of it is the console's to ask */
+    private readonly customers: Service,
     /** the address a portal of the business is reached at, from its host */
     private readonly originOf: (host: string, portal: string) => string,
   ) {}
@@ -250,6 +252,28 @@ export class Businesses {
     const [account]: ZitadelUser[] = await this.zitadel.users([user]).catch(relayed('SignInUnavailable'));
     if (!isPending(account)) throw refused('NotWaiting');
     await this.zitadel.invite(user, id, 'BACKOFFICE').catch(relayed('InvitationNotSent'));
+  }
+
+  /**
+   * Someone of the business lost their phone: their password is enough until they set up another second factor.
+   * {@code told}: whether the e-mail left; the second factor is gone all the same.
+   */
+  async resetSecondFactor(id: string, user: string, by: string | undefined): Promise<{ told: boolean }> {
+    const grant = await this.zitadel.grantOf(user).catch(relayed('SignInUnavailable', 'NotInBusiness'));
+    if (!ROLES.some((role) => grant?.roleKeys?.includes(`${id}:${role}`))) throw refused('NotInBusiness');
+    if (!await this.zitadel.removeSecondFactors(user).catch(relayed('SignInUnavailable', 'NotInBusiness'))) throw refused('NoSecondFactor');
+    log.info(`second factor of ${user} removed by ${by}`);
+    try {
+      const [account] = await this.zitadel.users([user]);
+      await this.customers.post('/second-factor-removals', {
+        tenant: id, body: { address: account?.human?.email?.email, language: account?.human?.profile?.preferredLanguage },
+      });
+      return { told: true };
+    } catch (failure) {
+      // never who
+      log.warn(`someone was not told that their second factor was removed: ${String(failure)}`);
+      return { told: false };
+    }
   }
 
   /** The owner's grant, and how many owners there are. */

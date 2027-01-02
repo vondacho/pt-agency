@@ -616,7 +616,18 @@ export const pt: Messages = {
     sessions: { one: "{n} sessão futura precisará de outro treinador.", other: "{n} sessões futuras precisarão de outro treinador." },
   },
   /** what is refused about the team, by code: src/refusals.ts */
+  secondFactor: {
+    mine: "O seu segundo fator",
+    reset: "Repor o segundo fator",
+    lead: "O cliente perdeu o telemóvel ou o dispositivo com que entra? Você devolve-lhe o acesso.",
+    confirm: "Repor o segundo fator de {name}? A palavra-passe bastará então para entrar, até ser configurado um novo. Certifique-se de que é mesmo essa pessoa que o pede: pessoalmente ou por telefone. É avisada por e-mail.",
+    done: "{name} já não tem segundo fator, e foi avisado(a) por e-mail.",
+    notTold: "{name} já não tem segundo fator, mas o e-mail não saiu: avise esta pessoa.",
+  },
   refusals: {
+    OperatorOnly: "Não é possível fazê-lo aqui: peça ao operador da plataforma.",
+    NoSecondFactor: "Não há nenhum segundo fator para repor.",
+    AccountsUnavailable: "As contas estão temporariamente indisponíveis: tente de novo.",
     BeingPaid: "O cliente está a pagar: a sessão poderá ser alterada depois de paga.",
     WordInvalid: "O texto é demasiado longo ou contém uma ligação: não é possível.",
     NameInvalid: "Indique o nome próprio e o apelido, sem sinais como / ou @.",

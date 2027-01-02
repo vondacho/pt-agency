@@ -615,7 +615,18 @@ export const en = {
     sessions: { one: "{n} coming session will need another instructor.", other: "{n} coming sessions will need another instructor." },
   },
   /** what is refused about the team, by code: src/refusals.ts */
+  secondFactor: {
+    mine: "Your second factor",
+    reset: "Reset second factor",
+    lead: "They lost the phone or the device they sign in with? You let them in again.",
+    confirm: "Reset the second factor of {name}? Their password alone then lets them in, until they set up a new one. Make sure that it is really them who asks: see them, or call them. They are told by e-mail.",
+    done: "{name} has no second factor any more, and was told by e-mail.",
+    notTold: "{name} has no second factor any more, but the e-mail did not leave: please tell them.",
+  },
   refusals: {
+    OperatorOnly: "This cannot be done here: please ask the platform’s operator.",
+    NoSecondFactor: "There is no second factor to reset.",
+    AccountsUnavailable: "The accounts are temporarily unavailable: please try again.",
     BeingPaid: "The client is paying for it: it can be changed once it is paid.",
     WordInvalid: "The word is too long, or holds a link: neither is possible.",
     NameInvalid: "Please give their first and last name, without signs such as / or @.",

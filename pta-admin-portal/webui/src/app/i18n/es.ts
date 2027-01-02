@@ -35,7 +35,16 @@ export const es: Messages = {
     forbidden: 'No tienes permiso para hacer esto.',
     generic: 'Algo ha fallado. Inténtalo de nuevo.',
   },
+  secondFactor: {
+    mine: "Tu segundo factor",
+    reset: "Restablecer el segundo factor",
+    confirm: "¿Restablecer el segundo factor de {name}? Su contraseña bastará entonces para entrar, hasta que configure uno nuevo. Asegúrate de que es realmente esa persona quien lo pide: en persona o por teléfono. Se le avisa por correo.",
+    done: "{name} ya no tiene segundo factor, y se le ha avisado por correo.",
+    notTold: "{name} ya no tiene segundo factor, pero el correo no ha salido: avísale tú.",
+  },
   refusals: {
+    NotInBusiness: "Esta persona ya no trabaja para el negocio.",
+    NoSecondFactor: "No hay ningún segundo factor que restablecer.",
     SlugInvalid: "Un identificador solo tiene minúsculas, cifras y guiones, p. ej. studio-nord.",
     SlugTaken: "Otro negocio ya tiene este identificador. Elija otro: ese negocio no se ha modificado.",
     NameMissing: "El negocio necesita un nombre.",

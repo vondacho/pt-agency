@@ -37,6 +37,12 @@ site_key=$(key_of pta-customers-portal)
 export PTA_LOGIN_CALLER_KEY
 PTA_LOGIN_CALLER_KEY=$(key_of pta-login)
 
+# who works signs in with a second factor, as in production: a code of an app on your phone, or your device, set up at
+# the first sign-in of each account (a new instance each time). PTA_REQUIRE_MFA=false: a password is enough
+export PTA_REQUIRE_MFA=${PTA_REQUIRE_MFA:-true}
+export PTA_MFA_PORTALS=""
+if [ "$PTA_REQUIRE_MFA" = true ]; then PTA_MFA_PORTALS=BACKOFFICE,WORKSPACE,CONSOLE; fi
+
 stop() {
   echo "Stopping..."
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -53,7 +59,8 @@ start() {
   mkdir -p "$root/$module/target"
   echo "Starting $module (debug port $debug), log: $module/target/dev.log"
   (cd "$root/$module" && PTA_CALLERS=${PTA_CALLERS:-refuse} PTA_CALLERS_KEY=$main_key exec mvn -B quarkus:dev -Ddebug="$debug" -Dquarkus.console.enabled=false \
-      -Dquarkus.compose.devservices.env-variables.PTA_LOGIN_CALLER_KEY="$PTA_LOGIN_CALLER_KEY" "$@" \
+      -Dquarkus.compose.devservices.env-variables.PTA_LOGIN_CALLER_KEY="$PTA_LOGIN_CALLER_KEY" \
+      -Dquarkus.compose.devservices.env-variables.PTA_MFA_PORTALS="$PTA_MFA_PORTALS" "$@" \
       > "$root/$module/target/dev.log" 2>&1) &
   pids+=($!)
 }
@@ -192,6 +199,7 @@ echo "http://localhost:8081) and sign in as alice (has a pass), bob (no subscrip
 echo "Lucia's Zumba site: http://lucia-nunez.localhost:8081."
 echo "Back offices: http://fabien-gerard.localhost:8085, http://lucia-nunez.localhost:8085; sign in as dana (staff)."
 echo "Coach workspaces: http://<slug>.localhost:8087; sign in as lea (coaches for both), marco (Fabien) or lucia."
+echo "Who works sets up a second factor at their first sign-in; PTA_REQUIRE_MFA=false scripts/dev-all.sh: a password is enough."
 echo "Owners (payments, back office): fabien, lucia. The platform's console: http://localhost:8088; sign in as olga."
 echo "E-mails sent by Zitadel (sign-up, password): http://localhost:8090 (GreenMail; API /api/user/<e-mail>/messages/INBOX/)."
 echo "Test credentials: pta-auth/zitadel/setup/dev.json. Zitadel's console: http://localhost:8180/ui/console"

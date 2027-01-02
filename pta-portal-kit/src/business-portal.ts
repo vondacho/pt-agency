@@ -29,9 +29,11 @@ export function businessPortal(config: PortalConfig, portal: string, signInEvery
     clientSecret: config.clientSecret,
     sessionSecret: config.sessionSecret,
     secureCookies: config.secureCookies,
+    secondFactor: config.secondFactor,
   });
   app.use(businessOfRequest(resolver));
   signIn.routes(app);
+  app.get('/second-factor', signIn.secondFactorPage(portal, (req) => req.pta.tenant));
   if (signInEverywhere) app.use(signIn.required());
   return {
     app,

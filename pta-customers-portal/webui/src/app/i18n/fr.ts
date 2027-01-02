@@ -370,6 +370,9 @@ export const fr: Messages = {
     done: "Téléchargé. Ouvrez le fichier, puis my-data.html. Il est personnel : gardez-le en lieu sûr.",
   },
   account: {
+    factorTitle: "Votre second facteur",
+    factorLead: "Protégez votre compte par plus qu’un mot de passe : un code de votre téléphone, ou un geste sur votre appareil. C’est vous qui décidez.",
+    factorSee: "Le voir ou le changer",
     title: "Fermer mon compte",
     lead: "Vous nous quittez ? Voyez d’abord ce que change la fermeture de votre compte : rien n’est fermé tant que vous n’avez pas confirmé.",
     see: "Fermer mon compte",

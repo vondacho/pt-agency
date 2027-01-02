@@ -6,6 +6,7 @@ const DEV_PORTS: Record<string, number> = { WWW: 8081, BACKOFFICE: 8085, WORKSPA
 /** The console's settings, from the environment; in development, the dev stack's. */
 export interface Config extends PortalConfig {
   invoicingUrl: string;
+  customerUrl: string;
   /** the address of a business's portal: {@code {host}} replaced by its host, {@code {port}} by the portal's dev port */
   portalOrigin: string;
   /** the machine user the console runs the businesses' sign-in with (Zitadel's API, ORG_OWNER) */
@@ -17,6 +18,7 @@ export function config(): Config {
   return {
     ...portalConfig({ name: 'pta-admin-portal', devPort: 8088, devManagementPort: 9008 }),
     invoicingUrl: env('PTA_INVOICING_URL', 'http://localhost:8084')!,
+    customerUrl: env('PTA_CUSTOMER_URL', 'http://localhost:8082')!,
     portalOrigin: env('PTA_PORTAL_ORIGIN', production ? 'https://{host}' : 'http://{host}:{port}')!,
     // in development, what scripts/dev-all.sh got from the Zitadel setup
     zitadel: {

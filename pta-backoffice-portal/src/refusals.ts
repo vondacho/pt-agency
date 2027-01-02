@@ -20,6 +20,10 @@ export const REFUSED = {
   DemoBusiness: [409, 'This is a demonstration business: it writes to nobody.'],
   TeamNotSetUp: [503, 'The team cannot be managed here yet.'],
   TeamUnavailable: [502, 'The team is temporarily unavailable.'],
+  // not a 403, which the page words itself
+  OperatorOnly: [409, "Only the platform's operator can do this for this person."],
+  NoSecondFactor: [409, 'There is no second factor to reset.'],
+  AccountsUnavailable: [502, 'The accounts are temporarily unavailable.'],
   // pta-booking's, about the word to the clients of a session
   WordInvalid: [400, 'The word to the clients is too long, or holds a link.'],
   // and about a personal training its client is paying for

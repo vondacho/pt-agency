@@ -59,6 +59,14 @@ export async function namesCanBeRead(yes: boolean): Promise<void> {
   else await services.outOfOrder('pta-customer', 'Customer API', 'GET /customers');
 }
 
+let emailsRefused = false;
+/** Whether pta-customer can tell someone that their second factor was removed. */
+export async function emailsLeave(yes: boolean): Promise<void> {
+  emailsRefused = !yes;
+  if (yes) await services.inOrder('pta-customer');
+  else await services.outOfOrder('pta-customer', 'Customer API', 'POST /second-factor-removals');
+}
+
 let paymentsChanged = false;
 /** What pta-invoicing says of the payments: that there are none, or nothing at all. */
 export async function payments(are: 'none' | 'unreadable'): Promise<void> {
@@ -79,6 +87,7 @@ After('@payment or @closing', async () => {
 After('@team', async () => {
   accounts.forget();
   if (instructorsRefused) await instructorsCanBeAdded(true);
+  if (emailsRefused) await emailsLeave(true);
   await backToTheBeginning();
 });
 /** pta-customer's examples remember whose account was closed: Alice's is open in the other scenarios. */
