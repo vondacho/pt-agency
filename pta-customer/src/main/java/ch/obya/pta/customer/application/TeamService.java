@@ -2,6 +2,7 @@ package ch.obya.pta.customer.application;
 
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Function;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -24,12 +25,32 @@ public class TeamService {
 
     /** Welcomes someone who has an account already; {@code EmailNotSent} when it did not leave. */
     public Uni<Void> welcome(String emailAddress, Set<TeamMail.Role> roles) {
-        var address = new EmailAddress(emailAddress == null ? "" : emailAddress.strip().toLowerCase(Locale.ROOT)).checked().address();
+        var address = checked(emailAddress);
+        return tell("A welcome to the team", business -> mail.send(address, roles, business));
+    }
+
+    /**
+     * Tells someone, of the team or a client, that the second factor of their account was removed: whoever lost their
+     * phone asked for it, or somebody passed for them. {@code EmailNotSent} when it did not leave.
+     *
+     * @param language what they read, when it is known and the business speaks it; else the business's own
+     */
+    public Uni<Void> factorRemoved(String emailAddress, String language) {
+        var address = checked(emailAddress);
+        return tell("The news of a second factor removed", business -> mail.factorRemoved(address,
+                language != null && business.languages().contains(language) ? language : business.defaultLanguage(), business));
+    }
+
+    private static String checked(String emailAddress) {
+        return new EmailAddress(emailAddress == null ? "" : emailAddress.strip().toLowerCase(Locale.ROOT)).checked().address();
+    }
+
+    private Uni<Void> tell(String what, Function<BusinessDirectory.Business, Uni<Void>> send) {
         return directory.current().flatMap(business -> business.demo()
                 ? Uni.createFrom().<Void>failure(CustomerProblem.EmailNotSent.toException().get())
-                : mail.send(address, roles, business)
+                : send.apply(business)
                         // never the address in the log
-                        .onFailure().invoke(f -> LOG.errorf("A welcome to the team could not be sent: %s", f))
+                        .onFailure().invoke(f -> LOG.errorf("%s could not be sent: %s", what, f))
                         .onFailure().transform(f -> CustomerProblem.EmailNotSent.toException().get()));
     }
 }

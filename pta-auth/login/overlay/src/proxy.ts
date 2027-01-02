@@ -3,6 +3,7 @@ import { applyCustomHeaders } from "@/lib/server/custom-headers";
 import { createLogger } from "@/lib/server/logger";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { NextRequest, NextResponse } from "next/server";
+import { FROM_COOKIE, FROM_HEADER, fromOf } from "./lib/pta/from";
 import { INVITATION_COOKIE, invitationOf } from "./lib/pta/invitation";
 import { REQUEST_ID_HEADER } from "./lib/pta/request-id";
 import { getIframeOrigins } from "./lib/server/security-settings";
@@ -23,11 +24,21 @@ export async function proxy(request: NextRequest) {
     requestHeaders.set("x-zitadel-i18n-organization", organization);
   }
 
-  // Operhythm: the sign-in's requestId for the layout, which draws the business's brand from it (see lib/pta/brand.ts)
-  const requestId = request.nextUrl.searchParams.get("requestId");
+  // Operhythm: the sign-in's requestId for the layout, which draws the business's brand from it (see lib/pta/brand.ts),
+  // and for who must have a second factor (lib/pta/second-factor.ts); a sign-in begins with it as authRequest
+  const starting = request.nextUrl.pathname === "/login" ? request.nextUrl.searchParams.get("authRequest") : null;
+  const requestId =
+    request.nextUrl.searchParams.get("requestId") ?? (starting && !starting.startsWith("oidc_") ? `oidc_${starting}` : starting);
   requestHeaders.delete(REQUEST_ID_HEADER);
   if (requestId) {
     requestHeaders.set(REQUEST_ID_HEADER, requestId);
+  }
+  // who comes to see to their second factor: the portal they came from, until they are back there
+  const arriving = request.nextUrl.pathname === "/second-factor" ? fromOf(request.nextUrl.searchParams) : undefined;
+  const from = arriving ?? fromOf(request.cookies.get(FROM_COOKIE)?.value);
+  requestHeaders.delete(FROM_HEADER);
+  if (from && !requestId) {
+    requestHeaders.set(FROM_HEADER, from);
   }
 
   // Internal infrastructure routes — skip middleware entirely.
@@ -83,6 +94,9 @@ export async function proxy(request: NextRequest) {
       const path = request.nextUrl.basePath || "/";
       if (invitation) response.cookies.set(INVITATION_COOKIE, invitation, { path, maxAge: 3600, httpOnly: true, sameSite: "lax" });
       else response.cookies.set(INVITATION_COOKIE, "", { path, maxAge: 0 });
+    }
+    if (arriving) {
+      response.cookies.set(FROM_COOKIE, arriving, { path: request.nextUrl.basePath || "/", maxAge: 1800, httpOnly: true, sameSite: "lax" });
     }
     return response;
   }

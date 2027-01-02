@@ -103,6 +103,9 @@ now work for the business too, with the way to its coach workspace and its back 
 `PTA_TEAM_BACK_OFFICE`, `{host}` their host in pta-tenant); 502 `EmailNotSent` when it did not leave. New people are
 invited by Zitadel instead. Nothing is stored.
 
+`POST /second-factor-removals` with `{"address", "language"?}` tells someone, of the team or a client, that the second
+factor of their account was removed, and what to do if they did not ask for it; 502 `EmailNotSent` likewise.
+
 ## E-mails
 
 E-mails go from the platform's mailbox (`PTA_SMTP_HOST`, `_PORT` (587, STARTTLS), `_USER`, `_PASSWORD`, `_FROM`) in the

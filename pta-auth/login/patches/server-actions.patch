@@ -1,0 +1,14 @@
+diff --git a/apps/login/checks/server-actions.allowlist.json b/apps/login/checks/server-actions.allowlist.json
+index a62062b..02fcde3 100644
+--- a/apps/login/checks/server-actions.allowlist.json
++++ b/apps/login/checks/server-actions.allowlist.json
+@@ -36,6 +36,9 @@
+     "resetPassword",
+     "sendPassword"
+   ],
++  "src/lib/actions/pta-second-factor.ts": [
++    "removeMine"
++  ],
+   "src/lib/actions/register.ts": [
+     "registerUser",
+     "registerUserAndLinkToIDP"

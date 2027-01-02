@@ -121,6 +121,8 @@ public class SessionResourceTest {
     @Test
     void list_sessions_in_period_should_return_seeded_sessions_in_chronological_order_with_seat_availability() {
         var tomorrow = LocalDate.now().plusDays(1);
+        // the scenarios plan sessions of theirs next Monday, which may be one of these days
+        var seeded = "findAll { it.id.startsWith('00000000-0000-0000-0000-') }";
         as(FABIEN)
                 .when()
                 .queryParam("from", tomorrow.toString())
@@ -129,23 +131,23 @@ public class SessionResourceTest {
                 .then()
                 .log().all()
                 .statusCode(200)
-                .body("size()", equalTo(4),
-                        "id", contains(
+                .body(seeded + ".size()", equalTo(4),
+                        seeded + ".id", contains(
                                 "00000000-0000-0000-0000-000000000001",
                                 "00000000-0000-0000-0000-000000000002",
                                 "00000000-0000-0000-0000-000000000003",
                                 "00000000-0000-0000-0000-000000000004"),
                         // small group, full with one participant on the waiting list
-                        "[1].maxSeats", equalTo(5),
-                        "[1].bookedSeats", equalTo(5),
-                        "[1].availableSeats", equalTo(0),
-                        "[1].waitlisted", equalTo(1),
-                        "[1].confirmed", equalTo(true),
+                        seeded + "[1].maxSeats", equalTo(5),
+                        seeded + "[1].bookedSeats", equalTo(5),
+                        seeded + "[1].availableSeats", equalTo(0),
+                        seeded + "[1].waitlisted", equalTo(1),
+                        seeded + "[1].confirmed", equalTo(true),
                         // bootcamp, minimum of 3 not reached yet
-                        "[2].minSeats", equalTo(3),
-                        "[2].bookedSeats", equalTo(2),
-                        "[2].availableSeats", equalTo(18),
-                        "[2].confirmed", equalTo(false));
+                        seeded + "[2].minSeats", equalTo(3),
+                        seeded + "[2].bookedSeats", equalTo(2),
+                        seeded + "[2].availableSeats", equalTo(18),
+                        seeded + "[2].confirmed", equalTo(false));
     }
 
     @Test

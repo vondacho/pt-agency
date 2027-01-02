@@ -263,6 +263,123 @@ a {
   }
 }
 
+/* between what the page says and whose account it is */
+.pta-panel-head .ztdl-p {
+  margin-bottom: 0.75rem;
+}
+
+/* One's second factor: what one has, and adding an app */
+.pta-factors {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.pta-factors p,
+.pta-factors h2,
+.pta-factors ul {
+  margin: 0;
+}
+
+.pta-factors h2 {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.pta-factors ul {
+  padding: 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.pta-factors li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.pta-factors li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pta-account {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.pta-note {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.pta-note[role='status'] {
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  background: var(--positive-tint);
+  color: var(--positive);
+}
+
+.pta-add {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  text-decoration: none;
+}
+
+.pta-add:hover {
+  border-color: var(--accent);
+}
+
+.pta-add span {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.pta-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.pta-totp {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.pta-totp p {
+  margin: 0;
+  text-align: center;
+}
+
+.pta-totp .qr {
+  width: 11rem;
+  height: 11rem;
+  border-radius: 0.5rem;
+}
+
+.pta-totp .key {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.5rem 0.25rem 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.pta-totp code {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
 /* Zitadel's theme variables → the tokens */
 :root,
 .dark {

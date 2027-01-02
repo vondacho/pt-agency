@@ -22,7 +22,31 @@
     "signInFailed": "Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut.",
     "emailFirst": "Geben Sie zuerst die E-Mail-Adresse Ihres Kontos an.",
     "resetSent": "Wir haben Ihnen eine E-Mail mit einem Code gesendet, um ein neues Passwort zu wählen.",
-    "resetFailed": "Die E-Mail zum Wählen eines neuen Passworts konnte nicht gesendet werden."
+    "resetFailed": "Die E-Mail zum Wählen eines neuen Passworts konnte nicht gesendet werden.",
+    "secondFactor": {
+      "title": "Ihr zweiter Faktor",
+      "what": "Zusätzlich zu Ihrem Passwort ein Code von Ihrem Telefon oder eine Bestätigung auf Ihrem Gerät. Wer Ihr Passwort stiehlt, kommt damit allein nicht hinein.",
+      "none": "Sie haben noch keinen: Ihr Passwort allein genügt zur Anmeldung.",
+      "app": "Eine App auf Ihrem Telefon",
+      "device": "Dieses Gerät oder ein Sicherheitsschlüssel",
+      "appHow": "Sie zeigt alle 30 Sekunden einen neuen Code: Google Authenticator, Microsoft Authenticator, 2FAS…",
+      "deviceHow": "Ihr Fingerabdruck, Ihr Gesicht, die PIN des Geräts oder ein Schlüssel zum Einstecken.",
+      "add": "Einen hinzufügen",
+      "another": "Fügen Sie einen weiteren auf einem anderen Gerät hinzu: Verlieren Sie den ersten, kommen Sie trotzdem hinein.",
+      "remove": "Entfernen",
+      "removeTitle": "Einen zweiten Faktor entfernen",
+      "removeWhich": "{name}: wird nicht mehr verlangt und nicht mehr angenommen.",
+      "last": "Es ist Ihr einziger: Danach genügt wieder Ihr Passwort allein zur Anmeldung.",
+      "lastAsked": "Es ist Ihr einziger: Bei Ihrer nächsten Anmeldung werden Sie gebeten, wieder einen einzurichten.",
+      "keep": "Behalten",
+      "removed": "Er ist entfernt.",
+      "back": "Zurück zum Portal",
+      "scan": "Öffnen Sie Ihre Authentifizierungs-App, fügen Sie ein Konto hinzu und scannen Sie diesen Code.",
+      "onPhone": "Schon auf Ihrem Telefon? In Ihrer App öffnen",
+      "key": "Oder geben Sie diesen Schlüssel in Ihre App ein:",
+      "wrong": "Dieser Code ist nicht richtig. Warten Sie auf den nächsten und versuchen Sie es erneut.",
+      "code": "Die 6 Ziffern, die Ihre App anzeigt"
+    }
   },
   "common": {
     "title": "Anmelden"
@@ -49,5 +73,51 @@
       "failedToAuthenticateNoLimit": "E-Mail oder Passwort ist falsch.",
       "userNotFound": "E-Mail oder Passwort ist falsch."
     }
+  },
+  "mfa": {
+    "verify": {
+      "title": "Sind Sie es wirklich?",
+      "description": "Wählen Sie, wie Sie es zeigen."
+    },
+    "set": {
+      "title": "Schützen Sie Ihr Konto",
+      "description": "Wählen Sie, was zusätzlich zu Ihrem Passwort zeigt, dass wirklich Sie es sind.",
+      "skip": "Später"
+    }
+  },
+  "otp": {
+    "verify": {
+      "title": "Sind Sie es wirklich?",
+      "totpDescription": "Geben Sie den Code ein, den Ihre Authentifizierungs-App anzeigt."
+    },
+    "set": {
+      "title": "Eine App auf Ihrem Telefon",
+      "totpRegisterDescription": "Öffnen Sie Ihre Authentifizierungs-App, fügen Sie ein Konto hinzu und scannen Sie diesen Code.",
+      "labels": {
+        "code": "Die 6 Ziffern, die Ihre App anzeigt"
+      }
+    },
+    "errors": {
+      "couldNotVerifyCode": "Dieser Code ist nicht richtig. Warten Sie auf den nächsten und versuchen Sie es erneut."
+    }
+  },
+  "u2f": {
+    "verify": {
+      "title": "Sind Sie es wirklich?",
+      "description": "Ihr Fingerabdruck, Ihr Gesicht, die PIN des Geräts oder Ihr Sicherheitsschlüssel."
+    },
+    "set": {
+      "title": "Dieses Gerät hinzufügen",
+      "description": "Ihr Browser fragt nach Ihrem Fingerabdruck, Ihrem Gesicht, der PIN des Geräts oder einem Sicherheitsschlüssel. Nichts davon wird an uns gesendet."
+    }
+  },
+  "authenticator": {
+    "methods": {
+      "totp": "Die App auf Ihrem Telefon",
+      "u2f": "Dieses Gerät oder Ihr Sicherheitsschlüssel"
+    }
+  },
+  "error": {
+    "secondFactorRequired": "Zuerst wird Ihr zweiter Faktor verlangt. Bitte melden Sie sich erneut an."
   }
 }

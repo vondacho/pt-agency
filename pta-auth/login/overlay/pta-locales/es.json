@@ -22,7 +22,31 @@
     "signInFailed": "No se ha podido iniciar sesión. Inténtalo de nuevo.",
     "emailFirst": "Indica primero la dirección de correo de tu cuenta.",
     "resetSent": "Te hemos enviado un correo con un código para elegir una nueva contraseña.",
-    "resetFailed": "No se ha podido enviar el correo para elegir una nueva contraseña."
+    "resetFailed": "No se ha podido enviar el correo para elegir una nueva contraseña.",
+    "secondFactor": {
+      "title": "Tu segundo factor",
+      "what": "Además de tu contraseña, un código de tu teléfono o un gesto en tu dispositivo. Quien robe tu contraseña seguirá sin poder entrar.",
+      "none": "Aún no tienes ninguno: basta con tu contraseña para entrar.",
+      "app": "Una aplicación en tu teléfono",
+      "device": "Este dispositivo o una llave de seguridad",
+      "appHow": "Da un código nuevo cada 30 segundos: Google Authenticator, Microsoft Authenticator, 2FAS…",
+      "deviceHow": "Tu huella, tu cara, el PIN del dispositivo o una llave que se conecta.",
+      "add": "Añadir uno",
+      "another": "Añade otro, en otro dispositivo: si pierdes el primero, podrás entrar igualmente.",
+      "remove": "Quitar",
+      "removeTitle": "Quitar un segundo factor",
+      "removeWhich": "{name}: ya no se pedirá ni se aceptará.",
+      "last": "Es el único que tienes: volverá a bastar con tu contraseña para entrar.",
+      "lastAsked": "Es el único que tienes: la próxima vez que inicies sesión, se te pedirá configurar otro.",
+      "keep": "Conservarlo",
+      "removed": "Se ha quitado.",
+      "back": "Volver al portal",
+      "scan": "Abre tu aplicación de autenticación, añade una cuenta y escanea este código.",
+      "onPhone": "¿Ya estás en tu teléfono? Ábrelo en tu aplicación",
+      "key": "O escribe esta clave en tu aplicación:",
+      "wrong": "Este código no es correcto. Espera al siguiente e inténtalo de nuevo.",
+      "code": "Los 6 dígitos que muestra tu aplicación"
+    }
   },
   "common": {
     "title": "Iniciar sesión"
@@ -49,5 +73,51 @@
       "failedToAuthenticateNoLimit": "Correo electrónico o contraseña incorrectos.",
       "userNotFound": "Correo electrónico o contraseña incorrectos."
     }
+  },
+  "mfa": {
+    "verify": {
+      "title": "¿Eres tú de verdad?",
+      "description": "Elige cómo mostrarlo."
+    },
+    "set": {
+      "title": "Protege tu cuenta",
+      "description": "Además de tu contraseña, elige qué mostrará que eres tú de verdad.",
+      "skip": "Más tarde"
+    }
+  },
+  "otp": {
+    "verify": {
+      "title": "¿Eres tú de verdad?",
+      "totpDescription": "Introduce el código que muestra tu aplicación de autenticación."
+    },
+    "set": {
+      "title": "Una aplicación en tu teléfono",
+      "totpRegisterDescription": "Abre tu aplicación de autenticación, añade una cuenta y escanea este código.",
+      "labels": {
+        "code": "Los 6 dígitos que muestra tu aplicación"
+      }
+    },
+    "errors": {
+      "couldNotVerifyCode": "Este código no es correcto. Espera al siguiente e inténtalo de nuevo."
+    }
+  },
+  "u2f": {
+    "verify": {
+      "title": "¿Eres tú de verdad?",
+      "description": "Tu huella, tu cara, el PIN del dispositivo o tu llave de seguridad."
+    },
+    "set": {
+      "title": "Añadir este dispositivo",
+      "description": "Tu navegador te pedirá tu huella, tu cara, el PIN del dispositivo o una llave de seguridad. Nada de eso se nos envía."
+    }
+  },
+  "authenticator": {
+    "methods": {
+      "totp": "La aplicación de tu teléfono",
+      "u2f": "Este dispositivo o tu llave de seguridad"
+    }
+  },
+  "error": {
+    "secondFactorRequired": "Primero se pide tu segundo factor. Vuelve a iniciar sesión."
   }
 }

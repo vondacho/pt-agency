@@ -13,6 +13,9 @@ RUN corepack enable && pnpm install --frozen-lockfile --filter @zitadel/login...
 # the API's TypeScript, generated from the protos (not published for this version) and built
 RUN cd packages/zitadel-proto && pnpm run generate && cd ../zitadel-client && pnpm build
 COPY overlay/ apps/login/
+# what is too small to replace a file for; the build stops here when Zitadel changed that place
+COPY patches/ /patches/
+RUN git apply --verbose /patches/*.patch
 RUN cd apps/login && pnpm build
 
 # as Zitadel's own image (apps/login/Dockerfile)

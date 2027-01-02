@@ -1317,6 +1317,14 @@ operations:
         status: '200'
         mediaType: application/json
         body: { }
+  'POST /second-factor-removals':
+    Lucia lost her phone:
+      request:
+        headers:
+          X-PTA-Tenant: fabien-gerard
+        body: { address: lucia@example.ch }
+      response:
+        status: '204'
   'POST /team-welcomes':
     Lucia now coaches for Fabien too:
       request:

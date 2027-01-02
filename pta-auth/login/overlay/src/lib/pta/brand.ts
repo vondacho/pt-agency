@@ -5,6 +5,7 @@ import { getServiceConfig } from "@/lib/server/service-url";
 import { getAuthRequest } from "@/lib/server/zitadel";
 import { LRUCache } from "lru-cache";
 import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
+import { FROM_HEADER } from "./from";
 import { REQUEST_ID_HEADER } from "./request-id";
 
 /** Operhythm: whose sign-in pages these are, from the host the sign-in goes back to (the auth request's redirect URI). */
@@ -32,6 +33,8 @@ export interface Brand {
   portal?: Portal;
   /** where the brand and "back" lead: the customer site; none for a staff portal (its pages need signing in) */
   home?: string;
+  /** a business made to be shown: its data and its accounts are invented */
+  demo?: boolean;
   /** the business's languages; none: every language of the instance */
   languages?: string[];
   /** which of logo, banner, theme.css the business has */
@@ -42,6 +45,7 @@ interface Tenant {
   id: string;
   hosts?: { host: string; portal: Portal }[];
   name?: string;
+  demo?: boolean;
   brand?: { languages?: string[] };
 }
 
@@ -94,19 +98,47 @@ export async function brandFiles(business: string): Promise<Map<string, string>>
   return files;
 }
 
-/** Where a business's portal answers, from its first host; none: it has none. */
-export async function portalAddress(business: string, portal: Portal): Promise<string | undefined> {
-  const tenant = await tenantGet<Tenant>(`/tenants/${encodeURIComponent(business)}`);
+/** in development, the port of a portal */
+const portOf = (portal: Portal) => Array.from(portalPorts()).find(([, p]) => p === portal)?.[0];
+
+function addressOf(tenant: Tenant | undefined, portal: Portal): string | undefined {
   const host = tenant?.hosts?.find((h) => h.portal === portal)?.host;
   if (!host) return undefined;
   // in development, http and the portal's port
-  const port = Array.from(portalPorts()).find(([, p]) => p === portal)?.[0];
+  const port = portOf(portal);
   return port ? `http://${host}:${port}/` : `https://${host}/`;
+}
+
+/** Where a business's portal answers, from its first host; none: it has none. */
+export async function portalAddress(business: string, portal: Portal): Promise<string | undefined> {
+  return addressOf(await tenantGet<Tenant>(`/tenants/${encodeURIComponent(business)}`), portal);
+}
+
+/** Where the platform's console answers. */
+export function consoleAddress(): string | undefined {
+  const origin = consoleOrigins()[0];
+  const port = portOf("CONSOLE");
+  return origin ? `${origin}/` : port ? `http://localhost:${port}/` : undefined;
 }
 
 function platform(portal?: Portal): Brand {
   const name = platformName();
   return { name, initials: initialsOf(name), portal, files: [] };
+}
+
+async function brandOfTenant(tenant: Tenant, portal: Portal, home: string | undefined): Promise<Brand> {
+  const name = tenant.name || platformName();
+  const files = await brandFiles(tenant.id).catch(() => new Map<string, string>());
+  return {
+    name,
+    initials: initialsOf(name),
+    business: tenant.id,
+    portal,
+    home,
+    demo: tenant.demo === true,
+    languages: tenant.brand?.languages?.length ? tenant.brand.languages : undefined,
+    files: Array.from(files.keys()),
+  };
 }
 
 /** The brand of the pages coming back to this address (a portal's /login). */
@@ -124,34 +156,40 @@ export async function brandOf(redirectUri: string): Promise<Brand> {
   for (const portal of byPort ? [byPort] : (["WWW", "BACKOFFICE", "WORKSPACE"] as Portal[])) {
     const tenant = await tenantGet<Tenant>(`/tenants/by-host/${encodeURIComponent(url.hostname)}?portal=${portal}`);
     if (!tenant) continue;
-    const name = tenant.name || platformName();
-    const files = await brandFiles(tenant.id).catch(() => new Map<string, string>());
-    return {
-      name,
-      initials: initialsOf(name),
-      business: tenant.id,
-      portal,
-      home: portal === "WWW" ? url.origin : undefined,
-      languages: tenant.brand?.languages?.length ? tenant.brand.languages : undefined,
-      files: Array.from(files.keys()),
-    };
+    return brandOfTenant(tenant, portal, portal === "WWW" ? url.origin : undefined);
   }
   return platform(byPort);
 }
 
 const cache = new LRUCache<string, Brand>({ max: 1000, ttl: 60_000 });
 
+/** Of who came from a portal to see to their second factor ("studio-nord.WWW", ".CONSOLE"; see from.ts). */
+async function brandOfPortal(from: string): Promise<Brand> {
+  const [business, portal] = from.split(".") as [string, Portal];
+  if (!business) return platform(portal);
+  const tenant = await tenantGet<Tenant>(`/tenants/${encodeURIComponent(business)}`);
+  return tenant ? brandOfTenant(tenant, portal, portal === "WWW" ? addressOf(tenant, portal) : undefined) : platform();
+}
+
 /** The brand of the page's sign-in (its requestId), cached a minute; the platform's when it cannot be told. */
 export async function brandOfRequest(headers: ReadonlyHeaders): Promise<Brand> {
   const requestId = headers.get(REQUEST_ID_HEADER) ?? "";
-  if (!requestId.startsWith("oidc_")) return platform();
-  const cached = cache.get(requestId);
+  const from = headers.get(FROM_HEADER) ?? "";
+  const signingIn = requestId.startsWith("oidc_");
+  if (!signingIn && !from) return platform();
+  const key = signingIn ? requestId : `from ${from}`;
+  const cached = cache.get(key);
   if (cached) return cached;
   try {
-    const { serviceConfig } = getServiceConfig(headers);
-    const { authRequest } = await getAuthRequest({ serviceConfig, authRequestId: requestId.substring("oidc_".length) });
-    const brand = authRequest?.redirectUri ? await brandOf(authRequest.redirectUri) : platform();
-    cache.set(requestId, brand);
+    let brand: Brand;
+    if (signingIn) {
+      const { serviceConfig } = getServiceConfig(headers);
+      const { authRequest } = await getAuthRequest({ serviceConfig, authRequestId: requestId.substring("oidc_".length) });
+      brand = authRequest?.redirectUri ? await brandOf(authRequest.redirectUri) : platform();
+    } else {
+      brand = await brandOfPortal(from);
+    }
+    cache.set(key, brand);
     return brand;
   } catch (error) {
     // a finished or unknown sign-in, or pta-tenant unavailable: the platform's pages

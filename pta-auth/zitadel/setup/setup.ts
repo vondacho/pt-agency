@@ -212,6 +212,7 @@ async function loginPolicy(z: Zitadel): Promise<void> {
     // customers sign up on a business's site
     allowRegister: true,
     allowExternalIdp: false,
+    // for every account or none: which portals ask for a second factor is the sign-in pages' to say (PTA_MFA_PORTALS)
     forceMfa: false,
     hidePasswordReset: false,
     // no hint whether an address has an account
@@ -223,6 +224,27 @@ async function loginPolicy(z: Zitadel): Promise<void> {
     passwordlessType: 'PASSWORDLESS_TYPE_NOT_ALLOWED',
   };
   await z.update('PUT', '/admin/v1/policies/login', wanted);
+}
+
+/** An authenticator app, or the device itself (fingerprint, face, security key); no code by e-mail or SMS. */
+const SECOND_FACTORS = ['SECOND_FACTOR_TYPE_OTP', 'SECOND_FACTOR_TYPE_U2F'];
+
+async function secondFactors(z: Zitadel): Promise<void> {
+  const allowed: string[] = (await z.post('/admin/v1/policies/login/second_factors/_search', {})).result ?? [];
+  for (const type of SECOND_FACTORS.filter((t) => !allowed.includes(t))) await z.post('/admin/v1/policies/login/second_factors', { type });
+  for (const type of allowed.filter((t) => !SECOND_FACTORS.includes(t))) await z.delete(`/admin/v1/policies/login/second_factors/${seg(type)}`);
+}
+
+/**
+ * Wrong codes before an account is locked: who tries them has its password already. An owner or an operator unlocks it
+ * by removing its second factor. Not for wrong passwords: anybody could lock anybody's account out.
+ */
+const WRONG_CODES = 10;
+
+async function lockout(z: Zitadel): Promise<void> {
+  const { maxPasswordAttempts = 0, maxOtpAttempts = 0 } = (await z.get('/admin/v1/policies/lockout')).policy;
+  if (Number(maxPasswordAttempts) === 0 && Number(maxOtpAttempts) === WRONG_CODES) return;
+  await z.update('PUT', '/admin/v1/policies/password/lockout', { maxPasswordAttempts: 0, maxOtpAttempts: WRONG_CODES });
 }
 
 /** How long the portals trust the roles they were told: someone taken off a team loses its portals within that time. */
@@ -288,6 +310,8 @@ export async function setup(z: Zitadel, instance: Instance, envFile: string): Pr
   const out: string[] = ['# written by pta-auth/zitadel/setup/setup.ts: client ids and secrets, keep it private', `PTA_OIDC_URL=${z.url}`];
 
   await loginPolicy(z);
+  await secondFactors(z);
+  await lockout(z);
   await tokens(z);
   await languages(z, instance);
   if (instance.smtp) await smtp(z, instance.smtp);

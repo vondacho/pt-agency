@@ -21,6 +21,11 @@ zitadel:
       ExternalDomain: ""
       TLS:
         Enabled: false
+      SystemDefaults:
+        Multifactors:
+          OTP:
+            # what an authenticator app calls the account
+            Issuer: Operhythm
       Database:
         Postgres:
           Host: ""
@@ -91,6 +96,9 @@ zitadel:
             name: pta-login
             key: PTA_CALLER_KEY
             optional: true
+      # the portals which ask for a second factor, e.g. BACKOFFICE,WORKSPACE,CONSOLE; empty: nobody must have one
+      - name: PTA_MFA_PORTALS
+        value: ""
       # the platform's console: its own pages, not a business's
       - name: PTA_CONSOLE_ORIGINS
         value: ""

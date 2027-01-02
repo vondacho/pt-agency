@@ -22,7 +22,31 @@
     "signInFailed": "Não foi possível iniciar sessão. Tente novamente.",
     "emailFirst": "Indique primeiro o endereço de e-mail da sua conta.",
     "resetSent": "Enviámos-lhe um e-mail com um código para escolher uma nova palavra-passe.",
-    "resetFailed": "Não foi possível enviar o e-mail para escolher uma nova palavra-passe."
+    "resetFailed": "Não foi possível enviar o e-mail para escolher uma nova palavra-passe.",
+    "secondFactor": {
+      "title": "O seu segundo fator",
+      "what": "Além da sua palavra-passe, um código do seu telemóvel ou um gesto no seu dispositivo. Quem roubar a sua palavra-passe continua sem conseguir entrar.",
+      "none": "Ainda não tem nenhum: a sua palavra-passe basta para entrar.",
+      "app": "Uma aplicação no seu telemóvel",
+      "device": "Este dispositivo ou uma chave de segurança",
+      "appHow": "Dá um novo código a cada 30 segundos: Google Authenticator, Microsoft Authenticator, 2FAS…",
+      "deviceHow": "A sua impressão digital, o seu rosto, o PIN do dispositivo ou uma chave que se liga.",
+      "add": "Adicionar um",
+      "another": "Adicione outro, noutro dispositivo: se perder o primeiro, continua a conseguir entrar.",
+      "remove": "Remover",
+      "removeTitle": "Remover um segundo fator",
+      "removeWhich": "{name}: deixará de ser pedido e de ser aceite.",
+      "last": "É o único que tem: a sua palavra-passe voltará a bastar para entrar.",
+      "lastAsked": "É o único que tem: no próximo início de sessão, ser-lhe-á pedido que configure outro.",
+      "keep": "Mantê-lo",
+      "removed": "Foi removido.",
+      "back": "Voltar ao portal",
+      "scan": "Abra a sua aplicação de autenticação, adicione uma conta e digitalize este código.",
+      "onPhone": "Já está no seu telemóvel? Abra-o na sua aplicação",
+      "key": "Ou escreva esta chave na sua aplicação:",
+      "wrong": "Este código não é o correto. Aguarde pelo seguinte e tente novamente.",
+      "code": "Os 6 dígitos que a sua aplicação mostra"
+    }
   },
   "common": {
     "title": "Iniciar sessão"
@@ -49,5 +73,51 @@
       "failedToAuthenticateNoLimit": "E-mail ou palavra-passe incorretos.",
       "userNotFound": "E-mail ou palavra-passe incorretos."
     }
+  },
+  "mfa": {
+    "verify": {
+      "title": "É mesmo você?",
+      "description": "Escolha como o mostrar."
+    },
+    "set": {
+      "title": "Proteja a sua conta",
+      "description": "Além da sua palavra-passe, escolha o que mostrará que é mesmo você.",
+      "skip": "Mais tarde"
+    }
+  },
+  "otp": {
+    "verify": {
+      "title": "É mesmo você?",
+      "totpDescription": "Introduza o código que a sua aplicação de autenticação mostra."
+    },
+    "set": {
+      "title": "Uma aplicação no seu telemóvel",
+      "totpRegisterDescription": "Abra a sua aplicação de autenticação, adicione uma conta e digitalize este código.",
+      "labels": {
+        "code": "Os 6 dígitos que a sua aplicação mostra"
+      }
+    },
+    "errors": {
+      "couldNotVerifyCode": "Este código não é o correto. Aguarde pelo seguinte e tente novamente."
+    }
+  },
+  "u2f": {
+    "verify": {
+      "title": "É mesmo você?",
+      "description": "A sua impressão digital, o seu rosto, o PIN do dispositivo ou a sua chave de segurança."
+    },
+    "set": {
+      "title": "Adicionar este dispositivo",
+      "description": "O seu navegador pedirá a sua impressão digital, o seu rosto, o PIN do dispositivo ou uma chave de segurança. Nada disso nos é enviado."
+    }
+  },
+  "authenticator": {
+    "methods": {
+      "totp": "A aplicação no seu telemóvel",
+      "u2f": "Este dispositivo ou a sua chave de segurança"
+    }
+  },
+  "error": {
+    "secondFactorRequired": "Primeiro é pedido o seu segundo fator. Inicie sessão novamente."
   }
 }

@@ -26,3 +26,4 @@ record.
 | [0019](0019-closed-accounts.md) | A client's account is closed, not deleted | Accepted |
 | [0020](0020-shared-webui-kit.md) | The portals' pages share a kit | Accepted |
 | [0021](0021-a-client-takes-their-data-away.md) | A client takes their data away | Accepted |
+| [0022](0022-a-second-factor.md) | A second factor: asked by portal, checked twice | Accepted |
