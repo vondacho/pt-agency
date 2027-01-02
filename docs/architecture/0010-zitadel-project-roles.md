@@ -15,7 +15,8 @@ One Zitadel instance, one organization (`platform`) and one project (`pta`) for 
 afresh (none migrated from Keycloak).
 
 - A business's roles are **project roles** named `<slug>:owner`, `<slug>:staff`, `<slug>:coach`; the platform's
-  operator has `operator`. A person's roles are their grant in the project. The project puts the roles in the tokens
+  operator has `operator`. Whoever has one of them signs in to their portal with a second factor
+  ([0022](0022-a-second-factor.md)). A person's roles are their grant in the project. The project puts the roles in the tokens
   (claim `urn:zitadel:iam:org:project:roles`); pta-portal-kit's `Memberships` reads `<slug>:<role>`, and only the
   request's business counts, as before.
 - A customer account's participant in a business is its **metadata** `customers.<slug>` = the customer's id, in the

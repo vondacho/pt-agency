@@ -3,6 +3,8 @@ import { Ensure, includes, isPresent, not } from '@serenity-js/assertions';
 import { actorCalled, Task, Wait } from '@serenity-js/core';
 import { BrowseTheWebWithPlaywright, type PlaywrightPage } from '@serenity-js/playwright';
 import { Click, ModalDialog, Navigate, Text } from '@serenity-js/web';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { appOf, loseTheApp } from '../../src/authenticator.ts';
 import { personCalled } from '../../src/people.ts';
 import { backOffice, console as platformConsole, FABIEN, Part, PartSaying, SignIn, site, they } from './pages.ts';
@@ -108,6 +110,32 @@ Then('at her next sign-in she sets up a new one', async () => {
   await (await onAnotherComputer('Lucia')).attemptsTo(
     Navigate.to(backOffice(LUCIA, '/team')),
     SignIn.as(personCalled('Lucia')),
+    Wait.until(AnAppOnMyPhone(), isPresent()),
+  );
+});
+
+const TheBusinesses = () => Part('app-root main h1', 'the console');
+Given("Olga signs in to the console, with a code of her phone's app", () => actorCalled('Olga').attemptsTo(
+  SignIn.to(platformConsole, personCalled('Olga'), TheBusinesses()),
+));
+
+When('she loses her phone, and nobody else can let her in', () => loseTheApp(personCalled('Olga').email));
+
+/** As the playbook tells (deploy/PLAYBOOK.md, section 17), with the setup account's token. */
+Then('she is let in again from the server', () => {
+  const root = fileURLToPath(new URL('../../..', import.meta.url));
+  const said = execFileSync('npx', ['tsx', 'pta-auth/zitadel/setup/lost-phone.ts', personCalled('Olga').email], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, ZITADEL_URL: 'http://localhost:8180', ZITADEL_TOKEN_FILE: 'pta-auth/target/zitadel-bootstrap/setup.pat' },
+  });
+  return they(Ensure.that(said, includes('was removed')));
+});
+
+Then('at her next sign-in to the console she sets up a new one', async () => {
+  await (await onAnotherComputer('Olga')).attemptsTo(
+    Navigate.to(platformConsole),
+    SignIn.as(personCalled('Olga')),
     Wait.until(AnAppOnMyPhone(), isPresent()),
   );
 });

@@ -35,7 +35,9 @@ do the same.
 
 ## Consequences
 
-- The last operator who loses everything comes back only from the server ([playbook](../../deploy/PLAYBOOK.md)).
+- The last operator who loses everything comes back only from the server ([playbook](../../deploy/PLAYBOOK.md), section 17).
+- The sign-in pages start asking before the portals check: the other way round, who works would be told that a second
+  factor is missing, and have nowhere to set it up.
 - A patch (`pta-auth/login/patches`) is checked at each Zitadel upgrade by the image's build, which stops when the place
   it changes is no longer there.
 - Should pta-tenant not answer, the sign-in pages do not know the portal and ask for nothing: the portal then refuses.

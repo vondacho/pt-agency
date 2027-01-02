@@ -3,6 +3,8 @@
 module: pta-admin-portal
 existingSecret: pta-admin-portal-zitadel
 env:
+  # nothing opens without a second factor (docs/architecture/0022-a-second-factor.md); the sign-in pages ask for it
+  PTA_REQUIRE_MFA: "true"
   PTA_INVOICING_URL: http://pta-invoicing:8080
   # for one e-mail only: that someone's second factor was removed
   PTA_CUSTOMER_URL: http://pta-customer:8080

@@ -21,3 +21,9 @@ Feature: A second factor at sign-in
     When Lucia loses her phone, and Olga resets her second factor
     Then Lucia reads in an e-mail that it was removed
     And at her next sign-in she sets up a new one
+
+  Scenario: The platform's only operator loses their phone
+    Given Olga signs in to the console, with a code of her phone's app
+    When she loses her phone, and nobody else can let her in
+    Then she is let in again from the server
+    And at her next sign-in to the console she sets up a new one

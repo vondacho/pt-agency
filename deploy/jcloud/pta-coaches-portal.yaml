@@ -2,6 +2,8 @@
 module: pta-coaches-portal
 existingSecret: pta-coaches-portal-zitadel
 env:
+  # nothing opens without a second factor (docs/architecture/0022-a-second-factor.md); the sign-in pages ask for it
+  PTA_REQUIRE_MFA: "true"
   PTA_BOOKING_URL: http://pta-booking:8080
   PTA_CUSTOMER_URL: http://pta-customer:8080
   PTA_TRAINING_URL: http://pta-training:8080
