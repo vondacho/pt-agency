@@ -370,6 +370,9 @@ export const es: Messages = {
     done: "Descargado. Abre el archivo y luego my-data.html. Es personal: guárdalo en un lugar seguro.",
   },
   account: {
+    factorTitle: "Tu segundo factor",
+    factorLead: "Protege tu cuenta con algo más que una contraseña: un código de tu teléfono o un toque en tu dispositivo. Tú decides.",
+    factorSee: "Verlo o cambiarlo",
     title: "Cerrar mi cuenta",
     lead: "¿Nos dejas? Mira antes qué cambia al cerrar tu cuenta: no se cierra nada hasta que lo confirmes.",
     see: "Cerrar mi cuenta",

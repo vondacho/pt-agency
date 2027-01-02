@@ -484,6 +484,9 @@ export const en = {
     boughtHint: "Bought in a pack: yours to use in programmes, as its owner keeps it.",
   },
   /** what is refused, by code: src/refusals.ts */
+  secondFactor: {
+    mine: "Your second factor",
+  },
   refusals: {
     InvalidAddress: "This is not a valid e-mail address.",
     AlreadyClient: "This address belongs to a client already.",

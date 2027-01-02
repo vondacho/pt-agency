@@ -13,6 +13,7 @@ import { invitationRoutes } from './invitations.ts';
 import { rewardRoutes } from './rewards.ts';
 import { moneyRoutes } from './marketplace.ts';
 import { orderRoutes } from './orders.ts';
+import { SecondFactors } from './second-factor.ts';
 import { Services } from './services.ts';
 import { sessionRoutes } from './sessions.ts';
 import { shopRoutes } from './shop.ts';
@@ -64,7 +65,8 @@ export function createApp(config: Config, played?: People) {
 
   shopRoutes(api, services);
   const former = new FormerClients(services, signIn);
-  customerRoutes(api, services, requireRole(signIn, OWNER), former);
+  const secondFactors = new SecondFactors(services, people);
+  customerRoutes(api, services, requireRole(signIn, OWNER), former, secondFactors, signIn);
   invitationRoutes(api, services, signIn, requireRole(signIn, OWNER), former);
   rewardRoutes(api, services, requireRole(signIn, OWNER), former);
   giftRoutes(api, services, signIn, requireRole(signIn, OWNER), config.publicUrl);
@@ -75,7 +77,7 @@ export function createApp(config: Config, played?: People) {
   mapRoutes(api, config.map, new Geocoder(config.geocoderUrl));
   moneyRoutes(api, services, signIn, config.publicUrl);
   teamRoutes(api, services, requireRole(signIn, OWNER), people, (req) => portal.business(req),
-    { all: config.languages, first: config.defaultLanguage });
+    { all: config.languages, first: config.defaultLanguage }, secondFactors, signIn);
   brandRoutes(api, new BrandEditor(services, () => portal.resolver.forget()));
 
   apiEnd(api);

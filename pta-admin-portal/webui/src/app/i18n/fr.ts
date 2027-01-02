@@ -35,7 +35,16 @@ export const fr: Messages = {
     forbidden: "Vous n'êtes pas autorisé à faire cela.",
     generic: "Quelque chose s'est mal passé. Veuillez réessayer.",
   },
+  secondFactor: {
+    mine: "Votre second facteur",
+    reset: "Réinitialiser le second facteur",
+    confirm: "Réinitialiser le second facteur de {name} ? Son mot de passe suffira alors pour se connecter, jusqu’à ce qu’un nouveau soit configuré. Assurez-vous que la demande vient bien de cette personne : voyez-la ou appelez-la. Elle est prévenue par e-mail.",
+    done: "{name} n’a plus de second facteur, et a été prévenu(e) par e-mail.",
+    notTold: "{name} n’a plus de second facteur, mais l’e-mail n’est pas parti : prévenez cette personne.",
+  },
   refusals: {
+    NotInBusiness: "Cette personne ne travaille plus pour l’entreprise.",
+    NoSecondFactor: "Il n’y a pas de second facteur à réinitialiser.",
     SlugInvalid: "Un identifiant n’a que des minuscules, des chiffres et des tirets, p. ex. studio-nord.",
     SlugTaken: "Une autre entreprise a déjà cet identifiant. Choisissez-en un autre : cette entreprise n’a pas été modifiée.",
     NameMissing: "L’entreprise a besoin d’un nom.",

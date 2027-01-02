@@ -29,7 +29,7 @@ const call = (method: 'get' | 'post' | 'put' | 'delete', path: string, body?: ob
 describe('the team', () => {
   it('is the owner of this business’s only', async () => {
     for (const cookie of [bo.as('dana', { 'fabien-gerard': ['staff', 'coach'] }), bo.as('lucia', { 'lucia-nunez': ['owner'] })]) {
-      for (const [method, path] of [['get', ''], ['post', ''], ['put', `/${MARCO}`], ['delete', `/${MARCO}`], ['get', `/${MARCO}/departure`], ['post', `/${MARCO}/invitation`]] as const) {
+      for (const [method, path] of [['get', ''], ['post', ''], ['put', `/${MARCO}`], ['delete', `/${MARCO}`], ['get', `/${MARCO}/departure`], ['post', `/${MARCO}/invitation`], ['delete', `/${MARCO}/second-factor`]] as const) {
         expect((await call(method, path, method === 'get' ? undefined : NEW, cookie)).status, `${method} ${path}`).toBe(403);
       }
     }
@@ -55,11 +55,29 @@ describe('the team', () => {
 
   it('knows nobody of another business', async () => {
     for (const id of [LUCIA, 'nobody', '..%2Fusers']) {
-      for (const [method, path] of [['put', ''], ['delete', ''], ['get', '/departure'], ['post', '/invitation']] as const) {
+      for (const [method, path] of [['put', ''], ['delete', ''], ['get', '/departure'], ['post', '/invitation'], ['delete', '/second-factor']] as const) {
         const res = await call(method, `/${id}${path}`, { roles: ['coach'] });
         expect([res.status, res.body.code], `${method} ${id}${path}`).toEqual([404, 'NotInTeam']);
       }
     }
+  });
+
+  it('resets no second factor of an owner, nor of who works elsewhere too, and does not say why', async () => {
+    accounts.of('marco@example.ch').roles.push('lucia-nunez:staff');
+    for (const address of ['marco@example.ch', 'fabien@example.ch']) {
+      accounts.of(address).factor = true;
+      const res = await call('delete', `/${accounts.of(address).id}/second-factor`);
+      expect([res.status, res.body.code, JSON.stringify(res.body).includes('lucia')]).toEqual([409, 'OperatorOnly', false]);
+      expect(accounts.of(address).factor).toBe(true);
+    }
+    expect(bo.stub.received('POST', '/second-factor-removals')).toHaveLength(0);
+  });
+
+  it('writes to who lost their phone, for this business', async () => {
+    accounts.of('marco@example.ch').factor = true;
+    bo.stub.on('POST', '/second-factor-removals', { status: 204 });
+    expect((await call('delete', `/${MARCO}/second-factor`)).body).toEqual({ told: true });
+    expect(bo.stub.received('POST', '/second-factor-removals').map((r) => [r.headers['x-pta-tenant'], r.body.address])).toEqual([['fabien-gerard', 'marco@example.ch']]);
   });
 
   it('keeps its owners, who may coach too', async () => {

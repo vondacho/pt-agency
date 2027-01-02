@@ -60,6 +60,11 @@ export class TeamService {
     await firstValueFrom(this.http.delete(`/api/team/${id}`));
   }
 
+  /** {@code told}: false when the e-mail did not leave. */
+  resetSecondFactor(id: string): Promise<{ told: boolean }> {
+    return firstValueFrom(this.http.delete<{ told: boolean }>(`/api/team/${id}/second-factor`));
+  }
+
   async invite(id: string): Promise<void> {
     await firstValueFrom(this.http.post(`/api/team/${id}/invitation`, {}));
   }

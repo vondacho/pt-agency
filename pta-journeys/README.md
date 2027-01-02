@@ -31,6 +31,9 @@ npm run platform -w pta-journeys                                    # Ctrl-C sto
 PTA_JOURNEYS_RUNNING=true npm run journeys -w pta-journeys -- --name "Nina's first class"
 ```
 
+Who works signs in with a second factor: their authenticator apps are `src/authenticator.ts`, whose keys stay in
+`target/authenticators.json` for as long as the platform runs.
+
 New people get a new address each time, and a studio that opens a new slug. What the others did stays, as on any
 platform: after some runs, Alice has no invitation left this year, and "A class is cancelled, paid with a card"
 cannot be played again, its class is gone, nor "Emma trains at home, online and at the gym", her times are taken,

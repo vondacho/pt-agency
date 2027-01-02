@@ -68,6 +68,8 @@ the business it serves. It stores no data.
   sessions to come stay planned without an instructor, after a warning saying how many. An instructor without access
   gets it and keeps their sessions and ratings. A change that stops halfway shows as *Not finished*: doing it again
   finishes it. Owners stay the platform's operator's to name. Who loses the back office may still see it for 15 minutes.
+  Someone lost their phone: the owner resets their second factor (a client's, on the client's page), and they are told by
+  e-mail. Not another owner's, nor that of someone who works for another business too: the platform's operator does.
 - **Venues**: where sessions take place, with the address, the directions and a map for the participants: "Find on the map" looks the
   address up (`src/geocoding.ts`), then the pin is dragged to the exact place, or its latitude and longitude typed. Only for a venue in a country the map covers. See
   [Maps](../README.md#maps).
@@ -180,6 +182,7 @@ npm run test:acceptance -w pta-backoffice-portal -- --name 'changes her mind'
 | `PTA_OIDC_URL`, `PTA_OIDC_CLIENT_ID`, `PTA_OIDC_SECRET` | dev: `http://localhost:8180`, the rest from `scripts/dev-all.sh` | the identity provider (Zitadel, its root URL) and the id and secret of the app `pta-backoffice` (made by the Zitadel setup, see [pta-auth](../pta-auth/README.md)) |
 | `PTA_SESSION_SECRET` | the client secret | seals the session cookie; the same on every instance |
 | `PTA_TENANT`, `PTA_TENANT_URL` | (by host), `http://localhost:8086` | the business served (else the host's, as pta-tenant registers it), pta-tenant |
+| `PTA_REQUIRE_MFA` | `false` (`scripts/dev-all.sh`: `true`) | whether nothing opens without a second factor at sign-in ([0022](../docs/architecture/0022-a-second-factor.md)); the sign-in pages ask for it by `PTA_MFA_PORTALS` ([pta-login](../pta-auth/login/README.md)) |
 | `PTA_CALLER_KEY` | none in development | its key for the services, which refuse whoever has none ([0018](../docs/architecture/0018-known-callers.md)) |
 | `PTA_BEHIND_PROXY` | `false` | behind a reverse proxy (forwarded headers; secure cookies) |
 | `PTA_PORTAL_LANGUAGES`, `PTA_PORTAL_DEFAULT_LANGUAGE` | `fr,en,de,es,pt`, `en` | the languages, when the business has none of its own |

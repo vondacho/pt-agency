@@ -1,14 +1,15 @@
 import type { Request, RequestHandler, Router } from 'express';
 import {
   bodyText, bodyUuid, type Business, type Grant, isPending, languagesOf, log, Problem, ServiceError, tenantOf,
-  type ZitadelPeople, type ZitadelUser,
+  type SignIn, type ZitadelPeople, type ZitadelUser,
 } from '@pta/portal-kit';
 import { refused } from './refusals.ts';
+import type { SecondFactors } from './second-factor.ts';
 import { compare, inBusiness, type Json, type Services } from './services.ts';
 
 /** The accounts at the identity provider and their roles, as far as the team needs them. */
 export type People = Pick<ZitadelPeople, 'grants' | 'grantOf' | 'grant' | 'users' | 'userByEmail' | 'createUser' | 'hasPassword'
-  | 'invite' | 'nameIn' | 'call' | 'forgetName'>;
+  | 'invite' | 'nameIn' | 'call' | 'forgetName' | 'removeSecondFactors' | 'accountsOf'>;
 
 /** What an owner gives and takes here. Owners are the platform's operator's to name. */
 const ROLES = ['coach', 'staff'] as const;
@@ -34,6 +35,7 @@ const MOST_WAITING = 20;
 export function teamRoutes(
   api: Router, services: Services, ownerOnly: RequestHandler, people: People | undefined,
   business: (req: Request) => Promise<Business | undefined>, languages: { all: string[]; first: string },
+  secondFactors: SecondFactors, signIn: SignIn,
 ): void {
   const { booking, customer } = services;
   const team = (): People => {
@@ -245,6 +247,13 @@ export function teamRoutes(
       return left;
     }).catch(halfway);
     res.json({ sessions });
+  });
+
+  /** They lost their phone: their password is enough until they set up another second factor. */
+  api.delete('/team/:id/second-factor', async (req, res) => {
+    const { account, owner } = await member(req);
+    if (owner) throw refused('OperatorOnly');
+    res.json(await secondFactors.ofMember(req, (await signIn.user(req, res))?.sub, account));
   });
 
   /** The invitation once more, to who has not accepted yet; the link of before no longer works. */

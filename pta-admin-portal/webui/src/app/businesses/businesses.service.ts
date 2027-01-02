@@ -135,6 +135,11 @@ export class BusinessesService {
     return firstValueFrom(this.http.delete<Business>(`/api/businesses/${id}/owners/${person}`));
   }
 
+  /** {@code told}: false when the e-mail did not leave. */
+  resetSecondFactor(id: string, person: string): Promise<{ told: boolean }> {
+    return firstValueFrom(this.http.delete<{ told: boolean }>(`/api/businesses/${id}/people/${person}/second-factor`));
+  }
+
   inviteAgain(id: string, person: string): Promise<void> {
     return firstValueFrom(this.http.post<void>(`/api/businesses/${id}/owners/${person}/invitation`, {}));
   }

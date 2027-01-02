@@ -13,6 +13,8 @@ export interface PortalConfig {
   clientSecret: string;
   sessionSecret?: string;
   secureCookies: boolean;
+  /** the portal of who works opens only with a second factor; the customers' site does not look at it */
+  secondFactor?: boolean;
   /** the business the portal always serves (its slug); none: the one whose portal answers at the host */
   tenant?: string;
   tenantUrl: string;
@@ -64,6 +66,7 @@ export function portalConfig(defaults: PortalDefaults): PortalConfig {
     clientSecret: client('PTA_OIDC_SECRET'),
     sessionSecret: env('PTA_SESSION_SECRET'),
     secureCookies: production,
+    secondFactor: env('PTA_REQUIRE_MFA') === 'true',
     tenant: env('PTA_TENANT'),
     tenantUrl: env('PTA_TENANT_URL', 'http://localhost:8086')!,
     languages: csv(env('PTA_PORTAL_LANGUAGES', 'fr,en,de,es,pt')),

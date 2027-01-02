@@ -1,7 +1,8 @@
 Feature: A second factor at sign-in
 
   A password may be stolen or guessed. With a second factor, whoever has the password still needs the person's phone,
-  computer or security key. A client decides for themselves, and can come back on it.
+  computer or security key. A client decides for themselves, and can come back on it; who works for a business must
+  have one.
 
   Scenario: Carol protects her account
     Given Carol signs in on Fabien Gérard's site with her password alone
@@ -10,3 +11,13 @@ Feature: A second factor at sign-in
     And she gets in with the right one
     When she removes the app from her account
     Then her password is enough again
+
+  Scenario: Who works there has no choice, and may lose their phone
+    Given Lucia signs in on her own site with her password alone
+    When she opens her back office
+    Then she has to set up a second factor: there is no way around it
+    When she adds the app of her phone
+    Then she is in her back office
+    When Lucia loses her phone, and Olga resets her second factor
+    Then Lucia reads in an e-mail that it was removed
+    And at her next sign-in she sets up a new one

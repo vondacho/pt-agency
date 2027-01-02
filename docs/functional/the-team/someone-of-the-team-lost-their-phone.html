@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Someone of the team lost their phone · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-team/index.html">The team</a></li><li><span aria-current="page">Someone of the team lost their phone</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">The back office</span></p><h1>Someone of the team lost their phone</h1>
+<p class="about">Who works here signs in with their password and a second factor: a code from their phone, or a touch on their device. Without it they are locked out. Fabien, who owns the business and knows them, lets them in again.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><p>The owner resets the second factor of their team</p><ul><li><a href="#a-new-phone">A new phone</a></li><li><a href="#too-many-wrong-codes">Too many wrong codes</a></li><li><a href="#he-changes-his-mind">He changes his mind</a></li><li><a href="#there-is-none">There is none</a></li><li><a href="#the-e-mail-does-not-leave">The e-mail does not leave</a></li></ul><p>One business never opens the door of another</p><ul><li><a href="#someone-who-works-elsewhere-too">Someone who works elsewhere too</a></li><li><a href="#an-owner">An owner</a></li></ul></nav>
+<div class="parts"><section class="part"><h2><span>Rule</span> The owner resets the second factor of their team</h2>
+<section class="scenario" id="a-new-phone"><h3><a href="#a-new-phone">A new phone</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco Rossi has an app on a phone he lost</p></li><li><p><b>When</b> Fabien resets Marco Rossi's second factor, and says yes</p></li><li><p><b>Then</b> he was told to make sure that it is really him who asks</p></li><li><p><b>And</b> he reads that Marco Rossi was told by e-mail</p></li><li><p><b>And</b> Marco Rossi has no second factor any more</p></li></ol></section>
+<section class="scenario" id="too-many-wrong-codes"><h3><a href="#too-many-wrong-codes">Too many wrong codes</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco Rossi is locked out, after ten wrong codes</p></li><li><p><b>When</b> Fabien resets Marco Rossi's second factor, and says yes</p></li><li><p><b>Then</b> Marco Rossi can sign in again</p></li></ol></section>
+<section class="scenario" id="he-changes-his-mind"><h3><a href="#he-changes-his-mind">He changes his mind</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco Rossi has an app on a phone he lost</p></li><li><p><b>When</b> Fabien resets Marco Rossi's second factor, then says no</p></li><li><p><b>Then</b> Marco Rossi still has his second factor</p></li></ol></section>
+<section class="scenario" id="there-is-none"><h3><a href="#there-is-none">There is none</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien resets Marco Rossi's second factor, and says yes</p></li><li><p><b>Then</b> he is told that there is none</p></li></ol></section>
+<section class="scenario" id="the-e-mail-does-not-leave"><h3><a href="#the-e-mail-does-not-leave">The e-mail does not leave</a></h3>
+<ol class="steps"><li><p><b>Given</b> Marco Rossi has an app on a phone he lost</p></li><li><p><b>And</b> no e-mail leaves for now</p></li><li><p><b>When</b> Fabien resets Marco Rossi's second factor, and says yes</p></li><li><p><b>Then</b> he is asked to tell Marco Rossi himself</p></li><li><p><b>And</b> Marco Rossi has no second factor any more</p></li></ol></section></section>
+<section class="part"><h2><span>Rule</span> One business never opens the door of another</h2>
+<section class="scenario" id="someone-who-works-elsewhere-too"><h3><a href="#someone-who-works-elsewhere-too">Someone who works elsewhere too</a></h3>
+<ol class="steps"><li><p><b>Given</b> Léa Dubois has an app on a phone she lost</p></li><li><p><b>When</b> Fabien resets Léa Dubois's second factor, and says yes</p></li><li><p><b>Then</b> he is told to ask the platform's operator, and not why</p></li><li><p><b>And</b> Léa Dubois still has her second factor</p></li></ol></section>
+<section class="scenario" id="an-owner"><h3><a href="#an-owner">An owner</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien looks at the team</p></li><li><p><b>Then</b> he cannot reset the second factor of Fabien Gérard</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-backoffice-portal/features/team/lost-phone.feature">pta-backoffice-portal/features/team/lost-phone.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

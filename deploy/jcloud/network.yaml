@@ -102,6 +102,9 @@ spec:
             matchLabels: { app.kubernetes.io/name: pta-booking }
         - podSelector:
             matchLabels: { app.kubernetes.io/name: pta-invoicing }
+        # one e-mail only: see pta.callers.only
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: pta-admin-portal }
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

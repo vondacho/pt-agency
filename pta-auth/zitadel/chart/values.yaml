@@ -81,7 +81,7 @@ zitadel:
       repository: ghcr.io/vondacho/pt-agency/pta-login
       # the commit whose build on main published it (.github/workflows/ci-auth.yml): to change after each change of
       # pta-auth/login, else the pages stay as they were
-      tag: sha-ad42765
+      tag: sha-0d217e1
     env:
       # an address is checked (a code by e-mail) before the first sign-in
       - name: EMAIL_VERIFICATION

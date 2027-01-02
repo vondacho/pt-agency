@@ -143,7 +143,7 @@ Then('she sees who works there:', async (table: DataTable) => {
 const RemoveButton = (address: string) => PartSaying('button', 'Remove', `"Remove", for ${address}`).of(PersonRow(address));
 Then(/^she can remove (\S+) only$/, (address: string) => they(
   Ensure.that(RemoveButton(address), isPresent()),
-  Ensure.that(PageElements.located(By.css('[data-people] tbody button')).count(), equals(1))));
+  Ensure.that(PageElements.located(By.cssContainingText('[data-people] tbody button', 'Remove')).count(), equals(1))));
 Given("lucia@example.ch owns Fabien Gérard's business too", () => {
   accounts.of('lucia@example.ch').roles.push('fabien-gerard:owner');
 });
@@ -156,6 +156,23 @@ When(/^the sign-in service stops answering, and she removes (\S+@[\w.]+), and sa
   accounts.answers(false);
   return they(RemoveOwner(address));
 });
+// who lost their phone
+const ResetButton = (address: string) => PageElement.located(By.css('button[data-second-factor]')).of(PersonRow(address)).describedAs(`"Reset second factor", for ${address}`);
+Given(/^(\S+@\S+) has an app on a phone (?:he|she) lost$/, (address: string) => { accounts.of(address).factor = true; });
+Given("the business's e-mails do not leave", () => stops('the news of a second factor removed'));
+When(/^Olga resets the second factor of (\S+@[\w.]+), (and says yes|then says no)$/, (address: string, how: string) => olga(OpenBusiness('Fabien Gérard'),
+  how === 'and says yes' ? ModalDialog.acceptNext() : ModalDialog.dismissNext(), Click.on(ResetButton(address))));
+Then('she was told to make sure that it is really him who asks', () => they(
+  Reads('second factor'), Ensure.that(ModalDialog.lastDialogMessage(), includes('Make sure that it is really them who asks'))));
+Then(/^she reads that (\S+@\S+) was told by e-mail$/, (address: string) => they(Reads(`${address} has no second factor any more, and was told by e-mail.`)));
+Then(/^she is asked to tell (\S+@\S+) herself$/, (address: string) => they(Reads(`${address} has no second factor any more, but the e-mail did not leave: please tell them.`)));
+Then(/^(\S+@\S+) has no second factor any more$/, async (address: string) => {
+  await they(Reads('second factor'));
+  same('their second factor', !!accounts.of(address).factor, false);
+});
+Then(/^(\S+@\S+) still has his second factor$/, (address: string) => same('their second factor', !!accounts.of(address).factor, true));
+Then('she is told that there is none', () => they(ToldThat('There is no second factor to reset.')));
+
 Then('she is told to add another owner first', () => they(ToldThat('A business keeps one owner at least: add the new one first.')));
 Then('she is told that the sign-in service is temporarily unavailable', () => they(ToldThat('The sign-in service is temporarily unavailable.')));
 Then('the name she typed is still there: "Fabien & Co"', () => they(Ensure.that(Value.of(Field('name')), equals('Fabien & Co'))));

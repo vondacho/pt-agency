@@ -16,10 +16,10 @@ export const accounts = new Accounts();
 
 /** The platform operator's console: Olga is the operator, Dana the staff of a business. */
 BeforeAll(async () => {
-  services = await ServicesPlayed.start('pta-tenant', 'pta-invoicing');
+  services = await ServicesPlayed.start('pta-tenant', 'pta-invoicing', 'pta-customer');
   const { app, signIn } = createApp({
     ...testConfig(services.url('Tenant API')),
-    invoicingUrl: services.url('Invoicing API'), portalOrigin: 'https://{host}',
+    invoicingUrl: services.url('Invoicing API'), customerUrl: services.url('Customer API'), portalOrigin: 'https://{host}',
     zitadel: { clientId: 'played', clientSecret: 'played', projectId: 'played' },
   }, accounts);
   portal = await Portal.open(() => ({
@@ -38,6 +38,7 @@ AfterAll(async () => {
 const OPERATIONS = {
   businesses: ['pta-tenant', 'Tenant API', 'GET /tenants'],
   'brand files': ['pta-tenant', 'Tenant API', 'GET /tenants/{id}/assets'],
+  'the news of a second factor removed': ['pta-customer', 'Customer API', 'POST /second-factor-removals'],
   payments: ['pta-invoicing', 'Invoicing API', 'GET /platform/fees'],
 } as const;
 const broken = new Set<keyof typeof OPERATIONS>();

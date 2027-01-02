@@ -29,7 +29,7 @@ beforeAll(async () => {
   stub = await Stub.start();
   const config: Config = {
     ...testConfig(stub.url),
-    invoicingUrl: stub.url, portalOrigin: 'https://{host}',
+    invoicingUrl: stub.url, customerUrl: stub.url, portalOrigin: 'https://{host}',
     zitadel: { clientId: 'pta-console-sa', clientSecret: 'test-only', projectId: 'p1' },
   };
   const created = createApp(config);
@@ -358,5 +358,32 @@ describe('the console', () => {
     const page = await request(app).get('/businesses');
     expect(page.status).toBe(302);
     expect(page.headers.location).toMatch(/\/oauth\/v2\/authorize\?/);
+  });
+});
+
+describe('someone who lost their phone', () => {
+  const grant = (...roleKeys: string[]) => stub.on('POST', '/management/v1/users/grants/_search', { json: { result: [{ id: 'g1', userId: 'u1', roleKeys }] } });
+  const reset = (cookie = olga) => request(app).delete('/api/businesses/fabien-gerard/people/u1/second-factor').set('Cookie', cookie).set('X-PTA-Request', '1');
+  beforeEach(() => {
+    stub.on('POST', '/v2/users/u1/authentication_factors/_search', { json: { result: [{ otp: {} }] } });
+    stub.on('DELETE', '/v2/users/u1/totp', { json: {} });
+    stub.on('POST', '/v2/users', { json: { result: [{ userId: 'u1', human: { profile: { preferredLanguage: 'pt' }, email: { email: 'f@example.ch' } } }] } });
+    stub.on('POST', '/second-factor-removals', { status: 204 });
+  });
+
+  it('is let in again by the operator, and told by the business, in their language', async () => {
+    grant('fabien-gerard:owner', 'lucia-nunez:coach');
+    const res = await reset();
+    expect([res.status, res.body]).toEqual([200, { told: true }]);
+    expect(stub.received('DELETE', '/v2/users/u1/totp')).toHaveLength(1);
+    expect(stub.received('POST', '/second-factor-removals').map((r) => [r.headers['x-pta-tenant'], r.body])).toEqual([['fabien-gerard', { address: 'f@example.ch', language: 'pt' }]]);
+  });
+
+  it('works for that business, and it is the operator who asks', async () => {
+    grant('lucia-nunez:owner');
+    expect((await reset()).body.code).toBe('NotInBusiness');
+    grant('fabien-gerard:owner');
+    expect((await reset(dana)).status).toBe(403);
+    expect(stub.received('DELETE', /./)).toHaveLength(0);
   });
 });

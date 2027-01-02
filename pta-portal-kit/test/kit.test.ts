@@ -24,6 +24,9 @@ import {
   TenantRegistry,
   TenantResolver,
   withoutNulls,
+  worksOnlyFor,
+  ZitadelApi,
+  ZitadelPeople,
 } from '../src/index.ts';
 import { Stub, tenantJson } from '../src/testing.ts';
 import { FakeIdp } from './fake-idp.ts';
@@ -354,6 +357,91 @@ describe('sign-in', () => {
     expect((await request(app).get('/logout')).headers.location).toBe('/');
   });
 
+  describe('with a second factor', () => {
+    let demo: boolean;
+    const PASSWORD_ONLY = { sub: 'u-1', name: 'Alice Martin', amr: ['pwd'] };
+    const WITH_AN_APP = { ...PASSWORD_ONLY, amr: ['pwd', 'otp', 'mfa'] };
+
+    beforeEach(() => {
+      demo = false;
+      signIn = new SignIn({ issuer: idp.issuer, clientId: 'pta-test', clientSecret: 'secret', secureCookies: false, secondFactor: true });
+      app = portalApp(false);
+      app.use((req, _res, next) => { req.pta = { tenant: 'demo', business: { tenant: { id: 'demo', name: 'Demo', demo }, assets: [] } }; next(); });
+      signIn.routes(app);
+      app.get('/second-factor', signIn.secondFactorPage('BACKOFFICE', (req) => req.pta.tenant));
+      app.use(signIn.required(), (_req, res) => res.send('inside'));
+      app.use(problems);
+    });
+    afterAll(() => { idp.claims = { sub: 'u-1', name: 'Alice Martin' }; });
+
+    const open = (jar: Map<string, string>, path = '/team') => request(app).get(path).set('Cookie', header(jar));
+    async function through(start: request.Response, jar: Map<string, string>) {
+      cookieHeader(start, jar);
+      const { code, state } = idp.authorize(start.headers.location);
+      const back = await request(app).get(`/login?code=${code}&state=${state}`).set('Cookie', header(jar));
+      cookieHeader(back, jar);
+      return back;
+    }
+
+    it('lets in who gave it, for as long as their session lasts', async () => {
+      idp.claims = WITH_AN_APP;
+      idp.expiresIn = 5;
+      const { jar } = await signedIn('/login');
+      // the refreshed token says nothing of it
+      idp.claims = { sub: 'u-1', name: 'Alice M.' };
+      for (let i = 0; i < 2; i++) {
+        const page = await open(jar);
+        expect(page.text).toBe('inside');
+        cookieHeader(page, jar);
+      }
+      expect(idp.tokenRequests.at(-1)!.get('grant_type')).toBe('refresh_token');
+    });
+
+    it('a password alone: signs in once more, and back to the page asked for when the second factor is given', async () => {
+      idp.claims = PASSWORD_ONLY;
+      const { jar } = await signedIn('/login');
+      const again = await open(jar, '/team?x=1');
+      expect([again.status, again.headers.location.startsWith(`${idp.issuer}/oauth/v2/authorize`)]).toEqual([302, true]);
+      idp.claims = WITH_AN_APP;
+      expect((await through(again, jar)).headers.location).toBe('/team?x=1');
+      expect((await open(jar)).text).toBe('inside');
+    });
+
+    it('a password alone once more: says what is missing, and does not go round in circles', async () => {
+      idp.claims = PASSWORD_ONLY;
+      const { jar } = await signedIn('/login');
+      await through(await open(jar), jar);
+      const told = await request(app).get('/team').set('Cookie', header(jar)).set('Accept-Language', 'fr-CH,fr;q=0.9');
+      expect(told.status).toBe(403);
+      expect(told.text).toContain('Un second facteur est nécessaire');
+      expect(told.text).toContain('href="/logout"');
+      // not even after the tokens are refreshed, nor by signing in to the same session
+      expect((await open(jar, '/login')).headers.location).toBe('/');
+    });
+
+    it('answers no call of the page, nor any change, with a password alone', async () => {
+      idp.claims = PASSWORD_ONLY;
+      const { jar } = await signedIn('/login');
+      expect((await open(jar, '/api/team')).status).toBe(401);
+      expect((await request(app).post('/api/team').set('Cookie', header(jar))).status).toBe(401);
+      // what the identity provider does not say counts as a password alone
+      const silent = signIn.sessionCookie({ sub: 'u-2', amr: 'mfa' });
+      expect((await request(app).get('/api/team').set('Cookie', silent)).status).toBe(401);
+    });
+
+    it('asks for none at a demonstration business', async () => {
+      demo = true;
+      idp.claims = PASSWORD_ONLY;
+      const { jar } = await signedIn('/login');
+      expect((await open(jar)).text).toBe('inside');
+    });
+
+    it('leads to the page where one sees to one’s own', async () => {
+      expect((await request(app).get('/second-factor')).headers.location)
+        .toBe(`${idp.issuer}/ui/v2/login/second-factor?business=demo&portal=BACKOFFICE`);
+    });
+  });
+
   it('takes test sessions', async () => {
     const cookie = signIn.sessionCookie({ sub: 'u-2', name: 'Bob' }, ['staff']);
     const me = await request(app).get('/me').set('Cookie', cookie);
@@ -405,5 +493,45 @@ describe('the SPA', () => {
       .toEqual([true, true, true, false]);
     // a file of an earlier build: the index, not kept
     expect((await request(app).get('/chunk-00000000.js')).headers['cache-control']).toBe('no-cache');
+  });
+});
+
+describe('someone who lost their phone', () => {
+  let zitadel: Stub;
+  let people: ZitadelPeople;
+  const USER = '/v2/users/u-1';
+  beforeAll(async () => { zitadel = await Stub.start(); });
+  afterAll(() => zitadel.close());
+  beforeEach(() => {
+    zitadel.reset();
+    zitadel.on('POST', '/oauth/v2/token', { json: { access_token: 't', expires_in: 300 } });
+    zitadel.on('POST', '/v2/users', { json: { result: [{ userId: 'u-1', state: 'USER_STATE_ACTIVE' }] } });
+    zitadel.on('DELETE', /^\/v2\/users\/u-1\//, { json: {} });
+    zitadel.on('POST', `${USER}/unlock`, { json: {} });
+    people = new ZitadelPeople(new ZitadelApi(zitadel.url, 'c', 's'), 'p');
+  });
+  const factors = (...result: object[]) => zitadel.on('POST', `${USER}/authentication_factors/_search`, { json: { result } });
+  const removed = () => zitadel.received('DELETE', /./).map((r) => r.path);
+
+  it('has every second factor removed', async () => {
+    factors({ state: 'AUTH_FACTOR_STATE_READY', otp: {} }, { state: 'AUTH_FACTOR_STATE_READY', u2f: { id: '7', name: 'key' } });
+    expect(await people.removeSecondFactors('u-1')).toBe(true);
+    expect(removed()).toEqual([`${USER}/totp`, `${USER}/u2f/7`]);
+    expect(zitadel.received('POST', `${USER}/unlock`)).toHaveLength(0);
+  });
+
+  it('is let in again when locked out, even with none left: the first time may have stopped halfway', async () => {
+    factors();
+    expect(await people.removeSecondFactors('u-1')).toBe(false);
+    zitadel.on('POST', '/v2/users', { json: { result: [{ userId: 'u-1', state: 'USER_STATE_LOCKED' }] } });
+    expect(await people.removeSecondFactors('u-1')).toBe(true);
+    expect(zitadel.received('POST', `${USER}/unlock`)).toHaveLength(1);
+  });
+
+  it('is helped by the owner of the only business they work for, and who is no more than that', () => {
+    const grant = (...roleKeys: string[]) => ({ id: 'g', userId: 'u-1', roleKeys });
+    expect(worksOnlyFor('a', undefined)).toBe(true);
+    expect(worksOnlyFor('a', grant('a:coach', 'a:staff'))).toBe(true);
+    for (const other of ['a:owner', 'b:coach', 'aa:staff', 'operator']) expect(worksOnlyFor('a', grant('a:coach', other)), other).toBe(false);
   });
 });

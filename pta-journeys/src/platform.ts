@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { mkdirSync, openSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { forgetTheApps } from './authenticator.ts';
 import { StripePlayed, STRIPE_URL } from './stripe-played.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -41,6 +42,7 @@ export class Platform {
 
 function startScript(): ChildProcess {
   mkdirSync(fileURLToPath(new URL('../target/', import.meta.url)), { recursive: true });
+  forgetTheApps();
   const log = openSync(LOG, 'w');
   return spawn('scripts/dev-all.sh', {
     cwd: ROOT, detached: true, stdio: ['ignore', log, log],

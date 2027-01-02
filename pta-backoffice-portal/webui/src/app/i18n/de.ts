@@ -616,7 +616,18 @@ export const de: Messages = {
     sessions: { one: "{n} kommende Lektion braucht einen anderen Coach.", other: "{n} kommende Lektionen brauchen einen anderen Coach." },
   },
   /** what is refused about the team, by code: src/refusals.ts */
+  secondFactor: {
+    mine: "Ihr zweiter Faktor",
+    reset: "Zweiten Faktor zurücksetzen",
+    lead: "Der Kunde hat das Telefon oder das Gerät verloren, mit dem er sich anmeldet? Sie geben ihm wieder Zugang.",
+    confirm: "Den zweiten Faktor von {name} zurücksetzen? Dann genügt das Passwort zur Anmeldung, bis ein neuer eingerichtet ist. Vergewissern Sie sich, dass die Anfrage wirklich von dieser Person kommt: persönlich oder am Telefon. Sie wird per E-Mail informiert.",
+    done: "{name} hat keinen zweiten Faktor mehr und wurde per E-Mail informiert.",
+    notTold: "{name} hat keinen zweiten Faktor mehr, aber die E-Mail ging nicht hinaus: Bitte informieren Sie die Person.",
+  },
   refusals: {
+    OperatorOnly: "Das ist hier nicht möglich: Fragen Sie den Betreiber der Plattform.",
+    NoSecondFactor: "Es gibt keinen zweiten Faktor zum Zurücksetzen.",
+    AccountsUnavailable: "Die Konten sind vorübergehend nicht verfügbar: Bitte versuchen Sie es erneut.",
     BeingPaid: "Das Training wird gerade bezahlt: Es kann geändert werden, sobald es bezahlt ist.",
     WordInvalid: "Der Text ist zu lang oder enthält einen Link: Beides ist nicht möglich.",
     NameInvalid: "Bitte geben Sie Vor- und Nachnamen an, ohne Zeichen wie / oder @.",

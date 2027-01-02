@@ -1,5 +1,4 @@
-import { metadataValue, seg, ZitadelApi } from '@pta/portal-kit';
-import { participantKey } from './participant.ts';
+import { accountsLinkedTo, metadataValue, participantKey, seg, ZitadelApi } from '@pta/portal-kit';
 
 export interface Account {
   userId: string;
@@ -20,17 +19,7 @@ export class ZitadelAccounts {
 
   /** The accounts already linked to that participant of the business. */
   async linkedTo(business: string, customer: string): Promise<Account[]> {
-    const found = await this.zitadel.post<{ result?: Account[] }>('/v2/users', {
-      queries: [{
-        andQuery: {
-          queries: [
-            { metadataKeyFilter: { key: participantKey(business), method: 'TEXT_FILTER_METHOD_EQUALS' } },
-            { metadataValueFilter: { value: metadataValue(customer), method: 'BYTE_FILTER_METHOD_EQUALS' } },
-          ],
-        },
-      }],
-    });
-    return found.result ?? [];
+    return accountsLinkedTo(this.zitadel, business, customer);
   }
 
   /** Links the account to the participant of the business, replacing its link there; the other businesses' kept. */

@@ -2,7 +2,8 @@ import { testConfig } from '@pta/portal-kit';
 import { type Recorded, type Reply, Stub } from '@pta/portal-kit/testing';
 import { createApp } from '../src/app.ts';
 import type { BrandSettings, Config } from '../src/config.ts';
-import { METADATA_CLAIM, participantKey } from '../src/participant.ts';
+import { participantKey } from '@pta/portal-kit';
+import { METADATA_CLAIM } from '../src/participant.ts';
 
 export const ALICE = '20000000-0000-0000-0000-00000000000a';
 
