@@ -22,7 +22,31 @@
     "signInFailed": "Signing in did not work. Please try again.",
     "emailFirst": "Give the e-mail address of your account first.",
     "resetSent": "We sent you an e-mail with a code to choose a new password.",
-    "resetFailed": "The e-mail to choose a new password could not be sent."
+    "resetFailed": "The e-mail to choose a new password could not be sent.",
+    "secondFactor": {
+      "title": "Your second factor",
+      "what": "Besides your password, a code from your phone or a touch on your device. Whoever steals your password then still can't get in.",
+      "none": "You have none yet: your password alone lets you in.",
+      "app": "An app on your phone",
+      "device": "This device or a security key",
+      "appHow": "It gives a new code every 30 seconds: Google Authenticator, Microsoft Authenticator, 2FAS…",
+      "deviceHow": "Your fingerprint, your face, the device's PIN, or a key you plug in.",
+      "add": "Add one",
+      "another": "Add another one, on another device: if you lose the first, you still get in.",
+      "remove": "Remove",
+      "removeTitle": "Remove a second factor",
+      "removeWhich": "{name}: it will no longer be asked for, nor accepted.",
+      "last": "It is the only one you have: your password alone will let you in again.",
+      "lastAsked": "It is the only one you have: at your next sign-in, you will be asked to set one up again.",
+      "keep": "Keep it",
+      "removed": "It is removed.",
+      "back": "Back to the portal",
+      "scan": "Open your authenticator app, add an account and scan this code.",
+      "onPhone": "On your phone already? Open it in your app",
+      "key": "Or type this key into your app:",
+      "wrong": "This code is not the right one. Wait for the next one and try again.",
+      "code": "The 6 digits your app shows"
+    }
   },
   "common": {
     "title": "Sign in"
@@ -49,5 +73,51 @@
       "failedToAuthenticateNoLimit": "Invalid e-mail or password.",
       "userNotFound": "Invalid e-mail or password."
     }
+  },
+  "mfa": {
+    "verify": {
+      "title": "Is it really you?",
+      "description": "Choose how to show it."
+    },
+    "set": {
+      "title": "Protect your account",
+      "description": "Besides your password, choose what will show it is really you.",
+      "skip": "Later"
+    }
+  },
+  "otp": {
+    "verify": {
+      "title": "Is it really you?",
+      "totpDescription": "Enter the code your authenticator app shows."
+    },
+    "set": {
+      "title": "An app on your phone",
+      "totpRegisterDescription": "Open your authenticator app, add an account and scan this code.",
+      "labels": {
+        "code": "The 6 digits your app shows"
+      }
+    },
+    "errors": {
+      "couldNotVerifyCode": "This code is not the right one. Wait for the next one and try again."
+    }
+  },
+  "u2f": {
+    "verify": {
+      "title": "Is it really you?",
+      "description": "Your fingerprint, your face, the device's PIN or your security key."
+    },
+    "set": {
+      "title": "Add this device",
+      "description": "Your browser will ask for your fingerprint, your face, the device's PIN, or a security key. None of it is sent to us."
+    }
+  },
+  "authenticator": {
+    "methods": {
+      "totp": "The app on your phone",
+      "u2f": "This device or your security key"
+    }
+  },
+  "error": {
+    "secondFactorRequired": "Your second factor is asked for first. Please sign in again."
   }
 }

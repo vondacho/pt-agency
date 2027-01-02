@@ -22,7 +22,31 @@
     "signInFailed": "La connexion n’a pas abouti. Veuillez réessayer.",
     "emailFirst": "Indiquez d’abord l’adresse e-mail de votre compte.",
     "resetSent": "Nous vous avons envoyé un e-mail avec un code pour choisir un nouveau mot de passe.",
-    "resetFailed": "L’e-mail pour choisir un nouveau mot de passe n’a pas pu être envoyé."
+    "resetFailed": "L’e-mail pour choisir un nouveau mot de passe n’a pas pu être envoyé.",
+    "secondFactor": {
+      "title": "Votre second facteur",
+      "what": "En plus de votre mot de passe, un code de votre téléphone ou un geste sur votre appareil. Qui vole votre mot de passe n’entre pas pour autant.",
+      "none": "Vous n’en avez pas encore : votre mot de passe suffit pour entrer.",
+      "app": "Une application sur votre téléphone",
+      "device": "Cet appareil ou une clé de sécurité",
+      "appHow": "Elle donne un nouveau code toutes les 30 secondes : Google Authenticator, Microsoft Authenticator, 2FAS…",
+      "deviceHow": "Votre empreinte, votre visage, le code de l’appareil, ou une clé à brancher.",
+      "add": "En ajouter un",
+      "another": "Ajoutez-en un autre, sur un autre appareil : si vous perdez le premier, vous entrez quand même.",
+      "remove": "Retirer",
+      "removeTitle": "Retirer un second facteur",
+      "removeWhich": "{name} : il ne sera plus demandé, ni accepté.",
+      "last": "C’est le seul que vous ayez : votre mot de passe suffira de nouveau pour entrer.",
+      "lastAsked": "C’est le seul que vous ayez : à votre prochaine connexion, il vous sera demandé d’en configurer un autre.",
+      "keep": "Le garder",
+      "removed": "Il est retiré.",
+      "back": "Retour au portail",
+      "scan": "Ouvrez votre application d’authentification, ajoutez un compte et scannez ce code.",
+      "onPhone": "Déjà sur votre téléphone ? Ouvrez-le dans votre application",
+      "key": "Ou saisissez cette clé dans votre application :",
+      "wrong": "Ce code n’est pas le bon. Attendez le suivant et réessayez.",
+      "code": "Les 6 chiffres affichés par votre application"
+    }
   },
   "common": {
     "title": "Connexion"
@@ -49,5 +73,51 @@
       "failedToAuthenticateNoLimit": "E-mail ou mot de passe incorrect.",
       "userNotFound": "E-mail ou mot de passe incorrect."
     }
+  },
+  "mfa": {
+    "verify": {
+      "title": "C’est bien vous ?",
+      "description": "Choisissez comment le montrer."
+    },
+    "set": {
+      "title": "Protégez votre compte",
+      "description": "En plus de votre mot de passe, choisissez ce qui montrera que c’est bien vous.",
+      "skip": "Plus tard"
+    }
+  },
+  "otp": {
+    "verify": {
+      "title": "C’est bien vous ?",
+      "totpDescription": "Saisissez le code affiché par votre application d’authentification."
+    },
+    "set": {
+      "title": "Une application sur votre téléphone",
+      "totpRegisterDescription": "Ouvrez votre application d’authentification, ajoutez un compte et scannez ce code.",
+      "labels": {
+        "code": "Les 6 chiffres affichés par votre application"
+      }
+    },
+    "errors": {
+      "couldNotVerifyCode": "Ce code n’est pas le bon. Attendez le suivant et réessayez."
+    }
+  },
+  "u2f": {
+    "verify": {
+      "title": "C’est bien vous ?",
+      "description": "Votre empreinte, votre visage, le code de l’appareil ou votre clé de sécurité."
+    },
+    "set": {
+      "title": "Ajouter cet appareil",
+      "description": "Votre navigateur vous demandera votre empreinte, votre visage, le code de l’appareil ou une clé de sécurité. Rien de cela ne nous est envoyé."
+    }
+  },
+  "authenticator": {
+    "methods": {
+      "totp": "L’application sur votre téléphone",
+      "u2f": "Cet appareil ou votre clé de sécurité"
+    }
+  },
+  "error": {
+    "secondFactorRequired": "Votre second facteur est demandé d’abord. Veuillez vous reconnecter."
   }
 }

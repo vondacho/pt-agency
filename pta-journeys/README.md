@@ -71,6 +71,6 @@ On GitHub, all of them are kept with the failed run.
 
 - `features`: the journeys; `features/steps`: their steps.
 - `src/platform.ts`: starts and stops the platform; `src/people.ts`: who takes part, each with a browser;
-  `src/mailbox.ts`: their e-mails; `src/stripe-played.ts`: Stripe;
+  `src/mailbox.ts`: their e-mails; `src/authenticator.ts`: the codes of their phone's app; `src/stripe-played.ts`: Stripe;
   `src/album.ts`: the pictures.
 - `presentation`: what makes the HTML file, its page, and its scenarios.

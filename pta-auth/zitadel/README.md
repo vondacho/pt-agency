@@ -8,7 +8,7 @@ is one organization (`platform`) and one project (`pta`). A business's people ha
 | Folder | |
 |---|---|
 | `chart/` | The Helm chart `pta-zitadel`: Zitadel's own chart (10.5.0, Zitadel v4.22.1) with our values |
-| `setup/` | `setup.ts` brings an instance to what the platform needs (project, roles, the portals' apps and machine users, login policy, languages, SMTP), described by `<instance>.json` |
+| `setup/` | `setup.ts` brings an instance to what the platform needs (project, roles, the portals' apps and machine users, login policy, second factors and the lock after ten wrong codes, languages, SMTP), described by `<instance>.json` |
 | `dev/` | The Caddy proxy of the development Compose stack |
 
 ## Development

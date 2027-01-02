@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telling someone their second factor was removed · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../the-team/index.html">The team</a></li><li><span aria-current="page">Telling someone their second factor was removed</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">Service: clients</span></p><h1>Telling someone their second factor was removed</h1>
+<p class="about">Who lost their phone asks the business to remove the second factor of their account. They are told each time: if they did not ask for it, somebody else did.</p>
+<div class="feature"><nav class="inside" aria-label="In this feature"><h2>In this feature</h2><ul><li><a href="#a-coach-lost-their-phone">A coach lost their phone</a></li><li><a href="#a-client-reads-it-in-their-language">A client reads it in their language</a></li><li><a href="#the-demonstration-business-tells-nobody">The demonstration business tells nobody</a></li></ul></nav>
+<div class="parts"><section class="part">
+<section class="scenario" id="a-coach-lost-their-phone"><h3><a href="#a-coach-lost-their-phone">A coach lost their phone</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien has Lucia's second factor removed</p></li><li><p><b>Then</b> she reads that it was removed, and what to do if she did not ask for it</p></li><li><p><b>And</b> the answer she writes about it goes to Fabien's business</p></li></ol></section>
+<section class="scenario" id="a-client-reads-it-in-their-language"><h3><a href="#a-client-reads-it-in-their-language">A client reads it in their language</a></h3>
+<ol class="steps"><li><p><b>When</b> Fabien has the second factor of a client who reads German removed</p></li><li><p><b>Then</b> the client reads it in German</p></li></ol></section>
+<section class="scenario" id="the-demonstration-business-tells-nobody"><h3><a href="#the-demonstration-business-tells-nobody">The demonstration business tells nobody</a></h3>
+<ol class="steps"><li><p><b>When</b> the demonstration business has a second factor removed</p></li><li><p><b>Then</b> nobody is written to</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-customer/src/test/resources/features/team/second-factor-removed.feature">pta-customer/src/test/resources/features/team/second-factor-removed.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

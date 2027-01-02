@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A second factor at sign-in · Operhythm, functional documentation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><b>Operhythm</b> <span>Functional documentation</span></a>
+  <nav class="tabs" aria-label="The documentation"><ul><li><a href="../index.html">Capabilities</a></li><li><a href="../features.html" class="is-here">Features</a></li><li><a href="../scenarios.html">Scenarios</a></li></ul></nav>
+</header>
+<nav class="crumbs" aria-label="Where this page is"><ol><li><a href="../index.html">Home</a></li><li><a href="../who-may-see-and-do-what/index.html">Who may see and do what</a></li><li><span aria-current="page">A second factor at sign-in</span></li></ol></nav>
+<main>
+<p class="kind">Feature <span class="place">From one end to the other</span></p><h1>A second factor at sign-in</h1>
+<p class="about">A password may be stolen or guessed. With a second factor, whoever has the password still needs the person's phone, computer or security key. A client decides for themselves, and can come back on it.</p>
+<div class="feature">
+<div class="parts"><section class="part">
+<section class="scenario" id="carol-protects-her-account"><h3><a href="#carol-protects-her-account">Carol protects her account</a></h3>
+<ol class="steps"><li><p><b>Given</b> Carol signs in on Fabien Gérard's site with her password alone</p></li><li><p><b>When</b> she adds an authenticator app to her account</p></li><li><p><b>Then</b> her next sign-in asks for a code of her app, and a wrong one does not let her in</p></li><li><p><b>And</b> she gets in with the right one</p></li><li><p><b>When</b> she removes the app from her account</p></li><li><p><b>Then</b> her password is enough again</p></li></ol></section></section>
+<p class="source">From <a href="https://github.com/vondacho/pt-agency/blob/main/pta-journeys/features/second-factor.feature">pta-journeys/features/second-factor.feature</a></p></div></div>
+</main>
+<footer>Made from the scenarios the platform is tested with. Do not edit: <code>npm run make -w pta-documentation</code></footer>
+<script src="../script.js"></script>
+</body>
+</html>

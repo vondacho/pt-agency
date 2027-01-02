@@ -1,0 +1,26 @@
+diff --git a/apps/login/src/lib/server/zitadel.ts b/apps/login/src/lib/server/zitadel.ts
+index aa9043a..bf5bac4 100644
+--- a/apps/login/src/lib/server/zitadel.ts
++++ b/apps/login/src/lib/server/zitadel.ts
+@@ -1,5 +1,6 @@
+ import "server-only";
+ 
++import { forThePortal } from "@/lib/pta/second-factor";
+ import { createConnectTransport } from "@connectrpc/connect-node";
+ import { Client, create, Duration } from "@zitadel/client";
+ import { makeReqCtx } from "@zitadel/client/v2";
+@@ -191,11 +192,13 @@ export async function getLoginSettings({
+       .then((resp) => (resp.settings ? resp.settings : undefined));
+   };
+ 
+-  return freshCache(
++  const settings = await freshCache(
+     instanceCacheKey(serviceConfig, `getLoginSettings-${organization || "instance"}`),
+     fetcher,
+     getTTLForKey("getLoginSettings", defaultCacheTTL),
+   );
++  // Operhythm: some portals ask for a second factor (see lib/pta/second-factor.ts)
++  return forThePortal(settings);
+ }
+ 
+ export async function getSecuritySettings({ serviceConfig }: WithServiceConfig) {

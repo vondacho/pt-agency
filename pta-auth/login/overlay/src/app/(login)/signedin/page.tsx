@@ -4,6 +4,7 @@ import { DynamicTheme } from "@/components/dynamic-theme";
 import { Translated } from "@/components/translated";
 import { UserAvatar } from "@/components/user-avatar";
 import { INVITATION_COOKIE, invitedTo } from "@/lib/pta/invitation";
+import { FROM_HEADER } from "@/lib/pta/from";
 import { resolveRedirectUri } from "@/lib/server/next-url";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { loadMostRecentSession, loadSessionById } from "@/lib/server/session";
@@ -12,13 +13,17 @@ import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("signedin");
   return { title: t("title", { user: "" }) };
 }
 
-/** Operhythm: Zitadel's page, with the way to the portal for someone who comes from an invitation to work there. */
+/**
+ * Operhythm: Zitadel's page, with the way to the portal for someone who comes from an invitation to work there, and
+ * back to the page of their second factor for who came to see to it.
+ */
 export default async function Page(props: { searchParams: Promise<any> }) {
   const searchParams = await props.searchParams;
 
@@ -26,6 +31,9 @@ export default async function Page(props: { searchParams: Promise<any> }) {
   const { serviceConfig } = getServiceConfig(_headers);
 
   const { loginName, requestId, organization, sessionId } = searchParams;
+
+  // they were seeing to their second factor: back there
+  if (!requestId && _headers.get(FROM_HEADER)) redirect("/second-factor");
 
   const branding = await getBrandingSettings({ serviceConfig, organization });
 

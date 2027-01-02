@@ -44,7 +44,7 @@ afresh (none migrated from Keycloak).
   of the same version. They read the business's brand from pta-tenant by the redirect URI's host. Zitadel drops
   unknown parameters, so the pages follow the system's light or dark mode, not the site's `pta_mode`. E-mail and
   password are asked on one page, and an address is checked by a code before the first sign-in. Passkeys are not
-  offered.
+  offered; a second factor is ([0022](0022-a-second-factor.md)).
 - Each Zitadel upgrade means rebuilding `pta-login` from the new sources and checking our replaced files against
   Zitadel's new ones.
 - Client ids are Zitadel's (numbers): each portal needs `PTA_OIDC_CLIENT_ID` besides its secret; in development

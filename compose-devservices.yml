@@ -63,6 +63,8 @@ services:
       ZITADEL_EXTERNALPORT: 8180
       ZITADEL_EXTERNALSECURE: "false"
       ZITADEL_TLS_ENABLED: "false"
+      # what an authenticator app calls the account
+      ZITADEL_SYSTEMDEFAULTS_MULTIFACTORS_OTP_ISSUER: Operhythm
       ZITADEL_DATABASE_POSTGRES_HOST: postgres
       ZITADEL_DATABASE_POSTGRES_PORT: 5432
       ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
@@ -114,6 +116,8 @@ services:
       # its key for pta-tenant, made by scripts/dev-all.sh
       PTA_CALLER_KEY: ${PTA_LOGIN_CALLER_KEY:-}
       PTA_PLATFORM_NAME: Operhythm
+      # the portals which ask for a second factor, e.g. BACKOFFICE,WORKSPACE,CONSOLE; none: nobody must have one
+      PTA_MFA_PORTALS: ${PTA_MFA_PORTALS:-}
       PTA_PORTAL_PORTS: 8081=WWW,8085=BACKOFFICE,8087=WORKSPACE,8088=CONSOLE
       # an address is checked (a code by e-mail) before the first sign-in
       EMAIL_VERIFICATION: "true"

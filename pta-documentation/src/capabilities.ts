@@ -143,6 +143,7 @@ export const CAPABILITIES: Capability[] = [
     title: 'Who may see and do what',
     about: 'Each portal opens to those it is for, and its pages and services cannot be used by anybody else.',
     features: [
+      'pta-journeys/features/second-factor.feature',
       'pta-admin-portal/features/access.feature',
       'pta-coaches-portal/features/access.feature',
       'pta-customers-portal/features/pages',

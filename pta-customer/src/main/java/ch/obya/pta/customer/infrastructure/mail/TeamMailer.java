@@ -50,12 +50,26 @@ public class TeamMailer implements TeamMail {
 
     @Override
     public Uni<Void> send(String address, Set<Role> roles, Business business) {
-        var name = business.name() == null ? "" : business.name().replaceAll("[\\p{Cntrl}\\s]+", " ").strip();
+        var name = nameOf(business);
         var texts = TeamTexts.of(business.defaultLanguage(), name, roles);
         var links = new ArrayList<Link>();
         // a business without a host of its own there: they sign in where they already do
         if (roles.contains(Role.COACH) && business.workspace() != null) links.add(new Link(texts.workspace(), workspace.replace("{host}", business.workspace())));
         if (roles.contains(Role.STAFF) && business.backOffice() != null) links.add(new Link(texts.backOffice(), backOffice.replace("{host}", business.backOffice())));
+        return send(address, texts, name, links, business);
+    }
+
+    @Override
+    public Uni<Void> factorRemoved(String address, String language, Business business) {
+        var name = nameOf(business);
+        return send(address, TeamTexts.factorRemoved(language, name), name, List.of(), business);
+    }
+
+    private static String nameOf(Business business) {
+        return business.name() == null ? "" : business.name().replaceAll("[\\p{Cntrl}\\s]+", " ").strip();
+    }
+
+    private Uni<Void> send(String address, TeamTexts texts, String name, List<Link> links, Business business) {
         var mail = Mail.withText(address, texts.subject(), Templates.text(texts, name, links).render())
                 .setHtml(Templates.html(texts, name, links).render())
                 .setFrom("%s <%s>".formatted(name.replaceAll("[\"<>(),;:@\\\\\\[\\]]", " ").strip(), from));

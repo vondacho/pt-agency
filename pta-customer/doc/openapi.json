@@ -240,6 +240,17 @@
           }
         }
       },
+      "FactorRemoval" : {
+        "type" : "object",
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          }
+        }
+      },
       "Gender" : {
         "type" : "string",
         "enum" : [ "MALE", "FEMALE" ]
@@ -3094,6 +3105,40 @@
         },
         "summary" : "Choose",
         "tags" : [ "Reward Resource" ]
+      }
+    },
+    "/second-factor-removals" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FactorRemoval"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Factor Removed",
+        "tags" : [ "Team Resource" ],
+        "parameters" : [ {
+          "name" : "X-PTA-Tenant",
+          "in" : "header",
+          "required" : true,
+          "description" : "The business the call acts for: its slug, e.g. fabien-gerard",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        } ]
       }
     },
     "/subscription-requests" : {
