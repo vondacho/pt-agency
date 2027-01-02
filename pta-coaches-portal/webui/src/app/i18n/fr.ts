@@ -485,6 +485,9 @@ export const fr: Messages = {
     boughtHint: "Acheté dans un pack : à vous pour vos programmes, tel que son propriétaire le tient.",
   },
   /** what is refused, by code: src/refusals.ts */
+  secondFactor: {
+    mine: "Votre second facteur",
+  },
   refusals: {
     InvalidAddress: "Cette adresse e-mail n’est pas valable.",
     AlreadyClient: "Cette adresse est déjà celle d’un client.",

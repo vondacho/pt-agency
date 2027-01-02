@@ -35,7 +35,16 @@ export const de: Messages = {
     forbidden: 'Das dürfen Sie nicht.',
     generic: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',
   },
+  secondFactor: {
+    mine: "Ihr zweiter Faktor",
+    reset: "Zweiten Faktor zurücksetzen",
+    confirm: "Den zweiten Faktor von {name} zurücksetzen? Dann genügt das Passwort zur Anmeldung, bis ein neuer eingerichtet ist. Vergewissern Sie sich, dass die Anfrage wirklich von dieser Person kommt: persönlich oder am Telefon. Sie wird per E-Mail informiert.",
+    done: "{name} hat keinen zweiten Faktor mehr und wurde per E-Mail informiert.",
+    notTold: "{name} hat keinen zweiten Faktor mehr, aber die E-Mail ging nicht hinaus: Bitte informieren Sie die Person.",
+  },
   refusals: {
+    NotInBusiness: "Diese Person arbeitet nicht mehr für das Unternehmen.",
+    NoSecondFactor: "Es gibt keinen zweiten Faktor zum Zurücksetzen.",
     SlugInvalid: "Eine Kennung hat nur Kleinbuchstaben, Ziffern und Bindestriche, z. B. studio-nord.",
     SlugTaken: "Ein anderes Unternehmen hat diese Kennung schon. Wählen Sie eine andere: Jenes Unternehmen wurde nicht geändert.",
     NameMissing: "Das Unternehmen braucht einen Namen.",

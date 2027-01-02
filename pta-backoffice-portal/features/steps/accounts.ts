@@ -16,6 +16,10 @@ interface Account {
   confirmed: boolean;
   roles: string[];
   invited: number;
+  /** has an app, or a device */
+  factor?: boolean;
+  /** gave ten wrong codes */
+  locked?: boolean;
   /** the portal the last invitation leads to: its business, its name */
   leadsTo?: string;
 }
@@ -30,6 +34,8 @@ const NEW: Record<string, string> = { 'nina@example.ch': id('09'), 'tom@example.
 export class Accounts implements People {
   private everyone: Account[] = [];
   private names = new Map<string, string>();
+  /** the accounts of the clients who made one, by the client */
+  private clients = new Map<string, string>();
   private answering = true;
 
   constructor() {
@@ -40,6 +46,7 @@ export class Accounts implements People {
   forget(): void {
     this.answering = true;
     this.names.clear();
+    this.clients = new Map([['20000000-0000-0000-0000-00000000000a', id('20')]]);
     this.everyone = [
       account('11', 'fabien', 'Fabien', 'Gérard', [`${FABIEN}:owner`]),
       account('12', 'dana', 'Dana', 'Weber', [`${FABIEN}:staff`, 'lucia-nunez:staff']),
@@ -48,6 +55,7 @@ export class Accounts implements People {
       account('07', 'sofia', 'Sofia', 'Weber', [`${FABIEN}:coach`]),
       account('03', 'lucia', 'Lucia', 'Núñez', ['lucia-nunez:owner', 'lucia-nunez:coach']),
       account('13', 'eve', 'Eve', 'Moser', [], false),
+      account('20', 'alice', 'Alice', 'Martin', []),
     ];
   }
 
@@ -118,6 +126,25 @@ export class Accounts implements People {
 
   async forgetName(business: string, userId: string): Promise<void> {
     this.names.delete(`${business}:${userId}`);
+  }
+
+  async removeSecondFactors(userId: string): Promise<boolean> {
+    this.check();
+    const theirs = this.everyone.find((a) => a.id === userId)!;
+    const any = !!theirs.factor || !!theirs.locked;
+    theirs.factor = theirs.locked = false;
+    return any;
+  }
+
+  async accountsOf(_business: string, client: string): Promise<string[]> {
+    this.check();
+    return [this.clients.get(client)].filter((one) => one !== undefined);
+  }
+
+  /** Nora, a client, works for another business. */
+  noraWorksElsewhere(): void {
+    this.everyone.push({ ...account('21', 'nora', 'Nora', 'Fischer', ['lucia-nunez:staff']), factor: true });
+    this.clients.set('20000000-0000-0000-0000-000000000001', id('21'));
   }
 
   private check(): void {

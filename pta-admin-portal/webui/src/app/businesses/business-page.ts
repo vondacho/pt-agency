@@ -220,6 +220,16 @@ export class BusinessPage {
     });
   }
 
+  /** They lost their phone. */
+  protected async resetSecondFactor(person: Person) {
+    const name = person.email ?? '';
+    if (!confirm(t('secondFactor.confirm', { name }))) return;
+    await this.run(async () => {
+      const { told } = await this.service.resetSecondFactor(this.business()!.id, person.id);
+      return t(told ? 'secondFactor.done' : 'secondFactor.notTold', { name });
+    });
+  }
+
   protected isPicture(f: BrandFile): boolean {
     return f.contentType.startsWith('image/');
   }

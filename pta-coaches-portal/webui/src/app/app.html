@@ -80,7 +80,8 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p class="copyright">© {{ year }} {{ auth.business() }} · {{ t('app.sub') }}</p>
+      <p class="copyright">© {{ year }} {{ auth.business() }} · {{ t('app.sub') }}
+        @if (auth.me()) { · <a href="/second-factor">{{ t('secondFactor.mine') }}</a> }</p>
     </div>
   </footer>
 </div>

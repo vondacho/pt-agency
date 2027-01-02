@@ -16,15 +16,43 @@ export interface ZitadelUser {
   /** USER_STATE_INITIAL: invited, has not chosen a password yet */
   state?: string;
   human?: {
-    profile?: { givenName?: string; familyName?: string };
+    profile?: { givenName?: string; familyName?: string; preferredLanguage?: string };
     email?: { email?: string; isVerified?: boolean };
   };
+}
+
+/**
+ * Whether the person works for this business alone, and does not own it: only then may its owner do something to their
+ * account, which would open the door of another business, or of the platform, with it.
+ */
+export function worksOnlyFor(business: string, grant: Grant | undefined): boolean {
+  return (grant?.roleKeys ?? []).every((key) => key === `${business}:staff` || key === `${business}:coach`);
 }
 
 /** Whether the account's e-mail address was never confirmed: invited, not signed in yet. */
 export function isPending(user: ZitadelUser | undefined): boolean {
   // Zitadel leaves isVerified out when false
   return user?.state === 'USER_STATE_INITIAL' || (user?.human !== undefined && user.human.email?.isVerified !== true);
+}
+
+/** The account's metadata key naming its participant in the business, a pta-customer customer. */
+export function participantKey(business: string): string {
+  return `customers.${business}`;
+}
+
+/** The accounts linked to this participant of the business. */
+export async function accountsLinkedTo(api: ZitadelApi, business: string, customer: string): Promise<ZitadelUser[]> {
+  const found = await api.post<{ result?: ZitadelUser[] }>('/v2/users', {
+    queries: [{
+      andQuery: {
+        queries: [
+          { metadataKeyFilter: { key: participantKey(business), method: 'TEXT_FILTER_METHOD_EQUALS' } },
+          { metadataValueFilter: { value: metadataValue(customer), method: 'BYTE_FILTER_METHOD_EQUALS' } },
+        ],
+      },
+    }],
+  });
+  return found.result ?? [];
 }
 
 /** The name a business gave the person when it added them: theirs alone to see, whatever the account's name is. */
@@ -108,6 +136,31 @@ export class ZitadelPeople {
     const urlTemplate = `${this.api.url.replace(/\/+$/, '')}/ui/v2/login/verify?code={{.Code}}&userId={{.UserID}}`
       + `&organization={{.OrgID}}&invite=true&business=${seg(business)}&portal=${portal}`;
     await this.api.post(`/v2/users/${seg(userId)}/invite_code`, { sendCode: { applicationName: 'Operhythm', urlTemplate } });
+  }
+
+  /**
+   * Takes away all their second factors, whoever lost their phone, and lets them in again when wrong codes locked them
+   * out: their password is enough until they set up another. Doing it again finishes what stopped halfway.
+   *
+   * @return whether there was anything to do
+   */
+  async removeSecondFactors(userId: string): Promise<boolean> {
+    const account = `/v2/users/${seg(userId)}`;
+    const found = await this.api.post(`${account}/authentication_factors/_search`);
+    const factors: { otp?: object; u2f?: { id: string } }[] = found.result ?? [];
+    for (const { otp, u2f } of factors) {
+      if (otp) await this.api.delete(`${account}/totp`);
+      else if (u2f) await this.api.delete(`${account}/u2f/${seg(u2f.id)}`);
+    }
+    const [user] = await this.users([userId]);
+    const locked = user?.state === 'USER_STATE_LOCKED';
+    if (locked) await this.api.post(`${account}/unlock`);
+    return locked || factors.some(({ otp, u2f }) => otp || u2f);
+  }
+
+  /** The accounts of this client of the business: the one they sign in with; none when they never made one. */
+  async accountsOf(business: string, customer: string): Promise<string[]> {
+    return (await accountsLinkedTo(this.api, business, customer)).map((user) => user.userId);
   }
 
   /** The name the business gave the person; none: it gave none. */

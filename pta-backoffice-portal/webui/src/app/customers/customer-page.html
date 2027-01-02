@@ -153,6 +153,8 @@
           <button type="button" class="button" [disabled]="busy()" (click)="closing.set(null)">{{ t('customer.closeNo') }}</button>
         </div>
       } @else {
+        <p class="muted">{{ t('secondFactor.lead') }}</p>
+        <div class="row-actions"><button type="button" class="button" data-second-factor [disabled]="busy()" (click)="resetSecondFactor(c)">{{ t('secondFactor.reset') }}</button></div>
         <p class="muted">{{ t('customer.closeLead') }}</p>
         <div class="row-actions"><button type="button" class="button" [disabled]="busy()" (click)="askToClose()">{{ t('customer.close') }}</button></div>
       }

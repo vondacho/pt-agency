@@ -616,7 +616,18 @@ export const fr: Messages = {
     sessions: { one: "{n} séance à venir aura besoin d’un autre coach.", other: "{n} séances à venir auront besoin d’un autre coach." },
   },
   /** what is refused about the team, by code: src/refusals.ts */
+  secondFactor: {
+    mine: "Votre second facteur",
+    reset: "Réinitialiser le second facteur",
+    lead: "Le client a perdu le téléphone ou l’appareil avec lequel il se connecte ? Vous lui rouvrez l’accès.",
+    confirm: "Réinitialiser le second facteur de {name} ? Son mot de passe suffira alors pour se connecter, jusqu’à ce qu’un nouveau soit configuré. Assurez-vous que la demande vient bien de cette personne : voyez-la ou appelez-la. Elle est prévenue par e-mail.",
+    done: "{name} n’a plus de second facteur, et a été prévenu(e) par e-mail.",
+    notTold: "{name} n’a plus de second facteur, mais l’e-mail n’est pas parti : prévenez cette personne.",
+  },
   refusals: {
+    OperatorOnly: "Ce n’est pas possible ici : demandez à l’opérateur de la plateforme.",
+    NoSecondFactor: "Il n’y a pas de second facteur à réinitialiser.",
+    AccountsUnavailable: "Les comptes sont momentanément indisponibles : réessayez.",
     BeingPaid: "Le client est en train de payer : la séance pourra être modifiée une fois payée.",
     WordInvalid: "Le mot est trop long ou contient un lien : ce n’est pas possible.",
     NameInvalid: "Indiquez le prénom et le nom, sans signes comme / ou @.",

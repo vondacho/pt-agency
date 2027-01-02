@@ -109,6 +109,15 @@ export class TeamPage {
     });
   }
 
+  /** They lost their phone. */
+  protected resetSecondFactor(m: Member) {
+    return this.run(async () => {
+      if (!confirm(t('secondFactor.confirm', { name: m.name }))) return;
+      const { told } = await this.service.resetSecondFactor(m.id);
+      this.done.set(t(told ? 'secondFactor.done' : 'secondFactor.notTold', { name: m.name }));
+    });
+  }
+
   /** The owner is told first how many sessions will need someone else. */
   private async agreed(m: Member, question: 'team.confirmRemove' | 'team.confirmNotCoach'): Promise<boolean> {
     const sessions = m.coach ? await this.service.departure(m.id) : 0;

@@ -23,6 +23,8 @@ export interface SignInOptions {
   clientSecret: string;
   /** what the session cookie is sealed with; the client secret when none */
   sessionSecret?: string;
+  /** a portal behind sign-in opens only with a second factor: see {@link SignIn.required} */
+  secondFactor?: boolean;
   /** cookies only over HTTPS (production) */
   secureCookies: boolean;
 }
@@ -32,6 +34,8 @@ export interface User {
   sub: string;
   claims: Record<string, unknown>;
   roles: string[];
+  /** whether they gave a second factor when they signed in, not only their password */
+  secondFactor: boolean;
 }
 
 interface Session {
@@ -40,6 +44,10 @@ interface Session {
   /** when the access token expires, in epoch milliseconds: then the tokens are refreshed */
   expiresAt: number;
   roles: string[];
+  /** a second factor was given: kept when the tokens are refreshed, whatever the new ones say of it */
+  secondFactor?: boolean;
+  /** they signed in once more for want of a second factor: if it is still missing, asking again would never end */
+  askedAgain?: boolean;
 }
 
 interface Pending {
@@ -48,6 +56,8 @@ interface Pending {
   verifier: string;
   returnTo: string;
   at: number;
+  /** for want of a second factor */
+  again?: boolean;
 }
 
 /**
@@ -101,18 +111,38 @@ export class SignIn {
   /**
    * Everything behind sign-in (a staff portal): a page asked for anonymously starts the sign-in, back to that page
    * afterwards; an API call answers 401.
+   *
+   * With {@code secondFactor}, a password alone is not enough. The sign-in pages ask for the second factor themselves;
+   * this is the other lock, for a session which did not pass there: started before, or on the customers' site. It signs in
+   * once more, and then says what is missing. A demonstration business, whose accounts are lent, asks for none.
    */
   required(): RequestHandler {
     return (req: Request, res: Response, next: NextFunction) => {
       this.user(req, res)
         .then((user) => {
-          if (user) return next();
+          const enough = !this.options.secondFactor || user?.secondFactor || req.pta?.business?.tenant.demo === true;
+          if (user && enough) return next();
           if (req.path.startsWith('/api/') || req.path === '/api' || req.method !== 'GET') {
             return next(problem(401, 'Please sign in.'));
           }
-          return this.start(req, res, req.originalUrl);
+          if (user && this.read(req)?.askedAgain) return withoutSecondFactor(req, res);
+          return this.start(req, res, req.originalUrl, user !== undefined);
         })
         .catch(next);
+    };
+  }
+
+  /**
+   * {@code GET /second-factor}: where anybody sees to their own second factor, on the sign-in site, which then leads back
+   * to this portal.
+   */
+  secondFactorPage(portal: string, business: (req: Request) => string | undefined): RequestHandler {
+    return (req, res) => {
+      const page = new URL(`${this.options.issuer.replace(/\/+$/, '')}/ui/v2/login/second-factor`);
+      const slug = business(req);
+      if (slug) page.searchParams.set('business', slug);
+      page.searchParams.set('portal', portal);
+      res.redirect(page.href);
     };
   }
 
@@ -122,7 +152,7 @@ export class SignIn {
   }
 
   /** Sends the browser to the identity provider, back to {@code returnTo} once signed in. */
-  async start(req: Request, res: Response, returnTo: string): Promise<void> {
+  async start(req: Request, res: Response, returnTo: string, again = false): Promise<void> {
     let config: client.Configuration;
     try {
       config = await this.config();
@@ -136,6 +166,7 @@ export class SignIn {
       verifier: client.randomPKCECodeVerifier(),
       returnTo: local(returnTo),
       at: Date.now(),
+      ...(again ? { again } : {}),
     };
     const parameters: Record<string, string> = {
       // its host names the business whose pages the sign-in shows
@@ -178,7 +209,7 @@ export class SignIn {
         expectedNonce: pending.nonce,
         idTokenExpected: true,
       });
-      this.write(req, res, this.sessionOf(tokens));
+      this.write(req, res, { ...this.sessionOf(tokens), ...(pending.again ? { askedAgain: true } : {}) });
       res.redirect(pending.returnTo);
     } catch (failure) {
       return failed(res, String(failure));
@@ -249,6 +280,8 @@ export class SignIn {
       refreshToken: tokens.refresh_token ?? previous?.refreshToken,
       expiresAt: Date.now() + (tokens.expires_in ?? 300) * 1000,
       roles: rolesOf(tokens.access_token ?? tokens.id_token),
+      ...(previous?.secondFactor || gaveSecondFactor(payload(idToken)) ? { secondFactor: true } : {}),
+      ...(previous?.askedAgain ? { askedAgain: true } : {}),
     };
   }
 
@@ -272,7 +305,13 @@ export class SignIn {
 
 function userOf(session: Session): User {
   const claims = payload(session.idToken);
-  return { sub: String(claims.sub ?? ''), claims, roles: session.roles };
+  // the token too: a session of before this was kept
+  return { sub: String(claims.sub ?? ''), claims, roles: session.roles, secondFactor: session.secondFactor ?? gaveSecondFactor(claims) };
+}
+
+/** As the identity provider says how they proved who they are (RFC 8176): {@code mfa}, more than one factor. */
+function gaveSecondFactor(claims: Record<string, unknown>): boolean {
+  return Array.isArray(claims.amr) && claims.amr.includes('mfa');
 }
 
 /** A JWT's claims, read (the token came from the identity provider's token endpoint, over TLS in production). */
@@ -299,6 +338,22 @@ function failed(res: Response, reason: string): void {
   log.warn(`sign-in failed: ${reason}`);
   res.status(401).type('html').send('<!doctype html><meta charset="utf-8"><title>Sign-in</title>'
     + '<p>Signing in did not work. <a href="/login">Please try again</a>.</p>');
+}
+
+const WITHOUT: Record<string, { title: string; why: string; out: string; see: string }> = {
+  en: { title: 'A second factor is needed', why: 'You signed in with your password alone. This portal also needs a code from your phone, or a touch on your device.', out: 'Sign out, and sign in again', see: 'Your second factor' },
+  fr: { title: 'Un second facteur est nécessaire', why: 'Vous vous êtes connecté avec votre mot de passe seul. Ce portail demande aussi un code de votre téléphone, ou un geste sur votre appareil.', out: 'Se déconnecter, puis se reconnecter', see: 'Votre second facteur' },
+  de: { title: 'Ein zweiter Faktor ist nötig', why: 'Sie haben sich nur mit Ihrem Passwort angemeldet. Dieses Portal verlangt auch einen Code von Ihrem Telefon oder eine Berührung Ihres Geräts.', out: 'Abmelden und neu anmelden', see: 'Ihr zweiter Faktor' },
+  es: { title: 'Se necesita un segundo factor', why: 'Has iniciado sesión solo con tu contraseña. Este portal pide también un código de tu teléfono o un toque en tu dispositivo.', out: 'Cerrar sesión y volver a iniciarla', see: 'Tu segundo factor' },
+  pt: { title: 'É necessário um segundo fator', why: 'Iniciou sessão apenas com a palavra-passe. Este portal pede também um código do seu telemóvel ou um toque no seu dispositivo.', out: 'Terminar sessão e voltar a iniciar', see: 'O seu segundo fator' },
+};
+
+function withoutSecondFactor(req: Request, res: Response): void {
+  log.warn('a session without a second factor was not let in');
+  const language = req.acceptsLanguages(Object.keys(WITHOUT)) || 'en';
+  const say = WITHOUT[language];
+  res.status(403).type('html').send(`<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${say.title}</title>`
+    + `<h1>${say.title}</h1><p>${say.why}</p><p><a href="/logout">${say.out}</a></p><p><a href="/second-factor">${say.see}</a></p></html>`);
 }
 
 /** A claim's text, trimmed; undefined when absent or empty. */

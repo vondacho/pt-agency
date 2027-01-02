@@ -1,75 +1,113 @@
 import { Given, Then, When } from '@cucumber/cucumber';
-import { Ensure, isPresent, not } from '@serenity-js/assertions';
+import { Ensure, includes, isPresent, not } from '@serenity-js/assertions';
 import { actorCalled, Task, Wait } from '@serenity-js/core';
 import { BrowseTheWebWithPlaywright, type PlaywrightPage } from '@serenity-js/playwright';
-import { Click, Enter, Navigate, Text } from '@serenity-js/web';
-import { Authenticator } from '../../src/authenticator.ts';
+import { Click, ModalDialog, Navigate, Text } from '@serenity-js/web';
+import { appOf, loseTheApp } from '../../src/authenticator.ts';
 import { personCalled } from '../../src/people.ts';
-import { FABIEN, Part, SignIn, site, they } from './pages.ts';
-import { Show } from './show.ts';
+import { backOffice, console as platformConsole, FABIEN, Part, PartSaying, SignIn, site, they } from './pages.ts';
+import { AnAppOnMyPhone, Give, SecondFactor, TheCode } from './second-factor.ts';
+import { reads, Show } from './show.ts';
 
-/** On the sign-in site, for all the portals; it knows where one comes from. */
-const MINE = `http://localhost:8180/ui/v2/login/second-factor?business=${FABIEN}&portal=WWW`;
+const LUCIA = 'lucia-nunez';
 const TheSite = () => Part('app-root main h1', 'the site');
-const TheCode = () => Part('input[name=code]', 'the code');
-const TheKey = () => Part('[data-testid=secret]', 'the key for the app');
 const TheApp = () => Part('li[data-factor=app]', 'the app, among their second factors');
-const Give = (code: string) => Task.where('#actor gives a code of the app',
-  Enter.theValue(code).into(TheCode()),
-  Click.on(Part('form button[type=submit]', 'the button to continue')));
-
-let app: Authenticator;
+/** From the site, as from each portal: the sign-in pages then know where one comes from. */
+const TheirSecondFactor = () => Navigate.to(site(FABIEN, '/second-factor'));
+const SignInOn = (business: string, name: string) => Task.where(`#actor signs in on ${business}'s site, with their password`,
+  Navigate.to(site(business, '/login')),
+  SignIn.as(personCalled(name)));
 
 /** On another computer: nobody is signed in there. */
-const signsInElsewhere = async (name: string) => {
+const onAnotherComputer = async (name: string) => {
   const actor = actorCalled(name);
   const page = await (actor.abilityTo(BrowseTheWebWithPlaywright).currentPage() as Promise<PlaywrightPage>);
   await (await page.nativePage()).context().clearCookies();
-  await actor.attemptsTo(Navigate.to(site(FABIEN, '/login')), SignIn.as(personCalled(name)));
+  return actor;
 };
+const carolsApp = () => appOf(personCalled('Carol').email)!;
 
-Given('Carol signs in on Fabien Gérard\'s site with her password alone', () => actorCalled('Carol').attemptsTo(
-  Navigate.to(site(FABIEN, '/login')),
-  SignIn.as(personCalled('Carol')),
+Given("Carol signs in on Fabien Gérard's site with her password alone", () => actorCalled('Carol').attemptsTo(
+  SignInOn(FABIEN, 'Carol'),
   Wait.until(TheSite(), isPresent()),
 ));
 
-When('she adds an authenticator app to her account', async () => {
-  await they(
-    Navigate.to(MINE),
-    Click.on(Part('a[href*="/otp/time-based/set"]', 'an app on her phone')),
-    Wait.until(TheKey(), isPresent()),
-    Show.now('What her app scans'),
-  );
-  app = new Authenticator(await actorCalled('Carol').answer(Text.of(TheKey())));
-  // given once to add it, and once more as at a sign-in
-  await they(Give(await app.code()), Wait.until(TheKey(), not(isPresent())), Wait.until(TheCode(), isPresent()));
-  await they(Give(await app.code()), Wait.until(TheApp(), isPresent()), Show.the(TheApp(), 'It is there'));
-});
+When('she adds an authenticator app to her account', () => they(
+  TheirSecondFactor(),
+  SecondFactor.addedBy(personCalled('Carol'), 'What her app scans'),
+  Wait.until(TheApp(), isPresent()),
+  Show.the(TheApp(), 'It is there'),
+));
 
 Then('her next sign-in asks for a code of her app, and a wrong one does not let her in', async () => {
-  await signsInElsewhere('Carol');
-  await they(
+  await (await onAnotherComputer('Carol')).attemptsTo(
+    SignInOn(FABIEN, 'Carol'),
     Wait.until(TheCode(), isPresent()),
-    Give(app.wrong()),
+    Give(carolsApp().wrong()),
     Wait.until(Part('[data-testid=error]', 'that the code is wrong'), isPresent()),
   );
 });
 
 Then('she gets in with the right one', async () => {
-  await they(Give(await app.code()), Wait.until(TheSite(), isPresent()));
+  await they(Give(await carolsApp().code()), Wait.until(TheSite(), isPresent()));
 });
 
 When('she removes the app from her account', async () => {
   await they(
-    Navigate.to(MINE),
+    TheirSecondFactor(),
     Click.on(Part('li[data-factor=app] a', 'the link to remove it')),
     Click.on(Part('[data-testid=remove-button]', 'the button to remove it')),
     Wait.until(Part('[role=status]', 'that it is removed'), isPresent()),
   );
+  loseTheApp(personCalled('Carol').email);
 });
 
 Then('her password is enough again', async () => {
-  await signsInElsewhere('Carol');
-  await they(Wait.until(TheSite(), isPresent()), Ensure.that(TheCode(), not(isPresent())));
+  await (await onAnotherComputer('Carol')).attemptsTo(
+    SignInOn(FABIEN, 'Carol'),
+    Wait.until(TheSite(), isPresent()),
+    Ensure.that(TheCode(), not(isPresent())),
+  );
+});
+
+Given('Lucia signs in on her own site with her password alone', () => actorCalled('Lucia').attemptsTo(
+  SignInOn(LUCIA, 'Lucia'),
+  Wait.until(TheSite(), isPresent()),
+));
+
+When('she opens her back office', () => they(
+  Navigate.to(backOffice(LUCIA, '/team')),
+  // signed in already, with her password alone: that is not enough here
+  SignIn.again(personCalled('Lucia')),
+));
+
+Then('she has to set up a second factor: there is no way around it', () => they(
+  Wait.until(AnAppOnMyPhone(), isPresent()),
+  Ensure.that(Part('[data-testid=reset-button]', 'a button to skip it'), not(isPresent())),
+));
+
+When('she adds the app of her phone', () => they(SecondFactor.addedBy(personCalled('Lucia'), 'What her app scans')));
+Then('she is in her back office', () => they(Wait.until(PartSaying('[data-team] tbody tr', 'Lucia'), isPresent())));
+
+When('Lucia loses her phone, and Olga resets her second factor', async () => {
+  const { email } = personCalled('Lucia');
+  const TheButton = () => Part('button[data-second-factor]', '"Reset second factor"').of(PartSaying('[data-people] tbody tr', email));
+  loseTheApp(email);
+  await actorCalled('Olga').attemptsTo(
+    SignIn.to(`${platformConsole}/businesses/${LUCIA}`, personCalled('Olga'), TheButton()),
+    ModalDialog.acceptNext(),
+    Click.on(TheButton()),
+    Wait.until(Text.of(Part('main [role=status]', 'the notice')), includes('was told by e-mail')),
+    Show.the(Part('main [role=status]', 'the notice')),
+  );
+});
+
+Then('Lucia reads in an e-mail that it was removed', () => reads('Lucia', /(Votre second facteur a été retiré|Le second facteur de votre compte)/).then(() => undefined));
+
+Then('at her next sign-in she sets up a new one', async () => {
+  await (await onAnotherComputer('Lucia')).attemptsTo(
+    Navigate.to(backOffice(LUCIA, '/team')),
+    SignIn.as(personCalled('Lucia')),
+    Wait.until(AnAppOnMyPhone(), isPresent()),
+  );
 });

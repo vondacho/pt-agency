@@ -1,15 +1,10 @@
 import type { Request, Response } from 'express';
-import { claim, metadataText, problem, REQUEST_HEADER, type SignIn, tenantOf, type User } from '@pta/portal-kit';
+import { claim, metadataText, participantKey, problem, REQUEST_HEADER, type SignIn, tenantOf, type User } from '@pta/portal-kit';
 import { refused } from './refusals.ts';
 
 /** The claim of the account's metadata: its values base64url. */
 export const METADATA_CLAIM = 'urn:zitadel:iam:user:metadata';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** The account's metadata key naming its participant in the business. */
-export function participantKey(business: string): string {
-  return `customers.${business}`;
-}
 
 function toUuid(value: string | undefined): string | undefined {
   const v = value?.trim();

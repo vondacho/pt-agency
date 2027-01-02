@@ -102,6 +102,11 @@ export class CustomersService {
     return firstValueFrom(this.http.post<void>(`/api/customers/${id}/erasure`, {}));
   }
 
+  /** {@code told}: false when the e-mail did not leave. */
+  resetSecondFactor(id: string): Promise<{ told: boolean }> {
+    return firstValueFrom(this.http.delete<{ told: boolean }>(`/api/customers/${id}/second-factor`));
+  }
+
   reopen(id: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`/api/customers/${id}/closure`));
   }

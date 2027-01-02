@@ -42,7 +42,8 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p class="copyright">© {{ year }} Operhythm · {{ t('app.name') }}</p>
+      <p class="copyright">© {{ year }} Operhythm · {{ t('app.name') }}
+        @if (auth.me()) { · <a href="/second-factor">{{ t('secondFactor.mine') }}</a> }</p>
     </div>
   </footer>
 </div>

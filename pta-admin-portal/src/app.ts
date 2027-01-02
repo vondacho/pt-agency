@@ -35,14 +35,16 @@ export function createApp(config: Config, played?: SignInService) {
     clientSecret: config.clientSecret,
     sessionSecret: config.sessionSecret,
     secureCookies: config.secureCookies,
+    secondFactor: config.secondFactor,
   });
   const tenants = new Service('pta-tenant', config.tenantUrl, 7000);
   const invoicing = new Service('pta-invoicing', config.invoicingUrl, 12_000);
   const zitadel = played ?? new ZitadelAdmin(new ZitadelApi(config.oidcUrl, config.zitadel.clientId, config.zitadel.clientSecret),
     config.zitadel.projectId);
-  const businesses = new Businesses(tenants, zitadel, (host, portal) => originOf(config.portalOrigin, host, portal));
+  const businesses = new Businesses(tenants, zitadel, new Service('pta-customer', config.customerUrl, 12_000), (host, portal) => originOf(config.portalOrigin, host, portal));
 
   signIn.routes(app);
+  app.get('/second-factor', signIn.secondFactorPage('CONSOLE', () => undefined));
   app.use(signIn.required());
 
   const api = express.Router();
@@ -89,6 +91,11 @@ export function createApp(config: Config, played?: SignInService) {
   api.post('/businesses/:id/owners/:user/invitation', async (req, res) => {
     await businesses.inviteOwner(slug(req.params.id), req.params.user);
     res.status(204).end();
+  });
+
+  /** Whoever works there lost their phone: the owners', and that of who works for several businesses, is the operator's to reset. */
+  api.delete('/businesses/:id/people/:user/second-factor', async (req, res) => {
+    res.json(await businesses.resetSecondFactor(slug(req.params.id), req.params.user, (await signIn.user(req, res))?.sub));
   });
 
   /** The files of a business's brand: its portals serve them at /brand/{name} (logo, banners, favicon, colours, wording). */

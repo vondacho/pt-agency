@@ -1,7 +1,8 @@
 import { includes, isPresent } from '@serenity-js/assertions';
 import { actorInTheSpotlight, type Activity, type Answerable, Duration, type Expectation, Task, Wait } from '@serenity-js/core';
 import { By, Click, Enter, Navigate, PageElement, Text } from '@serenity-js/web';
-import type { Person } from '../../src/people.ts';
+import { type Person, works } from '../../src/people.ts';
+import { SecondFactor } from './second-factor.ts';
 
 /** The portals, each at its port, and what their pages have in common. */
 
@@ -36,10 +37,17 @@ export const SignIn = {
     Enter.theValue(person.email).into(Part('input[name=loginName]', 'the address')),
     Enter.theValue(person.password).into(Part('input[name=password]', 'the password')),
     send()),
+  /** Signed in already, with a password alone, where more is needed: they pick their account, and give it once more. */
+  again: (person: Person) => Task.where(`#actor gives ${person.firstName}'s password again`,
+    Click.on(PartSaying('button', person.email)),
+    Wait.until(Part('input[name=password]', 'the password'), isPresent()),
+    Enter.theValue(person.password).into(Part('input[name=password]', 'the password')),
+    send()),
   /** @param arrived what tells that they are in */
   to: (address: string, person: Person, arrived: PageElement | ReturnType<typeof Part>) => Task.where(`#actor signs in to ${address}`,
     Navigate.to(address),
     SignIn.as(person),
+    ...(works(person) ? [SecondFactor.givenBy(person)] : []),
     Wait.until(arrived, isPresent())),
 };
 

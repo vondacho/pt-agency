@@ -15,6 +15,8 @@ export const REFUSED = {
   AlreadyOwner: [409, 'This person is an owner of the business already.'],
   LastOwner: [409, 'A business keeps one owner at least.'],
   NotAnOwner: [404, 'This person is not an owner of the business.'],
+  NotInBusiness: [404, 'This person does not work for the business.'],
+  NoSecondFactor: [409, 'There is no second factor to reset.'],
   NotWaiting: [409, 'This person has accepted already.'],
   InvitationNotSent: [502, 'The invitation did not leave.'],
   FileNameInvalid: [400, 'A brand file is named in lower case, e.g. logo.svg, banner-1.jpg, favicon.png, theme.css, messages.json.'],

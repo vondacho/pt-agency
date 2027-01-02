@@ -40,6 +40,9 @@ export function personCalled(firstName: string): Person {
   return person;
 }
 
+/** Whether they work somewhere: their portals ask them for a second factor. */
+export const works = (person: Person) => person.role !== 'client';
+
 /** Of whoever takes part, or only looks. */
 export const roleOf = (name: string) => (newcomers.get(name) ?? known.get(name))?.role ?? 'just looking around';
 

@@ -1,6 +1,7 @@
 import type { RequestHandler, Router } from 'express';
-import { bodyUuid, optionalDate, problem, relayDetail, text, today, uuid } from '@pta/portal-kit';
+import { bodyUuid, optionalDate, problem, relayDetail, type SignIn, text, today, uuid } from '@pta/portal-kit';
 import type { FormerClients } from './former.ts';
+import type { SecondFactors } from './second-factor.ts';
 import { articleNames, compare, inBusiness, type Json, type Services } from './services.ts';
 
 const CUSTOMERS_UNAVAILABLE = 'The customers are temporarily unavailable.';
@@ -48,7 +49,8 @@ const closure = (c: Json) => ({
 });
 
 /** The customers (a searchable list, each with its subscriptions and requests) and the requests waiting at the desk. */
-export function customerRoutes(api: Router, services: Services, ownerOnly: RequestHandler, former: FormerClients): void {
+export function customerRoutes(api: Router, services: Services, ownerOnly: RequestHandler, former: FormerClients,
+  secondFactors: SecondFactors, signIn: SignIn): void {
   const customers = services.customer;
   const relayCustomers = (f: unknown) => { throw relayDetail(f, CUSTOMERS_UNAVAILABLE); };
   const relayRequests = (f: unknown) => { throw relayDetail(f, REQUESTS_UNAVAILABLE); };
@@ -134,6 +136,13 @@ export function customerRoutes(api: Router, services: Services, ownerOnly: Reque
   api.delete('/customers/:id/closure', ownerOnly, async (req, res) => {
     await customers.delete(`/customers/${uuid(req.params.id)}/closure`, inBusiness(req, { query: { by: 'OWNER' } })).catch(relayCustomers);
     res.status(204).end();
+  });
+
+  /** They lost their phone: their password is enough again. */
+  api.delete('/customers/:id/second-factor', ownerOnly, async (req, res) => {
+    const id = uuid(req.params.id);
+    await customers.get<Json>(`/customers/${id}`, inBusiness(req)).catch(relayCustomers);
+    res.json(await secondFactors.ofClient(req, (await signIn.user(req, res))?.sub, id));
   });
 
   /** What the customer paid for and has not collected: once erased, nobody knows whom to hand it to. Absent when pta-invoicing does not say. */
